@@ -1,0 +1,242 @@
+/* Firefox's picture-in-picture player (its player.xhtml) in our look, over
+   its own player.css (modules/PipPlayer.sys.mjs loads it as each opens): our
+   icons (ui/pip/, as menu.js draws its own), our buttons, hints and panels,
+   and the accent on what's played (Accent.sys.mjs puts the one chosen in
+   its place). Always dark, over the video. The controls run left to right
+   in every language, as Firefox has them; the window's two buttons swap
+   sides right to left, as a window's own do. */
+:root {
+  --accent: #6ea1ff;
+  --on-accent: #10213f;
+  --pip-text: #e8e8ea;
+  --pip-panel: #2f2f34;
+  --pip-line: rgba(255, 255, 255, 0.1);
+  --pip-chip: rgba(28, 28, 31, 0.72); /* the window's buttons, over the video */
+  --pip-chip-hover: rgba(42, 42, 46, 0.92);
+  --pip-hover: rgba(255, 255, 255, 0.14);
+  --pip-press: rgba(255, 255, 255, 0.22);
+  --pip-track: rgba(255, 255, 255, 0.3);
+  --close-red: #d93b3b;
+  --close-red-press: #b83232;
+  --player-control-icon-fill: #ffffff;
+  --scrubber-thumb-background-color: var(--accent);
+  /* (Firefox's panels' own: its toggle, sliders and buttons.) */
+  --color-accent-primary: var(--accent);
+  --button-background-color-primary: var(--accent);
+  --button-background-color-primary-hover: color-mix(in srgb, var(--accent) 88%, white);
+  --button-background-color-primary-active: color-mix(in srgb, var(--accent) 76%, white);
+  --button-text-color-primary: var(--on-accent);
+  --button-text-color-primary-hover: var(--on-accent);
+  --button-text-color-primary-active: var(--on-accent);
+  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---- Buttons ---- */
+
+.control-item {
+  transition:
+    opacity 160ms ease,
+    fill-opacity 160ms ease,
+    background-color 120ms ease;
+}
+
+.control-button {
+  border-radius: 6px;
+  background-size: 50%;
+}
+.control-button:hover:enabled { background-color: var(--pip-hover); }
+.control-button:hover:active:enabled { background-color: var(--pip-press); }
+
+#controls-bottom .control-button {
+  position: relative; /* (its hint, above it) */
+}
+#controls .control-button:is(:hover, :focus-visible) { z-index: 2; }
+
+#controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+#controls input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* The window's own: back to its tab, and close (red, as the browser
+   window's close button). */
+#close,
+#unpip {
+  top: 8px;
+  border-radius: 8px;
+  background-color: var(--pip-chip);
+  fill: var(--player-control-icon-fill);
+}
+#close { right: 8px; background-image: url("chrome://mosaic/content/ui/pip/close.svg"); }
+#unpip { left: 8px; background-image: url("chrome://mosaic/content/ui/pip/unpip.svg"); }
+#close:is(:hover, :focus-visible),
+#unpip:is(:hover, :focus-visible) { background-color: var(--pip-chip-hover); }
+#unpip:hover:active { background-color: var(--pip-press); }
+#close:hover { background-color: var(--close-red); }
+#close:hover:active { background-color: var(--close-red-press); }
+
+:root:dir(rtl) #close { right: auto; left: 8px; }
+:root:dir(rtl) #unpip {
+  left: auto;
+  right: 8px;
+  transform: none;
+  background-image: url("chrome://mosaic/content/ui/pip/unpip-rtl.svg");
+}
+
+#controls.playing #playpause { background-image: url("chrome://mosaic/content/ui/pip/pause.svg"); }
+#controls:not(.playing) #playpause { background-image: url("chrome://mosaic/content/ui/pip/play.svg"); }
+#controls.muted #audio { background-image: url("chrome://mosaic/content/ui/pip/muted.svg"); }
+#controls:not(.muted) #audio { background-image: url("chrome://mosaic/content/ui/pip/sound.svg"); }
+#seekBackward { background-image: url("chrome://mosaic/content/ui/pip/seek-back.svg"); background-size: 50%; }
+#seekForward { background-image: url("chrome://mosaic/content/ui/pip/seek-forward.svg"); background-size: 50%; }
+#closed-caption { background-image: url("chrome://mosaic/content/ui/pip/captions.svg"); }
+#playbackRate { background-image: url("chrome://mosaic/content/ui/pip/speed.svg"); }
+body:not(:fullscreen) #fullscreen { background-image: url("chrome://mosaic/content/ui/pip/fullscreen.svg"); background-size: 50%; }
+body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/pip/fullscreen-exit.svg"); background-size: 50%; }
+
+/* ---- Hints: a pill, as ui/tooltip.css's, beside the button ---- */
+
+#controls .control-item:is(:hover, :focus-visible)::after {
+  position: absolute;
+  inset: auto;
+  transform: none;
+  translate: none;
+  width: max-content;
+  max-width: 300px;
+  padding: 5px 9px;
+  border: 1px solid var(--pip-line);
+  border-radius: 7px;
+  background: var(--pip-panel);
+  color: var(--pip-text);
+  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+#controls .tooltip-over-controls:is(:hover, :focus-visible)::after {
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+}
+#controls .inline-end-tooltip:is(:hover, :focus-visible)::after {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+#controls .tooltip-under-controls:is(:hover, :focus-visible)::after { top: calc(100% + 6px); }
+#controls #close:is(:hover, :focus-visible)::after { right: 0; }
+#controls #unpip:is(:hover, :focus-visible)::after { left: 0; }
+:root:dir(rtl) #controls #close:is(:hover, :focus-visible)::after { right: auto; left: 0; }
+:root:dir(rtl) #controls #unpip:is(:hover, :focus-visible)::after { left: auto; right: 0; scale: none; }
+
+/* ---- What's played: the accent, as our volume slider (ui/menu.css) ---- */
+
+#controls-bottom-gradient {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35) 55%, transparent);
+}
+#controls[keying] #controls-bottom-gradient,
+#controls[showing] #controls-bottom-gradient,
+#controls-bottom-gradient:hover { opacity: 1; }
+
+#scrubber,
+#audio-scrubber,
+#playback-rate-slider {
+  appearance: none;
+
+  &::-moz-range-track { background-color: var(--pip-track); }
+  &::-moz-range-progress { background-color: var(--accent); }
+  &,
+  &::-moz-range-track,
+  &::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+  }
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 2px solid #1c1c1f;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 100ms ease;
+  }
+  &:is(:hover, :focus-visible)::-moz-range-thumb { transform: scale(1.15); }
+}
+
+#timestamp {
+  color: var(--pip-text);
+  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Panels (subtitles, speed): as our menus ---- */
+
+.panel {
+  --settings-panel-text-color: var(--pip-text);
+  --settings-panel-background-color: var(--pip-panel);
+  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.panel-controls-box {
+  border: 1px solid var(--pip-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+#playback-rate-value { color: var(--accent); }
+.playback-rate-preset { border-radius: 6px; font: inherit; }
+/* (Not chosen: as our buttons, not Firefox's grey.) */
+.playback-rate-preset:not([aria-pressed="true"]) { background-color: var(--pip-hover); color: var(--pip-text); }
+.playback-rate-preset:not([aria-pressed="true"]):hover { background-color: var(--pip-press); }
+.playback-rate-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .control-item,
+  #scrubber::-moz-range-thumb,
+  #audio-scrubber::-moz-range-thumb,
+  #playback-rate-slider::-moz-range-thumb { transition: none; }
+}
+
+/* Windows' high contrast themes: its colours, the controls on a band of
+   its background, edged in its text colour, hover and the keyboard as
+   rings. */
+@media (forced-colors) {
+  :root {
+    --accent: Highlight;
+    --on-accent: HighlightText;
+    --pip-text: CanvasText;
+    --pip-panel: Canvas;
+    --pip-line: CanvasText;
+    --pip-chip: Canvas;
+    --pip-chip-hover: Canvas;
+    --pip-hover: transparent;
+    --pip-press: transparent;
+    --pip-track: GrayText;
+    --close-red: Canvas;
+    --close-red-press: Canvas;
+    --player-control-icon-fill: ButtonText;
+  }
+  .control-button { fill: ButtonText; }
+  #close,
+  #unpip { outline: 1px solid ButtonText; outline-offset: -1px; }
+  .control-button:hover:enabled,
+  #close:hover,
+  #unpip:hover { outline: 2px solid Highlight; outline-offset: -2px; }
+  #controls button:focus-visible,
+  #controls input:focus-visible { outline-color: CanvasText; }
+  #controls-bottom-gradient { background: Canvas; }
+  #timestamp { text-shadow: none; }
+  #scrubber,
+  #audio-scrubber,
+  #playback-rate-slider {
+    &::-moz-range-thumb { border-color: Canvas; background-color: CanvasText; box-shadow: none; }
+  }
+  #controls .control-item:is(:hover, :focus-visible)::after { box-shadow: none; }
+  .panel-controls-box { box-shadow: none; }
+  .playback-rate-preset:not([aria-pressed="true"]) { background-color: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; outline-offset: -1px; }
+}

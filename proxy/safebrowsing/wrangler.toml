@@ -1,0 +1,36 @@
+# Mosaic Browser's Safe Browsing proxy (worker.js). Deployed as
+# https://mosaic-safebrowsing.mosaic-browser.workers.dev: see BUILDING.md's
+# "Google Safe Browsing" section.
+name = "mosaic-safebrowsing"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+# That address only: no address of its own for each version.
+preview_urls = false
+
+# No request logs kept by Cloudflare for it.
+[observability]
+enabled = false
+
+# How long Google's answer to a list update is given to every browser asking
+# the same (worker.js), in seconds: the longer, the less of the API key's
+# daily quota is used, the later browsers hear of a newly listed site. 0:
+# nothing kept, every update asked of Google. (Workers KV keeps anything at
+# least 60 seconds, but past this it's asked again.)
+[vars]
+CACHE_SECONDS = "600"
+
+# Where it's kept: the Workers KV namespace made with
+# `npx wrangler kv namespace create SB_CACHE` (its id, not a secret).
+[[kv_namespaces]]
+binding = "SB_CACHE"
+id = "dcfd3da829ba42a49260987c9af491fe"
+
+# How many requests one address can make (worker.js: LIMIT), per minute: a
+# browser asks a few times an hour, so this is only reached by someone
+# using up the API key's daily quota. (Counted by each Cloudflare location,
+# only for that minute.)
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }

@@ -1,0 +1,104 @@
+/* Firefox's screenshots' picker (Ctrl+Shift+S: Save visible, Save full
+   page; and the mini window's chooser) in our look, over Firefox's own
+   sheet (jar.mn puts this in its place; it reads Firefox's from where it's
+   packed): a panel as our menus are, two flat tiles, their icons in the
+   accent (Accent.sys.mjs: --mosaic-accent, else ours). */
+@import url("resource:///chrome/browser/content/browser/screenshots/screenshots-buttons.css");
+
+:host {
+  --mosaic-panel: #ffffff;
+  --mosaic-text: #1f1f1f;
+  --mosaic-line: rgba(0, 0, 0, 0.08);
+  --mosaic-hover: rgba(0, 0, 0, 0.06);
+  --mosaic-press: rgba(0, 0, 0, 0.1);
+  --mosaic-accent-default: #2f6fde;
+  --screenshots-icon-background-color: #e6e6ea;
+
+  top: 0;
+  padding: 5px;
+  border: 1px solid var(--mosaic-line);
+  border-radius: 8px;
+  background-color: var(--mosaic-panel);
+  color: var(--mosaic-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --mosaic-panel: #2f2f34;
+    --mosaic-text: #e8e8ea;
+    --mosaic-line: rgba(255, 255, 255, 0.08);
+    --mosaic-hover: rgba(255, 255, 255, 0.07);
+    --mosaic-press: rgba(255, 255, 255, 0.12);
+    --mosaic-accent-default: #6ea1ff;
+    --screenshots-icon-background-color: #45454c;
+  }
+}
+
+moz-button-group {
+  gap: 2px;
+}
+
+#full-page,
+#visible-page {
+  appearance: none;
+  min-width: 116px;
+  min-height: 0;
+  margin: 0;
+  padding: 52px 14px 10px;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  background-position: center 10px;
+  background-size: 38px 38px;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  fill: var(--mosaic-accent, var(--mosaic-accent-default));
+  outline: none;
+  transition: background-color 120ms ease;
+}
+:is(#full-page, #visible-page):hover {
+  background-color: var(--mosaic-hover);
+  color: inherit;
+}
+:is(#full-page, #visible-page):hover:active {
+  background-color: var(--mosaic-press);
+}
+:is(#full-page, #visible-page):focus-visible {
+  outline: 2px solid var(--mosaic-accent, var(--mosaic-accent-default));
+  outline-offset: -2px;
+}
+
+/* The mini window's chooser. */
+.mini-window-option {
+  border: 1px solid var(--mosaic-line);
+  border-radius: 8px;
+  background-color: transparent;
+  color: inherit;
+
+  &[data-default] {
+    border-color: var(--mosaic-accent, var(--mosaic-accent-default));
+    background-color: transparent;
+    color: inherit;
+  }
+  &:hover {
+    border-color: var(--mosaic-line);
+    background-color: var(--mosaic-hover);
+    color: inherit;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--mosaic-accent, var(--mosaic-accent-default));
+    outline-offset: -2px;
+  }
+}
+.mini-window-option-icon {
+  fill: var(--mosaic-accent, var(--mosaic-accent-default));
+}
+
+@media (forced-colors) {
+  :host { border-color: CanvasText; background-color: Canvas; color: CanvasText; box-shadow: none; }
+  :is(#full-page, #visible-page), .mini-window-option-icon { fill: ButtonText; }
+  :is(#full-page, #visible-page):hover { background-color: SelectedItem; color: SelectedItemText; }
+}

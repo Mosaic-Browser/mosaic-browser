@@ -1,0 +1,65 @@
+/**
+ * @file
+ * The browser's end of MosaicPageChild: what a frame starting asks (its
+ * tab's volume, whether it's to be frozen), answered from the tab's state in
+ * its window's Shell; a sign-in field gone to while the passwords' vault
+ * is locked (Passwords.sys.mjs: its menu offered under it); a two-factor code field
+ * gone to (Passwords.sys.mjs: its site's codes offered under it); and a
+ * magnet link clicked (window/downloads.mjs: offerTorrent).
+ */
+
+const lazy = {};
+ChromeUtils.defineESModuleGetters(lazy, {
+  Passwords: "chrome://mosaic/content/modules/Passwords.sys.mjs",
+});
+
+/**
+ * The browser's end of a page's or frame's actor: answers what a frame starting
+ * asks, and passes on a sign-in field, a code field or a magnet link the user's
+ * gone to.
+ */
+export class MosaicPageParent extends JSWindowActorParent {
+  /**
+   * What a frame says or asks. "MosaicPage:State": its tab's volume and whether
+   * it's hibernating, or null if the tab can't be told. A sign-in field or a
+   * code field gone to: Passwords offers its menu under it. A magnet link
+   * clicked: the window's Shell offers the torrent. (Null for all but State.)
+   *
+   * @param {{ name: string, data: * }} message
+   * @returns {{ volume: number, frozen: boolean }|null}
+   */
+  receiveMessage(message) {
+    if (message.name === "MosaicPage:SignInField") {
+      lazy.Passwords.offerSignInsFor(this.browsingContext, message.data?.field, message.data?.rect).catch((error) => console.error("Mosaic Browser: a sign-in field's menu", error));
+      return null;
+    }
+    if (message.name === "MosaicPage:CodeField") {
+      lazy.Passwords.offerCodes(this.browsingContext, message.data?.field, message.data?.rect).catch((error) => console.error("Mosaic Browser: a two-factor code field", error));
+      return null;
+    }
+    if (message.name === "MosaicPage:DragTakes") {
+      const browser = this.browsingContext.top.embedderElement;
+      browser?.documentGlobal?.pbShell?.noteDragTakes?.(browser, message.data?.takes === true, message.data?.own === true);
+      return null;
+    }
+    if (message.name === "MosaicPage:Magnet") {
+      const browser = this.browsingContext.top.embedderElement;
+      const magnet = String(message.data?.magnet ?? "");
+      // (Asked first, with the site of the frame it was clicked in: offerTorrent.)
+      const from = this.manager?.documentURI?.spec ?? "";
+      if (/^magnet:\?/i.test(magnet)) browser?.documentGlobal?.pbShell?.offerTorrent?.(browser, { magnet, from });
+      return null;
+    }
+    if (message.name !== "MosaicPage:State") return null;
+    try {
+      const browser = this.browsingContext.top.embedderElement;
+      const window = browser?.documentGlobal;
+      const shell = window?.pbShell;
+      const tab = shell?.tabOf(window.gBrowser.getTabForBrowser(browser));
+      if (!tab) return null;
+      return { volume: tab.volume, frozen: Boolean(tab.hibernating) };
+    } catch {
+      return null;
+    }
+  }
+}

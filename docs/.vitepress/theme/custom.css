@@ -1,0 +1,61 @@
+/* The browser's own accent (its blue, light and dark), in place of the
+   theme's. */
+:root {
+  --vp-c-brand-1: #2f6fde;
+  --vp-c-brand-2: #2460c9;
+  --vp-c-brand-3: #2f6fde;
+  --vp-c-brand-soft: rgba(47, 111, 222, 0.14);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #2f6fde 20%, #7b4fd6);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(47, 111, 222, 0.45) 50%, rgba(123, 79, 214, 0.45) 50%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+  --vp-c-brand-1: #6ea1ff;
+  --vp-c-brand-2: #8fb6ff;
+  --vp-c-brand-3: #3f78e6;
+  --vp-c-brand-soft: rgba(110, 161, 255, 0.16);
+  --vp-home-hero-name-background: linear-gradient(120deg, #6ea1ff 20%, #a98bfa);
+}
+
+/* Keys, as the pages write them: <kbd>Ctrl</kbd>+<kbd>K</kbd>. */
+.vp-doc kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--vp-c-divider);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.82em;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Tables fill the page's width, and their first column doesn't wrap a key
+   or a setting's name in two. One too wide for the page scrolls sideways
+   in a box of its own (config.mts puts each table in one), never the page. */
+.vp-doc .table-scroll {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+.vp-doc .table-scroll > table {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+.vp-doc td:first-child {
+  white-space: nowrap;
+}
+.vp-doc table.wrap td:first-child {
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .vp-doc td:first-child {
+    white-space: normal;
+  }
+}

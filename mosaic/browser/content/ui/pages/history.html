@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  The history page: what was closed lately, saved sessions, and the pages
+  visited. Drawn by history.js, styled by history.css; its way to its window
+  is bridge/history.js (over ../bridge/bridge.js). Shares search-box.js. Its
+  text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: page-icon: cached-favicon: moz-remote-image: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="history-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="localization" href="mosaic/history.ftl">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236ea1ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.75 8a5.25 5.25 0 1 0 1.6-3.8'/%3E%3Cpath d='M2.5 2.75v2.5H5M8 5.25V8l2 1.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="lists.css">
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <!-- What was closed lately (tabs and windows, to open again) and the
+       sessions saved (windows, by name), above the pages visited (Firefox's
+       history: modules/History.sys.mjs), newest first, by day, a page once a
+       day: each opens from its title (here, or a middle click for a new
+       tab), or goes from history. Drawn by history.js. -->
+  <main>
+    <header>
+      <h1 data-l10n-id="history-title"></h1>
+      <div class="tools">
+        <label class="search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+          <input id="search" type="search" data-l10n-id="history-search" spellcheck="false" autocomplete="off">
+        </label>
+        <button id="save-session" type="button" class="tool" data-l10n-id="history-save-session">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/></svg>
+          <span data-l10n-id="history-save-session-label"></span>
+        </button>
+        <button id="clear" type="button" class="tool">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.1A1.5 1.5 0 0 0 6.6 14h2.8a1.5 1.5 0 0 0 1.5-1.4l.6-8.1"/></svg>
+          <span data-l10n-id="history-clear"></span>
+        </button>
+      </div>
+    </header>
+    <section id="closed" hidden>
+      <h2 class="section" data-l10n-id="history-closed"></h2>
+      <div id="closed-list" role="list" data-l10n-id="history-closed-list"></div>
+      <button id="closed-more" type="button" class="link" hidden></button>
+    </section>
+    <section id="sessions" hidden>
+      <h2 class="section" data-l10n-id="history-sessions"></h2>
+      <div id="sessions-list" role="list" data-l10n-id="history-sessions-list"></div>
+    </section>
+    <h2 id="visited" class="section" data-l10n-id="history-visited" hidden></h2>
+    <div id="list" role="list" data-l10n-id="history-list"></div>
+    <p id="empty" hidden></p>
+    <button id="more" type="button" class="tool" data-l10n-id="history-show-more" hidden></button>
+  </main>
+  <script src="../bridge/bridge.js"></script>
+  <script src="../l10n.js"></script>
+  <script src="bridge/history.js"></script>
+  <script src="search-box.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

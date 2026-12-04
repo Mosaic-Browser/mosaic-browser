@@ -1,0 +1,224 @@
+/* A tab's hover card (preview.html). */
+
+:root {
+  --width: 300px; /* PREVIEW_WIDTH in window/common.mjs */
+  --pad: 24px; /* PREVIEW_PAD: room round the card for its shadow */
+  --pad-top: 6px; /* PREVIEW_PAD_TOP: just the gap below the tab, so the view never covers it */
+  --panel: #ffffff; /* solid: the card sits over pages */
+  --tile: #eef0f3;
+  --line: rgba(0, 0, 0, 0.1);
+  /* Must fade out within the room round the card, or the edge of the view
+     cuts it off with hard corners. It falls mostly downwards: 20px below,
+     12px to the sides and only 4px above (inside --pad-top). */
+  --shadow: 0 8px 16px -4px rgba(15, 20, 30, 0.25), 0 1px 3px rgba(15, 20, 30, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #2a2a2e;
+    --tile: #1f1f23;
+    --line: rgba(255, 255, 255, 0.09);
+    --shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  padding: var(--pad-top) var(--pad) var(--pad);
+  color: var(--text);
+  font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#card {
+  width: var(--width);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: opacity 140ms ease-out, transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* Out of sight. The main process waits for the fade (PREVIEW_HIDE_ANIMATION)
+   before hiding the view. */
+#card.hidden {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition-duration: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #card, #card.hidden { transform: none; }
+}
+
+/* A single tab: a picture of the page, then its details. */
+.shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border-bottom: 1px solid var(--line);
+  background: var(--tile);
+}
+
+.details {
+  padding: 10px 12px 11px;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 600;
+}
+
+/* (A long name cut at its start, not its end: what's kept is the site
+   itself, "…bank.example.com", not what's put in front of it.) */
+.site {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+:root[dir="rtl"] .site {
+  text-align: right;
+}
+
+.memory {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.memory svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.memory strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* A split: its layout drawn with each pane's page (positions from the main
+   process, at 300 × 150), then the total and a row per pane. */
+.map {
+  position: relative;
+  height: 150px; /* PREVIEW_MAP_HEIGHT in window/common.mjs */
+  border-bottom: 1px solid var(--line);
+  background: var(--tile);
+}
+.cell {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.cell .shot {
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+}
+.cell .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 600;
+}
+.heading span:first-child { flex: 1; }
+.heading .total {
+  color: var(--text);
+}
+
+.rows {
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.rows img,
+.rows .no-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.rows .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rows .count {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 11px;
+}
+.rows .amount {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Resting tabs: their pictures are snapshots from before they rested, faded
+   as the tabs are in the strip (sleeping more than hibernating), and they
+   say so where the memory would be. */
+.shot.asleep,
+.cell.asleep .shot,
+.cell.asleep .icon { filter: grayscale(1); opacity: 0.5; }
+.shot.hibernating,
+.cell.hibernating .shot,
+.cell.hibernating .icon { filter: grayscale(0.6); opacity: 0.7; }
+.heading .total.asleep,
+.heading .total.hibernating { color: var(--muted); font-weight: 400; }
+
+/* Windows' high contrast themes: its colours, and a split's panes edged. */
+@media (forced-colors) {
+  :root {
+    --panel: Canvas;
+    --tile: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --accent: Highlight;
+    --shadow: none;
+  }
+  .cell { box-shadow: inset 0 0 0 1px CanvasText; }
+}

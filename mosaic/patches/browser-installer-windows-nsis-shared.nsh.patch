@@ -1,0 +1,87 @@
+diff --git a/browser/installer/windows/nsis/shared.nsh b/browser/installer/windows/nsis/shared.nsh
+index 8cd458bc30..0312acffaa 100755
+--- a/browser/installer/windows/nsis/shared.nsh
++++ b/browser/installer/windows/nsis/shared.nsh
+@@ -696,13 +696,18 @@ FunctionEnd
+     ${GetLongPath} "$INSTDIR" $8
+ 
+     ; Write the uninstall registry keys
+-    ${WriteRegStr2} $RegHive "$0" "Comments" "${BrandFullNameInternal} ${AppVersion}$3 (${ARCH} ${AB_CD})" 0
++    ; Mosaic Browser: the name it shows, Mosaic Browser (an older copy's entry,
++    ; found by its folder, updated where it is).
++    ${WriteRegStr2} $RegHive "$0" "Comments" "${BrandFullName} ${AppVersion}$3 (${ARCH} ${AB_CD})" 0
+     ${WriteRegStr2} $RegHive "$0" "DisplayIcon" "$8\${FileMainEXE},${IDI_APPICON_ZERO_BASED}" 0
+-    ${WriteRegStr2} $RegHive "$0" "DisplayName" "${BrandFullNameInternal}$3 (${ARCH} ${AB_CD})" 0
++    ${WriteRegStr2} $RegHive "$0" "DisplayName" "${BrandFullName}$3 (${ARCH} ${AB_CD})" 0
+     ${WriteRegStr2} $RegHive "$0" "HelpLink" "${HelpLink}" 0
+     ${WriteRegStr2} $RegHive "$0" "InstallLocation" "$8" 0
+-    ${WriteRegStr2} $RegHive "$0" "Publisher" "Mozilla" 0
+-    ${WriteRegStr2} $RegHive "$0" "UninstallString" "$\"$8\uninstall\helper.exe$\"" 0
++    ; Mosaic Browser: published as Mosaic Browser (branding.nsi), not by Mozilla.
++    ${WriteRegStr2} $RegHive "$0" "Publisher" "${CompanyName}" 0
++    ; Mosaic Browser: our own uninstaller's window (src/mosaic/installer), which
++    ; runs this one (helper.exe) silently.
++    ${WriteRegStr2} $RegHive "$0" "UninstallString" "$\"$8\uninstall\mosaic-uninstall.exe$\" --uninstall" 0
+     DeleteRegValue SHCTX "$0" "URLInfoAbout"
+ ; Don't add URLUpdateInfo which is the release notes url except for the release
+ ; and esr channels since nightly, aurora, and beta do not have release notes.
+@@ -1568,6 +1573,50 @@ FunctionEnd
+ Function FixShortcutAppModelIDs
+   ${If} "$AppUserModelID" != ""
+     ${UpdateShortcutAppModelIDs} "$INSTDIR\${FileMainEXE}" "$AppUserModelID" $0
++    ; Mosaic Browser: a profile's own taskbar button, pinned (a copy of its Start
++    ; menu shortcut), given its own id back, as the browser noted it beside
++    ; the profiles ("<the shortcut's name>.aumid": Profiles.sys.mjs).
++    Push $1
++    Push $2
++    Push $3
++    Push $4
++    Push $5
++    ReadEnvStr $1 APPDATA
++    StrCpy $1 "$1\Mozilla\${AppName}\Profile Groups\Taskbar"
++    StrLen $5 "$AppUserModelID.Profile"
++    ClearErrors
++    FindFirst $2 $3 "$QUICKLAUNCH\User Pinned\TaskBar\*.lnk"
++    ${Do}
++      ${If} ${FileExists} "$1\$3.aumid"
++        ShellLink::GetShortCutTarget "$QUICKLAUNCH\User Pinned\TaskBar\$3"
++        Pop $4
++        ${If} "$4" == "$INSTDIR\${FileMainEXE}"
++          ClearErrors
++          FileOpen $4 "$1\$3.aumid" r
++          ${Unless} ${Errors}
++            FileRead $4 $0
++            FileClose $4
++            StrCpy $4 $0 $5
++            ${If} "$4" == "$AppUserModelID.Profile"
++              ApplicationID::Set "$QUICKLAUNCH\User Pinned\TaskBar\$3" "$0" "true"
++              Pop $4
++            ${EndIf}
++          ${EndUnless}
++        ${EndIf}
++      ${EndIf}
++      ClearErrors
++      FindNext $2 $3
++      ${If} ${Errors}
++        ${ExitDo}
++      ${EndIf}
++    ${Loop}
++    FindClose $2
++    ClearErrors
++    Pop $5
++    Pop $4
++    Pop $3
++    Pop $2
++    Pop $1
+   ${EndIf}
+ FunctionEnd
+ 
+@@ -1652,7 +1701,7 @@ FunctionEnd
+   ;                                                \InprocServer32                      (Default)       : REG_SZ        = {notificationserver.dll path}
+   ${WriteRegStr2} ${RegKey} "Software\Classes\AppID\$0" "DllSurrogate" "" 0
+   ${WriteRegStr2} ${RegKey} "Software\Classes\AppUserModelId\${ToastAumidPrefix}$AppUserModelID" "CustomActivator" "$0" 0
+-  ${WriteRegStr2} ${RegKey} "Software\Classes\AppUserModelId\${ToastAumidPrefix}$AppUserModelID" "DisplayName" "${BrandFullNameInternal}$1" 0
++  ${WriteRegStr2} ${RegKey} "Software\Classes\AppUserModelId\${ToastAumidPrefix}$AppUserModelID" "DisplayName" "${BrandFullName}$1" 0
+   ; Sadly, we can't use embedded resources like `firefox.exe,1`.
+   ${WriteRegStr2} ${RegKey} "Software\Classes\AppUserModelId\${ToastAumidPrefix}$AppUserModelID" "IconUri" "$INSTDIR\browser\VisualElements\VisualElements_70.png" 0
+   ${WriteRegStr2} ${RegKey} "Software\Classes\CLSID\$0" "AppID" "$0" 0

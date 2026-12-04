@@ -1,0 +1,7 @@
+# Mosaic Browser, started by Firefox as its own parts are (browser/components/
+# BrowserComponents.manifest has the same categories): once as the browser
+# starts, and in each browser window as it's made, once its tabs (gBrowser)
+# are there but before any is restored or shown.
+
+category browser-before-ui-startup chrome://mosaic/content/modules/Mosaic.sys.mjs Mosaic.init
+category browser-window-domcontentloaded chrome://mosaic/content/modules/Mosaic.sys.mjs Mosaic.onWindow

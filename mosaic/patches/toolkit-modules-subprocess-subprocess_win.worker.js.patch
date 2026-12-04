@@ -1,0 +1,133 @@
+diff --git a/toolkit/modules/subprocess/subprocess_win.worker.js b/toolkit/modules/subprocess/subprocess_win.worker.js
+index a36103a8a7..b35b4993c3 100644
+--- a/toolkit/modules/subprocess/subprocess_win.worker.js
++++ b/toolkit/modules/subprocess/subprocess_win.worker.js
+@@ -19,6 +19,31 @@ const POLL_TIMEOUT = 5000;
+ // The exit code that we send when we forcibly terminate a process.
+ const TERMINATE_EXIT_CODE = 0x7f;
+ 
++// Mosaic Browser: CreateProcessAsUserW, for a process started with a token
++// of its own (spawn: options.token).
++let processAsUser = null;
++function createProcessAsUser() {
++  processAsUser ??= ctypes
++    .open("advapi32.dll")
++    .declare(
++      "CreateProcessAsUserW",
++      ctypes.winapi_abi,
++      win32.BOOL,
++      win32.HANDLE,
++      win32.LPCWSTR,
++      win32.LPWSTR,
++      win32.SECURITY_ATTRIBUTES.ptr,
++      win32.SECURITY_ATTRIBUTES.ptr,
++      win32.BOOL,
++      win32.DWORD,
++      win32.LPVOID,
++      win32.LPCWSTR,
++      win32.STARTUPINFOW.ptr,
++      win32.PROCESS_INFORMATION.ptr
++    );
++  return processAsUser;
++}
++
+ let io;
+ 
+ // We use IOCP to monitor for IO completion on Pipe and process termination:
+@@ -589,18 +614,40 @@ class Process extends BaseProcess {
+     let procInfo = new win32.PROCESS_INFORMATION();
+ 
+     let errorMessage = "Failed to create process";
+-    let ok = libc.CreateProcessW(
+-      command,
+-      args.join(" "),
+-      null /* Security attributes */,
+-      null /* Thread security attributes */,
+-      true /* Inherits handles */,
+-      processFlags,
+-      envp,
+-      options.workdir,
+-      startupInfo.address(),
+-      procInfo.address()
+-    );
++    // Mosaic Browser: `options.token` (a token handle's value, as a string)
++    // starts it with that token: a restricted, low-integrity one
++    // (Confine.sys.mjs), made from the browser's own.
++    let ok = options.token
++      ? createProcessAsUser()(
++          win32.HANDLE(ctypes.UInt64(options.token)),
++          command,
++          args.join(" "),
++          null,
++          null,
++          true,
++          processFlags,
++          envp,
++          options.workdir,
++          startupInfo.address(),
++          procInfo.address()
++        )
++      : libc.CreateProcessW(
++          command,
++          args.join(" "),
++          null /* Security attributes */,
++          null /* Thread security attributes */,
++          true /* Inherits handles */,
++          processFlags,
++          envp,
++          options.workdir,
++          startupInfo.address(),
++          procInfo.address()
++        );
++    if (!ok && options.token) {
++      errorMessage = `Failed to create process with its token: 0x${(
++        ctypes.winLastError || 0
++      ).toString(16)}`;
++    }
+ 
+     for (let handle of new Set(handles)) {
+       // If any of our handles are invalid, they don't have finalizers.
+@@ -619,6 +666,15 @@ class Process extends BaseProcess {
+       let info = win32.JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+       info.BasicLimitInformation.LimitFlags =
+         win32.JOB_OBJECT_LIMIT_BREAKAWAY_OK;
++      if (options.token) {
++        // Mosaic Browser: one started with its token starts nothing else,
++        // in the job or out of it, and ends with the browser, a crash too.
++        info.BasicLimitInformation.LimitFlags =
++          0x00000008 /* JOB_OBJECT_LIMIT_ACTIVE_PROCESS */ |
++          0x00002000 /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE */ |
++          0x00000400 /* JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION */;
++        info.BasicLimitInformation.ActiveProcessLimit = 1;
++      }
+ 
+       ok = libc.SetInformationJobObject(
+         this.jobHandle,
+@@ -651,6 +707,27 @@ class Process extends BaseProcess {
+       }
+     }
+ 
++    if (ok && options.token) {
++      // Mosaic Browser: nor reaches the desktop, the clipboard, other
++      // processes' windows and handles, or the display's settings.
++      let ui = new ctypes.StructType("JOBOBJECT_BASIC_UI_RESTRICTIONS", [
++        { UIRestrictionsClass: win32.DWORD },
++      ])();
++      ui.UIRestrictionsClass = 0xff;
++      ok = libc.SetInformationJobObject(
++        this.jobHandle,
++        4 /* JobObjectBasicUIRestrictions */,
++        ctypes.cast(ui.address(), ctypes.voidptr_t),
++        ui.constructor.size
++      );
++      if (!ok) {
++        errorMessage = `Failed to set job UI limits: 0x${(
++          ctypes.winLastError || 0
++        ).toString(16)}`;
++        libc.TerminateProcess(procInfo.hProcess, TERMINATE_EXIT_CODE);
++      }
++    }
++
+     if (ok) {
+       ok = libc.AssignProcessToJobObject(this.jobHandle, procInfo.hProcess);
+       if (!ok) {

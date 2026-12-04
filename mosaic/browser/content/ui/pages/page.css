@@ -1,0 +1,27 @@
+/* What every page of ours in a tab starts from (the new tab page, settings,
+   downloads, history, extensions, passwords, welcome): the pages' own
+   colours over the window's (../theme.css, linked before this), and the few
+   rules they all have. Each page's own stylesheet comes after. */
+
+:root {
+  --bg: #ffffff;
+  --muted: #6b7078;
+  --hover: rgba(0, 0, 0, 0.05);
+  --press: rgba(0, 0, 0, 0.09);
+  --field: #f1f3f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #2a2a2e;
+    --muted: #a0a0a8;
+    --hover: rgba(255, 255, 255, 0.06);
+    --press: rgba(255, 255, 255, 0.11);
+    --field: #1f1f22;
+  }
+}
+
+* { box-sizing: border-box; }
+ /* (rows are flex boxes) */
+
+html, body { margin: 0; }

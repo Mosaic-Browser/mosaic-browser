@@ -1,0 +1,28 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# chrome://mosaic/content/: our interface (ui/), the window's code
+# (window/), what's shared between windows (modules/), and what runs in
+# pages' own processes (actors/, also as resource://mosaic/, as Firefox's
+# own actors are loaded), and its text in each language (locales/: Fluent
+# files, L10n.sys.mjs). And the bookmarks a new profile starts with: ours
+# (none) in place of Firefox's "Mozilla Firefox" folder; the bar for
+# while a screen is shared, ours (ui/indicator.*) in place of Firefox's;
+# and screenshots' picker, preview and overlay in our look (ui/screenshots/,
+# each over Firefox's own sheet, read from where it's packed).
+
+browser.jar:
+% content mosaic %content/mosaic/
+% resource mosaic %content/mosaic/
+% override chrome://browser/content/default-bookmarks.html chrome://mosaic/content/default-bookmarks.html
+% override chrome://browser/content/webrtcIndicator.xhtml chrome://mosaic/content/ui/indicator.xhtml
+% override chrome://browser/content/screenshots/screenshots-buttons.css chrome://mosaic/content/ui/screenshots/buttons.css
+% override chrome://browser/content/screenshots/screenshots-preview.css chrome://mosaic/content/ui/screenshots/preview.css
+% override chrome://browser/content/screenshots/overlay/overlay.css chrome://mosaic/content/ui/screenshots/overlay.css
+    content/mosaic/default-bookmarks.html     (content/default-bookmarks.html)
+    content/mosaic/ui/                        (content/ui/**)
+    content/mosaic/window/                    (content/window/**)
+    content/mosaic/modules/                   (content/modules/**)
+    content/mosaic/actors/                    (content/actors/**)
+    content/mosaic/locales/                   (locales/**)

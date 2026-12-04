@@ -1,0 +1,433 @@
+/* The welcome page: one step at a time in a card in the middle of the page,
+   its picture on one side and its words on the other (stacked, narrow);
+   under it, Skip, a dot for each step, Back and Next. The pictures are
+   drawn in the page's own colours, the accent picking out what each is
+   about. */
+
+:root {
+  --card: #f7f8fa;
+  --track: rgba(0, 0, 0, 0.16);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --good: #1d8a4f;
+  /* The pictures: a window, its bars, its panes, the lines of a page. */
+  --art-area: color-mix(in srgb, var(--accent) 7%, var(--card));
+  --art-window: #ffffff;
+  --art-bar: #eceef1;
+  --art-pane: #f6f7f9;
+  --art-line: rgba(0, 0, 0, 0.12);
+  --art-stroke: rgba(0, 0, 0, 0.14);
+  --sandbox: #c78a00;
+  --private: #d23b3b;
+  --tor: #7b4fd6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #313136;
+    --track: rgba(255, 255, 255, 0.2);
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+    --good: #5bd08c;
+    --art-area: color-mix(in srgb, var(--accent) 7%, #2c2c31);
+    --art-window: #3a3a40;
+    --art-bar: #2f2f34;
+    --art-pane: #44444b;
+    --art-line: rgba(255, 255, 255, 0.14);
+    --art-stroke: rgba(255, 255, 255, 0.1);
+    --sandbox: #f0c060;
+    --private: #ff7d75;
+    --tor: #a98bfa;
+  }
+}
+
+[hidden] { display: none !important; }
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 520px at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Never taller than the window: the controls under a step stay in sight,
+   whatever the window's height and however much a language takes to say
+   it; a step with more than fits scrolls within its card (.words). */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: min(980px, 100% - 32px);
+  max-height: 100vh;
+  padding: 40px 0;
+}
+.controls { flex: none; }
+
+/* ---- A step ---- */
+
+.stage {
+  display: flex;
+  flex: 0 1 auto;
+  min-height: min(480px, 100vh - 160px);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 48px -24px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+  animation: in-forward 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.step.backward { animation-name: in-backward; }
+.step.wide { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+@keyframes in-forward {
+  from { opacity: 0; transform: translateX(calc(18px * var(--dir))); }
+}
+@keyframes in-backward {
+  from { opacity: 0; transform: translateX(calc(-18px * var(--dir))); }
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 36px;
+  background: var(--art-area);
+}
+.art svg { width: 100%; max-width: 400px; height: auto; overflow: visible; }
+.art .logo {
+  width: 168px;
+  height: 168px;
+  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--accent) 30%, transparent));
+}
+
+/* (In the middle of its column while it fits; from the top, and scrolling,
+   once it doesn't: "safe", so its start is never cut off.) */
+.words {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  padding: 48px 52px 44px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.words > * { flex: none; }
+/* A short window (a 768 px screen): less room round the card and in it, so
+   more of a step shows before it has to scroll. */
+@media (max-height: 760px) {
+  .intro { gap: 14px; padding: 18px 0; }
+  .stage { min-height: min(480px, 100vh - 104px); }
+  .art { padding: 24px; }
+  .words { gap: 10px; padding: 26px 44px 24px; }
+  .words h1 { font-size: 24px; }
+  .words .lead { font-size: 14px; line-height: 1.45; }
+  .words .points { gap: 7px; }
+  .words .points.keyed { gap: 7px 16px; }
+}
+.count {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.points li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+/* Keys: a column as wide as the widest of them, what they do beside it. */
+.points.keyed {
+  display: grid;
+  /* (No wider than two fifths of the column: keys with long names, in some
+     languages, go onto a second line rather than squeeze what they do.) */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+}
+.points.keyed li { display: contents; }
+.points .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.points .bullet {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--bg);
+  font: 600 12px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* ---- Controls ---- */
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.button:hover { background: var(--hover); }
+.button:active { background: var(--press); }
+.button:disabled { opacity: 0.5; cursor: default; background: var(--bg); }
+.button.primary {
+  min-width: 96px;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.button.primary:hover { filter: brightness(1.08); }
+.button.small { height: 32px; padding: 0 14px; white-space: nowrap; }
+.link {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.link:hover { color: var(--text); text-decoration: underline; }
+.link:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 4px;
+}
+.controls .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.controls #skip { justify-self: start; }
+.dots { display: flex; gap: 8px; }
+.dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--track);
+  cursor: pointer;
+  transition: width 0.2s, background-color 0.2s;
+  white-space: nowrap;
+}
+.dots button[aria-selected='true'] { width: 24px; background: var(--accent); }
+.dots button:disabled { cursor: default; }
+/* Importing alone: no steps around it. */
+body.alone .controls { grid-template-columns: 1fr auto; }
+body.alone .dots, body.alone #skip, body.alone #back { display: none; }
+
+/* ---- The pictures ---- */
+
+.art .window { fill: var(--art-window); stroke: var(--art-stroke); }
+.art .bar { fill: var(--art-bar); }
+.art .pane { fill: var(--art-pane); }
+.art .line { fill: var(--art-line); }
+.art .tab { fill: var(--art-pane); }
+.art .tab.on { fill: var(--art-window); stroke: var(--art-stroke); }
+.art .accent { fill: var(--accent); }
+.art .accent-soft { fill: var(--accent-soft); }
+.art .outline { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.art .stroke { fill: none; stroke: var(--art-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art .accent-stroke { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.art .sandbox { fill: var(--sandbox); }
+.art .sandbox-line { fill: none; stroke: var(--sandbox); stroke-width: 2.5; }
+.art .sandbox-soft { fill: color-mix(in srgb, var(--sandbox) 16%, transparent); }
+.art .dot { fill: var(--muted); }
+.art .frost { fill: color-mix(in srgb, var(--art-window) 72%, transparent); stroke: var(--art-stroke); }
+.art .stop-accent { stop-color: var(--accent); stop-opacity: 0.55; }
+.art .stop-tor { stop-color: var(--tor); stop-opacity: 0.35; }
+.art .tick { fill: none; stroke: #ffffff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.art .tick.big { stroke-width: 11; }
+.art .private { fill: var(--private); }
+.art .private-line { fill: none; stroke: var(--private); stroke-width: 2.5; }
+.art .tor { fill: var(--tor); }
+.art .white { fill: #ffffff; }
+.art .blocked { fill: color-mix(in srgb, var(--danger) 16%, transparent); stroke: var(--danger); stroke-width: 1.5; }
+.art .blocked-x { stroke: var(--danger); stroke-width: 2.5; stroke-linecap: round; }
+.art .shadow { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18)); }
+
+/* ---- The security level, the first time ---- */
+
+/* (Room for the levels' words, so a longer language still fits a laptop's
+   window: the picture narrower, the words less padded.) */
+.step[data-step='security'] { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+.step[data-step='security'] .art { padding: 28px; }
+.step[data-step='security'] .words { gap: 12px; padding: 36px 44px 34px; }
+
+.levels {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.level {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.level:first-child { border-top: 0; }
+.level:hover { background: var(--hover); }
+.level:has(input:checked) { background: var(--accent-soft); }
+.level input { flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+.level .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.level .name { font-weight: 600; }
+.level .about { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+/* ---- Importing ---- */
+
+/* Which browser, what of it, its passwords' file, Import: apart as the
+   words above are. */
+.import-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+.import-body .actions { margin-top: 2px; }
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  max-height: 176px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.source:first-child { border-top: 0; }
+.source:hover { background: var(--hover); }
+.source:has(input:checked) { background: var(--accent-soft); }
+.source input { margin: 0; accent-color: var(--accent); }
+.source img { width: 28px; height: 28px; object-fit: contain; }
+.source .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.source .name span { color: var(--muted); font-weight: 400; }
+.source .when { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0 2px; }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.check:has(input:disabled) { color: var(--muted); cursor: default; }
+.note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.note strong { color: var(--text); font-weight: 600; }
+.note .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.note .button, .note .check { color: var(--text); }
+.file { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.results { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.results li { display: flex; align-items: baseline; gap: 10px; }
+.results .mark { flex: none; width: 16px; text-align: center; font-weight: 700; }
+.results .ok .mark { color: var(--good); }
+.results .not .mark { color: var(--danger); }
+.results .doing .mark { color: var(--muted); }
+.results .why { color: var(--muted); }
+.searching { color: var(--muted); }
+
+/* ---- Narrow: the picture over the words ---- */
+
+@media (max-width: 760px) {
+  .step, .step.wide { grid-template-columns: 1fr; }
+  .art { padding: 24px; }
+  .art svg { max-width: 300px; }
+  .art .logo { width: 112px; height: 112px; }
+  .words { padding: 28px 24px; }
+  h1 { font-size: 24px; }
+  .stage { min-height: 0; }
+}
+
+@media (forced-colors) {
+  .dots button { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .dots button[aria-selected='true'] { border-color: Highlight; background: Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step { animation: none; }
+  .dots button { transition: none; }
+}

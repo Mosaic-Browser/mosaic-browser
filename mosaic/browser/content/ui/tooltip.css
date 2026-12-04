@@ -1,0 +1,99 @@
+/* A hint for a button: a small pill in the colours of the tab menu
+   (ui/menu.css), with its keyboard shortcut, if any, quieter beside it. */
+:root {
+  --pad: 8px; /* room round it for the shadow; keep in sync with TIP_PAD in window/common.mjs */
+  --panel: #ffffff;
+  --muted: #6b7078;
+  --line: rgba(0, 0, 0, 0.1);
+  --key: #eef0f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #2f2f34;
+    --muted: #a0a0a8;
+    --line: rgba(255, 255, 255, 0.1);
+    --key: #3a3a40;
+  }
+}
+
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  padding: var(--pad);
+  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* Its own size, not squeezed by the view's (which is fitted to it after). */
+  width: max-content;
+  max-width: 300px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+  white-space: pre-line; /* a hint can have a second line (a page's address, say) */
+  transform-origin: var(--origin, top center);
+  transition: opacity 110ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#tip.hidden {
+  opacity: 0;
+  transform: translateY(var(--from, -3px)) scale(0.98);
+  transition: none;
+}
+
+.keys {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--key);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.keys:empty, .after:empty { display: none; }
+
+/* A notice from the browser: bigger, and the keys read as part of it. */
+#tip.notice {
+  gap: 6px;
+  max-width: 560px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  /* (A long name wraps, rather than pushing the keys out of it.) */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#tip.notice .text, #tip.notice .after { min-width: 0; }
+#tip.notice .keys {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tip { transition: none; }
+}
+
+/* Windows' high contrast themes: its colours, edged in its text colour. */
+@media (forced-colors) {
+  :root {
+    --panel: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --key: Canvas;
+  }
+  #tip { box-shadow: none; }
+}

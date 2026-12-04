@@ -1,0 +1,149 @@
+/* The copy of a dragged tab that follows the pointer (window/moving.mjs):
+   a see-through version of the selected tab joined to a picture of its page,
+   like a small window, lifted off the screen with a soft shadow. */
+:root {
+  --pad: 20px; /* room round it for the shadow; keep in sync with GHOST_PAD in window/moving.mjs */
+  --inset: 6px; /* round the page picture; keep in sync with GHOST_CARD_INSET there */
+  --radius: 8px;
+  --page: #f1f2f4; /* where there's no picture of the page */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1f1f22;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+/* (Laid out from the left in a right-to-left language too, as the window
+   places it: the tab's left edge where it was held from, moving.mjs; the
+   tab's own insides run its language's way.) */
+#ghost {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  direction: ltr;
+  color: var(--text);
+  opacity: 0.85;
+  /* One shadow for the tab and card together, so there's no seam where they join. */
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+}
+/* It appears at full strength as the drag starts, with no fade. */
+#ghost.hidden { opacity: 0; }
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+}
+:root:dir(rtl) #ghost .tab { direction: rtl; }
+/* Just a tab (no picture): a pill. */
+#ghost:not(.with-card) .tab { border-radius: var(--radius); }
+
+/* The curve from the tab's right side out onto the card. */
+.tab::after {
+  content: "";
+  position: absolute;
+  right: calc(-1 * var(--radius));
+  bottom: 0;
+  width: var(--radius);
+  height: var(--radius);
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--radius) - 0.5px), var(--surface) var(--radius));
+}
+#ghost:not(.with-card) .tab::after { display: none; }
+
+/* From a pane bar, whose tabs are a little smaller. */
+#ghost.compact .tab {
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.favicon {
+  display: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.compact .favicon { width: 14px; height: 14px; }
+#ghost.has-icon .favicon { display: block; }
+
+.map {
+  display: none;
+  flex: none;
+  width: 20px;
+  height: 14px;
+}
+#ghost.split .map { display: block; }
+.map rect { fill: currentColor; opacity: 0.4; }
+.map rect.focused { fill: var(--accent); opacity: 1; }
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+  text-align: match-parent; /* (at the tab's start, whichever way it runs itself: dir="auto") */
+}
+.title:dir(rtl) { mask-image: linear-gradient(to left, #000 85%, transparent); }
+
+/* The page: square at the top left, where the tab sits on it. */
+.card {
+  display: none;
+  padding: var(--inset);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  background: var(--surface);
+}
+#ghost.with-card .card { display: block; }
+
+.pages { position: relative; }
+.pages > div {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--page);
+}
+.pages img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+  transition: opacity 60ms ease; /* a frame or two after the tab: softened, not delayed */
+}
+.pages img.loaded { opacity: 1; }
+
+/* Windows' high contrast themes: its colours, edged in its text colour
+   instead of the shadow (tab and card as one). */
+@media (forced-colors) {
+  :root {
+    --surface: Canvas;
+    --page: Canvas;
+    --text: CanvasText;
+    --accent: Highlight;
+  }
+  #ghost {
+    filter: drop-shadow(1px 0 0 CanvasText) drop-shadow(-1px 0 0 CanvasText)
+      drop-shadow(0 1px 0 CanvasText) drop-shadow(0 -1px 0 CanvasText);
+  }
+}

@@ -1,0 +1,918 @@
+<!doctype html>
+<!--
+  The settings page: its sections, each control named by the setting it shows
+  (data-setting). Drawn by its scripts (settings/), styled by settings.css; its way to its
+  window is bridge/settings.js (over ../bridge/bridge.js). Shares
+  ../vendor/codemirror.js. Its text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: page-icon: cached-favicon: moz-remote-image: moz-page-thumb: moz-icon: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="settings-page-title"></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236ea1ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z'/%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="sections.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="localization" href="mosaic/settings.ftl">
+</head>
+<body>
+  <!-- Every setting (modules/Settings.sys.mjs), by section down the side, as in
+       Chrome, Edge and Brave; the search finds them in any section. Each
+       control says what it changes (data-setting, data-act); the page's scripts
+       (settings/) fill them in and keep them up to date. -->
+  <nav id="nav" data-l10n-id="settings-nav">
+    <h1 data-l10n-id="settings-heading"></h1>
+    <a href="#general" data-section="general">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z"/><circle cx="8" cy="8" r="2"/></svg>
+      <span data-l10n-id="settings-nav-general"></span>
+    </a>
+    <a href="#tabs" data-section="tabs">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12M8 6v7"/></svg>
+      <span data-l10n-id="settings-nav-tabs"></span>
+    </a>
+    <a href="#sidebar" data-section="sidebar">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M10 3v10"/></svg>
+      <span data-l10n-id="settings-nav-sidebar"></span>
+    </a>
+    <a href="#panels" data-section="panels">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3 7 13"/></svg>
+      <span data-l10n-id="settings-nav-panels"></span>
+    </a>
+    <a href="#shortcuts" data-section="shortcuts">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5" rx="1.75"/><path d="M4 6.75h.01M6.67 6.75h.01M9.33 6.75h.01M12 6.75h.01M4.5 9.75h7"/></svg>
+      <span data-l10n-id="settings-nav-shortcuts"></span>
+    </a>
+    <a href="#privacy" data-section="privacy">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 13 3.5v4.25c0 3-2.1 5.4-5 6.5-2.9-1.1-5-3.5-5-6.5V3.5z"/></svg>
+      <span data-l10n-id="settings-nav-privacy"></span>
+    </a>
+    <a href="#adblock" data-section="adblock">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m3.75 12.25 8.5-8.5"/></svg>
+      <span data-l10n-id="settings-nav-adblock"></span>
+    </a>
+    <a href="#sites" data-section="sites">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.9 1.7 1.9 10.3 0 12M8 2c-1.9 1.7-1.9 10.3 0 12"/></svg>
+      <span data-l10n-id="settings-nav-sites"></span>
+    </a>
+    <a href="#languages" data-section="languages">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75"/><path d="m8.5 14 2.5-6 2.5 6M9.25 12.25h3.5"/></svg>
+      <span data-l10n-id="settings-nav-languages"></span>
+    </a>
+    <a href="#downloads" data-section="downloads">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>
+      <span data-l10n-id="settings-nav-downloads"></span>
+    </a>
+    <a href="#newtab" data-section="newtab">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M8 5.75v4.5M5.75 8h4.5"/></svg>
+      <span data-l10n-id="settings-nav-newtab"></span>
+    </a>
+    <a href="#about" data-section="about">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.5V11M8 5.25v.01"/></svg>
+      <span data-l10n-id="settings-nav-about"></span>
+    </a>
+  </nav>
+
+  <main id="main">
+    <div class="top">
+      <label class="search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+        <input id="search" type="search" data-l10n-id="settings-search" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+    <p id="nothing" class="nothing" hidden></p>
+
+    <!-- ---- General ---- -->
+    <section id="general" data-l10n-id="settings-section-general" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-appearance"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-theme-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-theme-name"></div><div class="about" data-l10n-id="settings-theme-about"></div></div>
+          <div class="segmented" role="radiogroup" data-l10n-id="settings-theme-choice" data-setting="theme">
+            <button type="button" role="radio" data-value="system" data-l10n-id="settings-theme-system"></button>
+            <button type="button" role="radio" data-value="light" data-l10n-id="settings-theme-light"></button>
+            <button type="button" role="radio" data-value="dark" data-l10n-id="settings-theme-dark"></button>
+          </div>
+        </div>
+        <div class="row" data-l10n-id="settings-accent-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-accent-name"></div><div class="about" data-l10n-id="settings-accent-about"></div></div>
+          <div id="accent" class="swatches" role="radiogroup" data-l10n-id="settings-accent-choice"></div>
+        </div>
+      </div>
+      <h2 data-l10n-id="settings-startup"></h2>
+      <div class="card" role="radiogroup" data-l10n-id="settings-startup-choice" data-setting="startup">
+        <label class="row check" data-l10n-id="settings-startup-restore-row" data-l10n-attrs="data-keywords">
+          <input type="radio" name="startup" value="restore">
+          <div class="text"><div class="name" data-l10n-id="settings-startup-restore-name"></div><div class="about" data-l10n-id="settings-startup-restore-about"></div></div>
+        </label>
+        <label class="row check" data-l10n-id="settings-startup-newtab-row" data-l10n-attrs="data-keywords">
+          <input type="radio" name="startup" value="newtab">
+          <div class="text"><div class="name" data-l10n-id="settings-startup-newtab-name"></div><div class="about" data-l10n-id="settings-startup-newtab-about"></div></div>
+        </label>
+      </div>
+      <h2 data-l10n-id="settings-default-browser"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-default-browser-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-default-browser-name"></div><div class="about" id="default-browser"></div></div>
+          <button type="button" class="button" data-act="make-default" id="make-default" data-l10n-id="settings-make-default"></button>
+        </div>
+        <div class="row" data-l10n-id="settings-external-links-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-external-links-name"></div><div class="about" data-l10n-id="settings-external-links-about"></div></div>
+          <select class="select" data-setting="externalLinks" data-l10n-id="settings-external-links-choice">
+            <option value="normal" data-l10n-id="settings-external-links-normal"></option>
+            <option value="sandbox" data-l10n-id="settings-external-links-sandbox"></option>
+            <option value="private" data-l10n-id="settings-external-links-private"></option>
+            <option value="tor" data-l10n-id="settings-external-links-tor"></option>
+            <option value="ask" data-l10n-id="settings-external-links-ask"></option>
+          </select>
+        </div>
+      </div>
+      <h2 data-l10n-id="settings-address-bar"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-engine-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-engine-name"></div><div class="about" data-l10n-id="settings-engine-about"></div></div>
+          <select id="engine" class="select" data-setting="searchEngine" data-l10n-id="settings-engine-choice"></select>
+        </div>
+        <label class="row" data-l10n-id="settings-suggestions-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-suggestions-name"></div><div class="about" data-l10n-id="settings-suggestions-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="searchSuggestions">
+        </label>
+        <label class="row" data-l10n-id="settings-completion-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-completion-name"></div><div class="about" data-l10n-id="settings-completion-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="addressCompletion">
+        </label>
+      </div>
+      <h2 data-l10n-id="settings-toolbar"></h2>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-downloads-button-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-downloads-button-name"></div><div class="about" data-l10n-id="settings-downloads-button-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="downloadsPinned">
+        </label>
+        <label class="row" data-l10n-id="settings-bookmarks-bar-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-bookmarks-bar-name"></div><div class="about" data-l10n-id="settings-bookmarks-bar-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="bookmarksBar">
+        </label>
+        <div class="row" data-l10n-id="settings-media-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-media-name"></div><div class="about" data-l10n-id="settings-media-about"></div></div>
+          <select class="select" data-setting="mediaControls" data-l10n-id="settings-media-choice">
+            <option value="strip" data-l10n-id="settings-media-strip"></option>
+            <option value="sidebar" data-l10n-id="settings-media-sidebar"></option>
+            <option value="off" data-l10n-id="settings-media-off"></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-screenshot-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-screenshot-name"></div><div class="about" data-l10n-id="settings-screenshot-about"></div></div>
+          <select class="select" data-setting="screenshotButton" data-l10n-id="settings-screenshot-choice">
+            <option value="off" data-l10n-id="settings-screenshot-off"></option>
+            <option value="toolbar" data-l10n-id="settings-screenshot-toolbar"></option>
+            <option value="address" data-l10n-id="settings-screenshot-address"></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-button-order-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-button-order-name"></div><div class="about" data-l10n-id="settings-button-order-about"></div></div>
+          <button type="button" class="button" data-act="reset-button-order" id="reset-order" data-l10n-id="settings-button-order-reset"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- Tabs and panes ---- -->
+    <section id="tabs" data-l10n-id="settings-section-tabs" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-tabs"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-opened-tabs-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-opened-tabs-name"></div><div class="about" data-l10n-id="settings-opened-tabs-about"></div></div>
+          <select class="select" data-setting="openedTabs" data-l10n-id="settings-opened-tabs-choice">
+            <option value="after" data-l10n-id="settings-opened-tabs-after"></option>
+            <option value="next" data-l10n-id="settings-opened-tabs-next"></option>
+            <option value="end" data-l10n-id="settings-opened-tabs-end"></option>
+          </select>
+        </div>
+        <label class="row" data-l10n-id="settings-rest-tabs-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-rest-tabs-name"></div><div class="about" data-l10n-id="settings-rest-tabs-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="restTabs">
+        </label>
+        <!-- (Shown while sleeping tabs are on.) -->
+        <div class="row" id="hibernate-row" data-l10n-id="settings-hibernate-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-hibernate-name"></div><div class="about" data-l10n-id="settings-hibernate-about"></div></div>
+          <div class="duration" data-setting="hibernateAfter">
+            <input type="number" class="number" min="1" max="9999" step="1" required data-l10n-id="settings-hibernate-number">
+            <select class="select" data-l10n-id="settings-hibernate-unit">
+              <option value="seconds" data-l10n-id="settings-unit-seconds"></option>
+              <option value="minutes" data-l10n-id="settings-unit-minutes"></option>
+              <option value="hours" data-l10n-id="settings-unit-hours"></option>
+            </select>
+          </div>
+        </div>
+        <div class="row" id="sleep-row" data-l10n-id="settings-sleep-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sleep-name"></div><div class="about" data-l10n-id="settings-sleep-about"><span id="sleep-first" data-l10n-name="first" hidden></span></div></div>
+          <div class="duration" data-setting="sleepAfter">
+            <input type="number" class="number" min="1" max="9999" step="1" required data-l10n-id="settings-sleep-number">
+            <select class="select" data-l10n-id="settings-sleep-unit">
+              <option value="seconds" data-l10n-id="settings-unit-seconds"></option>
+              <option value="minutes" data-l10n-id="settings-unit-minutes"></option>
+              <option value="hours" data-l10n-id="settings-unit-hours"></option>
+            </select>
+          </div>
+        </div>
+        <label class="row" data-l10n-id="settings-keep-asleep-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-keep-asleep-name"></div><div class="about" data-l10n-id="settings-keep-asleep-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="keepAsleep">
+        </label>
+        <div class="row" data-l10n-id="settings-volume-step-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-volume-step-name"></div><div class="about" data-l10n-id="settings-volume-step-about"></div></div>
+          <select class="select" data-setting="volumeStep" data-l10n-id="settings-volume-step-choice">
+            <option value="1" data-l10n-id="settings-percent" data-l10n-args='{"value": 1}'></option>
+            <option value="2" data-l10n-id="settings-percent" data-l10n-args='{"value": 2}'></option>
+            <option value="5" data-l10n-id="settings-percent" data-l10n-args='{"value": 5}'></option>
+            <option value="10" data-l10n-id="settings-percent" data-l10n-args='{"value": 10}'></option>
+            <option value="20" data-l10n-id="settings-percent" data-l10n-args='{"value": 20}'></option>
+            <option value="25" data-l10n-id="settings-percent" data-l10n-args='{"value": 25}'></option>
+          </select>
+        </div>
+      </div>
+      <h2 data-l10n-id="settings-split-panes"></h2>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-scrollable-tabs-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-scrollable-tabs-name"></div><div class="about" data-l10n-id="settings-scrollable-tabs-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="scrollableTabs">
+        </label>
+        <!-- (Shown while scrollable tabs are on.) -->
+        <div class="row" id="volume-key-row" data-l10n-id="settings-volume-key-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-volume-key-name"></div><div class="about" data-l10n-id="settings-volume-key-about"></div></div>
+          <select class="select" data-setting="volumeKey" data-l10n-id="settings-volume-key-choice">
+            <option value="ctrl" data-l10n-id="settings-key-ctrl"></option>
+            <option value="shift" data-l10n-id="settings-key-shift"></option>
+            <option value="alt" data-l10n-id="settings-key-alt"></option>
+          </select>
+        </div>
+        <label class="row" data-l10n-id="settings-video-sandbox-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-video-sandbox-name"></div><div class="about" data-l10n-id="settings-video-sandbox-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="videoInPaneInSplits">
+        </label>
+      </div>
+    </section>
+
+    <!-- ---- Keyboard shortcuts (settings/shortcuts.js: renderShortcuts) ---- -->
+    <section id="shortcuts" data-l10n-id="settings-section-shortcuts" data-l10n-attrs="data-title">
+      <h2 class="first" data-l10n-id="settings-shortcuts"></h2>
+      <p class="lead" data-l10n-id="settings-shortcuts-lead"></p>
+      <div id="shortcut-groups"></div>
+      <div class="under">
+        <button type="button" class="button" id="shortcuts-reset" data-act="shortcuts-reset-all" data-l10n-id="settings-shortcuts-reset"></button>
+      </div>
+    </section>
+
+    <!-- ---- Privacy and security ---- -->
+    <section id="sidebar" data-l10n-id="settings-section-sidebar" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-sidebar"></h2>
+      <div class="card">
+        <!-- The sidebar at all: off, everything under it is hidden here (settings/controls.js). -->
+        <label class="row" data-l10n-id="settings-sidebar-enabled-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-enabled-name"></div><div class="about" data-l10n-id="settings-sidebar-enabled-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.enabled">
+        </label>
+        <div class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-side-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-side-name"></div><div class="about" data-l10n-id="settings-sidebar-side-about"></div></div>
+          <div class="segmented" role="radiogroup" data-l10n-id="settings-sidebar-side-choice" data-setting="sidebar.side">
+            <button type="button" role="radio" data-value="left" data-l10n-id="settings-sidebar-left"></button>
+            <button type="button" role="radio" data-value="right" data-l10n-id="settings-sidebar-right"></button>
+          </div>
+        </div>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-pinned-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-pinned-name"></div><div class="about" data-l10n-id="settings-sidebar-pinned-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.pinned">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-auto-hide-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-auto-hide-name"></div><div class="about" data-l10n-id="settings-sidebar-auto-hide-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.autoHide">
+        </label>
+        <div class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-peek-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-peek-name"></div><div class="about" data-l10n-id="settings-sidebar-peek-about"></div></div>
+          <div class="segmented" role="radiogroup" data-l10n-id="settings-sidebar-peek-choice" data-setting="sidebar.peek">
+            <button type="button" role="radio" data-value="always" data-l10n-id="settings-sidebar-peek-always"></button>
+            <button type="button" role="radio" data-value="splits" data-l10n-id="settings-sidebar-peek-splits"></button>
+            <button type="button" role="radio" data-value="never" data-l10n-id="settings-sidebar-peek-never"></button>
+          </div>
+        </div>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-split-button-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-split-button-name"></div><div class="about" data-l10n-id="settings-sidebar-split-button-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.splitButton">
+        </label>
+      </div>
+      <h2 data-needs="sidebar" data-l10n-id="settings-sidebar-panels"></h2>
+      <div class="card" data-needs="sidebar">
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-bookmarks-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-bookmarks-name"></div><div class="about" data-l10n-id="settings-sidebar-bookmarks-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.bookmarks">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-history-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-history-name"></div><div class="about" data-l10n-id="settings-sidebar-history-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.history">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-downloads-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-downloads-name"></div><div class="about" data-l10n-id="settings-sidebar-downloads-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.downloads">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-tabs-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-tabs-name"></div><div class="about" data-l10n-id="settings-sidebar-tabs-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.tabs">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-notes-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-notes-name"></div><div class="about" data-l10n-id="settings-sidebar-notes-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.notes">
+        </label>
+      </div>
+      <p class="hint" data-needs="sidebar" data-l10n-id="settings-sidebar-hint"><a href="#panels" data-l10n-name="panels"></a></p>
+    </section>
+
+    <section id="panels" data-l10n-id="settings-section-panels" data-l10n-attrs="data-title">
+      <div id="panels-list">
+        <h2 data-l10n-id="settings-panels-yours"></h2>
+        <p class="lead" data-l10n-id="settings-panels-lead"></p>
+        <div class="card" id="panels-card"></div>
+        <h2 data-l10n-id="settings-panels-new"></h2>
+        <div class="card" id="panels-templates"></div>
+      </div>
+      <div id="panel-editor" hidden>
+        <a class="back-link" href="#panels"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 4.5 6.25 8l3.5 3.5"/></svg><span data-l10n-id="settings-panel-back"></span></a>
+        <h2 id="panel-heading"></h2>
+        <div class="card">
+          <label class="row">
+            <div class="text"><div class="name" data-l10n-id="settings-panel-name"></div><div class="about" data-l10n-id="settings-panel-name-about"></div></div>
+            <input type="text" class="field" id="panel-name" maxlength="60" spellcheck="false" autocomplete="off">
+          </label>
+          <label class="row">
+            <div class="text"><div class="name" data-l10n-id="settings-panel-icon"></div><div class="about" data-l10n-id="settings-panel-icon-about"></div></div>
+            <input type="text" class="field short" id="panel-icon" maxlength="8" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="row">
+            <div class="text"><div class="name" data-l10n-id="settings-panel-runs"></div><div class="about" id="panel-runs-about"></div></div>
+            <div class="segmented" role="radiogroup" data-l10n-id="settings-panel-runs-choice" id="panel-runs">
+              <button type="button" role="radio" data-value="tab" data-l10n-id="settings-panel-runs-tab"></button>
+              <button type="button" role="radio" data-value="running" data-l10n-id="settings-panel-runs-running"></button>
+            </div>
+          </div>
+          <label class="row">
+            <div class="text"><div class="name" data-l10n-id="settings-panel-access-name"></div><div class="about" data-l10n-id="settings-panel-access-about"></div></div>
+            <input type="checkbox" class="toggle" id="panel-access">
+          </label>
+        </div>
+        <div class="code-tabs" role="tablist" data-l10n-id="settings-panel-code">
+          <button type="button" role="tab" data-code="html" aria-selected="true">HTML</button>
+          <button type="button" role="tab" data-code="css" aria-selected="false">CSS</button>
+          <button type="button" role="tab" data-code="js" aria-selected="false">JavaScript</button>
+        </div>
+        <div class="card code">
+          <textarea id="panel-html" data-code="html" spellcheck="false" autocomplete="off" aria-label="HTML" placeholder="&lt;h1&gt;Hello&lt;/h1&gt;"></textarea>
+          <textarea id="panel-css" data-code="css" spellcheck="false" autocomplete="off" aria-label="CSS" placeholder="body { font: 14px system-ui; }" hidden></textarea>
+          <textarea id="panel-js" data-code="js" spellcheck="false" autocomplete="off" aria-label="JavaScript" placeholder="document.querySelector('h1').textContent = 'Hi';" hidden></textarea>
+        </div>
+        <p class="hint" data-l10n-id="settings-panel-hint"></p>
+        <div class="under panel-actions">
+          <span class="done" id="panel-note" role="status"></span>
+          <button type="button" class="button danger" id="panel-delete"></button>
+          <button type="button" class="button" id="panel-export" data-l10n-id="settings-panel-export"></button>
+          <button type="button" class="button" id="panel-open" data-l10n-id="settings-panel-open"></button>
+          <button type="button" class="button primary" id="panel-save" data-l10n-id="settings-panel-save"></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" data-l10n-id="settings-section-privacy" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-clear"></h2>
+      <div class="card" id="clear">
+        <div class="row" data-l10n-id="settings-clear-range-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-clear-range-name"></div><div class="about" data-l10n-id="settings-clear-range-about"></div></div>
+          <select id="clear-range" class="select" data-l10n-id="settings-clear-range">
+            <option value="hour" data-l10n-id="settings-clear-range-hour"></option>
+            <option value="day" data-l10n-id="settings-clear-range-day"></option>
+            <option value="week" data-l10n-id="settings-clear-range-week"></option>
+            <option value="month" data-l10n-id="settings-clear-range-month"></option>
+            <option value="all" selected data-l10n-id="settings-clear-range-all"></option>
+          </select>
+        </div>
+        <label class="row check" data-l10n-id="settings-clear-history-row" data-l10n-attrs="data-keywords">
+          <input type="checkbox" data-clear="history" checked>
+          <div class="text"><div class="name" data-l10n-id="settings-clear-history-name"></div><div class="about" data-l10n-id="settings-clear-history-about-downloads"></div></div>
+        </label>
+        <label class="row check" data-l10n-id="settings-clear-downloads-row" data-l10n-attrs="data-keywords">
+          <input type="checkbox" data-clear="downloads" checked>
+          <div class="text"><div class="name" data-l10n-id="settings-clear-downloads-name"></div><div class="about" data-l10n-id="settings-clear-downloads-about"></div></div>
+        </label>
+        <label class="row check" data-l10n-id="settings-clear-cookies-row" data-l10n-attrs="data-keywords">
+          <input type="checkbox" data-clear="cookies">
+          <div class="text"><div class="name" data-l10n-id="settings-clear-cookies-name"></div><div class="about" data-l10n-id="settings-clear-cookies-about"></div></div>
+        </label>
+        <label class="row check" data-l10n-id="settings-clear-cache-row" data-l10n-attrs="data-keywords">
+          <input type="checkbox" data-clear="cache" checked>
+          <div class="text"><div class="name" data-l10n-id="settings-clear-cache-name"></div><div class="about" data-l10n-id="settings-clear-cache-about"></div></div>
+        </label>
+        <div class="row actions">
+          <span id="clear-done" class="done" role="status"></span>
+          <button type="button" class="button primary" id="clear-now" data-l10n-id="settings-clear-now"></button>
+        </div>
+      </div>
+      <h2 data-l10n-id="settings-ads"></h2>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-shields-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-shields-name"></div><div class="about" data-l10n-id="settings-shields-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="shieldsEnabled">
+        </label>
+        <a class="row link" href="#adblock" data-l10n-id="settings-adblock-link-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-adblock-link-name"></div><div class="about" data-l10n-id="settings-adblock-link-about"></div></div>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.25 4.5 3.5 3.5-3.5 3.5"/></svg>
+        </a>
+        <a class="row link" href="#sites">
+          <div class="text"><div class="name" data-l10n-id="settings-sites-link-name"></div><div class="about" data-l10n-id="settings-sites-link-about"></div></div>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.25 4.5 3.5 3.5-3.5 3.5"/></svg>
+        </a>
+      </div>
+      <h2 data-l10n-id="settings-security"></h2>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-https-only-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-https-only-name"></div><div class="about" data-l10n-id="settings-https-only-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="httpsOnly">
+        </label>
+        <label class="row" data-l10n-id="settings-google-safe-browsing-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-google-safe-browsing-name"></div><div class="about" data-l10n-id="settings-google-safe-browsing-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="googleSafeBrowsing">
+        </label>
+        <div class="row" data-l10n-id="settings-fingerprinting-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-fingerprinting-name"></div><div class="about" data-l10n-id="settings-fingerprinting-about"></div></div>
+          <div class="segmented" role="radiogroup" data-l10n-id="settings-fingerprinting-choice" data-setting="fingerprinting">
+            <button type="button" role="radio" data-value="off" data-l10n-id="settings-fingerprinting-off"></button>
+            <button type="button" role="radio" data-value="standard" data-l10n-id="settings-fingerprinting-standard"></button>
+            <button type="button" role="radio" data-value="strict" data-l10n-id="settings-fingerprinting-strict"></button>
+          </div>
+        </div>
+        <label class="row" data-l10n-id="settings-drm-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-drm-name"></div><div class="about" data-l10n-id="settings-drm-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="protectedContent">
+        </label>
+      </div>
+      <h2 data-l10n-id="settings-dns"></h2>
+      <!-- The providers, by what they block, each group to open (settings/dns.js:
+           renderDns), then one of the user's own, and off. -->
+      <div role="radiogroup" data-l10n-id="settings-dns-choice" data-setting="secureDns">
+        <div id="dns-groups"></div>
+        <div class="card" id="dns-other">
+          <div class="row check" id="dns-own">
+            <input type="radio" name="dns" value="custom" aria-labelledby="dns-own-name" aria-describedby="dns-own-about">
+            <div class="text">
+              <div class="name" id="dns-own-name" data-l10n-id="settings-dns-custom-name"></div>
+              <div class="about" id="dns-own-about" data-l10n-id="settings-dns-own-about"></div>
+              <form class="kept-add" id="dns-own-form" novalidate>
+                <input type="text" class="field" id="dns-own-address" inputmode="url" dir="ltr" spellcheck="false" autocomplete="off" data-l10n-id="settings-dns-own-address" aria-describedby="dns-own-note">
+                <button type="submit" class="button" data-l10n-id="settings-dns-own-use"></button>
+              </form>
+              <p class="about note" id="dns-own-note" role="status"></p>
+            </div>
+          </div>
+          <label class="row check" data-l10n-id="settings-dns-off-row" data-l10n-attrs="data-keywords">
+            <input type="radio" name="dns" value="off">
+            <div class="text"><div class="name" data-l10n-id="settings-dns-off-name"></div><div class="about" data-l10n-id="settings-dns-off-about"></div></div>
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-dns-strict-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-dns-strict-name"></div><div class="about" data-l10n-id="settings-dns-strict-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="dnsStrict">
+        </label>
+      </div>
+    </section>
+
+    <!-- ---- Site settings: the list, or one site (#sites/example.com) ---- -->
+    <!-- ---- Ad blocking: the filter lists by category, each category's own
+         page (#adblock/privacy), and tracking protection (settings/adblock.js:
+         renderAdblock; settings/tracking.js: renderTracking). ---- -->
+    <section id="adblock" data-l10n-id="settings-section-adblock" data-l10n-attrs="data-title">
+      <div id="adblock-main">
+        <!-- The security level, the welcome's: asks first, as it replaces the choices below (settings/adblock.js). -->
+        <div class="card">
+          <div class="row" data-l10n-id="settings-security-level-row" data-l10n-attrs="data-keywords">
+            <div class="text"><div class="name" id="security-level-name" data-l10n-id="settings-security-level-name"></div><div class="about" id="security-level-about" data-l10n-id="settings-security-level-about"></div></div>
+            <div class="segmented" role="radiogroup" id="security-level" aria-labelledby="security-level-name" aria-describedby="security-level-about">
+              <button type="button" role="radio" data-value="maximum" data-l10n-id="settings-security-level-maximum"></button>
+              <button type="button" role="radio" data-value="balanced" data-l10n-id="settings-security-level-balanced"></button>
+              <button type="button" role="radio" data-value="minimum" data-l10n-id="settings-security-level-minimum"></button>
+              <button type="button" role="radio" data-value="none" data-l10n-id="settings-security-level-none"></button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <label class="row" data-l10n-id="settings-adblock-shields-row" data-l10n-attrs="data-keywords">
+            <div class="text"><div class="name" data-l10n-id="settings-shields-name"></div><div class="about" data-l10n-id="settings-shields-about"></div></div>
+            <input type="checkbox" class="toggle" data-setting="shieldsEnabled">
+          </label>
+        </div>
+        <h2 data-l10n-id="settings-filter-lists"></h2>
+        <p class="lead" data-l10n-id="settings-filter-lists-lead"></p>
+        <div class="card">
+          <div class="row" data-l10n-id="settings-adblock-status-row" data-l10n-attrs="data-keywords">
+            <div class="text"><div class="name" id="adblock-status"></div><div class="about" id="adblock-checked"></div></div>
+            <button type="button" class="button" id="adblock-update"></button>
+          </div>
+          <label class="row" data-l10n-id="settings-adblock-auto-row" data-l10n-attrs="data-keywords">
+            <div class="text"><div class="name" data-l10n-id="settings-adblock-auto-name"></div><div class="about" data-l10n-id="settings-adblock-auto-about"></div></div>
+            <input type="checkbox" class="toggle" data-setting="adblockAutoUpdate">
+          </label>
+          <!-- (Shown while updating automatically is on.) -->
+          <div class="row" id="adblock-every-row" data-l10n-id="settings-adblock-every-row" data-l10n-attrs="data-keywords">
+            <div class="text"><div class="name" data-l10n-id="settings-adblock-every-name"></div><div class="about" data-l10n-id="settings-adblock-every-about"></div></div>
+            <div class="duration" data-setting="adblockUpdateEvery">
+              <input type="number" class="number" min="1" max="9999" step="1" required data-l10n-id="settings-adblock-every-number">
+              <select class="select" data-l10n-id="settings-adblock-every-unit">
+                <option value="minutes" data-l10n-id="settings-adblock-every-minutes" data-l10n-args='{"count": 1}'></option>
+                <option value="hours" data-l10n-id="settings-adblock-every-hours" data-l10n-args='{"count": 1}'></option>
+                <option value="days" data-l10n-id="settings-adblock-every-days" data-l10n-args='{"count": 1}'></option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- Every list found as typed, or those on or off; otherwise the categories. -->
+        <div class="list-tools" data-view="main">
+          <label class="search">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+            <input id="adblock-find" type="search" data-l10n-id="settings-adblock-find" spellcheck="false" autocomplete="off" aria-controls="adblock-results">
+          </label>
+          <div class="segmented" role="radiogroup" id="adblock-show" data-l10n-id="settings-adblock-show">
+            <button type="button" role="radio" data-value="all" data-l10n-id="settings-adblock-show-all"></button>
+            <button type="button" role="radio" data-value="on" data-l10n-id="settings-adblock-show-on"></button>
+            <button type="button" role="radio" data-value="off" data-l10n-id="settings-adblock-show-off"></button>
+          </div>
+        </div>
+        <ul class="card" id="adblock-categories" data-l10n-id="settings-adblock-categories"></ul>
+        <!-- (Its heading only while the settings are searched: they're all found then.) -->
+        <h2 class="searched-only" data-l10n-id="settings-adblock-all-lists"></h2>
+        <ul class="card lists" id="adblock-results" data-l10n-id="settings-adblock-results" hidden></ul>
+
+        <h2 data-l10n-id="settings-tracking"></h2>
+        <p class="lead" data-l10n-id="settings-tracking-lead"></p>
+        <div class="card">
+          <label class="row" data-l10n-id="settings-tracking-on-row" data-l10n-attrs="data-keywords">
+            <div class="text"><div class="name" data-l10n-id="settings-tracking-on-name"></div><div class="about" data-l10n-id="settings-tracking-on-about"></div></div>
+            <input type="checkbox" class="toggle" data-setting="tracking.enabled">
+          </label>
+        </div>
+        <div id="tracking-options">
+          <h3 data-l10n-id="settings-tracking-general"></h3>
+          <div class="card">
+            <label class="row" data-l10n-id="settings-tracking-trackers-row" data-l10n-attrs="data-keywords">
+              <div class="text"><div class="name" data-l10n-id="settings-tracking-trackers-name"></div><div class="about" data-l10n-id="settings-tracking-trackers-about"></div></div>
+              <input type="checkbox" class="toggle" data-setting="tracking.blockTrackers">
+            </label>
+            <label class="row" data-l10n-id="settings-tracking-params-row" data-l10n-attrs="data-keywords">
+              <div class="text"><div class="name" data-l10n-id="settings-tracking-params-name"></div><div class="about" data-l10n-id="settings-tracking-params-about"></div></div>
+              <input type="checkbox" class="toggle" data-setting="tracking.stripParams">
+            </label>
+            <label class="row" data-l10n-id="settings-tracking-search-row" data-l10n-attrs="data-keywords">
+              <div class="text"><div class="name" data-l10n-id="settings-tracking-search-name"></div><div class="about" data-l10n-id="settings-tracking-search-about"></div></div>
+              <input type="checkbox" class="toggle" data-setting="tracking.hideSearchQueries">
+            </label>
+            <label class="row" data-l10n-id="settings-tracking-ask-row" data-l10n-attrs="data-keywords">
+              <div class="text"><div class="name" data-l10n-id="settings-tracking-ask-name"></div><div class="about" data-l10n-id="settings-tracking-ask-about"></div></div>
+              <input type="checkbox" class="toggle" data-setting="tracking.askNotToTrack">
+            </label>
+          </div>
+          <h3 data-l10n-id="settings-tracking-cookies"></h3>
+          <div class="card">
+            <!-- Each kind of cookie: deleted once it's this old, in minutes (0: refused). -->
+            <div class="row lifetime-row" data-l10n-id="settings-tracking-third-row" data-l10n-attrs="data-keywords">
+              <div class="text">
+                <div class="name" id="tracking-third-name" data-l10n-id="settings-tracking-third-name"></div>
+                <div class="about" data-l10n-id="settings-tracking-third-about"></div>
+                <label class="lifetime">
+                  <span data-l10n-id="settings-tracking-lifetime"></span>
+                  <input type="number" class="number" min="0" max="525600" step="1" required data-minutes="thirdPartyMinutes" aria-describedby="tracking-third-zero tracking-third-note">
+                </label>
+                <div class="about" id="tracking-third-zero" data-l10n-id="settings-tracking-third-zero"></div>
+                <div class="about note" id="tracking-third-note" data-l10n-id="settings-tracking-third-note"></div>
+              </div>
+              <input type="checkbox" class="toggle" data-setting="tracking.thirdPartyCookies" aria-labelledby="tracking-third-name">
+            </div>
+            <div class="row lifetime-row" data-l10n-id="settings-tracking-first-row" data-l10n-attrs="data-keywords">
+              <div class="text">
+                <div class="name" id="tracking-first-name"><span data-l10n-id="settings-tracking-first-name"></span> <span class="badge" data-l10n-id="settings-tracking-not-recommended"></span></div>
+                <div class="about" data-l10n-id="settings-tracking-first-about"></div>
+                <label class="lifetime">
+                  <span data-l10n-id="settings-tracking-lifetime"></span>
+                  <input type="number" class="number" min="0" max="525600" step="1" required data-minutes="firstPartyMinutes" aria-describedby="tracking-first-zero tracking-first-note">
+                </label>
+                <div class="about" id="tracking-first-zero" data-l10n-id="settings-tracking-first-zero"></div>
+                <div class="about note" id="tracking-first-note" data-l10n-id="settings-tracking-first-note"></div>
+              </div>
+              <input type="checkbox" class="toggle" data-setting="tracking.firstPartyCookies" aria-labelledby="tracking-first-name">
+            </div>
+            <!-- Sites whose cookies are never deleted for their age. -->
+            <div class="row kept-row" data-l10n-id="settings-tracking-kept-row" data-l10n-attrs="data-keywords">
+              <div class="text">
+                <div class="name" id="tracking-kept-name" data-l10n-id="settings-tracking-kept-name"></div>
+                <div class="about" data-l10n-id="settings-tracking-kept-about"></div>
+                <ul class="kept-sites" id="tracking-kept" aria-labelledby="tracking-kept-name"></ul>
+                <form class="kept-add" id="tracking-kept-form" novalidate>
+                  <input type="text" class="field" id="tracking-kept-site" data-l10n-id="settings-tracking-kept-site" spellcheck="false" autocomplete="off" aria-describedby="tracking-kept-note">
+                  <button type="submit" class="button" data-l10n-id="settings-tracking-kept-add"></button>
+                </form>
+                <div class="about error" id="tracking-kept-note" role="status"></div>
+              </div>
+            </div>
+          </div>
+          <h3 data-l10n-id="settings-tracking-more"></h3>
+          <div class="card">
+            <label class="row" data-l10n-id="settings-tracking-webrtc-row" data-l10n-attrs="data-keywords">
+              <div class="text"><div class="name" data-l10n-id="settings-tracking-webrtc-name"></div><div class="about" data-l10n-id="settings-tracking-webrtc-about"></div></div>
+              <input type="checkbox" class="toggle" data-setting="tracking.webrtc">
+            </label>
+            <label class="row" data-l10n-id="settings-tracking-referrer-row" data-l10n-attrs="data-keywords">
+              <div class="text"><div class="name" data-l10n-id="settings-tracking-referrer-name"></div><div class="about" data-l10n-id="settings-tracking-referrer-about"></div></div>
+              <input type="checkbox" class="toggle" data-setting="tracking.hideReferrer">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- One category's lists (#adblock/<its id>); Custom's with the lists
+           added by address and the user's own filters. -->
+      <div id="adblock-page" hidden>
+        <a class="back" href="#adblock">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
+          <span data-l10n-id="settings-adblock-back"></span>
+        </a>
+        <div class="page-head">
+          <span class="category-icon" id="adblock-page-icon"></span>
+          <h2 id="adblock-page-name" tabindex="-1"></h2>
+          <input type="checkbox" class="toggle" id="adblock-page-on" data-key="page-on">
+        </div>
+        <div class="lead" id="adblock-page-about"></div>
+        <div class="list-tools" data-view="page">
+          <label class="search">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+            <input id="adblock-page-find" type="search" data-l10n-id="settings-adblock-page-find" spellcheck="false" autocomplete="off" aria-controls="adblock-page-lists">
+          </label>
+          <div class="segmented" role="radiogroup" id="adblock-page-show" data-l10n-id="settings-adblock-show">
+            <button type="button" role="radio" data-value="all" data-l10n-id="settings-adblock-show-all"></button>
+            <button type="button" role="radio" data-value="on" data-l10n-id="settings-adblock-show-on"></button>
+            <button type="button" role="radio" data-value="off" data-l10n-id="settings-adblock-show-off"></button>
+          </div>
+        </div>
+        <ul class="card lists" id="adblock-page-lists" aria-labelledby="adblock-page-name"></ul>
+        <div id="adblock-custom" hidden>
+          <form class="add-list" id="adblock-add-form" novalidate>
+            <label class="search">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.75 9.25 9.25 6.75M7.5 4.75l1.25-1.25a2.5 2.5 0 0 1 3.75 3.75L11.25 8.5M8.5 11.25 7.25 12.5a2.5 2.5 0 0 1-3.75-3.75L4.75 7.5"/></svg>
+              <input id="adblock-add-url" type="url" data-l10n-id="settings-adblock-add-url" spellcheck="false" autocomplete="off" required aria-describedby="adblock-add-note">
+            </label>
+            <button type="submit" class="button primary" id="adblock-add" data-l10n-id="settings-adblock-add"></button>
+          </form>
+          <p class="hint" id="adblock-add-note" role="status"></p>
+          <h2 data-l10n-id="settings-adblock-filters"></h2>
+          <p class="lead" data-l10n-id="settings-adblock-filters-lead"></p>
+          <div class="card filters">
+            <textarea id="adblock-filters" spellcheck="false" autocomplete="off" data-l10n-id="settings-adblock-filters-box"></textarea>
+            <div class="row actions">
+              <span class="done" id="adblock-filters-note" role="status"></span>
+              <button type="button" class="button primary" id="adblock-filters-save" disabled data-l10n-id="settings-adblock-filters-save"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sites" data-l10n-id="settings-section-sites" data-l10n-attrs="data-title">
+      <div id="sites-list">
+        <!-- The saved sandboxes (modules/Sandboxes.sys.mjs: kept), each to
+             rename or delete; none: not shown. -->
+        <div id="kept-list" hidden>
+          <h2 data-l10n-id="settings-kept-title"></h2>
+          <p class="lead" data-l10n-id="settings-kept-lead"></p>
+          <div class="card" id="kept-card"></div>
+        </div>
+        <h2 data-l10n-id="settings-sites-changed"></h2>
+        <p class="lead" data-l10n-id="settings-sites-lead"></p>
+        <div class="card" id="sites-card"></div>
+      </div>
+      <div id="site" hidden>
+        <a class="back" href="#sites">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
+          <span data-l10n-id="settings-sites-back"></span>
+        </a>
+        <h2 id="site-name"></h2>
+        <div class="card" id="site-card"></div>
+        <div class="under">
+          <button type="button" class="button" id="site-reset" data-l10n-id="settings-site-reset"></button>
+        </div>
+        <!-- The saved sandboxes that are for it. -->
+        <div id="site-kept" hidden>
+          <h2 data-l10n-id="settings-kept-site-title"></h2>
+          <div class="card" id="site-kept-card"></div>
+        </div>
+        <!-- The user's own ad blocking filters that name it (Ad blocking ›
+             Your filters, and what they've blocked on its pages), each to
+             remove; none: not shown. -->
+        <div id="site-filters" hidden>
+          <h2 data-l10n-id="settings-site-filters"></h2>
+          <p class="lead" id="site-filters-lead"></p>
+          <div class="card" id="site-filters-card"></div>
+        </div>
+        <!-- Its cookies, each to delete; and everything it keeps, cleared. -->
+        <h2 data-l10n-id="settings-site-cookies"></h2>
+        <p class="lead" id="site-cookies-lead"></p>
+        <div class="card" id="site-cookies"></div>
+        <div class="under">
+          <button type="button" class="button" id="site-cookies-delete" data-l10n-id="settings-site-cookies-delete"></button>
+          <button type="button" class="button" id="site-clear-data"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- Languages ---- -->
+    <!-- Spell check: on or off, and its languages (modules/Spelling.sys.mjs):
+         each turned on or off, and removed if it was downloaded; more from
+         Mozilla's dictionaries, listed as asked for. -->
+    <section id="languages" data-l10n-id="settings-section-languages" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-display-language"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-display-language-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-display-language-name"></div><div class="about" data-l10n-id="settings-display-language-about"></div></div>
+          <select id="display-language" class="select" data-setting="displayLanguage" data-l10n-id="settings-display-language-choice"></select>
+        </div>
+        <div class="row actions" id="display-language-restart" hidden>
+          <span class="done" id="display-language-note" role="status"></span>
+          <button type="button" class="button primary" id="display-language-restart-now"></button>
+        </div>
+      </div>
+      <h2 data-l10n-id="settings-spell"></h2>
+      <p class="lead" data-l10n-id="settings-spell-lead"></p>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-spell-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-spell-name"></div><div class="about" data-l10n-id="settings-spell-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="spellcheck">
+        </label>
+      </div>
+      <h2 data-l10n-id="settings-spell-languages"></h2>
+      <div class="card" id="spell-languages"></div>
+      <div class="under">
+        <button type="button" class="button" id="spell-add" data-l10n-id="settings-spell-add"></button>
+      </div>
+      <div id="spell-picker" hidden>
+        <h2 data-l10n-id="settings-spell-picker"></h2>
+        <p class="lead" data-l10n-id="settings-spell-picker-lead"></p>
+        <label class="search spell-search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+          <input id="spell-find" type="search" data-l10n-id="settings-spell-find" spellcheck="false" autocomplete="off">
+        </label>
+        <div class="card" id="spell-offered"></div>
+      </div>
+    </section>
+
+    <!-- ---- Downloads ---- -->
+    <section id="downloads" data-l10n-id="settings-section-downloads" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-downloads"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-downloads-folder-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-downloads-folder-name"></div><div class="about path" id="folder"></div></div>
+          <div class="buttons">
+            <button type="button" class="button" data-act="downloads-folder-open" data-l10n-id="settings-downloads-folder-open"></button>
+            <button type="button" class="button" data-act="downloads-folder-choose" data-l10n-id="settings-downloads-folder-change"></button>
+          </div>
+        </div>
+        <div class="row" id="folder-reset-row" hidden>
+          <div class="text"><div class="name" data-l10n-id="settings-downloads-folder-reset-name"></div><div class="about" data-l10n-id="settings-downloads-folder-reset-about"></div></div>
+          <button type="button" class="button" data-act="downloads-folder-reset" data-l10n-id="settings-downloads-folder-reset"></button>
+        </div>
+        <label class="row" data-l10n-id="settings-downloads-ask-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-downloads-ask-name"></div><div class="about" data-l10n-id="settings-downloads-ask-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="downloadsAsk">
+        </label>
+        <a class="row link" data-l10n-id="settings-downloads-history-row" data-l10n-attrs="data-keywords" href="#" data-act="open-downloads">
+          <div class="text"><div class="name" data-l10n-id="settings-downloads-history-name"></div><div class="about" data-l10n-id="settings-downloads-history-about"></div></div>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.25 4.5 3.5 3.5-3.5 3.5"/></svg>
+        </a>
+      </div>
+      <h2 data-l10n-id="settings-torrents"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-torrent-seeding-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-torrent-seeding-name"></div><div class="about" data-l10n-id="settings-torrent-seeding-about"></div></div>
+          <select class="select" data-setting="torrentSeeding" data-l10n-id="settings-torrent-seeding-choice">
+            <option value="even" data-l10n-id="settings-torrent-seeding-even"></option>
+            <option value="done" data-l10n-id="settings-torrent-seeding-done"></option>
+            <option value="always" data-l10n-id="settings-torrent-seeding-always"></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-torrent-down-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-torrent-down-name"></div><div class="about" data-l10n-id="settings-torrent-down-about"></div></div>
+          <select class="select" data-setting="torrentDown" data-l10n-id="settings-torrent-down-choice">
+            <option value="0" data-l10n-id="settings-speed-none"></option>
+            <option value="256" data-l10n-id="settings-speed-kilobytes" data-l10n-args='{"speed": 256}'></option>
+            <option value="1024" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 1}'></option>
+            <option value="5120" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 5}'></option>
+            <option value="10240" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 10}'></option>
+            <option value="51200" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 50}'></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-torrent-up-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-torrent-up-name"></div><div class="about" data-l10n-id="settings-torrent-up-about"></div></div>
+          <select class="select" data-setting="torrentUp" data-l10n-id="settings-torrent-up-choice">
+            <option value="0" data-l10n-id="settings-speed-none"></option>
+            <option value="256" data-l10n-id="settings-speed-kilobytes" data-l10n-args='{"speed": 256}'></option>
+            <option value="1024" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 1}'></option>
+            <option value="5120" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 5}'></option>
+            <option value="10240" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 10}'></option>
+            <option value="51200" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 50}'></option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- New tab page ---- -->
+    <section id="newtab" data-l10n-id="settings-section-newtab" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-background"></h2>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-background-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-background-name"></div><div class="about" id="background-name"></div></div>
+          <div class="buttons">
+            <button type="button" class="button" data-act="newtab-remove-background" id="background-remove" data-l10n-id="settings-background-remove"></button>
+            <button type="button" class="button" data-act="open-newtab" data-l10n-id="settings-background-change"></button>
+          </div>
+        </div>
+        <div class="row" data-l10n-id="settings-blur-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-blur-name"></div><div class="about" data-l10n-id="settings-blur-about"></div></div>
+          <div class="range">
+            <input type="range" id="blur" min="0" max="100" step="1" data-setting="newtab.blur" data-l10n-id="settings-blur">
+            <output id="blur-value" for="blur"></output>
+          </div>
+        </div>
+        <label class="row" data-l10n-id="settings-frosted-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-frosted-name"></div><div class="about" data-l10n-id="settings-frosted-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="newtab.frosted">
+        </label>
+        <label class="row" data-l10n-id="settings-newtab-animated-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-newtab-animated-name"></div><div class="about" data-l10n-id="settings-newtab-animated-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="newtab.animated">
+        </label>
+      </div>
+    </section>
+
+    <!-- ---- About ---- -->
+    <section id="about" data-l10n-id="settings-section-about" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-about"></h2>
+      <div class="card">
+        <div class="row">
+          <img class="mark" src="chrome://branding/content/about-logo@2x.png" alt="">
+          <div class="text"><div class="name strong" data-l10n-id="settings-about-name"></div><div class="about" id="version"></div></div>
+        </div>
+        <div class="row">
+          <div class="text"><div class="name" id="update-state"></div><div class="about" id="update-about"></div></div>
+          <div class="progress" id="update-progress" hidden><div></div></div>
+          <button type="button" class="button" id="update-check" data-act="check-updates" hidden data-l10n-id="settings-update-check"></button>
+          <button type="button" class="button primary" id="update-download" data-act="download-update" hidden data-l10n-id="settings-update-download"></button>
+          <button type="button" class="button" id="update-releases" data-act="open-releases" hidden data-l10n-id="settings-update-releases"></button>
+          <button type="button" class="button primary" id="update-install" data-act="install-update" hidden data-l10n-id="settings-update-install"></button>
+        </div>
+        <label class="row" data-l10n-id="settings-update-on-launch-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-update-on-launch-name"></div><div class="about" data-l10n-id="settings-update-on-launch-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="updateCheckOnLaunch">
+        </label>
+      </div>
+      <!-- Every release's notes, from GitHub, once this is in sight (settings/changelog.js). -->
+      <div class="card changelog" id="changelog">
+        <div class="row">
+          <div class="text"><div class="name" data-l10n-id="settings-changelog-name"></div><div class="about" data-l10n-id="settings-changelog-about"></div></div>
+          <button type="button" class="button" id="changelog-retry" hidden data-l10n-id="settings-changelog-retry"></button>
+        </div>
+        <div class="changelog-status" id="changelog-status" role="status"></div>
+        <div class="releases" id="changelog-list"></div>
+      </div>
+    </section>
+  </main>
+  <script src="../bridge/bridge.js"></script>
+  <script src="../l10n.js"></script>
+  <script src="bridge/settings.js"></script>
+  <script src="../vendor/codemirror.js"></script>
+  <!-- The page's own scripts (settings/), in this order: each uses what those
+       before it define as it loads; start.js, last, starts the page. -->
+  <script src="settings/base.js"></script>
+  <script src="settings/values.js"></script>
+  <script src="settings/accent.js"></script>
+  <script src="settings/controls.js"></script>
+  <script src="settings/dns.js"></script>
+  <script src="settings/durations.js"></script>
+  <script src="settings/changing.js"></script>
+  <script src="settings/clear-data.js"></script>
+  <script src="settings/panels.js"></script>
+  <script src="settings/adblock.js"></script>
+  <script src="settings/tracking.js"></script>
+  <script src="settings/spellcheck.js"></script>
+  <script src="settings/sites.js"></script>
+  <script src="settings/updates.js"></script>
+  <script src="settings/changelog.js"></script>
+  <script src="settings/shortcuts.js"></script>
+  <script src="settings/sections.js"></script>
+  <script src="settings/search.js"></script>
+  <script src="settings/start.js"></script>
+</body>
+</html>

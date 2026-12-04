@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+  The warning page in place of a site known for phishing or malware, or one a
+  filter list says not to open. Drawn by blocked.js, its styles here; its way
+  to its window is bridge/blocked.js (over ../bridge/bridge.js). Its text is
+  in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+  <title></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/warnings.ftl">
+  <!-- A page from a site known for phishing or malware was stopped, or one
+       Google Safe Browsing flags (modules/SafeBrowsing.sys.mjs). Going back
+       is the way out; going on is there, out of the way, for the user who
+       knows better. -->
+  <style>
+    :root {
+      --bg: #fff5f4; --panel: #ffffff; --text: #1f1f1f; --muted: #5f6368; --danger: #c5221f; --danger-soft: #fce8e6; --on-danger: #fff;
+      --line: rgba(0, 0, 0, 0.08); --hover: rgba(0, 0, 0, 0.05);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #2b1c1c; --panel: #2a2a2e; --text: #e8e8ea; --muted: #a0a0a8; --danger: #ff8a80; --danger-soft: rgba(255, 138, 128, 0.14); --on-danger: #10213f;
+        --line: rgba(255, 255, 255, 0.08); --hover: rgba(255, 255, 255, 0.06);
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    }
+    main {
+      width: 100%;
+      max-width: 560px;
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.25);
+    }
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    h1 { margin: 0 0 10px; font-size: 22px; font-weight: 650; }
+    p { margin: 0 0 10px; color: var(--muted); }
+    .site { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+    button {
+      padding: 9px 18px;
+      border: 0;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 600;
+      cursor: default;
+    }
+    #back { background: var(--danger); color: var(--on-danger); }
+    #back:hover { filter: brightness(1.08); }
+    #more { background: transparent; color: var(--muted); }
+    #more:hover { background: var(--hover); color: var(--text); }
+    button:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+    #details { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    #details[hidden] { display: none; }
+    #proceed, #advisory-link {
+      padding: 0;
+      background: none;
+      color: var(--danger);
+      font-weight: 400;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .source { margin-top: 14px; font-size: 12px; }
+    #advisory { margin: 18px 0 0; }
+    #advisory[hidden] { display: none; }
+    #advisory-link { color: var(--muted); font-size: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.25v.01"/></svg>
+    </div>
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+    <p id="stopped"></p>
+    <div class="actions">
+      <button id="back" autofocus></button>
+      <button id="more" aria-expanded="false" aria-controls="details" data-l10n-id="warnings-blocked-details"></button>
+    </div>
+    <div id="details" hidden>
+      <p id="explain"></p>
+      <p id="proceed-line"><button id="proceed"></button> <span id="again"></span></p>
+      <p class="source" id="source"></p>
+    </div>
+    <p class="source" id="advisory" hidden><button id="advisory-link" data-l10n-id="warnings-blocked-advisory"></button></p>
+  </main>
+  <script src="../bridge/bridge.js"></script>
+  <script src="../l10n.js"></script>
+  <script src="bridge/blocked.js"></script>
+  <script src="blocked.js"></script>
+</body>
+</html>

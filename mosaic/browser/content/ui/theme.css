@@ -1,0 +1,43 @@
+/* The colours every view and page of ours starts from, light and dark (the
+   window's own: its toolbar, bars and panels), and which way the interface
+   runs. Each view's page links this before its own stylesheet, which sets
+   only what's its own, and what it has differently. Our pages in tabs go on
+   from pages/page.css. (The accent is the user's: Accent.sys.mjs puts theirs
+   over the one here.) */
+
+/* Which way the interface runs: 1 left to right, -1 right to left (its
+   language's way), for what moves along it; and the side its ends are on. */
+:root { --dir: 1; --end-side: right; }
+:root:dir(rtl) { --dir: -1; --end-side: left; }
+
+:root {
+  --surface: #ffffff;
+  --field: #eef0f3;
+  --field-hover: #e6e8ec;
+  --text: #1f1f1f;
+  --muted: #5f6368;
+  --line: rgba(0, 0, 0, 0.08);
+  --hover: rgba(0, 0, 0, 0.06);
+  --press: rgba(0, 0, 0, 0.1);
+  --accent: #2f6fde;
+  --on-accent: #ffffff; /* text and marks on the accent */
+  --danger: #c5221f;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #2a2a2e;
+    --field: #1c1c1f;
+    --field-hover: #212125;
+    --text: #e8e8ea;
+    --muted: #a0a0a8;
+    --line: rgba(255, 255, 255, 0.08);
+    --hover: rgba(255, 255, 255, 0.07);
+    --press: rgba(255, 255, 255, 0.12);
+    --accent: #6ea1ff;
+    --on-accent: #10213f; /* (white isn't clear on the dark theme's lighter accents) */
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}

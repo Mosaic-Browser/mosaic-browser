@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  The find bar. Drawn by find.js, styled by find.css; its way to its window is
+  bridge/find.js (over bridge/bridge.js). Shares tooltips.js. Its text is in
+  the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'none'; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="shell-find-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="find.css">
+</head>
+<body>
+  <!-- Find in page (Ctrl+F), hanging from the toolbar over the top right of
+       the page it searches (window/find.mjs). -->
+  <form id="bar" role="search" autocomplete="off">
+    <svg class="glass" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+    <input id="text" type="text" spellcheck="false" data-l10n-id="shell-find-text">
+    <span id="count" aria-live="polite"></span>
+    <span class="divider" aria-hidden="true"></span>
+    <button type="button" id="previous" data-keys="Shift+Enter" data-l10n-id="shell-find-previous" data-l10n-attrs="data-tip">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 9.75 3.5-3.5 3.5 3.5"/></svg>
+    </button>
+    <button type="button" id="next" data-keys="Enter" data-l10n-id="shell-find-next" data-l10n-attrs="data-tip">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg>
+    </button>
+    <button type="button" id="list" data-l10n-id="shell-find-list" data-l10n-attrs="data-tip">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 4.25h.5M6 4.25h7.25M2.75 8h.5M6 8h7.25M2.75 11.75h.5M6 11.75h7.25"/></svg>
+    </button>
+    <span class="divider" aria-hidden="true"></span>
+    <label class="check"><input type="checkbox" id="highlight"><span data-l10n-id="shell-find-highlight-all"></span></label>
+    <button type="button" id="close" data-keys="Esc" data-l10n-id="shell-find-close" data-l10n-attrs="data-tip">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+    </button>
+  </form>
+  <script src="bridge/bridge.js"></script>
+  <script src="l10n.js"></script>
+  <script src="bridge/find.js"></script>
+  <script src="tooltips.js"></script>
+  <script src="find.js"></script>
+</body>
+</html>

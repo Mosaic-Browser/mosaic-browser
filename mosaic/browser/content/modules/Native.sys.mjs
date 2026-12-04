@@ -1,0 +1,703 @@
+/**
+ * @file
+ * What the browser asks of Windows directly (through js-ctypes):
+ *  - where the pointer is on the screen, and whether its buttons are held:
+ *    pages take the pointer's events, so the pane bars, focusing a pane by
+ *    pointing at it and tab drags watch it this way; and which window is in
+ *    front there (a tab dragged over one);
+ *  - moving a process's memory out of RAM, for hibernating tabs
+ *    (EmptyWorkingSet);
+ *  - a window moved by Windows from a press already held (moveWithPress),
+ *    for dragging a window by its lone tab;
+ *  - a new window kept out of sight until it's ready: an empty region of
+ *    it shown, while
+ *    it's drawn as usual, without Windows' animations or its acrylic;
+ *  - a window faded whole, acrylic and all (a layered window), for one
+ *    being moved over another's tabs;
+ *  - no title bar of Windows' own color over a window's acrylic;
+ *  - whether Windows is locked (the passwords' vault locks with it);
+ *  - a secret sealed so only this Windows account opens it (Windows' data
+ *    protection, DPAPI): the key of the fingerprints of the sites with
+ *    sign-ins (SignInSites.sys.mjs);
+ *  - a file put in the Recycle Bin (a download deleted).
+ * Elsewhere than Windows, or if a call can't be made, each does nothing
+ * (and says so: null or false).
+ */
+
+const lazy = {};
+ChromeUtils.defineESModuleGetters(lazy, {
+  ctypes: "resource://gre/modules/ctypes.sys.mjs",
+});
+
+const WIN = Services.appinfo.OS === "WINNT";
+// (Headless, nothing's on the screen to point at: the pointer that is
+// isn't in its windows.)
+const HEADLESS = Boolean(Services.env.get("MOZ_HEADLESS"));
+const VK_LBUTTON = 0x01;
+const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+const PROCESS_SET_QUOTA = 0x0100;
+const WM_NCLBUTTONDOWN = 0x00a1;
+const HTCAPTION = 2;
+const DWMWA_TRANSITIONS_FORCEDISABLED = 3;
+const DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+const DWMWCP_ROUND = 2;
+const GWL_STYLE = -16;
+const WS_CAPTION = 0x00c00000; // (its border and dialog frame)
+const WS_THICKFRAME = 0x00040000;
+const SWP_FRAME_ONLY = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020 | 0x0200; // NOSIZE NOMOVE NOZORDER NOACTIVATE FRAMECHANGED NOOWNERZORDER
+const DWMWA_CAPTION_COLOR = 35;
+const DWMWA_COLOR_NONE = 0xfffffffe;
+const DWMWA_SYSTEMBACKDROP_TYPE = 38;
+const GWL_EXSTYLE = -20;
+const WS_EX_LAYERED = 0x00080000;
+const WS_EX_TRANSPARENT = 0x00000020;
+const WS_POPUP = 0x80000000;
+const DWMWA_CLOAKED = 14;
+const GW_HWNDNEXT = 2;
+const GA_ROOT = 2;
+const LWA_ALPHA = 0x2;
+const DESKTOP_SWITCHDESKTOP = 0x0100;
+const FO_DELETE = 3;
+// SILENT NOCONFIRMATION ALLOWUNDO NOERRORUI, and WANTNUKEWARNING: Windows asks
+// before deleting for good one too big for the Recycle Bin.
+const FOF_RECYCLE = 0x0004 | 0x0010 | 0x0040 | 0x0400 | 0x4000;
+
+let api = undefined;
+
+/**
+ * Windows' own word on a session (wtsapi32): left out where it can't be
+ * had, the rest still there.
+ *
+ * @param {object} ctypes js-ctypes
+ * @param {object} BOOL its type for a BOOL
+ * @param {object} HANDLE for a HANDLE
+ * @param {object} DWORD for a DWORD
+ * @returns {object} { WTSQuerySessionInformationW, WTSFreeMemory }, or {}
+ */
+function sessionApi(ctypes, BOOL, HANDLE, DWORD) {
+  try {
+    const wtsapi32 = ctypes.open("wtsapi32.dll");
+    return {
+      WTSQuerySessionInformationW: wtsapi32.declare("WTSQuerySessionInformationW", ctypes.winapi_abi, BOOL, HANDLE, DWORD, ctypes.int, ctypes.voidptr_t.ptr, DWORD.ptr),
+      WTSFreeMemory: wtsapi32.declare("WTSFreeMemory", ctypes.winapi_abi, ctypes.void_t, ctypes.voidptr_t),
+    };
+  } catch (error) {
+    console.error("Mosaic Browser: Windows' sessions", error);
+    return {};
+  }
+}
+
+// Whether Windows says this session is locked (WTSINFOEXW's SessionFlags:
+// 0 locked, 1 unlocked); null if it doesn't say.
+const WTS_CURRENT_SESSION = 0xffffffff;
+const WTS_SESSION_INFO_EX = 25;
+/**
+ * Whether Windows says this session is locked; null if it doesn't say.
+ *
+ * @param {object} w Windows' functions (load())
+ * @returns {boolean|null}
+ */
+function sessionSaysLocked(w) {
+  if (!w.WTSQuerySessionInformationW) return null;
+  const { ctypes } = lazy;
+  const buffer = ctypes.voidptr_t();
+  const length = ctypes.uint32_t(0);
+  try {
+    if (!w.WTSQuerySessionInformationW(null, WTS_CURRENT_SESSION, WTS_SESSION_INFO_EX, buffer.address(), length.address()) || buffer.isNull()) return null;
+    try {
+      // (Level, padding, then level 1's SessionId, SessionState, SessionFlags.)
+      if (length.value < 20) return null;
+      const words = ctypes.cast(buffer, ctypes.int32_t.array(5).ptr).contents;
+      if (words[0] !== 1) return null;
+      return words[4] === 0 ? true : words[4] === 1 ? false : null;
+    } finally {
+      w.WTSFreeMemory(buffer);
+    }
+  } catch (error) {
+    console.error("Mosaic Browser: whether Windows is locked", error);
+    return null;
+  }
+}
+
+/**
+ * Windows' functions and the types they take (js-ctypes), loaded the first time
+ * they're asked for. Null elsewhere than Windows, or if they can't be loaded.
+ *
+ * @returns {object|null}
+ */
+function load() {
+  if (api !== undefined) return api;
+  api = null;
+  if (!WIN) return api;
+  try {
+    const { ctypes } = lazy;
+    const user32 = ctypes.open("user32.dll");
+    const kernel32 = ctypes.open("kernel32.dll");
+    const gdi32 = ctypes.open("gdi32.dll");
+    const dwmapi = ctypes.open("dwmapi.dll");
+    const crypt32 = ctypes.open("crypt32.dll");
+    const shell32 = ctypes.open("shell32.dll");
+    const POINT = new ctypes.StructType("POINT", [{ x: ctypes.long }, { y: ctypes.long }]);
+    const RECT = new ctypes.StructType("RECT", [{ left: ctypes.long }, { top: ctypes.long }, { right: ctypes.long }, { bottom: ctypes.long }]);
+    const BOOL = ctypes.int32_t;
+    const HANDLE = ctypes.voidptr_t;
+    const DWORD = ctypes.uint32_t;
+    const DATA_BLOB = new ctypes.StructType("DATA_BLOB", [{ cbData: DWORD }, { pbData: ctypes.uint8_t.ptr }]);
+    const SHFILEOPSTRUCTW = new ctypes.StructType("SHFILEOPSTRUCTW", [
+      { hwnd: HANDLE },
+      { wFunc: ctypes.uint32_t },
+      { pFrom: ctypes.char16_t.ptr },
+      { pTo: ctypes.char16_t.ptr },
+      { fFlags: ctypes.uint16_t },
+      { fAnyOperationsAborted: BOOL },
+      { hNameMappings: ctypes.voidptr_t },
+      { lpszProgressTitle: ctypes.char16_t.ptr },
+    ]);
+    const protecting = (name) => crypt32.declare(name, ctypes.winapi_abi, BOOL, DATA_BLOB.ptr, ctypes.char16_t.ptr, DATA_BLOB.ptr, ctypes.voidptr_t, ctypes.voidptr_t, DWORD, DATA_BLOB.ptr);
+    api = {
+      ctypes,
+      POINT,
+      RECT,
+      BOOL,
+      DATA_BLOB,
+      SHFILEOPSTRUCTW,
+      SHFileOperationW: shell32.declare("SHFileOperationW", ctypes.winapi_abi, ctypes.int, SHFILEOPSTRUCTW.ptr),
+      GetCursorPos: user32.declare("GetCursorPos", ctypes.winapi_abi, BOOL, POINT.ptr),
+      GetAsyncKeyState: user32.declare("GetAsyncKeyState", ctypes.winapi_abi, ctypes.short, ctypes.int),
+      GetSystemMetrics: user32.declare("GetSystemMetrics", ctypes.winapi_abi, ctypes.int, ctypes.int),
+      ReleaseCapture: user32.declare("ReleaseCapture", ctypes.winapi_abi, BOOL),
+      PostMessageW: user32.declare("PostMessageW", ctypes.winapi_abi, BOOL, HANDLE, ctypes.uint32_t, ctypes.uintptr_t, ctypes.intptr_t),
+      IsWindowVisible: user32.declare("IsWindowVisible", ctypes.winapi_abi, BOOL, HANDLE),
+      GetTopWindow: user32.declare("GetTopWindow", ctypes.winapi_abi, HANDLE, HANDLE),
+      GetWindow: user32.declare("GetWindow", ctypes.winapi_abi, HANDLE, HANDLE, ctypes.uint32_t),
+      GetWindowRect: user32.declare("GetWindowRect", ctypes.winapi_abi, BOOL, HANDLE, RECT.ptr),
+      GetAncestor: user32.declare("GetAncestor", ctypes.winapi_abi, HANDLE, HANDLE, ctypes.uint32_t),
+      GetWindowThreadProcessId: user32.declare("GetWindowThreadProcessId", ctypes.winapi_abi, DWORD, HANDLE, DWORD.ptr),
+      SetWindowRgn: user32.declare("SetWindowRgn", ctypes.winapi_abi, ctypes.int, HANDLE, HANDLE, BOOL),
+      GetWindowLongPtrW: user32.declare("GetWindowLongPtrW", ctypes.winapi_abi, ctypes.intptr_t, HANDLE, ctypes.int),
+      SetWindowLongPtrW: user32.declare("SetWindowLongPtrW", ctypes.winapi_abi, ctypes.intptr_t, HANDLE, ctypes.int, ctypes.intptr_t),
+      SetWindowPos: user32.declare("SetWindowPos", ctypes.winapi_abi, BOOL, HANDLE, HANDLE, ctypes.int, ctypes.int, ctypes.int, ctypes.int, ctypes.uint32_t),
+      SetLayeredWindowAttributes: user32.declare("SetLayeredWindowAttributes", ctypes.winapi_abi, BOOL, HANDLE, DWORD, ctypes.uint8_t, DWORD),
+      OpenInputDesktop: user32.declare("OpenInputDesktop", ctypes.winapi_abi, HANDLE, DWORD, BOOL, DWORD),
+      CloseDesktop: user32.declare("CloseDesktop", ctypes.winapi_abi, BOOL, HANDLE),
+      ...sessionApi(ctypes, BOOL, HANDLE, DWORD),
+      CreateRectRgn: gdi32.declare("CreateRectRgn", ctypes.winapi_abi, HANDLE, ctypes.int, ctypes.int, ctypes.int, ctypes.int),
+      DeleteObject: gdi32.declare("DeleteObject", ctypes.winapi_abi, BOOL, HANDLE),
+      // (Its HRESULT as a number: a ctypes.long would come back as an object.)
+      DwmSetWindowAttribute: dwmapi.declare("DwmSetWindowAttribute", ctypes.winapi_abi, ctypes.int32_t, HANDLE, DWORD, ctypes.voidptr_t, DWORD),
+      DwmGetWindowAttribute: dwmapi.declare("DwmGetWindowAttribute", ctypes.winapi_abi, ctypes.int32_t, HANDLE, DWORD, ctypes.voidptr_t, DWORD),
+      OpenProcess: kernel32.declare("OpenProcess", ctypes.winapi_abi, HANDLE, DWORD, BOOL, DWORD),
+      CloseHandle: kernel32.declare("CloseHandle", ctypes.winapi_abi, BOOL, HANDLE),
+      EmptyWorkingSet: kernel32.declare("K32EmptyWorkingSet", ctypes.winapi_abi, BOOL, HANDLE),
+      LocalFree: kernel32.declare("LocalFree", ctypes.winapi_abi, HANDLE, HANDLE),
+      CryptProtectData: protecting("CryptProtectData"),
+      // (Its description out: a null.)
+      CryptUnprotectData: crypt32.declare("CryptUnprotectData", ctypes.winapi_abi, BOOL, DATA_BLOB.ptr, ctypes.voidptr_t, DATA_BLOB.ptr, ctypes.voidptr_t, ctypes.voidptr_t, DWORD, DATA_BLOB.ptr),
+    };
+  } catch (error) {
+    console.error("Mosaic Browser: Windows' functions couldn't be loaded", error);
+    api = null;
+  }
+  return api;
+}
+
+/**
+ * What the browser asks of Windows directly. Elsewhere than Windows, or if a
+ * call can't be made, each does nothing (and says so: null or false).
+ */
+export const Native = {
+  /**
+   * Where the pointer is, in `window`'s CSS pixels from the top-left of its
+   * content; null if that can't be known.
+   *
+   * @param {Window} window
+   * @returns {{ x: number, y: number }|null}
+   */
+  cursorIn(window) {
+    const w = load();
+    if (!w || HEADLESS) return null;
+    try {
+      const point = new w.POINT();
+      if (!w.GetCursorPos(point.address())) return null;
+      const scale = window.devicePixelRatio || 1;
+      return { x: point.x / scale - window.mozInnerScreenX, y: point.y / scale - window.mozInnerScreenY };
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * The pointer on the screen, in physical pixels; null if unknown.
+   *
+   * @returns {{ x: *, y: * }|null} x and y as ctypes gives a long (an Int64
+   *   object, not a number)
+   */
+  cursor() {
+    const w = load();
+    if (!w) return null;
+    try {
+      const point = new w.POINT();
+      return w.GetCursorPos(point.address()) ? { x: point.x, y: point.y } : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Whether `window` is the one in front where the pointer is: not under
+   * another (an app's, or another of ours), nor on another of Windows'
+   * desktops. (`passing`: one being moved over it, left out, as are those
+   * the pointer goes through and our own pop-ups, the dragged tab's ghost
+   * under the pointer among them.) Null if that can't be told.
+   *
+   * @param {Window} window
+   * @param {Window|null} [passing=null]
+   * @returns {boolean|null}
+   */
+  inFrontAtCursor(window, passing = null) {
+    const w = load();
+    if (!w || HEADLESS) return null;
+    try {
+      const handle = handleOf(w, window);
+      if (!handle) return null;
+      const point = new w.POINT();
+      if (!w.GetCursorPos(point.address())) return null;
+      const address = (h) => w.ctypes.cast(h, w.ctypes.uintptr_t).value.toString();
+      const cloaked = (h) => {
+        const value = new w.ctypes.uint32_t(0);
+        return w.DwmGetWindowAttribute(h, DWMWA_CLOAKED, value.address(), 4) === 0 && value.value !== 0;
+      };
+      if (cloaked(handle)) return false;
+      const own = address(handle);
+      const passingOwn = passing && !passing.closed ? handleOf(w, passing) : null;
+      const skipped = passingOwn ? address(passingOwn) : null;
+      const [x, y] = [Number(point.x), Number(point.y)]; // (longs: Int64 objects)
+      const rect = new w.RECT();
+      const pid = new w.ctypes.uint32_t(0);
+      const ourPopup = (h) =>
+        (Number(w.GetWindowLongPtrW(h, GWL_STYLE)) & WS_POPUP) !== 0 && w.GetWindowThreadProcessId(h, pid.address()) !== 0 && pid.value === Services.appinfo.processID;
+      // (A limit, should the order keep changing as it's walked.)
+      let h = w.GetTopWindow(null);
+      for (let i = 0; i < 10000 && h && !h.isNull(); i++, h = w.GetWindow(h, GW_HWNDNEXT)) {
+        if (!w.IsWindowVisible(h) || address(h) === skipped || cloaked(h)) continue;
+        if (Number(w.GetWindowLongPtrW(h, GWL_EXSTYLE)) & WS_EX_TRANSPARENT || ourPopup(h)) continue;
+        if (!w.GetWindowRect(h, rect.address())) continue;
+        if (x < Number(rect.left) || x >= Number(rect.right) || y < Number(rect.top) || y >= Number(rect.bottom)) continue;
+        return address(w.GetAncestor(h, GA_ROOT)) === own;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Whether the main mouse button is held down now (null: can't tell).
+   *
+   * @returns {boolean|null}
+   */
+  mainButtonHeld() {
+    const w = load();
+    if (!w) return null;
+    try {
+      // (Swapped buttons: the main one is the right.)
+      const SM_SWAPBUTTON = 23;
+      const key = w.GetSystemMetrics(SM_SWAPBUTTON) ? 0x02 : VK_LBUTTON;
+      return (w.GetAsyncKeyState(key) & 0x8000) !== 0;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Whether any mouse button is held down now (null: can't tell).
+   *
+   * @returns {boolean|null}
+   */
+  buttonHeld() {
+    if (HEADLESS) return false;
+    const w = load();
+    if (!w) return null;
+    try {
+      return [VK_LBUTTON, 0x02, 0x04].some((key) => (w.GetAsyncKeyState(key) & 0x8000) !== 0);
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * A process's memory out of RAM, to the page file: it comes back as it's
+   * touched. True if it was.
+   *
+   * @param {number} pid the process's id
+   * @returns {boolean}
+   */
+  emptyWorkingSet(pid) {
+    const w = load();
+    if (!w || !pid) return false;
+    let handle = null;
+    try {
+      handle = w.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA, 0, pid);
+      if (!handle || handle.isNull()) return false;
+      return Boolean(w.EmptyWorkingSet(handle));
+    } catch {
+      return false;
+    } finally {
+      try {
+        if (handle && !handle.isNull()) w.CloseHandle(handle);
+      } catch {}
+    }
+  },
+
+  /**
+   * Windows moves `window` from the press that's held, as it would from its
+   * title bar (Snap and all). True if it was asked to.
+   *
+   * @param {Window} window
+   * @returns {boolean}
+   */
+  moveWithPress(window) {
+    const w = load();
+    if (!w || !this.mainButtonHeld()) return false;
+    try {
+      const handle = handleOf(w, window);
+      if (!handle) return false;
+      w.ReleaseCapture();
+      return Boolean(w.PostMessageW(handle, WM_NCLBUTTONDOWN, HTCAPTION, 0));
+    } catch (error) {
+      console.error("Mosaic Browser: moving the window", error);
+      return false;
+    }
+  },
+
+  /**
+   * Whether `window` is on the screen yet (null: can't tell).
+   *
+   * @param {Window} window
+   * @returns {boolean|null}
+   */
+  isShown(window) {
+    const w = load();
+    if (!w) return null;
+    try {
+      const handle = handleOf(w, window);
+      return handle ? Boolean(w.IsWindowVisible(handle)) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * `window` out of sight, though shown and drawn as usual (none of it in
+   * its region), or back. True if it was.
+   *
+   * @param {Window} window
+   * @param {boolean} hidden false: back in sight
+   * @returns {boolean}
+   */
+  hide(window, hidden) {
+    const w = load();
+    if (!w) return false;
+    let region = null;
+    try {
+      const handle = handleOf(w, window);
+      if (!handle) return false;
+      region = hidden ? w.CreateRectRgn(0, 0, 0, 0) : null;
+      if (hidden && region.isNull()) return false;
+      if (!w.SetWindowRgn(handle, region, hidden ? 0 : 1)) {
+        if (region) w.DeleteObject(region);
+        return false;
+      }
+      return true; // (The region's Windows' now.)
+    } catch {
+      return false;
+    }
+  },
+
+  /**
+   * Whether Windows animates `window` showing, hiding, minimizing... (its
+   * own animations). True if it was set.
+   *
+   * @param {Window} window
+   * @param {boolean} on
+   * @returns {boolean}
+   */
+  animate(window, on) {
+    return setFlag(window, DWMWA_TRANSITIONS_FORCEDISABLED, !on);
+  },
+
+  // What Windows draws behind `window` (its acrylic, say: a DWMSBT_ value),
+  // and setting it. Null or false if that can't be done.
+  NO_BACKDROP: 1, // (DWMSBT_NONE)
+  /**
+   * What Windows draws behind `window` (its acrylic, say: a DWMSBT_ value);
+   * null if that can't be told.
+   *
+   * @param {Window} window
+   * @returns {number|null}
+   */
+  backdrop(window) {
+    const w = load();
+    if (!w) return null;
+    try {
+      const handle = handleOf(w, window);
+      if (!handle) return null;
+      const value = new w.ctypes.int32_t(0);
+      return w.DwmGetWindowAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, value.address(), 4) === 0 ? value.value : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * What Windows draws behind `window` set to `type` (a DWMSBT_ value:
+   * NO_BACKDROP for nothing). True if it was set.
+   *
+   * @param {Window} window
+   * @param {number} type
+   * @returns {boolean}
+   */
+  setBackdrop(window, type) {
+    return setFlag(window, DWMWA_SYSTEMBACKDROP_TYPE, type);
+  },
+
+  /**
+   * With the accent color on title bars (Windows' setting), Windows draws a
+   * title bar in it where one would be, the window's top, over the acrylic:
+   * told the window's has no color, it draws none. (Windows 11; elsewhere,
+   * or with the setting off, nothing changes.)
+   *
+   * @param {Window} window
+   * @returns {boolean} whether Windows was told
+   */
+  noTitleBarColor(window) {
+    return setFlag(window, DWMWA_CAPTION_COLOR, DWMWA_COLOR_NONE | 0); // (as the int32 it's passed as)
+  },
+
+  /**
+   * `window` with no frame at all (no border, nor the edge to resize it
+   * by), all of it its page; and on Windows 11 its corners rounded, with
+   * their edge, as Windows' own small windows. True if it was rounded.
+   *
+   * @param {Window} window
+   * @returns {boolean}
+   */
+  frameless(window) {
+    const w = load();
+    if (!w) return false;
+    try {
+      const handle = handleOf(w, window);
+      if (!handle) return false;
+      const style = Number(w.GetWindowLongPtrW(handle, GWL_STYLE)) >>> 0;
+      const without = (style & ~(WS_CAPTION | WS_THICKFRAME)) >>> 0;
+      if (without !== style) {
+        w.SetWindowLongPtrW(handle, GWL_STYLE, without);
+        w.SetWindowPos(handle, null, 0, 0, 0, 0, SWP_FRAME_ONLY);
+      }
+    } catch {
+      return false;
+    }
+    return setFlag(window, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND);
+  },
+
+  /**
+   * `window`'s corners rounded by Windows (11 and later: as its own windows'
+   * are, not much), for one that has no frame of its own. True if it was done.
+   *
+   * @param {Window} window
+   * @returns {boolean}
+   */
+  roundCorners(window) {
+    return setFlag(window, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND);
+  },
+
+  /**
+   * `window` faded whole, by Windows (0 to 1): what's in it and its acrylic
+   * alike. Below 1 it's a layered window, at that alpha; at 1 it's an
+   * ordinary one again. True if it was done.
+   *
+   * @param {Window} window
+   * @param {number} opacity
+   * @returns {boolean}
+   */
+  setOpacity(window, opacity) {
+    const w = load();
+    if (!w) return false;
+    try {
+      const handle = handleOf(w, window);
+      if (!handle) return false;
+      const style = Number(w.GetWindowLongPtrW(handle, GWL_EXSTYLE));
+      if (opacity >= 1) {
+        if (style & WS_EX_LAYERED) w.SetWindowLongPtrW(handle, GWL_EXSTYLE, style & ~WS_EX_LAYERED);
+        return true;
+      }
+      if (!(style & WS_EX_LAYERED)) w.SetWindowLongPtrW(handle, GWL_EXSTYLE, style | WS_EX_LAYERED);
+      const alpha = Math.round(Math.max(0, Math.min(1, opacity)) * 255);
+      return Boolean(w.SetLayeredWindowAttributes(handle, 0, alpha, LWA_ALPHA));
+    } catch (error) {
+      console.error("Mosaic Browser: fading the window", error);
+      return false;
+    }
+  },
+
+  /**
+   * Whether Windows is locked (or another user's at the screen): the desktop
+   * taking input then isn't ours to open. False if that can't be told.
+   *
+   * @returns {boolean}
+   */
+  sessionLocked() {
+    const w = load();
+    if (!w) return false;
+    // (As Windows itself says of this session, first: with Windows' lock
+    // screen showing, the desktop taking input is still one of ours to
+    // open, so that alone never said it was locked (Win+L); and it isn't
+    // ours while Windows asks for an administrator's permission, when
+    // nothing's locked.)
+    const told = sessionSaysLocked(w);
+    if (told !== null) return told;
+    try {
+      const desktop = w.OpenInputDesktop(0, 0, DESKTOP_SWITCHDESKTOP);
+      if (desktop.isNull()) return true;
+      w.CloseDesktop(desktop);
+      return false;
+    } catch {
+      return false;
+    }
+  },
+
+  /**
+   * `bytes` sealed by Windows for this Windows account alone (`purpose`:
+   * what it's for, mixed in, so it opens only for the same); null if it
+   * can't be.
+   *
+   * @param {Uint8Array} bytes
+   * @param {string} purpose
+   * @returns {Uint8Array|null}
+   */
+  protect(bytes, purpose) {
+    return dataProtection("CryptProtectData", bytes, purpose);
+  },
+
+  /**
+   * What `sealed` (from protect) was; null if it doesn't open here.
+   *
+   * @param {Uint8Array} sealed
+   * @param {string} purpose the one it was sealed for
+   * @returns {Uint8Array|null}
+   */
+  unprotect(sealed, purpose) {
+    return dataProtection("CryptUnprotectData", sealed, purpose);
+  },
+
+  /**
+   * The file at `path` (a full one, or a list of them) put in the Recycle
+   * Bin. True if it went. (`window`: the browser window asking, whose
+   * Windows' "delete for good?" question is, for a file the bin can't take.)
+   *
+   * @param {string|string[]} path
+   * @param {Window|null} window null: the question is no window's
+   * @returns {boolean}
+   */
+  recycle(path, window) {
+    const w = load();
+    const paths = (Array.isArray(path) ? path : [path]).map(String).filter((p) => p && !p.includes("\0"));
+    if (!w || !paths.length) return false;
+    try {
+      // (A list of paths, ended by an empty one: two NULs.)
+      const from = w.ctypes.char16_t.array()(paths.join("\0") + "\0");
+      const op = new w.SHFILEOPSTRUCTW();
+      if (window && !window.closed) op.hwnd = handleOf(w, window);
+      op.wFunc = FO_DELETE;
+      op.pFrom = from.addressOfElement(0);
+      op.fFlags = FOF_RECYCLE;
+      return w.SHFileOperationW(op.address()) === 0 && !op.fAnyOperationsAborted;
+    } catch (error) {
+      console.error("Mosaic Browser: putting a file in the Recycle Bin", error);
+      return false;
+    }
+  },
+};
+
+const CRYPTPROTECT_UI_FORBIDDEN = 0x1;
+const NAME = "Mosaic Browser";
+
+/**
+ * `bytes` sealed by Windows' data protection for this Windows account and
+ * `purpose` alone, or opened again (`call`: "CryptProtectData" or
+ * "CryptUnprotectData"); null if it can't be.
+ *
+ * @param {string} call
+ * @param {Uint8Array} bytes
+ * @param {string} purpose
+ * @param {string} [name=NAME] whose it is, mixed in before `purpose`
+ * @returns {Uint8Array|null}
+ */
+function dataProtection(call, bytes, purpose, name = NAME) {
+  const w = load();
+  if (!w) return null;
+  const { ctypes } = w;
+  const blobOf = (data) => {
+    const buffer = ctypes.uint8_t.array(Math.max(data.length, 1))([...data, ...(data.length ? [] : [0])]);
+    const blob = new w.DATA_BLOB();
+    blob.cbData = data.length;
+    blob.pbData = ctypes.cast(buffer.address(), ctypes.uint8_t.ptr);
+    return { blob, buffer };
+  };
+  const input = blobOf(bytes);
+  const entropy = blobOf(new TextEncoder().encode(`${name}: ${purpose}`));
+  const out = new w.DATA_BLOB();
+  try {
+    const ok =
+      call === "CryptProtectData"
+        ? w.CryptProtectData(input.blob.address(), `${name}: ${purpose}`, entropy.blob.address(), null, null, CRYPTPROTECT_UI_FORBIDDEN, out.address())
+        : w.CryptUnprotectData(input.blob.address(), null, entropy.blob.address(), null, null, CRYPTPROTECT_UI_FORBIDDEN, out.address());
+    if (!ok || out.pbData.isNull()) return null;
+    const view = ctypes.cast(out.pbData, ctypes.uint8_t.array(out.cbData).ptr).contents;
+    const result = new Uint8Array(out.cbData);
+    for (let i = 0; i < out.cbData; i++) result[i] = view[i];
+    return result;
+  } catch {
+    return null;
+  } finally {
+    if (!out.pbData.isNull()) {
+      // (What came out wiped before Windows frees it.)
+      const view = ctypes.cast(out.pbData, ctypes.uint8_t.array(out.cbData).ptr).contents;
+      for (let i = 0; i < out.cbData; i++) view[i] = 0;
+      w.LocalFree(ctypes.cast(out.pbData, ctypes.voidptr_t));
+    }
+  }
+}
+
+/**
+ * (`on`: a boolean, or the number to set.)
+ *
+ * @param {Window} window
+ * @param {number} attribute one of Windows' window attributes (a DWMWA_ value)
+ * @param {boolean|number} on
+ * @returns {boolean} whether it was set
+ */
+function setFlag(window, attribute, on) {
+  const w = load();
+  if (!w) return false;
+  try {
+    const handle = handleOf(w, window);
+    if (!handle) return false;
+    const value = new w.BOOL(typeof on === "number" ? on : on ? 1 : 0);
+    return w.DwmSetWindowAttribute(handle, attribute, value.address(), w.BOOL.size) === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `window`'s own handle in Windows (null if it has none yet).
+ *
+ * @param {object} w Windows' functions (load())
+ * @param {Window} window
+ * @returns {object|null} a ctypes pointer
+ */
+function handleOf(w, window) {
+  const hwnd = window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle;
+  return hwnd ? w.ctypes.voidptr_t(w.ctypes.UInt64(hwnd)) : null;
+}

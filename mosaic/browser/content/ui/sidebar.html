@@ -1,0 +1,89 @@
+<!doctype html>
+<!--
+  The sidebar: its panels' icons at the window's side, and the panel beside
+  them. Drawn by sidebar.js, styled by sidebar.css; its way to its window is
+  bridge/sidebar.js (over bridge/bridge.js). Shares tooltips.js,
+  download-text.js, sandbox-marks.js, media-rows.js (and media.css). Its text is in the interface's language
+  (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: page-icon: cached-favicon: moz-remote-image: moz-icon: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="sidebar-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="localization" href="mosaic/downloads.ftl">
+  <link rel="localization" href="mosaic/sidebar.ftl">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="media.css">
+</head>
+<body>
+  <!-- Where its panel's dragged wider or narrower: the gap between it and the page
+       (or, focused, the arrow keys). -->
+  <div id="handle" role="separator" aria-orientation="vertical" tabindex="0" data-l10n-id="sidebar-handle" hidden></div>
+  <!-- Its panels' icons, at the window's side: its own, then the sites pinned to it. -->
+  <nav id="rail" class="card" data-l10n-id="sidebar-rail">
+      <!-- In a split, the toolbar folded away (its sidebar button with it):
+           that button, atop the icons. (Put away, it's in the split's corner:
+           ui/shell.js.) -->
+      <button id="rail-toggle" class="rail-button" data-keys="Ctrl+B" data-l10n-id="sidebar-toggle" data-l10n-attrs="data-tip" aria-pressed="false" hidden>
+        <svg class="toward-right" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M10 3v10"/></svg>
+        <svg class="toward-left" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 3v10"/></svg>
+      </button>
+      <div id="toggle-line" class="rail-line" aria-hidden="true" hidden></div>
+      <div id="own-panels"></div>
+      <div id="rail-line" aria-hidden="true"></div>
+      <div id="sites" role="group" data-l10n-id="sidebar-sites"></div>
+      <button id="add-site" class="rail-button" data-l10n-id="sidebar-add-site" data-l10n-attrs="data-tip">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+      </button>
+      <div class="rail-fill"></div>
+      <button id="sidebar-settings" class="rail-button" data-l10n-id="sidebar-settings" data-l10n-attrs="data-tip">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.25"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05"/></svg>
+      </button>
+  </nav>
+  <!-- The panel, beside them, sliding in when it comes out. -->
+  <section id="panel" class="card" hidden>
+      <header id="header">
+        <!-- A site's: back, forward, reload. -->
+        <div id="site-nav" hidden>
+          <button id="site-back" class="icon-button" data-l10n-id="sidebar-site-back" data-l10n-attrs="data-tip">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
+          </button>
+          <button id="site-forward" class="icon-button" data-l10n-id="sidebar-site-forward" data-l10n-attrs="data-tip">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </button>
+          <!-- (Its name and tooltip, Reload or Stop: ui/sidebar.js.) -->
+          <button id="site-reload" class="icon-button">
+            <svg class="reload-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>
+            <svg class="stop-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+        <h1 id="title"></h1>
+        <!-- What the panel has of its own (a new folder, its whole page...). -->
+        <div id="panel-actions"></div>
+        <!-- Pinned: it stays, and the page makes room for it. -->
+        <button id="pin" class="icon-button" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2h5l-.6 4.2L12 8.5H4l2.1-2.3z"/><path d="M8 8.5V14"/></svg>
+        </button>
+        <!-- Hidden: away until its icon's clicked again. -->
+        <button id="hide" class="icon-button" data-keys="Esc" data-l10n-id="sidebar-hide" data-l10n-attrs="data-tip">
+          <svg class="toward-right" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
+          <svg class="toward-left" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg>
+        </button>
+      </header>
+      <div id="body"></div>
+  </section>
+
+  <script src="bridge/bridge.js"></script>
+  <script src="l10n.js"></script>
+  <script src="bridge/sidebar.js"></script>
+  <script src="tooltips.js"></script>
+  <script src="download-text.js"></script>
+  <script src="sandbox-marks.js"></script>
+  <script src="media-rows.js"></script>
+  <script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/**
+ * @file
+ * What our pages' scripts make their pages' elements with: one found by its
+ * id, one made, a small icon drawn. Shared by the extensions, passwords and
+ * welcome pages, loaded before each one's own script.
+ */
+
+/**
+ * The page's element with the id `id`.
+ *
+ * @param {string} id
+ * @returns {HTMLElement|null}
+ */
+const $ = (id) => document.getElementById(id);
+
+/**
+ * A new `tag` element, with the class `className` (if any) and `text` as its
+ * text (if given).
+ *
+ * @param {string} tag
+ * @param {string} [className] none, or '': no class
+ * @param {string|null} [text=null]
+ * @returns {HTMLElement}
+ */
+function element(tag, className, text = null) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== null) el.textContent = text;
+  return el;
+}
+
+/**
+ * A 16 by 16 icon drawn from `paths` (each a path's `d`).
+ *
+ * @param {string[]} paths
+ * @param {string} [className] its class, if it has one
+ * @returns {SVGElement}
+ */
+function svg(paths, className) {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const el = document.createElementNS(SVG_NS, 'svg');
+  el.setAttribute('viewBox', '0 0 16 16');
+  if (className) el.setAttribute('class', className);
+  el.setAttribute('aria-hidden', 'true');
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    el.append(path);
+  }
+  return el;
+}

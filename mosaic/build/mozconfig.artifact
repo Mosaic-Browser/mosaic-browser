@@ -1,0 +1,10 @@
+# A build of Mosaic Browser whose compiled parts (Gecko, SpiderMonkey...) are
+# Mozilla's own for this very Firefox release, fetched from its CI, with
+# ours (all JavaScript, HTML and CSS) and our branding packaged with them:
+# minutes to build, not hours, and no compilers needed (obj-artifact).
+# `npm run build -- artifact`. The program files themselves (firefox.exe's
+# icon and version) are Mozilla's; mozconfig.dev builds everything.
+. "$topsrcdir/mosaic/build/mozconfig.common"
+
+ac_add_options --enable-artifact-builds
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-artifact

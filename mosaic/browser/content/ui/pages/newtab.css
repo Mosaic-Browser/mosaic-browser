@@ -1,0 +1,1152 @@
+/* The new tab page: a clock, website shortcuts and saved splits. The
+   background matches --surface in ../theme.css, so the page and the
+   selected tab are one colour. */
+
+:root {
+  --icon: #f1f3f4;
+  --card: #f6f7f9;
+  --pane: #ffffff;
+  --key: #eef0f3;
+  --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
+  /* Frosted panels over a background picture: the window's own acrylic
+     tint (--backdrop in ../shell.css), over a blur of the picture. */
+  --acrylic: rgba(240, 241, 244, 0.62);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --icon: #36363b;
+    --card: #313136;
+    --pane: #3a3a40;
+    --key: #1c1c1f;
+    --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    --acrylic: rgba(28, 28, 31, 0.55);
+  }
+}
+
+/* The page scrolls only if it really is taller than the window. While its
+   content slides up into place (see "Opening") it's lower than it ends up,
+   and sticks out past the bottom; the body clips that, so no scrollbar
+   flashes. (`overflow` on html keeps the body's clip from being passed up
+   to the window, where it would stop scrolling altogether.) */
+html { overflow-y: auto; }
+
+body {
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* so the footer sits at the bottom */
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+main {
+  flex: 1;
+  width: min(820px, 100% - 48px);
+  margin: 0 auto;
+  padding: clamp(32px, 12vh, 120px) 0 32px;
+}
+
+button, input { font: inherit; color: inherit; }
+
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Opening ---- */
+
+/* The page is there at once, in the browser's colour (the browser never
+   shows it as loading), and its content fades in once it has its data: the
+   clock, then the shortcuts and saved splits, one after another. Only when
+   it opens (body.entering), not when they change later. */
+.clock,
+section,
+footer,
+#customize {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 280ms ease, transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.ready .clock,
+body.ready section,
+body.ready footer,
+body.ready #customize {
+  opacity: 1;
+  transform: none;
+}
+/* Turned off (Customize: Animate as it opens): all of it there at once, the
+   picture behind it too. */
+body.still .clock,
+body.still section,
+body.still footer,
+body.still #customize,
+body.still #wallpaper {
+  transition: none;
+}
+body.ready section { transition-delay: 50ms; }
+body.ready section + section { transition-delay: 100ms; }
+body.ready footer { transition-delay: 150ms; }
+
+body.entering .shortcut,
+body.entering .split-card {
+  animation: tile-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(70ms + var(--i, 0) * 28ms);
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+/* ---- Background ---- */
+
+/* A picture chosen in Customize, filling the page; it fades in once it's
+   ready. */
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+#wallpaper.shown { opacity: 1; }
+/* Blurred (Customize's Blur slider). The blur is a share of the page's
+   width, so it looks the same in a narrow pane, or in Customize's preview,
+   as across the whole window. The picture reaches past the page's edges by
+   twice the blur, or the blur would fade them in from the page behind. */
+body.blurred #wallpaper {
+  inset: calc(var(--blur) * -0.05vw);
+  filter: blur(calc(var(--blur) * 0.025vw));
+}
+
+/* Frosted panels (an option in Customize): the clock, each section and the
+   hints sit on the window's acrylic look, so text reads over any picture. */
+body.frosted .clock,
+body.frosted section,
+body.frosted footer {
+  border-radius: 18px;
+  background: var(--acrylic);
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px -14px rgba(0, 0, 0, 0.45);
+}
+body.frosted .clock {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 18px 40px 16px;
+}
+body.frosted section { padding: 18px 16px 20px; }
+body.frosted footer {
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+
+/* Over a picture without them, light text with a soft shadow. (Not a saved
+   split's name and pages: those are on its card.) */
+body.has-background:not(.frosted) :is(#time, #date, h2, .empty, footer, .shortcut .name) {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Customize ---- */
+
+#customize {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding-block: 0;
+  padding-inline: 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+}
+#customize:hover { background: var(--press); color: var(--text); }
+#customize svg { width: 15px; height: 15px; }
+body.has-background #customize {
+  background: var(--acrylic);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+}
+/* In a narrow pane, just the icon. */
+@media (max-width: 520px) {
+  #customize { padding: 0 9px; }
+  #customize span { display: none; }
+}
+
+.bg-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1; /* (a little shorter than the screen: room for the shortcuts' settings below) */
+  container-type: inline-size; /* for its picture's blur */
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--field);
+  overflow: hidden;
+}
+.bg-preview img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body.blurred .bg-preview img {
+  top: calc(var(--blur) * -0.05cqw);
+  left: calc(var(--blur) * -0.05cqw);
+  width: calc(100% + var(--blur) * 0.1cqw);
+  height: calc(100% + var(--blur) * 0.1cqw);
+  filter: blur(calc(var(--blur) * 0.025cqw));
+}
+.bg-preview img:not([src]) { display: none; }
+.bg-preview .none { color: var(--muted); font-size: 12px; }
+.bg-preview img[src] + .none { display: none; }
+.bg-name {
+  min-height: 16px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bg-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.link-row {
+  display: flex;
+  gap: 6px;
+  margin-top: -6px;
+}
+#customize-dialog .link-row input {
+  flex: 1;
+  width: auto; /* shares the row with its button */
+  min-width: 0;
+  margin: 0;
+}
+.bg-actions button,
+.link-row button {
+  flex: none;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--icon);
+}
+.bg-actions button:hover:not(:disabled),
+.link-row button:hover:not(:disabled) { background: var(--press); }
+.bg-actions .danger { background: transparent; color: var(--danger); }
+.bg-actions .danger:hover:not(:disabled) { background: var(--hover); }
+#customize-dialog button:disabled { opacity: 0.45; }
+.bg-error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+.bg-error:empty { display: none; }
+
+/* The shortcuts' layout: a heading, then a row each for how they line up
+   (three buttons, one chosen) and how many in a row (a list). */
+dialog h4 {
+  margin: 20px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+dialog .setting-row label { margin: 0; color: var(--text); font-size: 13px; }
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--icon);
+}
+/* Choices of a side (lining up the shortcuts): in the sides' own order, in
+   a right-to-left language too. */
+#shortcuts-align { direction: ltr; }
+.segmented button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-checked="true"] {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.segmented svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+#per-row {
+  min-width: 140px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* A slider, like the volume one in the tab menu (../menu.css). */
+.slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr 34px;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 14px;
+  transition: opacity 150ms ease;
+}
+.slider-row:has(input:disabled) { opacity: 0.45; }
+dialog .slider-row label {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.slider-row output {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+input[type="range"] {
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  outline: none;
+  --fill: 0%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to var(--end-side), var(--accent) var(--fill), var(--press) var(--fill));
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to var(--end-side), var(--accent) var(--fill), var(--press) var(--fill));
+}
+input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  appearance: none;
+  transition: transform 100ms ease;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  appearance: none;
+  transition: transform 100ms ease;
+}
+input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb { transform: scale(1.15); }
+input[type="range"]:hover:not(:disabled)::-moz-range-thumb,
+input[type="range"]:focus-visible::-moz-range-thumb { transform: scale(1.15); }
+
+/* An on/off switch. */
+dialog label.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.switch-row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.switch-row strong { display: block; font-weight: 600; }
+.switch-row small { color: var(--muted); font-size: 12px; }
+.switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--press);
+  transition: background-color 150ms ease;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.switch-row input:checked + .switch { background: var(--accent); }
+.switch-row input:checked + .switch::after { transform: translateX(calc(14px * var(--dir))); }
+.switch-row input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- Clock ---- */
+
+.clock {
+  margin-bottom: clamp(24px, 6vh, 56px);
+  text-align: center;
+}
+#time {
+  font: 300 64px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+#date {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---- A private tab's page (and a private tab with Tor's) ---- */
+
+/* Its own, in place of the rest: no clock, shortcuts, saved splits,
+   customizing or background picture. Its colour (--kind) is its sandbox's:
+   COLORS in modules/Sandboxes.sys.mjs. */
+body.private > main:not(#private),
+body.private footer,
+body.private #customize,
+body.private #wallpaper { display: none; }
+
+.private-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(540px, 100% - 48px);
+  margin: 0 auto;
+  padding: clamp(32px, 14vh, 140px) 0 40px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 280ms ease, transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.private-page[hidden] { display: none; }
+body.ready .private-page {
+  opacity: 1;
+  transform: none;
+}
+.private-mark {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--kind) 16%, transparent);
+  color: var(--kind);
+}
+.private-mark svg {
+  width: 38px;
+  height: 38px;
+}
+.private-page h1 {
+  margin: 18px 0 0;
+  font: 600 26px/1.25 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+.private-points {
+  display: grid;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.private-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.5;
+}
+.private-points li svg {
+  flex: none;
+  margin-top: 2px;
+}
+.private-points li.check svg { color: var(--kind); }
+.private-points li.note { color: var(--muted); }
+.use-tor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--card);
+}
+.use-tor[hidden] { display: none; }
+.use-tor:hover { background: color-mix(in srgb, var(--card), var(--text) 6%); }
+.use-tor:active { background: color-mix(in srgb, var(--card), var(--text) 10%); }
+.use-tor:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.use-tor svg { color: #a77bf3; } /* (Tor's colour: COLORS.tor) */
+
+/* How Tor's getting on, in a private tab with Tor's page. */
+.tor {
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 14px 16px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  text-align: start;
+}
+.tor[hidden] { display: none; }
+.tor-state { font-weight: 600; }
+.tor-bar {
+  height: 4px;
+  margin: 10px 0 0;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+#tor-progress {
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--kind);
+  transition: width 300ms ease;
+}
+.tor[data-status='ready'] .tor-bar { display: none; }
+.tor[data-status='failed'] .tor-state { color: var(--danger); }
+.tor[data-status='failed'] .tor-bar { display: none; }
+.tor-phase {
+  min-height: 1em;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tor-phase:empty { display: none; }
+/* What went wrong, as Tor said it (in English), if it's wanted. */
+.tor-details {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tor-details[hidden] { display: none; }
+.tor-details summary { cursor: default; }
+.tor-details p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.tor-retry {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card), var(--text) 8%);
+}
+.tor-retry[hidden] { display: none; }
+.tor-retry:hover { background: color-mix(in srgb, var(--card), var(--text) 12%); }
+
+h2 {
+  margin: 0 0 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+section + section { margin-top: 36px; }
+
+/* ---- Shortcuts ---- */
+
+/* Rows of tiles, each lined up to the left, the middle or the right
+   (data-align), at most --per-row in a row where that's set (Customize). */
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+/* (The side itself, in a right-to-left language too.) */
+.shortcuts[data-align="left"] { justify-content: left; }
+.shortcuts[data-align="right"] { justify-content: right; }
+.shortcuts[data-per-row] { max-width: calc(var(--per-row) * 104px + (var(--per-row) - 1) * 8px); }
+.shortcuts[data-per-row][data-align="center"] { margin-inline: auto; }
+.shortcuts[data-per-row][data-align="left"] { margin-right: auto; }
+.shortcuts[data-per-row][data-align="right"] { margin-left: auto; }
+.shortcuts > .shortcut { flex: none; }
+
+.shortcut {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 104px;
+  padding: 14px 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  outline: none;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.shortcut:hover,
+.shortcut:focus-visible { background: var(--hover); }
+.shortcut:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.shortcut:active { transform: scale(0.97); }
+
+.shortcut .icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--icon);
+  overflow: hidden;
+}
+.shortcut .icon img { width: 28px; height: 28px; }
+/* A large icon (a site's touch or app icon): larger, still sharp; one
+   that's a square picture of its own fills the tile, as on a phone. */
+.shortcut .icon img.large { width: 36px; height: 36px; }
+.shortcut .icon img.full { width: 100%; height: 100%; object-fit: cover; }
+/* An icon that came after the page was drawn: in where its letter was. */
+img.arrived { animation: icon-in 220ms ease both; }
+@keyframes icon-in {
+  from { opacity: 0; }
+}
+.letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.shortcut .name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Edit and remove, on hover. */
+.actions {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.shortcut:hover .actions,
+.shortcut:focus-within .actions,
+.split-card:hover .actions,
+.split-card:focus-within .actions { opacity: 1; }
+.actions button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--line);
+  white-space: nowrap;
+}
+.actions button:hover { color: var(--text); background: var(--icon); }
+.actions svg { width: 13px; height: 13px; }
+
+.shortcut.add .icon {
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+.shortcut.add .icon svg { width: 20px; height: 20px; }
+.shortcut.add .name { color: var(--muted); }
+
+/* Reordering by dragging: where it would go. */
+.shortcut.drop-before { box-shadow: inset calc(3px * var(--dir)) 0 0 var(--accent); }
+.shortcut.drop-after { box-shadow: inset calc(-3px * var(--dir)) 0 0 var(--accent); }
+.shortcut.dragging { opacity: 0.4; }
+
+/* Going away (with a chance to undo). */
+.shortcut.removing,
+.split-card.removing { display: none; }
+
+/* ---- Saved splits ---- */
+
+.splits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 236px);
+  gap: 14px;
+  justify-content: center;
+}
+
+.split-card {
+  position: relative;
+  padding: 8px 8px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  outline: none;
+  cursor: default;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.split-card:hover,
+.split-card:has(.open:focus-visible) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+/* Opening it: a button over the whole card, its own buttons (and its name,
+   while it's renamed) over that. */
+.split-card .open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: default;
+}
+.split-card .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.split-card input.rename { position: relative; z-index: 1; }
+
+/* The split's layout, each pane showing its site. */
+.layout {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.layout .zone {
+  position: absolute;
+  padding: 2px;
+}
+.layout .zone > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--pane);
+  overflow: hidden;
+}
+/* A pane whose bar is pinned: the bar docked along its top. */
+.layout .zone.sticky > div { padding-top: 12px; }
+.layout .zone.sticky > div::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--muted);
+  opacity: 0.35;
+}
+/* A pane saved as sandboxed: in its sandbox's colour, with its number. */
+.layout .zone.sandboxed > div { box-shadow: inset 0 0 0 2px var(--sandbox); }
+.layout .zone .sandbox,
+.page-row .sandbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--sandbox);
+  color: #15151a;
+  font-size: 10px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+.layout .zone .sandbox { position: absolute; top: 4px; inset-inline-end: 4px; }
+.layout .zone.sticky .sandbox { top: 12px; }
+.page-row .sandbox { flex: none; }
+.layout .zone .sandbox .sandbox-icon,
+.page-row .sandbox .sandbox-icon { width: 9px; height: 9px; }
+.layout .zone img,
+.layout .zone .letter {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.layout .host {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.split-card .meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 4px 0;
+}
+.split-card .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.split-card .count {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.split-card .rename {
+  flex: 1;
+  min-width: 0;
+  margin: -3px 0;
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--field);
+  font-weight: 600;
+  outline: none;
+}
+.split-card .actions { top: 12px; inset-inline-end: 12px; }
+
+.empty {
+  max-width: 440px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* In a pane of a split: no saved splits, and a smaller clock. */
+body.in-split #splits-section { display: none; }
+body.in-split main { padding-top: clamp(24px, 8vh, 72px); }
+body.in-split #time { font-size: 48px; }
+
+/* ---- Footer ---- */
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  padding: 16px 24px 22px;
+  color: var(--muted);
+  font-size: 12px;
+}
+kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--key);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+
+/* ---- Dialogs ---- */
+
+dialog {
+  width: min(420px, 100vw - 32px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+dialog[open] { animation: rise 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  animation: fade 160ms ease;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes fade { from { opacity: 0; } }
+
+dialog h3 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+dialog label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+dialog input:not([type="checkbox"], [type="range"]) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--accent); }
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 14px;
+}
+.suggestions:empty { display: none; }
+.suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding-block: 4px;
+  padding-inline: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--icon);
+  font-size: 12px;
+}
+.suggestions button:hover { background: var(--press); }
+.suggestions img,
+.suggestions .letter { width: 16px; height: 16px; border-radius: 4px; font-size: 9px; }
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.buttons .spacer { flex: 1; }
+.buttons button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--icon);
+}
+.buttons button:hover { background: var(--press); }
+.buttons .primary { background: var(--accent); color: var(--on-accent); }
+.buttons .primary:hover { background: var(--accent); filter: brightness(1.08); }
+.buttons .danger { background: transparent; color: var(--danger); }
+.buttons .danger:hover { background: var(--hover); }
+
+/* Editing a split: each pane's pages. */
+.pane-edit { margin-bottom: 12px; }
+.pane-edit header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pane-edit .where {
+  position: relative;
+  width: 28px;
+  height: 18px;
+  flex: none;
+}
+.pane-edit .where div {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--line);
+  outline: 1px solid var(--bg);
+}
+.pane-edit .where div.this { background: var(--accent); }
+.pane-edit .label { flex: 1; }
+/* Whether the pane's bar is pinned (kept visible, the page below it). */
+.pane-edit .pin {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding-block: 0;
+  padding-inline: 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pane-edit .pin svg { width: 14px; height: 14px; }
+.pane-edit .pin:hover { background: var(--hover); color: var(--text); }
+.pane-edit .pin[aria-pressed="true"] { color: var(--accent); }
+.pane-edit .pin[aria-pressed="true"] .pin-head { fill: currentColor; }
+.page-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.page-row input { margin: 0; }
+.page-row button,
+.add-page {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.page-row button:hover:not(:disabled),
+.add-page:hover { background: var(--hover); color: var(--text); }
+.page-row button:disabled { opacity: 0.3; }
+.add-page {
+  display: flex;
+  width: auto;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* ---- Undo ---- */
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 8px;
+  padding-inline: 16px 8px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  animation: rise 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#toast[hidden] { display: none; }
+#toast .undo {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (prefers-color-scheme: light) {
+  #toast .undo { color: #8ab4ff; }
+}
+#toast .undo:hover { background: rgba(127, 127, 127, 0.2); }
+
+/* In Windows' high contrast (forced colours), where backgrounds and shadows
+   go: the switch outlined, its knob and its "on" in the system's colours;
+   where a dragged shortcut goes, a bar; a pane saved as sandboxed,
+   outlined. */
+@media (forced-colors) {
+  .switch {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .switch::after {
+    top: 2px;
+    inset-inline-start: 2px;
+    background: CanvasText;
+    box-shadow: none;
+  }
+  .switch-row input:checked + .switch { border-color: Highlight; background: Highlight; }
+  .switch-row input:checked + .switch::after { background: HighlightText; }
+  .shortcut.drop-before::before,
+  .shortcut.drop-after::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .shortcut.drop-before::before { inset-inline-start: 0; }
+  .shortcut.drop-after::before { inset-inline-end: 0; }
+  .layout .zone.sandboxed > div { outline: 2px solid; outline-offset: -2px; }
+  dialog input:not([type="checkbox"], [type="range"]) { border-color: CanvasText; }
+  dialog input:not([type="checkbox"], [type="range"]):focus { outline: 2px solid Highlight; outline-offset: 1px; }
+  .segmented { border: 1px solid CanvasText; }
+  .segmented button[aria-checked="true"] {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+  input[type="range"] { forced-color-adjust: none; }
+  input[type="range"]::-moz-range-track {
+    border: 1px solid CanvasText;
+    background: linear-gradient(to var(--end-side), Highlight var(--fill), Canvas var(--fill));
+  }
+  input[type="range"]::-moz-range-thumb {
+    border-color: Canvas;
+    background: CanvasText;
+    box-shadow: none;
+  }
+  input[type="range"]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,152 @@
+/* What the extensions and passwords pages share beyond sections.css: the
+   top with its search, headings, cards of rows that open. Linked after
+   sections.css, before the page's own stylesheet. */
+
+:root {
+  --warning: #9a6700;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --warning: #f0c060;
+  }
+}
+
+/* ---- The sections, down the side; then the ways elsewhere ---- */
+
+nav a, .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+nav a:hover, .nav-link:hover { background: var(--hover); }
+nav a:active, .nav-link:active { background: var(--press); }
+nav a.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.divider {
+  height: 1px;
+  margin: 12px 10px;
+  background: var(--line);
+}
+
+/* ---- The section shown ---- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.search {
+  flex: 1;
+  min-width: 0;
+}
+/* (Not drawn up into the space under the search: that's the top's, which
+   stays, its background over what's under it.) */
+.status {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+h2 {
+  margin: 0 0 12px;
+}
+h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lead {
+  margin: -4px 0 16px;
+}
+.nothing { padding: 12px 0; }
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 0;
+  color: var(--muted);
+}
+.empty p { margin: 0; }
+
+.card {
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.row {
+  min-height: 52px;
+}
+.row:first-child { border-top: 0; }
+
+/* ---- Controls ---- */
+
+.toggle:disabled { opacity: 0.45; }
+
+.segmented button {
+  padding: 0 12px;
+}
+
+/* ---- A card that opens (an extension's, a sign-in's) ---- */
+
+/* Its top: what it is; pressed, it opens (the chevron turns). */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.opener {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding-inline: 18px 8px;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+.head:hover { background: var(--hover); }
+.opener .text { flex: 1; min-width: 0; }
+.chevron { color: var(--muted); transition: transform 0.15s; }
+
+/* Opened: its rows, under a line. */
+.body { border-top: 1px solid var(--line); }
+.row.facts { color: var(--muted); font-size: 12.5px; }
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+.link:hover { text-decoration: underline; }
+
+/* (what's said of a row, when it's a warning) */
+.row .about.warning { color: var(--warning); }
+
+/* ---- Narrow (a split pane): the sections as icons ---- */
+
+@media (max-width: 760px) {
+  nav a, .nav-link { justify-content: center; padding: 10px 0; }
+  .top { flex-wrap: wrap; }
+  .search { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle, .toggle::after, .chevron { transition: none; }
+}

@@ -1,0 +1,560 @@
+/* Our menus and dialogs (menu.html, drawn by menu.js): a right-click menu,
+   a button's menu, or a question with its fields and buttons, on a panel of
+   its own colour over the window's (theme.css, linked before this). */
+
+:root {
+  --panel: #ffffff;
+  --track: rgba(0, 0, 0, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #2f2f34;
+    --track: rgba(255, 255, 255, 0.16);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The view is transparent; only the panel is drawn. */
+html, body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  color: var(--text);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#panel,
+.submenu {
+  position: absolute;
+  /* As wide as its longest item needs, within limits (long labels end in an
+     ellipsis), and scrolling if it's taller than the window. */
+  width: max-content;
+  min-width: 248px;
+  max-width: min(340px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px; /* like the window buttons (--radius in bar.css) */
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); /* just enough to lift it off the page */
+}
+/* It appears at once, with no fade or zoom. While a menu animates, Chromium
+   redraws the page underneath it piece by piece, and frosted glass in that
+   page (backdrop-filter, as on the new tab page's panels) comes out darker
+   around the menu until the animation ends. */
+#panel[hidden] { display: none; }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  outline: none;
+  white-space: nowrap;
+}
+.item:hover:not(:disabled),
+.item:focus-visible { background: var(--hover); }
+/* The keyboard's place: a ring, not only the tint. */
+.item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.item:disabled { color: var(--muted); opacity: 0.6; }
+.item.danger { color: var(--danger); }
+.item .label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.item .hint { flex: none; padding-inline-start: 12px; color: var(--muted); font-size: 12px; }
+.item.strong .label { font-weight: 600; }
+.item .no-icon { flex: none; width: 16px; }
+.item .image { flex: none; width: 16px; height: 16px; object-fit: contain; }
+.item .check { display: flex; color: var(--accent); }
+/* An item with a submenu: a chevron at its end, and lit while it's open. */
+.item .chevron { display: flex; margin-inline-start: auto; padding-inline-start: 12px; color: var(--muted); }
+.item[aria-expanded='true'] { background: var(--hover); }
+/* A submenu, beside the item it's from (the menu's own box). */
+.submenu { min-width: 200px; }
+/* (An extension's icon that's drawn in the colour it's given.) */
+.item .image { -moz-context-properties: fill; fill: currentColor; }
+
+/* A question ("Leave site?"): the menu's panel, roomier, over the top of the
+   page it's about, which is dimmed a little behind it. */
+body.dialog-open { background: rgba(0, 0, 0, 0.18); }
+/* (One under a page's field, as a menu is there: the page not dimmed.) */
+#panel.dialog.anchored { width: 320px; padding: 16px 16px 14px; }
+/* A profile's look: its avatar beside the title, its colours (and a
+   picture) to choose among. */
+.dialog-head { display: flex; align-items: center; gap: 12px; }
+.dialog-head .dialog-title { flex: 1; min-width: 0; }
+.dialog-avatar { width: 40px; height: 40px; font-size: 18px; }
+.dialog-look { display: block; margin-top: 12px; }
+.dialog-look-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12.5px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--avatar, var(--hover));
+  color: var(--muted);
+  outline: none;
+}
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+.swatch:focus-visible { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
+.swatch.picture { border: 1px dashed var(--line); }
+.swatch.picture:has(img) { border: 0; }
+.swatch.picture:hover { color: var(--text); }
+.swatch svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.swatch img { width: 100%; height: 100%; object-fit: cover; }
+/* A link from another app: its address, and the profiles to open it in. */
+.dialog-text.link { overflow-wrap: anywhere; font-size: 12.5px; }
+.dialog-picks { display: flex; flex-direction: column; gap: 2px; margin: 12px -8px 0; }
+.dialog-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  outline: none;
+}
+.dialog-pick:hover,
+.dialog-pick:focus-visible { background: var(--hover); }
+.dialog-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dialog-pick .avatar { width: 28px; height: 28px; font-size: 13px; }
+/* (One of ours in the avatar's place: where a link from another app opens.) */
+.dialog-pick .pick-icon { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--hover); color: var(--accent); }
+.dialog-pick .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.dialog-pick .hint { flex: none; color: var(--muted); font-size: 12px; }
+/* A tab group's colour, as an item's icon (the tab menu's list of groups). */
+.swatch-dot { flex: none; width: 12px; height: 12px; margin: 2px; border-radius: 50%; background: var(--group); }
+.dialog-button.danger { min-width: 0; margin-inline-end: auto; padding: 0 8px; border-color: transparent; color: var(--danger); white-space: nowrap; }
+/* A profile's menu: this one large, the others with their avatars for icons. */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--avatar, var(--accent));
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+}
+.avatar.picture { background: transparent; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.item.profile-card { height: auto; min-height: 56px; padding: 8px 10px; gap: 12px; }
+.item.profile-card .avatar { width: 40px; height: 40px; font-size: 18px; }
+.item.profile-card .text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.item.profile-card .label { font-size: 14px; font-weight: 600; }
+.item.profile-card .edit { color: var(--muted); font-size: 12px; }
+.item.profile-card .pencil { display: grid; color: var(--muted); }
+.item.profile .avatar { width: 20px; height: 20px; margin-inline: -2px; font-size: 10.5px; }
+#panel.dialog {
+  width: 360px;
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  padding: 20px 20px 16px;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+/* (One that stays, pressed beside.) */
+#panel.nudged { animation: dialog-nudge 220ms ease-out; }
+@keyframes dialog-nudge { 40% { transform: scale(1.025); } }
+.dialog-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.dialog-text { margin-top: 6px; color: var(--muted); }
+.dialog-text:empty { display: none; }
+/* What was wrong with the answer just given (a wrong password, Windows Hello
+   not confirming): in the colour of something wrong, not the text's quiet one. */
+.dialog-text.problem { color: var(--danger); font-weight: 500; }
+/* A page's own words: as written (line breaks and all), and scrolling if
+   there are a lot of them. */
+.dialog-text.long {
+  max-height: 40vh;
+  overflow-y: auto;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.dialog-field { display: block; margin-top: 12px; }
+.dialog-field span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12.5px; }
+.dialog-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.dialog-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+/* How strong a new primary password is: four bars, red to green. */
+.dialog-strength { margin-top: 6px; }
+.dialog-strength .bars { display: flex; gap: 4px; }
+.dialog-strength .bars span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.dialog-strength .said { min-height: 16px; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.dialog-strength[data-score='0'] .bars span:nth-child(-n+1),
+.dialog-strength[data-score='1'] .bars span:nth-child(-n+1) { background: #d93025; }
+.dialog-strength[data-score='2'] .bars span:nth-child(-n+2) { background: #e8710a; }
+.dialog-strength[data-score='3'] .bars span:nth-child(-n+3) { background: #c9a400; }
+.dialog-strength[data-score='4'] .bars span:nth-child(-n+4) { background: #1e8e3e; }
+/* Things to choose among (devices, accounts). */
+.dialog-choices {
+  display: flex;
+  flex-direction: column;
+  max-height: 220px;
+  margin-top: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.dialog-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.dialog-choice:first-child { border-top: 0; }
+.dialog-choice:hover { background: var(--hover); }
+.dialog-choice input { margin: 0; accent-color: var(--accent); }
+.dialog-choice .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dialog-choice .detail { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.dialog-empty { padding: 14px 10px; color: var(--muted); }
+/* Files to choose among (a torrent's), wider: one box for all of them and
+   how much is chosen, then a row each, scrolling; and where they're saved. */
+#panel.dialog.wide { width: 560px; max-width: calc(100vw - 16px); }
+.dialog-files { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.dialog-files-head,
+.dialog-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+}
+.dialog-files-head { border-bottom: 1px solid var(--line); font-weight: 600; }
+.dialog-file-list { max-height: 260px; overflow-y: auto; }
+.dialog-file:hover { background: var(--hover); }
+.dialog-files input { width: 15px; height: 15px; margin: 0; flex: none; accent-color: var(--accent); }
+.dialog-files .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dialog-files .size,
+.dialog-files .total { flex: none; color: var(--muted); font-size: 12px; font-weight: 400; }
+.dialog-folder { display: flex; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+.dialog-folder .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.dialog-button:disabled { opacity: 0.5; }
+.dialog-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  user-select: none;
+}
+.dialog-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.dialog-check + .dialog-buttons { margin-top: 16px; }
+.dialog-button {
+  height: 32px;
+  min-width: 76px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+  white-space: nowrap;
+}
+.dialog-button:hover { background: var(--hover); }
+.dialog-button.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.dialog-button.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.dialog-button:focus-visible { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+
+/* The downloads list: each a row with its file's icon, name and progress
+   (opening it once it's here), and its buttons at the end. */
+#panel.wide { min-width: 340px; max-width: min(400px, calc(100vw - 16px)); }
+.download {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.item.download-main {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 46px;
+  padding: 6px 10px;
+}
+.item.download-main:disabled { color: inherit; opacity: 1; }
+.download-main .file-icon { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.download-main > svg { width: 20px; height: 20px; color: var(--muted); }
+.download.dangerous .download-main > svg { color: var(--danger); }
+.download-main .text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.download-main .name,
+.download-main .detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.download-main .detail { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.download.dangerous .detail { color: var(--danger); }
+.download:is(.cancelled, .interrupted, .gone, .paused) .name { color: var(--muted); }
+.download.gone .name { text-decoration: line-through; }
+.download-main .bar {
+  position: relative;
+  height: 3px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--track);
+}
+.download-main .bar > span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 auto;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 250ms linear;
+}
+.download-main .bar.unknown > span {
+  width: 30%;
+  animation: download-unknown 1.2s ease-in-out infinite;
+}
+@keyframes download-unknown { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
+:is(.download, .extension) .actions { display: flex; flex: none; gap: 2px; padding-inline-end: 2px; }
+:is(.download, .extension) .action {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  outline: none;
+  white-space: nowrap;
+}
+.download .action.text { width: auto; padding: 0 10px; color: var(--text); font-weight: 600; }
+.download .action.risky { color: var(--danger); }
+:is(.download, .extension) .action:hover,
+:is(.download, .extension) .action:focus-visible { background: var(--hover); color: var(--text); }
+:is(.download, .extension) .action:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.download .action.risky:hover,
+.download .action.risky:focus-visible,
+.download .action[data-key^="delete:"]:hover { color: var(--danger); }
+
+/* Extensions (the extensions button's list): each a row with its icon and
+   name, and its pins at the end (the toolbar, the address bar), lit in the
+   accent where it's pinned. One that can't be pressed for the page in
+   front is dimmed. */
+.extension {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.item.extension-main { flex: 1; min-width: 0; }
+.extension-main .ext-icon { flex: none; width: 18px; height: 18px; object-fit: contain; -moz-context-properties: fill; fill: currentColor; }
+.extension.off .extension-main .ext-icon { opacity: 0.5; filter: grayscale(1); }
+.extension .action.on,
+.extension .action.on:is(:hover, :focus-visible) { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  #panel.nudged { animation: none; }
+  .download-main .bar > span { transition: none; }
+  .download-main .bar.unknown > span { inset-inline-start: 0; width: 100%; opacity: 0.5; animation: none; }
+}
+
+svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.separator {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--line);
+}
+
+/* Volume: the speaker mutes and unmutes; the slider sets the level. */
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-block: 0;
+  padding-inline: 2px 4px;
+}
+.volume .mute {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  outline: none;
+}
+.volume .mute:hover,
+.volume .mute:focus-visible { background: var(--hover); }
+.volume .mute:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.volume .level {
+  width: 34px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.volume.muted .level { text-decoration: line-through; }
+
+input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  outline: none;
+  --fill: 100%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to var(--end-side), var(--accent) var(--fill), var(--track) var(--fill));
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to var(--end-side), var(--accent) var(--fill), var(--track) var(--fill));
+}
+.volume.muted input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(to var(--end-side), var(--muted) var(--fill), var(--track) var(--fill));
+}
+.volume.muted input[type="range"]::-moz-range-track {
+  background: linear-gradient(to var(--end-side), var(--muted) var(--fill), var(--track) var(--fill));
+}
+input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  appearance: none;
+  transition: transform 100ms ease;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  appearance: none;
+  transition: transform 100ms ease;
+}
+.volume.muted input[type="range"]::-webkit-slider-thumb { background: var(--muted); }
+.volume.muted input[type="range"]::-moz-range-thumb { background: var(--muted); }
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb { transform: scale(1.15); }
+input[type="range"]:hover::-moz-range-thumb,
+input[type="range"]:focus-visible::-moz-range-thumb { transform: scale(1.15); }
+
+/* Icons that point the way the interface runs (back, forward, into a
+   submenu...): turned round in a right-to-left language. */
+:root:dir(rtl) svg.turns { transform: scaleX(-1); }
+
+/* Windows' high contrast themes: its colours throughout, and what's picked
+   or has the keyboard in its highlight, with a ring. */
+@media (forced-colors) {
+  :root {
+    --panel: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --hover: transparent;
+    --track: GrayText;
+    --danger: CanvasText;
+  }
+  body.dialog-open { background: transparent; }
+  .item:is(:hover:not(:disabled), :focus-visible, [aria-expanded='true']),
+  .dialog-pick:is(:hover, :focus-visible),
+  .dialog-choice:hover,
+  .dialog-file:hover,
+  :is(.download, .extension) .action:is(:hover, :focus-visible),
+  .volume .mute:is(:hover, :focus-visible) { background: SelectedItem; color: SelectedItemText; }
+  .item:is(:hover:not(:disabled), :focus-visible, [aria-expanded='true']) :is(.hint, .chevron, .check, .detail, .edit, .pencil),
+  .dialog-pick:is(:hover, :focus-visible) .hint,
+  .dialog-choice:hover .detail,
+  .dialog-file:hover .size { color: SelectedItemText; }
+  :is(.item, .dialog-pick, .dialog-button, .action, .mute):focus-visible { outline: 2px solid CanvasText; outline-offset: -2px; }
+  .swatch:focus-visible { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 2px; }
+  .swatch[aria-checked='true'] { box-shadow: none; outline: 2px solid SelectedItem; outline-offset: 2px; }
+  .item:disabled { color: GrayText; opacity: 1; }
+  .item .check,
+  .extension .action.on,
+  .extension .action.on:is(:hover, :focus-visible) { color: CanvasText; }
+  .dialog-button,
+  .dialog-button:hover { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  .dialog-button.primary,
+  .dialog-button.primary:hover { border-color: ButtonText; background: SelectedItem; color: SelectedItemText; filter: none; }
+  .dialog-button:disabled { border-color: GrayText; color: GrayText; opacity: 1; }
+  .dialog-button:focus-visible { box-shadow: none; outline-offset: 2px; }
+  .dialog-field input:focus { border-color: SelectedItem; box-shadow: 0 0 0 1px SelectedItem; }
+  .download-main .bar > span { background: CanvasText; }
+  input[type='range']::-moz-range-track { background: linear-gradient(to var(--end-side), CanvasText var(--fill), GrayText var(--fill)); }
+  input[type='range']::-moz-range-thumb { background: CanvasText; }
+}

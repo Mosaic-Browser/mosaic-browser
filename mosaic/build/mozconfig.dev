@@ -1,0 +1,8 @@
+# A build of Mosaic Browser to work on (obj-dev): optimized, no debug checks,
+# without Firefox's tests and crash reporter. scripts/env.js points mach here
+# (MOZCONFIG); `npm run build -- dev`.
+. "$topsrcdir/mosaic/build/mozconfig.common"
+
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-dev

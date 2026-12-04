@@ -1,0 +1,396 @@
+/* A pane's bar, in a split (pane.html, drawn by pane.js): the pane's tabs,
+   and under them its address bar and buttons, on a card that hangs over the
+   pane's page. Colours start from theme.css; what the window's toolbar and
+   tab strip have the same way is in bar.css (both linked before this). Here
+   is what's a pane's own, and what it sizes or places differently, a little
+   smaller: the same selector again, with only that. */
+
+:root {
+  --active-tab: #e6e8ec;
+  --line: rgba(0, 0, 0, 0.1);
+  /* Must fade out within the 24px of room below the bar (offset + blur =
+     22px), or the edge of the view cuts it off with hard corners. */
+  --shadow: 0 6px 16px rgba(15, 20, 30, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --active-tab: #3a3a40;
+    --line: rgba(255, 255, 255, 0.08);
+    --shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* The view is transparent; only the bar is drawn. The view is 100px tall
+   (BAR_HEIGHT in window/common.mjs): 76px of bar plus 24px for its shadow. */
+html, body {
+  background: transparent;
+}
+
+body {
+  color: var(--text);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#bar {
+  display: flex;
+  flex-direction: column;
+  height: 76px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: var(--radius) var(--radius) 10px 10px; /* top corners follow the page's */
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition:
+    opacity 180ms ease-out,
+    transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    border-radius 260ms ease,
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+/* Sticky: the bar docks flat against the page, which slides down below it
+   (animated by window/pane-bars.mjs over the same 260ms). */
+#bar.docked {
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-color: transparent;
+  border-bottom-color: var(--line);
+  box-shadow: none;
+}
+
+/* Hidden state. Leaving it slides the bar down into place; entering it slides
+   the bar back up, a little faster. The window waits for this
+   (HIDE_ANIMATION in window/common.mjs) before hiding the view. */
+#bar.concealed {
+  opacity: 0;
+  transform: translateY(-16px);
+  transition-duration: 140ms, 160ms;
+  transition-timing-function: ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bar.concealed { transform: none; }
+}
+
+.icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+/* The pin leans over when the bar auto-hides and snaps upright, filled, when
+   the bar is kept visible. */
+#sticky svg {
+  transform: rotate(40deg);
+  transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1), color 200ms ease;
+}
+#sticky .pin-head {
+  fill: transparent;
+  transition: fill 200ms ease;
+}
+#sticky[aria-pressed="true"] { color: var(--accent); }
+#sticky[aria-pressed="true"] svg { transform: none; }
+#sticky[aria-pressed="true"] .pin-head { fill: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  #sticky svg { transition: none; }
+}
+
+/* ---- Tabs ---- */
+
+#tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 4px 6px 0;
+}
+/* At the split's corner the bar's cut round the sidebar's button: its tabs
+   start past that (--notch, from pane.js). */
+#bar.notch-left #tabs-row { padding-left: calc(var(--notch) + 6px); }
+#bar.notch-right #tabs-row { padding-right: calc(var(--notch) + 6px); }
+
+.tab-slot {
+  width: 180px;
+  height: 28px;
+  margin-inline-end: -2px;
+  border-radius: 6px;
+  background: var(--hover);
+  white-space: nowrap;
+}
+.tab-slot.open {
+  max-width: 180px;
+}
+#bar.scroll-tabs .tab-slot { flex: none; width: 160px; }
+@media (prefers-reduced-motion: reduce) {
+  .tab-slot { transition: none; }
+}
+
+#tabs {
+  position: relative; /* offsets of the tabs are measured from here */
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  /* (More tabs than fit, at their narrowest: cut at its end, not drawn, and
+     pressed, over the + and the address bar after it.) */
+  overflow-x: clip;
+}
+
+/* Optional scrollable tabs ("Scrollable tabs in split panes" in the command
+   palette): tabs keep a readable width and the row scrolls sideways, with the
+   mouse wheel too (pane.js). The row fades out at an edge with more tabs
+   beyond it; the fade widths (--fade-left, --fade-right: bar.css) are set
+   from pane.js and animate. */
+#bar.scroll-tabs #tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent 100%
+  );
+  transition: --fade-left 160ms ease, --fade-right 160ms ease;
+}
+#bar.scroll-tabs #tabs::-webkit-scrollbar { display: none; }
+#bar.scroll-tabs #tabs { scrollbar-width: none; }
+#bar.scroll-tabs .tab {
+  flex: none;
+  width: 160px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  width: 180px;
+  min-width: 40px;
+  height: 28px;
+  padding-block: 0;
+  padding-inline: 8px 4px;
+  border-radius: 6px;
+  color: var(--muted);
+  transition: opacity 150ms ease; /* dimming while it's dragged */
+  white-space: nowrap;
+}
+.tab:hover:not(.active) { background: var(--hover); color: var(--text); }
+
+/* A tab opening, and the last one closing (.tab.entering, .tab.leaving-slide
+   in bar.css): how far it slides here, and a tab's full width. */
+@keyframes tab-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-20px * var(--dir)));
+    max-width: 0;
+    min-width: 0;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+  }
+  to {
+    max-width: 180px;
+  }
+}
+@keyframes tab-slide-out {
+  from { max-width: var(--from-width); }
+  to {
+    opacity: 0;
+    transform: translateX(calc(-24px * var(--dir)));
+    max-width: 0;
+    min-width: 0;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+  }
+}
+
+.tab.active { background: var(--active-tab); color: var(--text); }
+
+.tab .favicon,
+.tab .spinner {
+  width: 14px;
+  height: 14px;
+}
+.tab.has-icon:not(.loading) .favicon { display: block; }
+
+/* A tab in a sandbox: its mark, in its colour (as in the strip). */
+.tab.sandboxed .sandbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-width: 14px;
+  height: 14px;
+  padding-block: 0;
+  padding-inline: 2px 3px;
+  border-radius: 4px;
+  background: var(--sandbox);
+  color: #15151a;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.tab.loading .spinner {
+  display: block;
+  border: 2px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.tab .title {
+  font-size: 12px;
+}
+
+.tab .close {
+  width: 18px;
+  height: 18px;
+}
+.tab .close svg { width: 10px; height: 10px; stroke-width: 2; }
+.tab:hover .close, .tab.active .close, .tab:focus-visible .close { opacity: 0.8; }
+.tab .close:hover { background: var(--press); opacity: 1; }
+
+.tab .audio {
+  width: 18px;
+  height: 18px;
+}
+.tab .audio svg { width: 13px; height: 13px; }
+
+/* A sleeping tab (its page closed to save memory) is faded. */
+.tab.asleep .favicon,
+.tab.asleep .title { opacity: 0.5; }
+/* Hibernating (frozen, its memory on disk) is a lighter rest. */
+.tab.hibernating .favicon,
+.tab.hibernating .title { opacity: 0.7; }
+
+/* ---- Navigation ---- */
+
+#nav-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 6px 2px;
+}
+
+/* The address bar (bar.css), a little smaller than the window's own. */
+#address-form {
+  margin: 0 4px;
+}
+
+#engine {
+  height: 22px;
+  margin-top: -11px;
+  padding-inline: 5px 3px;
+}
+
+/* Downloads, pin, split and close sit beside the address bar so the tab
+   row above is left to the tabs. They can be dragged into another order
+   (ui/reorder.js): the one picked up lifts, follows the pointer, and the
+   others slide out of its way. Keep in step with shell.css (these have to
+   follow rules that are each bar's own, so they aren't in bar.css). */
+#pane-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.reorderable > button { touch-action: none; }
+.reorderable.reordering > button.lifted {
+  position: relative;
+  z-index: 1;
+  transition: none;
+  background: var(--hover);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+}
+.reorderable.settling > button { transition: none; }
+.reorderable > button:not(.lifted) { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Extensions' buttons pinned to the toolbar, before the pane's buttons (the
+   buttons themselves: .ext-pin in bar.css). */
+#pane-extensions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#pane-extensions[hidden] { display: none; }
+
+/* Downloads (bar.css): its ring's line, and its dot's red. */
+#downloads .ring circle { fill: none; stroke: currentColor; stroke-width: 2; }
+#downloads .badge {
+  background: #d93b3b;
+}
+
+/* Clear (bar.css), smaller. */
+#clear-address {
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+}
+
+#address {
+  height: 30px;
+  font-size: 13px;
+}
+
+/* The page's site while it isn't typed in, and blocked pop-ups, as in the
+   window's own address bar (ui/shell.css, which says more). */
+#address { padding-inline-start: var(--lead, 42px); padding-inline-end: var(--trail, 32px); }
+
+#address-display {
+  padding-inline: var(--lead, 42px) var(--trail, 32px);
+  font-size: 13px;
+  line-height: 30px;
+}
+
+#address-form.site #engine { gap: 4px; padding: 0 5px; }
+#engine .site-label { font-size: 11.5px; }
+
+/* What's at its end (bar.css): where, and how tall. */
+#address-end {
+  inset-inline-end: 28px;
+}
+#address-end > button {
+  height: 22px;
+}
+#popups-blocked { width: 22px; }
+#reader,
+#translate { width: 22px; }
+#reader svg,
+#translate svg { width: 14px; height: 14px; }
+/* The tab's sandbox, while it's in one (as in ui/shell.css). */
+.tab .sandbox .sandbox-icon { width: 9px; height: 9px; }
+
+/* ---- A narrow pane (ui/pane.js: fitBar) ---- */
+
+/* What didn't fit beside the address bar: in the menu instead. */
+.overflowed { display: none !important; }
+/* The address bar's own small buttons, first to go (the sandbox's mark and
+   blocked pop-ups stay). */
+#bar.address-icons-hidden #address-end > :not(#sandbox-chip, #popups-blocked) { display: none !important; }
+/* Narrower still: typed in, it opens across the whole bar, over its buttons. */
+#nav-row { position: relative; }
+#bar.address-expands #address-form:focus-within {
+  position: absolute;
+  z-index: 3;
+  top: 5px;
+  left: 6px;
+  right: 6px;
+  margin: 0;
+}
+
+/* ---- A Windows contrast theme ---- */
+
+/* Its colours, not ours (bar.css says more): tints become plain, and
+   edges, hover and the tab shown are drawn as lines. */
+@media (forced-colors) {
+  :root {
+    --active-tab: Canvas;
+    --line: CanvasText;
+  }
+  .tab.active { box-shadow: inset 0 0 0 2px Highlight; }
+  :is(button, .tab):hover:not(:disabled, :focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
+}

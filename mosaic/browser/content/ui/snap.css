@@ -1,0 +1,238 @@
+/* The snap layer (snap.html): the layouts picker and the zones' chooser. */
+
+:root {
+  --panel: rgba(255, 255, 255, 0.96);
+  --tile: #eef0f3;
+  --zone: #c9cdd4;
+  --line: rgba(0, 0, 0, 0.1);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --shadow: 0 12px 32px rgba(15, 20, 30, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: rgba(42, 42, 46, 0.97);
+    --tile: #1f1f23;
+    --zone: #4a4a52;
+    --line: rgba(255, 255, 255, 0.09);
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The whole layer is transparent; only the picker and tab chooser are drawn. */
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  color: var(--text);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+body.closing #picker,
+body.closing #assist {
+  opacity: 0;
+  transition: opacity 120ms ease-in; /* the window waits for this (SNAP_HIDE_ANIMATION in window/common.mjs) */
+}
+
+/* Keeps the split button looking hovered under the layer. */
+.anchor {
+  position: absolute;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+/* ---- Picker ---- */
+
+#picker {
+  position: absolute;
+  padding: 12px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: picker-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes picker-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+
+#layouts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 10px;
+}
+
+/* One template, drawn at 96×60 (SNAP_PREVIEW in window/common.mjs). */
+.layout {
+  position: relative;
+  width: 104px;
+  height: 68px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--tile);
+}
+
+.zone {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--zone);
+  transition: background 120ms ease, transform 120ms ease;
+}
+.zone:hover,
+.zone:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+.zone:active { transform: scale(0.96); }
+
+#caption {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---- Filling the new spaces ---- */
+
+.assist-zone {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 8px; /* the page's corners (RADIUS in window/common.mjs) */
+  background: var(--panel);
+  overflow: hidden;
+}
+.assist-zone.entering { animation: zone-in 220ms ease-out; }
+@keyframes zone-in {
+  from { opacity: 0; transform: scale(0.985); }
+}
+
+.assist-zone header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.assist-zone h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.keep {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.keep:hover { background: var(--hover); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+  transform: translateY(-1px);
+}
+.assist-zone.entering .card { animation: card-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  background: var(--tile);
+  overflow: hidden;
+}
+.thumb img.shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.thumb img.big-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.card-title img {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.card-title span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #picker, .assist-zone.entering, .assist-zone.entering .card { animation: none; }
+}
+
+/* Windows' high contrast themes: its colours, the templates' spaces edged,
+   and what's under the pointer or has the keyboard in its highlight. */
+@media (forced-colors) {
+  :root {
+    --surface: Canvas;
+    --panel: Canvas;
+    --tile: Canvas;
+    --zone: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --hover: transparent;
+    --accent: Highlight;
+    --accent-soft: transparent;
+    --shadow: none;
+  }
+  .anchor { outline: 1px solid Highlight; outline-offset: -1px; }
+  .zone { box-shadow: inset 0 0 0 1px CanvasText; }
+  .assist-zone { box-shadow: inset 0 0 0 1px CanvasText; }
+  .card:is(:hover, :focus-visible) { outline: 1px solid Highlight; }
+  .keep:hover { outline: 1px solid Highlight; outline-offset: -1px; }
+  .keep:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+}

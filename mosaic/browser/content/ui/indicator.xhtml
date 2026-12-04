@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+
+<!-- Our bar for while a screen, window or tab is shared, in place of
+     Firefox's (its chrome://browser/content/webrtcIndicator.xhtml, which
+     jar.mn points here): the small window that stays on top of everything,
+     opened and closed by Firefox (webrtcUI) as sharing starts and stops.
+     What's shared and with which site, a way back to its tab, Stop sharing,
+     and Hide. Drawn by indicator.js. (Loaded at Firefox's address, so what
+     it loads is named in full.) -->
+<!DOCTYPE html>
+
+<html
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:xul="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+  id="webrtcIndicator"
+  windowtype="Browser:WebRTCGlobalIndicator"
+  lang="en"
+>
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:" />
+    <link rel="stylesheet" href="chrome://mosaic/content/ui/indicator.css" />
+    <link rel="localization" href="branding/brand.ftl" />
+    <link rel="localization" href="browser/webrtcIndicator.ftl" />
+    <link rel="localization" href="mosaic/brand.ftl" />
+    <link rel="localization" href="mosaic/shell.ftl" />
+    <title data-l10n-id="shell-indicator-title"></title>
+    <script src="chrome://global/content/customElements.js" />
+    <script src="chrome://mosaic/content/ui/l10n.js"></script>
+    <script src="chrome://mosaic/content/ui/indicator.js"></script>
+  </head>
+
+  <!-- What's in use, in Windows' notification area (Firefox's own menus
+       there, each listing the tabs using it). -->
+  <xul:menu id="webRTC-sharingCamera-menu" class="menu-iconic" data-l10n-id="webrtc-camera-system-menu">
+    <xul:menupopup type="Camera"> </xul:menupopup>
+  </xul:menu>
+  <xul:menu id="webRTC-sharingMicrophone-menu" class="menu-iconic" data-l10n-id="webrtc-microphone-system-menu">
+    <xul:menupopup type="Microphone"> </xul:menupopup>
+  </xul:menu>
+  <xul:menu id="webRTC-sharingScreen-menu" class="menu-iconic" data-l10n-id="webrtc-screen-system-menu">
+    <xul:menupopup type="Screen"> </xul:menupopup>
+  </xul:menu>
+
+  <body role="alert" aria-labelledby="title">
+    <div id="bar">
+      <span class="grip" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 14"><circle cx="1.25" cy="2" r="1.1" /><circle cx="4.75" cy="2" r="1.1" /><circle cx="1.25" cy="7" r="1.1" /><circle cx="4.75" cy="7" r="1.1" /><circle cx="1.25" cy="12" r="1.1" /><circle cx="4.75" cy="12" r="1.1" /></svg>
+      </span>
+      <span id="icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5" /><path d="M5.5 14h5M8 11v3" /></svg>
+      </span>
+      <button id="what" class="what" data-l10n-id="shell-indicator-what">
+        <span id="title"></span>
+        <span id="site"></span>
+      </button>
+      <button id="microphone-toggle" class="icon toggle" hidden="true" aria-pressed="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25" /><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25" /><path class="slash" d="M2.5 2.5l11 11" /></svg>
+      </button>
+      <button id="camera-toggle" class="icon toggle" hidden="true" aria-pressed="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1.75" y="4.25" width="9" height="7.5" rx="1.5" /><path d="M10.75 7 14.25 5v6l-3.5-2" /><path class="slash" d="M2.5 2.5l11 11" /></svg>
+      </button>
+      <button id="stop-sharing" class="stop" data-l10n-id="shell-indicator-stop"></button>
+      <button id="minimize" class="icon" data-l10n-id="shell-indicator-hide">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.5 8h9" /></svg>
+      </button>
+    </div>
+  </body>
+</html>

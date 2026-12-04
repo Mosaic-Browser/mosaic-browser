@@ -1,0 +1,74 @@
+<!doctype html>
+<!--
+  The page in place of one that couldn't be loaded, or that crashed. Drawn by
+  error.js, its styles here; its way to its window is bridge/error.js (over
+  ../bridge/bridge.js). Its text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+  <title></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/warnings.ftl">
+  <!-- In a tab in place of a page that couldn't be loaded (the address and
+       Chromium's reason come in the query), or, with kind=crashed, of one
+       whose process died (window/pages.mjs). -->
+  <style>
+    :root { --bg: #ffffff; --text: #1f1f1f; --muted: #6b7078; --accent: #2f6fde; --on-accent: #ffffff; --badge: #eef0f3; color-scheme: light; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #2a2a2e; --text: #e8e8ea; --muted: #a0a0a8; --accent: #6ea1ff; --on-accent: #10213f; --badge: #35353a; color-scheme: dark; }
+    }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      box-sizing: border-box;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    }
+    main { max-width: 520px; }
+    .badge {
+      display: none;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: var(--badge);
+      color: var(--muted);
+    }
+    .crashed .badge { display: grid; }
+    svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+    p { margin: 0 0 6px; color: var(--muted); overflow-wrap: anywhere; }
+    code { font-size: 12px; }
+    button {
+      margin-top: 16px;
+      padding: 7px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font: inherit;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10.5l2 2M10 10.5l-2 2M14 10.5l2 2M16 10.5l-2 2M9 16.5c1.8-1.3 4.2-1.3 6 0"/></svg>
+    </div>
+    <h1 id="title"></h1>
+    <p id="url"></p>
+    <p id="why"><code id="reason"></code></p>
+    <button id="retry"></button>
+  </main>
+  <script src="../bridge/bridge.js"></script>
+  <script src="../l10n.js"></script>
+  <script src="bridge/error.js"></script>
+  <script src="error.js"></script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* A browser window as Mosaic Browser lays it out (shell.mjs): Firefox's own bars
+   hidden; our tab strip and toolbar (ui/shell.html) filling the window
+   behind everything, over Windows' acrylic; the pages showing placed where
+   the layout puts them (.pb-shown, with their place and corners set by
+   shell.mjs); and our other views over them, each in its layer. */
+
+:root[mosaic] {
+  background: transparent !important;
+  appearance: none !important;
+  --pb-radius: 8px;
+}
+
+:root[mosaic] > body {
+  background: transparent !important;
+}
+
+/* Something controlling the browser from outside (Marionette, remote
+   debugging: browser.js marks the window remotecontrol). Firefox shows it in
+   the address bar, which ours replaces: striped along the window's top, over
+   everything, so it's never missed. */
+:root[mosaic][remotecontrol] > body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, #f9a01b 0 8px, #3b1d5e 8px 16px);
+  pointer-events: none;
+  z-index: 2147483647;
+}
+
+/* Firefox's tab strip, toolbars, bookmarks and sidebar: ours are in their
+   place. Its notification bars stay (a page slowing the browser down, a
+   network's sign-in page, a site's question about links), along the top of
+   where the pages are (shell.mjs sets where that is), over them. */
+:root[mosaic] #navigator-toolbox {
+  position: fixed !important;
+  top: var(--pb-page-y, 90px) !important;
+  left: var(--pb-page-x, 8px) !important;
+  right: auto !important;
+  width: var(--pb-page-width, calc(100vw - 16px)) !important;
+  margin: 0 !important;
+  z-index: 2 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: none;
+  -moz-window-dragging: no-drag;
+}
+:root[mosaic] #navigator-toolbox > :not(#notifications-toolbar),
+:root[mosaic][inDOMFullscreen] #navigator-toolbox {
+  display: none !important;
+}
+:root[mosaic] #notifications-toolbar {
+  pointer-events: auto;
+  border-radius: var(--pb-radius) var(--pb-radius) 0 0;
+  overflow: clip;
+}
+
+:root[mosaic] #sidebar-container,
+:root[mosaic] #sidebar-box,
+:root[mosaic] #sidebar-splitter,
+:root[mosaic] #sidebar-launcher-splitter {
+  display: none !important;
+}
+
+/* The pages, over our tab strip and toolbar: only where a page is. */
+:root[mosaic] #browser {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  pointer-events: none;
+}
+
+:root[mosaic] :is(#tabbrowser-tabbox, #tabbrowser-tabpanels) {
+  background: transparent !important;
+  pointer-events: none;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* (Placed by their left edge, ours: shell/panes.mjs, placePanel. Firefox's own
+   right: 0 would win over it in a right-to-left window.) */
+:root[mosaic] #tabbrowser-tabpanels > * {
+  position: fixed !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  -moz-subtree-hidden-only-visually: 1;
+  visibility: hidden;
+}
+
+:root[mosaic] #tabbrowser-tabpanels > .pb-shown {
+  -moz-subtree-hidden-only-visually: 0;
+  visibility: visible;
+  pointer-events: auto;
+  max-width: none !important;
+  min-width: 0 !important;
+  border-radius: var(--pb-radius);
+  overflow: clip;
+}
+
+:root[mosaic] #tabbrowser-tabpanels > .pb-shown > .browserContainer {
+  border-radius: var(--pb-radius) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  overflow: clip;
+}
+
+/* A page's pop-up (shell.mjs: popup): its page fills the window under our
+   strip and toolbar (STRIP_HEIGHT + TOOLBAR_HEIGHT, GUTTER: common.mjs),
+   whatever size the window is that moment, so the size its page asked for
+   (Firefox measures the page and sizes the window to suit) is the page's. */
+:root[mosaic][mosaic-popup]:not([inDOMFullscreen]) #tabbrowser-tabpanels > .pb-shown {
+  left: 8px !important;
+  top: 90px !important;
+  width: calc(100vw - 16px) !important;
+  height: calc(100vh - 98px) !important;
+}
+
+/* What would have been under Firefox's toolbar (its find bar, for one) is
+   in the page's card. */
+:root[mosaic] #tabbrowser-tabpanels > .pb-shown split-view-footer {
+  display: none !important;
+}
+
+/* A resting tab held so while it shows (resting.mjs, coverRest): its page
+   blurred, a sleeping one's the picture of it last taken, under a card
+   with a Wake up button. */
+:root[mosaic] #tabbrowser-tabpanels > .pb-resting > .browserContainer {
+  filter: blur(14px) saturate(0.8);
+}
+:root[mosaic] .pb-rest-cover {
+  --rest-veil: rgba(246, 247, 250, 0.45);
+  --rest-card: rgba(255, 255, 255, 0.92);
+  --rest-text: #1f1f1f;
+  --rest-muted: #5f6368;
+  --rest-line: rgba(0, 0, 0, 0.08);
+  --rest-accent: #2f6fde;
+  --rest-on-accent: #ffffff;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  border-radius: var(--pb-radius);
+  background: var(--rest-veil);
+  color: var(--rest-text);
+  font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root[mosaic] .pb-rest-cover {
+    --rest-veil: rgba(28, 28, 32, 0.5);
+    --rest-card: rgba(42, 42, 46, 0.92);
+    --rest-text: #e8e8ea;
+    --rest-muted: #a0a0a8;
+    --rest-line: rgba(255, 255, 255, 0.08);
+    --rest-accent: #6ea1ff;
+    --rest-on-accent: #10131a;
+  }
+}
+:root[mosaic] .pb-rest-picture {
+  position: absolute;
+  inset: -40px;
+  background: center / cover no-repeat;
+  filter: blur(20px) saturate(0.8);
+}
+:root[mosaic] .pb-rest-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: min(320px, calc(100% - 32px));
+  padding: 20px 24px;
+  border: 1px solid var(--rest-line);
+  border-radius: 12px;
+  background: var(--rest-card);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+:root[mosaic] .pb-rest-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+:root[mosaic] .pb-rest-about {
+  color: var(--rest-muted);
+  text-wrap: pretty;
+}
+:root[mosaic] .pb-rest-wake {
+  margin-top: 8px;
+  min-height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--rest-accent);
+  color: var(--rest-on-accent);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  appearance: none;
+}
+:root[mosaic] .pb-rest-wake:hover { filter: brightness(1.08); }
+:root[mosaic] .pb-rest-wake:focus-visible { outline: 2px solid var(--rest-accent); outline-offset: 2px; }
+@media (forced-colors) {
+  :root[mosaic] #tabbrowser-tabpanels > .pb-resting > .browserContainer { filter: none; visibility: hidden; }
+  :root[mosaic] .pb-rest-cover { background: Canvas; color: CanvasText; }
+  :root[mosaic] .pb-rest-picture { display: none; }
+  :root[mosaic] .pb-rest-card { background: Canvas; border-color: CanvasText; }
+  :root[mosaic] .pb-rest-about { color: CanvasText; }
+  :root[mosaic] .pb-rest-wake { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
+}
+
+/* Our views. */
+:root[mosaic] #pb-views {
+  display: contents;
+}
+
+/* Where a tab dragged over a page would go, let go there: half its pane, at
+   the side it's nearest (moving.mjs: showDropZone). Over the pages and the
+   pane bars, under the menus; it takes no pointer, and slides from one
+   side to another. */
+#pb-drop-zone {
+  position: fixed;
+  z-index: 4;
+  box-sizing: border-box;
+  border: 2px solid #2f6fde;
+  border-radius: 10px;
+  background: rgba(47, 111, 222, 0.22);
+  pointer-events: none;
+  transition: left 0.12s ease-out, top 0.12s ease-out, width 0.12s ease-out, height 0.12s ease-out;
+}
+#pb-drop-zone[hidden] {
+  display: none;
+}
+/* A link dragged near a page's edge (link-drops.mjs): the band along that
+   edge is the window's while the preview shows, so letting go there is
+   ours, not the page's (a page can refuse a link: its own, always).
+   Unseen. */
+#pb-link-catcher {
+  position: fixed;
+  z-index: 4;
+  background: transparent;
+}
+#pb-link-catcher[hidden] {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  #pb-drop-zone {
+    border-color: #6ea1ff;
+    background: rgba(110, 161, 255, 0.24);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pb-drop-zone {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  #pb-drop-zone {
+    border-color: Highlight;
+    background: transparent;
+  }
+}
+
+/* A link's peek (peek.mjs): the page it's over dimmed (the shade, cut out
+   where the card is, so what's pressed there is the card's), and the card's
+   bar along its top, over its page. Over the pages and what hangs from
+   them, under the pane bars and the menus. */
+#pb-peek-shade,
+#pb-peek-bar {
+  position: fixed;
+  z-index: 2;
+  box-sizing: border-box;
+}
+#pb-peek-shade[hidden],
+#pb-peek-bar[hidden] {
+  display: none;
+}
+#pb-peek-shade {
+  background: rgba(0, 0, 0, 0.38);
+}
+#pb-peek-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 12px;
+  border-radius: 8px 8px 0 0;
+  background: #f7f8fa;
+  color: #1f1f1f;
+  font: 12.5px/1.2 "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.08) inset;
+}
+#pb-peek-bar .pb-peek-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #6b7078;
+}
+#pb-peek-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+#pb-peek-bar button.pb-peek-close {
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+}
+#pb-peek-bar button:hover {
+  background: rgba(0, 0, 0, 0.07);
+}
+#pb-peek-bar button:active {
+  background: rgba(0, 0, 0, 0.12);
+}
+#pb-peek-bar button:focus-visible {
+  outline: 2px solid #2f6fde;
+  outline-offset: -2px;
+}
+#pb-peek-bar svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A narrow card's buttons: their icons alone (their names still theirs, to
+   be read out). */
+#pb-peek-bar {
+  container-type: inline-size;
+}
+@container (max-width: 480px) {
+  #pb-peek-bar button {
+    width: 26px;
+    padding: 0;
+    justify-content: center;
+  }
+  #pb-peek-bar button span {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  #pb-peek-shade {
+    background: rgba(0, 0, 0, 0.5);
+  }
+  #pb-peek-bar {
+    background: #323237;
+    color: #e8e8ea;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.09) inset;
+  }
+  #pb-peek-bar .pb-peek-title {
+    color: #a0a0a8;
+  }
+  #pb-peek-bar button:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  #pb-peek-bar button:active {
+    background: rgba(255, 255, 255, 0.13);
+  }
+  #pb-peek-bar button:focus-visible {
+    outline-color: #6ea1ff;
+  }
+}
+@media (forced-colors: active) {
+  #pb-peek-shade {
+    background: transparent;
+  }
+  #pb-peek-bar {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+}
+
+.pb-view {
+  position: fixed;
+  border: none;
+  background: transparent;
+  color-scheme: normal;
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+}
+
+/* The copy of a dragged tab (moving.mjs: a popup of its own, so it can
+   leave the window). Its page draws all of it, shadow included: none of a
+   Firefox panel's background, border, corners or padding. */
+#pb-ghost {
+  --panel-background-color: transparent;
+  --panel-border-color: transparent;
+  --panel-border-radius: 0px;
+  --panel-padding: 0px;
+  --panel-box-shadow: none;
+  --panel-box-shadow-margin: 0px;
+  appearance: none;
+  background: transparent;
+  -moz-window-shadow: none;
+}
+#pb-ghost::part(content) {
+  border: none;
+}
+
+/* Firefox's list under a field (a site's sign-ins to pick from, addresses,
+   what was typed there before) in our menus' look (ui/menu.css): their
+   panel, corners and rows, lit on hover or the keyboard alike. */
+:root[mosaic] #PopupAutoComplete {
+  --panel-background-color: light-dark(#ffffff, #2f2f34);
+  --panel-text-color: light-dark(#1f1f1f, #e8e8ea);
+  --panel-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  --panel-border-radius: 8px;
+  --panel-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  --panel-separator-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  --text-color-deemphasized: light-dark(#5f6368, #a0a0a8);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+:root[mosaic] #PopupAutoComplete > richlistbox {
+  padding: 5px;
+  scrollbar-gutter: auto;
+  background: transparent;
+  color: inherit;
+}
+:root[mosaic] #PopupAutoComplete > richlistbox > richlistitem.autocomplete-row-item {
+  margin-block-end: 0;
+}
+:root[mosaic] #PopupAutoComplete > richlistbox > richlistitem.autocomplete-row-item[footer]:not(:first-child) {
+  margin-block-start: 5px;
+  padding-block-start: 5px;
+}
+:root[mosaic] #PopupAutoComplete > richlistbox > richlistitem.autocomplete-row-item > autocomplete-row-item {
+  --row-item-padding: 7px 10px;
+  --row-item-column-gap: 10px;
+  --row-item-border-radius: 6px;
+  --button-background-color-hover: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07));
+  --button-text-color-hover: inherit;
+  --button-background-color-active: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+  --button-text-color-active: inherit;
+  border: none;
+  border-radius: 6px;
+}
+:root[mosaic] #PopupAutoComplete > richlistbox:not([pointerselected]) > richlistitem.autocomplete-row-item[selected] > autocomplete-row-item {
+  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07));
+}
+
+/* A view out of sight keeps its layout, so
+   its page can measure itself before it's shown (a tab's preview card, a
+   site's question); meanwhile it takes no clicks or keyboard. */
+.pb-view[data-out] {
+  visibility: hidden;
+}
+
+.pb-view.pb-full {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Behind the pages: the tab strip and toolbar, and the sidebar. Over them, bottom to top:
+   what hangs from a page's top (the find bar, a site's question), the pane
+   bars, the tab preview, the snap layouts, the suggestions, the menus, the
+   palette, and the buttons' hints. */
+.pb-view[data-layer="shell"] {
+  z-index: 0;
+}
+/* The sidebar: over the strip and toolbar (made after them), under the
+   pages, which are cut where it is (sidebar/), its sites' over it. */
+.pb-view[data-layer="sidebar"] {
+  z-index: 0;
+}
+.pb-view[data-layer="hanging"] {
+  z-index: 2;
+}
+.pb-view[data-layer="bar"] {
+  z-index: 3;
+}
+.pb-view[data-layer="preview"] {
+  z-index: 4;
+}
+.pb-view[data-layer="snap"] {
+  z-index: 5;
+}
+.pb-view[data-layer="suggest"] {
+  z-index: 6;
+}
+.pb-view[data-layer="menu"] {
+  z-index: 7;
+}
+.pb-view[data-layer="overlay"] {
+  z-index: 8;
+}
+.pb-view[data-layer="tooltip"] {
+  z-index: 9;
+}
+.pb-view[data-layer="ghost"] {
+  z-index: 10;
+}
+
+/* A page in fullscreen covers everything (shell.mjs places it), but for the
+   notice saying whose it is (tooltips.mjs), and a menu or dialog that's out
+   (a page's alert, its right-click menu), over it. */
+:root[mosaic][inDOMFullscreen] .pb-view:not([data-layer="tooltip"], [data-layer="menu"]) {
+  display: none;
+}
+
+/* Firefox's own notices for that: ours. */
+:root[mosaic] :is(#fullscreen-warning, #pointerlock-warning) {
+  display: none !important;
+}
+
+/* A link's address under the pointer (Firefox's status panel): along the
+   bottom of where the pages are, at the left (or the right, moved out of
+   the pointer's way), over them, so where a link leads is seen before
+   it's followed. */
+:root[mosaic] #statuspanel:not([hidden]) {
+  position: fixed !important;
+  inset: auto auto 10px calc(var(--pb-page-x, 8px) + 2px) !important;
+  max-width: min(60vw, 720px) !important;
+  padding-top: 0 !important;
+  z-index: 9 !important;
+}
+:root[mosaic] #statuspanel[mirror]:not([hidden]) {
+  inset: auto 10px 10px auto !important;
+}
+:root[mosaic] #statuspanel-label {
+  border: 1px solid ThreeDShadow !important;
+  border-radius: 6px !important;
+  padding: 2px 8px !important;
+  margin: 0 !important;
+}
+:root[mosaic][inDOMFullscreen] #statuspanel {
+  display: none !important;
+}
+
+/* A screenshot's preview (Firefox's dialog over the page; tools.mjs marks
+   it) flowing out of the toolbar, as if it were the toolbar's own: at the
+   page's top, its own top square, the toolbar's colour (ui/shell.css:
+   --surface) bending into it at either side, and its bar that colour too
+   (ui/screenshots/preview.css). Its shadow only below: none beside its
+   top, where it would darken the page by the bent corners into a line. */
+:root[mosaic] .dialogBox[pb-screenshot-preview] {
+  --pb-preview-bar: #ffffff;
+  --pb-preview-backdrop: #f3f3f5;
+  position: relative;
+  margin-top: 0 !important;
+  margin-bottom: auto !important; /* (at the top of the overlay, a column: still centred across) */
+  overflow: visible;
+  outline: none;
+  border-radius: 0 0 8px 8px !important;
+  box-shadow: 0 18px 24px -14px rgba(0, 0, 0, 0.4) !important;
+  clip-path: inset(0 -48px -48px -48px);
+  /* (Behind its page, which the GPU may snap a pixel narrower at a fraction
+     of one: the bar's colour behind the bar (53px: its padding, buttons and
+     line, ui/screenshots/preview.css), the backdrop's below, not Firefox's
+     near-black, which showed as a line down its side.) */
+  background: linear-gradient(var(--pb-preview-bar) 53px, var(--pb-preview-backdrop) 53px) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root[mosaic] .dialogBox[pb-screenshot-preview] { --pb-preview-bar: #2a2a2e; --pb-preview-backdrop: #232327; }
+}
+:root[mosaic] .dialogBox[pb-screenshot-preview] > .dialogFrame {
+  clip-path: inset(0 round 0 0 8px 8px);
+}
+:root[mosaic] .dialogBox[pb-screenshot-preview]::before,
+:root[mosaic] .dialogBox[pb-screenshot-preview]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+:root[mosaic] .dialogBox[pb-screenshot-preview]::before {
+  left: -10px;
+  background: radial-gradient(circle at 0 100%, transparent 9.5px, var(--pb-preview-bar) 10px);
+}
+:root[mosaic] .dialogBox[pb-screenshot-preview]::after {
+  right: -10px;
+  background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--pb-preview-bar) 10px);
+}

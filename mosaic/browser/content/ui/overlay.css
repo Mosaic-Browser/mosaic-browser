@@ -1,0 +1,307 @@
+/* The command palette and the menu button's menu (overlay.html). */
+
+:root {
+  --panel: #ffffff;
+  --selected: color-mix(in srgb, var(--accent) 12%, transparent);
+  --scrim: rgba(20, 22, 28, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #2a2a2e;
+    --selected: color-mix(in srgb, var(--accent) 18%, transparent);
+    --scrim: rgba(0, 0, 0, 0.4);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The overlay view is transparent; only the scrim and the panel are drawn. */
+html, body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  color: var(--text);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+#backdrop {
+  height: 100%;
+  padding: 72px 16px 16px;
+  background: var(--scrim);
+}
+
+#palette {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(480px, 100%);
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+#query {
+  flex: none;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+#query::placeholder { color: var(--muted); }
+
+#results {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+#results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  cursor: default;
+}
+#results li[aria-selected="true"] { background: var(--selected); box-shadow: inset 2px 0 0 var(--accent); }
+:root:dir(rtl) #results li[aria-selected="true"] { box-shadow: inset -2px 0 0 var(--accent); }
+
+#results .kind {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+#results li[aria-selected="true"] .kind { color: var(--accent); }
+
+#results .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#results .hint {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#results .empty {
+  justify-content: center;
+  color: var(--muted);
+}
+
+footer {
+  flex: none;
+  display: flex;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  margin-inline-end: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  text-align: center;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* (A private window's mark is filled, not drawn round: sandbox-marks.js.) */
+.sandbox-icon path[fill="currentColor"] { stroke: none; }
+
+/* Between a menu's groups (window/palette.mjs), as a browser's menu has. */
+#results li.separator {
+  height: 1px;
+  margin: 6px 4px;
+  padding: 0;
+  background: var(--line);
+  border-radius: 0;
+}
+
+/* The zoom row: "Zoom", then − 100% + and full screen, at its end. */
+#results li .zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.zoom-row button {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--line);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+}
+.zoom-row button:hover { background: var(--selected); }
+.zoom-row .step { width: 28px; font-size: 16px; line-height: 1; }
+.zoom-row .level { min-width: 52px; padding: 0 6px; background: transparent; font-variant-numeric: tabular-nums; }
+.zoom-row .full { width: 28px; margin-inline-start: 6px; }
+.zoom-row .full svg { width: 15px; height: 15px; }
+
+/* As the list of what's found in all open tabs (window/find-all.mjs): wider
+   and taller, for lines of the pages' words; under the field, where it
+   looks (two buttons, the one pressed marked) and how many were found;
+   each tab's title over its matches, and each match in the words round it. */
+.find-only { display: none; }
+body.finding .find-only { display: inline; }
+body.finding .palette-only { display: none; }
+body.finding #palette {
+  width: min(760px, 100%);
+  max-height: min(620px, 100%);
+}
+#scopes {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+#scopes[hidden] { display: none; }
+#scopes button {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#scopes button:hover { color: var(--text); }
+#scopes button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--selected);
+  color: var(--accent);
+}
+#scopes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#found-count {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#results li.found-tab {
+  height: 30px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+#results li.found-tab:first-child { margin-top: 0; }
+#results li.found-tab .hint { font-weight: 400; }
+#results li.match {
+  height: 30px;
+  padding-inline-start: 22px;
+  color: var(--muted);
+}
+#results li.match mark {
+  padding: 1px 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+#results li.match[aria-selected="true"] { color: var(--text); }
+#results li.note {
+  height: 26px;
+  padding-inline-start: 22px;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Opened from a menu button (the toolbar's, a pane bar's): a menu under it,
+   at its end edge (right, or left in a right-to-left language), as a
+   browser's opens; nothing behind it darkened, and
+   no keys to learn at its foot. */
+body.anchored #backdrop {
+  padding: 0;
+  background: transparent;
+}
+body.anchored #palette {
+  position: absolute;
+  top: var(--top, 56px);
+  inset-inline-end: var(--end, 8px);
+  width: min(400px, calc(100% - 16px)); /* (overlay.js: MENU_WIDTH, MENU_EDGE) */
+  max-height: calc(var(--bottom, calc(100% - 12px)) - var(--top, 56px)); /* (overlay.js: as far above the pages' end as below its button) */
+  margin: 0;
+}
+body.anchored footer { display: none; }
+body.anchored #query { height: 44px; font-size: 14px; }
+body.anchored #results li:not(.separator) { height: 34px; }
+
+/* Icons that point the way the interface runs (back, forward, into a
+   submenu...): turned round in a right-to-left language. */
+:root:dir(rtl) svg.turns { transform: scaleX(-1); }
+
+/* Windows' high contrast themes: its colours, the chosen row in its
+   highlight, and a ring round the button with the keyboard. */
+@media (forced-colors) {
+  :root {
+    --panel: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --accent: CanvasText;
+  }
+  #palette { box-shadow: none; }
+  #results li[aria-selected="true"],
+  :root:dir(rtl) #results li[aria-selected="true"] { background: SelectedItem; color: SelectedItemText; box-shadow: none; }
+  #results li[aria-selected="true"] :is(.kind, .hint) { color: SelectedItemText; }
+  #results li.separator { background: CanvasText; }
+  #results li.match mark { background: Mark; color: MarkText; }
+  #scopes button { border-color: ButtonText; color: ButtonText; }
+  #scopes button[aria-pressed="true"] { background: SelectedItem; color: SelectedItemText; }
+  .zoom-row button { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; }
+  .zoom-row .level { border-color: transparent; background: transparent; color: inherit; }
+  .zoom-row button:hover { background: SelectedItem; color: SelectedItemText; }
+  button:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+}

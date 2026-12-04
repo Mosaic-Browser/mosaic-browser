@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen sharing test</title>
+<style>
+  :root {
+    --bg: #f6f6f8;
+    --panel: #ffffff;
+    --text: #1d1d22;
+    --muted: #6b6b76;
+    --line: #e2e2e8;
+    --accent: #2f6fed;
+    --accent-text: #ffffff;
+    --ok: #1f8a4c;
+    --warn: #b26a00;
+    --bad: #c62f2f;
+    --code: #f0f0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17171b;
+      --panel: #212127;
+      --text: #ececf1;
+      --muted: #9a9aa6;
+      --line: #34343c;
+      --accent: #5b8cff;
+      --accent-text: #0d0d10;
+      --ok: #4cc27f;
+      --warn: #e0a440;
+      --bad: #ff6b6b;
+      --code: #2a2a31;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 system-ui, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button.danger { color: var(--bad); }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+  .yes { color: var(--ok); }
+  .no { color: var(--bad); }
+  #shares { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  #shares:empty::before { content: "Nothing shared yet."; color: var(--muted); }
+  .share { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+  .share.ended { opacity: 0.6; }
+  .share video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; object-fit: contain; }
+  .share .body { padding: 10px 12px; }
+  .share .title { font-weight: 600; overflow-wrap: anywhere; }
+  .share .state { font-size: 12px; margin-bottom: 8px; }
+  .share .snap { display: block; max-width: 100%; margin-top: 8px; border-radius: 4px; }
+  .meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 6px 0; }
+  .meter div { height: 100%; width: 0; background: var(--ok); transition: width 80ms linear; }
+  #log {
+    margin: 0;
+    max-height: 260px;
+    overflow: auto;
+    background: var(--code);
+    border-radius: 6px;
+    padding: 10px;
+    font: 12px/1.5 ui-monospace, Consolas, monospace;
+    white-space: pre-wrap;
+  }
+  #log .bad { color: var(--bad); }
+  #log .ok { color: var(--ok); }
+  #log .warn { color: var(--warn); }
+  .checks { list-style: none; margin: 0; padding: 0; columns: 2 340px; column-gap: 24px; }
+  .checks li { break-inside: avoid; padding: 3px 0; }
+  .checks label { display: flex; gap: 8px; color: var(--text); font-size: 14px; margin: 0; cursor: pointer; }
+  .checks input { margin-top: 4px; }
+  .motion { display: flex; align-items: center; gap: 16px; }
+  #clock { font: 600 28px ui-monospace, Consolas, monospace; }
+  #spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Screen sharing test</h1>
+  <p class="lead">Share a screen or a window with this page, and try the browser's picker, its bar and its questions around it. Everything stays on this computer: nothing shared leaves the page.</p>
+
+  <section>
+    <h2>This browser</h2>
+    <dl class="facts" id="facts"></dl>
+  </section>
+
+  <section>
+    <h2>Ask to share</h2>
+    <div class="grid">
+      <div>
+        <label for="surface">Prefer (a hint the picker may ignore)</label>
+        <select id="surface">
+          <option value="">Anything</option>
+          <option value="monitor">A whole screen</option>
+          <option value="window">A window</option>
+          <option value="browser">A tab</option>
+        </select>
+      </div>
+      <div>
+        <label for="audio">Sound</label>
+        <select id="audio">
+          <option value="none">No sound</option>
+          <option value="ask">Ask for sound too</option>
+        </select>
+      </div>
+      <div>
+        <label for="fps">Frame rate</label>
+        <select id="fps">
+          <option value="">The browser's choice</option>
+          <option value="5">5 per second</option>
+          <option value="15">15 per second</option>
+          <option value="30" selected>30 per second</option>
+          <option value="60">60 per second</option>
+        </select>
+      </div>
+      <div>
+        <label for="size">Largest size</label>
+        <select id="size">
+          <option value="">The browser's choice</option>
+          <option value="1280x720">1280 × 720</option>
+          <option value="1920x1080">1920 × 1080</option>
+          <option value="3840x2160">3840 × 2160</option>
+        </select>
+      </div>
+      <div>
+        <label for="cursor">Pointer</label>
+        <select id="cursor">
+          <option value="">The browser's choice</option>
+          <option value="always">Always</option>
+          <option value="motion">While it moves</option>
+          <option value="never">Never</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top: 14px">
+      <button class="primary" id="share">Share a screen or window</button>
+      <button id="share-two">Ask twice at once</button>
+      <button id="share-late">Ask without a click (in 2 s)</button>
+      <button id="open-window">Open a window to share</button>
+      <button class="danger" id="stop-all">Stop all</button>
+    </div>
+    <p class="hint">"Ask without a click" should be refused: a page may ask for the screen only right after a click or key press. "Open a window to share" opens a small window titled "Share me", with a clock and a counter, so a shared window shows something moving.</p>
+  </section>
+
+  <section>
+    <h2>Shared</h2>
+    <div id="shares"></div>
+  </section>
+
+  <section>
+    <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+      <h2 style="margin: 0">What happened</h2>
+      <div class="row">
+        <button id="copy-log">Copy</button>
+        <button id="clear-log">Clear</button>
+      </div>
+    </div>
+    <pre id="log"></pre>
+  </section>
+
+  <section>
+    <h2>Something moving, to see when this tab's window is shared</h2>
+    <div class="motion">
+      <div id="spinner"></div>
+      <div id="clock">00:00:00.0</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+      <h2 style="margin: 0">To check by hand</h2>
+      <button id="reset-checks">Untick all</button>
+    </div>
+    <ul class="checks" id="checks"></ul>
+    <p class="hint">Ticks are kept in this browser only, for this page.</p>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const started = performance.now();
+let shareCount = 0;
+const shares = new Set();
+
+function log(text, kind = '') {
+  const line = document.createElement('div');
+  if (kind) line.className = kind;
+  const t = new Date();
+  const stamp = t.toLocaleTimeString([], { hour12: false }) + '.' + String(t.getMilliseconds()).padStart(3, '0');
+  line.textContent = stamp + '  ' + text;
+  $('log').append(line);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function fact(name, value, good) {
+  const dt = document.createElement('dt');
+  dt.textContent = name;
+  const dd = document.createElement('dd');
+  dd.textContent = value;
+  if (good !== undefined) dd.className = good ? 'yes' : 'no';
+  $('facts').append(dt, dd);
+}
+
+const supported = navigator.mediaDevices?.getSupportedConstraints?.() ?? {};
+fact('Address', location.href);
+fact('Secure context', window.isSecureContext ? 'yes' : 'no (sharing needs https, localhost or 127.0.0.1)', window.isSecureContext);
+fact('getDisplayMedia', typeof navigator.mediaDevices?.getDisplayMedia === 'function' ? 'there' : 'missing', typeof navigator.mediaDevices?.getDisplayMedia === 'function');
+fact('Constraints it knows', ['displaySurface', 'frameRate', 'width', 'height', 'cursor', 'logicalSurface'].map((c) => c + (supported[c] ? ' ✓' : ' ✗')).join('  '));
+fact('Frame timing', 'requestVideoFrameCallback' in HTMLVideoElement.prototype ? 'measured per frame' : 'not available here', 'requestVideoFrameCallback' in HTMLVideoElement.prototype);
+fact('Browser', navigator.userAgent);
+
+function options() {
+  const video = {};
+  const fps = Number($('fps').value);
+  if (fps) video.frameRate = { ideal: fps, max: fps };
+  const [w, h] = $('size').value.split('x').map(Number);
+  if (w) {
+    video.width = { max: w };
+    video.height = { max: h };
+  }
+  if ($('surface').value) video.displaySurface = $('surface').value;
+  if ($('cursor').value) video.cursor = $('cursor').value;
+  return {
+    video: Object.keys(video).length ? video : true,
+    audio: $('audio').value === 'ask',
+  };
+}
+
+async function share(why) {
+  const asked = options();
+  log('Asking (' + why + '): ' + JSON.stringify(asked));
+  const t0 = performance.now();
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia(asked);
+    log('Given after ' + Math.round(performance.now() - t0) + ' ms: ' + stream.getTracks().map((t) => t.kind + ' "' + t.label + '"').join(', '), 'ok');
+    if (asked.audio && !stream.getAudioTracks().length) log('Sound was asked for, but no sound came with it', 'warn');
+    show(stream);
+  } catch (error) {
+    const said = {
+      NotAllowedError: 'turned down (cancelled, or not allowed)',
+      InvalidStateError: 'refused: not right after a click or key press',
+      NotFoundError: 'nothing to share',
+      NotReadableError: 'the screen or window could not be read',
+      AbortError: 'stopped before it started',
+      TypeError: 'the options were refused',
+    }[error.name];
+    log('Not given after ' + Math.round(performance.now() - t0) + ' ms: ' + error.name + (said ? ' — ' + said : '') + (error.message ? ' (' + error.message + ')' : ''), 'bad');
+  }
+}
+
+function show(stream) {
+  const n = ++shareCount;
+  const [video] = stream.getVideoTracks();
+  const [audio] = stream.getAudioTracks();
+  const card = document.createElement('div');
+  card.className = 'share';
+  card.innerHTML = `
+    <video autoplay muted playsinline></video>
+    <div class="body">
+      <div class="title"></div>
+      <div class="state"></div>
+      <dl class="facts"></dl>
+      <div class="meter" hidden><div></div></div>
+      <div class="row" style="margin-top: 8px">
+        <button data-act="stop" class="danger">Stop</button>
+        <button data-act="snap">Picture of it</button>
+        <select data-act="fps" style="width: auto">
+          <option value="">Change frame rate…</option>
+          <option value="1">1 per second</option>
+          <option value="5">5 per second</option>
+          <option value="30">30 per second</option>
+          <option value="60">60 per second</option>
+        </select>
+      </div>
+    </div>`;
+  const el = card.querySelector('video');
+  el.srcObject = stream;
+  card.querySelector('.title').textContent = '#' + n + ' ' + (video?.label || 'shared');
+  $('shares').prepend(card);
+
+  const facts = card.querySelector('.facts');
+  const state = card.querySelector('.state');
+  let frames = 0;
+  let fps = '–';
+  let ended = false;
+  let stoppedHere = false;
+
+  const setState = (text, kind) => {
+    state.textContent = text;
+    state.className = 'state ' + (kind || '');
+  };
+  setState('live', 'yes');
+
+  const refresh = () => {
+    const s = video?.getSettings?.() ?? {};
+    const rows = [
+      ['Surface', s.displaySurface ?? '(not said)'],
+      ['Size', (el.videoWidth || s.width || '?') + ' × ' + (el.videoHeight || s.height || '?')],
+      ['Frames', fps + ' per second (asked ' + (s.frameRate ? Math.round(s.frameRate) : '?') + ')'],
+      ['Pointer', s.cursor ?? '(not said)'],
+      ['Sound', audio ? 'yes: "' + audio.label + '"' : 'no'],
+      ['Track', (video?.readyState ?? '?') + (video?.muted ? ', muted' : '')],
+    ];
+    facts.replaceChildren(...rows.flatMap(([k, v]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.textContent = v;
+      return [dt, dd];
+    }));
+  };
+
+  if ('requestVideoFrameCallback' in el) {
+    const onFrame = () => {
+      frames++;
+      if (!ended) el.requestVideoFrameCallback(onFrame);
+    };
+    el.requestVideoFrameCallback(onFrame);
+  }
+  const timer = setInterval(() => {
+    if ('requestVideoFrameCallback' in el) fps = String(frames);
+    frames = 0;
+    refresh();
+  }, 1000);
+  refresh();
+
+  let lastSize = '';
+  el.addEventListener('resize', () => {
+    const size = el.videoWidth + ' × ' + el.videoHeight;
+    if (size !== lastSize) log('#' + n + ' is ' + size + (lastSize ? ' now (was ' + lastSize + ')' : ''));
+    lastSize = size;
+  });
+
+  let meterStop = null;
+  if (audio) {
+    try {
+      const ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      ctx.createMediaStreamSource(new MediaStream([audio])).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      const bar = card.querySelector('.meter');
+      bar.hidden = false;
+      let raf = 0;
+      const tick = () => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
+        bar.firstElementChild.style.width = Math.min(100, (peak / 128) * 160) + '%';
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+      meterStop = () => {
+        cancelAnimationFrame(raf);
+        ctx.close();
+      };
+    } catch (error) {
+      log('#' + n + ' sound level not shown: ' + error.message, 'warn');
+    }
+  }
+
+  const finish = (how, kind) => {
+    if (ended) return;
+    ended = true;
+    clearInterval(timer);
+    meterStop?.();
+    refresh();
+    card.classList.add('ended');
+    setState(how, kind);
+    shares.delete(api);
+  };
+
+  for (const track of stream.getTracks()) {
+    track.addEventListener('ended', () => {
+      if (stoppedHere) return;
+      log('#' + n + ' ' + track.kind + ' ended by the browser (its Stop sharing, or what was shared went away)', 'warn');
+      if (stream.getTracks().every((t) => t.readyState === 'ended')) finish('ended by the browser', 'no');
+    });
+    track.addEventListener('mute', () => {
+      log('#' + n + ' ' + track.kind + ' muted (no frames coming: hidden, minimised, or paused by the browser)', 'warn');
+      refresh();
+    });
+    track.addEventListener('unmute', () => {
+      log('#' + n + ' ' + track.kind + ' unmuted');
+      refresh();
+    });
+  }
+
+  const api = {
+    stop() {
+      stoppedHere = true;
+      for (const track of stream.getTracks()) track.stop();
+      log('#' + n + ' stopped by this page');
+      finish('stopped by this page', '');
+    },
+  };
+  shares.add(api);
+
+  card.addEventListener('click', (event) => {
+    const act = event.target.dataset.act;
+    if (act === 'stop') api.stop();
+    if (act === 'snap') {
+      if (!el.videoWidth) return log('#' + n + ' has no picture yet', 'warn');
+      const canvas = document.createElement('canvas');
+      canvas.width = el.videoWidth;
+      canvas.height = el.videoHeight;
+      canvas.getContext('2d').drawImage(el, 0, 0);
+      let img = card.querySelector('.snap');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'snap';
+        img.alt = 'A picture of what was shared';
+        card.querySelector('.body').append(img);
+      }
+      img.src = canvas.toDataURL('image/png');
+      log('#' + n + ' picture taken, ' + canvas.width + ' × ' + canvas.height);
+    }
+  });
+  card.querySelector('[data-act="fps"]').addEventListener('change', async (event) => {
+    const value = Number(event.target.value);
+    event.target.value = '';
+    if (!value || !video) return;
+    try {
+      await video.applyConstraints({ frameRate: { ideal: value, max: value } });
+      log('#' + n + ' frame rate asked to be ' + value + ': now ' + Math.round(video.getSettings().frameRate ?? 0), 'ok');
+    } catch (error) {
+      log('#' + n + ' frame rate not changed: ' + error.name + ' ' + error.message, 'bad');
+    }
+  });
+}
+
+$('share').addEventListener('click', () => share('a click'));
+$('share-two').addEventListener('click', () => {
+  share('first of two');
+  share('second of two');
+});
+$('share-late').addEventListener('click', () => {
+  log('Asking in 2 seconds, without a click…');
+  setTimeout(() => share('no click'), 2000);
+});
+$('stop-all').addEventListener('click', () => {
+  if (!shares.size) return log('Nothing to stop');
+  for (const s of [...shares]) s.stop();
+});
+
+let target = null;
+$('open-window').addEventListener('click', () => {
+  if (target && !target.closed) {
+    target.focus();
+    return log('The window to share is open already');
+  }
+  target = window.open('share-target.html', 'share-target', 'popup,width=520,height=360');
+  log(target ? 'Opened the window to share ("Share me")' : 'The window to share was blocked', target ? '' : 'bad');
+});
+
+window.addEventListener('pagehide', () => {
+  for (const s of [...shares]) s.stop();
+  if (target && !target.closed) target.close();
+});
+
+const tickClock = () => {
+  const ms = performance.now() - started;
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor(ms / 60000) % 60;
+  const s = Math.floor(ms / 1000) % 60;
+  const d = Math.floor(ms / 100) % 10;
+  $('clock').textContent = [h, m, s].map((v) => String(v).padStart(2, '0')).join(':') + '.' + d;
+  requestAnimationFrame(tickClock);
+};
+tickClock();
+
+const CHECKS = [
+  'The picker opens with a picture of each screen and window',
+  'The one chosen plays live before it is shared',
+  'A whole screen is warned of before it is shared',
+  'A Mosaic Browser window is warned of before it is shared',
+  'Cancel: this page logs NotAllowedError',
+  '"Ask without a click" is refused, with no picker',
+  '"Ask twice at once": one question at a time, or both answered',
+  'The bar stays on top while sharing, over other programs too',
+  'The bar says what is shared, and with this site',
+  'Clicking the bar comes back to this tab (from another tab, and another window)',
+  'Stop sharing in the bar: this page logs "ended by the browser"',
+  'Hide puts the bar away, and sharing goes on',
+  '"Stop" here, or "Stop all": the bar goes away once nothing is shared',
+  'A shared window keeps up when it is moved, resized or covered',
+  'Resizing a shared window shows its new size here',
+  'Minimising a shared window: what this page sees (a mute, or a still picture)',
+  'Closing the shared window ends that share here',
+  'Closing or reloading this tab stops every share, and the bar goes',
+  'The site menu (address bar) shows the screen being shared',
+  'In a private tab: the same, and nothing about it kept afterwards',
+];
+const KEPT = 'share-test-checks';
+let ticked = {};
+try {
+  ticked = JSON.parse(localStorage.getItem(KEPT) ?? '{}') ?? {};
+} catch {
+  ticked = {};
+}
+const keep = () => {
+  try {
+    localStorage.setItem(KEPT, JSON.stringify(ticked));
+  } catch {}
+};
+for (const [i, text] of CHECKS.entries()) {
+  const li = document.createElement('li');
+  const label = document.createElement('label');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = Boolean(ticked[i]);
+  box.addEventListener('change', () => {
+    ticked[i] = box.checked;
+    keep();
+  });
+  const span = document.createElement('span');
+  span.textContent = text;
+  label.append(box, span);
+  li.append(label);
+  $('checks').append(li);
+}
+$('reset-checks').addEventListener('click', () => {
+  ticked = {};
+  keep();
+  for (const box of document.querySelectorAll('#checks input')) box.checked = false;
+});
+
+$('copy-log').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('log').innerText);
+    log('Copied what happened');
+  } catch (error) {
+    log('Not copied: ' + error.message, 'bad');
+  }
+});
+$('clear-log').addEventListener('click', () => $('log').replaceChildren());
+
+log('Ready' + (window.isSecureContext ? '' : ': not a secure context, so sharing will be refused'), window.isSecureContext ? 'ok' : 'bad');
+</script>
+</body>
+</html>

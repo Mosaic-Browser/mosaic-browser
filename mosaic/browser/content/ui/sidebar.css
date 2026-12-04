@@ -1,0 +1,543 @@
+/* The sidebar (window/sidebar/): a card over the page, at its side, its
+   panels' icons down its outer edge (the rail), a panel beside them. The
+   view is the whole window, cut to the card and the gap beside it (where
+   it's dragged wider); a pinned site's page is placed over its panel's
+   body by the window. Colours as the strip and toolbar's (theme.css). */
+
+:root {
+  --rail: 54px; /* keep in sync with RAIL in window/sidebar/common.mjs (the window places it, at that width) */
+  --header: 44px; /* keep in sync with HEADER there */
+  --radius: 8px;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --badge: #d93b3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  color: var(--text);
+  font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[hidden] { display: none !important; }
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  white-space: nowrap;
+}
+.icon-button svg { width: 16px; height: 16px; }
+.icon-button:hover:not(:disabled) { background: var(--hover); }
+.icon-button:active:not(:disabled) { background: var(--press); }
+.icon-button:disabled { opacity: 0.35; }
+.icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.icon-button[aria-pressed="true"] { color: var(--accent); }
+.icon-button[aria-pressed="true"] svg path:first-child { fill: currentColor; }
+
+/* ---- Its icons and its panel, each a card; the gap the panel's dragged by ---- */
+
+.card {
+  position: fixed;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+/* (Where the panel is, and how faded in, as it slides: the window says.) */
+#rail,
+#panel { will-change: opacity, left; }
+
+#handle {
+  position: fixed;
+  cursor: ew-resize;
+}
+#handle::after {
+  content: "";
+  position: absolute;
+  inset: 30% 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 120ms;
+}
+#handle:hover::after,
+#handle.dragging::after { background: var(--accent); }
+#handle:focus-visible { outline: none; }
+#handle:focus-visible::after { background: var(--accent); }
+
+/* ---- The rail ---- */
+
+#rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: var(--rail);
+  padding: 8px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#own-panels,
+#sites {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#rail-line,
+.rail-line {
+  flex: none;
+  width: 24px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
+}
+#rail-line.empty { display: none; }
+/* The sidebar's button, atop its icons in a split (ui/sidebar.js), its
+   icon's bar on the sidebar's side, as the toolbar's is. */
+#rail-toggle[hidden],
+#toggle-line[hidden] { display: none; }
+#rail-toggle.on { color: var(--accent); }
+#rail-toggle .toward-left,
+body.left #rail-toggle .toward-right { display: none; }
+body.left #rail-toggle .toward-left { display: block; }
+.rail-fill { flex: 1; }
+
+.rail-button {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rail-button svg { width: 18px; height: 18px; }
+.rail-button img { width: 20px; height: 20px; border-radius: 4px; }
+.rail-button:hover { background: var(--hover); color: var(--text); }
+.rail-button:active { background: var(--press); }
+.rail-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rail-button.chosen { background: var(--accent-soft); color: var(--accent); }
+/* (The panel showing: a bar on its inner side.) */
+.rail-button.chosen::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+body.left .rail-button.chosen::before { right: -6px; }
+body.right .rail-button.chosen::before { left: -6px; }
+/* A site that's asleep (its page closed until it's opened again). */
+.rail-button.asleep img { opacity: 0.55; filter: grayscale(0.4); }
+/* Its own sign-ins: a dot of the sandbox's blue. */
+.rail-button .sandbox {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--surface);
+  border-radius: 50%;
+  background: #4a90d9;
+  white-space: nowrap;
+}
+/* What a site counts in its title: "(3) Inbox". */
+.rail-button .badge {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 1.5px solid var(--surface);
+  border-radius: 8px;
+  background: var(--badge);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+.rail-button.dragging { opacity: 0.4; }
+.rail-button.drop-before { box-shadow: 0 -2px 0 var(--accent); }
+.rail-button.drop-after { box-shadow: 0 2px 0 var(--accent); }
+
+/* ---- The panel ---- */
+
+#panel {
+  display: flex;
+  flex-direction: column;
+}
+/* The hide button points toward the icons the panel goes back to. */
+body.right #hide .toward-left,
+body.left #hide .toward-right { display: none; }
+
+#header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--header);
+  padding-block: 0;
+  padding-inline: 12px 6px;
+}
+body.site #header { padding-inline-start: 6px; }
+#site-nav { display: flex; gap: 2px; }
+#site-reload .stop-icon { display: none; }
+#site-reload.loading .stop-icon { display: block; }
+#site-reload.loading .reload-icon { display: none; }
+#title {
+  flex: 1;
+  min-width: 0;
+  margin-block: 0;
+  margin-inline: 0 6px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body.site #title { font-size: 13px; font-weight: 500; margin-inline-start: 4px; }
+/* (A site's page gone to another site than the one pinned, its host shown;
+   or one without a secure connection.) */
+body.site #title.elsewhere,
+body.site #title.insecure { color: var(--danger); }
+body.site #title.elsewhere { text-decoration: underline dotted; text-underline-offset: 3px; }
+#panel-actions { display: flex; gap: 2px; }
+
+#body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* A site's: its page goes over this. */
+body.site #body {
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+/* ---- What panels have ---- */
+
+.search {
+  flex: none;
+  margin: 2px 10px 8px;
+  padding: 0 10px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.search:hover { background: var(--field-hover); }
+.search:focus { border-color: var(--accent); background: var(--field); }
+.search::placeholder { color: var(--muted); }
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: default;
+}
+.row:hover { background: var(--hover); }
+.row:active { background: var(--press); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.row .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.row img.icon { border-radius: 3px; }
+.row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row .name,
+.row .detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row .detail { color: var(--muted); font-size: 12px; }
+.row .end {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.row .act {
+  flex: none;
+  display: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.row .act svg { width: 14px; height: 14px; }
+.row:hover .act,
+.row:focus-within .act { display: grid; place-items: center; }
+.row:hover .act ~ .end { display: none; }
+.row .act:hover { background: var(--press); color: var(--text); }
+.row.active { background: var(--accent-soft); }
+.row.active .name { color: var(--accent); }
+
+/* Folders, and what's in them, further in. (The row's button fills it.) */
+.row.folder { padding-block: 0; padding-inline-end: 0; }
+.folder .toggle {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 8px;
+  padding-inline-start: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: start;
+}
+.folder .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.folder .chevron { transition: transform 120ms; }
+.folder.open .chevron { transform: rotate(90deg); }
+/* (Closed, pointing the way the interface runs: left, in a right-to-left
+   language; open, down.) */
+:root:dir(rtl) .folder:not(.open) .chevron { transform: scaleX(-1); }
+.row.drop-into { background: var(--accent-soft); outline: 1px solid var(--accent); outline-offset: -1px; }
+.row.drop-before::after,
+.row.drop-after::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.row.drop-before::after { top: -1px; }
+.row.drop-after::after { bottom: -1px; }
+.row.dragging { opacity: 0.4; }
+.separator-row { height: 1px; margin: 6px 10px; background: var(--line); }
+
+.heading {
+  margin: 10px 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.heading:first-child { margin-top: 2px; }
+
+.empty {
+  margin: 28px 22px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.more {
+  display: block;
+  margin: 8px auto 4px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+}
+.more:hover { background: var(--hover); }
+
+/* Downloads: a bar while one comes. */
+.progress {
+  height: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.progress > span { display: block; height: 100%; background: var(--accent); }
+.row .danger { color: var(--danger); }
+.row .buttons { display: flex; gap: 6px; margin-top: 6px; }
+.row .buttons button {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+}
+.row .buttons button:hover { background: var(--hover); }
+
+/* Tabs: what each is doing. */
+.row .marks { display: flex; gap: 4px; color: var(--muted); }
+.row .marks svg { width: 13px; height: 13px; }
+.row .marks .sandbox-icon path[fill="currentColor"] { stroke: none; } /* (a private one's mask: filled) */
+
+/* A split: its layout, small (its panes' places and sizes, those meant
+   filled), then its panes' tabs under it, each first one with its pane's
+   place, those stacked behind it with a line down from that. */
+svg.layout { flex: none; stroke-width: 1; }
+svg.layout rect { fill: none; stroke: currentColor; }
+svg.layout rect.on { fill: currentColor; }
+.row.split-head { margin-top: 4px; }
+.row.split-head svg.layout { width: 20px; height: 15px; color: var(--muted); }
+.row.split-head.front svg.layout { color: var(--accent); }
+.row.split-head.front .name { font-weight: 600; }
+.row.in-split { padding-inline-start: 14px; }
+.row .zone { flex: none; position: relative; width: 16px; height: 12px; color: var(--muted); }
+.row .zone svg.layout { width: 16px; height: 12px; display: block; }
+.row.active .zone { color: var(--accent); }
+.row .zone.stacked::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 7.25px;
+  top: -14px;
+  height: 20px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+.row.behind .name { color: var(--muted); }
+
+/* Notes. */
+.note-switch {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin: 2px 10px 8px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--field);
+}
+.note-switch button {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.note-switch button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.note-switch button:disabled { opacity: 0.45; }
+textarea.note {
+  flex: 1;
+  min-height: 0;
+  margin: 0 10px 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  resize: none;
+  outline: none;
+  user-select: text;
+}
+textarea.note:focus { border-color: var(--accent); }
+.note-saved {
+  flex: none;
+  margin: -4px 12px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: end;
+}
+
+.site-waiting { font-size: 12px; }
+
+/* Back and forward point the way the interface runs: turned round in a
+   right-to-left language. */
+:root:dir(rtl) :is(#site-back, #site-forward) svg { transform: scaleX(-1); }
+
+/* ---- A Windows contrast theme ---- */
+
+/* Its colours, not ours, as in ui/shell.css: tints become plain, and
+   edges, hover and what's chosen are drawn as lines. */
+@media (forced-colors) {
+  :root {
+    --surface: Canvas;
+    --field: Field;
+    --field-hover: Field;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --hover: transparent;
+    --press: transparent;
+    --accent: Highlight;
+    --accent-soft: transparent;
+    --danger: CanvasText;
+    --badge: Highlight;
+  }
+  .card { box-shadow: inset 0 0 0 1px CanvasText; }
+  .search,
+  textarea.note { border-color: CanvasText; }
+  .rail-button .badge { color: HighlightText; }
+  .rail-button .sandbox { background: CanvasText; }
+  .rail-button.chosen,
+  .row.active { box-shadow: inset 0 0 0 1px Highlight; }
+  .note-switch button[aria-pressed="true"] { background: SelectedItem; color: SelectedItemText; box-shadow: none; }
+  :is(.icon-button, .rail-button, .row, .row .act, .row .buttons button, .more, .note-switch button):hover:not(:disabled, :focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
+}

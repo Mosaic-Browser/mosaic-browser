@@ -1,0 +1,315 @@
+---
+description: Every setting in Mosaic Browser, section by section - what each does, its choices, what it starts as, and where it's explained.
+---
+
+# Every setting
+
+<kbd>Ctrl</kbd>+<kbd>,</kbd> opens Settings. This page lists every setting, in the order Settings has them, with what each starts as where that's fixed, and a link to where it's explained.
+
+## Finding a setting
+
+- **Search settings**, at the top, finds a setting by its name or by what it's about, in every section at once.
+- The sections are listed down the side: General, Tabs and panes, Sidebar, Custom panels, Keyboard shortcuts, Privacy and security, Ad blocking, Site settings, Languages, Downloads, New tab page, About Mosaic Browser.
+- A change takes effect at once. There's no Save button, except where a page says so (your own filters, a custom panel's code).
+
+Each [profile](/tabs/profiles) has its own settings.
+
+## General
+
+### Appearance
+
+| Setting | Choices | Starts as |
+|---|---|---|
+| **Theme** | System · Light · Dark. The browser's look, and the look sites are asked for. | |
+| **Accent colour** | Blue · Purple · Pink · Red · Orange · Green · Teal · Graphite · Windows' accent colour · A colour you pick | Blue |
+
+See [Appearance and the toolbar](/browsing/appearance).
+
+### On startup
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Continue where you left off** | The windows and tabs that were open come back, each loading when you go to it | Chosen |
+| **Open a new tab page** | Start afresh each time | |
+
+See [Closed tabs and saved sessions](/tabs/sessions).
+
+### Default browser
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Default browser** | Says whether Mosaic Browser opens links from other apps. **Make default** takes you to Windows' own choice. | |
+| **Links from other apps** | Where links from your email, chats and other apps open: In a normal tab · In a sandbox · In a private tab · In a private tab with Tor · Ask each time | In a normal tab |
+
+See [Links from other apps](/privacy/links-from-other-apps).
+
+### Address bar and search
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Search engine** | Used in the address bar and on the new tab page: Google, Bing, DuckDuckGo, Brave Search | Google |
+| **Search suggestions** | What you type in the address bar is sent to the search engine, to suggest searches | On |
+| **Complete addresses as you type** | The site you visit most that starts with what you've typed is filled in, ready for <kbd>Enter</kbd>. From your history and bookmarks on this computer: nothing is sent anywhere. | On |
+
+See [The address bar and search](/browsing/address-bar).
+
+### Toolbar
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Always show the downloads button** | Otherwise it shows once you've downloaded something | Off |
+| **Show the bookmarks bar** | Under the address bar: what's in your Bookmarks bar folder. In a split, it's put away with the toolbar. | On |
+| **Media controls** | Every tab with sound, in every window, in one list: Beside the profile button · In the sidebar · Off | Beside the profile button |
+| **Screenshot button** | Off · In the toolbar · In the address bar | Off |
+| **Button order** | Drag the buttons beside the address bar to put them in the order you like. **Reset** puts them back. | |
+
+See [Appearance and the toolbar](/browsing/appearance), [Sound and media controls](/tabs/sound-and-media), [Screenshots](/browsing/tools#screenshots).
+
+## Tabs and panes
+
+### Tabs
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Tabs opened from a tab** | Where a link opened in a new tab goes on the tab strip: After it, in the order opened · Right after it, newest first · At the end of the tab strip | After it, in the order opened |
+| **Sleeping tabs** | Tabs you haven't looked at for a while hibernate, then sleep, to free memory. Tabs playing sound, and pinned ones, never do. | On |
+| **Hibernate after** | Out of sight this long, a tab is frozen and its memory moved to disk. It wakes at once, just as it was. | 10 minutes |
+| **Sleep after** | Out of sight this long, a tab's page is closed, freeing all its memory. It keeps its history, and loads again when you go back to it. | 2 hours |
+| **Keep resting tabs asleep when you go to them** | A hibernating or sleeping tab stays that way, blurred, until you wake it. One you put to rest yourself always does. | Off |
+| **Volume step** | How much scrolling the mouse wheel over a tab's sound icon turns its volume: 1, 2, 5, 10, 20 or 25% | 5% |
+
+See [The tab strip](/tabs/tab-strip), [Resting tabs](/tabs/resting-tabs), [Sound and media controls](/tabs/sound-and-media).
+
+### Split panes
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Scrollable tabs in split panes** | A pane's tabs scroll, instead of shrinking to fit | Off |
+| **Key for the volume** | With scrollable tabs, the wheel scrolls a pane's tabs; hold this key to turn a tab's volume with it instead: Ctrl · Shift · Alt | Ctrl |
+| **Sandbox videos by default in split tabs** | A video going full screen in a split fills only its pane, not the whole screen. Any tab can still be set its own way. | Off |
+
+See [Splits](/tabs/splits), [Picture-in-picture and video](/tabs/picture-in-picture).
+
+## Sidebar
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Show the sidebar** | Off, there's no sidebar at all, nor its button (<kbd>Ctrl</kbd>+<kbd>B</kbd> does nothing), and its sites' pages close. What's in it is kept for when it's on again. | On |
+| **Side** | Where its icons are: Left · Right | |
+| **Pin its panel** | The page makes room for its panel, which stays, rather than the panel going over the page; and it's out as soon as the sidebar is | Off |
+| **Hide its panel when the pointer leaves** | Over the page (not pinned), its panel slides away once the pointer's moved off the sidebar; off, it stays until its icon's clicked again | On |
+| **Show at the window's edge** | While it's put away, resting the pointer at that side of the window brings its icons out over the page: Always · In splits · Never | Always |
+| **Its button in a split's corner** | A split folds the toolbar away, and the sidebar's button with it: the button sits in the split's top corner. Off, the panes keep their corners. | On |
+
+### Panels
+
+Each of the sidebar's own panels, on or off: **Bookmarks**, **History**, **Downloads**, **Tabs**, **Notes**.
+
+See [The sidebar](/tabs/sidebar).
+
+## Custom panels
+
+| | |
+|---|---|
+| **Your panels** | Each panel, with **Edit** and a switch for whether it's in the sidebar |
+| **New panel** | From a template (**Blank**, **Scratchpad**), or **From a file** (**Import…** a `.mosaicpanel` someone exported) |
+
+A panel's own page:
+
+| Setting | What it does |
+|---|---|
+| **Name** | As its icon's hint and its header say |
+| **Icon** | An emoji, or a letter or two |
+| **When it runs** | **Like a tab** (starts when you open it, and sleeps when unused) or **Keep running** (starts with the browser and never sleeps) |
+| **Can read the page you're on** | Its address, title, text and what's selected, in any tab but private and Tor tabs. Only for a panel you trust. |
+| Its code | HTML, CSS and JavaScript, in an editor |
+| **Save**, **Export…**, **Open in the sidebar**, **Delete** | |
+
+See [Custom panels](/tabs/custom-panels).
+
+## Keyboard shortcuts
+
+Every command with its keys, in groups: Tabs and windows · Splits and panes · Private tabs and sandboxes · The page · The browser · More. **Put every shortcut back** undoes every change.
+
+See [Keyboard shortcuts](/reference/keyboard-shortcuts).
+
+## Privacy and security
+
+What these start as depends on the [security level](/privacy/#security-levels) you chose.
+
+### Clear browsing data
+
+| Setting | What it does |
+|---|---|
+| **Time range** | Last hour · Last 24 hours · Last 7 days · Last 4 weeks · All time. For history and downloads. |
+| **Browsing history** | The pages you've been to, what the address bar suggests from them, and older downloads on the downloads list (their files stay) |
+| **Download history** | The list of downloads; the files stay where they are |
+| **Cookies and other site data** | Signs you out of most sites. All of it, whatever the time range. |
+| **Cached images and files** | Frees space. All of it, whatever the time range. |
+| **Clear data** | Clears what's ticked |
+
+See [History and clearing data](/browsing/history#clearing-browsing-data).
+
+### Ads and trackers
+
+| Setting | What it does |
+|---|---|
+| **Block ads and trackers** | On every site, unless you turn it off for one (in the site's menu, at the left of the address bar) |
+| **Ad blocking** | Goes to the Ad blocking section |
+| **Site settings** | Goes to the Site settings section |
+
+See [Shields](/privacy/shields).
+
+### Security
+
+| Setting | What it does |
+|---|---|
+| **Always use secure connections** | Sites are opened over https. One that doesn't have it is shown only after a warning. Pages on this computer and your local network aren't affected. |
+| **Check sites with Google Safe Browsing** | Adds Google's lists of dangerous sites to the community lists that are always used. Kept on this computer, and updated through Mosaic Browser's proxy, so Google never sees your IP address or the pages you visit. |
+| **Fingerprinting protection** | Off · Standard · Strict |
+| **Play protected content (DRM)** | Streaming sites like Netflix, Disney+ and Spotify need it. Off (as it starts), nothing is downloaded, and a site that needs it asks first. |
+
+See [Connections](/privacy/connections), [Dangerous sites](/privacy/dangerous-sites), [Fingerprinting](/privacy/fingerprinting).
+
+### Secure DNS
+
+| Setting | What it does |
+|---|---|
+| The provider | One of 46, in four groups: **Blocks dangerous sites** · **Blocks dangerous sites and adult content** · **Blocks ads and trackers** · **Blocks nothing**. Each can be timed (**Ping**) and checked for DNSSEC. |
+| **Another provider** | By its `https://` address: your own at NextDNS or AdGuard DNS, say, or a server you run |
+| **Off** | Your computer's own DNS, as your router or network sets it up, in the clear |
+| **Never fall back to your computer's DNS** | Strict: nothing loads when the provider can't be reached, public Wi-Fi sign-in pages included |
+
+See [Connections](/privacy/connections#secure-dns).
+
+## Ad blocking
+
+| Setting | What it does |
+|---|---|
+| **Security level** | Maximum · Balanced · Minimum · None. Sets the filter lists, tracking protection and the protections in Privacy and security all at once. It asks first; you can change any of them after. |
+| **Block ads and trackers** | The same switch as in Privacy and security |
+
+### Filter lists
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Update now** | Checks every list for a new version | |
+| **Update automatically** | Checks for new versions in the background. Off, the lists are updated only when you press Update now. | On |
+| **Update every** | How long between checks, from 5 minutes to 30 days | A day |
+| The categories | **Ad blocking**, **Privacy**, **Social widgets**, **Annoyances**, **Security**, **Other**, **Language-specific**, **Custom**: each opens its lists, each list with a switch | By security level |
+| **Custom** | Lists you add by their `https://` address (**Add list**), and **Your filters**, one to a line (**Save**) | |
+
+See [Filter lists and your own filters](/privacy/filter-lists).
+
+### Tracking protection
+
+| Setting | What it does |
+|---|---|
+| **Tracking protection** | Turned off, none of the options below is used. Each keeps your choice for when it's on again. |
+| **Block trackers** | Firefox's tracking protection: trackers, social media and email trackers, cryptominers and fingerprinters blocked |
+| **Remove tracking parameters from addresses** | Takes `utm_source`, `fbclid` and the like off the addresses of the pages you open |
+| **Hide search queries** | A site you open from a search engine's results isn't told what you searched for |
+| **Ask websites not to track me** | Sends the Global Privacy Control signal |
+| **Delete third-party cookies** | Deleted once they're this old, in minutes. 0 blocks third-party cookies altogether. |
+| **Delete first-party cookies** | Not recommended. Sites' own cookies deleted once they're this old. 0 blocks all cookies. |
+| **Sites whose cookies are kept** | These sites, and the sites pinned to the sidebar, keep their cookies whatever the lifetimes say |
+| **Prevent IP address leaks through WebRTC** | Calls aren't offered your computer's local addresses |
+| **Hide Referer from third parties** | Other sites a page loads things from aren't told which page you're on |
+
+See [Tracking protection](/privacy/tracking-protection).
+
+## Site settings
+
+| | |
+|---|---|
+| **Saved sandboxes** | Each, to **Rename** or **Delete** |
+| **Sites you've changed something for** | Every site you've allowed, blocked or changed something for, with a summary |
+
+A site's own page:
+
+| Setting | Choices |
+|---|---|
+| **Block ads and trackers** | Blocked, as on every site · Not blocked on this site |
+| **Pop-ups and redirects** | Blocked, as on every site · Allowed |
+| **Ask before leaving** | Asks, when a page has something you haven't saved · Doesn't ask |
+| **Forget when its tabs close** | Kept, as for every site · Its cookies and data are cleared once none of its tabs is open |
+| **Open in** | A normal tab · A sandbox · A private tab |
+| **Keep extensions off** | No extension runs on its pages or sees what's in them, but those you let run on restricted sites |
+| **Cookies** | Allow · Clear when the browser closes · Block |
+| Each permission it asked for | Ask · Allow · Block: Camera, Microphone, Location, Notifications, MIDI devices, Virtual reality, Autoplay, Storage, Screen sharing, Speakers, opening links in another app |
+| **Zoom** | Its zoom, with **Reset** |
+| **Saved sandboxes for this site** | |
+| **Your ad blocking filters** | Yours that name the site, each to **Remove** |
+| **Cookies and site data** | Each cookie, by name and how long it's kept, to **Delete**; **Delete all cookies**; **Clear all data for this site** |
+| **Reset all for this site** | |
+
+See [Site settings and permissions](/privacy/site-settings).
+
+## Languages
+
+| Setting | What it does |
+|---|---|
+| **Language** | What Mosaic Browser's menus, settings and messages are in: **Same as Windows**, or one of 26. **Restart now** shows it everywhere. |
+| **Check spelling as you type** | Misspelled words are underlined in text boxes; right-click one for suggestions |
+| **Languages for spell check** | The dictionaries you have, each with a switch; **Add languages…** gets more from Mozilla |
+
+See [Languages and spell check](/browsing/languages).
+
+## Downloads
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Location** | The folder downloads are saved to: **Open**, **Change…** | Your Downloads folder |
+| **Back to the Downloads folder** | **Reset** saves to your own Downloads folder again | |
+| **Ask where to save each file** | Instead of saving straight to the location above | Off |
+| **Download history** | Everything you've downloaded (<kbd>Ctrl</kbd>+<kbd>J</kbd>) | |
+
+### Torrents
+
+| Setting | Choices |
+|---|---|
+| **Keep sharing after downloading** | Until as much is shared as downloaded · No, stop once it's downloaded · Until I stop it |
+| **Download speed** | The most torrents may download at, together: No limit, or a speed |
+| **Upload speed** | The most torrents may share at, together: No limit, or a speed |
+
+See [Downloads](/browsing/downloads), [Torrents](/browsing/torrents).
+
+## New tab page
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Picture** | The background picture, from your PC or from a link: **Remove**, or **Change on the new tab page** | None |
+| **Blur** | Softens the picture behind the clock and shortcuts, from Off to 100% | Off |
+| **Frosted panels** | The clock, shortcuts and saved splits on frosted glass, so text stays easy to read | On |
+| **Animate as it opens** | The clock, shortcuts and saved splits fade and rise into place when a new tab opens | On |
+
+The rest of the new tab page (its shortcuts, how many to a row, saved splits) is set on the page itself, with **Customize**. See [The new tab page](/browsing/new-tab-page).
+
+## About Mosaic Browser
+
+| | What it does | Starts as |
+|---|---|---|
+| The version | "Version 0.8.15 · Firefox 161.0.1" | |
+| **Check for updates** | Looks for a newer version now. Then **Download**, and **Install and restart**. | |
+| **Check for updates on every launch** | Each time Mosaic Browser starts, it looks for a newer version and, if there is one, tells you in a small popup. Off, it checks once a day. | On |
+| **What's new in each version** | Every version's changes, from Mosaic Browser's releases on GitHub, in English | |
+
+See [Updating](/guide/updating).
+
+## Settings that aren't in Settings
+
+| | Where |
+|---|---|
+| **Passwords, addresses and cards**: locking, filling, saving, backups, Windows Hello | The Passwords page. See [Passwords](/passwords/). |
+| **Extensions**: where each runs, its button, updates | The extensions page (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>). See [Extensions](/browsing/extensions). |
+| **The new tab page's shortcuts and layout** | **Customize**, on the page |
+| **A site's permissions**, as you browse | Its site menu, at the left of the address bar |
+| **Profiles** | The profile button. See [Profiles](/tabs/profiles). |
+
+## Firefox's own settings
+
+Mosaic Browser's Settings is its own page, in place of Firefox's. Where Firefox has a setting of its own for something (the theme, how it starts, secure DNS, always using https, where downloads go), Mosaic Browser's setting changes that one, so the two never disagree.
+
+::: warning about:config
+Firefox's `about:config` is still there, as in Firefox. Changing things in it can undo protections described in these pages, and some are set again by the browser as it starts. Nothing here needs it.
+:::

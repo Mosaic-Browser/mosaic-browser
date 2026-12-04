@@ -1,0 +1,151 @@
+/* The extensions page: the settings page's shape (sections.css), its
+   sections down the side and cards beside them: a card for each extension,
+   which opens for its settings and permissions; the keyboard shortcuts.
+   Narrow (a split pane), the side shows just the sections' icons. What the
+   passwords page has the same way is in cards.css (linked before this):
+   here is what's this page's own, and what it has differently. */
+
+button, input { font: inherit; color: inherit; }
+
+/* ---- An extension's card ---- */
+
+/* Its top (cards.css): its icon, name and version, what it is (or what's
+   wrong with it), and its switch. Off, it's dimmed. */
+.head {
+  padding-inline-end: 18px;
+}
+.opener {
+  padding-block: 14px;
+}
+.ext-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  color: var(--muted); /* (Firefox's icon for one without its own, drawn in it) */
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+.card.off .ext-icon { opacity: 0.5; filter: grayscale(1); }
+.name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.version {
+  margin-inline-start: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.description {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card.off .name { color: var(--muted); }
+.notice { margin-top: 3px; font-size: 12.5px; }
+.notice.error { color: var(--danger); }
+.notice.warning { color: var(--warning); }
+.notice.info { color: var(--muted); }
+.card.open .chevron { transform: rotate(180deg); }
+.card.open .description { white-space: normal; }
+
+/* Opened (cards.css): its settings, a row each; its permissions; who made
+   it and when; its options and removing it. */
+.body .row .label { font-weight: 500; }
+.permissions {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.permissions li + li { margin-top: 3px; }
+.row.optional { min-height: 44px; padding-inline-start: 34px; }
+/* Where it runs: a checkbox each, side by side. */
+.checks {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:has(input:disabled) { color: var(--muted); cursor: default; }
+.row.facts .text { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.result { color: var(--muted); font-size: 12.5px; }
+
+/* ---- Keyboard shortcuts ---- */
+
+.row.extension-name { gap: 12px; min-height: 48px; }
+.row.extension-name .ext-icon { width: 20px; height: 20px; }
+.row.command { padding-inline-start: 50px; }
+/* The keys (a click to change them: the next keys pressed, shown as
+   they're held). */
+.keys {
+  flex: none;
+  min-width: 132px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.keys:hover { border-color: var(--muted); }
+.keys.none { color: var(--muted); }
+.keys.recording {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  color: var(--accent);
+}
+.row .about.error { color: var(--danger); }
+
+/* ---- Narrow (a split pane): the sections as icons ---- */
+
+@media (max-width: 760px) {
+  nav a span, .nav-link span { display: none; }
+}
+@media (max-width: 560px) {
+  .body .row { flex-wrap: wrap; }
+  .body .row .text { flex-basis: 100%; }
+  .row.command { padding-inline-start: 18px; }
+}
+
+@media (forced-colors) {
+  .toggle { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .toggle::after { top: 2px; inset-inline-start: 2px; background: CanvasText; box-shadow: none; }
+  .toggle:checked { border-color: SelectedItem; background: SelectedItem; }
+  .toggle:checked::after { background: SelectedItemText; }
+  .toggle:disabled { opacity: 1; border-color: GrayText; }
+  .toggle:disabled::after { background: GrayText; }
+  .toggle:focus-visible { outline-color: Highlight; }
+
+  .search { border: 1px solid CanvasText; }
+  .search:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
+
+  .segmented { border: 1px solid CanvasText; }
+  nav a.on,
+  .segmented button[aria-checked='true'] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  nav a.on:focus-visible,
+  .segmented button:focus-visible { outline-color: CanvasText; }
+}

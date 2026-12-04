@@ -1,0 +1,25 @@
+diff --git a/browser/installer/windows/nsis/uninstaller.nsi b/browser/installer/windows/nsis/uninstaller.nsi
+index 7a39e2f813..d39f8b3eb6 100755
+--- a/browser/installer/windows/nsis/uninstaller.nsi
++++ b/browser/installer/windows/nsis/uninstaller.nsi
+@@ -162,8 +162,9 @@ ShowUnInstDetails nevershow
+ # Modern User Interface - MUI
+ 
+ !define MUI_ABORTWARNING
+-!define MUI_ICON setup.ico
+-!define MUI_UNICON setup.ico
++; Mosaic Browser: the window's icon is the branding's, not the setup box.
++!define MUI_ICON firefox64.ico
++!define MUI_UNICON firefox64.ico
+ !define MUI_WELCOMEPAGE_TITLE_3LINES
+ !define MUI_HEADERIMAGE
+ !define MUI_HEADERIMAGE_RIGHT
+@@ -328,6 +329,8 @@ Function un.OpenRefreshHelpURL
+ FunctionEnd
+ 
+ Function un.SendUninstallPing
++  ; Mosaic Browser: no uninstall ping to Mozilla.
++  Return
+   ; Notably, we only check the non-private AUMID here. There's no good reason
+   ; to send the uninstall ping twice.
+   ${If} $AppUserModelID == ""

@@ -1,0 +1,51 @@
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+index 04bd23515e..1aa6f98901 100644
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -56,6 +56,8 @@
+ @RESPATH@/hyphenation/*
+ #ifdef HAVE_MAKENSISU
+ @BINPATH@/uninstall/helper.exe
++; Mosaic Browser: our uninstaller's window, which runs helper.exe (put here by scripts/build.js).
++@BINPATH@/uninstall/mosaic-uninstall.exe
+ #endif
+ @RESPATH@/default.locale
+ #ifdef MOZ_UPDATER
+@@ -150,13 +152,26 @@
+ ; [Base Browser Files]
+ #ifndef XP_UNIX
+ @BINPATH@/@MOZ_APP_NAME@.exe
+-@BINPATH@/firefox.VisualElementsManifest.xml
++; Mosaic Browser: the Start tile's, named for the program (Windows looks for
++; <program>.VisualElementsManifest.xml beside it): a copy of Firefox's, by
++; scripts/build.js.
++@BINPATH@/@MOZ_APP_NAME@.VisualElementsManifest.xml
+ @BINPATH@/browser/VisualElements/VisualElements_150.png
+ @BINPATH@/browser/VisualElements/VisualElements_70.png
+-@BINPATH@/private_browsing.exe
+-@BINPATH@/private_browsing.VisualElementsManifest.xml
+-@BINPATH@/browser/VisualElements/PrivateBrowsing_150.png
+-@BINPATH@/browser/VisualElements/PrivateBrowsing_70.png
++; Mosaic Browser: not Mozilla's private_browsing.exe (it starts firefox.exe, which
++; isn't installed: ours is mosaic.exe), nor what's only for it.
++; Mosaic Browser: Tor, for private tabs with Tor (put here by scripts/build.js).
++@BINPATH@/tor/tor.exe
++@BINPATH@/tor/geoip
++@BINPATH@/tor/geoip6
++@BINPATH@/tor/version.txt
++@BINPATH@/tor/docs/*
++; Mosaic Browser: Transmission's background service, for torrents (scripts/build.js:
++; transmissionIntoDist), with the libraries it needs and their licences.
++@BINPATH@/transmission/*.exe
++@BINPATH@/transmission/*.dll
++@BINPATH@/transmission/version.txt
++@BINPATH@/transmission/docs/*
+ #else
+ #ifndef XP_MACOSX
+ @BINPATH@/@MOZ_APP_NAME@-bin
+@@ -473,3 +488,5 @@ bin/libfreebl_64int_3.so
+ #if defined(BUILT_BY_MOZILLA)
+ @RESPATH@/distribution/*
+ #endif
++; Mosaic Browser: Firefox's language packs, which Firefox installs into a profile as it starts (put here by scripts/build.js: langpacksIntoDist).
++@RESPATH@/distribution/extensions/*

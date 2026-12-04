@@ -1,0 +1,740 @@
+/* The settings page: sections down the side, the one chosen beside them in
+   cards of rows. The background matches --surface in ../theme.css, like the
+   new tab and downloads pages'. Narrow (a split pane), the side shows just
+   the sections' icons. What the extensions and passwords pages have the
+   same way is in sections.css (linked before this, after page.css): here
+   is what's this page's own, and what it has differently. */
+
+:root {
+  --mark: rgba(255, 196, 0, 0.35);
+  /* The panels' code (settings/panels.js: makeCodeEditors). */
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-comment: #6e7781;
+  --code-tag: #116329;
+  --code-attribute: #953800;
+  --code-function: #8250df;
+  --code-selection: rgba(47, 111, 222, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mark: rgba(255, 196, 0, 0.3);
+    --code-keyword: #ff7b72;
+    --code-string: #a5d6ff;
+    --code-number: #79c0ff;
+    --code-comment: #8b949e;
+    --code-tag: #7ee787;
+    --code-attribute: #ffa657;
+    --code-function: #d2a8ff;
+    --code-selection: rgba(110, 161, 255, 0.28);
+  }
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+/* ---- The sections, down the side ---- */
+
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 2px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.3;
+}
+nav a svg { flex: none; }
+nav a:hover { background: var(--hover); }
+nav a:active { background: var(--press); }
+nav a.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+/* (Searching, no section's chosen: they're all searched.) */
+body.searching nav a.on { background: none; color: var(--text); font-weight: 400; }
+
+/* ---- The chosen section ---- */
+
+.search {
+  max-width: 640px;
+}
+
+section { display: none; }
+section.shown { display: block; }
+/* (Opened at a section, #shortcuts say: from its top, not with its heading under the search box.) */
+section { scroll-margin-top: 100vh; }
+/* Each heading is spaced from what's above it, but the first that shows
+   isn't (settings/search.js marks it: searching can leave any of them first). */
+h2 {
+  margin: 28px 0 12px;
+}
+h2.first { margin-top: 0; }
+.lead {
+  margin: -4px 0 14px;
+}
+/* A word under a card (how pinned sites are set, say). */
+.hint {
+  margin: 10px 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.nothing {
+  padding: 24px 0;
+}
+
+.card {
+  margin-bottom: 22px;
+}
+.row {
+  min-height: 56px;
+  color: inherit;
+  text-decoration: none;
+}
+.row:first-child,
+.card > .row.hidden-by-search ~ .row:not(.hidden-by-search):not(.row:not(.hidden-by-search) ~ .row) { border-top: 0; } /* (and the first one a search leaves) */
+label.row, a.row { cursor: pointer; }
+a.row:hover, label.row:hover { background: var(--hover); }
+.card > .row:first-child { border-radius: 12px 12px 0 0; }
+.card > .row:last-child { border-radius: 0 0 12px 12px; }
+.card > .row:only-child { border-radius: 12px; }
+/* (The last row showing, when those after it are hidden.) */
+.card > .row:not([hidden]):not(:has(~ .row:not([hidden]))) { border-radius: 0 0 12px 12px; }
+.card > .row:first-child:not(:has(~ .row:not([hidden]))) { border-radius: 12px; }
+.row .about.path { overflow-wrap: anywhere; }
+.row .name.strong { font-size: 16px; font-weight: 600; }
+.row.check { gap: 14px; }
+.row > svg { color: var(--muted); }
+.under { display: flex; justify-content: flex-end; }
+
+mark {
+  border-radius: 3px;
+  background: var(--mark);
+  color: inherit;
+}
+
+/* The changelog (About: What's new): each release, its version, when,
+   and its notes, folded but for this copy's (and any newer). */
+.changelog-status { padding: 0 18px 12px; color: var(--muted); font-size: 12.5px; }
+.changelog-status:empty { display: none; }
+.releases:empty { display: none; }
+.release { border-top: 1px solid var(--line); }
+.release:last-child summary { border-radius: 0 0 12px 12px; }
+.release[open]:last-child summary { border-radius: 0; }
+.release summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+.release summary::-webkit-details-marker { display: none; }
+.release summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-inline-end: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 150ms ease;
+}
+.release summary:dir(rtl)::before { transform: rotate(45deg); }
+.release[open] summary::before { transform: rotate(45deg); }
+/* (Drawn from the left border in a right-to-left language: turned the other way to point down.) */
+.release[open] summary:dir(rtl)::before { transform: rotate(-45deg); }
+.release summary:hover { background: var(--hover); }
+.release summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.release .version { font-size: 14px; font-weight: 600; }
+.release .tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.release .tag.newer { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
+.release .date { margin-inline-start: auto; color: var(--muted); font-size: 12.5px; }
+.release .notes { padding-inline: 34px 18px; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.release .notes h4 { margin: 10px 0 4px; color: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.release .notes p { margin: 6px 0; }
+.release .notes ul { margin: 2px 0 8px; padding-inline-start: 18px; }
+.release .notes li { margin: 4px 0; }
+.release .notes ul ul { margin: 2px 0; }
+.release .notes blockquote { margin: 8px 0; padding: 8px 12px; border-inline-start: 3px solid var(--accent); border-radius: 6px; background: var(--accent-soft); }
+.release .notes code { padding: 1px 4px; border-radius: 4px; background: var(--field); font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.release .notes pre { overflow-x: auto; margin: 6px 0; padding: 8px 10px; border-radius: 6px; background: var(--field); font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.release a { color: var(--accent); }
+.release .on-github { display: inline-block; margin-block: 2px 14px; margin-inline-start: 34px; font-size: 12.5px; }
+
+/* Search: the rows that don't match, and cards and headings left empty. */
+.hidden-by-search { display: none !important; }
+
+/* ---- Controls ---- */
+
+.button.primary:disabled { background: var(--accent); filter: none; }
+
+.select {
+  flex: none;
+  height: 32px;
+  min-width: 160px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  cursor: pointer;
+}
+
+/* A length of time: a number, and what it's in (seconds, minutes, hours). */
+.duration { display: flex; flex: none; gap: 8px; }
+.duration .select { min-width: 110px; }
+.number {
+  width: 84px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+.number:invalid { border-color: var(--danger); }
+
+.toggle:disabled { opacity: 0.5; }
+/* Some of what it stands for on, not all (a category's lists). */
+.toggle:indeterminate { background: color-mix(in srgb, var(--accent) 45%, var(--track)); }
+.toggle:indeterminate::after { transform: translateX(calc(8px * var(--dir))); background: #fff; }
+
+.row.check input[type='checkbox'], .row.check input[type='radio'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Choices of a side (the sidebar's): in the sides' own order, in a
+   right-to-left language too. */
+.segmented[data-setting="sidebar.side"] { direction: ltr; }
+.segmented button {
+  padding: 0 14px;
+}
+
+/* The accent colour: round swatches, each as it is on the theme showing;
+   Windows' own; a colour well for one's own (a rainbow, or the colour once
+   it's chosen). The chosen one ringed. */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 340px;
+}
+.swatch {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--light);
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  .swatch { background: var(--dark); }
+}
+.swatch.windows { background: AccentColor; }
+.swatch.windows::after {
+  /* (Windows' four panes, small, in the middle.) */
+  content: "";
+  position: absolute;
+  inset: 7px;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 4px 4px no-repeat,
+    linear-gradient(#fff, #fff) 100% 0 / 4px 4px no-repeat,
+    linear-gradient(#fff, #fff) 0 100% / 4px 4px no-repeat,
+    linear-gradient(#fff, #fff) 100% 100% / 4px 4px no-repeat;
+  opacity: 0.9;
+}
+.swatch.own { background: conic-gradient(#ff5f5f, #ffc45f, #6fdc6f, #5fc8ff, #8f7bff, #ff6fd1, #ff5f5f); overflow: hidden; }
+.swatch.own.picked { background: var(--picked); }
+.swatch.own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: default;
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch[aria-checked='true'],
+.swatch.own.picked {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text);
+}
+.swatch:focus-visible,
+.swatch.own:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.range input { width: 180px; accent-color: var(--accent); cursor: pointer; }
+.range output {
+  min-width: 36px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.done { color: var(--muted); }
+
+/* Custom panels: each one's icon, a text field, its editor's code. */
+.panel-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 18px;
+}
+.field {
+  flex: none;
+  width: 240px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+}
+.field.short { width: 84px; text-align: center; }
+a.button { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.back-link:hover { color: var(--text); }
+.back-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.code-tabs { display: flex; gap: 4px; margin: 0 0 8px; }
+.code-tabs button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.code-tabs button:hover { background: var(--hover); color: var(--text); }
+.code-tabs button[aria-selected='true'] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.card.code textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 380px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
+  tab-size: 2;
+  resize: vertical;
+  white-space: pre;
+}
+.card.code textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.card.code .code-host { display: block; height: 420px; min-height: 240px; border-radius: 12px; resize: vertical; overflow: hidden; }
+.card.code .code-host[hidden] { display: none; }
+.card.code .code-host:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.panel-actions { gap: 8px; align-items: center; }
+.panel-actions .done { margin-inline-end: auto; }
+
+/* Ad blocking: a list's address to add, and the user's own filters. */
+.add-list { display: flex; gap: 8px; align-items: center; }
+.add-list .search { flex: 1; max-width: none; }
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--field);
+  font: 12.5px ui-monospace, Consolas, monospace;
+}
+.card.filters textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 180px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: none;
+  color: var(--text);
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
+  resize: vertical;
+  white-space: pre;
+}
+.card.filters textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.card.filters .row { border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+.row .about.error { color: var(--danger); }
+.search:has(input[aria-invalid='true']) { box-shadow: 0 0 0 1px var(--danger); }
+
+/* The filter lists: a search over them and what it shows (All, On, Off);
+   the categories, each opening its page, its switch past a line; and the
+   lists, each with its facts, homepage and tags. */
+ul.card { margin-top: 0; padding: 0; list-style: none; }
+.list-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.list-tools .search { flex: 1; max-width: none; }
+/* (Searching the settings, every list is found: the lists' own search isn't used.) */
+body.searching .list-tools { display: none; }
+body:not(.searching) .searched-only { display: none; }
+.row.category { gap: 0; padding-block: 0; padding-inline: 0 18px; }
+.category-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 12px 18px;
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.category-link:hover { background: var(--hover); }
+.category-link:active { background: var(--press); }
+.category-link:focus-visible { outline-offset: -2px; }
+.category-link > svg { color: var(--muted); }
+.row.category .divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin-block: 14px;
+  margin-inline: 0 18px;
+  background: var(--line);
+}
+.category-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--field);
+  color: var(--muted);
+}
+.category-icon.on { background: var(--accent-soft); color: var(--accent); }
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.page-head h2 { flex: 1; margin: 0; }
+.page-head h2:focus-visible { outline: none; }
+#adblock-page-about .count { display: block; margin-top: 2px; }
+.row.list { align-items: flex-start; }
+.row.list > .toggle, .row.list > .button { margin-top: 2px; }
+.list-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+.list-extra .homepage { color: var(--accent); text-decoration: none; }
+.list-extra .homepage:hover { text-decoration: underline; }
+.list-extra .tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--muted);
+}
+
+/* Tracking protection: its groups' headings; a cookie lifetime's minutes,
+   and what to know before changing it; sites whose cookies are kept. */
+h3 { margin: 22px 0 10px; font-size: 15px; font-weight: 600; }
+/* Secure DNS's providers: a group's heading opens it; all open for a search. */
+.dns-group { margin: 14px 0 8px; }
+.dns-group button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.dns-group button:hover { background: var(--hover); }
+.dns-group button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dns-group svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.5; transform: scaleX(var(--dir)); }
+.dns-group [aria-expanded='true'] svg { transform: rotate(90deg); }
+.dns-group .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+body:not(.searching) .card.folded { display: none; }
+#dns-groups .where { margin-top: 1px; font-size: 11.5px; opacity: 0.8; }
+.dns-checks { display: grid; flex: none; grid-template-columns: minmax(72px, auto) auto; align-items: center; gap: 6px 10px; }
+.dns-checks .button { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.dns-checks .found { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.dns-checks .found.bad { color: var(--danger); }
+#dns-other { margin-top: 18px; }
+#dns-own { align-items: flex-start; }
+#dns-own input[type='radio'] { margin-top: 3px; }
+#dns-own .kept-add .field { max-width: 420px; }
+#dns-own-note:empty { display: none; }
+#dns-own-note { margin-bottom: 0; color: var(--danger); }
+.badge {
+  margin-inline-start: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.row.lifetime-row, .row.kept-row { align-items: flex-start; }
+.row.lifetime-row > .toggle { margin-top: 2px; }
+.lifetime {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 10px 6px;
+  font-size: 13px;
+}
+.lifetime .number { width: 110px; }
+.number:disabled, .field:disabled { opacity: 0.5; }
+.row .about.note { margin-top: 4px; }
+.kept-sites {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kept-site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 4px;
+  padding-inline: 12px 4px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.kept-site .path { overflow-wrap: anywhere; }
+.kept-add { display: flex; gap: 8px; margin-top: 10px; }
+.kept-add .field { flex: 1; width: auto; max-width: 280px; }
+.field[aria-invalid='true'] { border-color: var(--danger); }
+
+/* ---- Site settings ---- */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 14px;
+  margin-inline: -8px 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.back:hover { background: var(--hover); color: var(--text); }
+.back + h2 { margin-top: 0; }
+/* A saved sandbox's mark, in its list: its name's first letter, in its colour. */
+.site-icon.kept-mark {
+  background: color-mix(in srgb, var(--kept, var(--accent)) 22%, transparent);
+  color: var(--kept, var(--accent));
+  font-weight: 600;
+}
+.site-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.row.empty { color: var(--muted); cursor: default; }
+.row.empty:hover { background: none; }
+
+/* ---- About ---- */
+
+/* The logo, beside the name and version (About). */
+.mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.progress {
+  flex: none;
+  width: 140px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.progress div {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+/* ---- Narrow (a split pane): the sections as icons ---- */
+
+@media (max-width: 760px) {
+  nav a { justify-content: center; padding: 10px 0; }
+  nav a span { display: none; }
+}
+@media (max-width: 560px) {
+  .row { flex-wrap: wrap; }
+  .row .text { flex-basis: 100%; }
+  .row.check .text, .row.link .text { flex-basis: 0; }
+  label.row:not(.check) .text { flex-basis: 0; }
+  .range input { width: 140px; }
+  .row.list > .text, .row.lifetime-row > .text { flex-basis: 0; }
+  .list-tools { flex-wrap: wrap; }
+  .list-tools .search { flex-basis: 100%; }
+  .row.category { flex-wrap: nowrap; }
+}
+
+/* Keyboard shortcuts: each command's keys, as chips to change; Add; back to its own. */
+.row.shortcut { align-items: center; }
+.row.shortcut .keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: 62%;
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.key:hover { background: var(--hover); }
+.key:active { background: var(--press); }
+.key:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.key kbd {
+  min-width: 22px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--field);
+  box-shadow: inset 0 -1px 0 var(--line);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.key.add { padding: 0 12px; color: var(--muted); border-style: dashed; }
+.key.add:hover { color: var(--text); }
+.key.reset { width: 32px; justify-content: center; padding: 0; color: var(--muted); }
+.key.reset svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.key.recording {
+  padding: 0 12px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  color: var(--accent);
+  cursor: default;
+}
+.key.recording span { animation: listening 1.2s ease-in-out infinite; }
+@keyframes listening { 50% { opacity: 0.45; } }
+.row.shortcut .none { color: var(--muted); }
+.row.shortcut .about.problem { color: var(--danger); }
+.row.shortcut .choice { display: flex; gap: 8px; margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle, .toggle::after, .progress div { transition: none; }
+  .key.recording span { animation: none; }
+}
+
+/* Spell check: finding a language to add, over its list. */
+.spell-search { margin-bottom: 12px; }
+
+/* A row that goes elsewhere: its chevron pointing the way the interface
+   runs, left in a right-to-left language; and Back, the other way. */
+:root:dir(rtl) .row.link > svg,
+:root:dir(rtl) .category-link > svg,
+:root:dir(rtl) :is(.back, .back-link) svg { transform: scaleX(-1); }
+
+/* Windows' contrast themes (forced colours): what's drawn only in our
+   colours or shadows (a switch, the search box's edge and focus, what's
+   chosen, the accent swatches, the update's progress) drawn in its colours,
+   or it would vanish. */
+@media (forced-colors) {
+  .toggle { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .toggle::after { top: 2px; inset-inline-start: 2px; background: CanvasText; box-shadow: none; }
+  .toggle:checked { border-color: SelectedItem; background: SelectedItem; }
+  .toggle:checked::after { background: SelectedItemText; }
+  .toggle:indeterminate { border-color: SelectedItem; background: Canvas; }
+  .toggle:indeterminate::after { background: SelectedItem; }
+  .toggle:disabled { opacity: 1; border-color: GrayText; }
+  .toggle:disabled::after { background: GrayText; }
+  .toggle:focus-visible { outline-color: Highlight; }
+
+  .search { border: 1px solid CanvasText; }
+  .search:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
+
+  .segmented { border: 1px solid CanvasText; }
+  body:not(.searching) nav a.on,
+  .segmented button[aria-checked='true'],
+  .code-tabs button[aria-selected='true'] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  nav a.on:focus-visible,
+  .segmented button:focus-visible,
+  .code-tabs button:focus-visible { outline-color: CanvasText; }
+
+  .swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .swatch[aria-checked='true'],
+  .swatch.own.picked { box-shadow: 0 0 0 2px Canvas, 0 0 0 4px Highlight; }
+  .swatch:focus-visible,
+  .swatch.own:focus-within { outline-color: CanvasText; }
+
+  .progress { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .progress div { background: Highlight; }
+
+  /* (Ad blocking: a category with lists on, its icon's tile in the colours of what's chosen; tags, the badge and kept sites outlined.) */
+  .category-icon { border: 1px solid CanvasText; }
+  .category-icon.on { forced-color-adjust: none; border-color: SelectedItem; background: SelectedItem; color: SelectedItemText; }
+  .row.category .divider { background: CanvasText; }
+  .category-link:focus-visible { outline-color: Highlight; }
+  .list-extra .tag, .badge, .kept-site { border: 1px solid CanvasText; }
+  .list-extra .homepage { color: LinkText; }
+  .search:has(input[aria-invalid='true']), .field[aria-invalid='true'] { outline: 2px solid Mark; }
+}
+
+/* A site's own ad blocking filters (#sites/<site>): each as it's written. */
+.filter-text {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}

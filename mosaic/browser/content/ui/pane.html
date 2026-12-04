@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+  A pane bar: one pane's tabs and address bar, in a split. Drawn by pane.js,
+  styled by pane.css; its way to its window is bridge/pane.js (over
+  bridge/bridge.js). Shares tooltips.js, tab-drag.js, reorder.js,
+  tab-motion.js, tab-scroll.js, tab-previews.js, downloads-button.js,
+  extension-buttons.js, sandbox-marks.js, address-bar.js, wheel-steps.js. Its
+  text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: page-icon: cached-favicon: moz-remote-image: moz-page-thumb: moz-icon: moz-extension: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="shell-pane-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="localization" href="mosaic/downloads.ftl">
+  <link rel="localization" href="mosaic/extensions.ftl">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="bar.css">
+  <link rel="stylesheet" href="pane.css">
+</head>
+<body>
+  <div id="bar" class="concealed">
+    <!-- The tab row is left to the tabs; the pane's own buttons sit beside
+         the address bar. -->
+    <div id="tabs-row">
+      <div id="tabs" role="tablist" data-l10n-id="shell-pane-tabs"></div>
+      <button id="new-tab" class="icon-button" data-l10n-id="shell-pane-new-tab" data-l10n-attrs="data-tip">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+      </button>
+    </div>
+    <div id="nav-row">
+      <button id="back" class="icon-button" data-l10n-id="shell-back" data-l10n-attrs="data-tip">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
+      </button>
+      <button id="forward" class="icon-button" data-l10n-id="shell-forward" data-l10n-attrs="data-tip">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </button>
+      <button id="reload" class="icon-button" data-l10n-id="shell-reload">
+        <svg class="reload-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>
+        <svg class="stop-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+      <form id="address-form" autocomplete="off">
+        <input id="address" type="text" spellcheck="false" data-l10n-id="shell-pane-address">
+        <!-- As in the window's own address bar (ui/shell.html). -->
+        <div id="address-display" aria-hidden="true"><span class="host"></span><span class="rest"></span></div>
+        <button id="engine" type="button" aria-haspopup="menu">
+          <img class="logo" alt="" draggable="false">
+          <svg class="glass" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m5.25 6.5 2.75 2.75 2.75-2.75"/></svg>
+          <svg class="site-icon lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+          <svg class="site-icon warning" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.25v.01"/></svg>
+          <svg class="site-icon info" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.5V11M8 5.25v.01"/></svg>
+          <svg class="site-icon onion" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z"/></svg>
+          <span class="site-label"></span>
+        </button>
+        <div id="address-end">
+          <span id="sandbox-chip" hidden></span>
+          <button id="reader" type="button" data-keys="F9" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/></svg>
+          </button>
+          <button id="translate" type="button" aria-haspopup="menu" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75"/><path d="m8.5 14 2.5-6 2.5 6M9.25 12.25h3.5"/></svg>
+          </button>
+          <button id="zoom" type="button" aria-haspopup="menu" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25M5.25 7h3.5"/></svg>
+            <span class="label"></span>
+          </button>
+          <button id="popups-blocked" type="button" aria-haspopup="menu" data-l10n-id="shell-address-popups" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="9" height="9" rx="1.5"/><path d="M6.5 2H14v7.5"/><path d="M3.5 11.5l6-6"/></svg>
+          </button>
+          <button id="address-screenshot" type="button" data-keys="Ctrl+Shift+S" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2"/><rect x="5.25" y="5.25" width="5.5" height="5.5" rx="1"/></svg>
+          </button>
+          <!-- The page bookmarked or not: a click (or Ctrl+D) bookmarks it, and
+               asks what it's called and where it goes. -->
+          <button id="bookmark" type="button" data-keys="Ctrl+D" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m8 2.25 1.75 3.6 3.95.55-2.86 2.77.68 3.93L8 11.25l-3.52 1.85.68-3.93L2.3 6.4l3.95-.55z"/></svg>
+          </button>
+          <!-- Then extensions' buttons pinned inside the address bar. -->
+        </div>
+        <!-- Empties the address bar, while there's anything in it. -->
+        <button id="clear-address" type="button" data-l10n-id="shell-address-clear" data-l10n-attrs="data-tip">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+        </button>
+      </form>
+      <!-- Extensions' buttons pinned to the toolbar, as in the window's. -->
+      <div id="pane-extensions" hidden></div>
+      <!-- Beside the address bar, in an order they can be dragged into
+           (ui/reorder.js): extensions, downloads and screenshot (as in the
+           window's toolbar), pin, split and close. -->
+      <div id="pane-actions" class="reorderable">
+        <button id="extensions" class="icon-button" aria-haspopup="menu" data-l10n-id="shell-extensions" data-l10n-attrs="data-tip">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5H6V4a1.5 1.5 0 0 1 3 0v1h2.5v2.5h1a1.5 1.5 0 0 1 0 3h-1v3H2.5z"/></svg>
+        </button>
+        <button id="downloads" class="icon-button" aria-haspopup="menu" data-keys="Ctrl+J" hidden>
+          <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="track" cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10" pathLength="100"/></svg>
+          <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v7M5 7.5 8 10.5l3-3M4 13h8"/></svg>
+          <span class="badge" aria-hidden="true"></span>
+        </button>
+        <button id="screenshot" class="icon-button" data-keys="Ctrl+Shift+S" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2"/><rect x="5.25" y="5.25" width="5.5" height="5.5" rx="1"/></svg>
+        </button>
+        <button id="sticky" class="icon-button" aria-pressed="false" data-keys="Ctrl+Shift+B" data-l10n-id="shell-pane-sticky">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pin-head" d="M5.5 2h5l-.6 4.2L12 8.5H4l2.1-2.3z"/><path d="M8 8.5V14"/></svg>
+        </button>
+        <button id="split-right" class="icon-button" data-keys="Ctrl+\" data-l10n-id="shell-pane-split-right" data-l10n-attrs="data-tip">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 3v10"/></svg>
+        </button>
+        <button id="split-down" class="icon-button" data-keys="Ctrl+Shift+\" data-l10n-id="shell-pane-split-down" data-l10n-attrs="data-tip">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 8h12"/></svg>
+        </button>
+        <button id="close-pane" class="icon-button" data-keys="Ctrl+Shift+W" data-l10n-id="shell-pane-close" data-l10n-attrs="data-tip">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 6.5l4 3M10 6.5l-4 3"/></svg>
+        </button>
+      </div>
+      <!-- The menu (the command palette, for this pane's tab), as the
+           window's toolbar has it: last, not among those that move. -->
+      <button id="menu" class="icon-button" data-keys="Ctrl+K" data-l10n-id="shell-pane-menu" data-l10n-attrs="data-tip" aria-haspopup="menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>
+      </button>
+    </div>
+  </div>
+  <script src="bridge/bridge.js"></script>
+  <script src="l10n.js"></script>
+  <script src="bridge/pane.js"></script>
+  <script src="tooltips.js"></script>
+  <script src="tab-drag.js"></script>
+  <script src="reorder.js"></script>
+  <script src="tab-motion.js"></script>
+  <script src="tab-scroll.js"></script>
+  <script src="tab-previews.js"></script>
+  <script src="downloads-button.js"></script>
+  <script src="extension-buttons.js"></script>
+  <script src="sandbox-marks.js"></script>
+  <script src="address-bar.js"></script>
+  <script src="wheel-steps.js"></script>
+  <script src="pane.js"></script>
+</body>
+</html>

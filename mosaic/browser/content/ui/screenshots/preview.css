@@ -1,0 +1,121 @@
+/* Firefox's screenshot preview (the picture taken, with Retry, Cancel,
+   Copy and Download) in our look, over Firefox's own sheet (jar.mn puts
+   this in its place; it reads Firefox's from where it's packed): its
+   buttons in a bar along the top, as our dialogs' are (Retry and Cancel
+   square, with their icons alone; Copy outlined; Download in the accent:
+   Accent.sys.mjs's --mosaic-accent, else ours), and the picture under it,
+   its corners rounded. Its bar is the toolbar's colour (ui/theme.css:
+   --surface), as window.css draws the dialog flowing out of the toolbar. */
+@import url("resource:///chrome/browser/content/browser/screenshots/screenshots-preview.css");
+
+:host {
+  --mosaic-panel: #ffffff;
+  --mosaic-text: #1f1f1f;
+  --mosaic-line: rgba(0, 0, 0, 0.1);
+  --mosaic-hover: rgba(0, 0, 0, 0.06);
+  --mosaic-press: rgba(0, 0, 0, 0.1);
+  --mosaic-accent-default: #2f6fde;
+  --mosaic-on-accent-default: #ffffff;
+  --mosaic-backdrop: #f3f3f5;
+  --mosaic-bar: #ffffff;
+
+  background: var(--mosaic-backdrop);
+  color: var(--mosaic-text);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --mosaic-panel: #2f2f34;
+    --mosaic-text: #e8e8ea;
+    --mosaic-line: rgba(255, 255, 255, 0.1);
+    --mosaic-hover: rgba(255, 255, 255, 0.07);
+    --mosaic-press: rgba(255, 255, 255, 0.12);
+    --mosaic-accent-default: #6ea1ff;
+    --mosaic-on-accent-default: #10213f;
+    --mosaic-backdrop: #232327;
+    --mosaic-bar: #2a2a2e;
+  }
+}
+
+.preview-buttons {
+  box-sizing: border-box;
+  width: 100%;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--mosaic-line);
+  background: var(--mosaic-bar);
+}
+
+moz-button::part(button) {
+  min-height: 32px;
+  height: 32px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 14px;
+  gap: 8px;
+  border: 1px solid var(--mosaic-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mosaic-text);
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+  transition: background-color 120ms ease;
+}
+moz-button::part(button):hover {
+  background: var(--mosaic-hover);
+}
+moz-button::part(button):hover:active {
+  background: var(--mosaic-press);
+}
+/* (The keyboard's ring: moz-button draws it round its part from these.) */
+moz-button {
+  --focus-outline: 2px solid var(--mosaic-accent, var(--mosaic-accent-default));
+  --focus-outline-offset: 2px;
+}
+
+/* Retry and Cancel: their icons alone, square, borderless, before the rest. */
+:is(#retry, #cancel)::part(button) {
+  width: 32px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-color: transparent;
+}
+/* (Their label's empty, their name a tooltip: nothing beside the icon to
+   push it off the middle.) */
+:is(#retry, #cancel)::part(moz-button-label) {
+  display: none;
+}
+#cancel {
+  margin-inline-end: 6px;
+}
+
+moz-button[type="primary"]::part(button) {
+  border-color: transparent;
+  background: var(--mosaic-accent, var(--mosaic-accent-default));
+  color: var(--mosaic-on-accent, var(--mosaic-on-accent-default));
+}
+moz-button[type="primary"]::part(button):hover {
+  background: var(--mosaic-accent, var(--mosaic-accent-default));
+  filter: brightness(1.08);
+}
+
+#preview-image-container {
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+#preview-image {
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--mosaic-line), 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+@media (forced-colors) {
+  :host { background: Canvas; color: CanvasText; }
+  .preview-buttons { background: Canvas; border-color: CanvasText; }
+  moz-button::part(button) { border-color: ButtonText; color: ButtonText; }
+  moz-button[type="primary"]::part(button) { background: SelectedItem; color: SelectedItemText; }
+}

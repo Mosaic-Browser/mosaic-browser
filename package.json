@@ -1,0 +1,54 @@
+{
+  "name": "mosaic-browser",
+  "private": true,
+  "description": "Mosaic Browser: our code (mosaic/), and the scripts that fetch Firefox at the version below, put our code in it, apply our patches, and build, test and package it.",
+  "config": {
+    "firefox": "161.0.1",
+    "tag": "FIREFOX_161_0_1_RELEASE",
+    "commit": "33d569888c777e03a147c8318550602589eca55d"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "patches": "node scripts/patches.js",
+    "bootstrap": "node scripts/bootstrap.js",
+    "configure": "node scripts/build.js --configure",
+    "clobber": "node scripts/build.js --clobber",
+    "build": "node scripts/build.js",
+    "run": "node scripts/run.js",
+    "package": "node scripts/build.js --package",
+    "uninstaller-check": "node scripts/build.js --uninstaller-check",
+    "signing-keys": "node scripts/signing.js keys",
+    "sign": "node scripts/signing.js",
+    "test": "node scripts/test.js",
+    "check": "node scripts/check.js",
+    "coverage": "node scripts/coverage.js",
+    "vendor": "node scripts/vendor.js",
+    "drive": "node scripts/drive.js",
+    "pages": "node scripts/pages.js",
+    "l10n": "node scripts/l10n.js",
+    "docs:dev": "npm --prefix docs run dev",
+    "docs:build": "npm --prefix docs run build",
+    "docs:preview": "npm --prefix docs run preview",
+    "docs:publish": "node scripts/publish-docs.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@fluent/syntax": "0.19.0",
+    "@ghostery/adblocker": "2.20.3",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.6",
+    "codemirror": "6.0.2",
+    "esbuild": "0.25.10",
+    "rcedit": "5.0.2",
+    "tldts-experimental": "7.6.4"
+  },
+  "overrides": {
+    "tldts-core": "7.6.4"
+  }
+}

@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Our code in the browser (reached from /mosaic/branding/moz.build): all
+# of it JavaScript, HTML and CSS in one chrome package (jar.mn,
+# chrome://mosaic/content/), and the manifest that has Firefox start it
+# (Mosaic.manifest: its startup categories).
+
+JAR_MANIFESTS += ["jar.mn"]
+
+EXTRA_COMPONENTS += [
+    "Mosaic.manifest",
+]
+

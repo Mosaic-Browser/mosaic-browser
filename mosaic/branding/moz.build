@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Our branding (--with-branding=mosaic/branding, in build/mozconfig.common),
+# as Firefox's own is built. Firefox builds the branding folder before
+# browser/ (browser/app.mozbuild), so the rest of our code comes in from here,
+# with no patch to Firefox's build: /mosaic/browser.
+DIRS += ["content", "locales", "/mosaic/browser"]
+
+DIST_SUBDIR = "browser"
+export("DIST_SUBDIR")
+
+include("/browser/branding/branding-common.mozbuild")
+FirefoxBranding()

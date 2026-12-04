@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+  The extensions page. Drawn by extensions.js, styled by extensions.css; its
+  way to its window is bridge/extensions.js (over ../bridge/bridge.js). Shares
+  elements.js. Its text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: moz-extension: jar: file: moz-icon: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="extensions-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="localization" href="mosaic/extensions.ftl">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236ea1ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 5H6V4a1.5 1.5 0 0 1 3 0v1h2.5v2.5h1a1.5 1.5 0 0 1 0 3h-1v3H2.5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="sections.css">
+  <link rel="stylesheet" href="cards.css">
+  <link rel="stylesheet" href="extensions.css">
+</head>
+<body>
+  <!-- Every extension installed (window/extensions.mjs, Extensions.sys.mjs),
+       ours in place of Firefox's add-ons manager: each one's card, opened
+       for its settings and permissions; and their keyboard shortcuts.
+       Drawn by extensions.js, kept up to date as they change. -->
+  <nav id="nav" data-l10n-id="extensions-nav">
+    <h1 data-l10n-id="extensions-title"></h1>
+    <a href="#" data-section="list">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5H6V4a1.5 1.5 0 0 1 3 0v1h2.5v2.5h1a1.5 1.5 0 0 1 0 3h-1v3H2.5z"/></svg>
+      <span data-l10n-id="extensions-yours"></span>
+    </a>
+    <a href="#shortcuts" data-section="shortcuts">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M4 6.75h.01M6.67 6.75h.01M9.33 6.75h.01M12 6.75h.01M4.75 9.5h6.5"/></svg>
+      <span data-l10n-id="extensions-shortcuts"></span>
+    </a>
+    <div class="divider" role="separator"></div>
+    <!-- Elsewhere: each opens in a tab beside this one. -->
+    <button type="button" class="nav-link" data-act="find">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+      <span data-l10n-id="extensions-find-more"></span>
+    </button>
+    <button type="button" class="nav-link" data-act="settings">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z"/><circle cx="8" cy="8" r="2"/></svg>
+      <span data-l10n-id="extensions-settings"></span>
+    </button>
+    <button type="button" class="nav-link" data-act="support">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.25 6.25a1.75 1.75 0 1 1 2.5 1.6c-.5.25-.75.6-.75 1.15M8 11.25v.01"/></svg>
+      <span data-l10n-id="extensions-support"></span>
+    </button>
+  </nav>
+
+  <main id="main">
+    <div class="top">
+      <label class="search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+        <!-- (What it says: extensions.js, as the section changes.) -->
+        <input id="search" type="search" spellcheck="false" autocomplete="off">
+      </label>
+      <div class="buttons">
+        <button id="check-updates" type="button" class="button" data-l10n-id="extensions-check-updates"></button>
+        <button id="install-file" type="button" class="button" data-l10n-id="extensions-install-file"></button>
+      </div>
+    </div>
+    <!-- What a tool just did ("No updates found"), for a few seconds. -->
+    <p id="status" class="status" role="status" hidden></p>
+
+    <section id="list" aria-labelledby="list-title">
+      <h2 id="list-title" data-l10n-id="extensions-yours"></h2>
+      <div id="cards"></div>
+      <!-- None at all, or none found: the way to more. -->
+      <div id="empty" class="empty" hidden>
+        <p id="empty-text"></p>
+        <button id="empty-find" type="button" class="button primary"></button>
+      </div>
+    </section>
+
+    <section id="shortcuts" aria-labelledby="shortcuts-title" hidden>
+      <h2 id="shortcuts-title" data-l10n-id="extensions-shortcuts"></h2>
+      <p class="lead" data-l10n-id="extensions-shortcuts-lead"></p>
+      <div id="shortcut-cards"></div>
+      <p id="shortcuts-empty" class="nothing" hidden></p>
+    </section>
+  </main>
+
+  <script src="../bridge/bridge.js"></script>
+  <script src="../l10n.js"></script>
+  <script src="bridge/extensions.js"></script>
+  <script src="elements.js"></script>
+  <script src="extensions.js"></script>
+</body>
+</html>

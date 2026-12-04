@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  The copy of a tab being dragged, and its page. Drawn by ghost.js, styled by
+  ghost.css; its way to its window is bridge/ghost.js (over bridge/bridge.js).
+  Its text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: page-icon: cached-favicon: moz-remote-image: moz-page-thumb: moz-icon: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="shell-ghost-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="ghost.css">
+</head>
+<body>
+  <!-- The dragged tab, joined to a picture of its page like the selected
+       tab is joined to the page in a window. -->
+  <div id="ghost" class="hidden" aria-hidden="true">
+    <div class="tab">
+      <img class="favicon" alt="">
+      <svg class="map" viewBox="0 0 40 28"></svg>
+      <span class="title" dir="auto"></span>
+    </div>
+    <div class="card"><div class="pages"></div></div>
+  </div>
+  <script src="bridge/bridge.js"></script>
+  <script src="l10n.js"></script>
+  <script src="bridge/ghost.js"></script>
+  <script src="ghost.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  The snap layer over the whole window: the snap layouts picker, and the
+  chooser for each zone after. Drawn by snap.js, styled by snap.css; its way
+  to its window is bridge/snap.js (over bridge/bridge.js). Shares tooltips.js.
+  Its text is in the interface's language (l10n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: chrome: page-icon: cached-favicon: moz-remote-image: moz-page-thumb: moz-icon: blob:; style-src 'self'; script-src 'self'">
+  <title data-l10n-id="shell-snap-title"></title>
+  <link rel="localization" href="mosaic/brand.ftl">
+  <link rel="localization" href="mosaic/shell.ftl">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="snap.css">
+</head>
+<body>
+  <!-- Stand-in for the split button, which this transparent layer covers
+       while the picker is open. -->
+  <div id="anchors" aria-hidden="true"></div>
+
+  <div id="picker" role="dialog" data-l10n-id="shell-snap-picker" hidden>
+    <div id="layouts"></div>
+    <p id="caption"></p>
+  </div>
+
+  <div id="assist" hidden></div>
+
+  <script src="bridge/bridge.js"></script>
+  <script src="l10n.js"></script>
+  <script src="bridge/snap.js"></script>
+  <script src="tooltips.js"></script>
+  <script src="snap.js"></script>
+</body>
+</html>

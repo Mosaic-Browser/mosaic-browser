@@ -1,0 +1,14 @@
+# Firefox: fetched by npm run sync, not kept here.
+# (Our own code is in mosaic/; src/mosaic is a link to it, made by npm run sync.)
+/src/
+/vendor/downloads/
+/logs/
+/clone.log
+node_modules/
+# Profiles to try a build in (npm run run -- --profile <name>): a browser's own data.
+/profile-*/
+# Test and build logs (npm test > artifacts/...: BUILDING.md, The smoke test)
+artifacts/
+# The documentation site as built, and VitePress's cache (npm run docs:build)
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/

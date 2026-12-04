@@ -1,0 +1,369 @@
+/* A site's question: it hangs from the toolbar like the find bar
+   (ui/find.css), in the toolbar's colour, with what the site wants and the
+   answers. The view is the panel plus room at the sides and below for its
+   shadow; its top is the toolbar's bottom edge, so the panel slides out
+   from under the toolbar and back. Keep the sizes in step with PROMPT_* in
+   window/common.mjs. */
+:root {
+  --thumb: #eef0f3;
+  --shadow: rgba(0, 0, 0, 0.28);
+  --sides: 12px; /* room at the sides for its shadow; PROMPT_SIDES */
+  --below: 16px; /* and below; PROMPT_BELOW */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --danger: #ff7d75;
+    --thumb: #1f1f22;
+    --shadow: rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  padding: 0 var(--sides) var(--below);
+  color: var(--text);
+  font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+/* Up out of sight (shadow and all) until it's revealed (body.open); it
+   comes down briskly and goes back a little quicker. The closing slide must
+   be over within PROMPT_HIDE_ANIMATION in window/common.mjs. */
+#panel {
+  position: relative;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--surface);
+  box-shadow: 0 14px 24px -14px var(--shadow);
+  transform: translateY(calc(-100% - var(--below)));
+  transition: transform 120ms cubic-bezier(0.4, 0, 1, 1);
+}
+body.open #panel {
+  transform: none;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel, body.open #panel { transition: none; }
+}
+
+svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.title {
+  padding-inline-end: 28px; /* clear of the close button */
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.text {
+  margin-top: 6px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* What it wants, one line each with its icon. */
+.wants {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.want {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.want svg { color: var(--muted); }
+
+/* Which camera, microphone, screen or speakers: one, said under its line;
+   more, a list to choose from (scrolling, if it's long: a screen's
+   windows). */
+.device-one {
+  margin-block: 2px 0;
+  margin-inline: 26px 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.devices {
+  display: grid;
+  gap: 1px;
+  max-height: 264px;
+  margin-block: 6px 0;
+  margin-inline: 18px 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.devices-group {
+  margin: 6px 8px 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.devices-group:first-child { margin-top: 0; }
+.device {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  outline: none;
+  transition: background-color 120ms ease;
+}
+.device:hover { background: var(--hover); }
+.device:active { background: var(--press); }
+.device:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.device .dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  transition: border 120ms ease;
+}
+.device[aria-checked="true"] .dot { border: 4.5px solid var(--accent); }
+.device .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Choosing a screen or window to share: a tab each for windows and
+   screens, and their pictures side by side, the chosen one ringed in the
+   accent, ticked, and live. */
+.picker { margin-top: 12px; }
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--hover);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+  transition: background-color 120ms ease, color 120ms ease;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+.tab:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.tab .count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--hover);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 12px;
+  max-height: 318px;
+  margin: 0 -4px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.tile {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  outline: none;
+}
+.tile .thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--thumb);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+.tile .thumb svg { width: 28px; height: 28px; stroke-width: 1.3; opacity: 0.6; }
+.tile .thumb canvas,
+.tile .thumb .live {
+  max-width: 100%;
+  max-height: 100%;
+  grid-area: 1 / 1;
+}
+.tile .thumb .live { width: 100%; height: 100%; object-fit: contain; background: var(--thumb); }
+.tile:hover .thumb { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--hover); }
+.tile:focus-visible .thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.tile[aria-checked="true"] .thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.tile .name {
+  overflow: hidden;
+  padding: 0 2px;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile[aria-checked="true"] .name { color: var(--accent); font-weight: 600; }
+.tile .tick {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.tile .tick svg { width: 12px; height: 12px; stroke-width: 2.2; }
+.tile[aria-checked="true"] .tick { opacity: 1; transform: none; }
+
+.warning {
+  margin-top: 10px;
+  color: var(--danger);
+  font-size: 12.5px;
+}
+.warning[hidden] { display: none; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.choice {
+  height: 32px;
+  min-width: 72px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+  transition: background-color 120ms ease;
+  white-space: nowrap;
+}
+.choice:hover { background: var(--hover); }
+.choice:active { background: var(--press); }
+.choice.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.choice.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.choice:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.choice:disabled { opacity: 0.45; pointer-events: none; }
+
+.close {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 9px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.close:hover { background: var(--hover); color: var(--text); }
+.close:active { background: var(--press); }
+
+/* ---- A Windows contrast theme ---- */
+
+/* Its colours, not ours, as in ui/menu.css: buttons as buttons, what's
+   chosen as selected, and hover and the keyboard drawn as lines. */
+@media (forced-colors) {
+  :root {
+    --surface: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --hover: transparent;
+    --press: transparent;
+    --accent: Highlight;
+    --on-accent: HighlightText;
+    --danger: CanvasText;
+    --thumb: Canvas;
+  }
+  .choice,
+  .choice:hover { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  .choice.primary,
+  .choice.primary:hover { border-color: ButtonText; background: SelectedItem; color: SelectedItemText; filter: none; }
+  .choice:disabled { border-color: GrayText; background: ButtonFace; color: GrayText; opacity: 1; }
+  .tab[aria-selected='true'],
+  .device[aria-checked='true'] { background: SelectedItem; color: SelectedItemText; box-shadow: none; }
+  .device[aria-checked='true'] .dot { border-color: SelectedItemText; }
+  .tile[aria-checked='true'] .thumb { box-shadow: none; outline: 2px solid SelectedItem; outline-offset: 2px; }
+  .tile[aria-checked='true'] .name { color: CanvasText; }
+  .tile .tick { background: SelectedItem; color: SelectedItemText; }
+  :is(.choice, .device, .tab, .tile, .close):hover:not(:focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
+  :is(.choice, .device, .tab, .close):focus-visible,
+  .tile:focus-visible .thumb { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 2px; }
+}
