@@ -37,6 +37,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Sessions: "chrome://mosaic/content/modules/Sessions.sys.mjs",
   Profiles: "chrome://mosaic/content/modules/Profiles.sys.mjs",
   PipPlayer: "chrome://mosaic/content/modules/PipPlayer.sys.mjs",
+  PrintLook: "chrome://mosaic/content/modules/PrintLook.sys.mjs",
   SessionStore: "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -395,6 +396,7 @@ export const Mosaic = {
       console.error("Mosaic Browser: site fixes", error);
     }
     step("picture-in-picture", () => lazy.PipPlayer.init()); // (its window in our look, and any size)
+    step("print preview", () => lazy.PrintLook.init()); // (its sheets of paper, and what they lie on, in our look)
     // (A site asking for protected content, DRM, while it's off: our prompt asks.)
     try {
       lazy.Drm.init();

@@ -99,7 +99,7 @@ A [sandbox](/privacy/sandboxes)'s tabs, private and Tor tabs included, zoom on t
 
 ## Printing
 
-<kbd>Ctrl</kbd>+<kbd>P</kbd> prints the page, with Firefox's print preview: the printer (or **Save to PDF**), pages, layout, margins and scale.
+<kbd>Ctrl</kbd>+<kbd>P</kbd> prints the page, with Firefox's print preview in Mosaic's look: the pages as they'll print, and beside them the printer (or **Save to PDF**), pages, layout, margins and scale.
 
 A page's right-click menu has **Print…** too.
 

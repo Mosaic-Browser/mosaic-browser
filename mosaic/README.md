@@ -320,6 +320,12 @@ A browser built for heavy multitasking, and for security, on Firefox:
   rounds windows, as Windows 11 does), and any size it's dragged to, the
   video whole inside it (letterboxed, never stretched or cut), where
   Firefox's keeps the video's shape.
+- **Printing** (Ctrl+P, and a page's right-click menu): Firefox's print
+  dialog, a preview of the pages with its settings beside it, in our look
+  (`ui/print/`, `window/window.css`, `PrintLook.sys.mjs`): hanging from
+  the toolbar and bending out to it at either side, as a screenshot's
+  preview does, its settings in the toolbar's colour with our fields and
+  buttons and the accent, the sheets of paper on our backdrop.
 - **Video sandboxing**, a tab's choice from its right-click menu (ticked
   there while on; in a split, a pane's from its bar, not the split's from
   the strip), or the palette: its page's full screen (a video's) fills only
@@ -644,6 +650,7 @@ views draw the same way is a script or a stylesheet both load.
 | `download-text.js` | How a download's size and time left are written, in the downloads menu and on the downloads page. |
 | `pip.css`, `pip/` | Firefox's picture-in-picture player in our look, and its icons. |
 | `screenshots/` | Firefox's screenshot picker, preview and overlay in our look. |
+| `print/` | Firefox's print dialog (Ctrl+P) in our look: its settings (`print.css`) and the page buttons over its preview (`pagination.css`), each over Firefox's own sheet through `jar.mn`'s overrides; and the preview's own page, its sheets of paper and what they lie on (`page.css`, one of the browser's own sheets: `PrintLook.sys.mjs`). The dialog's box, hanging from the toolbar, is `window/window.css`'s. |
 | `vendor/` | CodeMirror, bundled: the custom panels' editor. |
 
 `ui/pages/` has our pages in tabs ([Our pages](#our-pages)), each
@@ -759,6 +766,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Tor.sys.mjs` | Tor for private tabs with Tor: the bundled `tor.exe` started and stopped (its SOCKS port picked by Tor itself and read from what it says, not picked ahead for it), its circuits per tab (`BUILDING.md`: Tor). |
 | `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). |
 | `PipPlayer.sys.mjs` | Firefox's picture-in-picture window, made ours: our look, any size, rounded corners. |
+| `PrintLook.sys.mjs` | Firefox's print dialog's preview in our look: the stylesheet for its sheets of paper and what they lie on (`ui/print/page.css`) put among the browser's own, in every process. The rest of the dialog's look is stylesheets alone (`ui/print/`, `window/window.css`). |
 | `Drm.sys.mjs` | Protected content (DRM), off until a site asks and the user allows it in our prompt (in place of Firefox's bar); on and off from Settings. |
 | `SiteFixes.sys.mjs` | What a few sites need to look and work as they do in Chrome: a stylesheet in every page (Google's sign-in prompt, One Tap, see-through around its card on a dark page, not white), and Reddit's pictures opened as pages (a tab, a pane, a peek) asked for as pictures, so they're the picture, not the post they're from. |
 | `shields-worker.mjs` | The shields' engines (the lists', and their pop-up filters') built from the lists, off the main thread. |
@@ -767,7 +775,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `SignInSites.sys.mjs` | Every site with a sign-in kept, and each site and username kept, as short fingerprints under a key Windows seals, so while the vault's locked a site with none doesn't ask to unlock it, and a sign-in kept already isn't offered again. Nothing of a password. |
 | `Sandboxes.sys.mjs` | Saved sandboxes too: one the user named, kept until deleted, never wiped (kept, keep, removeKept). Tabs with sign-ins of their own: each sandbox a Firefox container, made on demand, its pages kept out of history, removed with everything kept in it once its last tab closes; and what's left after a crash wiped as the browser starts. |
 | `Native.sys.mjs` | What we ask Windows directly (js-ctypes): where the pointer is and whether its buttons are held, a secret sealed for this Windows account (DPAPI), and the like. |
-| `Accent.sys.mjs` | The interface's accent colour (Settings > General: one of ours, Windows' own, or any), put into every page of ours. |
+| `Accent.sys.mjs` | The interface's accent colour (Settings > General: one of ours, Windows' own, or any), put into every page of ours, and the few of Firefox's in our look (the print dialog's settings, screenshots, the picture-in-picture player). |
 | `Bookmarks.sys.mjs` | Bookmarks (Firefox's own, Places) for the sidebar's panel, the address bar's star, the bookmarks bar and suggestions. (Exported to and imported from an HTML file by `window/tools.mjs`.) |
 | `Sidebar.sys.mjs` | The sidebar's settings and its pinned sites, for every window. |
 | `Notes.sys.mjs` | The sidebar's notes (one general, one for each site with one), in `mosaic-notes.json`. |

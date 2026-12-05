@@ -1,9 +1,9 @@
 /**
  * @file
- * The checks of tools: screenshots, reader view, the page's source, the task
- * manager, zoom. Run by scripts/test.js (its header has how), in the order
- * scripts/tests/index.js lists the files; each is [title, body] or [title,
- * body, { content }].
+ * The checks of tools: screenshots, the print dialog, reader view, the page's
+ * source, the task manager, zoom. Run by scripts/test.js (its header has
+ * how), in the order scripts/tests/index.js lists the files; each is [title,
+ * body] or [title, body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
 
@@ -105,6 +105,95 @@ module.exports = [
        }
      } finally {
        ScreenshotsUtils.exit(browser);
+       if (s.tabs.has(page.id)) s.askToClose([page]);
+     }`,
+  ],
+  [
+    'tools: the print dialog is in our look: its settings and its page buttons each have our sheet over Firefox’s (theirs still read); it hangs from the toolbar (its top square, bending out to the toolbar at either side, its bottom corners still round), its settings in the toolbar’s colour and our text, a little wider, Print in the accent (the one chosen in Settings) and Cancel outlined, its fields and the orientation’s choice as ours; the page buttons a panel as our menus are; and the sheets of paper lie on our backdrop, behind the preview and in it',
+    `const registry = Cc['@mozilla.org/chrome/chrome-registry;1'].getService(Ci.nsIChromeRegistry);
+     for (const [theirs, ours] of [['print.css', 'print.css'], ['printPagination.css', 'pagination.css']]) {
+       const to = registry.convertChromeURL(Services.io.newURI('chrome://global/content/' + theirs)).spec;
+       expect(to === 'chrome://mosaic/content/ui/print/' + ours, theirs + ' isn’t ours: ' + to);
+       const sheet = await (await fetch('chrome://mosaic/content/ui/print/' + ours)).text();
+       const imported = /@import url\\("(resource:[^"]+)"\\)/.exec(sheet)?.[1];
+       const original = imported && (await fetch(imported).then((r) => (r.ok ? r.text() : ''), () => ''));
+       expect(original && original.length > 200 && !original.includes('mosaic'), ours + ' doesn’t read Firefox’s own: ' + imported);
+     }
+     const sheets = Cc['@mozilla.org/content/style-sheet-service;1'].getService(Ci.nsIStyleSheetService);
+     expect(sheets.sheetRegistered(Services.io.newURI('chrome://mosaic/content/ui/print/page.css'), sheets.AGENT_SHEET), 'the preview’s own sheet isn’t among the browser’s');
+     const page = s.newTopTab();
+     const url = '` + SIGN_IN + `/article';
+     const settings = () => [...document.querySelectorAll('browser.printSettingsBrowser')].find((b) => b.contentDocument?.body && !b.contentDocument.body.hasAttribute('loading'));
+     try {
+       s.load(page, url);
+       await until(() => s.urlOf(page) === url && !page.gtab.hasAttribute('busy'), 15000);
+       s.runCommand('print');
+       const frame = await until(settings, 30000).catch(() => null);
+       expect(frame, 'no print dialog');
+       const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+       const box = frame.closest('.dialogBox');
+       const boxStyle = getComputedStyle(box);
+       expect(boxStyle.borderTopLeftRadius === '0px' && boxStyle.borderBottomLeftRadius === '8px' && boxStyle.marginTop === '0px', 'the dialog doesn’t hang from the toolbar: ' + boxStyle.borderRadius + ', ' + boxStyle.marginTop);
+       expect(Math.round(frame.getBoundingClientRect().width) === 280, 'its settings aren’t 280px wide: ' + frame.getBoundingClientRect().width);
+       const surface = dark ? 'rgb(42, 42, 46)' : 'rgb(255, 255, 255)';
+       const backdrop = dark ? [35, 35, 39] : [243, 243, 245];
+       // (The bends at its top: the preview's side in the backdrop's colour, the settings' in theirs; and each half rounds its own bottom corner.)
+       const bends = [getComputedStyle(box, '::before'), getComputedStyle(box, '::after')];
+       expect(bends.every((bend) => bend.backgroundImage.startsWith('radial-gradient') && bend.width === '11px' && bend.top === '0px') && bends[0].left === '-10px' && bends[1].right === '-10px', 'it doesn’t bend out to the toolbar: ' + bends.map((bend) => bend.backgroundImage + ' ' + bend.left + ' ' + bend.right).join(' | '));
+       expect(bends[0].backgroundImage.includes('rgb(' + backdrop.join(', ') + ')') && bends[1].backgroundImage.includes(surface), 'its bends aren’t the colours beside them: ' + bends.map((bend) => bend.backgroundImage).join(' | '));
+       const rounds = [box.querySelector(':scope > print-preview'), frame].map((half) => getComputedStyle(half).clipPath);
+       expect(rounds[0] === 'inset(0px round 0px 0px 0px 8px)' && rounds[1] === 'inset(0px round 0px 0px 8px)', 'its bottom corners aren’t round: ' + rounds.join(' | '));
+       const doc = frame.contentDocument;
+       const of = (el) => frame.contentWindow.getComputedStyle(el);
+       const body = of(doc.body);
+       expect(body.backgroundColor === surface && body.fontSize === '13px' && body.fontFamily.includes('Segoe UI Variable Text'), 'its settings aren’t the toolbar’s colour in our text: ' + body.backgroundColor + ', ' + body.font);
+       const accent = dark ? 'rgb(110, 161, 255)' : 'rgb(47, 111, 222)';
+       const print = of(doc.getElementById('print-button'));
+       expect(print.backgroundColor === accent && print.borderTopLeftRadius === '8px' && print.height === '32px', 'Print isn’t in the accent: ' + print.backgroundColor + ', ' + print.borderTopLeftRadius + ', ' + print.height);
+       const cancel = of(doc.getElementById('cancel-button'));
+       expect(cancel.backgroundColor === 'rgba(0, 0, 0, 0)' && cancel.borderTopLeftRadius === '8px', 'Cancel isn’t outlined: ' + cancel.backgroundColor + ', ' + cancel.borderTopLeftRadius);
+       const field = dark ? 'rgb(28, 28, 31)' : 'rgb(238, 240, 243)';
+       const picker = of(doc.getElementById('printer-picker'));
+       expect(picker.backgroundColor === field && picker.borderTopLeftRadius === '8px' && picker.height === '32px', 'the printer’s field isn’t ours: ' + picker.backgroundColor + ', ' + picker.borderTopLeftRadius + ', ' + picker.height);
+       // (The orientation's two: the chosen one raised, in the toolbar's colour; the other flat. Once they've settled.)
+       const side = (type) => {
+         const button = doc.querySelector('moz-segmented-control-item[type="' + type + '"]')?.shadowRoot?.querySelector('[part="button"]');
+         return button ? of(button).backgroundColor : 'none';
+       };
+       await until(() => side('primary') === surface && side('ghost') === 'rgba(0, 0, 0, 0)', 5000).catch(() => {});
+       expect(of(doc.getElementById('orientation-control')).backgroundColor === field && side('primary') === surface && side('ghost') === 'rgba(0, 0, 0, 0)', 'the orientation’s choice isn’t raised in a field: ' + of(doc.getElementById('orientation-control')).backgroundColor + ', ' + side('primary') + ', ' + side('ghost'));
+       const pager = getComputedStyle(box.querySelector('printpreview-pagination').shadowRoot.querySelector('.container'));
+       expect(pager.backgroundColor === (dark ? 'rgb(47, 47, 52)' : 'rgb(255, 255, 255)') && pager.borderTopLeftRadius === '8px', 'the page buttons aren’t a panel of ours: ' + pager.backgroundColor + ', ' + pager.borderTopLeftRadius);
+       // (What the sheets lie on: behind the preview, the window's; and in the preview itself, a page in a page's process, its corner's colour.)
+       const stack = box.querySelector('.previewStack');
+       expect(getComputedStyle(stack).backgroundColor === 'rgb(' + backdrop.join(', ') + ')', 'behind the preview isn’t our backdrop: ' + getComputedStyle(stack).backgroundColor);
+       const preview = await until(() => stack.getAttribute('rendering') !== 'true' && [...stack.querySelectorAll('.printPreviewBrowser')].find((b) => b.browsingContext?.currentWindowGlobal), 30000).catch(() => null);
+       expect(preview, 'no preview');
+       const corner = async () => {
+         const bitmap = await preview.browsingContext.currentWindowGlobal.drawSnapshot(new DOMRect(1, 1, 1, 1), 1, 'rgb(255, 0, 255)');
+         const canvas = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
+         canvas.width = canvas.height = 1;
+         const context = canvas.getContext('2d');
+         context.drawImage(bitmap, 0, 0);
+         return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+       };
+       const same = (colour) => colour.every((part, i) => Math.abs(part - backdrop[i]) <= 1);
+       const lies = await until(async () => same(await corner()), 10000).catch(() => false);
+       expect(lies, 'the preview’s sheets don’t lie on our backdrop: ' + (await corner()));
+       // (The accent chosen in Settings is Print's too.)
+       const { Accent } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Accent.sys.mjs');
+       const was = Accent.choice();
+       try {
+         Accent.set('purple');
+         const purple = dark ? 'rgb(169, 139, 250)' : 'rgb(123, 79, 214)';
+         await until(() => of(doc.getElementById('print-button')).backgroundColor === purple, 5000).catch(() => expect(false, 'Print isn’t in the accent chosen: ' + of(doc.getElementById('print-button')).backgroundColor));
+       } finally {
+         Accent.set(was);
+       }
+       doc.getElementById('cancel-button').click();
+       await until(() => !document.querySelector('browser.printSettingsBrowser'), 10000).catch(() => expect(false, 'Cancel didn’t close it'));
+     } finally {
+       settings()?.contentDocument.getElementById('cancel-button').click();
        if (s.tabs.has(page.id)) s.askToClose([page]);
      }`,
   ],

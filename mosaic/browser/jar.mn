@@ -9,8 +9,9 @@
 # files, L10n.sys.mjs). And the bookmarks a new profile starts with: ours
 # (none) in place of Firefox's "Mozilla Firefox" folder; the bar for
 # while a screen is shared, ours (ui/indicator.*) in place of Firefox's;
-# and screenshots' picker, preview and overlay in our look (ui/screenshots/,
-# each over Firefox's own sheet, read from where it's packed).
+# screenshots' picker, preview and overlay in our look (ui/screenshots/,
+# each over Firefox's own sheet, read from where it's packed); and the
+# print dialog's settings and page buttons in it, the same way (ui/print/).
 
 browser.jar:
 % content mosaic %content/mosaic/
@@ -20,6 +21,8 @@ browser.jar:
 % override chrome://browser/content/screenshots/screenshots-buttons.css chrome://mosaic/content/ui/screenshots/buttons.css
 % override chrome://browser/content/screenshots/screenshots-preview.css chrome://mosaic/content/ui/screenshots/preview.css
 % override chrome://browser/content/screenshots/overlay/overlay.css chrome://mosaic/content/ui/screenshots/overlay.css
+% override chrome://global/content/print.css chrome://mosaic/content/ui/print/print.css
+% override chrome://global/content/printPagination.css chrome://mosaic/content/ui/print/pagination.css
     content/mosaic/default-bookmarks.html     (content/default-bookmarks.html)
     content/mosaic/ui/                        (content/ui/**)
     content/mosaic/window/                    (content/window/**)

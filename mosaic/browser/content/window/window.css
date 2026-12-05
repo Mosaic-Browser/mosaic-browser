@@ -597,3 +597,78 @@
   right: -10px;
   background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--pb-preview-bar) 10px);
 }
+
+/* The print dialog (Firefox's, over the page: a preview of the pages, its
+   settings beside it; Ctrl+P) hanging from the toolbar, as a screenshot's
+   preview does: at the page's top, its own top square, bending out to the
+   toolbar at either side (each side in the colour of what's beside it: the
+   preview's backdrop, and the settings', which is the toolbar's), its
+   shadow only below. Behind the preview, what its sheets of paper lie on
+   (ui/print/page.css draws that in the preview itself; here it shows while
+   the preview's being made, with what says so); the settings are theirs
+   (ui/print/print.css), a little wider than Firefox has them, for our
+   text. Under a Windows contrast theme it's left as Firefox has it. */
+@media not (forced-colors) {
+  :root[mosaic] .dialogBox:has(> print-preview) {
+    --pb-print-backdrop: #f3f3f5;
+    --pb-print-panel: #ffffff;
+    --pb-print-text: #5f6368;
+    --pb-print-left: var(--pb-print-backdrop);
+    --pb-print-right: var(--pb-print-panel);
+    position: relative;
+    margin-top: 0 !important;
+    overflow: visible; /* (for the bends, outside it; its two halves round its bottom corners themselves) */
+    outline: none;
+    border-radius: 0 0 8px 8px !important;
+    box-shadow: 0 18px 24px -14px rgba(0, 0, 0, 0.4) !important;
+    clip-path: inset(0 -48px -48px -48px);
+    /* (Its own colour is behind its pages, which the GPU may snap a pixel
+       narrower at a fraction of one: ours, not Firefox's near-black.) */
+    background-color: var(--pb-print-backdrop) !important;
+  }
+  :root[mosaic] .dialogBox:has(> print-preview):dir(rtl) {
+    --pb-print-left: var(--pb-print-panel);
+    --pb-print-right: var(--pb-print-backdrop);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[mosaic] .dialogBox:has(> print-preview) { --pb-print-backdrop: #232327; --pb-print-panel: #2a2a2e; --pb-print-text: #a0a0a8; }
+  }
+  /* (Each bend 10px, and a pixel more over the dialog's own edge, in its
+     colour there: no seam between the two where the edge falls at a
+     fraction of a pixel.) */
+  :root[mosaic] .dialogBox:has(> print-preview)::before,
+  :root[mosaic] .dialogBox:has(> print-preview)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 11px;
+    height: 10px;
+    pointer-events: none;
+  }
+  :root[mosaic] .dialogBox:has(> print-preview)::before {
+    left: -10px;
+    background: radial-gradient(circle at 0 100%, transparent 9.5px, var(--pb-print-left) 10px);
+  }
+  :root[mosaic] .dialogBox:has(> print-preview)::after {
+    right: -10px;
+    background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--pb-print-right) 10px);
+  }
+  :root[mosaic] .dialogBox > print-preview:dir(ltr),
+  :root[mosaic] .dialogBox > .printSettingsBrowser:dir(rtl) {
+    clip-path: inset(0 round 0 0 0 8px);
+  }
+  :root[mosaic] .dialogBox > print-preview:dir(rtl),
+  :root[mosaic] .dialogBox > .printSettingsBrowser:dir(ltr) {
+    clip-path: inset(0 round 0 0 8px 0);
+  }
+  :root[mosaic] .dialogBox:has(> print-preview) .previewStack {
+    background-color: var(--pb-print-backdrop);
+    color: var(--pb-print-text);
+  }
+  :root[mosaic] .dialogBox:has(> print-preview) .print-pending-label {
+    font: 14px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  :root[mosaic] .dialogBox > .printSettingsBrowser {
+    width: 280px !important;
+  }
+}

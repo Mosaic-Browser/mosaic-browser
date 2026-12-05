@@ -4,9 +4,10 @@
  * Windows' own, or any): what's selected, focused or on, in every page of
  * ours (the strip and toolbar, menus, the sidebar, pages in tabs). Each
  * colours its accent with --accent (and what's mixed from it), blue as it
- * is itself; a stylesheet for our pages alone (chrome://mosaic/) puts the
- * one chosen in its place, for the light theme and the dark. Kept in our
- * store (accent): a colour's name, "windows", or a colour picked (#rrggbb).
+ * is itself; a stylesheet for our pages alone (chrome://mosaic/, and the
+ * few of Firefox's that are in our look) puts the one chosen in its place,
+ * for the light theme and the dark. Kept in our store (accent): a colour's
+ * name, "windows", or a colour picked (#rrggbb).
  */
 
 const lazy = {};
@@ -37,6 +38,7 @@ const PRESETS = {
 };
 const DEFAULT = "blue";
 const PIP_PLAYER = "chrome://global/content/pictureinpicture/player.xhtml";
+const PRINT_SETTINGS = "chrome://global/content/print.html"; // (the print dialog's settings: ui/print/print.css)
 const HEX = /^#[0-9a-f]{6}$/i;
 /**
  * One picked, or Windows', on the dark theme: lighter, as ours are.
@@ -181,11 +183,12 @@ export const Accent = {
       Object.hasOwn(PRESETS, choice) ? [PRESETS[choice].light, PRESETS[choice].dark] : choice === "windows" ? ["AccentColor", lighter("AccentColor")] : [choice, lighter(choice)];
     const picked = Object.hasOwn(PRESETS, choice) ? null : choice === "windows" ? windowsAccent() : choice;
     const [onLight, onDark] = picked ? [onColor(picked), onColor(lighterHex(picked))] : [ON_LIGHT, ON_DARK];
-    // (Not under a Windows contrast theme: its colours, there. Screenshots'
-    // picker, in the browser window, and preview, as --mosaic-accent:
+    // (Not under a Windows contrast theme: its colours, there. The print
+    // dialog's settings, with ours: ui/print/print.css. Screenshots' picker,
+    // in the browser window, and preview, as --mosaic-accent:
     // ui/screenshots/. And the picture-in-picture player's, ui/pip.css:
     // always dark.)
-    const css = `@-moz-document url-prefix("chrome://mosaic/") {
+    const css = `@-moz-document url-prefix("chrome://mosaic/"), url("${PRINT_SETTINGS}") {
   @media not (forced-colors) {
     :root { --accent: ${light} !important; --on-accent: ${onLight} !important; }
     @media (prefers-color-scheme: dark) { :root { --accent: ${dark} !important; --on-accent: ${onDark} !important; } }

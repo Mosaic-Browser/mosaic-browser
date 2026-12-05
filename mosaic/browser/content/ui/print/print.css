@@ -1,0 +1,311 @@
+/* Firefox's print dialog's settings (Ctrl+P: the panel beside the preview,
+   with where it's printed, which pages and how, and Print and Cancel) in
+   our look, over Firefox's own sheet (jar.mn puts this in its place; it
+   reads Firefox's from where it's packed): the toolbar's colour and our
+   text, its fields, buttons and choices as our settings page has them
+   (pages/sections.css, pages/settings.css), in our colours (../theme.css)
+   and the user's accent (Accent.sys.mjs puts theirs over the one there, as
+   in our own pages). The dialog's box is window/window.css's, the buttons
+   over the preview pagination.css's, the preview's own page page.css's.
+   Under a Windows contrast theme it's left as Firefox has it. */
+@import url("resource://gre/chrome/toolkit/content/global/print.css");
+@import url("chrome://mosaic/content/ui/theme.css");
+
+@media not (forced-colors) {
+  :root {
+    /* Firefox's own names, for what its parts draw themselves from. */
+    --focus-outline-color: var(--accent);
+    --color-accent-primary: var(--accent);
+    --text-color-error: var(--danger);
+    --border-color: var(--line);
+
+    accent-color: var(--accent);
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  body {
+    box-sizing: border-box;
+    border-inline-start: 1px solid var(--line);
+    background-color: var(--surface);
+    color: var(--text);
+    font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Print, and how many sheets of paper. */
+  .header-container {
+    padding: 14px 16px 12px;
+  }
+  .header-container > h2 {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  #sheet-count {
+    padding: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+  }
+
+  hr {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #settings > hr {
+    margin-inline: 16px;
+  }
+
+  .body-container {
+    scrollbar-width: thin;
+  }
+
+  /* A setting: its name, small, over its field. */
+  .section-block {
+    margin: 14px 16px;
+  }
+  .section-block .block-label,
+  #source-version-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .row {
+    min-height: 28px;
+    margin-block: 0;
+  }
+  .margin-descriptor {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .error-message {
+    margin-block: 6px 0;
+    color: var(--danger);
+    font-size: 12.5px;
+  }
+
+  /* A choice from a list (its list is the field's own colour: Firefox
+     draws it from the field's). The printer's has its icon before it. */
+  select:not([size], [multiple]) {
+    --logical-padding: 7px;
+    height: 32px;
+    min-height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background-color: var(--field);
+    color: var(--text);
+    font-weight: 400;
+  }
+  select:not([size], [multiple]):enabled:hover {
+    border-color: var(--line);
+    background-color: var(--field-hover);
+    color: var(--text);
+  }
+  select:not([size], [multiple]):disabled {
+    opacity: 0.5;
+  }
+  select:not([size], [multiple]) > option {
+    background-color: transparent;
+    color: inherit;
+  }
+  select:not([size], [multiple])[iconic] {
+    padding-inline-start: 32px;
+    background-position:
+      right 11px center,
+      left 9px center;
+  }
+  select:not([size], [multiple])[iconic]:dir(rtl) {
+    background-position-x:
+      left 11px,
+      right 9px;
+  }
+
+  /* A number or a range of pages. */
+  input:is([type="number"], [type="text"]) {
+    box-sizing: border-box;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background-color: var(--field);
+    color: var(--text);
+    font: inherit;
+  }
+  input:is([type="number"], [type="text"]):enabled:hover {
+    border-color: var(--line);
+    background-color: var(--field-hover);
+  }
+  input:is([type="number"], [type="text"]):focus {
+    border-color: transparent;
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  input:is([type="number"], [type="text"]):is(:invalid, :user-invalid) {
+    border-color: var(--danger);
+  }
+  input:is([type="number"], [type="text"]):is(:invalid, :user-invalid):focus {
+    border-color: transparent;
+    outline-color: var(--danger);
+  }
+  input:is([type="number"], [type="text"]):disabled {
+    opacity: 0.5;
+  }
+  #percent-scale {
+    width: 72px;
+    margin-inline-start: 6px;
+  }
+  /* (Margins of one's own: the four under the choice, a little apart.) */
+  #custom-margins {
+    margin-top: 8px;
+  }
+  .vertical-margins,
+  .horizontal-margins {
+    gap: 8px;
+    margin-block: 6px;
+  }
+  .vertical-margins > .margin-pair,
+  .horizontal-margins > .margin-pair {
+    flex: 1;
+    width: auto;
+  }
+  .margin-pair > .margin-descriptor {
+    margin-top: 4px;
+  }
+
+  input:is([type="checkbox"], [type="radio"]) {
+    width: 16px;
+    height: 16px;
+    margin-block: 0;
+    margin-inline: 0 8px;
+    accent-color: var(--accent);
+  }
+
+  /* Portrait or landscape: the two side by side in a field, the chosen one
+     raised (as our settings page's choices of a few are). */
+  #orientation-control {
+    --space-xsmall: 2px; /* between the two */
+    padding: 3px;
+    border: 0;
+    border-radius: 9px;
+    background-color: var(--field);
+  }
+  moz-segmented-control-item {
+    --focus-outline: 2px solid var(--accent);
+    --focus-outline-offset: 1px;
+  }
+  moz-segmented-control-item::part(button) {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 7px;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--text);
+    font: inherit;
+    transition: background-color 120ms ease;
+  }
+  moz-segmented-control-item::part(button):hover {
+    background-color: var(--hover);
+    color: var(--text);
+  }
+  moz-segmented-control-item::part(button):hover:active {
+    background-color: var(--press);
+  }
+  moz-segmented-control-item[type="primary"]::part(button),
+  moz-segmented-control-item[type="primary"]::part(button):hover,
+  moz-segmented-control-item[type="primary"]::part(button):hover:active {
+    background-color: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* More settings, or fewer: a row to press, its arrow at its end. */
+  #more-settings > summary {
+    margin: 6px 8px;
+    padding: 0 8px;
+    min-height: 32px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: inherit;
+    transition: background-color 120ms ease;
+  }
+  #more-settings > summary:hover {
+    background-color: var(--hover);
+  }
+  #more-settings > summary:hover:active {
+    background-color: var(--press);
+  }
+  #more-settings > summary:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Print using the system dialog. */
+  #open-dialog-link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  #open-dialog-link:hover {
+    text-decoration: underline;
+  }
+
+  #print-progress {
+    fill: var(--accent);
+  }
+
+  /* Print (or Save) in the accent, Cancel outlined. */
+  .footer-container > .section-block {
+    margin-block: 12px;
+  }
+  #button-container {
+    --space-small: 8px; /* between the two */
+  }
+  #print button {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--text);
+    font: inherit;
+    transition: background-color 120ms ease;
+  }
+  #print button:enabled:hover {
+    border-color: var(--line);
+    background-color: var(--hover);
+    color: var(--text);
+  }
+  #print button:enabled:hover:active {
+    border-color: var(--line);
+    background-color: var(--press);
+    color: var(--text);
+  }
+  #print button:disabled {
+    opacity: 0.5;
+  }
+  #print button.primary,
+  #print button.primary:enabled:hover,
+  #print button.primary:enabled:hover:active,
+  #print button.primary:disabled {
+    border-color: transparent;
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  #print button.primary:enabled:hover {
+    filter: brightness(1.08);
+  }
+  #print button.primary:enabled:hover:active {
+    filter: brightness(0.96);
+  }
+}

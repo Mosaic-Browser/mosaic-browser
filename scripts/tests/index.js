@@ -28,7 +28,7 @@ const FEATURES = [
   'splits',
   'custom-panels',
   'languages', // and spell check, translation
-  'tools', // screenshots, reader view, the task manager, zoom
+  'tools', // screenshots, the print dialog, reader view, the task manager, zoom
   'history',
   'sessions', // recently closed, saved sessions and splits
   'workspaces',

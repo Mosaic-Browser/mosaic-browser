@@ -1,0 +1,31 @@
+/* The print dialog's preview itself (the page as it will print, in a page's
+   own process): what its sheets of paper lie on, the colour
+   window/window.css gives the dialog behind it, and the sheets' shadow
+   soft, as a screenshot's picture's is. Firefox's own (its ua.css) are a
+   grey that fades and a hard shadow. One of the browser's own sheets, put
+   in every process by PrintLook.sys.mjs: only those can name these boxes,
+   which are drawn only in a preview, never on paper. A page being printed
+   is always light itself, so dark is asked of what pages are shown as (the
+   browser's theme: Settings.sys.mjs has pages follow it). A preview that's
+   open as the theme changes keeps the one it was made in until it's made
+   again (a setting changed, or opened anew): Firefox doesn't ask again of a
+   page that's being printed. */
+@media (-moz-print-preview) {
+  *|*::-moz-page-sequence {
+    background: #f3f3f5 !important;
+  }
+  *|*::-moz-printed-sheet {
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.1),
+      0 2px 8px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  @media (-moz-content-prefers-color-scheme: dark) {
+    *|*::-moz-page-sequence {
+      background: #232327 !important;
+    }
+    *|*::-moz-printed-sheet {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+    }
+  }
+}
