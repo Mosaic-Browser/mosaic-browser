@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = ভিডিও স্যান্ডবক্সিং পূর্ণ পর্দা ফুলস্ক্রিন বড় প্লেয়ার video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = স্প্লিট করা ট্যাবে ডিফল্টভাবে ভিডিও স্যান্ডবক্স করুন
 settings-video-sandbox-about = স্প্লিটে কোনো ভিডিও পূর্ণ পর্দায় গেলে শুধু এর ফলকটি ভরে, পুরো পর্দা নয়। তবুও যেকোনো ট্যাবকে আলাদাভাবে সেট করা যায়: এতে ডান-ক্লিক করুন › ভিডিও স্যান্ডবক্সিং।
+settings-peek-split-row =
+    .data-keywords = উঁকি লিঙ্ক কার্ড স্প্লিট ফলক peek link card split pane
+settings-peek-split-name = স্প্লিটে উঁকি
+settings-peek-split-about = স্প্লিটে যে লিঙ্কে উঁকি দেন, সেটি যে ফলকে আছে তার ওপর একটি কার্ডে খোলে, অথবা পুরো স্প্লিটের ওপর
+settings-peek-split-choice =
+    .aria-label = স্প্লিটে উঁকি
+settings-peek-split-pane = নিজের ফলকের ওপর
+settings-peek-split-whole = পুরো স্প্লিটের ওপর
 
 settings-shortcuts = কিবোর্ড শর্টকাট
 settings-shortcuts-lead = কোনো শর্টকাট বদলাতে সেটি বেছে নিন, তারপর আপনার পছন্দের কী চাপুন: কোনো কী-র সাথে Ctrl বা Alt, অথবা একটি F কী। Backspace এটি সরিয়ে দেয়। প্রতিটি কমান্ড কমান্ড প্যালেটেও আছে (Ctrl+K), কী থাকুক বা না থাকুক।

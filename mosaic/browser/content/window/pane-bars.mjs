@@ -137,7 +137,30 @@ export const part = {
       this.placeBar(bar, pane, inset);
       if (bar.sticky) this.revealBar(paneId);
     }
-    this.syncHoverWatch(showBars);
+    this.barsShowing = showBars;
+    this.syncHoverWatch(showBars && !this.barsUnder);
+  },
+
+  /**
+   * A link's peek is up over the whole split (`under`; peek.mjs), or no
+   * longer: while it is, the panes' bars are out of its way. Those pinned
+   * stay where they are, under its shade as their pages are; the rest go,
+   * and none comes out for the pointer, nor a pane takes the focus from
+   * one resting over it, until the card's put away.
+   *
+   * @param {boolean} under
+   */
+  tuckBars(under) {
+    this.barsUnder = under;
+    for (const [paneId, bar] of this.bars) {
+      bar.view.frame.toggleAttribute("data-under-peek", under && bar.sticky);
+      if (!under || bar.sticky || !bar.shown) continue;
+      const hadKeyboard = bar.view.isFocused();
+      Object.assign(bar, { typing: false, hotSince: 0, until: 0 });
+      this.concealBar(paneId, { instant: true });
+      if (hadKeyboard) this.focusPage();
+    }
+    this.syncHoverWatch(!under && Boolean(this.barsShowing));
   },
 
   /**
@@ -285,6 +308,9 @@ export const part = {
    * @param {boolean} [replace=false] `typed` is what the address bar is to hold
    */
   focusBarAddressOf(paneId, typed = "", replace = false) {
+    // (A link's peek over the whole split, peek.mjs, would be over it: put
+    // away, as the address bar's own command puts one away.)
+    while (this.barsUnder && this.peekOverSplit?.()) this.closePeek({ peek: this.peekOverSplit(), refocus: false });
     const bar = this.ensureBar(paneId);
     this.revealBar(paneId);
     this.focusBarAddress(bar, typed, replace);

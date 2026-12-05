@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = video korumalı alan sekme içi tam ekran büyüt youtube oynatıcı sandbox fullscreen
 settings-video-sandbox-name = Bölünmüş görünümdeki sekmelerde varsayılan olarak sekme içi tam ekran kullan
 settings-video-sandbox-about = Bölünmüş görünümde tam ekrana geçen bir video tüm ekranı değil, yalnızca kendi bölmesini kaplar. Her sekme yine de ayrı ayarlanabilir: sekmeye sağ tıkla › Sekme içi tam ekran.
+settings-peek-split-row =
+    .data-keywords = göz at bağlantı kart bölünmüş görünüm bölme peek link card split pane
+settings-peek-split-name = Bölünmüş görünümde bağlantıya göz atma
+settings-peek-split-about = Bölünmüş görünümde göz atılan bağlantı, bulunduğu bölmenin üzerinde ya da tüm bölünmüş görünümün üzerinde bir kartta açılır
+settings-peek-split-choice =
+    .aria-label = Bölünmüş görünümde bağlantıya göz atma
+settings-peek-split-pane = Kendi bölmesinin üzerinde
+settings-peek-split-whole = Tüm bölünmüş görünümün üzerinde
 
 settings-shortcuts = Klavye kısayolları
 settings-shortcuts-lead = Değiştirmek istediğin kısayolu seç, ardından istediğin tuşlara bas: bir tuşla birlikte Ctrl veya Alt ya da bir F tuşu. Backspace kısayolu kaldırır. Her komut, kısayolu olsun olmasın komut paletinde de (Ctrl+K) bulunur.

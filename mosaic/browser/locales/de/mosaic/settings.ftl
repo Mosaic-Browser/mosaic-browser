@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = video sandbox vollbild maximieren youtube player geteilte ansicht sandboxing fullscreen
 settings-video-sandbox-name = Video-Sandboxing in geteilten Tabs standardmäßig verwenden
 settings-video-sandbox-about = Ein Video im Vollbild füllt in einer geteilten Ansicht nur seinen Bereich, nicht den ganzen Bildschirm. Jeder Tab lässt sich weiterhin einzeln einstellen: Rechtsklick darauf › Video-Sandboxing.
+settings-peek-split-row =
+    .data-keywords = vorschau link karte geteilte ansicht bereich peek card split pane
+settings-peek-split-name = Link-Vorschau in der geteilten Ansicht
+settings-peek-split-about = Ein in der geteilten Ansicht in Vorschau geöffneter Link erscheint als Karte über dem Bereich, in dem er steht, oder über der ganzen geteilten Ansicht
+settings-peek-split-choice =
+    .aria-label = Link-Vorschau in der geteilten Ansicht
+settings-peek-split-pane = Über seinem Bereich
+settings-peek-split-whole = Über der ganzen geteilten Ansicht
 
 settings-shortcuts = Tastenkombinationen
 settings-shortcuts-lead = Wählen Sie eine Tastenkombination aus, um sie zu ändern, und drücken Sie dann die gewünschten Tasten: Strg oder Alt mit einer Taste, oder eine F-Taste. Die Rücktaste entfernt sie. Jeden Befehl gibt es auch in der Befehlspalette (Strg+K), mit oder ohne Tastenkombination.

@@ -18,6 +18,23 @@ A peek belongs to the tab you opened it from, and stays there until you put it a
 - Each tab can have its own peek. In a [split](/tabs/splits), each pane can have one up at the same time.
 - A video or sound playing in a peek is paused when its tab leaves the front.
 
+## In a split
+
+In a [split](/tabs/splits), a peek opens over the pane its link is in, leaving the other panes as they are. To have it open over the whole split instead, with more room for the page, choose **Over the whole split** for **Peek in a split** in Settings > Tabs and panes, under **Split panes**.
+
+| Peek in a split | Where the card opens |
+|---|---|
+| **Over its pane** | Over the pane the link is in. Each pane can have its own peek up. This is how it starts. |
+| **Over the whole split** | Over all the panes, the whole split dimmed round it. One peek at a time. |
+
+Over the whole split:
+
+- The peek still belongs to the tab you opened it from: it goes out of sight if that tab leaves its pane, and comes back with it.
+- The panes' bars stay out of the way while it's up. A pinned bar stays where it is, dimmed with its page.
+- If another tab of the split has a peek waiting, it comes up once you put this one away.
+
+Changing the setting moves a peek that's up at once.
+
 ## Putting it away
 
 - <kbd>Esc</kbd>

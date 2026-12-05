@@ -189,6 +189,106 @@ module.exports = [
      }`,
   ],
   [
+    'peek: in a split, set so in Settings, a card is over the whole split, not its pane: one at a time, the last opened (another of the split’s kept, and up once that’s put away); a pinned pane bar under its shade, the rest out of its way and the pointer bringing none out; the keyboard and Esc are its, whichever pane has the focus; a pane’s address bar typed in puts it away; put away, the bars are back; the setting changed, cards that are up go where it says; not in a split, a card’s over its page as ever',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const settings = Mosaic.settings;
+     const page = (title) => 'data:text/html,<title>' + title + '</title>';
+     const a = s.openTab(page('one'), { userContextId: 0, place: (t) => (s.activeGroupId = s.addGroup(t.id).id) });
+     const made = [];
+     const shows = (tab) => until(() => s.geometry.panes.some((p) => p.tabId === tab.id), 8000);
+     const loaded = (peek, what) => until(() => s.urlOf(peek.tab).includes(what) && !peek.tab.gtab.hasAttribute('busy'), 8000).catch(() => expect(false, 'not loaded: ' + s.urlOf(peek.tab)));
+     const cardUp = (peek) => peek.up && peek.shade.isConnected && !peek.shade.hidden && !peek.bar.hidden && document.getElementById(peek.tab.gtab.linkedPanel).classList.contains('pb-shown');
+     const cardOut = (peek) => !peek.up && peek.shade.hidden && peek.bar.hidden && !document.getElementById(peek.tab.gtab.linkedPanel).classList.contains('pb-shown');
+     const esc = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+     const near = (r, o) => Math.abs(r.left - o.x) <= 1 && Math.abs(r.top - o.y) <= 1 && Math.abs(r.width - o.width) <= 1 && Math.abs(r.height - o.height) <= 1;
+     const inside = (r, o) => r.left >= o.x - 1 && r.top >= o.y - 1 && r.right <= o.x + o.width + 1 && r.bottom <= o.y + o.height + 1;
+     const paneOf = (tab) => s.geometry.panes.find((p) => p.tabId === tab.id);
+     const layer = (bar) => getComputedStyle(bar.view.frame).zIndex;
+     try {
+       await until(() => s.urlOf(a).startsWith('data:') && !a.gtab.hasAttribute('busy'), 8000);
+       s.showTab(a);
+       await shows(a);
+       expect(settings.peekInSplit() === 'pane' && (await settings.state()).tabs.peekInSplit === 'pane', 'not over its pane to start with: ' + settings.peekInSplit());
+       settings.set(s, 'peekInSplit', 'everywhere');
+       expect(settings.peekInSplit() === 'pane', 'a choice that isn’t one taken: ' + settings.peekInSplit());
+       settings.set(s, 'peekInSplit', 'split');
+       expect(settings.peekInSplit() === 'split' && (await settings.state()).tabs.peekInSplit === 'split', 'not set: ' + settings.peekInSplit());
+       // Not in a split: over its page, as ever.
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?alone') === true, 'no peek');
+       expect(!s.peek.whole && !s.peekOverSplit() && inside(s.peek.bar.getBoundingClientRect(), paneOf(a).rect), 'a card not over its page, out of a split');
+       // A split of two, the second pane's bar pinned.
+       await loaded(s.peek, 'done?alone');
+       const besideTab = s.peek.tab.gtab;
+       s.promotePeek('split');
+       const b = s.tabOf(besideTab);
+       made.push(b);
+       const group = s.groupForTab(a.id);
+       await until(() => group.layout.isSplit && [a, b].every((tab) => s.geometry.panes.some((p) => p.tabId === tab.id)) && [a, b].every((tab) => s.bars.has(paneOf(tab).id)), 8000);
+       const [barA, barB] = [a, b].map((tab) => s.bars.get(paneOf(tab).id));
+       s.toggleSticky(paneOf(b).id);
+       await until(() => barB.sticky && barB.shown && !barB.animation, 5000);
+       s.revealBar(paneOf(a).id);
+       expect(barA.shown && !barA.sticky && s.hoverTimer && layer(barB) === '3', 'the split’s bars not as they should be before');
+       // A card from the first pane: over the whole split.
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?whole') === true, 'no peek in the split');
+       const whole = s.peek;
+       const split = s.splitBounds();
+       const first = paneOf(a).rect;
+       expect(whole.whole && s.peekOverSplit() === whole && whole.host === a.id && cardUp(whole) && s.peeks.size === 1, 'not a card over the whole split');
+       expect(near(whole.shade.getBoundingClientRect(), split) && split.width > first.width + paneOf(b).rect.width, 'its shade not over the whole split: ' + JSON.stringify(split));
+       const card = whole.bar.getBoundingClientRect();
+       expect(inside(card, split) && card.width > first.width && card.left < first.x + first.width && card.right > paneOf(b).rect.x, 'the card not across the panes: ' + card.left + ' to ' + card.right);
+       expect(inside(document.getElementById(whole.tab.gtab.linkedPanel).getBoundingClientRect(), split), 'its page not within the split');
+       // The panes' bars: the pinned one under its shade, the other gone, none for the pointer.
+       expect(s.barsUnder && !barA.shown && !s.hoverTimer, 'a bar not pinned left out, or the pointer still watched');
+       expect(barB.shown && barB.view.frame.hasAttribute('data-under-peek') && layer(barB) === '0' && !barA.view.frame.hasAttribute('data-under-peek'), 'the pinned bar not under the shade: ' + layer(barB));
+       s.flashBar(paneOf(a).id, 2000);
+       expect(!barA.shown, 'a bar brought out over the card');
+       // Laid out again (the window resized, say), they stay so.
+       s.applyLayout();
+       expect(cardUp(whole) && whole.whole && s.barsUnder && !s.hoverTimer && layer(barB) === '0', 'not kept through a layout');
+       // The keyboard and Esc are the card's, whichever pane has the focus.
+       await loaded(whole, 'done?whole');
+       expect(document.activeElement === whole.tab.gtab.linkedBrowser, 'the keyboard not in the card as it opened: ' + document.activeElement?.localName + '#' + document.activeElement?.id);
+       s.focusPane(paneOf(b).id);
+       expect(document.activeElement === whole.tab.gtab.linkedBrowser, 'the keyboard not in the card, the other pane focused: ' + document.activeElement?.localName + '#' + document.activeElement?.id);
+       await wait(400);
+       expect(s.focusedTab() === b && s.peek === whole && s.peekOver(b.id) === whole && s.peekOver(a.id) === whole, 'not the card in front from the other pane, or the focus went back');
+       expect(document.activeElement === whole.tab.gtab.linkedBrowser, 'the keyboard left the card: ' + document.activeElement?.localName + '#' + document.activeElement?.id);
+       esc();
+       await until(() => !s.peeks.has(a.id), 3000).catch(() => expect(false, 'Esc from the other pane left it up'));
+       expect(!s.barsUnder && s.hoverTimer && !barB.view.frame.hasAttribute('data-under-peek') && layer(barB) === '3' && barB.shown, 'the bars not back once it was put away');
+       // A pane's address bar typed in: put away, as by its own command.
+       expect(s.peekFrom(b.gtab.linkedBrowser, '${SIGN_IN}/done?typed') === true && s.peek?.whole && s.peek.host === b.id, 'no card over the split from the other pane');
+       const typedUnder = s.peek.tab.gtab;
+       s.focusBarAddressOf(paneOf(a).id);
+       expect(!s.peeks.size && !typedUnder.isConnected && !s.barsUnder && barA.shown, 'left up over an address bar typed in');
+       s.dismissBars();
+       s.focusPage();
+       // The setting changed with cards up: a card to each pane, then one over the split, the other kept.
+       settings.set(s, 'peekInSplit', 'pane');
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?left') === true, 'no card over the first pane');
+       const left = s.peek;
+       expect(s.peekFrom(b.gtab.linkedBrowser, '${SIGN_IN}/done?right') === true, 'no card over the second pane');
+       const right = s.peek;
+       expect(left !== right && cardUp(left) && cardUp(right) && !left.whole && !right.whole && !s.barsUnder, 'not a card to each pane');
+       expect(inside(left.bar.getBoundingClientRect(), paneOf(a).rect) && inside(right.bar.getBoundingClientRect(), paneOf(b).rect), 'a card not over its own pane');
+       settings.set(s, 'peekInSplit', 'split');
+       expect(s.peekOverSplit() === right && cardUp(right) && right.whole && cardOut(left) && s.peeks.get(a.id) === left && left.tab.gtab.isConnected, 'not the last opened over the split, the other kept');
+       expect(near(right.shade.getBoundingClientRect(), s.splitBounds()) && s.peekBrowsers().length === 1 && s.barsUnder, 'the one that’s up not over the whole split');
+       esc();
+       await until(() => !s.peeks.has(b.id), 3000).catch(() => expect(false, 'Esc left the split’s card up'));
+       expect(s.peekOverSplit() === left && cardUp(left) && left.whole && s.barsUnder && near(left.shade.getBoundingClientRect(), s.splitBounds()), 'the one that waited not up in its place');
+       settings.set(s, 'peekInSplit', 'pane');
+       expect(cardUp(left) && !left.whole && !s.peekOverSplit() && !s.barsUnder && s.hoverTimer && inside(left.bar.getBoundingClientRect(), paneOf(a).rect) && layer(barB) === '3', 'not back over its pane, the setting changed');
+     } finally {
+       s.store.setSetting('peekInSplit', 'pane');
+       for (const peek of [...(s.peeks?.values() ?? [])]) s.closePeek({ peek, refocus: false });
+       const tabs = [a, ...made].filter((tab) => tab && s.tabs.has(tab.id));
+       if (tabs.length) s.askToClose(tabs);
+     }`,
+  ],
+  [
     'peek: what a card’s playing is paused as its tab leaves the front, the card kept; back over its tab it’s still paused, not started by itself',
     `const AUTOPLAY = 'media.autoplay.default';
      const hadAutoplay = Services.prefs.prefHasUserValue(AUTOPLAY) ? Services.prefs.getIntPref(AUTOPLAY) : null;

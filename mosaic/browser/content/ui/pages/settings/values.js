@@ -29,6 +29,7 @@ const VALUES = {
   volumeStep: (s) => s.tabs.volumeStep,
   volumeKey: (s) => s.tabs.volumeKey,
   openedTabs: (s) => s.tabs.openedTabs,
+  peekInSplit: (s) => s.tabs.peekInSplit,
   shieldsEnabled: (s) => s.privacy.shieldsEnabled,
   adblockAutoUpdate: (s) => s.adblock.autoUpdate,
   adblockUpdateEvery: (s) => s.adblock.updateEvery,

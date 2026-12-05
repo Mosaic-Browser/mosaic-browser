@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = video sandbox isolamento schermo intero massimizza ingrandisci youtube lettore player fullscreen sandboxing
 settings-video-sandbox-name = Isolamento video per impostazione predefinita nelle schede in vista divisa
 settings-video-sandbox-about = Un video a schermo intero in una vista divisa riempie solo il suo riquadro, non tutto lo schermo. Ogni scheda può comunque avere la sua impostazione: fai clic destro sulla scheda › Isolamento video.
+settings-peek-split-row =
+    .data-keywords = anteprima link card vista divisa riquadro peek split pane
+settings-peek-split-name = Anteprima dei link nella vista divisa
+settings-peek-split-about = Un link aperto in anteprima in una vista divisa compare in una card sopra il riquadro in cui si trova, o sopra l’intera vista divisa
+settings-peek-split-choice =
+    .aria-label = Anteprima dei link nella vista divisa
+settings-peek-split-pane = Sopra il suo riquadro
+settings-peek-split-whole = Sopra l’intera vista divisa
 
 settings-shortcuts = Scorciatoie da tastiera
 settings-shortcuts-lead = Scegli una scorciatoia per modificarla, poi premi i tasti che vuoi: Ctrl o Alt con un tasto, oppure un tasto F. Backspace la rimuove. Ogni comando si trova anche nella palette dei comandi (Ctrl+K), con o senza tasti.

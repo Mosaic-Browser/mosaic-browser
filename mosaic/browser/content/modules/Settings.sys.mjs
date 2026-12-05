@@ -70,6 +70,7 @@ const VOLUME_STEPS = [1, 2, 5, 10, 20, 25];
 const VOLUME_STEP = 5;
 const VOLUME_KEYS = ["ctrl", "shift", "alt"];
 const OPENED_TABS = ["after", "next", "end"]; // where a tab opened from another goes (openedTabs): the first, to start with
+const PEEK_IN_SPLIT = ["pane", "split"]; // what a link's peek is over in a split (peekInSplit: window/peek.mjs): the first, to start with
 const EXTERNAL_LINKS = ["normal", "sandbox", "private", "tor", "ask"]; // where links from other apps open (externalLinks: window/links.mjs): the first, to start with
 const MEDIA_PLACES = ["strip", "sidebar", "off"];
 const SCREENSHOT_PLACES = ["off", "toolbar", "address"]; // where the screenshot button is (screenshotButton: window/tools.mjs): the first, to start with // where the media controls are (mediaControls: window/media.mjs): the first, to start with
@@ -325,7 +326,8 @@ function themeChoice() {
 /**
  * Every setting the settings page shows: read (state), changed (set), what the
  * page asks to be done (act), and the page told as any of it changes (notify).
- * And what the windows read of a few (volumeStep, volumeKey, openedTabs), and
+ * And what the windows read of a few (volumeStep, volumeKey, openedTabs,
+ * peekInSplit), and
  * the welcome page's security levels (applySecurityLevel).
  */
 export const Settings = {
@@ -351,6 +353,17 @@ export const Settings = {
   openedTabs() {
     const where = store().getSetting("openedTabs", OPENED_TABS[0]);
     return OPENED_TABS.includes(where) ? where : OPENED_TABS[0];
+  },
+
+  /**
+   * What a link's peek is over in a split (window/peek.mjs): the 'pane' its
+   * link is in, each pane with its own; or the whole 'split', one at a time.
+   *
+   * @returns {'pane'|'split'}
+   */
+  peekInSplit() {
+    const over = store().getSetting("peekInSplit", PEEK_IN_SPLIT[0]);
+    return PEEK_IN_SPLIT.includes(over) ? over : PEEK_IN_SPLIT[0];
   },
 
   /**
@@ -463,6 +476,7 @@ export const Settings = {
         volumeStep: Settings.volumeStep(),
         volumeKey: Settings.volumeKey(),
         openedTabs: Settings.openedTabs(),
+        peekInSplit: Settings.peekInSplit(),
       },
       privacy: {
         shieldsEnabled: s.getSetting("shieldsEnabled", true) !== false,
@@ -618,6 +632,11 @@ export const Settings = {
       case "openedTabs":
         if (!OPENED_TABS.includes(value)) return undefined;
         s.setSetting("openedTabs", value);
+        return undefined;
+      case "peekInSplit":
+        if (!PEEK_IN_SPLIT.includes(value)) return undefined;
+        s.setSetting("peekInSplit", value);
+        lazy.Mosaic.forEachShell((each) => each.placePeeks?.()); // (those that are up: where they go now)
         return undefined;
       case "volumeKey":
         if (!VOLUME_KEYS.includes(value)) return undefined;

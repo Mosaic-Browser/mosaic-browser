@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = 동영상 비디오 샌드박싱 샌드박스 전체 화면 최대화 유튜브 플레이어 video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = 분할 보기의 탭에서 기본적으로 동영상 샌드박싱 사용
 settings-video-sandbox-about = 분할 보기에서 동영상을 전체 화면으로 전환하면 화면 전체가 아니라 해당 분할 창만 채웁니다. 탭마다 따로 설정할 수도 있습니다: 탭을 오른쪽 클릭 › 동영상 샌드박싱.
+settings-peek-split-row =
+    .data-keywords = 미리 보기 링크 카드 분할 보기 분할 창 peek link card split pane
+settings-peek-split-name = 분할 보기에서 링크 미리 보기
+settings-peek-split-about = 분할 보기에서 미리 보는 링크는 링크가 있는 분할 창 위나 분할 보기 전체 위의 카드에서 열립니다
+settings-peek-split-choice =
+    .aria-label = 분할 보기에서 링크 미리 보기
+settings-peek-split-pane = 해당 분할 창 위
+settings-peek-split-whole = 분할 보기 전체 위
 
 settings-shortcuts = 키보드 단축키
 settings-shortcuts-lead = 바꿀 단축키를 선택한 다음 원하는 키를 누르세요. Ctrl 또는 Alt와 다른 키를 함께 누르거나, F 키를 누르면 됩니다. Backspace를 누르면 단축키가 제거됩니다. 모든 명령은 단축키가 있든 없든 명령 팔레트(Ctrl+K)에서도 사용할 수 있습니다.

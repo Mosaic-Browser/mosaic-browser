@@ -87,8 +87,9 @@ See [The tab strip](/tabs/tab-strip), [Resting tabs](/tabs/resting-tabs), [Sound
 | **Scrollable tabs in split panes** | A pane's tabs scroll, instead of shrinking to fit | Off |
 | **Key for the volume** | With scrollable tabs, the wheel scrolls a pane's tabs; hold this key to turn a tab's volume with it instead: Ctrl · Shift · Alt | Ctrl |
 | **Sandbox videos by default in split tabs** | A video going full screen in a split fills only its pane, not the whole screen. Any tab can still be set its own way. | Off |
+| **Peek in a split** | A link you peek at in a split opens in a card over the pane it's in, or over the whole split: Over its pane · Over the whole split | Over its pane |
 
-See [Splits](/tabs/splits), [Picture-in-picture and video](/tabs/picture-in-picture).
+See [Splits](/tabs/splits), [Picture-in-picture and video](/tabs/picture-in-picture), [Peek at a link](/tabs/peek).
 
 ## Sidebar
 

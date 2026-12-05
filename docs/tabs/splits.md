@@ -124,6 +124,7 @@ In **Settings > Tabs and panes**, under **Split panes**:
 | **Scrollable tabs in split panes** | A pane's tabs scroll, instead of shrinking to fit. |
 | **Key for the volume** | The key to hold so the wheel turns a tab's volume instead of scrolling the pane's tabs. |
 | **Sandbox videos by default in split tabs** | A video going full screen in a split fills only its pane. |
+| **Peek in a split** | Whether a [peek](/tabs/peek) opens over the pane its link is in, or over the whole split. |
 
 ## Keys
 

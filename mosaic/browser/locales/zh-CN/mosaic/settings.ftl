@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = 视频 沙盒 全屏 最大化 播放器 分屏 youtube
 settings-video-sandbox-name = 在分屏标签页中默认启用视频沙盒
 settings-video-sandbox-about = 分屏中的视频进入全屏时，只会填满它所在的窗格，而不是整个屏幕。每个标签页仍可单独设置：右键点击它 › 视频沙盒。
+settings-peek-split-row =
+    .data-keywords = 速览 链接 卡片 分屏 窗格 peek link card split pane
+settings-peek-split-name = 分屏中的速览
+settings-peek-split-about = 在分屏中速览的链接，会在其所在窗格上方的卡片中打开，或在整个分屏上方打开
+settings-peek-split-choice =
+    .aria-label = 分屏中的速览
+settings-peek-split-pane = 在所在窗格上方
+settings-peek-split-whole = 在整个分屏上方
 
 settings-shortcuts = 键盘快捷键
 settings-shortcuts-lead = 选择一个快捷键即可更改，然后按下您想要的按键：Ctrl 或 Alt 加一个键，或某个 F 键。按 Backspace 可将其移除。所有命令也都可以在命令面板（Ctrl+K）中找到，无论是否设有快捷键。

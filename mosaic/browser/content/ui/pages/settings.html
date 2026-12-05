@@ -252,6 +252,14 @@
           <div class="text"><div class="name" data-l10n-id="settings-video-sandbox-name"></div><div class="about" data-l10n-id="settings-video-sandbox-about"></div></div>
           <input type="checkbox" class="toggle" data-setting="videoInPaneInSplits">
         </label>
+        <!-- A link's peek in a split: over the pane its link is in, or over the whole split (window/peek.mjs). -->
+        <div class="row" data-l10n-id="settings-peek-split-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-peek-split-name"></div><div class="about" data-l10n-id="settings-peek-split-about"></div></div>
+          <select class="select" data-setting="peekInSplit" data-l10n-id="settings-peek-split-choice">
+            <option value="pane" data-l10n-id="settings-peek-split-pane"></option>
+            <option value="split" data-l10n-id="settings-peek-split-whole"></option>
+          </select>
+        </div>
       </div>
     </section>
 

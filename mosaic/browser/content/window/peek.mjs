@@ -13,6 +13,11 @@
  * too. One to a tab: each pane of a split may have its own up, and what's
  * done from the keyboard is for the one over the focused pane.
  *
+ * In a split it's over the pane its link is in, or, if so chosen (Settings:
+ * peekInSplit), over the whole split: one at a time then, the last opened
+ * of the split's (any other waits out of sight, its tab's still), the
+ * panes' bars out of its way while it's up (pane-bars.mjs: tuckBars).
+ *
  * Its page is a tab of Firefox's, hidden from the strip and left out of the
  * session, as a sidebar site's is (sidebar/: marked the same way, so one
  * that came back with a closed window goes), in the sandbox of the page it
@@ -23,6 +28,7 @@
 import { Mosaic, t, RADIUS, copyText } from "./common.mjs";
 
 const { Sidebar } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Sidebar.sys.mjs");
+const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
 const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
 const { ClickHandlerParent } = ChromeUtils.importESModule("resource:///actors/ClickHandlerParent.sys.mjs");
 
@@ -64,8 +70,9 @@ export const part = {
   /**
    * The card in front: the one up over the focused pane's tab, which Esc,
    * Close tab and the page's commands are for. (The window's cards, each
-   * by the tab it's over, are `peeks`: { tab, host, url, up, shade, bar },
-   * `up` while it shows.)
+   * by the tab it was opened from, are `peeks`: { tab, host, url, up,
+   * whole, shade, bar }, `up` while it shows, `whole` while that's over
+   * the whole split.)
    *
    * @returns {object|null} null if that tab has none up
    */
@@ -74,14 +81,38 @@ export const part = {
   },
 
   /**
-   * The card up over tab `hostId`'s page.
+   * The card up over tab `hostId`'s page: its own, or the one over the
+   * whole split it's showing in.
    *
    * @param {string} [hostId]
-   * @returns {object|null} null if it has none, or its card's out of sight
+   * @returns {object|null} null if there's none over it, or its card's out
+   *   of sight
    */
   peekOver(hostId) {
+    const whole = this.peekOverSplit();
+    if (whole) return this.geometry?.panes.some((p) => p.tabId === hostId) ? whole : null;
     const peek = this.peeks?.get(hostId);
     return peek?.up ? peek : null;
+  },
+
+  /**
+   * The card up over the whole split.
+   *
+   * @returns {object|null} null if none is
+   */
+  peekOverSplit() {
+    for (const peek of this.peeks?.values() ?? []) if (peek.up && peek.whole) return peek;
+    return null;
+  },
+
+  /**
+   * Whether a card goes over the whole split, not the one pane: so chosen
+   * in Settings, and a split's what's showing.
+   *
+   * @returns {boolean}
+   */
+  peeksOverSplit() {
+    return Settings.peekInSplit() === "split" && Boolean(this.activeGroup()?.layout.isSplit);
   },
 
   /**
@@ -132,7 +163,7 @@ export const part = {
   openPeek(host, url) {
     if (!this.peekRectOver(host.id)) return false;
     const before = this.peeks?.get(host.id);
-    if (before) this.closePeek({ peek: before, refocus: false });
+    if (before) this.closePeek({ peek: before, refocus: false, place: false });
     let gtab;
     this.sidebarOpening = true; // (not placed in the strip: onTabOpen leaves it be)
     try {
@@ -147,7 +178,7 @@ export const part = {
     this.gBrowser.hideTab(gtab);
     const tab = { id: `t${Mosaic.ids.tab++}`, gtab, owner: this, peek: true, hibernating: false, hiddenAt: 0, volume: 1, homeInSplit: null, blockedPopups: [], asks: [], page: null };
     this.tabOfElement.set(gtab, tab);
-    const peek = { tab, host: host.id, url, up: false, copiedUntil: 0, copiedTimer: 0, shade: null, bar: null };
+    const peek = { tab, host: host.id, url, up: false, whole: false, copiedUntil: 0, copiedTimer: 0, shade: null, bar: null };
     this.makePeekParts(peek);
     (this.peeks ??= new Map()).set(host.id, peek);
     this.peekKeys ??= (event) => {
@@ -175,69 +206,99 @@ export const part = {
   },
 
   /**
-   * Where a card goes: over the page of the pane showing tab `hostId`, in
-   * from its edges; null if that tab isn't showing, or its pane's too small.
+   * Where a card goes: over the page of the pane showing tab `hostId`, or
+   * over the whole split that's in (peeksOverSplit), in from its edges;
+   * null if that tab isn't showing, or there's too little room.
    *
    * @param {string} hostId
-   * @returns {{ pane: object, card: object, page: object }|null} the pane's
-   *   page's rect, the card's (its bar and page), and its page's
+   * @returns {{ over: object, card: object, page: object, whole: boolean }|null}
+   *   the rect it's over (the pane's page's, or the split's), the card's
+   *   (its bar and page), its page's, and whether that's the whole split
    */
   peekRectOver(hostId) {
     const shown = this.geometry?.panes.find((p) => p.tabId === hostId);
     const group = shown && this.groupForTab(hostId);
     if (!shown || !group || group !== this.activeGroup()) return null;
-    const pane = this.pageBounds(shown, 0);
-    if (pane.width < SMALLEST.width || pane.height < SMALLEST.height) return null;
-    const margin = Math.round(Math.min(MARGIN.most, Math.max(MARGIN.least, Math.min(pane.width, pane.height) * MARGIN.share)));
-    const card = { x: pane.x + margin, y: pane.y + margin, width: pane.width - 2 * margin, height: pane.height - 2 * margin };
-    return { pane, card, page: { x: card.x, y: card.y + BAR, width: card.width, height: card.height - BAR } };
+    const whole = this.peeksOverSplit();
+    const over = whole ? this.splitBounds() : this.pageBounds(shown, 0);
+    if (over.width < SMALLEST.width || over.height < SMALLEST.height) return null;
+    const margin = Math.round(Math.min(MARGIN.most, Math.max(MARGIN.least, Math.min(over.width, over.height) * MARGIN.share)));
+    const card = { x: over.x + margin, y: over.y + margin, width: over.width - 2 * margin, height: over.height - 2 * margin };
+    return { over, card, page: { x: card.x, y: card.y + BAR, width: card.width, height: card.height - BAR }, whole };
+  },
+
+  /**
+   * The showing split, whole: all its panes (their bars, the gaps between
+   * them), where they're drawn (with the toolbar's slide).
+   *
+   * @returns {{ x: number, y: number, width: number, height: number }} px,
+   *   in the window
+   */
+  splitBounds() {
+    const rects = this.geometry.panes.map((p) => p.rect);
+    const x = Math.min(...rects.map((r) => r.x));
+    const y = Math.min(...rects.map((r) => r.y));
+    const right = Math.max(...rects.map((r) => r.x + r.width));
+    const bottom = Math.max(...rects.map((r) => r.y + r.height));
+    return { x, y: y + this.slideOffset(), width: right - x, height: bottom - y };
   },
 
   /**
    * The cards put where they go, as the window's laid out: each one's page,
-   * the shade round it and its bar, over its tab's page while that shows;
-   * out of sight while it doesn't (another tab's in front), kept as it is;
-   * put away once its tab's gone.
+   * the shade round it and its bar, over its tab's page while that shows
+   * (or over the whole split: one of them, the last opened); out of sight
+   * while it doesn't (another tab's in front), kept as it is; put away
+   * once its tab's gone.
    */
   placePeeks() {
+    const cards = [];
     for (const peek of [...(this.peeks?.values() ?? [])]) {
+      if (peek.tab.gtab.closing || !peek.tab.gtab.isConnected || !this.tabs.has(peek.host)) this.closePeek({ peek, refocus: false, place: false });
+      else cards.push(peek);
+    }
+    // (Over the whole split there's one at a time: the last opened of those
+    // whose tabs show in it, placed first, so the keyboard of one that goes
+    // out of sight has it to go to. The rest wait, each its tab's still.)
+    const front = this.peeksOverSplit() ? cards.findLast((peek) => this.peekRectOver(peek.host)) : null;
+    for (const peek of front ? [front, ...cards.filter((other) => other !== front)] : cards) {
       const { tab, host, shade, bar } = peek;
-      if (tab.gtab.closing || !tab.gtab.isConnected || !this.tabs.has(host)) {
-        this.closePeek({ peek, refocus: false });
-        continue;
-      }
-      const at = this.peekRectOver(host);
+      const at = front && peek !== front ? null : this.peekRectOver(host);
       if (!at) {
         this.hidePeek(peek);
         continue;
       }
       peek.up = true;
+      peek.whole = at.whole;
       this.showBrowsers([tab.gtab]);
       // (Its page's top corners square, where its bar ends: the page under
       // would show round them. The bottom two are the card's.)
       this.placePage(tab, at.page, 0);
       const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
       if (panel) Object.assign(panel.style, { zIndex: "1", clipPath: `inset(0 round 0 0 ${RADIUS}px ${RADIUS}px)` });
-      // (The shade over the whole pane, cut out where the card is: what's
-      // pressed there is the card's.)
-      const { pane, card } = at;
-      const x = card.x - pane.x;
-      const y = card.y - pane.y;
+      // (The shade over the whole pane, or split, cut out where the card
+      // is: what's pressed there is the card's.)
+      const { over, card } = at;
+      const x = card.x - over.x;
+      const y = card.y - over.y;
       const r = RADIUS;
       const hole = `M${x + r} ${y}H${x + card.width - r}A${r} ${r} 0 0 1 ${x + card.width} ${y + r}V${y + card.height - r}A${r} ${r} 0 0 1 ${x + card.width - r} ${y + card.height}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + card.height - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
-      Object.assign(shade.style, { left: `${pane.x}px`, top: `${pane.y}px`, width: `${pane.width}px`, height: `${pane.height}px`, clipPath: `path(evenodd, "M0 0H${pane.width}V${pane.height}H0Z${hole}")` });
+      Object.assign(shade.style, { left: `${over.x}px`, top: `${over.y}px`, width: `${over.width}px`, height: `${over.height}px`, clipPath: `path(evenodd, "M0 0H${over.width}V${over.height}H0Z${hole}")` });
       Object.assign(bar.style, { left: `${card.x}px`, top: `${card.y}px`, width: `${card.width}px`, height: `${BAR}px` });
       shade.hidden = false;
       bar.hidden = false;
     }
+    // (Under one that's over the whole split, the panes' bars are out of
+    // its way; back as they were once there's none: pane-bars.mjs.)
+    const whole = Boolean(this.peekOverSplit());
+    if (whole || this.barsUnder) this.tuckBars?.(whole);
     this.renderPeeks();
   },
 
   /**
-   * A card out of sight, its tab no longer showing: its page, shade and bar
-   * hidden, as they are; what it was playing paused (nothing in the strip
-   * would say where the sound's from); the keyboard, if it was in it, to
-   * the page in front.
+   * A card out of sight, its tab no longer showing (or another's over the
+   * whole split): its page, shade and bar hidden, as they are; what it was
+   * playing paused (nothing in the strip would say where the sound's
+   * from); the keyboard, if it was in it, to the page in front.
    *
    * @param {object} peek
    */
@@ -246,6 +307,7 @@ export const part = {
     const active = this.document.activeElement;
     const hadKeyboard = Boolean(active) && (active === peek.tab.gtab.linkedBrowser || peek.bar.contains(active));
     peek.up = false;
+    peek.whole = false;
     peek.shade.hidden = true;
     peek.bar.hidden = true;
     this.hidePage(peek.tab);
@@ -349,16 +411,20 @@ export const part = {
 
   /**
    * A card put away: its tab closed, its shade and bar gone, and the
-   * keyboard back in the page it was over (if it was up).
+   * keyboard back in the page it was over (if it was up). One that was
+   * over the whole split: the panes' bars are back, or the split's next
+   * card is up, if another waited.
    *
    * @param {object} [options]
    * @param {object|null} [options.peek] the card; the one in front if not given
    * @param {boolean} [options.refocus=true] false: the keyboard's left where it is
+   * @param {boolean} [options.place=true] false: the cards left are the
+   *   caller's to place (placePeeks)
    */
-  closePeek({ peek = this.peek, refocus = true } = {}) {
+  closePeek({ peek = this.peek, refocus = true, place = true } = {}) {
     if (!peek) return;
     const wasUp = peek.up;
-    this.dropPeek(peek);
+    const whole = this.dropPeek(peek);
     const { gtab } = peek.tab;
     this.tabOfElement.delete(gtab);
     try {
@@ -366,22 +432,28 @@ export const part = {
     } catch (error) {
       console.error("Mosaic Browser: a peek's tab, closing", error);
     }
+    if (whole && place && !this.window.closed) this.placePeeks();
     if (refocus && wasUp && !this.window.closed) this.focusPage();
   },
 
   /**
    * A card no more: its shade and bar gone, and Esc let go of once there's
-   * none left. (Its tab is the caller's to deal with.)
+   * none left. (Its tab is the caller's to deal with; and, if it was over
+   * the whole split, the cards left and the panes' bars: placePeeks.)
    *
    * @param {object} peek
+   * @returns {boolean} whether it was up over the whole split
    */
   dropPeek(peek) {
+    const whole = peek.up && peek.whole;
     if (this.peeks?.get(peek.host) === peek) this.peeks.delete(peek.host);
     peek.up = false;
+    peek.whole = false;
     clearTimeout(peek.copiedTimer);
     peek.shade.remove();
     peek.bar.remove();
     if (!this.peeks?.size && this.peekKeys) this.window.removeEventListener("keydown", this.peekKeys, true);
+    return whole;
   },
 
   /**
@@ -393,7 +465,7 @@ export const part = {
   onPeekTabClose(gtab) {
     const peek = this.peekOfPage(this.tabOfElement.get(gtab));
     this.tabOfElement.delete(gtab);
-    if (peek) this.dropPeek(peek);
+    if (peek && this.dropPeek(peek) && !this.window.closed) this.placePeeks();
   },
 
   /**

@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = video-sandboxing videosandbox sandbox video volledig scherm schermvullend maximaliseren youtube speler video sandboxing full screen fullscreen maximize player
 settings-video-sandbox-name = Video-sandboxing standaard aan in gesplitste tabbladen
 settings-video-sandbox-about = Een video die in een gesplitste weergave naar volledig scherm gaat, vult alleen het eigen deelvenster, niet het hele scherm. Elk tabblad kan nog altijd apart worden ingesteld: klik er met de rechtermuisknop op › Video-sandboxing.
+settings-peek-split-row =
+    .data-keywords = voorvertoning koppeling kaart gesplitste weergave deelvenster peek link card split pane
+settings-peek-split-name = Voorvertoning in een gesplitste weergave
+settings-peek-split-about = Een koppeling die in een gesplitste weergave als voorvertoning wordt geopend, verschijnt in een kaart over het deelvenster waarin ze staat, of over de hele gesplitste weergave
+settings-peek-split-choice =
+    .aria-label = Voorvertoning in een gesplitste weergave
+settings-peek-split-pane = Over het eigen deelvenster
+settings-peek-split-whole = Over de hele gesplitste weergave
 
 settings-shortcuts = Sneltoetsen
 settings-shortcuts-lead = Kies een sneltoets om deze te wijzigen, en druk dan op de gewenste toetsen: Ctrl of Alt met een toets, of een F-toets. Backspace verwijdert de sneltoets. Elke opdracht staat ook in het opdrachtenpalet (Ctrl+K), met of zonder toetsen.

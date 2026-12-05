@@ -231,6 +231,14 @@ settings-video-sandbox-row =
     .data-keywords = בידוד וידאו סרטון וידאו מסך מלא הגדלה נגן video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = בידוד וידאו כברירת מחדל בלשוניות מפוצלות
 settings-video-sandbox-about = סרטון שעובר למסך מלא בתצוגה מפוצלת ממלא רק את החלונית שלו, ולא את כל המסך. עדיין אפשר להגדיר כל לשונית בנפרד: לחיצה ימנית עליה › בידוד וידאו.
+settings-peek-split-row =
+    .data-keywords = הצצה קישור כרטיס תצוגה מפוצלת חלונית peek link card split pane
+settings-peek-split-name = הצצה בתצוגה מפוצלת
+settings-peek-split-about = קישור שמציצים בו בתצוגה מפוצלת נפתח בכרטיס מעל החלונית שבה הוא נמצא, או מעל כל התצוגה המפוצלת
+settings-peek-split-choice =
+    .aria-label = הצצה בתצוגה מפוצלת
+settings-peek-split-pane = מעל החלונית שלו
+settings-peek-split-whole = מעל כל התצוגה המפוצלת
 
 settings-shortcuts = קיצורי מקשים
 settings-shortcuts-lead = יש לבחור קיצור כדי לשנות אותו, ואז ללחוץ על המקשים הרצויים: Ctrl או Alt עם מקש, או מקש F. המקש Backspace מסיר אותו. כל פקודה זמינה גם בלוח הפקודות (Ctrl+K), עם או בלי מקשים.

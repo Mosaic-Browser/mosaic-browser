@@ -445,8 +445,13 @@ export const part = {
     const browser = target?.localName === "browser" ? target : (target?.documentGlobal ?? target)?.browsingContext?.top?.embedderElement;
     if (browser?.localName !== "browser") return;
     let tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
-    // (A link's peek's page, ../peek.mjs: the pane of the page it's over.)
-    if (tab?.peek) tab = this.tabs.get(this.peekOfPage?.(tab)?.host) ?? null;
+    // (A link's peek's page, ../peek.mjs: the pane of the page it's over.
+    // One over the whole split is over them all: the focus stays where it is.)
+    if (tab?.peek) {
+      const peek = this.peekOfPage?.(tab);
+      if (peek?.whole) return;
+      tab = this.tabs.get(peek?.host) ?? null;
+    }
     const group = this.activeGroup();
     if (!tab || !group?.layout.isSplit) return;
     const pane = group.layout.paneForTab(tab.id);

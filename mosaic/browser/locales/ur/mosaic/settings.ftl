@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = ویڈیو سینڈ باکسنگ سینڈ باکس فل اسکرین پوری اسکرین یوٹیوب پلیئر video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = اسپلٹ ٹیبز میں ویڈیوز کو بطور طے شدہ سینڈ باکس کریں
 settings-video-sandbox-about = اسپلٹ میں پوری اسکرین ہونے والی ویڈیو پوری اسکرین کی بجائے صرف اپنا پین بھرتی ہے۔ پھر بھی کسی بھی ٹیب کو الگ سے سیٹ کیا جا سکتا ہے: اس پر رائٹ کلک کریں › ویڈیو سینڈ باکسنگ۔
+settings-peek-split-row =
+    .data-keywords = جھلک ربط کارڈ اسپلٹ پین peek link card split pane
+settings-peek-split-name = اسپلٹ میں جھلک
+settings-peek-split-about = اسپلٹ میں جس ربط کی جھلک آپ دیکھتے ہیں، وہ اس پین کے اوپر ایک کارڈ میں کھلتا ہے جس میں وہ ہے، یا پورے اسپلٹ کے اوپر
+settings-peek-split-choice =
+    .aria-label = اسپلٹ میں جھلک
+settings-peek-split-pane = اپنے پین کے اوپر
+settings-peek-split-whole = پورے اسپلٹ کے اوپر
 
 settings-shortcuts = کی بورڈ شارٹ کٹ
 settings-shortcuts-lead = کسی شارٹ کٹ کو بدلنے کے لیے اسے منتخب کریں، پھر اپنی مطلوبہ کلیدیں دبائیں: Ctrl یا Alt کے ساتھ کوئی کلید، یا کوئی F کلید۔ Backspace اسے ہٹا دیتا ہے۔ ہر کمانڈ کمانڈ پیلیٹ (Ctrl+K) میں بھی موجود ہے، کلیدوں کے ساتھ یا ان کے بغیر۔

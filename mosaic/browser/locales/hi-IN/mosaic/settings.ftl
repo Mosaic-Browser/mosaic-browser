@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = वीडियो सैंडबॉक्स सैंडबॉक्सिंग फ़ुल स्क्रीन पूर्ण स्क्रीन प्लेयर video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = स्प्लिट टैब में वीडियो डिफ़ॉल्ट रूप से सैंडबॉक्स करें
 settings-video-sandbox-about = स्प्लिट में पूर्ण स्क्रीन होने वाला वीडियो पूरी स्क्रीन के बजाय सिर्फ़ अपना फलक भरता है। फिर भी किसी भी टैब के लिए अलग से चुना जा सकता है: उस पर राइट-क्लिक करें › वीडियो सैंडबॉक्सिंग।
+settings-peek-split-row =
+    .data-keywords = झलक लिंक कार्ड स्प्लिट फलक peek link card split pane
+settings-peek-split-name = स्प्लिट में झलक
+settings-peek-split-about = स्प्लिट में जिस लिंक की झलक आप देखते हैं, वह उस फलक के ऊपर एक कार्ड में खुलता है जिसमें वह है, या पूरे स्प्लिट के ऊपर
+settings-peek-split-choice =
+    .aria-label = स्प्लिट में झलक
+settings-peek-split-pane = अपने फलक के ऊपर
+settings-peek-split-whole = पूरे स्प्लिट के ऊपर
 
 settings-shortcuts = कीबोर्ड शॉर्टकट
 settings-shortcuts-lead = किसी शॉर्टकट को बदलने के लिए उसे चुनें, फिर अपनी पसंद की कुंजियाँ दबाएँ: किसी कुंजी के साथ Ctrl या Alt, या कोई F कुंजी। Backspace से शॉर्टकट हट जाता है। हर कमांड कमांड पैलेट (Ctrl+K) में भी है, कुंजियों के साथ या उनके बिना।

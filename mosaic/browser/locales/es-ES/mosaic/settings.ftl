@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = vídeo video aislar aislamiento pantalla completa maximizar youtube reproductor
 settings-video-sandbox-name = Aislar los vídeos de forma predeterminada en vistas divididas
 settings-video-sandbox-about = Un vídeo que pasa a pantalla completa en una vista dividida solo ocupa su panel, no toda la pantalla. Cada pestaña se puede seguir configurando a su manera: clic derecho en ella › Aislamiento de vídeo.
+settings-peek-split-row =
+    .data-keywords = vista previa enlace tarjeta vista dividida panel peek link card split pane
+settings-peek-split-name = Vista previa de enlaces en la vista dividida
+settings-peek-split-about = Un enlace abierto en vista previa en una vista dividida se muestra en una tarjeta sobre el panel en el que está, o sobre toda la vista dividida
+settings-peek-split-choice =
+    .aria-label = Vista previa de enlaces en la vista dividida
+settings-peek-split-pane = Sobre su panel
+settings-peek-split-whole = Sobre toda la vista dividida
 
 settings-shortcuts = Atajos de teclado
 settings-shortcuts-lead = Elija un atajo para cambiarlo y pulse las teclas que quiera: Ctrl o Alt con una tecla, o una tecla F. Retroceso lo quita. Todos los comandos están también en la paleta de comandos (Ctrl+K), tengan o no teclas.

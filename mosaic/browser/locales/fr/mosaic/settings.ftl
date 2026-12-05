@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = vidéo vidéos confinement confiner plein écran agrandir youtube lecteur volet sandboxing fullscreen
 settings-video-sandbox-name = Confiner par défaut les vidéos des onglets en vue partagée
 settings-video-sandbox-about = Une vidéo qui passe en plein écran dans une vue partagée ne remplit que son volet, pas tout l’écran. Chaque onglet peut quand même être réglé à sa façon : clic droit dessus › Confinement des vidéos.
+settings-peek-split-row =
+    .data-keywords = aperçu lien carte vue partagée volet peek link card split pane
+settings-peek-split-name = Aperçu d’un lien en vue partagée
+settings-peek-split-about = Un lien ouvert en aperçu dans une vue partagée s’affiche dans une carte sur le volet où il se trouve, ou sur toute la vue partagée
+settings-peek-split-choice =
+    .aria-label = Aperçu d’un lien en vue partagée
+settings-peek-split-pane = Sur son volet
+settings-peek-split-whole = Sur toute la vue partagée
 
 settings-shortcuts = Raccourcis clavier
 settings-shortcuts-lead = Choisissez un raccourci pour le modifier, puis appuyez sur les touches voulues : Ctrl ou Alt avec une touche, ou une touche de fonction (F1 à F12). Retour arrière le supprime. Chaque commande se trouve aussi dans la palette de commandes (Ctrl+K), avec ou sans raccourci.

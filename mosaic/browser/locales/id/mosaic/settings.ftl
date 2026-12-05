@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = sandbox video layar penuh maksimalkan youtube pemutar video sandboxing full screen fullscreen maximize player
 settings-video-sandbox-name = Sandbox video secara baku di tab tampilan terbagi
 settings-video-sandbox-about = Video yang masuk ke layar penuh di tampilan terbagi hanya memenuhi panelnya, bukan seluruh layar. Setiap tab tetap bisa diatur tersendiri: klik kanan tab › Sandbox video.
+settings-peek-split-row =
+    .data-keywords = intip tautan kartu tampilan terbagi panel peek link card split pane
+settings-peek-split-name = Intip tautan di tampilan terbagi
+settings-peek-split-about = Tautan yang diintip di tampilan terbagi terbuka dalam kartu di atas panel tempatnya berada, atau di atas seluruh tampilan terbagi
+settings-peek-split-choice =
+    .aria-label = Intip tautan di tampilan terbagi
+settings-peek-split-pane = Di atas panelnya
+settings-peek-split-whole = Di atas seluruh tampilan terbagi
 
 settings-shortcuts = Pintasan papan ketik
 settings-shortcuts-lead = Pilih pintasan untuk mengubahnya, lalu tekan tombol yang Anda inginkan: Ctrl atau Alt dengan sebuah tombol, atau tombol F. Backspace menghapusnya. Setiap perintah juga ada di palet perintah (Ctrl+K), dengan atau tanpa pintasan.

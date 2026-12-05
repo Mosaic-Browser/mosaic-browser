@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = 動画 ビデオ サンドボックス 全画面 フルスクリーン 最大化 プレーヤー video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = 分割ビューのタブでは既定で動画をサンドボックス化する
 settings-video-sandbox-about = 分割ビューで全画面表示にした動画は、画面全体ではなくそのペインだけに表示されます。タブごとに個別に設定することもできます (タブを右クリック › 動画のサンドボックス化)。
+settings-peek-split-row =
+    .data-keywords = プレビュー リンク カード 分割ビュー ペイン peek link card split pane
+settings-peek-split-name = 分割ビューでのリンクのプレビュー
+settings-peek-split-about = 分割ビューでプレビューしたリンクは、そのリンクがあるペインの上か、分割ビュー全体の上にカードで開きます
+settings-peek-split-choice =
+    .aria-label = 分割ビューでのリンクのプレビュー
+settings-peek-split-pane = そのペインの上
+settings-peek-split-whole = 分割ビュー全体の上
 
 settings-shortcuts = キーボードショートカット
 settings-shortcuts-lead = ショートカットを選んでから、使いたいキーを押してください。Ctrl または Alt と別のキーの組み合わせか、F キーが使えます。Backspace を押すとショートカットが削除されます。すべてのコマンドは、キーの有無にかかわらず、コマンドパレット (Ctrl+K) からも使えます。

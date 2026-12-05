@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = ვიდეო იზოლირება სრული ეკრანი გაშლა დამკვრელი video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = ვიდეოს იზოლირება გაყოფილ ჩანართებში ნაგულისხმევად
 settings-video-sandbox-about = გაყოფილ ხედში სრულ ეკრანზე გაშლილი ვიდეო მხოლოდ თავის ჩარჩოს ავსებს და არა მთელ ეკრანს. ნებისმიერ ჩანართს მაინც შეიძლება ცალკე მიეთითოს: დააწკაპუნეთ მასზე მარჯვენა ღილაკით › ვიდეოს იზოლირება.
+settings-peek-split-row =
+    .data-keywords = სწრაფი ნახვა ბმული ბარათი გაყოფილი ხედი ჩარჩო peek link card split pane
+settings-peek-split-name = სწრაფი ნახვა გაყოფილ ხედში
+settings-peek-split-about = გაყოფილ ხედში სწრაფი ნახვით გახსნილი ბმული იხსნება ბარათში იმ ჩარჩოს ზემოდან, რომელშიც ის არის, ან მთელი გაყოფილი ხედის ზემოდან
+settings-peek-split-choice =
+    .aria-label = სწრაფი ნახვა გაყოფილ ხედში
+settings-peek-split-pane = თავისი ჩარჩოს ზემოდან
+settings-peek-split-whole = მთელი გაყოფილი ხედის ზემოდან
 
 settings-shortcuts = კლავიატურის მალსახმობები
 settings-shortcuts-lead = აირჩიეთ მალსახმობი მის შესაცვლელად, შემდეგ დააჭირეთ სასურველ კლავიშებს: Ctrl ან Alt სხვა კლავიშთან ერთად, ან F-კლავიში. Backspace მალსახმობს მოაცილებს. ყველა ბრძანება ბრძანებების პალიტრაშიც (Ctrl+K) არის, მალსახმობით ან მის გარეშე.

@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = cô lập video toàn màn hình phóng to trình phát youtube video sandboxing full screen fullscreen
 settings-video-sandbox-name = Mặc định cô lập video trong thẻ thuộc màn hình chia
 settings-video-sandbox-about = Trong màn hình chia, video phát toàn màn hình chỉ lấp đầy ngăn của nó, không phải cả màn hình. Mỗi thẻ vẫn có thể đặt riêng: nhấp chuột phải vào thẻ › Cô lập video.
+settings-peek-split-row =
+    .data-keywords = xem nhanh liên kết khung nổi màn hình chia ngăn peek link card split pane
+settings-peek-split-name = Xem nhanh trong màn hình chia
+settings-peek-split-about = Liên kết được xem nhanh trong màn hình chia sẽ mở trong khung nổi trên ngăn chứa nó, hoặc trên toàn bộ màn hình chia
+settings-peek-split-choice =
+    .aria-label = Xem nhanh trong màn hình chia
+settings-peek-split-pane = Trên ngăn của nó
+settings-peek-split-whole = Trên toàn bộ màn hình chia
 
 settings-shortcuts = Phím tắt
 settings-shortcuts-lead = Chọn một phím tắt để thay đổi, rồi nhấn tổ hợp phím bạn muốn: Ctrl hoặc Alt cùng một phím, hoặc một phím F. Backspace để xóa phím tắt. Mọi lệnh cũng có trong bảng lệnh (Ctrl+K), dù có phím tắt hay không.

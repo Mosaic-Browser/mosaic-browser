@@ -233,6 +233,14 @@ settings-video-sandbox-row =
     .data-keywords = izolace videa celá obrazovka maximalizace youtube přehrávač video sandbox sandboxing full screen fullscreen
 settings-video-sandbox-name = Ve výchozím stavu izolovat videa v panelech v rozdělení
 settings-video-sandbox-about = Video přepnuté v rozdělení na celou obrazovku vyplní jen své podokno, ne celou obrazovku. Každý panel lze přesto nastavit zvlášť: klepněte na něj pravým tlačítkem › Izolace videa.
+settings-peek-split-row =
+    .data-keywords = náhled odkaz karta rozdělení podokno peek link card split pane
+settings-peek-split-name = Náhled odkazu v rozdělení
+settings-peek-split-about = Odkaz, na který nahlédnete v rozdělení, se otevře v kartě nad podoknem, ve kterém je, nebo nad celým rozdělením
+settings-peek-split-choice =
+    .aria-label = Náhled odkazu v rozdělení
+settings-peek-split-pane = Nad svým podoknem
+settings-peek-split-whole = Nad celým rozdělením
 
 settings-shortcuts = Klávesové zkratky
 settings-shortcuts-lead = Vyberte zkratku, kterou chcete změnit, a stiskněte požadované klávesy: Ctrl nebo Alt s klávesou, nebo klávesu F. Backspace zkratku odebere. Každý příkaz je také v paletě příkazů (Ctrl+K), s klávesami i bez nich.

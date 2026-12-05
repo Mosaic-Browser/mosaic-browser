@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = 視訊沙盒 影片 視訊 沙盒 全螢幕 最大化 播放器 youtube video sandboxing fullscreen
 settings-video-sandbox-name = 在分割畫面的分頁中預設使用視訊沙盒
 settings-video-sandbox-about = 分割畫面中的視訊進入全螢幕時，只會填滿所在的窗格，而不是整個螢幕。每個分頁仍可個別設定：在分頁上按右鍵 › 視訊沙盒。
+settings-peek-split-row =
+    .data-keywords = 速覽 鏈結 卡片 分割畫面 窗格 peek link card split pane
+settings-peek-split-name = 分割畫面中的速覽
+settings-peek-split-about = 在分割畫面中速覽的鏈結，會在所在窗格上方的卡片中開啟，或在整個分割畫面上方開啟
+settings-peek-split-choice =
+    .aria-label = 分割畫面中的速覽
+settings-peek-split-pane = 在所在窗格上方
+settings-peek-split-whole = 在整個分割畫面上方
 
 settings-shortcuts = 鍵盤快速鍵
 settings-shortcuts-lead = 選擇要變更的快速鍵，然後按下想要的按鍵：Ctrl 或 Alt 加上一個按鍵，或是一個 F 鍵。按 Backspace 可移除快速鍵。所有命令也都在命令面板（Ctrl+K）中，無論有沒有快速鍵。

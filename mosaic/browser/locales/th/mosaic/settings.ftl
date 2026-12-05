@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = แซนด์บ็อกซ์วิดีโอ วิดีโอ เต็มหน้าจอ ขยายใหญ่สุด เครื่องเล่น video sandboxing full screen fullscreen maximize youtube player
 settings-video-sandbox-name = แซนด์บ็อกซ์วิดีโอในแท็บมุมมองแยกเป็นค่าเริ่มต้น
 settings-video-sandbox-about = วิดีโอที่แสดงเต็มหน้าจอในมุมมองแยกจะเต็มเฉพาะบานหน้าต่างของตัวเอง ไม่ใช่ทั้งหน้าจอ แต่ละแท็บยังตั้งค่าแยกได้: คลิกขวาที่แท็บ › แซนด์บ็อกซ์วิดีโอ
+settings-peek-split-row =
+    .data-keywords = ดูตัวอย่าง ลิงก์ การ์ด มุมมองแยก บานหน้าต่าง peek link card split pane
+settings-peek-split-name = ดูตัวอย่างลิงก์ในมุมมองแยก
+settings-peek-split-about = ลิงก์ที่ดูตัวอย่างในมุมมองแยกจะเปิดในการ์ดเหนือบานหน้าต่างที่ลิงก์อยู่ หรือเหนือมุมมองแยกทั้งหมด
+settings-peek-split-choice =
+    .aria-label = ดูตัวอย่างลิงก์ในมุมมองแยก
+settings-peek-split-pane = เหนือบานหน้าต่างของลิงก์
+settings-peek-split-whole = เหนือมุมมองแยกทั้งหมด
 
 settings-shortcuts = แป้นพิมพ์ลัด
 settings-shortcuts-lead = เลือกแป้นพิมพ์ลัดเพื่อเปลี่ยน แล้วกดปุ่มที่คุณต้องการ: Ctrl หรือ Alt ร่วมกับปุ่มอื่น หรือปุ่ม F ปุ่ม Backspace จะลบแป้นพิมพ์ลัดออก ทุกคำสั่งยังอยู่ในแผงคำสั่ง (Ctrl+K) ไม่ว่าจะมีแป้นพิมพ์ลัดหรือไม่

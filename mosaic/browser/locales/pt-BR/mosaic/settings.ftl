@@ -229,6 +229,14 @@ settings-video-sandbox-row =
     .data-keywords = vídeo sandbox isolar tela cheia tela inteira maximizar youtube player fullscreen
 settings-video-sandbox-name = Usar sandbox de vídeo por padrão em abas divididas
 settings-video-sandbox-about = Um vídeo que vai para tela cheia em uma divisão ocupa só o painel dele, não a tela inteira. Qualquer aba ainda pode ter sua própria configuração: clique com o botão direito nela › Sandbox de vídeo.
+settings-peek-split-row =
+    .data-keywords = espiar link cartão divisão painel visão dividida peek card split pane
+settings-peek-split-name = Espiar links em uma divisão
+settings-peek-split-about = Um link que você espia em uma divisão abre em um cartão sobre o painel em que ele está, ou sobre a divisão inteira
+settings-peek-split-choice =
+    .aria-label = Espiar links em uma divisão
+settings-peek-split-pane = Sobre o painel dele
+settings-peek-split-whole = Sobre a divisão inteira
 
 settings-shortcuts = Atalhos de teclado
 settings-shortcuts-lead = Escolha um atalho para alterá-lo e pressione as teclas que quiser: Ctrl ou Alt com uma tecla, ou uma tecla F. Backspace o remove. Todos os comandos também estão na paleta de comandos (Ctrl+K), com ou sem teclas.

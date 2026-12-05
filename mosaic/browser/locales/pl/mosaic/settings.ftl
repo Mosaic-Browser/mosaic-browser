@@ -233,6 +233,14 @@ settings-video-sandbox-row =
     .data-keywords = wideo film filmy w obrębie karty piaskownica pełny ekran tryb pełnoekranowy maksymalizacja youtube odtwarzacz video sandbox fullscreen
 settings-video-sandbox-name = Domyślnie utrzymuj wideo w obrębie karty w widoku podzielonym
 settings-video-sandbox-about = Film przełączony na pełny ekran w widoku podzielonym wypełnia tylko swoje okienko, a nie cały ekran. Każdą kartę nadal można ustawić osobno: kliknij ją prawym przyciskiem › Wideo w obrębie karty.
+settings-peek-split-row =
+    .data-keywords = podgląd podejrzyj odnośnik widok podzielony okienko peek link card split pane
+settings-peek-split-name = Podgląd odnośnika w widoku podzielonym
+settings-peek-split-about = Odnośnik podejrzany w widoku podzielonym otwiera się w podglądzie nad okienkiem, w którym się znajduje, albo nad całym widokiem podzielonym
+settings-peek-split-choice =
+    .aria-label = Podgląd odnośnika w widoku podzielonym
+settings-peek-split-pane = Nad swoim okienkiem
+settings-peek-split-whole = Nad całym widokiem podzielonym
 
 settings-shortcuts = Skróty klawiaturowe
 settings-shortcuts-lead = Wybierz skrót, aby go zmienić, a następnie naciśnij wybrane klawisze: Ctrl lub Alt z innym klawiszem albo klawisz F. Backspace usuwa skrót. Każde polecenie, ze skrótem lub bez, jest też dostępne w palecie poleceń (Ctrl+K).

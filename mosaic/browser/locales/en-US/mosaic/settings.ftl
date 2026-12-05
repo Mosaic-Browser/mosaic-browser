@@ -273,6 +273,16 @@ settings-video-sandbox-row =
 settings-video-sandbox-name = Sandbox videos by default in split tabs
 # “Video sandboxing”: the item in a tab's menu.
 settings-video-sandbox-about = A video going full screen in a split fills only its pane, not the whole screen. Any tab can still be set its own way: right-click it › Video sandboxing.
+# A link’s peek (Shift+click on a link, or “Peek at link”) in a split: the
+# card it opens in is over the pane its link is in, or over the whole split.
+settings-peek-split-row =
+    .data-keywords = peek link card preview split pane whole shift click
+settings-peek-split-name = Peek in a split
+settings-peek-split-about = A link you peek at in a split opens in a card over the pane it’s in, or over the whole split
+settings-peek-split-choice =
+    .aria-label = Peek in a split
+settings-peek-split-pane = Over its pane
+settings-peek-split-whole = Over the whole split
 
 ## Keyboard shortcuts. A command's keys are written as they're pressed
 ## (Ctrl+Shift+K); $keys: one shortcut, or several (Ctrl+T, Ctrl+N);

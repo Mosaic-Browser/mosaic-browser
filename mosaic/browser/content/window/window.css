@@ -274,7 +274,8 @@
 /* A link's peek (peek.mjs): the page it's over dimmed (the shade, cut out
    where the card is, so what's pressed there is the card's), and the card's
    bar along its top, over its page. Over the pages and what hangs from
-   them, under the pane bars and the menus. */
+   them, under the pane bars and the menus. (One over a whole split: the
+   panes' bars under it too, below.) */
 .pb-peek-shade,
 .pb-peek-bar {
   position: fixed;
@@ -492,6 +493,11 @@
 }
 .pb-view[data-layer="bar"] {
   z-index: 3;
+}
+/* A pinned pane bar while a link's peek is up over the whole split
+   (pane-bars.mjs: tuckBars): under the card and its shade, as the pages are. */
+.pb-view[data-layer="bar"][data-under-peek] {
+  z-index: 0;
 }
 .pb-view[data-layer="preview"] {
   z-index: 4;

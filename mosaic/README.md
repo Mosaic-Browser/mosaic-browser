@@ -240,7 +240,14 @@ A browser built for heavy multitasking, and for security, on Firefox:
   reader view...) puts it away first; any other (another tab, a new one)
   leaves it. Its page is a hidden tab of Firefox's, out of the strip and
   the session, never unloaded while it waits, in the sandbox of the page it
-  came from.
+  came from. In a split it's over the pane its link is in, or, set so in
+  Settings > Tabs and panes ("Peek in a split", `peekInSplit`: "Over its
+  pane", "Over the whole split"), over the whole split: one at a time
+  then, the last opened of the split's (another waits out of sight, up
+  once that's put away), still its tab's. Under it the panes' bars are out
+  of its way (`tuckBars`): a pinned one stays, under its shade as the
+  pages are, the rest go, and the pointer brings none out nor focuses a
+  pane; a pane's address bar typed in puts it away.
 - **Find in all open tabs** (Ctrl+Shift+F; `window/find-all.mjs`): what's
   typed is looked for in every tab of the window, and every match listed
   under its tab's title, in the words round it (the palette's view, as a
@@ -706,8 +713,8 @@ loaded in the order `settings.html` lists them. What the others share:
 | `address-bar.mjs` | The address bar's engine menu and suggestions. |
 | `tooltips.mjs` | Hints for buttons; the full-screen notice. |
 | `previews.mjs` | Tab hover cards: a picture of the page and its memory. |
-| `pane-bars.mjs` | Each pane's bar: shown by the pointer, pinned; the pane under the pointer focused. In a narrow pane its address bar keeps room (ui/pane.js: fitBar): what's around it goes in order (its own small buttons, Forward with nowhere to go, extensions, splitting, keeping the bar out, closing the pane, downloads) to the top of its menu, and narrower still, typed in, it opens across the whole bar. |
-| `peek.mjs` | A link's peek: its page in a card over the page it was clicked in (a hidden tab of Firefox's), kept with that tab until it's put away (out of sight while another tab's in front), its link copied, or made a tab or a pane, from its bar. |
+| `pane-bars.mjs` | Each pane's bar: shown by the pointer, pinned; the pane under the pointer focused; out of the way of a link's peek over the whole split (tuckBars). In a narrow pane its address bar keeps room (ui/pane.js: fitBar): what's around it goes in order (its own small buttons, Forward with nowhere to go, extensions, splitting, keeping the bar out, closing the pane, downloads) to the top of its menu, and narrower still, typed in, it opens across the whole bar. |
+| `peek.mjs` | A link's peek: its page in a card over the page it was clicked in (a hidden tab of Firefox's), kept with that tab until it's put away (out of sight while another tab's in front), its link copied, or made a tab or a pane, from its bar. In a split, over its pane, or the whole split (Settings: peekInSplit). |
 | `kept-sandboxes.mjs` | Saved sandboxes in a window: one saved (its name asked), renamed or deleted (asked first); those of a tab's site, for "Sandbox this tab", and its page opened again in one; which one a tab's in, for its mark. |
 | `snap.mjs` | Snap layouts. |
 | `find.mjs` | Find in page. |

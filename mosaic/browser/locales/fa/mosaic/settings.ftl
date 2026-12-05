@@ -221,6 +221,14 @@ settings-video-sandbox-row =
     .data-keywords = ویدیو محصورسازی تمام‌صفحه تمام صفحه بزرگ کردن یوتیوب پخش‌کننده video sandboxing fullscreen youtube
 settings-video-sandbox-name = محصورسازی پیش‌فرض ویدیوها در زبانه‌های تقسیم‌شده
 settings-video-sandbox-about = ویدیویی که در نمای تقسیم‌شده تمام‌صفحه می‌شود، فقط قاب خودش را پر می‌کند، نه کل صفحه نمایش را. هر زبانه را همچنان می‌توان جداگانه تنظیم کرد: روی آن راست‌کلیک کنید › محصورسازی ویدیو.
+settings-peek-split-row =
+    .data-keywords = نگاه سریع پیوند کارت نمای تقسیم‌شده قاب peek link card split pane
+settings-peek-split-name = نگاه سریع در نمای تقسیم‌شده
+settings-peek-split-about = پیوندی که در نمای تقسیم‌شده به آن نگاه سریع می‌کنید در کارتی روی قابی که در آن است باز می‌شود، یا روی کل نمای تقسیم‌شده
+settings-peek-split-choice =
+    .aria-label = نگاه سریع در نمای تقسیم‌شده
+settings-peek-split-pane = روی قاب خودش
+settings-peek-split-whole = روی کل نمای تقسیم‌شده
 
 settings-shortcuts = میان‌برهای صفحه‌کلید
 settings-shortcuts-lead = یک میان‌بر را انتخاب کنید تا آن را تغییر دهید، سپس کلیدهای دلخواه را فشار دهید: Ctrl یا Alt همراه با یک کلید، یا یکی از کلیدهای F. Backspace آن را برمی‌دارد. همه فرمان‌ها، چه کلید داشته باشند چه نه، در پالت فرمان (Ctrl+K) هم هستند.

@@ -236,6 +236,14 @@ settings-video-sandbox-row =
     .data-keywords = عزل الفيديو فيديو ملء الشاشة تكبير يوتيوب مشغل video sandboxing full screen fullscreen youtube
 settings-video-sandbox-name = اعزل مقاطع الفيديو مبدئيًا في الألسنة المقسّمة
 settings-video-sandbox-about = مقطع الفيديو الذي ينتقل إلى ملء الشاشة في عرض مقسّم يملأ جزأه فقط، لا الشاشة كلها. ولا يزال بإمكانك ضبط أي لسان على حدة: انقر عليه بزر الفأرة الأيمن › عزل الفيديو.
+settings-peek-split-row =
+    .data-keywords = إلقاء نظرة رابط بطاقة معاينة عرض مقسّم جزء peek link card split pane
+settings-peek-split-name = إلقاء نظرة في العرض المقسّم
+settings-peek-split-about = الرابط الذي تلقي نظرة عليه في عرض مقسّم يُفتح في بطاقة فوق الجزء الذي هو فيه، أو فوق العرض المقسّم كله
+settings-peek-split-choice =
+    .aria-label = إلقاء نظرة في العرض المقسّم
+settings-peek-split-pane = فوق جزئه
+settings-peek-split-whole = فوق العرض المقسّم كله
 
 settings-shortcuts = اختصارات لوحة المفاتيح
 settings-shortcuts-lead = اختر اختصارًا لتغييره، ثم اضغط المفاتيح التي تريدها: Ctrl أو Alt مع مفتاح، أو مفتاحًا من F1 إلى F12. يزيله Backspace. كل أمر موجود أيضًا في لوحة الأوامر (Ctrl+K)، سواء كان له اختصار أم لا.
