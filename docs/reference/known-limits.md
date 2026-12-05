@@ -8,7 +8,7 @@ What Mosaic Browser doesn't do yet, or does in a way worth knowing about. If som
 
 ## It's young
 
-Mosaic Browser is a young project, and its releases so far are experimental. Its newest features have had less use than its oldest.
+Mosaic Browser is a young project: its releases before 1.0 were experimental, and its newest features have had less use than its oldest.
 
 - It's built on Firefox's current release, and takes Mozilla's security fixes with each new Firefox version.
 - Its own code has been reviewed for security several times. What each review found, and what was fixed, is in the [release notes](/reference/release-notes).

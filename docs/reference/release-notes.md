@@ -8,7 +8,7 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 ## The latest version
 
-**0.8.15**, on Firefox 161.0.1. To see which version you have: Settings > About.
+**1.0**, on Firefox 161.0.1. To see which version you have: Settings > About.
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
 
@@ -31,6 +31,14 @@ Since 0.7.23 Windows Hello unlocking is set up a safer way, so the old setup is 
 :::
 
 Everything else moves over by itself, whatever version you're coming from: run the new installer over your copy, and it keeps your profile.
+
+## 1.0
+
+The first release from the project's one home: its code, its documentation and its releases are all at [Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser).
+
+| Version | Date | Firefox | What changed |
+|---|---|---|---|
+| 1.0 | 2026-12-05 | 161.0.1 | **A peek stays with its tab**: switch to another tab and the card is there when you come back; each pane of a split can have its own. **Peek in a split**: a link's peek opens over the pane it's in, or over the whole split (Settings > Tabs and panes). **The print dialog in Mosaic's own look.** No sliver of the page underneath at the ends of a peek's bar. |
 
 ## 0.8
 
@@ -118,7 +126,7 @@ Profiles and tab groups, the rename all the way through, the new vault, and two 
 
 ## How versions are numbered
 
-- **The first two numbers** (0.8) mark a run of releases; **the third** (0.8.15) counts the releases within it.
+- **The first two numbers** (1.0, 0.8) mark a run of releases; **the third** (0.8.15) counts the releases within it.
 - Each release says which **Firefox** it's built on. A new Firefox version brings Mozilla's security fixes with it.
 
 ## How releases are made trustworthy

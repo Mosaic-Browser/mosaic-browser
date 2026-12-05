@@ -46,8 +46,8 @@ Nothing else has to be installed first. Tor (for private tabs with Tor) and Tran
 
 The search box at the top looks through every page.
 
-## An experimental release
+## A young project
 
-Mosaic Browser is still before 1.0. What's been in it longest is the best tested; newer features have had less use. The [known limits](/reference/known-limits) page says what isn't finished, and the [release notes](/reference/release-notes) say what changed in each version.
+Mosaic Browser reached 1.0 in December 2026; the releases before it were experimental. What's been in it longest is the best tested; newer features have had less use. The [known limits](/reference/known-limits) page says what isn't finished, and the [release notes](/reference/release-notes) say what changed in each version.
 
 If something breaks, looks wrong or reads wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).

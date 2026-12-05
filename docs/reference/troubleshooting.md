@@ -189,7 +189,7 @@ Your own profile isn't touched by this, and the new one can be deleted afterward
 
 [Open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues) on GitHub. It helps to say:
 
-- **The version**: Settings > About ("Version 0.8.15 · Firefox 161.0.1").
+- **The version**: Settings > About ("Version 1.0 · Firefox 161.0.1").
 - **Your Windows version.**
 - **What you did, what you expected, and what happened**, step by step.
 - **The site**, if it's about one, and whether it works with shields down.
