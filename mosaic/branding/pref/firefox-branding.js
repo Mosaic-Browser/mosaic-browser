@@ -24,7 +24,7 @@ pref("app.update.interval", 86400); // 24 hours
 pref("mosaic.update.checkOnLaunch", true); // (and soon after every launch, a newer one told of in a popup: Settings > About)
 pref("app.update.url.manual", "https://github.com/Mosaic-Browser/mosaic-browser/releases");
 pref("app.update.url.details", "https://github.com/Mosaic-Browser/mosaic-browser/releases");
-pref("mosaic.version", "0.8.15");
+pref("mosaic.version", "1.0");
 
 // ---- Starting up -------------------------------------------------------
 // Continue where you left off (Settings > On startup), each tab asleep until
