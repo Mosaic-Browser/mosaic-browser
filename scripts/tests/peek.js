@@ -35,6 +35,8 @@ module.exports = [
        const inside = (r, o) => r.left >= o.x - 1 && r.top >= o.y - 1 && r.right <= o.x + o.width + 1 && r.bottom <= o.y + o.height + 1;
        expect(shade?.isConnected && !shade.hidden && bar?.isConnected && !bar.hidden, 'no shade or bar');
        expect(panel.classList.contains('pb-shown') && inside(panel.getBoundingClientRect(), rect) && inside(bar.getBoundingClientRect(), rect), 'the card not over its page');
+       // (Its page square where its bar ends, round at the card's bottom: nothing of the page under shows between them.)
+       expect(Math.abs(panel.getBoundingClientRect().top - bar.getBoundingClientRect().bottom) <= 1 && getComputedStyle(panel).clipPath === 'inset(0px round 0px 0px 8px 8px)' && getComputedStyle(panel).getPropertyValue('--pb-radius') === '0px', 'its page’s corners: ' + getComputedStyle(panel).clipPath);
        expect(bar.querySelector('.pb-peek-tab').textContent.trim() === 'Open as a tab' && bar.querySelector('.pb-peek-close').getAttribute('aria-label'), 'its bar has no words: ' + bar.textContent);
        // Esc.
        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));

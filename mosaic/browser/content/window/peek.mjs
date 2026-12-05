@@ -213,9 +213,11 @@ export const part = {
       }
       peek.up = true;
       this.showBrowsers([tab.gtab]);
-      this.placePage(tab, at.page, RADIUS);
+      // (Its page's top corners square, where its bar ends: the page under
+      // would show round them. The bottom two are the card's.)
+      this.placePage(tab, at.page, 0);
       const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
-      if (panel) panel.style.zIndex = "1";
+      if (panel) Object.assign(panel.style, { zIndex: "1", clipPath: `inset(0 round 0 0 ${RADIUS}px ${RADIUS}px)` });
       // (The shade over the whole pane, cut out where the card is: what's
       // pressed there is the card's.)
       const { pane, card } = at;
