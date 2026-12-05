@@ -231,9 +231,16 @@ A browser built for heavy multitasking, and for security, on Firefox:
   look at without leaving. Esc, a click beside the card or Close tab puts it
   away; from its bar its address is copied (the page it's showing), or it
   becomes a tab, or a pane beside the page, as it is (not loaded again); a
-  narrow card's buttons are icons alone. Its page is a hidden tab of
-  Firefox's, out of the strip and the session, in the sandbox of the page
-  it came from.
+  narrow card's buttons are icons alone. A card is its tab's until it's put
+  away: another tab in front, it's out of sight with its tab, as it is
+  (what it was playing paused), and back over it when the tab shows again;
+  it goes with its tab. One to a tab, so a split's panes may each have one
+  up: the keyboard's (Esc, Close tab, the page's commands) are for the
+  focused pane's. A command for the page under it (the address bar, Find,
+  reader view...) puts it away first; any other (another tab, a new one)
+  leaves it. Its page is a hidden tab of Firefox's, out of the strip and
+  the session, never unloaded while it waits, in the sandbox of the page it
+  came from.
 - **Find in all open tabs** (Ctrl+Shift+F; `window/find-all.mjs`): what's
   typed is looked for in every tab of the window, and every match listed
   under its tab's title, in the words round it (the palette's view, as a
@@ -700,7 +707,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `tooltips.mjs` | Hints for buttons; the full-screen notice. |
 | `previews.mjs` | Tab hover cards: a picture of the page and its memory. |
 | `pane-bars.mjs` | Each pane's bar: shown by the pointer, pinned; the pane under the pointer focused. In a narrow pane its address bar keeps room (ui/pane.js: fitBar): what's around it goes in order (its own small buttons, Forward with nowhere to go, extensions, splitting, keeping the bar out, closing the pane, downloads) to the top of its menu, and narrower still, typed in, it opens across the whole bar. |
-| `peek.mjs` | A link's peek: its page in a card over the page it was clicked in (a hidden tab of Firefox's), its link copied, or made a tab or a pane, from its bar. |
+| `peek.mjs` | A link's peek: its page in a card over the page it was clicked in (a hidden tab of Firefox's), kept with that tab until it's put away (out of sight while another tab's in front), its link copied, or made a tab or a pane, from its bar. |
 | `kept-sandboxes.mjs` | Saved sandboxes in a window: one saved (its name asked), renamed or deleted (asked first); those of a tab's site, for "Sandbox this tab", and its page opened again in one; which one a tab's in, for its mark. |
 | `snap.mjs` | Snap layouts. |
 | `find.mjs` | Find in page. |

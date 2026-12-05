@@ -451,8 +451,8 @@ export const part = {
     this.layoutBars?.(showBars, panes, inset);
     this.placeSidebar?.();
     this.placeFind?.();
-    // (A link's peek, over the page it was opened from: ../peek.mjs.)
-    this.placePeek?.();
+    // (Links' peeks, each over the page it was opened from, while that shows: ../peek.mjs.)
+    this.placePeeks?.();
     this.sendState();
   },
 

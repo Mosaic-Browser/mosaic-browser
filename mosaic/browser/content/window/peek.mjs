@@ -6,11 +6,18 @@
  * its bar its address is copied, or it becomes a tab of its own, or a pane
  * beside the page it was opened from, as it is (not loaded again).
  *
+ * A card is its tab's: it stays over the tab it was opened from until it's
+ * put away. Another tab brought to the front (or another workspace), it
+ * goes out of sight with its tab, as it is (what it was playing paused),
+ * and is back over it when the tab shows again; its tab closed, it goes
+ * too. One to a tab: each pane of a split may have its own up, and what's
+ * done from the keyboard is for the one over the focused pane.
+ *
  * Its page is a tab of Firefox's, hidden from the strip and left out of the
  * session, as a sidebar site's is (sidebar/: marked the same way, so one
  * that came back with a closed window goes), in the sandbox of the page it
  * was opened from; the card's shade and bar are the window's own, drawn
- * over the pages (window.css). One at a time in a window.
+ * over the pages (window.css).
  * (Part of a window's Shell: shell.mjs.)
  */
 import { Mosaic, t, RADIUS, copyText } from "./common.mjs";
@@ -55,8 +62,43 @@ if (!ClickHandlerParent.prototype.pbPeeks) {
 
 export const part = {
   /**
+   * The card in front: the one up over the focused pane's tab, which Esc,
+   * Close tab and the page's commands are for. (The window's cards, each
+   * by the tab it's over, are `peeks`: { tab, host, url, up, shade, bar },
+   * `up` while it shows.)
+   *
+   * @returns {object|null} null if that tab has none up
+   */
+  get peek() {
+    return this.peekOver(this.focusedTab()?.id);
+  },
+
+  /**
+   * The card up over tab `hostId`'s page.
+   *
+   * @param {string} [hostId]
+   * @returns {object|null} null if it has none, or its card's out of sight
+   */
+  peekOver(hostId) {
+    const peek = this.peeks?.get(hostId);
+    return peek?.up ? peek : null;
+  },
+
+  /**
+   * The card whose page `tab` is.
+   *
+   * @param {object} tab a card's own tab
+   * @returns {object|null}
+   */
+  peekOfPage(tab) {
+    for (const peek of this.peeks?.values() ?? []) if (peek.tab === tab) return peek;
+    return null;
+  },
+
+  /**
    * A link of the page in `browser` (a tab's) to peek at: `url` in a card
-   * over that page. One clicked in the card itself loads in the card.
+   * over that page, in place of one that tab has. One clicked in a card
+   * itself loads in the card.
    *
    * @param {Element} browser
    * @param {string} url
@@ -69,8 +111,10 @@ export const part = {
     const gtab = this.gBrowser.getTabForBrowser(browser);
     const from = gtab && this.tabOf(gtab);
     if (!from || from.sidebarSite) return false;
-    if (this.peek && from === this.peek.tab) {
-      this.peek.url = url;
+    if (from.peek) {
+      const own = this.peekOfPage(from);
+      if (!own) return false;
+      own.url = url;
       this.load(from, url, { fromPage: true });
       return true;
     }
@@ -78,7 +122,8 @@ export const part = {
   },
 
   /**
-   * `url` in a card over `host`'s page, in place of one that's up.
+   * `url` in a card over `host`'s page, in place of one it has; its pane the
+   * focused one, in a split.
    *
    * @param {object} host the tab it's opened from, which must be showing
    * @param {string} url
@@ -86,7 +131,8 @@ export const part = {
    */
   openPeek(host, url) {
     if (!this.peekRectOver(host.id)) return false;
-    this.closePeek({ refocus: false });
+    const before = this.peeks?.get(host.id);
+    if (before) this.closePeek({ peek: before, refocus: false });
     let gtab;
     this.sidebarOpening = true; // (not placed in the strip: onTabOpen leaves it be)
     try {
@@ -101,16 +147,27 @@ export const part = {
     this.gBrowser.hideTab(gtab);
     const tab = { id: `t${Mosaic.ids.tab++}`, gtab, owner: this, peek: true, hibernating: false, hiddenAt: 0, volume: 1, homeInSplit: null, blockedPopups: [], asks: [], page: null };
     this.tabOfElement.set(gtab, tab);
-    this.peek = { tab, host: host.id, url, copiedUntil: 0 };
+    const peek = { tab, host: host.id, url, up: false, copiedUntil: 0, copiedTimer: 0, shade: null, bar: null };
+    this.makePeekParts(peek);
+    (this.peeks ??= new Map()).set(host.id, peek);
     this.peekKeys ??= (event) => {
-      if (event.key !== "Escape" || !this.peek || this.menu) return;
+      const front = event.key === "Escape" && !this.menu ? this.peek : null;
+      if (!front) return;
       event.preventDefault();
       event.stopPropagation();
-      this.closePeek();
+      this.closePeek({ peek: front });
     };
     this.window.addEventListener("keydown", this.peekKeys, true);
+    const layout = this.groupForTab(host.id)?.layout;
+    const pane = layout?.paneForTab(host.id);
+    const refocused = Boolean(pane) && layout.focusedPaneId !== pane.id;
+    if (refocused) {
+      layout.focusedPaneId = pane.id;
+      this.selectFocused();
+    }
     this.load(tab, url, { fromPage: true });
-    this.placePeek();
+    this.placePeeks();
+    if (refocused) this.sendState();
     try {
       gtab.linkedBrowser?.focus();
     } catch {}
@@ -118,7 +175,7 @@ export const part = {
   },
 
   /**
-   * Where the card goes: over the page of the pane showing tab `hostId`, in
+   * Where a card goes: over the page of the pane showing tab `hostId`, in
    * from its edges; null if that tab isn't showing, or its pane's too small.
    *
    * @param {string} hostId
@@ -137,54 +194,84 @@ export const part = {
   },
 
   /**
-   * The card put where it goes, as the window's laid out: its page, the
-   * shade round it and its bar; put away if the page it's over no longer
-   * shows (another tab's come to the front).
+   * The cards put where they go, as the window's laid out: each one's page,
+   * the shade round it and its bar, over its tab's page while that shows;
+   * out of sight while it doesn't (another tab's in front), kept as it is;
+   * put away once its tab's gone.
    */
-  placePeek() {
-    if (!this.peek) return;
-    const { tab, host } = this.peek;
-    if (tab.gtab.closing || !tab.gtab.isConnected) return void this.closePeek({ refocus: false });
-    const at = this.peekRectOver(host);
-    if (!at) return void this.closePeek({ refocus: false });
-    this.showBrowsers([tab.gtab]);
-    this.placePage(tab, at.page, RADIUS);
-    const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
-    if (panel) panel.style.zIndex = "1";
-    const { shade, bar } = this.peekParts();
-    // (The shade over the whole pane, cut out where the card is: what's
-    // pressed there is the card's.)
-    const { pane, card } = at;
-    const x = card.x - pane.x;
-    const y = card.y - pane.y;
-    const r = RADIUS;
-    const hole = `M${x + r} ${y}H${x + card.width - r}A${r} ${r} 0 0 1 ${x + card.width} ${y + r}V${y + card.height - r}A${r} ${r} 0 0 1 ${x + card.width - r} ${y + card.height}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + card.height - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
-    Object.assign(shade.style, { left: `${pane.x}px`, top: `${pane.y}px`, width: `${pane.width}px`, height: `${pane.height}px`, clipPath: `path(evenodd, "M0 0H${pane.width}V${pane.height}H0Z${hole}")` });
-    Object.assign(bar.style, { left: `${card.x}px`, top: `${card.y}px`, width: `${card.width}px`, height: `${BAR}px` });
-    shade.hidden = false;
-    bar.hidden = false;
-    this.renderPeek();
+  placePeeks() {
+    for (const peek of [...(this.peeks?.values() ?? [])]) {
+      const { tab, host, shade, bar } = peek;
+      if (tab.gtab.closing || !tab.gtab.isConnected || !this.tabs.has(host)) {
+        this.closePeek({ peek, refocus: false });
+        continue;
+      }
+      const at = this.peekRectOver(host);
+      if (!at) {
+        this.hidePeek(peek);
+        continue;
+      }
+      peek.up = true;
+      this.showBrowsers([tab.gtab]);
+      this.placePage(tab, at.page, RADIUS);
+      const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
+      if (panel) panel.style.zIndex = "1";
+      // (The shade over the whole pane, cut out where the card is: what's
+      // pressed there is the card's.)
+      const { pane, card } = at;
+      const x = card.x - pane.x;
+      const y = card.y - pane.y;
+      const r = RADIUS;
+      const hole = `M${x + r} ${y}H${x + card.width - r}A${r} ${r} 0 0 1 ${x + card.width} ${y + r}V${y + card.height - r}A${r} ${r} 0 0 1 ${x + card.width - r} ${y + card.height}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + card.height - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+      Object.assign(shade.style, { left: `${pane.x}px`, top: `${pane.y}px`, width: `${pane.width}px`, height: `${pane.height}px`, clipPath: `path(evenodd, "M0 0H${pane.width}V${pane.height}H0Z${hole}")` });
+      Object.assign(bar.style, { left: `${card.x}px`, top: `${card.y}px`, width: `${card.width}px`, height: `${BAR}px` });
+      shade.hidden = false;
+      bar.hidden = false;
+    }
+    this.renderPeeks();
   },
 
   /**
-   * The card's shade and bar, made the first time: the window's own, over
-   * the pages. The shade pressed puts the card away; the bar has what it's
-   * showing and its four buttons.
+   * A card out of sight, its tab no longer showing: its page, shade and bar
+   * hidden, as they are; what it was playing paused (nothing in the strip
+   * would say where the sound's from); the keyboard, if it was in it, to
+   * the page in front.
    *
-   * @returns {{ shade: HTMLElement, bar: HTMLElement }}
+   * @param {object} peek
    */
-  peekParts() {
-    if (this.peekShade) return { shade: this.peekShade, bar: this.peekBar };
+  hidePeek(peek) {
+    if (!peek.up) return;
+    const active = this.document.activeElement;
+    const hadKeyboard = Boolean(active) && (active === peek.tab.gtab.linkedBrowser || peek.bar.contains(active));
+    peek.up = false;
+    peek.shade.hidden = true;
+    peek.bar.hidden = true;
+    this.hidePage(peek.tab);
+    try {
+      const controller = peek.tab.gtab.linkedBrowser?.browsingContext?.mediaController;
+      if (controller && (controller.isPlaying || peek.tab.gtab.soundPlaying)) controller.pause("user");
+    } catch {}
+    if (hadKeyboard && !this.window.closed) this.focusPage();
+  },
+
+  /**
+   * A card's shade and bar, made with it: the window's own, over the pages.
+   * The shade pressed puts the card away; the bar has what it's showing and
+   * its four buttons.
+   *
+   * @param {object} peek given its `shade` and `bar`
+   */
+  makePeekParts(peek) {
     const doc = this.document;
     const shade = doc.createElementNS(HTML, "div");
-    shade.id = "pb-peek-shade";
+    shade.className = "pb-peek-shade";
     shade.hidden = true;
     shade.addEventListener("mousedown", (event) => {
       event.preventDefault();
-      this.closePeek();
+      this.closePeek({ peek });
     });
     const bar = doc.createElementNS(HTML, "div");
-    bar.id = "pb-peek-bar";
+    bar.className = "pb-peek-bar";
     bar.hidden = true;
     bar.setAttribute("role", "toolbar");
     const title = doc.createElementNS(HTML, "span");
@@ -205,68 +292,71 @@ export const part = {
     };
     bar.append(
       title,
-      button("copy", "copy", () => this.copyPeekLink()),
-      button("tab", "tab", () => this.promotePeek("tab")),
-      button("split", "split", () => this.promotePeek("split")),
-      button("close", "close", () => this.closePeek()),
+      button("copy", "copy", () => this.copyPeekLink(peek)),
+      button("tab", "tab", () => this.promotePeek("tab", peek)),
+      button("split", "split", () => this.promotePeek("split", peek)),
+      button("close", "close", () => this.closePeek({ peek })),
     );
     this.viewHost.append(shade, bar);
-    this.peekShade = shade;
-    this.peekBar = bar;
-    return { shade, bar };
+    peek.shade = shade;
+    peek.bar = bar;
   },
 
   /**
-   * The card's bar as things are: whose page it shows (its title, or its
-   * address while it has none), and its buttons' words in the interface's
-   * language. As the window's state is sent.
+   * The bars of the cards that are up, as things are: whose page each shows
+   * (its title, or its address while it has none), and its buttons' words
+   * in the interface's language. As the window's state is sent.
    */
-  renderPeek() {
-    if (!this.peek || !this.peekBar || this.peekBar.hidden) return;
-    const { tab } = this.peek;
-    const url = this.urlOf(tab);
-    const title = this.titleOf(tab);
-    const shown = (title && title !== "about:blank" ? title : "") || (/^https?:/i.test(url) ? url.replace(/^https?:\/\/(www\.)?/i, "") : "") || tab.torWaiting || "";
-    const set = (selector, text, label = text) => {
-      const el = this.peekBar.querySelector(selector);
-      const span = el.matches("span") ? el : el.querySelector("span");
-      if (span.textContent !== text) span.textContent = text;
-      if (el !== span && el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
-    };
-    set(".pb-peek-title", shown);
-    set(".pb-peek-copy", t(this.peek.copiedUntil > Date.now() ? "shell-peek-copied" : "shell-peek-copy"));
-    set(".pb-peek-tab", t("shell-peek-tab"));
-    set(".pb-peek-split", t("shell-peek-split"));
-    set(".pb-peek-close", "", t("shell-peek-close"));
+  renderPeeks() {
+    for (const peek of this.peeks?.values() ?? []) {
+      if (!peek.up) continue;
+      const { tab, bar } = peek;
+      const url = this.urlOf(tab);
+      const title = this.titleOf(tab);
+      const shown = (title && title !== "about:blank" ? title : "") || (/^https?:/i.test(url) ? url.replace(/^https?:\/\/(www\.)?/i, "") : "") || tab.torWaiting || "";
+      const set = (selector, text, label = text) => {
+        const el = bar.querySelector(selector);
+        const span = el.matches("span") ? el : el.querySelector("span");
+        if (span.textContent !== text) span.textContent = text;
+        if (el !== span && el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
+      };
+      set(".pb-peek-title", shown);
+      set(".pb-peek-copy", t(peek.copiedUntil > Date.now() ? "shell-peek-copied" : "shell-peek-copy"));
+      set(".pb-peek-tab", t("shell-peek-tab"));
+      set(".pb-peek-split", t("shell-peek-split"));
+      set(".pb-peek-close", "", t("shell-peek-close"));
+    }
   },
 
   /**
-   * The card's address copied: the page it's showing (the link's, while
-   * it's yet to load), kept out of Windows' clipboard history from a
-   * private tab, as a link's menu copies. "Copied" on the button a moment.
+   * A card's address copied: the page it's showing (the link's, while it's
+   * yet to load), kept out of Windows' clipboard history from a private
+   * tab, as a link's menu copies. "Copied" on the button a moment.
+   *
+   * @param {object|null} [peek] the card; the one in front if not given
    */
-  copyPeekLink() {
-    const peek = this.peek;
+  copyPeekLink(peek = this.peek) {
     if (!peek) return;
     const url = this.urlOf(peek.tab);
     copyText(/^https?:/i.test(url) ? url : peek.url, this.private || Boolean(this.sandboxOf(peek.tab)?.private));
     peek.copiedUntil = Date.now() + COPIED_SHOWN;
-    this.renderPeek();
-    clearTimeout(this.peekCopiedTimer);
-    this.peekCopiedTimer = setTimeout(() => this.renderPeek(), COPIED_SHOWN);
+    this.renderPeeks();
+    clearTimeout(peek.copiedTimer);
+    peek.copiedTimer = setTimeout(() => this.renderPeeks(), COPIED_SHOWN);
   },
 
   /**
-   * The card put away: its tab closed, the shade and bar hidden, and the
-   * keyboard back in the page it was over.
+   * A card put away: its tab closed, its shade and bar gone, and the
+   * keyboard back in the page it was over (if it was up).
    *
    * @param {object} [options]
+   * @param {object|null} [options.peek] the card; the one in front if not given
    * @param {boolean} [options.refocus=true] false: the keyboard's left where it is
    */
-  closePeek({ refocus = true } = {}) {
-    const peek = this.peek;
+  closePeek({ peek = this.peek, refocus = true } = {}) {
     if (!peek) return;
-    this.dropPeek();
+    const wasUp = peek.up;
+    this.dropPeek(peek);
     const { gtab } = peek.tab;
     this.tabOfElement.delete(gtab);
     try {
@@ -274,40 +364,48 @@ export const part = {
     } catch (error) {
       console.error("Mosaic Browser: a peek's tab, closing", error);
     }
-    if (refocus && !this.window.closed) this.focusPage();
-  },
-
-  /** No card any more: its shade and bar hidden, its key let go of. (Its tab is the caller's to deal with.) */
-  dropPeek() {
-    this.peek = null;
-    if (this.peekKeys) this.window.removeEventListener("keydown", this.peekKeys, true);
-    if (this.peekShade) this.peekShade.hidden = true;
-    if (this.peekBar) this.peekBar.hidden = true;
+    if (refocus && wasUp && !this.window.closed) this.focusPage();
   },
 
   /**
-   * Firefox closed the card's tab itself (an extension, say): there's no
+   * A card no more: its shade and bar gone, and Esc let go of once there's
+   * none left. (Its tab is the caller's to deal with.)
+   *
+   * @param {object} peek
+   */
+  dropPeek(peek) {
+    if (this.peeks?.get(peek.host) === peek) this.peeks.delete(peek.host);
+    peek.up = false;
+    clearTimeout(peek.copiedTimer);
+    peek.shade.remove();
+    peek.bar.remove();
+    if (!this.peeks?.size && this.peekKeys) this.window.removeEventListener("keydown", this.peekKeys, true);
+  },
+
+  /**
+   * Firefox closed a card's tab itself (an extension, say): there's no such
    * card any more.
    *
    * @param {Element} gtab
    */
   onPeekTabClose(gtab) {
+    const peek = this.peekOfPage(this.tabOfElement.get(gtab));
     this.tabOfElement.delete(gtab);
-    if (this.peek?.tab.gtab === gtab) this.dropPeek();
+    if (peek) this.dropPeek(peek);
   },
 
   /**
-   * The card's page made a tab of the window's, as it is: one of its own
+   * A card's page made a tab of the window's, as it is: one of its own
    * after the tab it was opened from, in front (`where` "tab"), or a pane
    * beside that tab's (a tab in its pane, where there's no room for
    * another).
    *
    * @param {string} where "tab" or "split"
+   * @param {object|null} [peek] the card; the one in front if not given
    */
-  promotePeek(where) {
-    const peek = this.peek;
+  promotePeek(where, peek = this.peek) {
     if (!peek) return;
-    this.dropPeek();
+    this.dropPeek(peek);
     const { gtab } = peek.tab;
     delete gtab.pbPeek;
     try {
@@ -346,12 +444,14 @@ export const part = {
   },
 
   /**
-   * The card's page, for Firefox to keep active while it's up.
+   * The pages of the cards that are up, for Firefox to keep active while
+   * they are.
    *
-   * @returns {Element[]} its <browser>, or none
+   * @returns {Element[]} their <browser>s
    */
   peekBrowsers() {
-    const browser = this.peek?.tab.gtab.linkedBrowser;
-    return browser ? [browser] : [];
+    const browsers = [];
+    for (const peek of this.peeks?.values() ?? []) if (peek.up && peek.tab.gtab.linkedBrowser) browsers.push(peek.tab.gtab.linkedBrowser);
+    return browsers;
   },
 };

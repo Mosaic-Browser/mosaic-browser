@@ -38,8 +38,9 @@ export const part = {
   },
 
   /**
-   * The keyboard to the page of the tab in front: to its dialog, if one's up
-   * there; to its Wake up button, if it's held resting.
+   * The keyboard to the page of the tab in front: to the card over it, if a
+   * link's peek is up there; to its dialog, if one's up there; to its Wake
+   * up button, if it's held resting.
    *
    * @returns {*} nothing of use
    */
@@ -48,6 +49,9 @@ export const part = {
     if (!tab) return;
     this.focusTarget = null;
     this.selectFocused();
+    // (A link's peek up over it, ../peek.mjs: the card's page, the one to be typed in.)
+    const card = this.peekOver?.(tab.id)?.tab.gtab.linkedBrowser;
+    if (card) return void card.focus();
     // (Held resting: its card's Wake up button.)
     const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
     const wake = this.holdsRest?.(tab) && panel?.querySelector(":scope > .pb-rest-cover .pb-rest-wake");

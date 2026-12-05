@@ -30,17 +30,16 @@ module.exports = [
        expect(s.urlOf(a).startsWith('data:'), 'the page it was clicked in went there');
        expect(peek.host === a.id && peek.tab.gtab.hidden && !s.tabs.has(peek.tab.id) && !s.groups.some((g) => g.layout.tabs().includes(peek.tab.id)), 'its tab in the strip');
        expect(s.isSiteTab(peek.tab.gtab), 'its tab would be kept with the session');
-       const shade = document.getElementById('pb-peek-shade');
-       const bar = document.getElementById('pb-peek-bar');
+       const { shade, bar } = peek;
        const panel = document.getElementById(peek.tab.gtab.linkedPanel);
        const inside = (r, o) => r.left >= o.x - 1 && r.top >= o.y - 1 && r.right <= o.x + o.width + 1 && r.bottom <= o.y + o.height + 1;
-       expect(shade && !shade.hidden && bar && !bar.hidden, 'no shade or bar');
+       expect(shade?.isConnected && !shade.hidden && bar?.isConnected && !bar.hidden, 'no shade or bar');
        expect(panel.classList.contains('pb-shown') && inside(panel.getBoundingClientRect(), rect) && inside(bar.getBoundingClientRect(), rect), 'the card not over its page');
        expect(bar.querySelector('.pb-peek-tab').textContent.trim() === 'Open as a tab' && bar.querySelector('.pb-peek-close').getAttribute('aria-label'), 'its bar has no words: ' + bar.textContent);
        // Esc.
        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
        await until(() => !s.peek, 3000).catch(() => expect(false, 'Esc left it up'));
-       expect(shade.hidden && bar.hidden && !peek.tab.gtab.isConnected && s.tabs.has(a.id) && s.urlOf(a).startsWith('data:'), 'not put away whole');
+       expect(!shade.isConnected && !bar.isConnected && !document.querySelector('.pb-peek-shade, .pb-peek-bar') && !peek.tab.gtab.isConnected && s.tabs.has(a.id) && s.urlOf(a).startsWith('data:'), 'not put away whole');
        // Close tab closes the card, not the page under it.
        expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?peeked') === true, 'not opened from the menu’s way');
        s.runCommand('close-tab');
@@ -81,7 +80,7 @@ module.exports = [
      try {
        s.showTab(a);
        await until(() => s.urlOf(a).startsWith('data:') && !a.gtab.hasAttribute('busy') && s.geometry.panes.some((p) => p.tabId === a.id), 8000);
-       const bar = () => document.getElementById('pb-peek-bar');
+       const bar = () => s.peek.bar;
        const copy = () => bar().querySelector('.pb-peek-copy');
        // Yet to load: the link's address.
        expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?copied-first') === true, 'no peek');
@@ -101,10 +100,123 @@ module.exports = [
        expect(bar().getBoundingClientRect().width > 480 && words().slice(0, 3).every(Boolean), 'a wide card’s buttons without words');
        bar().style.width = '300px';
        expect(words().every((shown) => !shown) && [...bar().querySelectorAll('button')].every((b) => b.getAttribute('aria-label')), 'a narrow card’s buttons not icons alone, or not named');
-       s.placePeek();
+       s.placePeeks();
      } finally {
        s.closePeek?.({ refocus: false });
        if (s.tabs.has(a.id)) s.askToClose([a]);
+     }`,
+  ],
+  [
+    'peek: a card stays with its tab: another tab in front, it’s out of sight but kept as it is, and back over its tab, with the keyboard, once that’s in front again; another tab has its own meanwhile; a command for elsewhere (the next tab) leaves it, one for the page under it (the address bar) puts it away; in a split each pane has its own up, Esc for the focused pane’s; and it goes with its tab',
+    `const page = (title) => 'data:text/html,<title>' + title + '</title>';
+     const own = { userContextId: 0, place: (t) => (s.activeGroupId = s.addGroup(t.id).id) };
+     const a = s.openTab(page('one'), own);
+     const b = s.openTab(page('two'), own);
+     const made = [];
+     const shows = (tab) => until(() => s.geometry.panes.some((p) => p.tabId === tab.id), 8000);
+     const loaded = (peek, what) => until(() => s.urlOf(peek.tab).includes(what) && !peek.tab.gtab.hasAttribute('busy'), 8000).catch(() => expect(false, 'not loaded: ' + s.urlOf(peek.tab)));
+     const cardUp = (peek) => peek.up && peek.shade.isConnected && !peek.shade.hidden && !peek.bar.hidden && document.getElementById(peek.tab.gtab.linkedPanel).classList.contains('pb-shown');
+     const cardOut = (peek) => !peek.up && peek.shade.hidden && peek.bar.hidden && !document.getElementById(peek.tab.gtab.linkedPanel).classList.contains('pb-shown');
+     try {
+       await until(() => [a, b].every((tab) => s.urlOf(tab).startsWith('data:') && !tab.gtab.hasAttribute('busy')), 8000);
+       s.showTab(a);
+       await shows(a);
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?kept') === true, 'no peek');
+       const peek = s.peek;
+       const gtab = peek.tab.gtab;
+       await loaded(peek, 'done?kept');
+       // Another tab in front: out of sight, not closed.
+       s.showTab(b);
+       await shows(b);
+       expect(!s.peek && s.peeks.get(a.id) === peek && gtab.isConnected && !gtab.closing, 'closed as its tab left the front');
+       expect(cardOut(peek), 'still showing, over another tab');
+       expect(!s.shownBrowsers().includes(gtab.linkedBrowser), 'its page still kept active, out of sight');
+       // That tab has its own meanwhile.
+       expect(s.peekFrom(b.gtab.linkedBrowser, '${SIGN_IN}/done?other') === true && s.peek && s.peek !== peek && s.peeks.size === 2, 'no card of its own for another tab');
+       const other = s.peek;
+       await loaded(other, 'done?other');
+       expect(cardUp(other) && cardOut(peek) && gtab.isConnected, 'the second took the first’s place');
+       // Back: its card over it again as it was, and the keyboard in it.
+       s.showTab(a);
+       await shows(a);
+       expect(s.peek === peek && cardUp(peek) && cardOut(other), 'not back over its tab');
+       expect(s.urlOf(peek.tab).includes('done?kept') && peek.tab.gtab === gtab, 'not the page it was');
+       s.focusPage();
+       expect(document.activeElement === gtab.linkedBrowser, 'the keyboard not in the card: ' + document.activeElement?.localName + '#' + document.activeElement?.id);
+       // The next tab, by its command: the card's left with its tab.
+       s.runCommand('next-tab');
+       await until(() => !s.geometry.panes.some((p) => p.tabId === a.id), 8000).catch(() => expect(false, 'the next tab not shown'));
+       expect(s.peeks.get(a.id) === peek && gtab.isConnected && cardOut(peek), 'put away by going to the next tab');
+       s.showTab(a);
+       await shows(a);
+       expect(cardUp(peek), 'not back a second time');
+       // The address bar, the page's under it: put away first.
+       s.runCommand('focus-address');
+       expect(!s.peeks.has(a.id) && !gtab.isConnected && !peek.shade.isConnected, 'left up under the address bar');
+       s.focusPage();
+       // In a split, a card to each pane; Esc is the focused pane's.
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?beside') === true, 'no peek to make a pane of');
+       await loaded(s.peek, 'done?beside');
+       const besideTab = s.peek.tab.gtab;
+       s.promotePeek('split');
+       const beside = s.tabOf(besideTab);
+       made.push(beside);
+       const group = s.groupForTab(a.id);
+       await until(() => group.layout.isSplit && [a, beside].every((tab) => s.geometry.panes.some((p) => p.tabId === tab.id)), 8000);
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/done?left') === true && s.focusedTab() === a, 'no card over a split’s pane, or its pane not the focused one');
+       const left = s.peek;
+       expect(s.peekFrom(beside.gtab.linkedBrowser, '${SIGN_IN}/done?right') === true && s.focusedTab() === beside, 'no card over the other pane, or its pane not the focused one');
+       const right = s.peek;
+       expect(left !== right && cardUp(left) && cardUp(right) && s.peekBrowsers().length === 2, 'not a card to each pane');
+       const inside = (r, o) => r.left >= o.x - 1 && r.top >= o.y - 1 && r.right <= o.x + o.width + 1 && r.bottom <= o.y + o.height + 1;
+       const paneOf = (tab) => s.geometry.panes.find((p) => p.tabId === tab.id).rect;
+       expect(inside(left.bar.getBoundingClientRect(), paneOf(a)) && inside(right.bar.getBoundingClientRect(), paneOf(beside)), 'a card not over its own pane');
+       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+       await until(() => !s.peeks.has(beside.id), 3000).catch(() => expect(false, 'Esc left the focused pane’s card up'));
+       expect(s.peeks.get(a.id) === left && cardUp(left), 'Esc put the other pane’s card away too');
+       // With its tab.
+       const leftTab = left.tab.gtab;
+       const otherTab = other.tab.gtab;
+       s.askToClose([b]);
+       await until(() => !s.peeks.has(b.id) && !otherTab.isConnected, 8000).catch(() => expect(false, 'a closed tab’s card left: ' + s.peeks.size));
+       expect(!other.shade.isConnected && s.peeks.get(a.id) === left && leftTab.isConnected, 'not put away whole, or another tab’s went too');
+     } finally {
+       for (const peek of [...(s.peeks?.values() ?? [])]) s.closePeek({ peek, refocus: false });
+       const tabs = [a, b, ...made].filter((tab) => tab && s.tabs.has(tab.id));
+       if (tabs.length) s.askToClose(tabs);
+     }`,
+  ],
+  [
+    'peek: what a card’s playing is paused as its tab leaves the front, the card kept; back over its tab it’s still paused, not started by itself',
+    `const AUTOPLAY = 'media.autoplay.default';
+     const hadAutoplay = Services.prefs.prefHasUserValue(AUTOPLAY) ? Services.prefs.getIntPref(AUTOPLAY) : null;
+     Services.prefs.setIntPref(AUTOPLAY, 0);
+     const own = { userContextId: 0, place: (t) => (s.activeGroupId = s.addGroup(t.id).id) };
+     const a = s.openTab('data:text/html,<title>one</title>', own);
+     const b = s.openTab('data:text/html,<title>two</title>', own);
+     const shows = (tab) => until(() => s.geometry.panes.some((p) => p.tabId === tab.id), 8000);
+     try {
+       await until(() => [a, b].every((tab) => s.urlOf(tab).startsWith('data:') && !tab.gtab.hasAttribute('busy')), 8000);
+       s.showTab(a);
+       await shows(a);
+       expect(s.peekFrom(a.gtab.linkedBrowser, '${SIGN_IN}/media-session') === true, 'no peek');
+       const peek = s.peek;
+       const playing = () => Boolean(peek.tab.gtab.linkedBrowser.browsingContext?.mediaController?.isPlaying);
+       await until(playing, 20000).catch(() => expect(false, 'nothing playing in the card'));
+       s.showTab(b);
+       await shows(b);
+       await until(() => !playing(), 5000).catch(() => expect(false, 'still playing, out of sight'));
+       expect(s.peeks.get(a.id) === peek && !peek.up && peek.tab.gtab.isConnected, 'the card not kept');
+       s.showTab(a);
+       await shows(a);
+       await wait(600);
+       expect(peek.up && !playing(), 'not back, or playing again by itself');
+     } finally {
+       if (hadAutoplay === null) Services.prefs.clearUserPref(AUTOPLAY);
+       else Services.prefs.setIntPref(AUTOPLAY, hadAutoplay);
+       for (const peek of [...(s.peeks?.values() ?? [])]) s.closePeek({ peek, refocus: false });
+       const tabs = [a, b].filter((tab) => tab && s.tabs.has(tab.id));
+       if (tabs.length) s.askToClose(tabs);
      }`,
   ],
 ];

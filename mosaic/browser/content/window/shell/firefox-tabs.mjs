@@ -46,9 +46,11 @@ export const part = {
     };
     // (Not a page that shows, in a pane or the sidebar: Firefox would leave
     // it blank there. An extension's tabs.discard, or Firefox short of memory.
-    // Unless it was put to sleep there, held so under its card: ../resting.mjs.)
+    // Unless it was put to sleep there, held so under its card: ../resting.mjs.
+    // Nor a link's peek, out of sight with its tab: it's to come back as it
+    // was, ../peek.mjs.)
     const discard = gBrowser.discardBrowser.bind(gBrowser);
-    gBrowser.discardBrowser = (gtab, ...rest) => (gtab?.linkedBrowser && this.shownBrowsers().includes(gtab.linkedBrowser) && !this.tabOf(gtab)?.held ? false : discard(gtab, ...rest));
+    gBrowser.discardBrowser = (gtab, ...rest) => (gtab?.linkedBrowser && (gtab.pbPeek || this.shownBrowsers().includes(gtab.linkedBrowser)) && !this.tabOf(gtab)?.held ? false : discard(gtab, ...rest));
     // (Nothing more of it, if the window's given back to Firefox: abandon.)
     const live = (fn) => (e) => (this.abandoned ? undefined : fn(e));
     const container = gBrowser.tabContainer;
@@ -442,7 +444,9 @@ export const part = {
     const target = event.target;
     const browser = target?.localName === "browser" ? target : (target?.documentGlobal ?? target)?.browsingContext?.top?.embedderElement;
     if (browser?.localName !== "browser") return;
-    const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
+    let tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
+    // (A link's peek's page, ../peek.mjs: the pane of the page it's over.)
+    if (tab?.peek) tab = this.tabs.get(this.peekOfPage?.(tab)?.host) ?? null;
     const group = this.activeGroup();
     if (!tab || !group?.layout.isSplit) return;
     const pane = group.layout.paneForTab(tab.id);

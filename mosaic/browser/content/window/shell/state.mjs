@@ -309,7 +309,7 @@ export const part = {
     this.syncTouring?.();
     this.updatePrompt?.();
     this.updateDialogs?.();
-    this.renderPeek?.();
+    this.renderPeeks?.();
     this.syncHomePages();
     this.saveSessionSoon();
     // (Every window's sidebar lists every window's tabs.)

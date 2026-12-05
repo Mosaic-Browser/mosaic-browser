@@ -11,11 +11,20 @@ Peek opens a link in a card over the page you're on, with the page dimmed round 
 - <kbd>Shift</kbd>+click a link.
 - Or right-click the link and choose **Peek at link**.
 
+## It stays with its tab
+
+A peek belongs to the tab you opened it from, and stays there until you put it away. Go to another tab and it goes out of sight with its tab; come back and it's over the page again, as you left it. Close the tab and its peek goes with it.
+
+- Each tab can have its own peek. In a [split](/tabs/splits), each pane can have one up at the same time.
+- A video or sound playing in a peek is paused when its tab leaves the front.
+
 ## Putting it away
 
 - <kbd>Esc</kbd>
 - A click beside the card
 - **Close tab** (<kbd>Ctrl</kbd>+<kbd>W</kbd>)
+
+Something done to the page under the card puts the card away first: typing in the address bar (<kbd>Ctrl</kbd>+<kbd>L</kbd>), **Find in page**, reader view, a screenshot.
 
 ## Keeping it
 
@@ -34,5 +43,5 @@ In a narrow card, the bar's buttons show as icons alone.
 
 ## What a peek is
 
-- A peek's page isn't in the tab strip, and isn't written into the saved session: put away, it's gone.
+- A peek's page isn't in the tab strip, and isn't written into the saved session: put away, or after a restart, it's gone.
 - It opens in the [sandbox](/privacy/sandboxes) of the page it came from. A link peeked at from a private tab is private too.

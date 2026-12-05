@@ -330,6 +330,11 @@ const RESERVED = new Set([
 const RESERVED_KEYS = new Set(["Ctrl+Shift+P", "F6"]);
 // What a page in the sidebar has done to it, with the keyboard in it.
 const SIDEBAR_PAGE_COMMANDS = new Set(["back", "forward", "reload", "hard-reload", "stop", "zoom-in", "zoom-out", "zoom-reset", "print", "bookmark-page"]);
+// Those for the page a link's peek is over, or for its tab as it is
+// (peek.mjs): done with the card up they'd be done unseen under it, so it's
+// put away first. Any other (another tab or window, one of our pages, a
+// setting) leaves the card with its tab.
+const UNDER_PEEK_COMMANDS = new Set(["focus-address", "find", "find-next", "find-previous", "devtools", "screenshot", "reader-view", "translate-page", "block-element", "video-in-pane", "focus-prompt", "new-tor-circuit", "sandbox-tab", "private-tab"]);
 // How core/commands.js names keys that aren't letters or digits, as XUL keys name them.
 const KEYCODES = {
   ArrowLeft: "VK_LEFT",
@@ -451,12 +456,14 @@ export const part = {
     }
     // (A page command with the keyboard in the sidebar's site: its page.)
     let tab = (SIDEBAR_PAGE_COMMANDS.has(id) && this.sidebarFocusedTab?.()) || this.focusedTab();
-    // (A link's peek up, peek.mjs: Close tab puts it away; a page command is
-    // its page's; any other puts it away first.)
-    if (this.peek) {
-      if (id === "close-tab") return void this.closePeek();
-      if (SIDEBAR_PAGE_COMMANDS.has(id)) tab = this.peek.tab;
-      else this.closePeek({ refocus: false });
+    // (A link's peek up over the tab, peek.mjs: Close tab puts it away; a
+    // page command is its page's; one for the page under it puts it away
+    // first; any other leaves it with its tab.)
+    const peek = this.peek;
+    if (peek) {
+      if (id === "close-tab") return void this.closePeek({ peek });
+      if (SIDEBAR_PAGE_COMMANDS.has(id)) tab = peek.tab;
+      else if (UNDER_PEEK_COMMANDS.has(id)) this.closePeek({ peek, refocus: false });
     }
     return RUN[id]?.(this, { tab, browser: tab?.gtab.linkedBrowser ?? null });
   },

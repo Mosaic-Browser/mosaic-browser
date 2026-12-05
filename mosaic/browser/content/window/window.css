@@ -275,20 +275,20 @@
    where the card is, so what's pressed there is the card's), and the card's
    bar along its top, over its page. Over the pages and what hangs from
    them, under the pane bars and the menus. */
-#pb-peek-shade,
-#pb-peek-bar {
+.pb-peek-shade,
+.pb-peek-bar {
   position: fixed;
   z-index: 2;
   box-sizing: border-box;
 }
-#pb-peek-shade[hidden],
-#pb-peek-bar[hidden] {
+.pb-peek-shade[hidden],
+.pb-peek-bar[hidden] {
   display: none;
 }
-#pb-peek-shade {
+.pb-peek-shade {
   background: rgba(0, 0, 0, 0.38);
 }
-#pb-peek-bar {
+.pb-peek-bar {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -299,7 +299,7 @@
   font: 12.5px/1.2 "Segoe UI", system-ui, sans-serif;
   box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.08) inset;
 }
-#pb-peek-bar .pb-peek-title {
+.pb-peek-bar .pb-peek-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -307,7 +307,7 @@
   text-overflow: ellipsis;
   color: #6b7078;
 }
-#pb-peek-bar button {
+.pb-peek-bar button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -320,22 +320,22 @@
   font: inherit;
   white-space: nowrap;
 }
-#pb-peek-bar button.pb-peek-close {
+.pb-peek-bar button.pb-peek-close {
   width: 26px;
   padding: 0;
   justify-content: center;
 }
-#pb-peek-bar button:hover {
+.pb-peek-bar button:hover {
   background: rgba(0, 0, 0, 0.07);
 }
-#pb-peek-bar button:active {
+.pb-peek-bar button:active {
   background: rgba(0, 0, 0, 0.12);
 }
-#pb-peek-bar button:focus-visible {
+.pb-peek-bar button:focus-visible {
   outline: 2px solid #2f6fde;
   outline-offset: -2px;
 }
-#pb-peek-bar svg {
+.pb-peek-bar svg {
   width: 14px;
   height: 14px;
   flex: none;
@@ -347,46 +347,46 @@
 }
 /* A narrow card's buttons: their icons alone (their names still theirs, to
    be read out). */
-#pb-peek-bar {
+.pb-peek-bar {
   container-type: inline-size;
 }
 @container (max-width: 480px) {
-  #pb-peek-bar button {
+  .pb-peek-bar button {
     width: 26px;
     padding: 0;
     justify-content: center;
   }
-  #pb-peek-bar button span {
+  .pb-peek-bar button span {
     display: none;
   }
 }
 @media (prefers-color-scheme: dark) {
-  #pb-peek-shade {
+  .pb-peek-shade {
     background: rgba(0, 0, 0, 0.5);
   }
-  #pb-peek-bar {
+  .pb-peek-bar {
     background: #323237;
     color: #e8e8ea;
     box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.09) inset;
   }
-  #pb-peek-bar .pb-peek-title {
+  .pb-peek-bar .pb-peek-title {
     color: #a0a0a8;
   }
-  #pb-peek-bar button:hover {
+  .pb-peek-bar button:hover {
     background: rgba(255, 255, 255, 0.08);
   }
-  #pb-peek-bar button:active {
+  .pb-peek-bar button:active {
     background: rgba(255, 255, 255, 0.13);
   }
-  #pb-peek-bar button:focus-visible {
+  .pb-peek-bar button:focus-visible {
     outline-color: #6ea1ff;
   }
 }
 @media (forced-colors: active) {
-  #pb-peek-shade {
+  .pb-peek-shade {
     background: transparent;
   }
-  #pb-peek-bar {
+  .pb-peek-bar {
     background: Canvas;
     color: CanvasText;
     border: 1px solid CanvasText;
