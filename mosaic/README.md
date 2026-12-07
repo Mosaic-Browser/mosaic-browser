@@ -185,11 +185,11 @@ A browser built for heavy multitasking, and for security, on Firefox:
   have their Expires and Max-Age taken out before Firefox keeps them, and
   one its page sets itself is made a session cookie in its place (on disk
   for a moment), `Sandboxes.sys.mjs`: sessionCookieHeaders, sessionCookie.
-  Not by Firefox's cookie permission for the session, as up to 0.8.4:
-  Firefox keeps that one for the site in every container, so it made the
-  user's own tabs' cookies of the site the session's too, and wiped the
+  Not by Firefox's cookie permission for the session:
+  Firefox keeps that one for the site in every container, so it would make the
+  user's own tabs' cookies of the site the session's too, and wipe the
   site and every domain above it as the browser quit (a Google search in a
-  private tab signed the user out of Google). Its pages get no
+  private tab would sign the user out of Google). Its pages get no
   service workers; but what its pages store themselves (local storage,
   IndexedDB, their caches) is written to the profile while it's open, as
   any container's is (Firefox keeps that in memory only for its own
@@ -1336,7 +1336,7 @@ tab in front in the window in front.
   (Settings > About: on unless turned off; off, it looks then only if the
   last look was a day ago), and once a day after; Check for updates there
   looks at once. It takes a release only if its `SHA256SUMS` is signed
-  (Ed25519, since 0.5.1) by one of the keys built in (`SIGNERS`) and says
+  (Ed25519) by one of the keys built in (`SIGNERS`) and says
   that release's version, so someone who got into the GitHub account can't
   put out an update; then it downloads the installer into the profile and
   checks it against `SHA256SUMS` before it can be installed. The installer

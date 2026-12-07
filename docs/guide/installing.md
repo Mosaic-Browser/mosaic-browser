@@ -53,12 +53,6 @@ With more than one [profile](/tabs/profiles), each profile but your first has a 
 
 Run over a copy that's installed already, the installer offers **Update** in place of Install. It keeps your profile: your tabs, passwords and settings.
 
-A copy that was installed as Project B (before 0.4.5) is updated where it is, and its shortcuts take the new name.
-
-::: warning Coming from 0.7.11 or earlier
-The password vault was made anew in 0.7.12, and a vault from before can't be opened by later versions. Before updating from 0.7.11 or earlier, open the **Passwords** page, unlock it, and **export your passwords to a CSV file**. After updating, set a new primary password and import that file. See [The Passwords page](/passwords/managing#importing).
-:::
-
 ## How the installer protects itself
 
 The installer is run from your Downloads folder, where a site could have left a file of its own. Two things keep such a file from being loaded when you run it:

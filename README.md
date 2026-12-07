@@ -1,6 +1,6 @@
 # Mosaic Browser
 
-A browser for Windows, built on Firefox for heavy multitasking and for security. It was called Project B until 0.4.5.
+A browser for Windows, built on Firefox for heavy multitasking and for security.
 
 **[Download the latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest).** This repository is the whole project: its releases, its documentation and its source, which is open ([Building it](#building-it)).
 
@@ -180,7 +180,7 @@ Download `mosaic-browser-<firefox version>.en-US.win64.installer.exe` from the l
 
 Then **Install**. It installs as **Mosaic Browser** in `C:\Program Files\Mosaic Browser`, with a Start menu entry, a desktop shortcut and an uninstaller; **Options** lets you choose another folder, and leave out the shortcut. To pin it to the taskbar, right-click its button there while it's open and choose **Pin to taskbar** (Windows doesn't let an installer pin it). Installing in Program Files needs an administrator's permission, which Windows asks for. When it's done, **Open Mosaic Browser**.
 
-Run over a copy that's installed already, it offers **Update** instead, and keeps your profile: tabs, passwords and settings. A copy installed as Project B is updated where it is, and its shortcuts take the new name.
+Run over a copy that's installed already, it offers **Update** instead, and keeps your profile: tabs, passwords and settings.
 
 ## Uninstalling
 
@@ -194,7 +194,7 @@ Each release has a `SHA256SUMS` file. In a terminal, in the folder you downloade
 certutil -hashfile mosaic-browser-161.0.1.en-US.win64.installer.exe SHA256
 ```
 
-The result should match the installer's line in `SHA256SUMS`. From 0.5.1 on, `SHA256SUMS.sig` is its signature, made with the project's own key; the browser checks it itself before it updates.
+The result should match the installer's line in `SHA256SUMS`. `SHA256SUMS.sig` is its signature, made with the project's own key; the browser checks it itself before it updates.
 
 To check that signature yourself, so you know `SHA256SUMS` is the project's and not just whatever this release holds, you need OpenSSL 3 (Git for Windows' Git Bash has it). Save the project's two public keys (the one releases are signed with, and its spare) as `mosaic.pem` and `mosaic-spare.pem`:
 
@@ -221,13 +221,11 @@ It should say `Signature Verified Successfully` (or with `mosaic-spare.pem` in p
 
 ## Updates
 
-A copy of 0.8.15 or earlier looks for updates where the releases used to be, and doesn't find newer ones: download the latest installer here and run it over your copy, once (it keeps your profile).
-
-Mosaic Browser looks for a newer release here each time it starts (and tells you in a small popup if there is one), or once a day with that turned off (Settings > About; Check for updates there looks now). From 0.5.1 on, it takes a release only if its `SHA256SUMS` is signed with the project's key, for that very version, so no one else can put out an update even if they got into this GitHub account. Choose **Download** in Settings > About and it downloads the new installer and checks it against that release's `SHA256SUMS`. When you choose **Install and restart** (with your other profiles closed), it closes, the installer puts the new version in place with its progress showing, and Mosaic Browser starts again.
+Mosaic Browser looks for a newer release here each time it starts (and tells you in a small popup if there is one), or once a day with that turned off (Settings > About; Check for updates there looks now). It takes a release only if its `SHA256SUMS` is signed with the project's key, for that very version, so no one else can put out an update even if they got into this GitHub account. Choose **Download** in Settings > About and it downloads the new installer and checks it against that release's `SHA256SUMS`. When you choose **Install and restart** (with your other profiles closed), it closes, the installer puts the new version in place with its progress showing, and Mosaic Browser starts again.
 
 ## Known limits
 
-- Newer features have had less testing than older ones. 0.7 and 0.8 were experimental releases: what was there in 0.6.2 works as it did (0.7.2 and 0.7.3 fix everything an independent review of the whole browser found; fixes from later reviews are in 0.7.21 to 0.7.26 and in 0.8.15), but their new features (profiles, their taskbar buttons, which profile opens a link, tab groups, what's new in About, saved sandboxes, finding in all open tabs, peeking at a link, links dragged out of a page, media controls, keeping extensions off a site, where links from other apps open, the choice of secure DNS providers) need extensive testing. Features new in 0.6.2 (the menu under a sign-in field while your passwords are locked), 0.6.1 (the security level on first start), 0.6 (the languages, Google Safe Browsing, custom panels' editor and API, procedural and pop-up filters) and 0.5.1 (custom panels, workspaces, video sandboxing, your own filter lists and filters, blocking an element, two-factor codes, saved sessions and the rest in its notes) aren't fully tested yet.
+- Mosaic Browser is young: 1.0 is its first release, and it hasn't had many users yet. Many of its features have had little use beyond the project's own tests: if something's wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).
 - The translations haven't been read through by native speakers yet: if something reads wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).
 - Windows only, 64-bit.
 - Not code-signed yet (see Installing).

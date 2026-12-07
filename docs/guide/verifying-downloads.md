@@ -24,7 +24,7 @@ A match shows the file is the one this release lists. It doesn't yet show that t
 
 ## 2. Check the signature
 
-`SHA256SUMS.sig` is a signature of `SHA256SUMS`, made with the project's own key (Ed25519). Releases have had one since 0.5.1.
+`SHA256SUMS.sig` is a signature of `SHA256SUMS`, made with the project's own key (Ed25519).
 
 You need **OpenSSL 3**. Git for Windows' Git Bash has it.
 

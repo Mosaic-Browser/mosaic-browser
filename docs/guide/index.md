@@ -11,8 +11,6 @@ It's built for two things:
 - **Heavy multitasking.** Many pages in view at once, in [splits](/tabs/splits) of panes; tabs kept together in [groups](/tabs/tab-groups), [workspaces](/tabs/workspaces) and [profiles](/tabs/profiles); a [sidebar](/tabs/sidebar) for what you want always at hand; and a way to [find a word in every open tab](/tabs/find).
 - **Security and privacy.** [Sandboxes](/privacy/sandboxes) that keep a tab's sign-ins apart, [private tabs](/privacy/private-tabs) beside ordinary ones, [private tabs with Tor](/privacy/tor), [shields](/privacy/shields) against ads and trackers, and a [password vault](/passwords/) that never leaves your computer.
 
-It was called Project B until version 0.4.5.
-
 It's open source, under the Mozilla Public License 2.0, as Firefox is: [its source is on GitHub](https://github.com/Mosaic-Browser/mosaic-browser), with how to build it. See [Licenses](/reference/licenses).
 
 ## What you need
@@ -48,6 +46,6 @@ The search box at the top looks through every page.
 
 ## A young project
 
-Mosaic Browser reached 1.0 in December 2026; the releases before it were experimental. What's been in it longest is the best tested; newer features have had less use. The [known limits](/reference/known-limits) page says what isn't finished, and the [release notes](/reference/release-notes) say what changed in each version.
+Mosaic Browser is new: 1.0, in December 2026, is its first release, and it hasn't had many users yet. The [known limits](/reference/known-limits) page says what isn't finished, and the [release notes](/reference/release-notes) say what changed in each version.
 
 If something breaks, looks wrong or reads wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).

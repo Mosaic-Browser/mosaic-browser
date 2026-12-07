@@ -86,7 +86,3 @@ Every [profile](/tabs/profiles) has a vault of its own, with its own primary pas
 ## Where it's kept
 
 The vault is the file `passwords.vault` in your profile's folder. See [Your data on this computer](/reference/your-data), and [How it's protected](/passwords/how-its-protected) for how it's encrypted.
-
-::: warning Coming from 0.7.11 or earlier
-The vault was made anew in 0.7.12, and a vault from before can't be opened by later versions. Before updating from 0.7.11 or earlier, export your passwords to a CSV file; after updating, set a new primary password and import that file. The old vault is set aside as `passwords.vault.before-0.7.12`, not deleted.
-:::

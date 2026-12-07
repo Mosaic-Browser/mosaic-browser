@@ -37,7 +37,7 @@ A browser connects to the sites you open. This page is about everything else: wh
 |---|---|---|---|
 | **Your secure DNS provider** (Cloudflare Security, to begin with) | Looking up the name of every site you open | The site's name, encrypted | Settings > Privacy and security > Secure DNS: choose another, or **Off** |
 | **GitHub** | Looking for a newer release, 30 seconds after the browser starts and once a day | An anonymous request for the project's latest release: no sign-in, no cookies | The check on every launch: Settings > About. The daily check can't be turned off. |
-| **Filter lists' publishers** (GitHub, AdGuard, EasyList and others) | Updating the filter lists that are on | A request for each list, only if it changed | Settings > Ad blocking > **Update automatically** |
+| **Filter lists' publishers** (GitHub, AdGuard, EasyList and others) | Updating the filter lists that are on, and fetching the scriptlets they call on (one file, from GitHub, checked against its hash) | A request for each list, only if it changed | Settings > Ad blocking > **Update automatically** |
 | **Mosaic Browser's Safe Browsing proxy** (hosted by Cloudflare) | Updating Google's lists of dangerous sites, and checking a possible match | List versions; and, for a possible match, the short start of an address's fingerprint | Settings > Privacy and security > **Check sites with Google Safe Browsing** |
 | **Mozilla's servers** | Firefox's own lists, the same for everyone: revoked certificates, blocked add-ons, and its fixes for sites | A request for the lists | Not offered |
 | **addons.mozilla.org** | Updates to the extensions you've installed | Which extensions, and their versions | Each extension's card: automatic updates |

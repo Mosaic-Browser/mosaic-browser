@@ -18,13 +18,13 @@
  * folder) checks nothing: installing is for an installed copy.
  *
  * What the check is good for: a download that didn't arrive whole, or isn't
- * the file the release lists; and, since 0.5.1, a release made by someone
+ * the file the release lists; and a release made by someone
  * who got into the project's GitHub account. Its SHA256SUMS must be signed
  * (SHA256SUMS.sig, Ed25519, `npm run sign` in the build folder) by one of
  * SIGNERS, keys whose private halves never leave the project's computer
  * (and are kept under a passphrase there): one unsigned, or signed by
  * another key, isn't offered. What's signed says the release's version
- * ("version 0.5.1", its first line), which must be its tag's: an old signed
+ * ("version 1.0", its first line), which must be its tag's: an old signed
  * release can't be put out again as a newer one. (The installer and the
  * program themselves aren't code-signed yet: Windows' SmartScreen.)
  *
@@ -47,9 +47,10 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
-// (Public, with nothing in it but the releases, their installers and their
-// checksums: the code's repositories are private, and GitHub's API, asked
-// without signing in as this asks, shows nothing of those.)
+// (The project's one repository, public: its code, its documentation and its
+// releases, each with its installer, its checksums and their signature.
+// GitHub's API, asked without signing in as this asks, shows a public
+// repository's releases.)
 const REPO = "Mosaic-Browser/mosaic-browser";
 const INSTALLER = /^[\w.-]+\.win64\.installer\.exe$/i; // the release's installer, among its files (a plain name: it's saved under it)
 const SUMS = "SHA256SUMS"; // and its checksums
@@ -141,7 +142,7 @@ export const Updates = {
    * not a value a program could set in the profile, so a release withheld
    * since could pass for one this copy has).
    *
-   * @returns {string} "0.7.25", say; "0" if it isn't set
+   * @returns {string} "1.0.1", say; "0" if it isn't set
    */
   version() {
     return Services.prefs.getDefaultBranch("").getStringPref("mosaic.version", "0");
@@ -532,7 +533,7 @@ export const Updates = {
   },
 
   /**
-   * The version a SHA256SUMS file says it's for ("version 0.5.1"); null if none.
+   * The version a SHA256SUMS file says it's for ("version 1.0"); null if none.
    *
    * @param {string} text
    * @returns {string|null}

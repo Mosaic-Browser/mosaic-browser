@@ -114,10 +114,6 @@ Settings marks these providers: "Blocks malware and phishing sites (fully, with 
 The **Maximum** security level turns strict mode on. **Balanced** leaves it off, so that public Wi-Fi and local names keep working.
 :::
 
-### Coming from an older version
-
-Up to 0.8.11 the default provider was Quad9. A profile from then keeps Quad9: the provider that's asked about every site you visit isn't changed under you.
-
 ### From the command palette
 
 The [command palette](/tabs/command-palette) switches between a few providers without opening Settings: type **Secure DNS**.

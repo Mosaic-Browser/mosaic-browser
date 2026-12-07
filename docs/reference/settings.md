@@ -8,7 +8,7 @@ description: Every setting in Mosaic Browser, section by section - what each doe
 
 ## Finding a setting
 
-- **Search settings**, at the top, finds a setting by its name or by what it's about, in every section at once.
+- **Search settings**, at the top, finds a setting by its name or by what it's about, in every section at once. It finds filter lists by name too, under **Lists found**.
 - The sections are listed down the side: General, Tabs and panes, Sidebar, Custom panels, Keyboard shortcuts, Privacy and security, Ad blocking, Site settings, Languages, Downloads, New tab page, About Mosaic Browser.
 - A change takes effect at once. There's no Save button, except where a page says so (your own filters, a custom panel's code).
 
@@ -73,8 +73,8 @@ See [Appearance and the toolbar](/browsing/appearance), [Sound and media control
 |---|---|---|
 | **Tabs opened from a tab** | Where a link opened in a new tab goes on the tab strip: After it, in the order opened · Right after it, newest first · At the end of the tab strip | After it, in the order opened |
 | **Sleeping tabs** | Tabs you haven't looked at for a while hibernate, then sleep, to free memory. Tabs playing sound, and pinned ones, never do. | On |
-| **Hibernate after** | Out of sight this long, a tab is frozen and its memory moved to disk. It wakes at once, just as it was. | 10 minutes |
-| **Sleep after** | Out of sight this long, a tab's page is closed, freeing all its memory. It keeps its history, and loads again when you go back to it. | 2 hours |
+| **Hibernate after** | Out of sight this long, a tab is frozen and its memory moved to disk. It wakes at once, just as it was. A number from 1 to 9999, in seconds, minutes or hours. | 10 minutes |
+| **Sleep after** | Out of sight this long, a tab's page is closed, freeing all its memory. It keeps its history, and loads again when you go back to it. A number and a unit, as for **Hibernate after**. | 2 hours |
 | **Keep resting tabs asleep when you go to them** | A hibernating or sleeping tab stays that way, blurred, until you wake it. One you put to rest yourself always does. | Off |
 | **Volume step** | How much scrolling the mouse wheel over a tab's sound icon turns its volume: 1, 2, 5, 10, 20 or 25% | 5% |
 
@@ -197,6 +197,7 @@ See [Connections](/privacy/connections#secure-dns).
 | **Update now** | Checks every list for a new version | |
 | **Update automatically** | Checks for new versions in the background. Off, the lists are updated only when you press Update now. | On |
 | **Update every** | How long between checks, from 5 minutes to 30 days | A day |
+| **Search filter lists** | Finds any list by name; **All**, **On** and **Off** narrow what's shown | All |
 | The categories | **Ad blocking**, **Privacy**, **Social widgets**, **Annoyances**, **Security**, **Other**, **Language-specific**, **Custom**: each opens its lists, each list with a switch | By security level |
 | **Custom** | Lists you add by their `https://` address (**Add list**), and **Your filters**, one to a line (**Save**) | |
 
@@ -248,11 +249,18 @@ See [Site settings and permissions](/privacy/site-settings).
 
 ## Languages
 
-| Setting | What it does |
-|---|---|
-| **Language** | What Mosaic Browser's menus, settings and messages are in: **Same as Windows**, or one of 26. **Restart now** shows it everywhere. |
-| **Check spelling as you type** | Misspelled words are underlined in text boxes; right-click one for suggestions |
-| **Languages for spell check** | The dictionaries you have, each with a switch; **Add languages…** gets more from Mozilla |
+### Display language
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Language** | What Mosaic Browser's menus, settings and messages are in: **Same as Windows**, or one of 26. **Restart now** shows it everywhere. | Same as Windows |
+
+### Spell check
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Check spelling as you type** | Misspelled words are underlined in text boxes; right-click one for suggestions | On |
+| **Languages for spell check** | The dictionaries you have, each with a switch. English (United States) comes with the browser; **Add languages…** opens **Add a language**, Mozilla's list of dictionaries to get more from. | |
 
 See [Languages and spell check](/browsing/languages).
 
@@ -276,6 +284,8 @@ See [Languages and spell check](/browsing/languages).
 See [Downloads](/browsing/downloads), [Torrents](/browsing/torrents).
 
 ## New tab page
+
+### Background
 
 | Setting | What it does | Starts as |
 |---|---|---|

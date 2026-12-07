@@ -71,6 +71,8 @@ zxcvbn-ts's word lists come from Mark Burnett's list of common passwords (public
 
 The ad blocker's [filter lists](/privacy/filter-lists) aren't part of the browser: they're downloaded from the people who make them, and kept up to date. Each has a license of its own, which its **Homepage** (beside the list in Settings > Ad blocking) gives.
 
+The scriptlets the lists call on (uBlock Origin's small scripts that undo ads in a page) aren't shipped either. They're uBlock Origin's own (GNU General Public License 3.0), downloaded once as Ghostery's engine packages them, and checked against a hash kept in the browser.
+
 ## Services it uses
 
 Nothing here is licensed software, but for completeness: what the browser connects to, and whose service each is, is in [What the browser connects to](/privacy/what-is-sent).

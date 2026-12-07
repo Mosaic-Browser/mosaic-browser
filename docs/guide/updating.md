@@ -29,10 +29,6 @@ Your tabs, passwords and settings are kept.
 
 You can also update by hand: download the new installer from the releases page and run it. Over an installed copy, it offers **Update**. See [Installing](/guide/installing#installing-over-a-copy-that-s-already-there).
 
-::: warning From 0.8.15 or earlier: update by hand, once
-Versions up to 0.8.15 look for updates where the releases used to be, so they don't find newer ones. Download the installer from the [latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest) and run it over your copy. From then on the browser updates itself again.
-:::
-
 ## How an update is checked
 
 An update is taken only if all of this holds:

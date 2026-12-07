@@ -99,9 +99,15 @@ A [sandbox](/privacy/sandboxes)'s tabs, private and Tor tabs included, zoom on t
 
 ## Printing
 
-<kbd>Ctrl</kbd>+<kbd>P</kbd> prints the page, with Firefox's print preview in Mosaic's look: the pages as they'll print, and beside them the printer (or **Save to PDF**), pages, layout, margins and scale.
+<kbd>Ctrl</kbd>+<kbd>P</kbd> opens the print dialog, hanging from the toolbar. It's Firefox's print preview, in Mosaic Browser's look and your accent colour:
 
-A page's right-click menu has **Print…** too.
+- **The pages as they'll print**, with buttons to go from one to the next.
+- **Beside them, the settings**: **Destination** (a printer, or **Save to PDF**), **Copies**, **Orientation**, **Pages** and **Color mode**. **More settings** has the paper size, scale, pages per sheet, margins, and whether headers, footers and backgrounds are printed.
+- **Print** (or **Save**, for a PDF) and **Cancel**. **Print using the system dialog…** goes to Windows' own.
+
+Under a Windows contrast theme, the dialog is left as Firefox has it.
+
+A page's right-click menu has **Print…** too, and so does the menu button.
 
 ## PDFs
 

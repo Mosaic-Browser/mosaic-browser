@@ -116,7 +116,7 @@ What happens:
 
 ### If your primary password is weak
 
-A primary password made before the strength rule may be weak. The browser asks you to make it stronger: one that's easy to guess could be found by someone with a copy of your passwords' file. **Later** puts it off.
+If the browser finds that your primary password is easy to guess, it asks you to make it stronger: a weak one could be found by someone with a copy of your passwords' file. **Later** puts it off.
 
 ## If you've forgotten your primary password
 

@@ -169,4 +169,4 @@ These are the commands as the palette names them.
 | Secure DNS: Google Public DNS |
 | Secure DNS: off, use your computer's own DNS (as your router sets it) |
 
-The keys shown are the defaults. See [Keyboard shortcuts](/reference/keyboard-shortcuts) for changing them.
+The keys shown are the ones each command starts with. A few commands have more (<kbd>Ctrl</kbd>+<kbd>PageDown</kbd> for the next tab, say): [Keyboard shortcuts](/reference/keyboard-shortcuts) lists them all, and how to change them.

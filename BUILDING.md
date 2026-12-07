@@ -83,10 +83,6 @@ git's `core.autocrlf` is.
 
 Releases are GitHub releases of this same repository: installed browsers ask
 GitHub for its latest one (`Updates.sys.mjs`: `REPO`), without signing in.
-(Up to 0.8.15 the project was three repositories under another account: the
-build folder, the code, and the releases. Copies of 0.8.15 or earlier look
-for updates in that old releases repository, and so don't find the ones made
-here: they're updated by hand, once.)
 
 The documentation for users is a site of its own,
 <https://mosaic-browser.github.io/mosaic-browser/>: its pages are in
@@ -1621,12 +1617,12 @@ Installed browsers ask GitHub for the latest release there
 Each release is tagged with Mosaic Browser's own version, the one the
 browser compares itself with (`mosaic.version` in
 `mosaic/branding/pref/firefox-branding.js`; Settings > About shows it,
-with Firefox's): `v0.7.7`. A letter after the numbers (a beta: `b`, `b2`,
-`rc`) comes before the same numbers without one: 0.1b, 0.1b2, 0.1rc, 0.1,
-0.2b. The tag goes on the commit the release was built from.
+with Firefox's): `v1.0`. A letter after the numbers (a beta: `b`, `b2`,
+`rc`) comes before the same numbers without one: 1.1b, 1.1b2, 1.1rc, 1.1,
+1.2b. The tag goes on the commit the release was built from.
 
 Every release, in this order. Commands are PowerShell, from this folder;
-`X.Y.Z` is the new version (`0.7.8`, say), and `159.0.1` stands for the
+`X.Y.Z` is the new version (`1.0.1`, say), and `159.0.1` stands for the
 Firefox version in the installer's name.
 
 1. **Raise the version.** In `mosaic/branding/pref/firefox-branding.js`:
@@ -1824,16 +1820,13 @@ Firefox version in the installer's name.
 
 ### Release notes
 
-As the 0.7 releases have them:
+What each release's notes have:
 
 - A first paragraph: what Mosaic Browser is, the Firefox version, and how
   copies find it ("An installed copy finds this release when it starts (or
-  at once: Settings > About > Check for updates). A copy of 0.8.15 or
-  earlier doesn't, since it looks where the releases used to be: run this
-  installer over it, once.").
-- While 0.7.x is experimental, a quoted note under it (`> **Still an
-  experimental release, as 0.7 was.** ...`): what works as before, what
-  needs testing by hand, and where to open an issue.
+  at once: Settings > About > Check for updates).").
+- A quoted note under it (`> **...** ...`), only where a release has
+  something its users must know before they update.
 - A link to the README's What it does.
 - The changes, under `## New in X.Y.Z`, `## Fixed`, `## Changed` (or
   `## Taken out`), each a bold sentence then what it means for the user.
@@ -1845,7 +1838,7 @@ As the 0.7 releases have them:
 Settings > About's What's new shows every release's notes from GitHub, and
 leaves out what every release repeats: sections headed `Installing`,
 `Known limits` or `What's in it`, and anything before the first heading
-except a quoted note (`settings/changelog.js`: `SKIPPED_NOTES`). So the experimental
+except a quoted note (`settings/changelog.js`: `SKIPPED_NOTES`). So a quoted
 note shows there; the first paragraph doesn't.
 
 ### How installed copies find it
@@ -1873,7 +1866,7 @@ nothing):
   installs over it and starts it again.
 
 The checksum is good against a download that didn't arrive whole, or isn't
-the file the release lists; the signature (from 0.5.1 on) against a release
+the file the release lists; the signature against a release
 made by someone who got into the GitHub account. The installer and
 `mosaic.exe` themselves aren't code-signed (a certificate), so Windows'
 SmartScreen still warns of them the first time.
@@ -1924,7 +1917,7 @@ settings (Firefox's `browser/installer/windows/helper.exe`, copied into
 `dist` over the artifacts' own: `build.js`, helperAsOurs, which checks it
 names `mosaic.exe`): the one an artifact build brings is
 Mozilla's, which looks for `firefox.exe`, doesn't find it and quits at once,
-removing nothing (as every copy up to 0.4.7 has). Asked to, it deletes everything Mosaic Browser keeps on the
+removing nothing. Asked to, it deletes everything Mosaic Browser keeps on the
 computer: the install's own profile (found by the install's hash in
 `profiles.ini`, which keeps every other install's and profile's entries
 as they are) and its cache, and the vault's Windows Hello key; with more

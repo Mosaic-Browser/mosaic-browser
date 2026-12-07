@@ -153,10 +153,6 @@ Passwords already in your vault aren't added twice; the import says how many wer
 A CSV file isn't encrypted. Anyone who opens it can read your passwords. Delete it, and empty the Recycle Bin.
 :::
 
-### Coming from 0.7.11 or earlier
-
-A vault from before 0.7.12 can't be opened by later versions. Export your passwords to CSV **before** updating; after updating, set a new primary password and import that file here.
-
 ## Exporting
 
 **Settings > Export to a CSV file**, for another browser or password manager.
@@ -185,7 +181,7 @@ It can't be undone. Backups you've made aren't touched.
 
 | Message | Meaning |
 |---|---|
-| **Your passwords can't be read** | The file they're kept in isn't one this browser can read. It's left as it is. This is what a vault from before 0.7.12 looked like to newer versions. |
+| **Your passwords can't be read** | The file they're kept in isn't one this browser can read. It's left as it is. |
 | **Saving and filling are switched off** | Firefox's own storage was found where the vault should be. Nothing is saved or filled until Mosaic Browser is updated or reinstalled. The browser checks this soon after it starts and every ten minutes, and fails safe. |
 | **The vault's file couldn't be written** | Your latest changes aren't saved yet. The browser keeps trying. Check that the disk isn't full, and that no other program is holding the file. |
 | **Passwords saved in Firefox couldn't be moved into the vault** | They're tried again each time you unlock. |

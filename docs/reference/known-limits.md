@@ -8,10 +8,10 @@ What Mosaic Browser doesn't do yet, or does in a way worth knowing about. If som
 
 ## It's young
 
-Mosaic Browser is a young project: its releases before 1.0 were experimental, and its newest features have had less use than its oldest.
+Mosaic Browser is a young project: 1.0 is its first release, and it hasn't had many users yet. Many of its features have had little use beyond the project's own tests.
 
 - It's built on Firefox's current release, and takes Mozilla's security fixes with each new Firefox version.
-- Its own code has been reviewed for security several times. What each review found, and what was fixed, is in the [release notes](/reference/release-notes).
+- Its own code was reviewed for security several times before this release.
 
 ## Windows only
 
@@ -85,7 +85,3 @@ When a site asks for your camera, the question lists your cameras by name, but d
 ## No sync, no accounts
 
 There's no Mosaic Browser account and no Firefox account. Nothing is synced between computers; to move, see [Your data on this computer](/reference/your-data#moving-to-another-computer).
-
-## Coming from a very old version
-
-A vault from before 0.7.12 can't be opened by this version. See [Release notes](/reference/release-notes#coming-from-an-older-version).

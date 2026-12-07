@@ -89,7 +89,7 @@ A sign-in that carries from one site to another relies on third-party cookies. I
 
 ## A link from my email opened signed out
 
-Links from other apps can be set to open in a sandbox or a private tab, where you aren't signed in. A link that needs your sign-in (a password reset) won't work there: **the tab's right-click menu opens it in a normal tab**. To change where they open: Settings > General > **Links from other apps**. See [Links from other apps](/privacy/links-from-other-apps).
+Links from other apps can be set to open in a sandbox or a private tab, where you aren't signed in. A link that needs your sign-in (a password reset) won't work there: **the tab's right-click menu opens it in a normal tab**. To change where they open: Settings > General > Default browser > **Links from other apps**. See [Links from other apps](/privacy/links-from-other-apps).
 
 ## Tabs reload when I go back to them
 
@@ -148,7 +148,6 @@ See [If torrents don't work](/browsing/torrents#if-torrents-don-t-work). In shor
 | **Windows Hello stopped unlocking** | It turns itself off when the vault's key changes. Unlock with your primary password and turn it on again. See [When it turns itself off](/passwords/unlocking#when-it-turns-itself-off). |
 | **It keeps asking me to unlock** | Change when it locks: the Passwords page > Settings. See [When it locks](/passwords/unlocking#when-it-locks). |
 | **It doesn't offer to fill** | Private and Tor tabs fill nothing in. Elsewhere, click the sign-in field for the site's sign-ins. See [Filling in](/passwords/filling). |
-| **My passwords are gone after updating from 0.7.11 or earlier** | The vault was made anew in 0.7.12. See [Coming from an older version](/reference/release-notes#coming-from-an-older-version). |
 
 ## Updating
 

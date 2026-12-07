@@ -48,7 +48,6 @@ Uninstalling either one leaves the other's profiles alone.
 | `tor\` | Tor's own data |
 | `updates\` | A downloaded update, until it's installed |
 | `mosaic-sandboxes.json` | What's still to be cleaned up after sandboxes. There only while there's something to clean up. |
-| `passwords.vault.before-0.7.12` | A vault from before version 0.7.12, set aside. This version can't open it. See [Release notes](/reference/release-notes#coming-from-an-older-version). |
 
 ### Firefox's files
 
