@@ -8,7 +8,7 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 ## The latest version
 
-**1.0**, on Firefox 161.0.1. To see which version you have: Settings > About.
+**1.0.1**, on Firefox 161.0.1. To see which version you have: Settings > About.
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
 
@@ -16,6 +16,7 @@ An installed copy finds a new release when it starts (or at once: Settings > Abo
 
 | Version | Date | Firefox | What changed |
 |---|---|---|---|
+| 1.0.1 | 2026-12-07 | 161.0.1 | Torrents can download only: Settings > Downloads > Torrents > **Download only**. See [Torrents](/browsing/torrents#download-only). |
 | 1.0 | 2026-12-05 | 161.0.1 | The first release: everything this documentation describes. |
 
 ## How versions are numbered
