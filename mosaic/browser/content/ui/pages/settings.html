@@ -803,7 +803,11 @@
       </div>
       <h2 data-l10n-id="settings-torrents"></h2>
       <div class="card">
-        <div class="row" data-l10n-id="settings-torrent-seeding-row" data-l10n-attrs="data-keywords">
+        <label class="row" data-l10n-id="settings-torrent-only-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-torrent-only-name"></div><div class="about" data-l10n-id="settings-torrent-only-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="torrentDownloadOnly">
+        </label>
+        <div class="row" id="torrent-seeding-row" data-l10n-id="settings-torrent-seeding-row" data-l10n-attrs="data-keywords">
           <div class="text"><div class="name" data-l10n-id="settings-torrent-seeding-name"></div><div class="about" data-l10n-id="settings-torrent-seeding-about"></div></div>
           <select class="select" data-setting="torrentSeeding" data-l10n-id="settings-torrent-seeding-choice">
             <option value="even" data-l10n-id="settings-torrent-seeding-even"></option>
@@ -822,7 +826,7 @@
             <option value="51200" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed": 50}'></option>
           </select>
         </div>
-        <div class="row" data-l10n-id="settings-torrent-up-row" data-l10n-attrs="data-keywords">
+        <div class="row" id="torrent-up-row" data-l10n-id="settings-torrent-up-row" data-l10n-attrs="data-keywords">
           <div class="text"><div class="name" data-l10n-id="settings-torrent-up-name"></div><div class="about" data-l10n-id="settings-torrent-up-about"></div></div>
           <select class="select" data-setting="torrentUp" data-l10n-id="settings-torrent-up-choice">
             <option value="0" data-l10n-id="settings-speed-none"></option>

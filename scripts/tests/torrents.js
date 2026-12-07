@@ -266,6 +266,82 @@ module.exports = [
      s.askToClose([tab]);`,
   ],
   [
+    'torrents: download only (Settings > Downloads): the service is told to upload nothing and seed nothing, in its settings file before it starts and as the setting changes; a torrent downloaded with it on is done as soon as it’s all there, never seeding, nothing of it uploaded; the settings it overrides leave the page',
+    `const { Torrents, DOWNLOAD_ONLY } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
+     const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
+     const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const torrents = Torrents.instance;
+     const find = async () => (await DownloadsList.instance.list()).find((d) => d.torrent && d.name === 'pb-multi');
+     const limits = () => torrents.rpc('session_get', { fields: ['speed_limit_up_enabled', 'speed_limit_up', 'seed_ratio_limited', 'seed_ratio_limit'] });
+     const none = (l) => l.speed_limit_up_enabled === true && l.speed_limit_up === 0 && l.seed_ratio_limited === true && l.seed_ratio_limit === 0;
+     const folder = PathUtils.join(PathUtils.tempDir, 'pb-torrents-download-only');
+     const file = PathUtils.join(folder, 'settings.json');
+     const tabs = [];
+     expect(!torrents.downloadOnly() && (await Mosaic.settings.state(s)).downloads.torrentDownloadOnly === false, 'download only is on as it starts');
+     await IOUtils.remove(folder, { recursive: true, ignoreAbsent: true });
+     await IOUtils.makeDirectory(folder);
+     try {
+       // 1. Its settings file, before it starts: left as it is with download only off; with it on, no upload and no seeding, under the one spelling, the rest left.
+       const was = JSON.stringify({ 'speed-limit-up': 50, speed_limit_up: 100, 'speed-limit-up-enabled': false, 'ratio-limit': 2, ratio_limit_enabled: false, 'peer-port': 51413 });
+       await IOUtils.writeUTF8(file, was);
+       await torrents.keepDownloadOnly({ path: folder });
+       expect((await IOUtils.readUTF8(file)) === was, 'its settings file changed with download only off');
+       Mosaic.settings.set(s, 'torrentDownloadOnly', true);
+       expect(Services.prefs.getBoolPref(DOWNLOAD_ONLY, false) && torrents.downloadOnly() && (await Mosaic.settings.state(s)).downloads.torrentDownloadOnly === true, 'download only not turned on from Settings');
+       await torrents.keepDownloadOnly({ path: folder });
+       const kept = JSON.parse(await IOUtils.readUTF8(file));
+       expect(kept['speed-limit-up-enabled'] === true && kept['speed-limit-up'] === 0 && kept['ratio-limit-enabled'] === true && kept['ratio-limit'] === 0, 'its settings file with download only on: ' + JSON.stringify(kept));
+       expect(!('speed_limit_up' in kept) && !('ratio_limit_enabled' in kept) && kept['peer-port'] === 51413, 'its settings file: the other spelling left, or the rest not: ' + Object.keys(kept).join());
+       // 2. The service, running: told so as it starts, and as the setting changes.
+       await until(() => !torrents.process, 10000).catch(() => expect(false, 'the service still running, with no torrent'));
+       await torrents.start();
+       expect(none(await limits()), 'the service’s limits as it starts with download only on: ' + JSON.stringify(await limits()));
+       Mosaic.settings.set(s, 'torrentDownloadOnly', false);
+       await until(async () => !none(await limits()), 5000).catch(() => {});
+       const shared = await limits();
+       expect(shared.speed_limit_up_enabled === false && shared.seed_ratio_limited === true && shared.seed_ratio_limit === 1, 'the service’s limits with download only off again: ' + JSON.stringify(shared));
+       Mosaic.settings.set(s, 'torrentDownloadOnly', true);
+       await until(async () => none(await limits()), 5000).catch(async () => expect(false, 'the service’s limits with download only on again: ' + JSON.stringify(await limits())));
+       // 3. Settings: its switch on, and how long and how fast to share gone from the page; the download speed stays.
+       s.openSettingsPage('downloads');
+       const page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/settings.html') && t.page?.window.document.readyState === 'complete'));
+       tabs.push(page);
+       const doc = page.page.window.document;
+       const toggle = await until(() => doc.querySelector('[data-setting="torrentDownloadOnly"]'));
+       await until(() => toggle.checked && doc.getElementById('torrent-up-row').hidden && toggle.closest('.row').querySelector('.name').textContent, 5000).catch(() => {});
+       expect(toggle.checked && doc.getElementById('torrent-seeding-row').hidden && doc.getElementById('torrent-up-row').hidden, 'Settings with download only on: its switch ' + toggle.checked + ', the sharing rows hidden ' + doc.getElementById('torrent-seeding-row').hidden + '/' + doc.getElementById('torrent-up-row').hidden);
+       expect(!doc.querySelector('[data-setting="torrentDown"]').closest('.row').hidden && toggle.closest('.row').querySelector('.name').textContent === 'Download only', 'Settings: the download speed hidden too, or its switch’s name: ' + toggle.closest('.row').querySelector('.name').textContent);
+       // 4. A torrent downloaded with it on: done as soon as it's all there, never seeding, nothing uploaded; the service closes (none left).
+       const tab = s.newTopTab();
+       tabs.push(tab);
+       s.load(tab, '` + SIGN_IN + `/multi.torrent');
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-file', 20000).catch(() => expect(false, 'not asked whether to hand it over: ' + s.menu?.about));
+       [...s.menuView.frame.contentDocument.querySelectorAll('.dialog-button')].find((b) => b.textContent === 'Download').click();
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-files', 20000).catch(() => expect(false, 'not asked which files: ' + s.menu?.about + ' ' + torrents.problem));
+       [...s.menuView.frame.contentDocument.querySelectorAll('.dialog-button')].find((b) => b.textContent === 'Download').click();
+       const phases = new Set();
+       await until(async () => {
+         const phase = (await find())?.torrent.phase;
+         if (phase) phases.add(phase);
+         return phase === 'done';
+       }, 30000).catch(async () => expect(false, 'not done: ' + JSON.stringify((await find())?.torrent)));
+       expect(!phases.has('seeding'), 'it was seeding, with download only on: ' + [...phases].join());
+       const item = await find();
+       expect(item?.torrent.uploaded === 0, 'uploaded with download only on: ' + item?.torrent.uploaded);
+       const got = PathUtils.join(PathUtils.profileDir, 'downloads', 'pb-multi');
+       expect((await IOUtils.stat(PathUtils.join(got, 'first.bin'))).size === 32768 && (await IOUtils.exists(PathUtils.join(got, 'second.bin'))), 'not all there');
+       await until(() => !torrents.process, 10000).catch(() => expect(false, 'the service still running, its one torrent done'));
+     } finally {
+       Services.prefs.clearUserPref(DOWNLOAD_ONLY);
+       const item = await find();
+       if (item) await DownloadsList.instance.act('delete', item.id).catch(() => {});
+       await until(async () => !(await find()), 5000).catch(() => expect(false, 'not deleted'));
+       if (tabs.length) s.askToClose(tabs);
+       await IOUtils.remove(folder, { recursive: true, ignoreAbsent: true });
+     }
+     expect(!torrents.downloadOnly(), 'download only left on');`,
+  ],
+  [
     'torrents: a magnet link clicked in a private tab isn’t added: the page says why',
     `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      const url = '` + SIGN_IN + `/magnet?private';

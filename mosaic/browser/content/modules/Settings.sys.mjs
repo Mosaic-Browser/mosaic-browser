@@ -75,7 +75,8 @@ const EXTERNAL_LINKS = ["normal", "sandbox", "private", "tor", "ask"]; // where 
 const MEDIA_PLACES = ["strip", "sidebar", "off"];
 const SCREENSHOT_PLACES = ["off", "toolbar", "address"]; // where the screenshot button is (screenshotButton: window/tools.mjs): the first, to start with // where the media controls are (mediaControls: window/media.mjs): the first, to start with
 const NOTIFY_AFTER = 50; // ms: changes that come together are told of once
-// Torrents' settings (Torrents.sys.mjs: SEEDING, DOWN_LIMIT, UP_LIMIT).
+// Torrents' settings (Torrents.sys.mjs: DOWNLOAD_ONLY, SEEDING, DOWN_LIMIT, UP_LIMIT).
+const TORRENT_DOWNLOAD_ONLY = "mosaic.torrents.downloadOnly";
 const TORRENT_SEEDING = "mosaic.torrents.seeding";
 const TORRENT_DOWN = "mosaic.torrents.downLimit";
 const TORRENT_UP = "mosaic.torrents.upLimit";
@@ -475,7 +476,8 @@ export const Settings = {
         folder: await lazy.DownloadsList.instance.folder(),
         chosen: prefs.getIntPref("browser.download.folderList", 1) === 2,
         ask: !prefs.getBoolPref("browser.download.useDownloadDir", true),
-        // (Torrents: how long they're shared, and how fast: Torrents.sys.mjs.)
+        // (Torrents: whether they're shared at all, how long, and how fast: Torrents.sys.mjs.)
+        torrentDownloadOnly: lazy.Torrents.instance.downloadOnly(),
         torrentSeeding: lazy.Torrents.instance.seeding(),
         torrentDown: String(prefs.getIntPref(TORRENT_DOWN, 0)),
         torrentUp: String(prefs.getIntPref(TORRENT_UP, 0)),
@@ -520,6 +522,8 @@ export const Settings = {
         return s.setSetting(key, value === true);
       case "downloadsAsk":
         return prefs.setBoolPref("browser.download.useDownloadDir", value !== true);
+      case "torrentDownloadOnly":
+        return prefs.setBoolPref(TORRENT_DOWNLOAD_ONLY, value === true);
       case "torrentSeeding":
         return ["even", "done", "always"].includes(value) ? prefs.setStringPref(TORRENT_SEEDING, value) : undefined;
       case "torrentDown":

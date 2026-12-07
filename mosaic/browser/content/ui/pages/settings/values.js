@@ -51,6 +51,7 @@ const VALUES = {
   spellcheck: (s) => s.languages.enabled,
   displayLanguage: (s) => s.languages.display.chosen,
   downloadsAsk: (s) => s.downloads.ask,
+  torrentDownloadOnly: (s) => s.downloads.torrentDownloadOnly,
   torrentSeeding: (s) => s.downloads.torrentSeeding,
   torrentDown: (s) => s.downloads.torrentDown,
   torrentUp: (s) => s.downloads.torrentUp,

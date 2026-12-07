@@ -123,7 +123,7 @@ A browser for Windows, built on Firefox for heavy multitasking and for security.
 - **Ad blocking**: your security level, shields on or off, the filter list catalogue and how often it updates, lists you've added, your own filters, and tracking protection.
 - **Site settings**: each site you've changed something for, with its cookies to see and delete, and your own ad blocking filters that name it, each to remove.
 - **Languages**: the display language, and spell check and its languages.
-- **Downloads**: where they go, or ask each time; and for torrents, how long to keep sharing once one's downloaded (until as much is shared as downloaded, not at all, or until you stop it), and download and upload speed limits.
+- **Downloads**: where they go, or ask each time; and for torrents, whether to download only (nothing uploaded to others, during a download or after), how long to keep sharing once one's downloaded (until as much is shared as downloaded, not at all, or until you stop it), and download and upload speed limits.
 - **New tab page**: the background picture, its blur, frosted panels, and whether it's animated as it opens.
 - **About**: the version, checking for updates (and, unless you turn it off, a check each time the browser starts, with a small popup when a newer version is out), and what's new in each version: every version's notes, looked up from these releases on GitHub as you scroll to them or check for updates, yours marked.
 

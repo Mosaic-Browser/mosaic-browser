@@ -23,9 +23,11 @@
  * encryption preferred; DHT and peer exchange on (magnet links need them).
  * Seeding (Settings > Downloads): until as much has been uploaded as was
  * downloaded, as soon as it's done, or until it's stopped; speed limits, if
- * set. Each finished file is marked as from the internet (Windows' Mark of
- * the Web), as Firefox marks a download, so Windows warns before running
- * it; one that can run code is shown in its folder, not opened.
+ * set. Or download only (DOWNLOAD_ONLY): nothing of a torrent uploaded,
+ * while it downloads or after. Each finished file is marked as from the
+ * internet (Windows' Mark of the Web), as Firefox marks a download, so
+ * Windows warns before running it; one that can run code is shown in its
+ * folder, not opened.
  *
  * Never from a private tab, or one with Tor (window/torrents.mjs):
  * everyone sharing a torrent sees the computer's IP address, and BitTorrent
@@ -54,6 +56,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
 export const SEEDING = "mosaic.torrents.seeding"; // "even" (until 1:1), "done" (not at all) or "always" (until stopped)
 export const DOWN_LIMIT = "mosaic.torrents.downLimit"; // KB/s, 0 for none
 export const UP_LIMIT = "mosaic.torrents.upLimit";
+// Download only: nothing of a torrent is uploaded, while it downloads or
+// after, whatever SEEDING and UP_LIMIT say. (The service refuses every
+// peer's request for a piece while its upload limit is 0, and each torrent
+// is let go of as soon as it's all there.)
+export const DOWNLOAD_ONLY = "mosaic.torrents.downloadOnly";
 const SEEDING_RATIO = { even: 1, done: 0 };
 const FINISHED = "torrentsFinished"; // our store's: those done with, as listed
 const FINISHED_KEPT = 500;
@@ -249,7 +256,8 @@ class TorrentsImpl {
     } catch (error) {
       console.error("Mosaic Browser: torrents", error);
     }
-    for (const pref of [SEEDING, DOWN_LIMIT, UP_LIMIT]) Services.prefs.addObserver(pref, () => this.applySettings().catch(() => {}));
+    // (Download only turned on: those seeding are let go of at the next look, which is now.)
+    for (const pref of [SEEDING, DOWN_LIMIT, UP_LIMIT, DOWNLOAD_ONLY]) Services.prefs.addObserver(pref, () => this.applySettings().then(() => this.refresh()).catch(() => {}));
     // (One whose files weren't chosen yet: still asked about, not started without.)
     const choosing = store().getSetting(CHOOSING, {});
     for (const [hash, c] of Object.entries(choosing && typeof choosing === "object" ? choosing : {})) this.choosing.set(hash, { magnet: Boolean(c?.magnet), asked: Boolean(c?.asked) });
@@ -309,6 +317,35 @@ class TorrentsImpl {
     settings["rpc-authentication-required"] = true;
     settings["rpc-username"] = user;
     settings["rpc-password"] = `{${digest}${salt}`;
+    await IOUtils.writeUTF8(file, JSON.stringify(settings), { tmpPath: `${file}.tmp` });
+  }
+
+  /**
+   * With download only on (DOWNLOAD_ONLY): that nothing's uploaded and
+   * nothing's seeded, put in the service's settings file for it to read as
+   * it starts, so it holds from its first moment, not only once it's given
+   * its settings (applySettings): one it left downloading starts again by
+   * itself. The rest of the file is left; with download only off, all of
+   * it (applySettings says how much may be uploaded). Throws if it can't be
+   * written: the service isn't started to upload what it was told not to.
+   *
+   * @param {nsIFile} config the service's folder
+   * @returns {Promise<void>}
+   */
+  async keepDownloadOnly(config) {
+    if (!this.downloadOnly()) return;
+    const file = PathUtils.join(config.path, "settings.json");
+    let settings = null;
+    try {
+      settings = JSON.parse(await IOUtils.readUTF8(file));
+    } catch {}
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) settings = {};
+    const only = { "speed-limit-up-enabled": true, "speed-limit-up": 0, "ratio-limit-enabled": true, "ratio-limit": 0 };
+    // (Under either way it spells them, as in keepSignIn.)
+    for (const [name, value] of Object.entries(only)) {
+      delete settings[name.replaceAll("-", "_")];
+      settings[name] = value;
+    }
     await IOUtils.writeUTF8(file, JSON.stringify(settings), { tmpPath: `${file}.tmp` });
   }
 
@@ -480,7 +517,8 @@ class TorrentsImpl {
 
   /**
    * The service started (confined, its RPC on a free port, with a new
-   * password, kept in its settings file: keepSignIn), waited for till the
+   * password, kept in its settings file: keepSignIn; and, with download only
+   * on, that it uploads nothing: keepDownloadOnly), waited for till the
    * port is its own (listenerOn) and it answers (READY_WITHIN: or it's
    * ended), then given its settings and looked at (refresh). Throws, saying
    * why in the user's language, if its program isn't there, it can't be
@@ -502,6 +540,7 @@ class TorrentsImpl {
     // salted and hashed as it keeps one itself: not on its command line,
     // which other programs can read.)
     await this.keepSignIn(config, user, password);
+    await this.keepDownloadOnly(config);
     const args = [
       "--foreground",
       "--config-dir", config.path,
@@ -704,11 +743,14 @@ class TorrentsImpl {
   /**
    * The settings given the service, if it's running: seeding (SEEDING), the
    * speed limits (DOWN_LIMIT, UP_LIMIT), DHT and peer exchange on, local peer
-   * discovery and port forwarding off.
+   * discovery and port forwarding off. With download only on (DOWNLOAD_ONLY),
+   * whatever the others say: an upload limit of 0, at which the service
+   * gives no peer a piece (a limit of 0 isn't "none" to it), and no seeding.
    */
   async applySettings() {
     if (!this.process) return;
-    const seeding = this.seeding();
+    const only = this.downloadOnly();
+    const seeding = only ? "done" : this.seeding();
     const down = Services.prefs.getIntPref(DOWN_LIMIT, 0);
     const up = Services.prefs.getIntPref(UP_LIMIT, 0);
     await this.rpc("session_set", {
@@ -716,8 +758,8 @@ class TorrentsImpl {
       seed_ratio_limit: SEEDING_RATIO[seeding] ?? 1,
       speed_limit_down_enabled: down > 0,
       speed_limit_down: Math.max(1, down),
-      speed_limit_up_enabled: up > 0,
-      speed_limit_up: Math.max(1, up),
+      speed_limit_up_enabled: only || up > 0,
+      speed_limit_up: only ? 0 : Math.max(1, up),
       dht_enabled: true,
       pex_enabled: true,
       lpd_enabled: false,
@@ -734,6 +776,16 @@ class TorrentsImpl {
   seeding() {
     const value = Services.prefs.getStringPref(SEEDING, "even");
     return ["even", "done", "always"].includes(value) ? value : "even";
+  }
+
+  /**
+   * Whether torrents only download (DOWNLOAD_ONLY): nothing uploaded, while
+   * one downloads or after.
+   *
+   * @returns {boolean}
+   */
+  downloadOnly() {
+    return Services.prefs.getBoolPref(DOWNLOAD_ONLY, false);
   }
 
   /**
@@ -1235,6 +1287,13 @@ class TorrentsImpl {
       await this.markFiles(t);
       // (Done seeding, by the ratio set: let go of.)
       if (t.status === 0 && t.percent_done >= 1 && t.is_finished) await this.finish(t);
+      // (With download only on, one all there is stopped and let go of here,
+      // whether or not the service has stopped it by its ratio of 0 yet: one
+      // that was seeding as it was turned on, too.)
+      else if (SEEDING_STATUSES.has(t.status) && t.percent_done >= 1 && this.downloadOnly()) {
+        await this.rpc("torrent_stop", { ids: [t.id] }).catch(() => {});
+        await this.finish(t);
+      }
     }
     const after = JSON.stringify([...this.torrents.values()].map((t) => [t.hash_string, t.status, t.percent_done, t.rate_download, t.rate_upload, t.peers_connected, t.uploaded_ever, t.error]));
     if (before !== after) this.changed();
@@ -1427,6 +1486,8 @@ class TorrentsImpl {
    */
   items() {
     const items = [];
+    // (With download only on, one all there isn't seeding: it's done, and let go of at the next look, refreshNow.)
+    const only = this.downloadOnly();
     for (const t of this.torrents.values()) {
       const finding = t.metadata_percent_complete < 1;
       const choosing = this.choosing.has(t.hash_string);
@@ -1436,7 +1497,7 @@ class TorrentsImpl {
         ? "failed"
         : choosing
           ? finding ? "finding" : "choosing"
-          : SEEDING_STATUSES.has(t.status) ? "seeding" : t.status === 0 ? (t.percent_done >= 1 ? "done" : "paused") : finding ? "finding" : t.status <= 2 ? "checking" : "downloading";
+          : SEEDING_STATUSES.has(t.status) ? (only ? "done" : "seeding") : t.status === 0 ? (t.percent_done >= 1 ? "done" : "paused") : finding ? "finding" : t.status <= 2 ? "checking" : "downloading";
       const single = (t.files ?? []).length === 1;
       const path = PathUtils.join(t.download_dir, ...String(t.name).split(/[\\/]/));
       items.push({

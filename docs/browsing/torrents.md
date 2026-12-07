@@ -77,11 +77,23 @@ More actions there: **Copy magnet link**, **Delete files**.
 
 | Setting | Choices |
 |---|---|
+| **Download only** | On or off; off to start with. On: nothing is uploaded to others, while a torrent downloads or after |
 | **Keep sharing after downloading** | **Until as much is shared as downloaded** · **No, stop once it's downloaded** · **Until I stop it** |
 | **Download speed** | The most torrents may download at, together; or **No limit** |
 | **Upload speed** | The most torrents may share at, together; or **No limit** |
 
 Seeding means others download from you while it's on, and see your IP address. **Stop seeding** on a torrent's row stops it for that one.
+
+### Download only
+
+With **Download only** on, nothing of a torrent is uploaded to anyone: not while it downloads, and not after. A torrent is done as soon as it's all there, and never shows **Seeding**. One that was seeding when you turned it on stops at once.
+
+**Keep sharing after downloading** and **Upload speed** leave the page while it's on: there's nothing for them to set. **Download speed** stays.
+
+Two things it doesn't change:
+
+- **Downloads can be slower.** In BitTorrent, others downloading a torrent give more to those who upload to them.
+- **Your IP address is still seen** by everyone sharing the torrent while it downloads: your computer still connects to theirs to ask for its pieces.
 
 ## Never in private or Tor tabs
 

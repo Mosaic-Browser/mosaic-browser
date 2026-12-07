@@ -277,6 +277,7 @@ See [Languages and spell check](/browsing/languages).
 
 | Setting | Choices |
 |---|---|
+| **Download only** | On or off; off to start with. On: nothing is uploaded to others, while a torrent downloads or after. Downloads can be slower, and everyone sharing a torrent still sees your IP address. **Keep sharing after downloading** and **Upload speed** leave the page while it's on |
 | **Keep sharing after downloading** | Until as much is shared as downloaded · No, stop once it's downloaded · Until I stop it |
 | **Download speed** | The most torrents may download at, together: No limit, or a speed |
 | **Upload speed** | The most torrents may share at, together: No limit, or a speed |

@@ -859,8 +859,12 @@ now, are in `scripts/tests/`, a file for each feature):
   meanwhile asks first ("Keep downloading" keeps it), and cancelled it's
   gone; in a private tab it isn't added, and the page says why; a
   `.torrent` file with several files asks which to download (their sizes,
-  the total ticked, where it goes) and only those ticked come; a torrent's
-  details (its pieces, files, speeds) on the downloads page; one done with,
+  the total ticked, where it goes) and only those ticked come; with
+  "Download only" on, the service is told to upload nothing and seed
+  nothing (in its settings file before it starts, and as the setting
+  changes), a torrent is done as soon as it's all there, never seeding,
+  nothing of it uploaded, and the settings it overrides leave the page; a
+  torrent's details (its pieces, files, speeds) on the downloads page; one done with,
   deleted, takes only its own files, not the rest of a folder of the
   user's it went into, and one named to lead elsewhere deletes nothing
 - the Passwords page: locked, nothing of them in it, and unlocking asks in
