@@ -360,7 +360,6 @@ export const Passwords = {
       status,
       ways,
       hello: hello.available,
-      windowsUndone: Boolean(Vault.windowsUndone),
       windowsRotated: Boolean(Vault.windowsRotated),
       recoveryDropped: Boolean(Vault.recoveryDropped),
       broken: this.broken,

@@ -197,7 +197,6 @@ passwords-lock-never = أبدًا
 passwords-settings-hello = افتح القفل باستخدام Windows Hello
 passwords-hello-on-text = كلمة المرور الرئيسية أولًا، للتأكد من أنك أنت: سيفتح Windows Hello كلمات مرورك المحفوظة من الآن فصاعدًا.
 passwords-settings-hello-missing = لم يُعَدّ Windows Hello على هذا الحاسوب: أعِدّ رمز PIN (أو الوجه أو البصمة) في إعدادات Windows، الحسابات، خيارات تسجيل الدخول.
-passwords-settings-hello-undone = عُطّل: صار يستخدم الآن مفتاحًا يحفظه Windows في شريحة الأمان في حاسوبك. فعّله مجددًا لاستخدامه.
 passwords-settings-hello-rotated = عُطّل عند تغيير كلمة السر الرئيسية أو مفتاح الاسترداد، كي لا تُفتح به نسخة قديمة من ملف كلمات السر. فعّله مجددًا لاستخدامه.
 passwords-settings-hello-about = وجهك أو بصمتك أو رمز PIN، كما يطلبها Windows، بدلًا من كلمة السر الرئيسية. يبقى مفتاحه في شريحة الأمان في حاسوبك، ولا يعمل إلا بعد أن يتحقق Windows من أنك أنت.
 passwords-recovery-shown = مفتاح الاسترداد الخاص بك

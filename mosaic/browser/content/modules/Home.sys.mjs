@@ -28,7 +28,6 @@ const { originOf, fetchBytes } = ChromeUtils.importESModule("chrome://mosaic/con
 const SHORTCUTS = "home.shortcuts";
 const SPLITS = "home.splits";
 const ICONS = "home.siteIcons"; // (state) the shortcuts' and saved splits' icons, by site
-const OLD_ICONS = "home.icons"; // (before 0.7.2: the sites' own pictures, not ours: let go of)
 const MAX_SHORTCUTS = 30;
 const MAX_SPLITS = 30;
 // (Only to keep what's read sane: more than a pane or a screen ever holds,
@@ -187,22 +186,6 @@ const shownUrls = (split) =>
     .map((tab) => tab.url);
 
 /**
- * The name a split saved before 0.6 was given from its pages, in English
- * whatever the language (it wasn't marked as one not given a name).
- *
- * @param {object[]} panes as readPanes gives them
- * @returns {string}
- */
-function oldNameFor(panes) {
-  const names = panes.map((p) => {
-    const tab = p.tabs[p.active];
-    return tab.title || shownHost(tab.url) || "New tab";
-  });
-  if (names.length > 2) return `${names[0]} + ${names.length - 1} more`;
-  return names.length === 2 ? `${names[0]} + ${names[1]}` : (names[0] ?? "");
-}
-
-/**
  * "GitHub + YouTube", "GitHub + 2 more" (newtab.ftl).
  *
  * @param {object[]} panes as readPanes gives them
@@ -227,7 +210,7 @@ function nameFor(panes) {
 // picture made from it, no larger than a 4K screen (a PNG if it's
 // see-through in places, else a JPEG).
 
-const BACKGROUND = "home.background"; // { file, type, source: 'file' | 'link', name, updatedAt, made (ours: not one kept before 0.7.2) }
+const BACKGROUND = "home.background"; // { file, type, source: 'file' | 'link', name, updatedAt }
 const FROSTED = "home.frosted"; // panels behind the text, over the picture
 const ANIMATED = "home.animated"; // whether the page fades and rises in as it opens (Customize): on unless turned off
 const BLUR = "home.blur"; // how blurred the picture is, 0 (not at all) to 100
@@ -283,7 +266,6 @@ class Background {
   constructor(store) {
     this.store = store;
     this.dir = PathUtils.join(PathUtils.profileDir, "backgrounds");
-    this.remaking = null;
   }
 
   /**
@@ -316,26 +298,7 @@ class Background {
     } catch {
       return null; // its file is gone
     }
-    return bg.made ? { bytes, type: bg.type } : this.remake(bg, bytes);
-  }
-
-  /**
-   * One kept before 0.7.2, the picture as it came: made ours, once (none
-   * if it can't be).
-   *
-   * @param {object} bg the setting: { file, type, source, name, updatedAt }
-   * @param {Uint8Array} bytes its file's
-   * @returns {Promise<{ bytes: Uint8Array, type: string }|null>} the picture
-   *   made; null too if the background's been changed meanwhile
-   */
-  remake(bg, bytes) {
-    this.remaking ??= (async () => {
-      const made = await lazy.Decoder.instance.picture(bytes, bg.type, PICTURE);
-      if (!made?.bytes || this.store.getSetting(BACKGROUND, null)?.file !== bg.file) return null;
-      await this.keep(made.bytes, made.type, bg);
-      return { bytes: made.bytes, type: made.type };
-    })().finally(() => (this.remaking = null));
-    return this.remaking;
+    return { bytes, type: bg.type };
   }
 
   /**
@@ -464,7 +427,7 @@ class Background {
     const file = `background-${Date.now().toString(36)}${EXTENSIONS[kept]}`;
     await IOUtils.write(PathUtils.join(this.dir, file), data);
     await this.removeFile();
-    this.store.setSetting(BACKGROUND, { file, type: kept, source, name: String(name).slice(0, 500), updatedAt, made: true });
+    this.store.setSetting(BACKGROUND, { file, type: kept, source, name: String(name).slice(0, 500), updatedAt });
     return { ok: true };
   }
 
@@ -521,8 +484,7 @@ class HomeImpl {
 
   /**
    * Each saved one; one not given a name (named: false) named by its pages
-   * as it's read, in the interface's language as it is then. (One saved
-   * before 0.6 with the name its pages gave it then: the same.)
+   * as it's read, in the interface's language as it is then.
    *
    * @returns {object[]} in their order (one just saved goes first): { id, name,
    *   named, tree, panes, savedAt }
@@ -536,10 +498,7 @@ class HomeImpl {
       const panes = tree && readPanes(split.panes, zoneCount(tree));
       return panes ? [{ ...split, name: text(split.name, 80), tree, panes }] : [];
     });
-    return read.map((split) => {
-      const unnamed = split.named === false || (split.named === undefined && Array.isArray(split.panes) && (split.name === oldNameFor(split.panes) || split.name === nameFor(split.panes)));
-      return unnamed ? { ...split, named: false, name: nameFor(split.panes) } : split;
-    });
+    return read.map((split) => (split.named === false ? { ...split, name: nameFor(split.panes) } : { ...split, named: true }));
   }
 
   /**
@@ -668,7 +627,6 @@ class HomeImpl {
    */
   savedIcons() {
     if (!this.icons) {
-      if (this.store.getState(OLD_ICONS, null) !== null) this.store.setState(OLD_ICONS, null);
       const kept = this.store.getState(ICONS, null);
       this.icons = new Map(
         Object.entries(kept && typeof kept === "object" ? kept : {}).filter(
@@ -875,8 +833,7 @@ class HomeImpl {
    */
   splitName(split) {
     const name = String(split?.name ?? "").trim();
-    if (split?.named !== undefined) return split.named && name ? name : null;
-    return name && name !== nameFor(split.panes) ? name : null;
+    return split?.named && name ? name : null;
   }
 }
 

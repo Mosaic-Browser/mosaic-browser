@@ -320,11 +320,11 @@ module.exports = [
      }`,
   ],
   [
-    'shields: cookie notices hidden: EasyList’s Cookie List and uBlock Origin’s Cookie Notices among the lists, and a site’s cookie notice (#cookie-banner) given a style hiding it (the engine leaves addresses like 127.0.0.1, this test’s own, alone)',
+    'shields: cookie notices hidden: EasyList’s Cookie List and AdGuard Cookie Notices among the lists (Maximum’s, a profile’s till the welcome’s level is chosen), and a site’s cookie notice (#cookie-banner) given a style hiding it (the engine leaves addresses like 127.0.0.1, this test’s own, alone)',
     `const { Shields } = ChromeUtils.importESModule('resource://mosaic/modules/Shields.sys.mjs');
      await until(() => Shields.instance.engine, 90000).catch(() => expect(false, 'the shields’ lists never came (the network?)'));
      const lists = Object.keys(await IOUtils.readJSON(PathUtils.join(Shields.instance.dir, 'lists.json')).catch(() => ({})));
-     expect(lists.some((u) => u.endsWith('/fanboy-cookiemonster_ubo.txt')) && lists.some((u) => u.endsWith('/annoyances-cookies.txt')), 'the cookie lists aren’t among them: ' + lists.map((u) => u.split('/').pop()).join(', '));
+     expect(lists.some((u) => u.endsWith('/fanboy-cookiemonster_ubo.txt')) && lists.some((u) => u.endsWith('/filters/18.txt')), 'the cookie lists aren’t among them: ' + lists.map((u) => u.split('/').pop()).join(', '));
      const found = Shields.instance.engine.getCosmeticsFilters({ url: 'https://news.example.org/', hostname: 'news.example.org', domain: 'example.org', ids: ['cookie-banner'], classes: [], hrefs: [], getBaseRules: false, getRulesFromHostname: false, getInjectionRules: false, getExtendedRules: false, getRulesFromDOM: true });
      expect(/#cookie-banner/.test(found.styles ?? ''), 'a cookie notice isn’t hidden: ' + (found.styles ?? '').slice(0, 120));`,
   ],
@@ -411,7 +411,7 @@ module.exports = [
      expect(icon(png, null) === png, 'a picture icon changed');`,
   ],
   [
-    'after 0.7.24: a page’s own host isn’t uncloaked (a site kept at GitHub Pages under its own name had its own files stopped as another site’s); Windows says whether it’s locked; what was wrong with an answer is marked so in the dialog',
+    'a page’s own host isn’t uncloaked (a site kept at GitHub Pages under its own name had its own files stopped as another site’s); Windows says whether it’s locked; what was wrong with an answer is marked so in the dialog',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
      const shields = Mosaic.shields;
@@ -947,36 +947,27 @@ module.exports = [
      expect(!wrong.length, wrong.join('; '));`,
   ],
   [
-    'filter lists as a profile from before the catalogue takes it: Balanced’s on, with those built in before still on, and none other; the lists the user added (on or off) and their filters as they were; a new profile’s are Maximum’s (till the welcome’s level is chosen), and one whose level is kept, that level’s',
+    'filter lists as a profile first has them chosen: Maximum’s on (till the welcome’s level is chosen), or its kept level’s, and none other; the lists the user added (on or off) and their filters as they were',
     `const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const { Shields } = ChromeUtils.importESModule('resource://mosaic/modules/Shields.sys.mjs');
-     const { PRESETS, UBLOCK_CORE, BUILT_IN_BEFORE } = ChromeUtils.importESModule('chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs');
+     const { PRESETS, UBLOCK_CORE } = ChromeUtils.importESModule('chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs');
      const shields = Shields.instance;
-     const P = Services.prefs;
      const keys = ['shieldsListsOn', 'securityLevel', 'shieldsLists', 'shieldsFilters'];
      const kept = Object.fromEntries(keys.map((k) => [k, Store.instance.getSetting(k, null)]));
-     const prefs = ['mosaic.welcomed', 'mosaic.securityChosen'].map((p) => [p, P.prefHasUserValue(p) ? P.getBoolPref(p) : null]);
      const on = () => Object.entries(Store.instance.getSetting('shieldsListsOn', {})).filter(([, v]) => v).map(([k]) => k).sort().join(' ');
      const of = (...lists) => [...new Set(lists.flat())].sort().join(' ');
      const added = [{ url: 'https://lists.example/off.txt', on: false }, { url: 'https://lists.example/on.txt', on: true }];
      try {
+       // No level kept: Maximum's, the welcome's own choice.
        Store.instance.setSetting('shieldsLists', added);
        Store.instance.setSetting('shieldsFilters', 'example.com##.pb-mine\\n');
        Store.instance.setSetting('shieldsListsOn', null);
        Store.instance.setSetting('securityLevel', null);
-       P.setBoolPref('mosaic.welcomed', true);
        shields.listsOn();
-       expect(on() === of(UBLOCK_CORE, PRESETS.balanced, BUILT_IN_BEFORE), 'not Balanced’s with those from before: ' + on());
-       expect(['peter-lowe', 'easylist-cookie', 'ublock-annoyances-cookies', 'adguard-base', 'adguard-tracking-protection'].every((k) => on().split(' ').includes(k)) && !on().split(' ').includes('adguard-social'), 'not as it says: ' + on());
+       expect(on() === of(UBLOCK_CORE, PRESETS.maximum), 'not Maximum’s: ' + on());
        expect(JSON.stringify(Store.instance.getSetting('shieldsLists', null)) === JSON.stringify(added) && Store.instance.getSetting('shieldsFilters', '') === 'example.com##.pb-mine\\n', 'the user’s own lists or filters changed');
        const urls = shields.includedLists().map((l) => l.url);
        expect(urls.includes('https://lists.example/on.txt') && !urls.includes('https://lists.example/off.txt'), 'the user’s lists not as they were: ' + urls.filter((u) => u.includes('lists.example')).join());
-       // A new profile: Maximum's, the welcome's own choice.
-       Store.instance.setSetting('shieldsListsOn', null);
-       P.setBoolPref('mosaic.welcomed', false);
-       P.setBoolPref('mosaic.securityChosen', false);
-       shields.listsOn();
-       expect(on() === of(UBLOCK_CORE, PRESETS.maximum), 'a new profile’s not Maximum’s: ' + on());
        // One whose level is kept.
        Store.instance.setSetting('shieldsListsOn', null);
        Store.instance.setSetting('securityLevel', 'minimum');
@@ -984,7 +975,6 @@ module.exports = [
        expect(on() === of(UBLOCK_CORE, PRESETS.minimum), 'not its level’s: ' + on());
      } finally {
        for (const k of keys) Store.instance.setSetting(k, kept[k]);
-       for (const [p, v] of prefs) if (v === null) P.clearUserPref(p); else P.setBoolPref(p, v);
      }`,
   ],
   [
@@ -1578,15 +1568,13 @@ module.exports = [
      }`,
   ],
   [
-    'filter lists as a profile from before the catalogue takes it: one the user added by an address that’s now in the catalogue becomes that list, on or off as they had it, and isn’t theirs any more; what’s kept of it stays',
+    'filter lists as a profile first has them chosen: one the user added by an address that’s in the catalogue becomes that list, on or off as they had it, and isn’t theirs any more; what’s kept of it stays',
     `const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const { Shields } = ChromeUtils.importESModule('resource://mosaic/modules/Shields.sys.mjs');
      const { LISTS } = ChromeUtils.importESModule('chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs');
      const shields = Shields.instance;
-     const P = Services.prefs;
      const keys = ['shieldsListsOn', 'securityLevel', 'shieldsLists'];
      const kept = Object.fromEntries(keys.map((k) => [k, Store.instance.getSetting(k, null)]));
-     const welcomed = P.prefHasUserValue('mosaic.welcomed') ? P.getBoolPref('mosaic.welcomed') : null;
      const url = (key) => LISTS.find((l) => l.key === key).url;
      // (Fanboy's Annoyances isn't Balanced's, Block Outsider Intrusion into LAN is.)
      const fanboy = url('fanboy-annoyances');
@@ -1601,8 +1589,7 @@ module.exports = [
        }
        Store.instance.setSetting('shieldsLists', [{ url: fanboy, on: true }, { url: lan, on: false }, mine]);
        Store.instance.setSetting('shieldsListsOn', null);
-       Store.instance.setSetting('securityLevel', null);
-       P.setBoolPref('mosaic.welcomed', true);
+       Store.instance.setSetting('securityLevel', 'balanced');
        const on = shields.listsOn();
        expect(on['fanboy-annoyances'] === true && on['block-lan'] === false, 'not as the user had them: ' + on['fanboy-annoyances'] + ', ' + on['block-lan']);
        expect(JSON.stringify(shields.addedLists()) === JSON.stringify([mine]), 'still the user’s: ' + JSON.stringify(shields.addedLists()));
@@ -1611,8 +1598,6 @@ module.exports = [
        expect((await shields.removeList(fanboy))?.error && (await IOUtils.exists(path)), 'its kept text let go');
      } finally {
        for (const k of keys) Store.instance.setSetting(k, kept[k]);
-       if (welcomed === null) P.clearUserPref('mosaic.welcomed');
-       else P.setBoolPref('mosaic.welcomed', welcomed);
        if (!had) await IOUtils.remove(path).catch(() => {});
      }`,
   ],

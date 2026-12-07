@@ -182,7 +182,6 @@ passwords-lock-never = Nooit
 passwords-settings-hello = Ontgrendelen met Windows Hello
 passwords-hello-on-text = Eerst uw hoofdwachtwoord, om zeker te weten dat u het bent: Windows Hello opent vanaf nu uw opgeslagen wachtwoorden.
 passwords-settings-hello-missing = Windows Hello is niet ingesteld op deze computer: stel een pincode (of gezichtsherkenning of vingerafdruk) in via Instellingen van Windows, Accounts, Aanmeldingsopties.
-passwords-settings-hello-undone = Dit is uitgeschakeld: er wordt nu een sleutel gebruikt die Windows in de beveiligingschip van uw computer bewaart. Schakel het opnieuw in om het te gebruiken.
 passwords-settings-hello-rotated = Dit is uitgeschakeld toen uw hoofdwachtwoord of herstelsleutel werd gewijzigd, zodat een oude kopie van het bestand met uw wachtwoorden er niet mee kan worden geopend. Schakel het opnieuw in om het te gebruiken.
 passwords-settings-hello-about = Uw gezicht, vingerafdruk of pincode, zoals Windows erom vraagt, in plaats van uw hoofdwachtwoord. De sleutel ervan blijft in de beveiligingschip van uw computer, en werkt pas als Windows heeft gecontroleerd dat u het bent.
 passwords-recovery-shown = Uw herstelsleutel

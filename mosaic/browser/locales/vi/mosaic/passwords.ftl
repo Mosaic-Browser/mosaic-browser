@@ -165,7 +165,6 @@ passwords-lock-never = Không bao giờ
 passwords-settings-hello = Mở khóa bằng Windows Hello
 passwords-hello-on-text = Trước tiên là mật khẩu chính của bạn, để chắc chắn đó là bạn: từ giờ Windows Hello sẽ mở các mật khẩu đã lưu của bạn.
 passwords-settings-hello-missing = Windows Hello chưa được thiết lập trên máy tính này: hãy thiết lập mã PIN (hoặc khuôn mặt, vân tay) trong Cài đặt của Windows, mục Tài khoản, Tùy chọn đăng nhập.
-passwords-settings-hello-undone = Tính năng này đã bị tắt: giờ đây nó dùng một khóa do Windows giữ trong chip bảo mật của máy tính. Hãy bật lại để sử dụng.
 passwords-settings-hello-rotated = Tính năng này đã bị tắt khi mật khẩu chính hoặc khóa khôi phục của bạn thay đổi, để không thể dùng nó mở một bản sao cũ của tệp mật khẩu. Hãy bật lại để sử dụng.
 passwords-settings-hello-about = Khuôn mặt, vân tay hoặc mã PIN của bạn, theo yêu cầu của Windows, thay cho mật khẩu chính. Khóa của tính năng này nằm trong chip bảo mật của máy tính, và chỉ hoạt động khi Windows đã xác nhận đó là bạn.
 passwords-recovery-shown = Khóa khôi phục của bạn

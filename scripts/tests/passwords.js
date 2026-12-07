@@ -138,20 +138,22 @@ module.exports = [
      s.askToClose([tab]);`,
   ],
   [
-    'renamed: a vault from before 0.7.12 (version 2, bound to the browser’s first name) is set aside as passwords.vault.before-0.7.12, kept, and none is there; one made now is version 3',
-    `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
+    'the vault’s file: one made now is version 3; a file of another version isn’t opened, and is left as it is',
+    `const { Vault, VaultError } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      await Vault.lock();
      const now = await IOUtils.readUTF8(Vault.path);
      const file = JSON.parse(now);
      expect(file.format === 'Mosaic Browser vault' && file.version === 3, 'a vault made now: ' + file.format + ' ' + file.version);
-     const aside = Vault.path + '.before-0.7.12';
      try {
-       await IOUtils.writeUTF8(Vault.path, JSON.stringify({ ...file, version: 2 }));
-       Vault.file = null;
-       expect((await Vault.status()) === 'none', 'one from before not set aside: ' + (await Vault.status()));
-       expect((await IOUtils.exists(aside)) && !(await IOUtils.exists(Vault.path)), 'not kept aside');
+       for (const version of [2, 4]) {
+         const other = JSON.stringify({ ...file, version });
+         await IOUtils.writeUTF8(Vault.path, other);
+         Vault.file = null;
+         const status = await Vault.status().catch((error) => (error instanceof VaultError ? 'refused' : 'threw ' + error));
+         expect(status === 'refused', 'a file of version ' + version + ' taken for a vault, or for none: ' + status);
+         expect((await IOUtils.readUTF8(Vault.path)) === other, 'a file of version ' + version + ' changed or gone');
+       }
      } finally {
-       await IOUtils.remove(aside).catch(() => {});
        await IOUtils.writeUTF8(Vault.path, now);
        Vault.file = null;
      }
@@ -160,28 +162,27 @@ module.exports = [
      await Vault.lock();`,
   ],
   [
-    'passwords: another site (localhost, not 127.0.0.1) open, the vault locked; nothing of the saved passwords kept beside the vault, only which sites have sign-ins (fingerprints under a key Windows seals); a file from before with the passwords’ fingerprints in it (up to 0.6.1) deleted as it’s read, its sites taken over',
+    'passwords: another site (localhost, not 127.0.0.1) open, the vault locked; nothing of the saved passwords kept beside the vault, only which sites have sign-ins (fingerprints under a key Windows seals); the file read again as the browser starts, and one of another version left unread',
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { SignInSites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/SignInSites.sys.mjs');
      expect(!Vault.unlocked && SignInSites.sites?.size > 0 && SignInSites.sealed, 'no fingerprints of the sites: ' + SignInSites.sites?.size + ' ' + Boolean(SignInSites.sealed));
      const path = PathUtils.join(PathUtils.profileDir, 'sign-in-sites.json');
-     const oldPath = PathUtils.join(PathUtils.profileDir, 'password-fingerprints.json');
      const kept = await IOUtils.readJSON(path);
      expect(Object.keys(kept).sort().join() === 'accounts,key,sites,version' && !/Tr1cky|alice|127[.]0[.]0[.]1/.test(JSON.stringify(kept)), 'the file keeps more than the sites and accounts: ' + Object.keys(kept).join());
-     expect(!(await IOUtils.exists(oldPath)), 'a file of the passwords’ fingerprints is there');
-     // A profile from before: its file, with the passwords' fingerprints, read as the browser starts.
+     // As the browser starts: the file read in; one that says another version, not.
      const sites = [...SignInSites.sites];
-     const accounts = SignInSites.accounts;
-     await IOUtils.writeJSON(oldPath, { version: 2, key: kept.key, passwords: [[12345, [sites[0]]]], sites, allowed: [67890] });
-     await IOUtils.remove(path);
-     SignInSites.sites = null;
+     const accounts = [...(SignInSites.accounts ?? [])];
+     try {
+       await IOUtils.writeJSON(path, { ...kept, version: 1 });
+       SignInSites.sites = null;
+       SignInSites.accounts = null;
+       await SignInSites.load();
+       expect(SignInSites.sites === null && SignInSites.accounts === null, 'a file of another version read in');
+     } finally {
+       await IOUtils.writeJSON(path, kept);
+     }
      await SignInSites.load();
-     expect(!(await IOUtils.exists(oldPath)), 'the passwords’ fingerprints are left');
-     const now = await IOUtils.readJSON(path);
-     expect(now.sites?.join() === sites.join() && !('passwords' in now) && !('allowed' in now) && !('accounts' in now) && SignInSites.sites?.size === sites.length, 'its sites not taken over, or its passwords kept: ' + JSON.stringify(now).slice(0, 120));
-     // (Its accounts known again, as once the vault's next unlocked: the checks after have them.)
-     SignInSites.accounts = accounts;
-     await SignInSites.save();
+     expect([...(SignInSites.sites ?? [])].join() === sites.join() && [...(SignInSites.accounts ?? [])].join() === accounts.join(), 'the file not read back as it was kept');
      const tab = s.newTopTab();
      const url = 'http://localhost:` + SIGN_IN_PORT + `/login?report';
      s.load(tab, url);
@@ -1056,7 +1057,7 @@ module.exports = [
      }`,
   ],
   [
-    'after 0.7.25: a new vault key undoes Windows Hello’s unlock and deletes its key from Windows, so an old copy of the vault put back isn’t opened by it; the Passwords page says why it’s off; the question that changed the key sets it up again with the password just given',
+    'a new vault key undoes Windows Hello’s unlock and deletes its key from Windows, so an old copy of the vault put back isn’t opened by it; the Passwords page says why it’s off; the question that changed the key sets it up again with the password just given',
     `const { Vault, VaultError } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');

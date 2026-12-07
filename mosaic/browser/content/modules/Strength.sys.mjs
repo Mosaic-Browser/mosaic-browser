@@ -20,7 +20,7 @@ const GOOD = 4; // zxcvbn's score (0 to 4) a primary password needs
 const IDLE_FOR = 30 * 1000; // ms the worker's kept, unasked, before it's let go of (its lists take memory)
 // What an attacker would try first, beside the lists: this browser's names,
 // and the Windows account's.
-const OURS = ["project b", "mosaic", "firefox", "mozilla", "password", "primary", "vault"];
+const OURS = ["mosaic","firefox", "mozilla", "password", "primary", "vault"];
 // zxcvbn's warnings and suggestions (their keys), as passwords.ftl says
 // them; any other, said in general (passwords-strength-guessable, -help).
 const WARNINGS = {

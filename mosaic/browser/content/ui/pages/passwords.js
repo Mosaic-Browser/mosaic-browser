@@ -1098,7 +1098,7 @@ function renderSettings() {
     security.append(
       row(
         t('passwords-settings-hello'),
-        !state.hello ? t('passwords-settings-hello-missing') : state.windowsRotated && !state.ways?.windows ? t('passwords-settings-hello-rotated') : state.windowsUndone && !state.ways?.windows ? t('passwords-settings-hello-undone') : t('passwords-settings-hello-about'),
+        !state.hello ? t('passwords-settings-hello-missing') : state.windowsRotated && !state.ways?.windows ? t('passwords-settings-hello-rotated') : t('passwords-settings-hello-about'),
         toggle(Boolean(state.ways?.windows), t('passwords-settings-hello'), async (on, input) => {
           input.disabled = true;
           const problem = await actSaying('windows', on);

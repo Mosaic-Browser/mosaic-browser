@@ -812,9 +812,9 @@ now, are in `scripts/tests/`, a file for each feature):
   again at once; with filling on their own turned on, the page is filled
   as it loads
 - passwords: nothing of the saved passwords is kept beside the vault, only
-  which sites have sign-ins (fingerprints under a key Windows seals); a
-  file from before with the passwords' fingerprints in it (up to 0.6.1) is
-  deleted as it's read, its sites taken over
+  which sites have sign-ins (fingerprints under a key Windows seals); the
+  file is read again as the browser starts, and one of another version is
+  left unread
 - passwords: locked, a site with no sign-in kept (localhost) offers no
   menu under its sign-in field; a search for a page's form finds nothing
   and asks nothing, even on a site with sign-ins (127.0.0.1), though a
@@ -1174,15 +1174,9 @@ The five there are:
   window has our icon (the branding's `firefox64.ico`, not the setup box),
   and makes no "Private Browsing" shortcut unless asked (Mozilla's
   `private_browsing.exe`, in an artifact build, starts `firefox.exe`, which
-  isn't installed: ours is `mosaic.exe`). Over a copy from before 0.7.11,
-  whose program was `projectb.exe`, it changes the Start menu's and the
-  desktop's shortcuts in place to start `mosaic.exe` (their taskbar ID
-  kept) and removes `projectb.exe`'s App Paths entry, with the
-  administrator's permission it has; our installer (`installer/Setup.cs`:
-  `MoveOver`) does the same for shortcuts in the user's own folders (pinned
-  to the taskbar, a profile's own) and deletes what's left of the old
-  program. Prefs (`projectb.*` to `mosaic.*`), `projectb.json` and the stored
-  names move over as the browser first starts.
+  isn't installed: ours is `mosaic.exe`). The version Windows' Installed
+  apps shows is Mosaic Browser's, as our installer gives it, and no install
+  ping goes to Mozilla.
 - `browser-installer-windows-nsis-uninstaller.nsi.patch`: the uninstaller's
   window, the same icon.
 - `browser-installer-windows-nsis-shared.nsh.patch`: Windows' Installed

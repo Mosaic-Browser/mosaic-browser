@@ -69,8 +69,7 @@ pref("browser.startup.blankWindow", false);
 // No "Mosaic Browser Private Browsing" in the Start menu: Firefox makes one
 // as it starts (StartupOSIntegration), unless it's made one before, for
 // Mozilla's private_browsing.exe, which we don't ship (patches/
-// browser-installer-package-manifest.in.patch). One made before 0.5 goes
-// (Mosaic.sys.mjs: removePrivateBrowsingShortcut).
+// browser-installer-package-manifest.in.patch).
 pref("browser.privacySegmentation.createdShortcut", true);
 
 // ---- The window --------------------------------------------------------

@@ -1,8 +1,7 @@
 /**
  * @file
  * The sidebar's notes: one general note, and one for each site there's a
- * note for, plain text, kept in the profile (mosaic-notes.json; projectb-notes.json
- * before the browser was Mosaic Browser, renamed as it's first read), written
+ * note for, plain text, kept in the profile (mosaic-notes.json), written
  * soon after each change, safely (Firefox's JSONFile, as the Store's).
  */
 
@@ -22,20 +21,10 @@ const KEY = /^(|[a-z0-9][a-z0-9._-]{0,252}|\[[0-9a-f:.]{2,45}\])$/;
  */
 class NotesImpl {
   /**
-   * The notes' file in the profile (mosaic-notes.json; projectb-notes.json
-   * renamed to it first, if that's what's there). Nothing's read till a note's
-   * asked for.
+   * The notes' file in the profile (mosaic-notes.json). Nothing's read till a
+   * note's asked for.
    */
   constructor() {
-    try {
-      const old = Services.dirsvc.get("ProfD", Ci.nsIFile);
-      old.append("projectb-notes.json");
-      const now = Services.dirsvc.get("ProfD", Ci.nsIFile);
-      now.append("mosaic-notes.json");
-      if (old.exists() && !now.exists()) old.moveTo(null, "mosaic-notes.json");
-    } catch (error) {
-      console.error("Mosaic Browser: projectb-notes.json not renamed", error);
-    }
     this.file = new lazy.JSONFile({
       path: PathUtils.join(PathUtils.profileDir, "mosaic-notes.json"),
       dataPostProcessor: (data) => ({ notes: data?.notes && typeof data.notes === "object" ? data.notes : {} }),

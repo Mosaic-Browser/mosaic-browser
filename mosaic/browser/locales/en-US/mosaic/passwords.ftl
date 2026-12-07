@@ -245,7 +245,6 @@ passwords-lock-never = Never
 passwords-settings-hello = Unlock with Windows Hello
 passwords-hello-on-text = Your primary password first, to be sure it’s you: Windows Hello will open your saved passwords from now on.
 passwords-settings-hello-missing = Windows Hello isn't set up on this computer: set up a PIN (or a face or fingerprint) in Windows' Settings, Accounts, Sign-in options.
-passwords-settings-hello-undone = It was switched off: it now uses a key Windows keeps in your computer's security chip. Switch it on again to use it.
 passwords-settings-hello-rotated = It was switched off when your primary password or recovery key changed, so an old copy of your passwords’ file can’t be opened with it. Switch it on again to use it.
 passwords-settings-hello-about = Your face, fingerprint or PIN, as Windows asks for them, in place of your primary password. Its key stays in your computer's security chip, and works only once Windows has checked it's you.
 # A recovery key just made, shown this once.

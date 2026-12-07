@@ -182,7 +182,6 @@ passwords-lock-never = Nie
 passwords-settings-hello = Mit Windows Hello entsperren
 passwords-hello-on-text = Zuerst Ihr Hauptpasswort, um sicherzugehen, dass Sie es sind: Windows Hello öffnet Ihre gespeicherten Passwörter von nun an.
 passwords-settings-hello-missing = Windows Hello ist auf diesem Computer nicht eingerichtet: Richten Sie in den Windows-Einstellungen unter Konten > Anmeldeoptionen eine PIN (oder Gesichtserkennung oder Fingerabdruck) ein.
-passwords-settings-hello-undone = Es wurde ausgeschaltet: Es verwendet jetzt einen Schlüssel, den Windows im Sicherheitschip Ihres Computers aufbewahrt. Schalten Sie es wieder ein, um es zu nutzen.
 passwords-settings-hello-rotated = Es wurde ausgeschaltet, als Ihr Hauptpasswort oder Ihr Wiederherstellungsschlüssel geändert wurde, damit sich eine alte Kopie der Datei Ihrer Passwörter nicht damit öffnen lässt. Schalten Sie es wieder ein, um es zu nutzen.
 passwords-settings-hello-about = Ihr Gesicht, Fingerabdruck oder Ihre PIN, wie Windows sie abfragt, statt Ihres Hauptpassworts. Der Schlüssel bleibt im Sicherheitschip Ihres Computers und funktioniert erst, wenn Windows bestätigt hat, dass Sie es sind.
 passwords-recovery-shown = Ihr Wiederherstellungsschlüssel

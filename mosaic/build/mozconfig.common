@@ -4,8 +4,7 @@ ac_add_options --enable-application=browser
 # Our branding (name, icons, our defaults' file), and through it the rest of
 # our code (branding/moz.build).
 ac_add_options --with-branding=mosaic/branding
-# The program's name (mosaic.exe; projectb.exe before 0.7.11) and its
-# package's. (Not the profiles' folder: the program keeps Firefox's,
+# The program's name (mosaic.exe) and its package's. (Not the profiles' folder: the program keeps Firefox's,
 # %APPDATA%\Mozilla\Firefox, from the app data compiled into Mozilla's.)
 ac_add_options --with-app-basename=Mosaic
 # The toolchain (clang, Rust, the Windows SDK...) as Firefox pins it,

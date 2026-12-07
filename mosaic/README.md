@@ -1021,7 +1021,6 @@ All in the profile:
 | The sites set to open in a sandbox or a private tab | `mosaic.json` (the first two as Firefox's permissions too) |
 | What's still to be undone of sandboxes (what Firefox noted of their sites outside them), only while there's any | `mosaic-sandboxes.json` |
 | A downloaded update | `updates/` in the profile, a folder of its own for each |
-| A vault from before 0.7.12, set aside | `passwords.vault.before-0.7.12` |
 
 ### The passwords' vault
 
@@ -1032,9 +1031,8 @@ the vault's key (256 random bits; AES-256-GCM, a fresh nonce each time it's
 written, its name bound in so records can't be swapped, its length padded
 to a multiple of 64 bytes), under a name that's an HMAC of its id (a key derived from the
 vault's), its id inside it: the file shows how many records there are, not
-which are sign-ins, addresses or cards, nor their ids (version 3; a file from before 0.7.12, version 1 or 2,
-isn't opened: it's set aside as `passwords.vault.before-0.7.12`, and its
-passwords come back by importing them, exported before the update). That key is kept wrapped: by the key Argon2id makes from the
+which are sign-ins, addresses or cards, nor their ids (version 3; a file of any other
+version isn't opened, and is left as it is). That key is kept wrapped: by the key Argon2id makes from the
 primary password (64 MB, 3 passes, 4 lanes, a random salt; a file asking
 for parameters outside sensible bounds is refused), and, if the user makes
 them, by a recovery key (160 random bits, shown once, through HKDF) and by
@@ -1044,9 +1042,8 @@ set to be asked for every time, which signs the vault's fixed challenge
 only once Windows has checked the user's face, finger or PIN; the vault's
 key is sealed (AES-GCM) by a key made from that signature (HKDF), so only
 Windows Hello can open it, and no program that could only write the file
-can put a key of its own in its place (as it could when the vault's key
-was encrypted to Windows Hello's, which anyone can do: such a setup from
-before is undone, the user told to set it up again). Nothing on disk, nor
+can put a key of its own in its place (as it could were the vault's key
+encrypted to Windows Hello's, which anyone can do). Nothing on disk, nor
 anything another program can read, opens it (its name isn't kept in the
 file either). A new vault key undoes Windows Hello's unlock and deletes its
 key from Windows (below). A key none of the vault's records open with is refused,
@@ -1137,8 +1134,7 @@ tab in front in the window in front.
   reached, or says a name doesn't exist or can't answer for it (so one that
   blocks a domain by saying it doesn't exist or is at 0.0.0.0, as Cloudflare
   and Quad9 do, blocks fully only in strict mode; one that sends to a page of
-  its own always does); or never (strict, in Settings), nothing loading then. A profile from before 0.8.12,
-  when Quad9 was the default, keeps Quad9 (`Settings.keepDnsDefault`).
+  its own always does); or never (strict, in Settings), nothing loading then.
 - Whether a certificate was revoked comes from Firefox's lists (CRLite),
   never asked of its issuer (OCSP is off): no one is told which sites are
   visited, and nothing about a Tor tab's sites goes out around Tor.
@@ -1377,8 +1373,10 @@ Firefox has, but what breaks sites most, anything that would make sites see
 the same everywhere or the browser open at a rounded size, and what would
 make a canvas's or WebGL's pictures different on every read rather than per
 site), or Off (nothing varied, Firefox's baseline and private windows'
-included). Values chosen by earlier versions are put right as the browser
-starts.
+included). Strict is one exact value of Firefox's pref (`Settings.sys.mjs`:
+`STRICT_FINGERPRINTING`): a release that changes it must also put right, as
+the browser starts, a profile that has the value it had before, or that
+profile reads as Standard.
 
 ## Keyboard shortcuts
 

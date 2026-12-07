@@ -165,7 +165,6 @@ passwords-lock-never = Tidak pernah
 passwords-settings-hello = Buka kunci dengan Windows Hello
 passwords-hello-on-text = Kata sandi utama Anda dulu, untuk memastikan itu Anda: mulai sekarang Windows Hello akan membuka kata sandi tersimpan Anda.
 passwords-settings-hello-missing = Windows Hello belum disiapkan di komputer ini: siapkan PIN (atau wajah atau sidik jari) di Pengaturan Windows, Akun, Opsi masuk.
-passwords-settings-hello-undone = Fitur ini dinonaktifkan: kini fitur ini menggunakan kunci yang disimpan Windows di chip keamanan komputer Anda. Aktifkan lagi untuk menggunakannya.
 passwords-settings-hello-rotated = Fitur ini dinonaktifkan saat sandi utama atau kunci pemulihan Anda berubah, agar salinan lama berkas sandi Anda tidak dapat dibuka dengannya. Aktifkan lagi untuk menggunakannya.
 passwords-settings-hello-about = Wajah, sidik jari, atau PIN Anda, sesuai permintaan Windows, sebagai pengganti sandi utama Anda. Kuncinya tetap berada di chip keamanan komputer Anda, dan hanya berfungsi setelah Windows memastikan bahwa itu memang Anda.
 passwords-recovery-shown = Kunci pemulihan Anda

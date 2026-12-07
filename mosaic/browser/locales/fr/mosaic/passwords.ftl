@@ -182,7 +182,6 @@ passwords-lock-never = Jamais
 passwords-settings-hello = Déverrouiller avec Windows Hello
 passwords-hello-on-text = D’abord votre mot de passe principal, pour être sûr que c’est vous : Windows Hello ouvrira désormais vos mots de passe enregistrés.
 passwords-settings-hello-missing = Windows Hello n’est pas configuré sur cet ordinateur : configurez un code PIN (ou la reconnaissance faciale ou digitale) dans Paramètres de Windows, Comptes, Options de connexion.
-passwords-settings-hello-undone = Il a été désactivé : il utilise désormais une clé que Windows conserve dans la puce de sécurité de votre ordinateur. Réactivez-le pour l’utiliser.
 passwords-settings-hello-rotated = Il a été désactivé lorsque votre mot de passe principal ou votre clé de récupération a changé, afin qu’une ancienne copie du fichier de vos mots de passe ne puisse pas être ouverte avec lui. Réactivez-le pour l’utiliser.
 passwords-settings-hello-about = Votre visage, votre empreinte digitale ou votre code PIN, tels que Windows les demande, à la place de votre mot de passe principal. Sa clé reste dans la puce de sécurité de votre ordinateur, et ne fonctionne qu’une fois que Windows a vérifié que c’est bien vous.
 passwords-recovery-shown = Votre clé de récupération

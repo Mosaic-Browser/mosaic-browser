@@ -42,7 +42,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const { readRestTime, restTime } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/rest-times.sys.mjs");
-const { DEFAULT_DNS, DEFAULT_DNS_BEFORE, DNS_GROUPS, DNS_PROVIDERS, dnsAddress, dnsProvider, dnsProviderAt } = ChromeUtils.importESModule("chrome://mosaic/content/modules/DnsProviders.sys.mjs");
+const { DEFAULT_DNS, DNS_GROUPS, DNS_PROVIDERS, dnsAddress, dnsProvider, dnsProviderAt } = ChromeUtils.importESModule("chrome://mosaic/content/modules/DnsProviders.sys.mjs");
 const { checksDnssec, computersChecksDnssec, pingComputersDns, pingDns } = ChromeUtils.importESModule("chrome://mosaic/content/modules/DnsPing.sys.mjs");
 const { COMMANDS, setCustomKeys, whyNot } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/commands.sys.mjs");
 
@@ -88,7 +88,6 @@ const TORRENT_UP = "mosaic.torrents.upLimit";
 // ('automatic', an older page's choice: the default provider.)
 const DNS = [...DNS_PROVIDERS.map((provider) => provider.id), "automatic", "custom", "off"];
 const DNS_OWN = "dnsOwn"; // (our store: the address of the user's own provider, kept while another's chosen)
-const DNS_DEFAULT_SEEN = "mosaic.dns.default"; // (a pref: the default provider this profile last started with)
 // The provider's plain address, so its own name is looked up without the
 // computer's DNS (firefox-branding.js has the default's). Only for its own
 // name: another provider's taken to it would fail its certificate, every
@@ -133,12 +132,11 @@ const TRR_OFF_BY_CHOICE = 5;
 // the window's size (and in CSS), the window's outside its inside, at the
 // screen's corner, a pointer's place on the screen its place in the page,
 // the pixel ratio 1, timers coarser than Firefox's, and no voices to speak
-// with. (Standard is also the default: branding
-// prefs.) Either varies canvas, WebGL and audio per site and session
-// (processor cores are Firefox's 4 or 8). Off varies nothing, ours included
-// (MosaicPageChild reads FINGERPRINTING_ON), nor what Firefox varies with its
-// protection off, nor in a private window (ALSO_OFF).
-const STANDARD_FINGERPRINTING = "+AudioContext,+WebGLRandomization,+WebGLVendorSanitize,-EfficientCanvasRandomization";
+// with. (Standard is the default, with no value of the user's: the branding
+// prefs, firefox-branding.js, have it.) Either varies canvas, WebGL and audio
+// per site and session (processor cores are Firefox's 4 or 8). Off varies
+// nothing, ours included (MosaicPageChild reads FINGERPRINTING_ON), nor what
+// Firefox varies with its protection off, nor in a private window (ALSO_OFF).
 const STRICT_FINGERPRINTING =
   "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-FrameRate,-RoundWindowSize," +
   "-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked,-WebGLVendorRandomize," +
@@ -149,24 +147,6 @@ const STRICT_FINGERPRINTING =
 // Off: none of it (Firefox's protection itself off; its default's on).
 const FINGERPRINTING_ON = "privacy.fingerprintingProtection";
 const ALSO_OFF = ["privacy.baselineFingerprintingProtection", "privacy.fingerprintingProtection.pbmode"];
-// What each was before, put right as the browser starts (init).
-const FINGERPRINTING_BEFORE = {
-  "": STANDARD_FINGERPRINTING,
-  // (Up to 0.8.1: a canvas's pixels varied only as a picture's saved.)
-  "+AudioContext,+WebGLRandomization,+WebGLVendorSanitize": STANDARD_FINGERPRINTING,
-  "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-FrameRate": STRICT_FINGERPRINTING,
-  "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-FrameRate,-RoundWindowSize": STRICT_FINGERPRINTING,
-  // (Up to 0.7.30, with Tor Browser's fixed WebGL names and touch points.)
-  "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-FrameRate,-RoundWindowSize,-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked,-WebGLVendorRandomize":
-    STRICT_FINGERPRINTING,
-  // (Up to 0.8.1: a canvas's pixels varied only as a picture's saved,
-  // WebGL's limits cut and WebCodecs gone.)
-  "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-FrameRate,-RoundWindowSize,-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked,-WebGLVendorRandomize,-WebGLRenderInfo,-WebGLVendorConstant,-WebGLRendererConstant,-MaxTouchPoints,-PointerEvents":
-    STRICT_FINGERPRINTING,
-  // (Up to 0.8.9: the window looking like a headless browser's.)
-  "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-FrameRate,-RoundWindowSize,-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked,-WebGLVendorRandomize,-WebGLRenderInfo,-WebGLVendorConstant,-WebGLRendererConstant,-MaxTouchPoints,-PointerEvents,-EfficientCanvasRandomization,-WebGLRenderCapability,-WebCodecs":
-    STRICT_FINGERPRINTING,
-};
 
 // The security levels offered the first time the browser starts (the
 // welcome page), each as the settings it sets: Settings' own, so any can be
@@ -217,8 +197,7 @@ function levelInForce() {
     httpsOnly: prefs.getBoolPref("dom.security.https_only_mode", true),
     googleSafeBrowsing: lazy.SafeBrowsing.instance.google(),
     fingerprinting: fingerprintingChoice(),
-    // (The default before, which a profile from then keeps, counts as the level's.)
-    secureDns: secureDnsChoice() === DEFAULT_DNS_BEFORE ? DEFAULT_DNS : secureDnsChoice(),
+    secureDns: secureDnsChoice(),
   };
   if (Object.keys(now).some((key) => now[key] !== chosen[key])) return null;
   if (chosen.secureDns !== "off" && dnsStrict() !== chosen.dnsStrict) return null;
@@ -379,26 +358,16 @@ export const Settings = {
   },
 
   /**
-   * As the browser starts (before its first window): fingerprinting
-   * protection chosen as it was before, as it is now (standard as the
-   * default has it); and everything the page shows watched, to tell it.
+   * As the browser starts (before its first window): secure DNS's bootstrap
+   * address made its provider's, and everything the page shows watched, to
+   * tell it.
    */
   init() {
-    this.keepDnsDefault();
-    // (A provider chosen before its bootstrap address followed it: as it should be now.)
+    // (The provider's own plain address, whatever chose it: as it should be now.)
     setDnsBootstrap(prefs.getStringPref("network.trr.uri", ""));
     // (And as it changes anywhere else: about:config, a policy. One's
     // address never used for another provider's name.)
     prefs.addObserver("network.trr.uri", () => setDnsBootstrap(prefs.getStringPref("network.trr.uri", "")));
-    const overrides = "privacy.fingerprintingProtection.overrides";
-    const chosen = prefs.prefHasUserValue(overrides) ? prefs.getStringPref(overrides, "") : null;
-    if (chosen !== null && chosen in FINGERPRINTING_BEFORE) {
-      if (FINGERPRINTING_BEFORE[chosen] === STANDARD_FINGERPRINTING) prefs.clearUserPref(overrides);
-      else prefs.setStringPref(overrides, FINGERPRINTING_BEFORE[chosen]);
-    }
-    // (Off chosen up to 0.8.1, Firefox's baseline and private windows' left
-    // on: off too, as Off is now.)
-    if (!prefs.getBoolPref(FINGERPRINTING_ON, true)) for (const pref of ALSO_OFF) prefs.setBoolPref(pref, false);
     // Firefox counts its offer to import passwords down as a user's value,
     // which would keep it going past our default of none: only ever its own
     // count, never a choice, so it goes.
@@ -745,19 +714,6 @@ export const Settings = {
     lazy.TrackingProtection.instance.applyPreset(level);
     store().setSetting("securityLevel", level);
     return true;
-  },
-
-  /**
-   * As the browser starts: a profile from before the default provider changed
-   * (Quad9 up to 0.8.11) keeps the one it had. Having chosen Quad9 looks the
-   * same there as never having chosen, and who's asked for every site a user
-   * goes to isn't changed under them. (Off, or another's: as it is.)
-   */
-  keepDnsDefault() {
-    if (prefs.getStringPref(DNS_DEFAULT_SEEN, "") === DEFAULT_DNS) return;
-    const before = prefs.getBoolPref("mosaic.welcomed", false) || prefs.getBoolPref("mosaic.securityChosen", false);
-    if (before && secureDnsChoice() === DEFAULT_DNS && !prefs.prefHasUserValue("network.trr.uri")) this.setSecureDns(DEFAULT_DNS_BEFORE);
-    prefs.setStringPref(DNS_DEFAULT_SEEN, DEFAULT_DNS);
   },
 
   /**

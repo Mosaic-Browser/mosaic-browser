@@ -129,7 +129,7 @@ namespace Mosaic.Setup
             at = Array.IndexOf(args, "--render");
             if (at >= 0 && at + 1 < args.Length) return Snapshots.Render(args[at + 1]);
             string self = System.IO.Path.GetFileName(Process.GetCurrentProcess().MainModule.FileName);
-            if (Array.IndexOf(args, "--uninstall") >= 0 || self.StartsWith("mosaic-uninstall", StringComparison.OrdinalIgnoreCase) || self.StartsWith("projectb-uninstall", StringComparison.OrdinalIgnoreCase)) return Uninstaller.Run(args);
+            if (Array.IndexOf(args, "--uninstall") >= 0 || self.StartsWith("mosaic-uninstall", StringComparison.OrdinalIgnoreCase)) return Uninstaller.Run(args);
             var app = new Application();
             app.ShutdownMode = ShutdownMode.OnMainWindowClose;
             // (--folder: the copy that asked for the update, as it said where it is.)
@@ -355,103 +355,17 @@ namespace Mosaic.Setup
     /// </summary>
     static class Installation
     {
-        // The program's file; OldProgram, a copy's installed before 0.7.11.
+        // The program's file.
         public const string Program = "mosaic.exe";
-        public const string OldProgram = "projectb.exe";
 
-        /// <summary>The program in `folder`, by either name; null if there's none.</summary>
+        /// <summary>The program in `folder`; null if it isn't there.</summary>
         /// <param name="folder">the install's folder</param>
         /// <returns>the program's full path, or null</returns>
         public static string ProgramIn(string folder)
         {
-            foreach (string name in new[] { Program, OldProgram })
-            {
-                string path = System.IO.Path.Combine(folder, name);
-                if (File.Exists(path)) return path;
-            }
-            return null;
+            string path = System.IO.Path.Combine(folder, Program);
+            return File.Exists(path) ? path : null;
         }
-
-        /// <summary>
-        /// A copy installed before 0.7.11 (projectb.exe), the new one now in
-        /// place beside it (mosaic.exe): the shortcuts that start it (the
-        /// Start menu's, a profile's own, the desktop's, those pinned to the
-        /// taskbar) changed to start the new one, each kept otherwise as it
-        /// was (its taskbar button's ID with it), then the old program's files
-        /// deleted (those Windows won't let go of now, as it restarts) and its
-        /// App Paths entry. Each as far as it goes: an update never fails for it.
-        /// </summary>
-        /// <param name="folder">the install's folder</param>
-        public static void MoveOver(string folder)
-        {
-            string old = System.IO.Path.Combine(folder, OldProgram);
-            string now = System.IO.Path.Combine(folder, Program);
-            // (Firefox's installer may have taken the old program away
-            // already, as one the last install put there: what names it is
-            // still changed.)
-            if (!File.Exists(now)) return;
-            var places = new List<string>
-            {
-                Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu),
-                Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
-                System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch"),
-            };
-            foreach (string place in places)
-            {
-                if (string.IsNullOrEmpty(place) || !Directory.Exists(place)) continue;
-                IEnumerable<string> links;
-                try
-                {
-                    links = Directory.EnumerateFiles(place, "*.lnk", SearchOption.AllDirectories).ToList();
-                }
-                catch (Exception)
-                {
-                    continue;
-                }
-                foreach (string link in links) Shortcuts.Retarget(link, old, now);
-            }
-            foreach (string file in new[] { old, System.IO.Path.Combine(folder, "projectb.VisualElementsManifest.xml"), System.IO.Path.Combine(folder, "uninstall", "projectb-uninstall.exe") })
-            {
-                try
-                {
-                    if (File.Exists(file)) File.Delete(file);
-                }
-                catch (Exception)
-                {
-                    MoveFileEx(file, null, 4 /* MOVEFILE_DELAY_UNTIL_REBOOT */);
-                }
-            }
-            foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
-            {
-                try
-                {
-                    using (var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64))
-                    using (var paths = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths", true))
-                    {
-                        if (paths == null) continue;
-                        using (var entry = paths.OpenSubKey(OldProgram))
-                        {
-                            string target = (((entry == null ? null : entry.GetValue("")) as string) ?? "").Trim('"');
-                            if (!string.Equals(target, old, StringComparison.OrdinalIgnoreCase)) continue;
-                        }
-                        paths.DeleteSubKeyTree(OldProgram, false);
-                    }
-                }
-                catch (Exception)
-                {
-                    // (Not ours to change, this account's: left.)
-                }
-            }
-        }
-
-        /// <summary>
-        /// Moves or renames a file; with no new name and
-        /// MOVEFILE_DELAY_UNTIL_REBOOT, deletes it as Windows restarts.
-        /// </summary>
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        static extern bool MoveFileEx(string existing, string replacement, int flags);
 
         /// <summary>
         /// Program Files; for an account that can't have an administrator's
@@ -489,11 +403,10 @@ namespace Mosaic.Setup
                                 using (var app = apps.OpenSubKey(name))
                                 {
                                     if (app == null) continue;
-                                    // (Named Mosaic Browser, or, installed before
-                                    // the name changed, Project B.)
+                                    // (Named Mosaic Browser.)
                                     string shown = app.GetValue("DisplayName") as string;
                                     if (shown == null) continue;
-                                    if (!shown.StartsWith("Mosaic Browser", StringComparison.OrdinalIgnoreCase) && !shown.StartsWith("Project B", StringComparison.OrdinalIgnoreCase)) continue;
+                                    if (!shown.StartsWith("Mosaic Browser", StringComparison.OrdinalIgnoreCase)) continue;
                                     string place = ((app.GetValue("InstallLocation") as string) ?? "").Trim().Trim('"');
                                     if (place.Length > 0 && ProgramIn(place) != null) return place.TrimEnd('\\');
                                 }
@@ -514,7 +427,7 @@ namespace Mosaic.Setup
         /// <returns>true if a process of its program's there is running</returns>
         public static bool IsRunning(string folder)
         {
-            foreach (var process in Process.GetProcessesByName("mosaic").Concat(Process.GetProcessesByName("projectb")))
+            foreach (var process in Process.GetProcessesByName("mosaic"))
             {
                 try
                 {
@@ -1215,8 +1128,6 @@ namespace Mosaic.Setup
                             ? "Nothing was changed: the installer stopped before it began, most likely because Windows asked for an administrator’s permission and it wasn’t given. Try again, and allow it when Windows asks."
                             : code != 0 ? "The installer stopped before it was done (code " + code + "). Try again." : "The installer stopped before it was done. Try again.");
                 }
-                // (A copy from before 0.7.11, projectb.exe: what still names it, moved over.)
-                await Task.Run(() => Installation.MoveOver(folder));
                 view.Progress(1);
                 await Task.Delay(400);
             }
@@ -1504,85 +1415,6 @@ namespace Mosaic.Setup
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bitmap));
             using (var file = File.Create(System.IO.Path.Combine(folder, name))) encoder.Save(file);
-        }
-    }
-
-    /// <summary>
-    /// A shortcut (.lnk) changed in place through Windows' own shell link:
-    /// loaded, its program and icon changed, saved over itself, with all else
-    /// in it (its arguments, its taskbar button's ID) as it was.
-    /// </summary>
-    static class Shortcuts
-    {
-        /// <summary>Windows' shell link (its COM class).</summary>
-        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
-        class ShellLink
-        {
-        }
-
-        /// <summary>Windows' IShellLinkW: its methods, in Windows' own order.</summary>
-        [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
-        interface IShellLinkW
-        {
-            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int size, IntPtr data, uint flags);
-            void GetIDList(out IntPtr list);
-            void SetIDList(IntPtr list);
-            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder name, int size);
-            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
-            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder dir, int size);
-            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
-            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int size);
-            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
-            void GetHotkey(out short key);
-            void SetHotkey(short key);
-            void GetShowCmd(out int show);
-            void SetShowCmd(int show);
-            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, out int index);
-            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
-            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
-            void Resolve(IntPtr window, uint flags);
-            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
-        }
-
-        const uint SLGP_RAWPATH = 0x4;
-        const int STGM_READWRITE = 0x2;
-
-        /// <summary>
-        /// `link` changed to start `now` where it starts `old` (and its icon,
-        /// where it's `old`'s). Whether it was.
-        /// </summary>
-        /// <param name="link">the shortcut's file</param>
-        /// <param name="old">the program it's looked at for, by its full path</param>
-        /// <param name="now">the program it's to start instead, by its full path</param>
-        /// <returns>true if it was changed; false if it starts another, or couldn't be</returns>
-        public static bool Retarget(string link, string old, string now)
-        {
-            object shell = null;
-            try
-            {
-                shell = new ShellLink();
-                var file = (System.Runtime.InteropServices.ComTypes.IPersistFile)shell;
-                file.Load(link, STGM_READWRITE);
-                var item = (IShellLinkW)shell;
-                var target = new StringBuilder(1024);
-                item.GetPath(target, target.Capacity, IntPtr.Zero, SLGP_RAWPATH);
-                if (!string.Equals(target.ToString(), old, StringComparison.OrdinalIgnoreCase)) return false;
-                var icon = new StringBuilder(1024);
-                int index;
-                item.GetIconLocation(icon, icon.Capacity, out index);
-                item.SetPath(now);
-                if (string.Equals(icon.ToString(), old, StringComparison.OrdinalIgnoreCase)) item.SetIconLocation(now, index);
-                file.Save(null, true);
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-            finally
-            {
-                if (shell != null) Marshal.FinalReleaseComObject(shell);
-            }
         }
     }
 }

@@ -59,13 +59,9 @@ const FILE = "passwords.vault";
 // beside its key.
 const FORMAT = "Mosaic Browser vault";
 const BINDING = FORMAT;
-// The file's version: 3 binds each encryption to BINDING. A vault from
-// before 0.7.12 (1 or 2, bound to the browser's first name) isn't opened:
-// it's set aside as passwords.vault.before-0.7.12 (read), and its passwords
-// come back by importing them, exported before the update.
+// The file's version, as it says: each encryption is bound to BINDING. A
+// file of any other version isn't opened (isVaultFile).
 const VERSION = 3;
-const READABLE = [3];
-const SET_ASIDE = ".before-0.7.12";
 // Argon2id: 64 MB, 3 passes, 4 lanes (as Bitwarden has it); and what a
 // file (a backup, say) may ask for at most, so one can't ask for the moon.
 const KDF = { name: "argon2id", memory: 64 * 1024, passes: 3, lanes: 4 };
@@ -155,7 +151,6 @@ export const Vault = {
   lockedTimer: null,
   recoveryDropped: false, // (the key changed without the recovery key: it no longer works; the user's told)
   notWritten: false, // (the file couldn't be written: what's changed is only in memory; the user's told, till it is)
-  windowsUndone: false, // (Windows Hello's unlock undone: the user's told to set it up again)
   windowsRotated: false, // (undone by a new vault key, and not set up again since: the user's told)
 
   /**
@@ -272,41 +267,9 @@ export const Vault = {
       // (Not UTF-8, cut short or zeroed: a power cut as it was written, say.)
       throw new VaultError(lazy.L10n.t("passwords-vault-unreadable"));
     }
-    if (file && typeof file.version === "number" && file.version < VERSION && file.keys?.password) {
-      // (One from before 0.7.12, whose encryption names the browser's first
-      // name: set aside, kept, and none here now.)
-      await this.setAside();
-      return null;
-    }
     if (!isVaultFile(file)) throw new VaultError(lazy.L10n.t("passwords-vault-unreadable"));
     this.file = file;
     return file;
-  },
-
-  /**
-   * The vault file, one from before 0.7.12, kept as SET_ASIDE (-2, -3...
-   * beside one there already): moved, tried a few times (a program holding
-   * it a moment, an antivirus scanning it), or else copied. Throws only if
-   * it couldn't be kept: then it's left where it is.
-   */
-  async setAside() {
-    let aside = this.path + SET_ASIDE;
-    for (let n = 2; await IOUtils.exists(aside); n++) aside = `${this.path}${SET_ASIDE}-${n}`;
-    for (let attempt = 0; ; attempt++) {
-      try {
-        await IOUtils.move(this.path, aside, { noOverwrite: true });
-        break;
-      } catch (error) {
-        if (attempt < 4) {
-          await new Promise((resolve) => lazy.setTimeout(resolve, 250 * (attempt + 1)));
-          continue;
-        }
-        await IOUtils.copy(this.path, aside, { noOverwrite: true });
-        await IOUtils.remove(this.path).catch(() => {});
-        break;
-      }
-    }
-    console.warn(`Mosaic Browser: a passwords' vault from before 0.7.12 set aside as ${PathUtils.filename(aside)}`);
   },
 
   /**
@@ -429,7 +392,6 @@ export const Vault = {
     if (raw.length !== KEY_BYTES) throw new VaultError(lazy.L10n.t("passwords-vault-not-unlocked"));
     const keys = await keysOf(raw);
     raw.fill(0);
-    const old = this.file.version === 1;
     const records = new Map();
     const names = new Map();
     for (const [name, sealed] of Object.entries(this.file.records)) {
@@ -438,13 +400,9 @@ export const Vault = {
         console.error("Mosaic Browser: a record of the vault's couldn't be decrypted: left as it is");
         continue;
       }
-      const parsed = JSON.parse(decoder.decode(plain));
-      if (old) records.set(name, parsed);
-      else {
-        const [id, value] = parsed;
-        records.set(String(id), value);
-        names.set(String(id), name);
-      }
+      const [id, value] = JSON.parse(decoder.decode(plain));
+      records.set(String(id), value);
+      names.set(String(id), name);
     }
     // (A key none of its records open with isn't its key, whatever opened
     // it: never taken for an empty vault, to save under.)
@@ -456,35 +414,6 @@ export const Vault = {
     this.names = names;
     this.changed.clear();
     this.watchForLocking();
-    let rewrite = false;
-    // (Windows set to unlock it as it was before Windows Hello's own key:
-    // its secret readable by any program of the user's. Undone; the user's
-    // told, to set Windows Hello up again.)
-    if (this.file.keys.windows) {
-      delete this.file.keys.windows;
-      this.windowsUndone = true;
-      rewrite = true;
-    }
-    // (Windows Hello's unlock as it was before 0.7.23: the vault's key
-    // encrypted to its key, which any program can do. Undone likewise.)
-    if (this.file.keys.hello && !helloSealed(this.file.keys.hello)) {
-      delete this.file.keys.hello;
-      this.windowsUndone = true;
-      rewrite = true;
-    }
-    // (Our key's name in Windows Hello isn't kept in the file any more: it
-    // says the account's.)
-    if (this.file.keys.hello?.name) {
-      delete this.file.keys.hello.name;
-      rewrite = true;
-    }
-    if (old) {
-      this.file.version = VERSION;
-      this.file.generation ??= 1;
-      this.file.records = {};
-      for (const id of records.keys()) this.changed.add(id);
-      await this.save();
-    } else if (rewrite) await this.write();
     this.notify();
   },
 
@@ -1106,7 +1035,6 @@ export const Vault = {
   async setWindowsUnlock(on, window, message, password = null) {
     if (on) await this.provePassword(password);
     const file = await this.unlockedFile();
-    delete file.keys.windows;
     if (!on) {
       if (file.keys.hello) await this.helloForget();
       delete file.keys.hello;
@@ -1195,16 +1123,7 @@ export const Vault = {
     this.file = null;
     this.changed.clear();
     this.recoveryDropped = false;
-    this.windowsUndone = false;
     this.windowsRotated = false;
-    // (A file from before 0.7.12 still there, as setting it aside as it was
-    // read didn't go: kept aside, never deleted, its passwords not ours to
-    // throw away.)
-    let old = null;
-    try {
-      old = JSON.parse(new TextDecoder().decode(await IOUtils.read(this.path)));
-    } catch {}
-    if (old && typeof old.version === "number" && old.version < VERSION && old.keys?.password) await this.setAside();
     await IOUtils.remove(this.path, { ignoreAbsent: true });
     await IOUtils.remove(`${this.path}.tmp`, { ignoreAbsent: true });
     this.notify();
@@ -1413,7 +1332,7 @@ export const Vault = {
  * @returns {boolean}
  */
 function isVaultFile(file) {
-  return file?.format === FORMAT && READABLE.includes(file.version) && Boolean(file.keys?.password) && typeof file.records === "object" && file.records !== null;
+  return file?.format === FORMAT && file.version === VERSION &&Boolean(file.keys?.password) && typeof file.records === "object" && file.records !== null;
 }
 
 /**
@@ -1477,7 +1396,7 @@ function helloCall(op, args = {}) {
 
 /**
  * Whether `kept` (the file's keys.hello) is sealed as Windows Hello's
- * signature has it (helloKeyOf), not as before (encrypted to its key).
+ * signature has it (helloKeyOf): a salt, and the vault's key sealed.
  *
  * @param {object|undefined} kept
  * @returns {boolean}

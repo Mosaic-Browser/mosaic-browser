@@ -29,34 +29,15 @@ const READ_AGAIN_MAX = 60 * 1000;
 
 /**
  * `data` as the store keeps it: { settings, state }, each an object ({} where
- * `data` has none), our pages' old addresses in them made today's
- * (newAddresses).
+ * `data` has none).
  *
  * @param {*} data what the file says
  * @returns {{ settings: object, state: object }}
  */
 const tidy = (data) => ({
-  settings: data?.settings && typeof data.settings === "object" ? newAddresses(data.settings) : {},
-  state: data?.state && typeof data.state === "object" ? newAddresses(data.state) : {},
+  settings: data?.settings && typeof data.settings === "object" ? data.settings : {},
+  state: data?.state && typeof data.state === "object" ? data.state : {},
 });
-
-// Our pages' addresses as they were before 0.7.12 (chrome://projectb/, in
-// saved sessions and splits, say), made today's (chrome://mosaic/).
-const OLD_ADDRESS = /(chrome|resource):\/\/projectb\//g;
-/**
- * `value` with our pages' addresses as they were before 0.7.12 (OLD_ADDRESS)
- * made today's, in every string of it, however deep in its lists and objects
- * (copies; anything else as it is).
- *
- * @param {*} value
- * @returns {*}
- */
-function newAddresses(value) {
-  if (typeof value === "string") return value.replace(OLD_ADDRESS, "$1://mosaic/");
-  if (Array.isArray(value)) return value.map(newAddresses);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, newAddresses(item)]));
-  return value;
-}
 
 /**
  * A JSON file at `path`, read at once; throws as it couldn't be.
@@ -74,28 +55,6 @@ function readJSON(path) {
 }
 
 /**
- * The file and its backup were projectb.json and projectb-backup.json
- * before the browser was named Mosaic Browser: renamed, once (not where the
- * new one's there already).
- */
-function renameOld() {
-  for (const [old, name] of [
-    ["projectb.json", "mosaic.json"],
-    ["projectb-backup.json", "mosaic-backup.json"],
-  ]) {
-    try {
-      const from = Services.dirsvc.get("ProfD", Ci.nsIFile);
-      from.append(old);
-      const to = Services.dirsvc.get("ProfD", Ci.nsIFile);
-      to.append(name);
-      if (from.exists() && !to.exists()) from.moveTo(null, name);
-    } catch (error) {
-      console.error(`Mosaic Browser: ${old} not renamed`, error);
-    }
-  }
-}
-
-/**
  * The store itself: mosaic.json's settings and state, read as they're first
  * asked for, written soon after each change, and every change told to whoever's
  * listening. One for the whole browser (Store.instance).
@@ -103,15 +62,14 @@ function renameOld() {
 class StoreImpl {
   /**
    * Nothing read yet (`data` does that, the first time it's asked for): the
-   * file from before the browser's name renamed, and the file set to be written
-   * soon after each change, what it was before each write kept as its backup.
+   * file set to be written soon after each change, what it was before each
+   * write kept as its backup.
    */
   constructor() {
     this.unread = false; // (the file's there, but couldn't be opened yet: not written over)
     this.stuck = false; // (still unread after retries reached READ_AGAIN_MAX)
     // (The file as it was before each write, kept: what's read if the file
     // itself is damaged, a power cut halfway through a write say.)
-    renameOld();
     this.backupPath = PathUtils.join(PathUtils.profileDir, "mosaic-backup.json");
     this.file = new lazy.JSONFile({
       path: PathUtils.join(PathUtils.profileDir, "mosaic.json"),

@@ -42,7 +42,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
-const FIREFOX_BOOKMARKS_AFTER = 10 * 1000; // ms after starting that Firefox's first bookmarks are looked for (Bookmarks.removeFirefoxDefaults)
 const SETTLED_EVERY = 500; // ms: the tabs in front looked at again, till their pages are there
 const SETTLED_TRIES = 30; // (then sites to forget are forgotten anyway)
 const FAIL_CLOSED = ["signon.rememberSignons", "signon.autofillForms", "extensions.formautofill.addresses.enabled", "extensions.formautofill.creditCards.enabled"];
@@ -69,79 +68,6 @@ function arriving(win) {
     return Boolean(entry?.url && entry.url !== "about:blank");
   } catch {
     return false;
-  }
-}
-
-// `fn()`, and if it throws, said so (the rest of starting goes on).
-// Our prefs were named projectb.<name> before the browser was named Mosaic
-// Browser: each the user has a value for, under mosaic.<name> (unless it
-// has one there already), the old one cleared. Once, as the browser starts,
-// before anything reads them.
-const OLD_PREFS = "projectb.";
-const PREFS = "mosaic.";
-// Our pages' and modules' addresses were chrome://projectb/ and
-// resource://projectb/ before 0.7.12: in the session Firefox restores (as
-// it's read, before any window), and in prefs, made today's. (Our store's:
-// Store.sys.mjs.)
-const OLD_ADDRESSES = [
-  ["chrome://projectb/", "chrome://mosaic/"],
-  ["resource://projectb/", "resource://mosaic/"],
-];
-/**
- * `text` with our old addresses in it (chrome://projectb/,
- * resource://projectb/) made today's.
- *
- * @param {string} text
- * @returns {string}
- */
-const newAddresses = (text) => OLD_ADDRESSES.reduce((s, [old, now]) => s.split(old).join(now), text);
-/**
- * Our old addresses made today's: in the session Firefox restores, as it's
- * read, and in every pref the user has a value for.
- */
-function migrateAddresses() {
-  const read = (subject) => {
-    Services.obs.removeObserver(read, "sessionstore-state-read");
-    try {
-      const state = subject.QueryInterface(Ci.nsISupportsString);
-      if (OLD_ADDRESSES.some(([old]) => state.data.includes(old))) state.data = newAddresses(state.data);
-    } catch (error) {
-      console.error("Mosaic Browser: the session's addresses not moved", error);
-    }
-  };
-  Services.obs.addObserver(read, "sessionstore-state-read");
-  for (const name of Services.prefs.getChildList("")) {
-    try {
-      if (!Services.prefs.prefHasUserValue(name) || Services.prefs.getPrefType(name) !== Services.prefs.PREF_STRING) continue;
-      const value = Services.prefs.getStringPref(name);
-      if (OLD_ADDRESSES.some(([old]) => value.includes(old))) Services.prefs.setStringPref(name, newAddresses(value));
-    } catch {}
-  }
-}
-
-/**
- * Our prefs from before the browser was named Mosaic Browser (projectb.<name>),
- * each the user has a value for, moved to mosaic.<name>; and our old addresses
- * made today's (migrateAddresses). Once, as the browser starts, before anything
- * reads them.
- */
-function migratePrefs() {
-  migrateAddresses();
-  const prefs = Services.prefs;
-  for (const old of prefs.getChildList(OLD_PREFS)) {
-    if (!prefs.prefHasUserValue(old)) continue;
-    const name = PREFS + old.slice(OLD_PREFS.length);
-    try {
-      if (!prefs.prefHasUserValue(name)) {
-        const type = prefs.getPrefType(old);
-        if (type === prefs.PREF_BOOL) prefs.setBoolPref(name, prefs.getBoolPref(old));
-        else if (type === prefs.PREF_INT) prefs.setIntPref(name, prefs.getIntPref(old));
-        else if (type === prefs.PREF_STRING) prefs.setStringPref(name, prefs.getStringPref(old));
-      }
-      prefs.clearUserPref(old);
-    } catch (error) {
-      console.error("Mosaic Browser: a pref not moved", old, error);
-    }
   }
 }
 
@@ -319,7 +245,6 @@ export const Mosaic = {
    * the search engines are ours.
    */
   init() {
-    migratePrefs();
     lazy.L10n.start(); // (our text in the user's language, before any of it's shown)
     // (Firefox's developer-only quick restart, Ctrl+Alt+R, built in as our
     // build isn't MOZILLA_OFFICIAL: never added to a window, where it would
@@ -436,10 +361,6 @@ export const Mosaic = {
       }
     };
     Services.obs.addObserver(startProfiles, "browser-delayed-startup-finished");
-    // (A profile from before: Firefox's "Mozilla Firefox" folder goes, once
-    // Places is well up.)
-    lazy.setTimeout(() => lazy.Bookmarks.removeFirefoxDefaults(), FIREFOX_BOOKMARKS_AFTER);
-    this.removePrivateBrowsingShortcut().catch((error) => console.error("Mosaic Browser: the Private Browsing shortcut", error));
     // (Extensions' buttons, beside every address bar, as they start and stop
     // and change.)
     try {
@@ -470,29 +391,6 @@ export const Mosaic = {
       restoredNow();
     };
     Services.obs.addObserver(restored, "sessionstore-windows-restored");
-  },
-
-  /**
-   * The "Private Browsing" shortcut Firefox made in the Start menu before
-   * 0.5 (as it started: StartupOSIntegration), for Mozilla's
-   * private_browsing.exe, which we don't ship: removed, once a profile.
-   * Ours by its name (also as Mosaic Browser, before 0.4.5). Firefox doesn't make
-   * it again (firefox-branding.js: browser.privacySegmentation.createdShortcut).
-   */
-  async removePrivateBrowsingShortcut() {
-    if (Services.appinfo.OS !== "WINNT" || Services.prefs.getBoolPref("mosaic.privateShortcutRemoved", false)) return;
-    const strings = new Localization(["branding/brand.ftl", "browser/browser.ftl"], true);
-    const [name] = await strings.formatValues(["private-browsing-shortcut-text-2"]);
-    const programs = Services.dirsvc.get("Progs", Ci.nsIFile).path;
-    const shell = Cc["@mozilla.org/browser/shell-service;1"].getService(Ci.nsIWindowsShellService);
-    for (const file of new Set([`${name}.lnk`, "Project B Private Browsing.lnk"])) {
-      const path = PathUtils.join(programs, file);
-      if (!(await IOUtils.exists(path))) continue;
-      // (Through Firefox, so its list of shortcuts to remove on uninstalling
-      // forgets it too; a build without Firefox's updater has no such list.)
-      await shell.deleteShortcut("Programs", file).catch(() => IOUtils.remove(path, { ignoreAbsent: true }));
-    }
-    Services.prefs.setBoolPref("mosaic.privateShortcutRemoved", true);
   },
 
   // Whether the browser's still bringing back the session it started with,

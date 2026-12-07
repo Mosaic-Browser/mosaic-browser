@@ -99,34 +99,6 @@ module.exports = [
      }`,
   ],
   [
-    'renamed: a pref named as before the browser was Mosaic Browser (projectb.*) is moved to mosaic.* as it starts, the old one cleared',
-    `expect(Services.prefs.getStringPref('mosaic.migrationCheck', '') === 'kept', 'not moved: ' + Services.prefs.getStringPref('mosaic.migrationCheck', ''));
-     expect(!Services.prefs.prefHasUserValue('projectb.migrationCheck'), 'the old one left');
-     expect(!Services.prefs.getChildList('projectb.').some((name) => Services.prefs.prefHasUserValue(name)), 'others left: ' + Services.prefs.getChildList('projectb.').join(', '));
-     // Its store's file, projectb.json, renamed mosaic.json, what was in it kept.
-     const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
-     expect(Store.instance.getSetting('migrationCheck') === 'kept', 'the old file’s settings not kept: ' + Store.instance.getSetting('migrationCheck'));
-     expect(!(await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'projectb.json'))) && (await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'mosaic.json'))), 'not renamed');
-     // Its notes' file, projectb-notes.json, renamed, its notes kept.
-     const { Notes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Notes.sys.mjs');
-     expect(Notes.instance.get('pb-migrated.example') === 'kept', 'a note from before not kept: ' + Notes.instance.get('pb-migrated.example'));
-     expect(!(await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'projectb-notes.json'))), 'the old notes file left');
-     // A site always opened in a private tab, by its permission named as before: kept, under the new name, the old gone.
-     const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
-     const principal = Services.scriptSecurityManager.createContentPrincipal(Services.io.newURI('https://pb-migrated.example/'), {});
-     Services.perms.addFromPrincipal(principal, 'projectb-always-private', Services.perms.ALLOW_ACTION);
-     Sites.reconciled = false;
-     Sites.reconcile();
-     try {
-       expect(Services.perms.testExactPermissionFromPrincipal(principal, 'mosaic-always-private') === Services.perms.ALLOW_ACTION, 'not under its new name');
-       expect(!Services.perms.getAllByTypes(['projectb-always-private']).length, 'the old one left');
-     } finally {
-       Sites.setSandboxRule('pb-migrated.example', null);
-       Services.perms.removeFromPrincipal(principal, 'mosaic-always-private');
-       Services.perms.removeFromPrincipal(principal, 'projectb-always-private');
-     }`,
-  ],
-  [
     'text: no button’s label spills out of it (wrapped out of its height, or past its sides) on our pages: Settings (each section), Passwords, Downloads, the welcome’s import',
     `const opened = [];
      // (A tab of its own kept open, not a new tab page our pages would open in: closing one never closes the window.)
@@ -210,7 +182,7 @@ module.exports = [
        const last = Decoder.instance.last;
        expect(last && /^webIsolated=moz-nullprincipal:/.test(last.remoteType) && last.pid > 0 && last.pid !== Services.appinfo.processID, 'not decoded in the decoder’s own content process: ' + JSON.stringify(last));
        const kept = home.store.getSetting('home.background', null);
-       expect(kept?.made === true && kept.type === 'image/jpeg', 'not the picture made of it: ' + JSON.stringify(kept));
+       expect(kept?.type === 'image/jpeg', 'not the picture made of it: ' + JSON.stringify(kept));
        const stored = await IOUtils.read(PathUtils.join(PathUtils.profileDir, 'backgrounds', kept.file));
        expect(stored[0] === 0xff && stored[1] === 0xd8 && stored.length !== original.length, 'the original kept');
        home.notify();

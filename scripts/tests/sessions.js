@@ -303,18 +303,18 @@ module.exports = [
      expect(Sessions.savedKept === null, 'the saved list kept after it changed');`,
   ],
   [
-    'audit: home: a split saved before 0.6 with its English automatic name is read as unnamed',
+    'audit: home: a saved split not given a name is named by its pages as it’s read; one given a name keeps it',
     `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
      const home = Home.instance;
      const before = home.store.getSetting('home.splits', null);
-     const legacy = { id: 'pb-legacy-split', name: 'example.com + example.org', tree: { dir: 'row', ratio: 0.5, a: 0, b: 1 }, panes: [{ tabs: [{ url: 'https://example.com/', title: '' }], active: 0 }, { tabs: [{ url: 'https://example.org/', title: '' }], active: 0 }], savedAt: 1 };
+     const split = { id: 'pb-unnamed-split', name: 'as it was when saved', named: false, tree: { dir: 'row', ratio: 0.5, a: 0, b: 1 }, panes: [{ tabs: [{ url: 'https://example.com/', title: '' }], active: 0 }, { tabs: [{ url: 'https://example.org/', title: '' }], active: 0 }], savedAt: 1 };
      try {
-     home.store.setSetting('home.splits', [legacy]);
-     const read = home.splits().find((x) => x.id === legacy.id);
-     expect(read && read.named === false && home.splitName(read) === null, 'an old automatic name taken as given: ' + JSON.stringify(read));
-     home.store.setSetting('home.splits', [Object.assign({}, legacy, { name: 'My own' })]);
-     const own = home.splits().find((x) => x.id === legacy.id);
-     expect(own && home.splitName(own) === 'My own', 'a given name lost: ' + JSON.stringify(own));
+     home.store.setSetting('home.splits', [split]);
+     const read = home.splits().find((x) => x.id === split.id);
+     expect(read && read.named === false && read.name.includes('example.com') && read.name.includes('example.org') && home.splitName(read) === null, 'one not given a name not named by its pages: ' + JSON.stringify(read));
+     home.store.setSetting('home.splits', [Object.assign({}, split, { name: 'My own', named: true })]);
+     const own = home.splits().find((x) => x.id === split.id);
+     expect(own && own.name === 'My own' && home.splitName(own) === 'My own', 'a given name lost: ' + JSON.stringify(own));
      } finally {
      home.store.setSetting('home.splits', before);
      }`,

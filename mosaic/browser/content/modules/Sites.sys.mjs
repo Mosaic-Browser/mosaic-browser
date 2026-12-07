@@ -186,9 +186,6 @@ const FORGET_MOST = 5000; // ms, at most, that tabs closing or moving on one aft
 // permissions too (as well as in our store, SANDBOXED): a store that had
 // to start again empty (its file damaged) doesn't lose them (reconcile).
 const SANDBOX_RULES = { sandbox: "mosaic-always-sandbox", private: "mosaic-always-private" };
-// (Named so before the browser was Mosaic Browser: read once, as reconcile
-// puts them back under SANDBOX_RULES, then removed.)
-const OLD_SANDBOX_RULES = { sandbox: "projectb-always-sandbox", private: "projectb-always-private" };
 
 // What's chosen for a site in a private tab (or one with Tor): kept for its
 // sandbox alone, in memory, and gone as it ends (not in our store, where
@@ -1011,7 +1008,7 @@ export const Sites = {
       const rules = { ...store().getSetting(SANDBOXED, {}) };
       let restored = false;
       for (const [kind, type] of Object.entries(SANDBOX_RULES)) {
-        for (const perm of Services.perms.getAllByTypes([type, OLD_SANDBOX_RULES[kind]])) {
+        for (const perm of Services.perms.getAllByTypes([type])) {
           const site = perm.principal?.host;
           if (!site || perm.principal.originSuffix || rules[site]) continue;
           rules[site] = kind;
@@ -1020,7 +1017,6 @@ export const Sites = {
       }
       if (restored) store().setSetting(SANDBOXED, rules);
       for (const [site, kind] of Object.entries(rules)) this.keepSandboxRule(site, kind);
-      for (const perm of Services.perms.getAllByTypes(Object.values(OLD_SANDBOX_RULES))) Services.perms.removePermission(perm);
     } catch (error) {
       console.error("Mosaic Browser: sites always opened in a sandbox", error);
     }

@@ -112,8 +112,3 @@ export const PRESETS = {
   minimum: ["adguard-base", "easylist", "urlhaus-online", "phishing-filter", "scam-blocklist", "ublock-badware", "dandelion-anti-malware"],
   none: [],
 };
-
-// The lists that were built in before the catalogue (always on then): a
-// profile from before keeps them on as it takes the catalogue (Shields:
-// listsOn).
-export const BUILT_IN_BEFORE = ["ublock-filters", "easylist", "ublock-privacy", "easyprivacy", "peter-lowe", "easylist-cookie", "ublock-annoyances-cookies", "ublock-badware", "ublock-unbreak", "ublock-quick-fixes"];

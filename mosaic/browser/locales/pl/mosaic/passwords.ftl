@@ -192,7 +192,6 @@ passwords-lock-never = Nigdy
 passwords-settings-hello = Odblokowuj za pomocą Windows Hello
 passwords-hello-on-text = Najpierw Twoje hasło główne, by upewnić się, że to Ty: od teraz Windows Hello będzie otwierać Twoje zapisane hasła.
 passwords-settings-hello-missing = Windows Hello nie jest skonfigurowane na tym komputerze: skonfiguruj kod PIN (lub rozpoznawanie twarzy albo odcisku palca) w Ustawieniach systemu Windows, w sekcji Konta, Opcje logowania.
-passwords-settings-hello-undone = Zostało wyłączone: teraz korzysta z klucza, który system Windows przechowuje w mikroukładzie zabezpieczeń komputera. Włącz je ponownie, aby z niego korzystać.
 passwords-settings-hello-rotated = Zostało wyłączone po zmianie hasła głównego lub klucza odzyskiwania, aby nie dało się nim otworzyć starej kopii pliku twoich haseł. Włącz je ponownie, aby z niego korzystać.
 passwords-settings-hello-about = Twarz, odcisk palca lub PIN, gdy system Windows o nie poprosi, zamiast hasła głównego. Klucz pozostaje w mikroukładzie zabezpieczeń komputera i działa dopiero wtedy, gdy system Windows potwierdzi, że to ty.
 passwords-recovery-shown = Twój klucz odzyskiwania

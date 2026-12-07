@@ -18,18 +18,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const CHANGES = ["bookmark-added", "bookmark-removed", "bookmark-moved", "bookmark-title-changed", "bookmark-url-changed"];
-// Firefox's own first bookmarks, in a "Mozilla Firefox" folder of its
-// bookmarks menu (browser/base/content/default-bookmarks.html), which a
-// profile made before ours came with. (A new one gets none: our
-// default-bookmarks.html, in its place by jar.mn.)
-const FIREFOX_FOLDER = "Mozilla Firefox";
-const FIREFOX_DEFAULTS = new Set([
-  "https://support.mozilla.org/products/firefox",
-  "https://support.mozilla.org/kb/customize-firefox-controls-buttons-and-toolbars?utm_source=firefox-browser&utm_medium=default-bookmarks&utm_campaign=customize",
-  "https://www.mozilla.org/contribute/",
-  "https://www.mozilla.org/about/",
-]);
-const FIREFOX_DEFAULTS_REMOVED = "mosaic.firefoxBookmarksRemoved"; // (once: a folder like it made since is the user's)
+// (A profile gets none of Firefox's own first bookmarks, the "Mozilla
+// Firefox" folder of its bookmarks menu: our default-bookmarks.html is in
+// the place of Firefox's, by jar.mn.)
 const CHANGED_AFTER = 100; // ms: changes that come together are told of once
 const TITLE_LENGTH = 300; // characters of a name kept
 
@@ -177,26 +168,6 @@ export const Bookmarks = {
       if (children.length) entries.push({ guid: folder.guid, kind: "folder", title: folder.title, root: true, parent: null, index: 0, children });
     }
     return entries;
-  },
-
-  /**
-   * Firefox's own first bookmarks gone from a profile made before ours, once
-   * (and only while the folder is still just those).
-   */
-  async removeFirefoxDefaults() {
-    if (Services.prefs.getBoolPref(FIREFOX_DEFAULTS_REMOVED, false)) return;
-    try {
-      const menu = await lazy.PlacesUtils.promiseBookmarksTree(bookmarks().menuGuid);
-      for (const folder of menu?.children ?? []) {
-        if (folder.type !== lazy.PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER || folder.title !== FIREFOX_FOLDER) continue;
-        const urls = (folder.children ?? []).map((child) => child.uri);
-        if (urls.length !== FIREFOX_DEFAULTS.size || !urls.every((url) => FIREFOX_DEFAULTS.has(url))) continue;
-        await bookmarks().remove(folder.guid);
-      }
-      Services.prefs.setBoolPref(FIREFOX_DEFAULTS_REMOVED, true);
-    } catch (error) {
-      console.error("Mosaic Browser: Firefox's first bookmarks", error);
-    }
   },
 
   /**

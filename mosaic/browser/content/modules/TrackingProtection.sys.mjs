@@ -57,7 +57,6 @@ const BRANCH = "mosaic.tracking.";
 const FLAGS = ["enabled", "blockTrackers", "stripParams", "hideSearchQueries", "askNotToTrack", "thirdPartyCookies", "firstPartyCookies", "webrtc", "hideReferrer"];
 const MINUTES = ["thirdPartyMinutes", "firstPartyMinutes"];
 const MOST_MINUTES = 365 * 24 * 60; // a cookie's lifetime, at most (minutes)
-const TAKEN = `${BRANCH}taken`; // whether Firefox's own choices, from before, were taken over (takeOver)
 const KEPT_SITES = "cookiesKept"; // our store's: sites whose cookies are never deleted by age (the user's choice)
 const ALLOWED = "cookiesAllowed"; // our store's: the origins we gave Firefox's exception allowing cookies (allowKept), to take back
 const SWEEP_EVERY = 60 * 1000; // ms
@@ -207,7 +206,7 @@ class TrackingProtectionImpl {
    * one changes.
    */
   init() {
-    this.together(() => this.takeOver());
+    this.apply();
     prefs.addObserver(BRANCH, () => this.holding || this.apply());
   }
 
@@ -226,26 +225,6 @@ class TrackingProtectionImpl {
       this.holding = held;
     }
     if (!held) this.apply();
-  }
-
-  /**
-   * Firefox's own choices from before the options were ours (made in its
-   * settings, about:preferences), taken over once, so none is lost.
-   */
-  takeOver() {
-    if (prefs.getBoolPref(TAKEN, false)) return;
-    if (userValue("privacy.trackingprotection.enabled") === false) prefs.setBoolPref(`${BRANCH}blockTrackers`, false);
-    if (userValue("privacy.query_stripping.enabled") === false) prefs.setBoolPref(`${BRANCH}stripParams`, false);
-    if (userValue("privacy.globalprivacycontrol.enabled") === false) prefs.setBoolPref(`${BRANCH}askNotToTrack`, false);
-    if (userValue("media.peerconnection.ice.no_host") === true) prefs.setBoolPref(`${BRANCH}webrtc`, true);
-    if ([1, 2].includes(userValue("network.http.referer.XOriginPolicy"))) prefs.setBoolPref(`${BRANCH}hideReferrer`, true);
-    const behavior = userValue("network.cookie.cookieBehavior");
-    if (behavior === REJECT_FOREIGN || behavior === REJECT_ALL) {
-      const which = behavior === REJECT_ALL ? "firstParty" : "thirdParty";
-      prefs.setIntPref(`${BRANCH}${which}Minutes`, 0);
-      prefs.setBoolPref(`${BRANCH}${which}Cookies`, true);
-    }
-    prefs.setBoolPref(TAKEN, true);
   }
 
   /**

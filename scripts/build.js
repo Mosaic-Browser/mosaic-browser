@@ -24,12 +24,10 @@ const { spawnSync } = require('node:child_process');
 const { ROOT, SRC, CORE, mach } = require('./env');
 
 // The program's name in the package and the installer (MOZ_APP_NAME: our
-// app's basename, Mosaic, in lower case; mosaic before 0.7.11, whose
-// installs our installer moves over: installer/Setup.cs).
+// app's basename, Mosaic, in lower case).
 const APP = 'mosaic';
 // The name people see (the program's details in Windows, the installer's,
-// the file they download); APP, the program's file and its packages, stays
-// what it was first called.
+// the file they download); APP is the program's file and its packages.
 const DISPLAY_NAME = 'Mosaic Browser';
 const DOWNLOAD_NAME = 'mosaic-browser';
 const ICON = path.join(CORE, 'branding', 'firefox.ico');
@@ -696,7 +694,7 @@ function noMozillaPings() {
  * The release's checksums, SHA256SUMS beside the installer (its and the
  * zip's), which the browser checks a downloaded installer against
  * (mosaic/: modules/Updates.sys.mjs), its first line the version
- * they're for ("version 0.5.1"); to sign (npm run sign) and upload to the
+ * they're for ("version 1.0"); to sign (npm run sign) and upload to the
  * release with the installer, under the tag said here (BUILDING.md: Releasing).
  * (A SHA256SUMS signed before is gone: it isn't these.)
  *

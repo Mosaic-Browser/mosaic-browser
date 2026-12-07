@@ -146,28 +146,11 @@ module.exports = [
      await until(() => !star().classList.contains('on'));`,
   ],
   [
-    'bookmarks: a new profile starts without Firefox’s "Mozilla Firefox" folder, and an old one loses it, but not a folder of the user’s own',
+    'bookmarks: a new profile starts without Firefox’s "Mozilla Firefox" folder',
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
-     const { Bookmarks } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Bookmarks.sys.mjs');
      const b = PlacesUtils.bookmarks;
      const firefoxFolder = async () => (await PlacesUtils.promiseBookmarksTree(b.menuGuid))?.children?.find((c) => c.title === 'Mozilla Firefox') ?? null;
-     expect(!(await firefoxFolder()), 'a new profile has Firefox’s folder');
-     // As an older profile had it: the folder with Firefox's four, gone once looked for.
-     const folder = await b.insert({ type: b.TYPE_FOLDER, title: 'Mozilla Firefox', parentGuid: b.menuGuid });
-     for (const url of ['https://support.mozilla.org/products/firefox', 'https://support.mozilla.org/kb/customize-firefox-controls-buttons-and-toolbars?utm_source=firefox-browser&utm_medium=default-bookmarks&utm_campaign=customize', 'https://www.mozilla.org/contribute/', 'https://www.mozilla.org/about/']) {
-       await b.insert({ url, title: 'x', parentGuid: folder.guid });
-     }
-     Services.prefs.clearUserPref('mosaic.firefoxBookmarksRemoved');
-     await Bookmarks.removeFirefoxDefaults();
-     expect(!(await firefoxFolder()), 'Firefox’s folder stayed');
-     expect(Services.prefs.getBoolPref('mosaic.firefoxBookmarksRemoved'), 'not noted as done');
-     // One the user made with that name: theirs, kept.
-     const own = await b.insert({ type: b.TYPE_FOLDER, title: 'Mozilla Firefox', parentGuid: b.menuGuid });
-     await b.insert({ url: 'https://example.com/mine', title: 'mine', parentGuid: own.guid });
-     Services.prefs.clearUserPref('mosaic.firefoxBookmarksRemoved');
-     await Bookmarks.removeFirefoxDefaults();
-     expect((await firefoxFolder())?.children?.length === 1, 'the user’s own folder went');
-     await b.remove(own.guid);`,
+     expect(!(await firefoxFolder()), 'a new profile has Firefox’s folder');`,
   ],
   [
     'audit: bookmarks: the star twice quickly makes one bookmark; its Remove takes every bookmark of the page; the star\'s cache stays small',

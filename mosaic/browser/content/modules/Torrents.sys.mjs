@@ -1383,18 +1383,16 @@ class TorrentsImpl {
    * The files of torrent `f`, done with, deleted: only those it downloaded,
    * each strictly inside its folder (a torrent's name can be a folder of the
    * user's own, "Photos", which it downloaded into: what else is there
-   * stays), then the folders they leave empty. (One kept from before 0.5.1
-   * has its files' names only: those inside its own folder.)
+   * stays), then the folders they leave empty. (A record without its folder
+   * and its files' paths, `dir` and `root`: nothing's deleted.)
    *
    * @param {object} f one of finished()'s
    * @throws {Error} if its files couldn't be put in the Recycle Bin
    */
   async deleteFinished(f) {
-    const within = f.dir ?? (f.single ? PathUtils.parent(f.path) : f.path);
-    const relative =
-      f.paths ??
-      (f.dir && typeof f.root === "string" ? (f.files ?? []).map((x) => `${f.root}${x.name}`) : f.single ? [String(f.name)] : (f.files ?? []).map((x) => String(x.name)));
-    if (!within || !PathUtils.isAbsolute(within)) return;
+    const within = f.dir;
+    const relative = typeof f.root === "string" ? (f.files ?? []).map((x) => `${f.root}${x.name}`) : [];
+    if (typeof within !== "string" || !within || !PathUtils.isAbsolute(within)) return;
     const inside = (p) => p.toLowerCase().startsWith(`${within.toLowerCase()}\\`) || p.toLowerCase().startsWith(`${within.toLowerCase()}/`);
     const folders = new Set();
     const files = [];
@@ -1415,7 +1413,6 @@ class TorrentsImpl {
     if (files.length && !lazy.Native.recycle(files, Services.wm.getMostRecentWindow("navigator:browser"))) throw new Error("not put in the Recycle Bin");
     // (Deepest first; one with anything left in it isn't removed.)
     for (const folder of [...folders].sort((a, b) => b.length - a.length)) await IOUtils.remove(folder).catch(() => {});
-    if (!f.dir && !f.single) await IOUtils.remove(within).catch(() => {});
   }
 
   /**

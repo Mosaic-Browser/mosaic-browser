@@ -182,7 +182,6 @@ passwords-lock-never = Nunca
 passwords-settings-hello = Desbloquear com o Windows Hello
 passwords-hello-on-text = Primeiro sua senha principal, para ter certeza de que é você: de agora em diante, o Windows Hello abrirá suas senhas salvas.
 passwords-settings-hello-missing = O Windows Hello não está configurado neste computador: configure um PIN (ou rosto ou impressão digital) nas Configurações do Windows, em Contas, Opções de entrada.
-passwords-settings-hello-undone = Ele foi desativado: agora ele usa uma chave que o Windows guarda no chip de segurança do seu computador. Ative-o de novo para usá-lo.
 passwords-settings-hello-rotated = Ele foi desativado quando sua senha principal ou sua chave de recuperação mudou, para que uma cópia antiga do arquivo das suas senhas não possa ser aberta com ele. Ative-o de novo para usá-lo.
 passwords-settings-hello-about = Seu rosto, impressão digital ou PIN, como o Windows pedir, no lugar da sua senha principal. A chave dele fica no chip de segurança do seu computador e só funciona depois que o Windows confirma que é você.
 passwords-recovery-shown = Sua chave de recuperação

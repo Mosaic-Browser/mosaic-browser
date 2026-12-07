@@ -165,7 +165,6 @@ passwords-lock-never = しない
 passwords-settings-hello = Windows Hello でロック解除
 passwords-hello-on-text = 本人であることを確かめるため、まずプライマリパスワードを入力してください。今後は Windows Hello で保存したパスワードを開けるようになります。
 passwords-settings-hello-missing = このコンピューターでは Windows Hello が設定されていません。Windows の [設定] > [アカウント] > [サインイン オプション] で PIN (または顔認証か指紋認証) を設定してください。
-passwords-settings-hello-undone = Windows Hello によるロック解除は無効になりました。現在は、Windows がコンピューターのセキュリティチップに保管する鍵を使う方式になっています。使用するには、もう一度有効にしてください。
 passwords-settings-hello-rotated = プライマリーパスワードまたは回復キーが変更されたため、Windows Hello によるロック解除は無効になりました。パスワードのファイルの古いコピーを Windows Hello で開けないようにするためです。使用するには、もう一度有効にしてください。
 passwords-settings-hello-about = プライマリーパスワードの代わりに、Windows の求めに応じて顔、指紋、PIN を使います。鍵はコンピューターのセキュリティチップ内に保管され、Windows が本人確認をした後でのみ機能します。
 passwords-recovery-shown = 回復キー

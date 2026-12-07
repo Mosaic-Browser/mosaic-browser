@@ -50,7 +50,6 @@ const MIN_WIDTH = 280;
 const MAX_WIDTH = 900;
 const SITES = 40; // pinned sites at most
 const NAME = "Mosaic Browser site"; // its containers', with the site's host
-const OLD_NAME = "Project B site"; // (theirs from before the browser was named Mosaic Browser: renamed, init)
 const SESSION_KEY = "pbSidebarSite"; // a site's tab is marked with this (its id), for leaveOut
 
 /**
@@ -135,9 +134,8 @@ export const Sidebar = {
       const used = new Set(readSites().map((s) => s.sandbox).filter(Boolean));
       for (const identity of lazy.ContextualIdentityService.getPublicIdentities()) {
         const name = identity.name ?? "";
-        if (!name.startsWith(NAME) && !name.startsWith(OLD_NAME)) continue;
+        if (!name.startsWith(NAME)) continue;
         if (!used.has(identity.userContextId)) this.removeContainer(identity.userContextId);
-        else if (name.startsWith(OLD_NAME)) lazy.ContextualIdentityService.update(identity.userContextId, NAME + name.slice(OLD_NAME.length), identity.icon, identity.color);
       }
     } catch (error) {
       console.error("Mosaic Browser: the sidebar's sites' sign-ins", error);

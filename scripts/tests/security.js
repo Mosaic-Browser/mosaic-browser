@@ -291,14 +291,14 @@ module.exports = [
      }`,
   ],
   [
-    'secure DNS: every provider listed by what it blocks, each group opened from its heading, all searched; one chosen is set; one of the user’s own by its address (https only, kept to go back to, ours if it’s ours); a profile from before the default changed keeps Quad9, a new one or Off as it is',
+    'secure DNS: every provider listed by what it blocks, each group opened from its heading, all searched; one chosen is set; one of the user’s own by its address (https only, kept to go back to, ours if it’s ours)',
     `const { Settings } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Settings.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const { DNS_PROVIDERS, DNS_GROUPS, DEFAULT_DNS, dnsAddress } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DnsProviders.sys.mjs');
      const P = Services.prefs;
-     const names = ['network.trr.mode', 'network.trr.uri', 'network.trr.custom_uri', 'network.trr.bootstrapAddr', 'mosaic.dns.default', 'mosaic.welcomed', 'mosaic.securityChosen'];
+     const names = ['network.trr.mode', 'network.trr.uri', 'network.trr.custom_uri', 'network.trr.bootstrapAddr'];
      const saved = names.map((n) => [n, !P.prefHasUserValue(n) ? null : P.getPrefType(n) === P.PREF_INT ? P.getIntPref(n) : P.getPrefType(n) === P.PREF_BOOL ? P.getBoolPref(n) : P.getStringPref(n)]);
-     const clear = () => names.slice(0, 5).forEach((n) => P.clearUserPref(n));
+     const clear = () => names.forEach((n) => P.clearUserPref(n));
      const ownKept = Store.instance.getSetting('dnsOwn', null);
      const uri = () => P.getStringPref('network.trr.uri');
      let tab = null;
@@ -378,23 +378,6 @@ module.exports = [
        Store.instance.setSetting('dnsOwn', null);
        Settings.setSecureDns('custom');
        expect((await Settings.state()).privacy.secureDns === 'quad9', 'changed with none of one’s own');
-       // The default changed
-       clear();
-       P.setBoolPref('mosaic.welcomed', true);
-       Settings.keepDnsDefault();
-       expect((await Settings.state()).privacy.secureDns === 'quad9' && P.getStringPref('network.trr.bootstrapAddr') === '9.9.9.9', 'a profile from before moved: ' + uri());
-       Settings.setSecureDns('cloudflare-security');
-       Settings.keepDnsDefault();
-       expect((await Settings.state()).privacy.secureDns === 'cloudflare-security', 'Quad9 put back over the default chosen since');
-       clear();
-       P.setIntPref('network.trr.mode', 5);
-       Settings.keepDnsDefault();
-       expect((await Settings.state()).privacy.secureDns === 'off' && !P.prefHasUserValue('network.trr.uri'), 'Off changed');
-       clear();
-       P.setBoolPref('mosaic.welcomed', false);
-       P.setBoolPref('mosaic.securityChosen', false);
-       Settings.keepDnsDefault();
-       expect((await Settings.state()).privacy.secureDns === 'cloudflare-security', 'a new profile not on the default');
      } finally {
        for (const [n, v] of saved) {
          if (v === null) P.clearUserPref(n);

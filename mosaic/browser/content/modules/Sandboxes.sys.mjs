@@ -68,15 +68,13 @@ ChromeUtils.defineESModuleGetters(lazy, {
 // Our containers' names start so (Firefox's own, if any were ever made, are
 // left alone).
 const NAME = "Mosaic Browser sandbox";
-const OLD_NAME = "Project B sandbox"; // (as one from before the browser was named Mosaic Browser is)
 /**
- * Whether a container's name is one of ours' (NAME, or OLD_NAME from before the
- * browser was named).
+ * Whether a container's name is one of ours' (NAME).
  *
  * @param {string|null|undefined} name
  * @returns {boolean}
  */
-const named = (name) => String(name ?? "").startsWith(NAME) || String(name ?? "").startsWith(OLD_NAME);
+const named = (name) => String(name ?? "").startsWith(NAME);
 // A kept sandbox's container is named so, then what the user called it
 // (not as NAME starts: what's named that is wiped as the browser starts).
 const KEPT_NAME = "Mosaic Browser kept: ";
@@ -114,7 +112,6 @@ const SAVED = "sandboxes";
 // [{ site, attributes }] }, prefs: { site: { pref: what it was before, null
 // for none } } }, what's still to be undone of them.
 const TRACES = "mosaic-sandboxes.json";
-const OLD_TRACES = "projectb-sandboxes.json"; // (its name before the browser was Mosaic Browser: renamed, readTraces)
 const TRACES_READS = 5; // times it's read (a second apart) if it's there but can't be
 // Firefox's prefs it keeps by site (on disk, for every container) that a
 // sandbox's page can set: the folder a download from the site was last
@@ -363,8 +360,6 @@ export const Sandboxes = {
    */
   async readTraces(tries = 1) {
     const path = PathUtils.join(PathUtils.profileDir, TRACES);
-    const old = PathUtils.join(PathUtils.profileDir, OLD_TRACES);
-    if (tries === 1 && (await IOUtils.exists(old)) && !(await IOUtils.exists(path))) await IOUtils.move(old, path).catch(() => {});
     let traces = null;
     try {
       traces = JSON.parse(await IOUtils.readUTF8(path));

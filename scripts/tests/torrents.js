@@ -170,7 +170,7 @@ module.exports = [
      expect(await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'downloads', 'pb-web-seeded.bin')), 'its file went too');`,
   ],
   [
-    'torrents: one done with, its files deleted: only those it downloaded, not the rest of a folder of the user’s it downloaded into ("Photos"), as kept now and from before 0.5.1; one named to lead elsewhere (".") deletes nothing',
+    'torrents: one done with, its files deleted: only those it downloaded, not the rest of a folder of the user’s it downloaded into ("Photos"); a record without its folder and paths deletes nothing; one named to lead elsewhere (".") deletes nothing',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const downloads = PathUtils.join(PathUtils.profileDir, 'downloads');
@@ -178,18 +178,18 @@ module.exports = [
      const was = Mosaic.store.getSetting('torrentsFinished', []);
      const record = (hash, extra) => ({ hash, name: 'pb-photos', path: folder, single: false, size: 4, uploaded: 0, magnet: '', addedAt: 1, doneAt: 2, files: [{ name: 'got.bin', size: 4 }], ...extra });
      try {
-       for (const [hash, extra] of [['a'.repeat(40), { dir: downloads, paths: ['pb-photos/got.bin'] }], ['b'.repeat(40), {}]]) {
+       for (const [hash, extra] of [['a'.repeat(40), { dir: downloads, root: 'pb-photos/' }], ['b'.repeat(40), {}]]) {
          await IOUtils.makeDirectory(folder, { ignoreExisting: true });
          await IOUtils.writeUTF8(PathUtils.join(folder, 'mine.jpg'), 'the user’s own');
          await IOUtils.writeUTF8(PathUtils.join(folder, 'got.bin'), 'torn');
          Mosaic.store.setSetting('torrentsFinished', [record(hash, extra), ...was]);
          await Torrents.instance.act('delete', 't:' + hash);
-         const how = extra.dir ? 'kept now' : 'kept from before';
-         expect(!(await IOUtils.exists(PathUtils.join(folder, 'got.bin'))), 'its file kept (' + how + ')');
-         expect(await IOUtils.exists(PathUtils.join(folder, 'mine.jpg')), 'the user’s own file deleted with it (' + how + ')');
+         if (extra.dir) expect(!(await IOUtils.exists(PathUtils.join(folder, 'got.bin'))), 'its file kept');
+         else expect(await IOUtils.exists(PathUtils.join(folder, 'got.bin')), 'a record without its folder and paths deleted a file');
+         expect(await IOUtils.exists(PathUtils.join(folder, 'mine.jpg')), 'the user’s own file deleted with it (' + (extra.dir ? 'its folder and paths kept' : 'none kept') + ')');
        }
        await IOUtils.writeUTF8(PathUtils.join(downloads, 'pb-keep.bin'), 'the user’s own');
-       Mosaic.store.setSetting('torrentsFinished', [record('c'.repeat(40), { name: '.', path: downloads, dir: downloads, paths: ['.', '..', ' '] }), ...was]);
+       Mosaic.store.setSetting('torrentsFinished', [record('c'.repeat(40), { name: '.', path: downloads, dir: downloads, root: '', files: [{ name: '.', size: 0 }, { name: '..', size: 0 }, { name: ' ', size: 0 }] }), ...was]);
        await Torrents.instance.act('delete', 't:' + 'c'.repeat(40));
        expect((await IOUtils.exists(PathUtils.join(downloads, 'pb-keep.bin'))) && (await IOUtils.exists(PathUtils.join(folder, 'mine.jpg'))), 'one named "." deleted something');
      } finally {

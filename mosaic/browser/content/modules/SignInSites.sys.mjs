@@ -20,11 +20,6 @@
  * none matching offers to unlock, and a new account matching isn't offered
  * for keeping (it can be kept from the Passwords page). Passwords are never
  * here at all.
- *
- * (Up to 0.6.1 the same key and fingerprints were kept in OLD_FILE with the
- * saved passwords' fingerprints too, for a warning when one was typed into
- * another site, since taken out: as the browser starts, its sites are taken
- * over and the file deleted, with the warning's setting.)
  */
 
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
@@ -36,9 +31,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const FILE = "sign-in-sites.json";
-const OLD_FILE = "password-fingerprints.json";
-const OLD_SETTING = "mosaic.passwords.warnElsewhere";
-const PURPOSE = "saved passwords' fingerprints"; // (what Windows' seal is for: as it was named, so a key sealed before opens)
+const VERSION = 2; // the file's, as it says
+const PURPOSE = "saved passwords' fingerprints"; // (what Windows' seal is for: the same each time, so a key sealed before opens)
 const BITS = 16; // a site's or an account's fingerprint, kept to its first bits
 /**
  * `bytes` as base64url text, without padding.
@@ -127,64 +121,41 @@ export const SignInSites = {
   },
 
   /**
-   * Where they were kept up to 0.6.1: OLD_FILE, in the profile.
-   *
-   * @type {string}
-   */
-  get oldPath() {
-    return PathUtils.join(PathUtils.profileDir, OLD_FILE);
-  },
-
-  /**
    * As the browser starts (Passwords.init): what's kept read in, and made
    * again whenever the vault's unlocked or its sign-ins change.
    */
   init() {
-    if (Services.prefs.prefHasUserValue(OLD_SETTING)) Services.prefs.clearUserPref(OLD_SETTING);
     this.loading = this.load().catch((error) => console.error("Mosaic Browser: the sites with sign-ins", error));
     Vault.onChanged((unlocked) => unlocked && this.refresh());
     Services.obs.addObserver(() => Vault.unlocked && this.refresh(), "passwordmgr-storage-changed");
   },
 
   /**
-   * (FILE's first version had no accounts: known once the vault's next
-   * unlocked.)
+   * What FILE keeps, read in: the key, and the sites' and accounts'
+   * fingerprints. (A file that isn't as it's written now is left unread:
+   * made again once the vault's next unlocked.)
    */
   async load() {
     const kept = await readJSON(this.path);
-    if ((kept?.version === 1 || kept?.version === 2) && kept.key) {
-      await this.adopt(kept.key, kept.sites, (fp) => fp);
-      if (this.key && Array.isArray(kept.accounts)) this.accounts = new Set(kept.accounts);
-    } else {
-      // (OLD_FILE's: its first version's fingerprints whole, 16 bytes, its
-      // second's their first bits, as they're kept now.)
-      const old = await readJSON(this.oldPath);
-      if ((old?.version === 1 || old?.version === 2) && old.key) {
-        this.accounts = null; // (it had none)
-        await this.adopt(old.key, old.sites, old.version === 1 ? (fp) => firstBits(unb64(fp), BITS) : (fp) => fp);
-        await this.save();
-      }
-    }
-    await IOUtils.remove(this.oldPath, { ignoreAbsent: true });
-    await IOUtils.remove(`${this.oldPath}.tmp`, { ignoreAbsent: true });
+    if (kept?.version !== VERSION || !kept.key) return;
+    await this.adopt(kept.key, kept.sites);
+    if (this.key && Array.isArray(kept.accounts)) this.accounts = new Set(kept.accounts);
   },
 
   /**
-   * A key sealed before, and the sites' fingerprints with it (`site`: each as
-   * it's kept now). One that doesn't open here (another computer's or
-   * account's) is let go of: made again with a new key when the vault's next
-   * unlocked.
+   * A key sealed before, and the sites' fingerprints with it. One that
+   * doesn't open here (another computer's or account's) is let go of: made
+   * again with a new key when the vault's next unlocked.
    *
    * @param {string} sealed base64url, as it's kept
-   * @param {Array<number|string>|undefined} sites as the file has them
-   * @param {(fingerprint: number|string) => number} site
+   * @param {number[]|undefined} sites as the file has them
    */
-  async adopt(sealed, sites, site) {
+  async adopt(sealed, sites) {
     const raw = lazy.Native.unprotect(unb64(sealed), PURPOSE);
     if (!raw) return;
     this.key = await importKey(raw);
     this.sealed = sealed;
-    if (Array.isArray(sites)) this.sites = new Set(sites.map(site));
+    if (Array.isArray(sites)) this.sites = new Set(sites);
   },
 
   /**
@@ -193,13 +164,12 @@ export const SignInSites = {
    */
   async save() {
     if (!this.sealed) return;
-    const kept = { version: 2, key: this.sealed, sites: this.sites ? [...this.sites] : undefined, accounts: this.accounts ? [...this.accounts] : undefined };
+    const kept = { version: VERSION, key: this.sealed, sites: this.sites ? [...this.sites] : undefined, accounts: this.accounts ? [...this.accounts] : undefined };
     await IOUtils.writeJSON(this.path, kept, { tmpPath: `${this.path}.tmp` });
   },
 
   /**
-   * A site's fingerprint: a number, its HMAC's first BITS. (Made as it was
-   * in OLD_FILE, so those taken over still match.)
+   * A site's fingerprint: a number, its HMAC's first BITS.
    *
    * @param {string} site as siteOf gives it
    * @returns {Promise<number>}

@@ -44,8 +44,6 @@ const REAL_IMPORTERS = ['brave', 'canary', 'chrome', 'chrome-beta', 'chrome-dev'
 const USER_PREFS = [
   ['marionette.port', PORT],
   ['mosaic.welcomed', true],
-  // (One named as before the browser was Mosaic Browser: moved as it starts.)
-  ['projectb.migrationCheck', 'kept'],
   ...REAL_IMPORTERS.map((key) => ['browser.migrate.' + key + '.enabled', false]),
   ['browser.migrate.internal-testing.enabled', true],
   // (Firefox's own stand-in camera and microphone, for a site to ask for.)
@@ -157,9 +155,6 @@ async function main() {
   // coverage builds do.)
   const recordedTo = process.env.JS_CODE_COVERAGE_OUTPUT_DIR ? path.resolve(process.env.JS_CODE_COVERAGE_OUTPUT_DIR) : null;
   if (recordedTo) prefs.push(['toolkit.shutdown.fastShutdownStage', 0], ['toolkit.shutdown.lateWriteChecksStage', 0]);
-  // (Our store's file as it was named before the browser was Mosaic Browser: renamed as it starts.)
-  fs.writeFileSync(path.join(profile, 'projectb.json'), JSON.stringify({ settings: { migrationCheck: 'kept' } }));
-  fs.writeFileSync(path.join(profile, 'projectb-notes.json'), JSON.stringify({ notes: { 'pb-migrated.example': { text: 'kept', changed: 0 } } }));
   fs.writeFileSync(path.join(profile, 'user.js'), prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''));
   for (const [name, files] of Object.entries(TEST_EXTENSIONS)) {
     const dir = path.join(profile, 'test-extensions', name);

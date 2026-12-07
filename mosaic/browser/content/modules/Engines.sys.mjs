@@ -29,7 +29,6 @@ const url = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/url
 const ICON_BYTES = 256 * 1024; // the most an engine's logo may be
 const ICON_SIZE = 64; // px across and down, at most, as it's kept
 const ICONS = "searchIcons"; // (state) the engines' logos, by id
-const OLD_ICONS = "engineIcons"; // (before 0.7.2: the sites' own pictures, not ours: let go of)
 const SUGGEST_TIMEOUT = 2500; // ms to wait for an engine's suggestions
 const SUGGEST_BYTES = 64 * 1024; // the most an engine's suggestions may be
 // What each of ours is in Firefox's list (Brave's is added as the user's own).
@@ -182,7 +181,6 @@ export const Engines = {
   /** The engines' logos, once (each is kept: ICONS in our state). */
   fetchIcons() {
     iconsFetching ??= (async () => {
-      if (store().getState(OLD_ICONS, null) !== null) store().setState(OLD_ICONS, null);
       const icons = store().getState(ICONS, {});
       let changed = false;
       for (const engine of url.ENGINES) {

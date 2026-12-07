@@ -10,7 +10,7 @@
 import { LISTS, SAFE_BROWSING_HAS, UNCLOAK, TRACKING_PROTECTION, ADDED_LISTS, LISTS_ON, store, sha256Hex, secureList, sameAddress } from "./common.sys.mjs";
 
 const { ENGINE_VERSION } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
-const { CATEGORIES, UBLOCK_CORE, PRESETS, BUILT_IN_BEFORE } = ChromeUtils.importESModule("chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs");
+const { CATEGORIES, UBLOCK_CORE, PRESETS } = ChromeUtils.importESModule("chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs");
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -64,14 +64,11 @@ export const part = {
   /**
    * Which of ours are on: { [key]: true | false }. A profile that's never
    * had them chosen gets its security level's (as the level was chosen
-   * last: Settings.applySecurityLevel), kept: one from before the
-   * catalogue (its welcome had), Balanced's, as no level was kept then,
-   * with the lists built in then still on (they couldn't be turned off,
-   * so none was); a new one, Maximum's, the welcome's own choice, till a
-   * level's chosen there. (The lists the user's added stay as they were.)
-   * A list new to the catalogue since, off. One the user added by the
-   * address that's now one of ours becomes ours, on or off as it was (what's
-   * kept of it, by its address, stays).
+   * last: Settings.applySecurityLevel), kept; with no level kept, Maximum's,
+   * the welcome's own choice, till a level's chosen there. (The lists the
+   * user's added stay as they were.) A list new to the catalogue since, off.
+   * One the user added by the address that's now one of ours becomes ours,
+   * on or off as it was (what's kept of it, by its address, stays).
    *
    * @returns {Record<string, boolean>}
    */
@@ -79,9 +76,7 @@ export const part = {
     const on = store().getSetting(LISTS_ON, null);
     if (on && typeof on === "object" && !Array.isArray(on)) return on;
     const kept = store().getSetting(LEVEL, null);
-    const before = Services.prefs.getBoolPref("mosaic.welcomed", false) || Services.prefs.getBoolPref("mosaic.securityChosen", false);
-    const level = Object.hasOwn(PRESETS, kept) ? kept : before ? "balanced" : "maximum";
-    const chosen = this.presetLists(level, before ? BUILT_IN_BEFORE : []);
+    const chosen = this.presetLists(Object.hasOwn(PRESETS, kept) ? kept : "maximum");
     const ours = (url) => LISTS.find((list) => sameAddress(list.url, url));
     const added = this.addedLists();
     for (const list of added) if (ours(list.url)) chosen[ours(list.url).key] = list.on !== false;

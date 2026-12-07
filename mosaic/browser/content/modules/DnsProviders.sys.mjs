@@ -28,9 +28,6 @@
 /** The one a new profile has (firefox-branding.js has its address too). */
 export const DEFAULT_DNS = "cloudflare-security";
 
-/** The default up to 0.8.11: profiles from then keep it (Settings.keepDnsDefault). */
-export const DEFAULT_DNS_BEFORE = "quad9";
-
 // In the order Settings shows them.
 export const DNS_GROUPS = ["security", "family", "ads", "none"];
 

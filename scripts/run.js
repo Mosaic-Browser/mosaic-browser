@@ -30,7 +30,7 @@ function main() {
   const at = args.indexOf('--profile');
   const profile = path.join(ROOT, `profile-${at === -1 ? 'dev' : args[at + 1]}`);
   const bin = path.join(SRC, `obj-${name}`, 'dist', 'bin');
-  const exe = ['mosaic.exe', 'projectb.exe', 'firefox.exe'].map((file) => path.join(bin, file)).find((file) => fs.existsSync(file));
+  const exe = ['mosaic.exe', 'firefox.exe'].map((file) => path.join(bin, file)).find((file) => fs.existsSync(file));
   if (!exe) throw new Error(`No build at ${bin} (npm run build -- ${name})`);
   fs.mkdirSync(profile, { recursive: true });
   // Mozilla's crash reporter, built into an artifact build's program, off:

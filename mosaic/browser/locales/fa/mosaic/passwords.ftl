@@ -166,7 +166,6 @@ passwords-lock-never = هرگز
 passwords-settings-hello = باز کردن قفل با Windows Hello
 passwords-hello-on-text = اول گذرواژه اصلی‌تان، برای اطمینان از اینکه خودتان هستید: از این پس Windows Hello گذرواژه‌های ذخیره‌شده‌تان را باز می‌کند.
 passwords-settings-hello-missing = Windows Hello روی این رایانه راه‌اندازی نشده است: یک PIN (یا چهره یا اثر انگشت) را در تنظیمات Windows، بخش حساب‌ها، گزینه‌های ورود راه‌اندازی کنید.
-passwords-settings-hello-undone = خاموش شد: اکنون از کلیدی استفاده می‌کند که Windows در تراشه امنیتی رایانه شما نگه می‌دارد. برای استفاده، دوباره روشنش کنید.
 passwords-settings-hello-rotated = هنگام تغییر گذرواژه اصلی یا کلید بازیابی خاموش شد تا رونوشتی قدیمی از پرونده گذرواژه‌هایتان با آن باز نشود. برای استفاده، دوباره روشنش کنید.
 passwords-settings-hello-about = چهره، اثر انگشت یا PIN شما، همان‌طور که Windows می‌خواهد، به‌جای گذرواژه اصلی. کلیدش در تراشه امنیتی رایانه شما می‌ماند و فقط وقتی کار می‌کند که Windows تأیید کرده باشد خودتان هستید.
 passwords-recovery-shown = کلید بازیابی شما

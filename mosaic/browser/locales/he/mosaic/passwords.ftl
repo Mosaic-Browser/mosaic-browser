@@ -187,7 +187,6 @@ passwords-lock-never = לעולם לא
 passwords-settings-hello = שחרור נעילה עם Windows Hello
 passwords-hello-on-text = קודם הסיסמה הראשית שלך, כדי לוודא שזה אתה: מעכשיו Windows Hello יפתח את הסיסמאות השמורות שלך.
 passwords-settings-hello-missing = התכונה Windows Hello אינה מוגדרת במחשב זה: יש להגדיר PIN (או זיהוי פנים או טביעת אצבע) בהגדרות של Windows, חשבונות, אפשרויות כניסה.
-passwords-settings-hello-undone = האפשרות כובתה: כעת היא משתמשת במפתח ש־Windows שומר בשבב האבטחה של המחשב שלך. יש להפעיל אותה מחדש כדי להשתמש בה.
 passwords-settings-hello-rotated = האפשרות כובתה כשהססמה הראשית או מפתח השחזור שלך השתנו, כדי שלא ניתן יהיה לפתוח באמצעותה עותק ישן של קובץ הססמאות שלך. יש להפעיל אותה מחדש כדי להשתמש בה.
 passwords-settings-hello-about = הפנים, טביעת האצבע או ה־PIN שלך, כפי ש־Windows מבקש אותם, במקום הססמה הראשית שלך. המפתח שלה נשאר בשבב האבטחה של המחשב שלך, ופועל רק לאחר ש־Windows אימת את זהותך.
 passwords-recovery-shown = מפתח השחזור שלך

@@ -182,7 +182,6 @@ passwords-lock-never = Hiçbir zaman
 passwords-settings-hello = Windows Hello ile kilidi aç
 passwords-hello-on-text = Siz olduğunuzdan emin olmak için önce ana parolanız: bundan sonra kayıtlı parolalarınızı Windows Hello açacak.
 passwords-settings-hello-missing = Bu bilgisayarda Windows Hello kurulu değil: Windows Ayarları’nda Hesaplar > Oturum açma seçenekleri bölümünden bir PIN (veya yüz ya da parmak izi) ayarla.
-passwords-settings-hello-undone = Kapatıldı: artık Windows’un bilgisayarının güvenlik yongasında sakladığı bir anahtarı kullanıyor. Kullanmak için yeniden aç.
 passwords-settings-hello-rotated = Ana parolan veya kurtarma anahtarın değiştiğinde kapatıldı; böylece parola dosyanın eski bir kopyası bununla açılamaz. Kullanmak için yeniden aç.
 passwords-settings-hello-about = Ana parolan yerine, Windows’un istediği şekilde yüzün, parmak izin veya PIN’in. Anahtarı bilgisayarının güvenlik yongasında kalır ve yalnızca Windows senin olduğunu doğruladıktan sonra çalışır.
 passwords-recovery-shown = Kurtarma anahtarın

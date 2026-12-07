@@ -281,7 +281,7 @@ module.exports = [
      expect(Extensions.apiClass('contextualIdentities')?.prototype, 'no contextualIdentities API class');
      const map = Components.utils.evalInSandbox('DownloadMap', ExtensionParent.apiManager.global, null, 'chrome://mosaic/content/modules/Extensions.sys.mjs', 1);
      expect(Object.prototype.toString.call(map?.byId) === '[object Map]', 'Firefox’s DownloadMap isn’t reachable: extensions wouldn’t be kept out of sandboxes’ downloads');
-     expect(Sandboxes.ours(0, 'Mosaic Browser sandbox 7') && Sandboxes.ours(0, 'Project B sandbox 7'), 'a sandbox not known by its name, or by its name from before');
+     expect(Sandboxes.ours(0, 'Mosaic Browser sandbox 7'), 'a sandbox not known by its name');
      expect(!Sandboxes.ours(0, 'Work'), 'a container of the user’s taken for a sandbox');`,
   ],
   [

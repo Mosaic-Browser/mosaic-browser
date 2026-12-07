@@ -192,7 +192,6 @@ passwords-lock-never = Nikdy
 passwords-settings-hello = Odemykat pomocí Windows Hello
 passwords-hello-on-text = Nejprve vaše hlavní heslo, abychom měli jistotu, že jste to vy: Windows Hello bude od teď otevírat vaše uložená hesla.
 passwords-settings-hello-missing = Windows Hello není v tomto počítači nastavené: nastavte si PIN (nebo obličej či otisk prstu) v Nastavení Windows, Účty, Možnosti přihlášení.
-passwords-settings-hello-undone = Bylo vypnuto: nyní se používá klíč, který Windows uchovává v bezpečnostním čipu vašeho počítače. Chcete-li ho používat, znovu ho zapněte.
 passwords-settings-hello-rotated = Bylo vypnuto při změně hlavního hesla nebo obnovovacího klíče, aby jím nešla otevřít stará kopie souboru s vašimi hesly. Chcete-li ho používat, znovu ho zapněte.
 passwords-settings-hello-about = Váš obličej, otisk prstu nebo PIN (podle toho, co Windows požaduje) místo hlavního hesla. Jeho klíč zůstává v bezpečnostním čipu vašeho počítače a funguje, až když Windows ověří, že jste to vy.
 passwords-recovery-shown = Váš obnovovací klíč

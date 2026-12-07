@@ -165,7 +165,6 @@ passwords-lock-never = 從不
 passwords-settings-hello = 使用 Windows Hello 解鎖
 passwords-hello-on-text = 請先輸入主要密碼，以確認是你本人：從現在起，Windows Hello 將可以開啟你儲存的密碼。
 passwords-settings-hello-missing = 此電腦尚未設定 Windows Hello：請在 Windows 的「設定 > 帳戶 > 登入選項」中設定 PIN 碼（或臉部、指紋）。
-passwords-settings-hello-undone = 此功能已關閉：它現在改用 Windows 保存在您電腦安全性晶片中的金鑰。請重新開啟以繼續使用。
 passwords-settings-hello-rotated = 此功能已在您的主控密碼或復原金鑰變更時關閉，以免舊的密碼檔案副本被它開啟。請重新開啟以繼續使用。
 passwords-settings-hello-about = 以 Windows 要求的臉部、指紋或 PIN 碼代替主控密碼。其金鑰保存在您電腦的安全性晶片中，而且只有在 Windows 確認是您本人後才能使用。
 passwords-recovery-shown = 您的復原金鑰

@@ -193,11 +193,8 @@ module.exports = [
        expect(!(await other.unwrap(sealed, await other.helloKeyOf('n', salt, null, ''), 'key hello')), 'opened with another signature');
        const before = Object.assign(Object.create(Vault), { helloName: async () => 'n' });
        const refused = await before.helloUnwrap({ keys: { hello: { data: 'AAAA' } } }, null, '').then(() => 'opened', (e) => e.message);
-       expect(refused === L10n.t('passwords-hello-not-set'), 'Windows Hello’s unlock from before taken: ' + refused);
+       expect(refused === L10n.t('passwords-hello-not-set'), 'a Windows Hello entry not sealed by its signature taken: ' + refused);
        const stand = (file) => Object.assign(Object.create(Vault), { file, key: null, records: null, changed: new Set(), write: async () => {}, save: async () => {}, notify() {}, watchForLocking() {} });
-       const undone = stand({ version: 3, generation: 1, records: {}, keys: { hello: { data: 'AAAA' } } });
-       await undone.opened(new Uint8Array(32));
-       expect(!undone.file.keys.hello && undone.windowsUndone === true, 'Windows Hello’s unlock from before not undone');
        const wrong = stand({ version: 3, generation: 1, records: { r: { iv: 'AAAAAAAAAAAAAAAA', data: 'AAAAAAAAAAAAAAAAAAAAAA==' } }, keys: {} });
        const opened = await wrong.opened(new Uint8Array(32)).then(() => 'opened', (e) => e.message);
        expect(opened !== 'opened' && !wrong.key, 'a key none of its records open taken: ' + opened);

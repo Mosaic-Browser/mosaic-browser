@@ -6,8 +6,8 @@
  * where it has one), which never leaves it. It signs the vault's fixed
  * challenge, asking Windows Hello every time (a face, a finger, the PIN),
  * which no other program can answer for the user; the vault's key is
- * sealed by what that signature makes. (Decrypting, and encrypting to it,
- * which anyone can, are for vaults from before: not trusted any more.) Here, off the main thread: Windows'
+ * sealed by what that signature makes (never by encrypting to the key,
+ * which anyone can do). Here, off the main thread: Windows'
  * question waits for its answer. (js-ctypes, as Native.sys.mjs.)
  */
 /* eslint-env worker */
@@ -56,8 +56,6 @@ function load() {
     OpenKey: ncrypt.declare("NCryptOpenKey", winapi, STATUS, HANDLE, HANDLE.ptr, WSTR, DWORD, DWORD),
     SetProperty: ncrypt.declare("NCryptSetProperty", winapi, STATUS, HANDLE, WSTR, BYTES, DWORD, DWORD),
     FinalizeKey: ncrypt.declare("NCryptFinalizeKey", winapi, STATUS, HANDLE, DWORD),
-    Encrypt: ncrypt.declare("NCryptEncrypt", winapi, STATUS, HANDLE, BYTES, DWORD, ctypes.voidptr_t, BYTES, DWORD, DWORD.ptr, DWORD),
-    Decrypt: ncrypt.declare("NCryptDecrypt", winapi, STATUS, HANDLE, BYTES, DWORD, ctypes.voidptr_t, BYTES, DWORD, DWORD.ptr, DWORD),
     SignHash: ncrypt.declare("NCryptSignHash", winapi, STATUS, HANDLE, ctypes.voidptr_t, BYTES, DWORD, BYTES, DWORD, DWORD.ptr, DWORD),
     DeleteKey: ncrypt.declare("NCryptDeleteKey", winapi, STATUS, HANDLE, DWORD),
     FreeObject: ncrypt.declare("NCryptFreeObject", winapi, STATUS, HANDLE),
@@ -285,57 +283,6 @@ const ops = {
       if (made) w.FreeObject(key);
       w.FreeObject(prov);
     }
-  },
-
-  /**
-   * `data` encrypted to our key: no question asked.
-   *
-   * @param {object} options
-   * @param {string} options.name the key's
-   * @param {Uint8Array} options.data zeroed once it's encrypted
-   * @returns {Uint8Array}
-   */
-  encrypt({ name, data }) {
-    const w = load();
-    return withKey(name, (key) => {
-      const input = bytesIn(data);
-      const output = ctypes.uint8_t.array(RSA_BITS / 8)();
-      const length = w.DWORD(0);
-      try {
-        check("NCryptEncrypt", w.Encrypt(key, input, data.length, null, output, output.length, length.address(), NCRYPT_PAD_PKCS1_FLAG));
-        return bytesOut(output, length.value);
-      } finally {
-        zero(input);
-        data.fill(0);
-      }
-    });
-  },
-
-  /**
-   * `data` decrypted with our key: Windows asks it's the user, first.
-   *
-   * @param {object} options
-   * @param {string} options.name the key's
-   * @param {Uint8Array} options.data
-   * @param {string} options.hwnd the window Windows' question is shown over
-   *   ("0x..."); '': none
-   * @param {string} options.message what the question says
-   * @returns {Uint8Array}
-   */
-  decrypt({ name, data, hwnd, message }) {
-    const w = load();
-    return withKey(name, (key) => {
-      setAsking(key, hwnd, message);
-      const input = bytesIn(data);
-      const output = ctypes.uint8_t.array(RSA_BITS / 8)();
-      const length = w.DWORD(0);
-      try {
-        check("NCryptDecrypt", w.Decrypt(key, input, data.length, null, output, output.length, length.address(), NCRYPT_PAD_PKCS1_FLAG));
-        return bytesOut(output, length.value);
-      } finally {
-        zero(output);
-      }
-    });
   },
 
   /**

@@ -16,7 +16,7 @@ module.exports = [
      expect(Updates.compareVersions('v0.1b', '0.1b') === 0 && Updates.compareVersions('0.1', '0.1.0') === 0, 'the same versions compare as different');
      expect(Updates.version() === Services.prefs.getStringPref('mosaic.version') && /^[0-9]/.test(Updates.version()), 'our version: ' + Updates.version());
      // (A build run from the build folder (dist\\bin), mosaic.exe or not, or another program
-     // than mosaic.exe (projectb.exe before 0.7.11): it looks for nothing. A package's program, from anywhere else
+     // than mosaic.exe: it looks for nothing. A package's program, from anywhere else
      // (--exe, its staged copy under src too), looks as an installed copy does: as Updates decides.)
      const exe = Services.dirsvc.get('XREExeF', Ci.nsIFile);
      const fromBuildFolder = !/^(mosaic|mosaic)\\.exe$/i.test(exe.leafName) || /[\\\\/]dist[\\\\/]bin$/i.test(exe.parent.path);

@@ -11,9 +11,7 @@
 # apps shows), with no links of Mozilla's (we have no public page yet). The
 # download links below are only the stub installer's, which isn't built.
 # BrandFullNameInternal: Firefox's installer's own settings are kept under
-# it. (A copy installed
-# before 0.7.12, under the browser's first name, is found by its folder and
-# updated in place; its settings under that name go: installer.nsi.patch.)
+# it.
 !define BrandFullNameInternal "Mosaic Browser"
 !define BrandFullName         "Mosaic Browser"
 !define CompanyName           "Mosaic Browser"

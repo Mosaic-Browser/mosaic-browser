@@ -165,7 +165,6 @@ passwords-lock-never = 사용 안 함
 passwords-settings-hello = Windows Hello로 잠금 해제
 passwords-hello-on-text = 본인인지 확인하기 위해 먼저 기본 비밀번호를 입력하세요. 이제부터 Windows Hello로 저장된 비밀번호를 열 수 있습니다.
 passwords-settings-hello-missing = 이 컴퓨터에 Windows Hello가 설정되어 있지 않습니다. Windows 설정 > 계정 > 로그인 옵션에서 PIN(또는 얼굴이나 지문)을 설정하세요.
-passwords-settings-hello-undone = 꺼졌습니다. 이제 컴퓨터의 보안 칩에 Windows가 보관하는 키를 사용합니다. 사용하려면 다시 켜세요.
 passwords-settings-hello-rotated = 기본 비밀번호나 복구 키가 바뀌면서 꺼졌습니다. 비밀번호 파일의 이전 사본을 이것으로 열 수 없게 하기 위해서입니다. 사용하려면 다시 켜세요.
 passwords-settings-hello-about = 기본 비밀번호 대신 Windows에서 요청하는 얼굴, 지문 또는 PIN을 사용합니다. 키는 컴퓨터의 보안 칩에 보관되며, Windows에서 본인임을 확인한 후에만 작동합니다.
 passwords-recovery-shown = 복구 키
