@@ -57,7 +57,7 @@ A saved split remembers which of its tabs were sandboxed or private, and which s
 
 A card's buttons edit it or remove it. Editing lets you:
 
-- Rename it.
+- Change its **Name**.
 - Change each pane's pages: **Add page**, **Remove page**.
 - **Pin bar**, so a pane's bar stays in view when the split opens.
 
