@@ -46,6 +46,7 @@ The bookmarks bar sits under the address bar, and shows what's in your **Bookmar
 
 - **Folders are menus**: click one for what's in it.
 - **A menu at its end** (**More bookmarks**) holds those that don't fit.
+- **In these menus**, the middle button opens a bookmark in a new tab behind, and a right-click gives it its own menu, as on the bar.
 - **Your main Bookmarks folder** is at its end too.
 - **Drag** bookmarks along it to reorder them, or onto it from the sidebar.
 - **Right-click it** for **Add this page to the bookmarks bar** and **Hide the bookmarks bar**.

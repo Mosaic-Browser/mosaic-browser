@@ -789,9 +789,12 @@ menu.onClose(() => {
  *   items ('-': a separator)
  * @param {string|null} [options.swatch=null] a tab group's colour, shown as a
  *   dot where the icon would be
+ * @param {string|null} [options.guid=null] a bookmark's or a folder's, in the
+ *   bookmarks bar's menus: the middle button opens a bookmark in a tab behind,
+ *   a right-click opens its own menu
  * @returns {HTMLButtonElement}
  */
-function item(id, label, icon, { disabled = false, danger = false, hint = '', checked = null, strong = false, arg = null, image = null, imageFallback = 'search', submenu = null, swatch = null } = {}) {
+function item(id, label, icon, { disabled = false, danger = false, hint = '', checked = null, strong = false, arg = null, image = null, imageFallback = 'search', submenu = null, swatch = null, guid = null } = {}) {
   const button = document.createElement('button');
   button.className = `item${danger ? ' danger' : ''}${strong ? ' strong' : ''}`;
   button.setAttribute('role', checked === null ? 'menuitem' : 'menuitemcheckbox');
@@ -826,6 +829,12 @@ function item(id, label, icon, { disabled = false, danger = false, hint = '', ch
     button.submenu = submenu;
     button.addEventListener('click', () => openSubmenu(button, { focus: true }));
   } else button.addEventListener('click', (e) => (e.detail && tooSoon() ? undefined : menu.choose(id, arg)));
+  if (guid) {
+    // (The middle button doesn't start scrolling here.)
+    button.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault());
+    button.addEventListener('auxclick', (e) => e.button === 1 && !submenu && menu.choose('open-background', arg));
+    button.addEventListener('contextmenu', (e) => menu.choose('context', JSON.stringify({ guid, x: e.clientX, y: e.clientY })));
+  }
   return button;
 }
 

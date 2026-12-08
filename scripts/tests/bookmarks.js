@@ -9,7 +9,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'the bookmarks bar: under the toolbar, the pages starting below it; the "Bookmarks bar" folder\'s bookmarks and folders on it (a hint with none), "Bookmarks" a folder at its end; a bookmark clicked opens in the tab in front, with Ctrl in a new one behind; a folder opens a menu of what\'s in it; those that don\'t fit go into a menu at its end; one moved before another; the page in front added from its menu; put away in a split, and by its command (the pages moving up), and back',
+    'the bookmarks bar: under the toolbar, the pages starting below it; the "Bookmarks bar" folder\'s bookmarks and folders on it (a hint with none), "Bookmarks" a folder at its end; a bookmark clicked opens in the tab in front, with Ctrl in a new one behind; a folder opens a menu of what\'s in it; those that don\'t fit go into a menu at its end, one of them opened from it with the middle button in a new tab behind, and right-clicked for its own menu; one moved before another; the page in front added from its menu; put away in a split, and by its command (the pages moving up), and back',
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
      const { Bookmarks } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Bookmarks.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
@@ -27,6 +27,7 @@ module.exports = [
      const top = () => Math.round(s.pageArea().y);
      const tab = s.newTopTab();
      let behind = null;
+     let middle = null;
      try {
        expect(s.store.getSetting('bookmarksBar', true) === true, 'put away to begin with');
        await until(() => !bar.hidden, 5000).catch(() => expect(false, 'not shown'));
@@ -92,6 +93,16 @@ module.exports = [
        expect(list.scrollWidth <= list.clientWidth + 1 && buttons().some((b) => !b.hidden), 'it spills: ' + list.scrollWidth + ' in ' + list.clientWidth);
        click(more);
        await until(() => s.menu?.kind === 'bookmarks-folder' && [...menuDoc.querySelectorAll('.item')].some((i) => i.textContent.includes('One of many 39')), 3000).catch(() => expect(false, 'the rest aren’t in its menu'));
+       const press = (type, button) => [...menuDoc.querySelectorAll('.item')].find((i) => i.textContent.includes('One of many 39')).dispatchEvent(new menuDoc.defaultView.MouseEvent(type, { bubbles: true, cancelable: true, button, clientX: 300, clientY: 200 }));
+       const open = new Set(s.tabs.keys());
+       press('auxclick', 1);
+       middle = await until(() => [...s.tabs.values()].find((t) => !open.has(t.id)), 5000).catch(() => null);
+       expect(middle && !s.menu && s.focusedTab() === tab, 'the middle button, in its menu: not in a new tab behind');
+       await until(() => s.urlOf(middle).endsWith('done?bar-many-39'), 10000).catch(() => expect(false, 'the middle button’s tab: ' + s.urlOf(middle)));
+       click(more);
+       await until(() => s.menu?.kind === 'bookmarks-folder' && [...menuDoc.querySelectorAll('.item')].some((i) => i.textContent.includes('One of many 39')), 3000);
+       press('contextmenu', 2);
+       await until(() => s.menu?.kind === 'bookmark' && s.menu.entry?.url.endsWith('done?bar-many-39'), 3000).catch(() => expect(false, 'right-clicked in its menu: ' + s.menu?.kind));
        s.closeMenu();
        // In a split it goes with the toolbar; and back.
        s.showTab(tab);
@@ -112,7 +123,7 @@ module.exports = [
        s.bookmarksBarChanged();
        if (s.menu) s.closeMenu();
        for (const guid of made.reverse()) await PlacesUtils.bookmarks.remove(guid).catch(() => {});
-       s.askToClose([tab, behind].filter((t) => t && s.tabs.has(t.id)));
+       s.askToClose([tab, behind, middle].filter((t) => t && s.tabs.has(t.id)));
      }`,
   ],
   [

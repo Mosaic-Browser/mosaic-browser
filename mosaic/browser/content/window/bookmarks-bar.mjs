@@ -54,13 +54,28 @@ function folderItems(entries) {
     if (entry.kind === "separator") {
       if (items.length && items.at(-1) !== "-") items.push("-");
     } else if (entry.kind === "folder") {
-      items.push({ id: "folder", label: label(entry.title), icon: "folder", submenu: folderItems(entry.children ?? []) });
+      items.push({ id: "folder", guid: entry.guid, label: label(entry.title), icon: "folder", submenu: folderItems(entry.children ?? []) });
     } else {
-      items.push({ id: "open", arg: entry.url, label: label(entry.title) || label(entry.url), image: `page-icon:${entry.url}`, imageFallback: "globe" });
+      items.push({ id: "open", guid: entry.guid, arg: entry.url, label: label(entry.title) || label(entry.url), image: `page-icon:${entry.url}`, imageFallback: "globe" });
     }
   }
   if (items.at(-1) === "-") items.pop();
   return items.length ? items : [{ id: "empty", label: t("menus-bookmarks-empty-folder"), disabled: true }];
+}
+
+/**
+ * The entry `guid` among `entries`, or inside their folders.
+ *
+ * @param {object[]} entries as Bookmarks reads them
+ * @param {string} guid
+ * @returns {object|null}
+ */
+function findEntry(entries, guid) {
+  for (const entry of entries) {
+    const found = entry.guid === guid ? entry : findEntry(entry.children ?? [], guid);
+    if (found) return found;
+  }
+  return null;
 }
 
 /**
@@ -264,14 +279,28 @@ export const part = {
   },
 
   /**
-   * A bookmark chosen in a folder's menu.
+   * A bookmark chosen in a folder's menu ('open'), or opened with the middle
+   * button ('open-background'); or one of the menu's bookmarks or folders
+   * right-clicked ('context'), its own menu in its place.
    *
-   * @param {string} type 'open'; anything else only closes the menu
-   * @param {*} arg the bookmark's address
+   * @param {string} type 'open', 'open-background' or 'context'; anything else
+   *   only closes the menu
+   * @param {*} arg the bookmark's address; for 'context', { guid, x, y } as JSON
+   * @returns {*} nothing of use
    */
   runBookmarksFolderAction(type, arg) {
+    if (type === "context") {
+      let at = null;
+      try {
+        at = JSON.parse(String(arg));
+      } catch {}
+      const bar = this.bookmarksBar;
+      const e = bar && isPoint(at) ? findEntry([...bar.items, ...bar.other], String(at.guid)) : null;
+      if (!e || e.kind === "separator") return undefined;
+      return this.openBookmarkMenu?.({ guid: e.guid, kind: e.kind, title: e.title, url: e.url, root: false, parent: e.parent ?? null }, { x: at.x, y: at.y }, { sidebar: false });
+    }
     this.closeMenu();
-    if (type === "open" && typeof arg === "string") this.openBookmark(arg, "current");
+    if ((type === "open" || type === "open-background") && typeof arg === "string") this.openBookmark(arg, type === "open" ? "current" : "background");
     return undefined;
   },
 };
