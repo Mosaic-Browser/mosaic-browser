@@ -1,0 +1,3 @@
+# Every file's owner: a pull request into main needs this owner's approving
+# review (main's branch protection: "Require review from Code Owners").
+* @nikolozdolidze
