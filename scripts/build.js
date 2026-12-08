@@ -178,19 +178,19 @@ function buildIdAsOurs(exe) {
 // BSD): that license's text (Firefox's tree has GNU's, unchanged) and where
 // its source is go with it, in docs.
 const TOR = {
-  version: '16.0.3 (tor 0.4.9.17)',
-  url: 'https://dist.torproject.org/torbrowser/16.0.3/tor-expert-bundle-windows-x86_64-16.0.3.tar.gz',
-  sha256: 'b70cabe2b93b5b1fd144466e42afaabe7a1a470228912657b3b5776e9cb7a9f1',
+  version: '16.0.4 (tor 0.4.9.18)',
+  url: 'https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-windows-x86_64-16.0.4.tar.gz',
+  sha256: 'a604c095282582fb7a466a47c945715f0ea148cbe8bbfe71a070970c702dbbd9',
   gpl: ['third_party', 'python', 'yamllint', 'yamllint-1.37.1.dist-info', 'licenses', 'LICENSE'],
   source: [
-    "tor.exe here is the Tor Project's own build of tor 0.4.9.17, from its Tor Expert",
-    'Bundle 16.0.3 for Windows (x86_64), unchanged. That build is under the GNU',
+    "tor.exe here is the Tor Project's own build of tor 0.4.9.18, from its Tor Expert",
+    'Bundle 16.0.4 for Windows (x86_64), unchanged. That build is under the GNU',
     "General Public License, version 3 (gpl-3.0.txt); Tor's own code is under the",
     "3-clause BSD license (tor.txt, with the licenses of what it's built with).",
     '',
-    'Its source: https://dist.torproject.org/tor-0.4.9.17.tar.gz',
+    'Its source: https://dist.torproject.org/tor-0.4.9.18.tar.gz',
     "How it's built: https://gitlab.torproject.org/tpo/applications/tor-browser-build",
-    '(tag tbb-16.0.3-build1)',
+    '(tag tbb-16.0.4-build1)',
     '',
   ].join('\r\n'),
   files: { 'tor/tor.exe': 'tor.exe', 'data/geoip': 'geoip', 'data/geoip6': 'geoip6', 'docs/tor.txt': 'docs/tor.txt', 'docs/libevent.txt': 'docs/libevent.txt', 'docs/openssl.txt': 'docs/openssl.txt', 'docs/zlib.txt': 'docs/zlib.txt' },
