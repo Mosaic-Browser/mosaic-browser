@@ -317,13 +317,18 @@ export const Autofill = {
     };
     // ...and to fill it: asking the user first, naming the site
     // (cardNumberToFill). Its number from the card the browser keeps under
-    // its id, never from what a page's process sent: Firefox 160 hands this
-    // the profile to fill (as the page's process sent it) and the field.
-    const getDecryptedString = FormAutofillCreditCardSection.prototype.getDecryptedString;
-    FormAutofillCreditCardSection.prototype.getDecryptedString = function (record, field, reauth) {
-      if (field !== "cc-number") return getDecryptedString.call(this, record, field, reauth);
-      const site = filling.get(record)?.site ?? "";
-      return lazy.Passwords.using(() => Autofill.cardNumberToFill(record?.guid, site));
+    // its id, never from what a page's process sent: Firefox (162) hands this
+    // the profile to fill (as the page's process sent it) and the secret
+    // fields it wants, the number and the security code. We keep no security
+    // code (nor does Firefox's own store, which answers null for it), so it's
+    // null here too; nothing the page sent is opened.
+    FormAutofillCreditCardSection.prototype.getDecryptedFields = async function (record, fields) {
+      const secrets = Object.fromEntries((Array.isArray(fields) ? fields : []).map((field) => [field, null]));
+      if ("cc-number" in secrets) {
+        const site = filling.get(record)?.site ?? "";
+        secrets["cc-number"] = await lazy.Passwords.using(() => Autofill.cardNumberToFill(record?.guid, site));
+      }
+      return secrets;
     };
     // (Where it's filled: the top page's own site, as the parent knows it.
     // Never into a private tab's, or one with Tor's.)
@@ -363,7 +368,7 @@ export const Autofill = {
     };
     this.patched = {
       decrypt: lazy.OSKeyStore.decrypt,
-      getDecryptedString: FormAutofillCreditCardSection.prototype.getDecryptedString,
+      getDecryptedFields: FormAutofillCreditCardSection.prototype.getDecryptedFields,
       autofillFields: FormAutofillParent.prototype.autofillFields,
       getRecords: FormAutofillParent.prototype.getRecords,
       promptToSave: FormAutofillPrompter.promptToSave,
@@ -408,7 +413,7 @@ export const Autofill = {
       console.error("Mosaic Browser: checking the addresses' and cards' storage", error);
       problems.push(lazy.L10n.t("passwords-guard-autofill-not-checked"));
     }
-    if (lazy.OSKeyStore.decrypt !== this.patched.decrypt || FormAutofillCreditCardSection.prototype.getDecryptedString !== this.patched.getDecryptedString || FormAutofillParent.prototype.autofillFields !== this.patched.autofillFields || FormAutofillParent.prototype.getRecords !== this.patched.getRecords || FormAutofillPrompter.promptToSave !== this.patched.promptToSave) {
+    if (lazy.OSKeyStore.decrypt !== this.patched.decrypt || FormAutofillCreditCardSection.prototype.getDecryptedFields !== this.patched.getDecryptedFields || FormAutofillParent.prototype.autofillFields !== this.patched.autofillFields || FormAutofillParent.prototype.getRecords !== this.patched.getRecords || FormAutofillPrompter.promptToSave !== this.patched.promptToSave) {
       problems.push(lazy.L10n.t("passwords-guard-autofill"));
     }
     return problems;
