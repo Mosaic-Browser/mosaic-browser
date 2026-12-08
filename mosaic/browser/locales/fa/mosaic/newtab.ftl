@@ -62,7 +62,6 @@ newtab-split-tor = { $count } با Tor
 newtab-split-label = { $name }، { $summary }
 newtab-split-label-sandboxed = { $name }، { $summary }، صفحه‌های سندباکس‌شده بدون ورود به حساب باز می‌شوند
 newtab-split-sandboxed-tip = صفحه‌های سندباکس‌شده در سندباکس‌های جدید و بدون ورود به حساب باز می‌شوند
-newtab-split-rename = تغییر نام { $name }
 newtab-split-edit = ویرایش { $name }
 newtab-split-remove = حذف { $name }
 newtab-split-dialog = ویرایش نمای تقسیم‌شده

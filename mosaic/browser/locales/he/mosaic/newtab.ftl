@@ -84,7 +84,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, דפים בארגז חול נפתחים ללא התחברות
 newtab-split-sandboxed-tip = דפים בארגז חול נפתחים בארגזי חול חדשים, ללא התחברות
-newtab-split-rename = שינוי השם של { $name }
 newtab-split-edit = עריכת { $name }
 newtab-split-remove = הסרת { $name }
 newtab-split-dialog = עריכת תצוגה מפוצלת

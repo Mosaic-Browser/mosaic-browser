@@ -92,7 +92,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, strony w piaskownicy otwierają się bez zalogowania
 newtab-split-sandboxed-tip = Strony w piaskownicy otwierają się w nowych piaskownicach, bez zalogowania
-newtab-split-rename = Zmień nazwę: { $name }
 newtab-split-edit = Edytuj: { $name }
 newtab-split-remove = Usuń: { $name }
 newtab-split-dialog = Edytuj widok podzielony

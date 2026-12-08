@@ -92,7 +92,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, сторінки в пісочниці відкриваються без входу в облікові записи
 newtab-split-sandboxed-tip = Сторінки в пісочниці відкриваються в нових пісочницях, без входу в облікові записи
-newtab-split-rename = Перейменувати { $name }
 newtab-split-edit = Редагувати { $name }
 newtab-split-remove = Вилучити { $name }
 newtab-split-dialog = Редагувати розділений перегляд

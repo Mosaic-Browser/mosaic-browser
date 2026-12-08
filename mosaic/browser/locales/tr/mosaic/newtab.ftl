@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, korumalı alandaki sayfalar oturum kapalı açılır
 newtab-split-sandboxed-tip = Korumalı alandaki sayfalar yeni korumalı alanlarda, oturum kapalı olarak açılır
-newtab-split-rename = Yeniden adlandır: { $name }
 newtab-split-edit = Düzenle: { $name }
 newtab-split-remove = Kaldır: { $name }
 newtab-split-dialog = Bölünmüş görünümü düzenle

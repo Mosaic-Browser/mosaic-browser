@@ -62,7 +62,6 @@ newtab-split-tor = { $count } dùng Tor
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, các trang trong hộp cát sẽ mở ở trạng thái đăng xuất
 newtab-split-sandboxed-tip = Các trang trong hộp cát sẽ mở trong hộp cát mới, ở trạng thái đăng xuất
-newtab-split-rename = Đổi tên { $name }
 newtab-split-edit = Chỉnh sửa { $name }
 newtab-split-remove = Xóa { $name }
 newtab-split-dialog = Chỉnh sửa màn hình chia

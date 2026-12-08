@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, les pages en bac à sable s’ouvrent sans connexion
 newtab-split-sandboxed-tip = Les pages en bac à sable s’ouvrent dans de nouveaux bacs à sable, sans connexion
-newtab-split-rename = Renommer { $name }
 newtab-split-edit = Modifier { $name }
 newtab-split-remove = Supprimer { $name }
 newtab-split-dialog = Modifier la vue partagée

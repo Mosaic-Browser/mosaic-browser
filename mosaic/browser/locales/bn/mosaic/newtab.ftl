@@ -66,7 +66,6 @@ newtab-split-tor = { $count }টি Tor সহ
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, স্যান্ডবক্সের পাতাগুলো সাইন আউট অবস্থায় খোলে
 newtab-split-sandboxed-tip = স্যান্ডবক্সের পাতাগুলো নতুন স্যান্ডবক্সে, সাইন আউট অবস্থায় খোলে
-newtab-split-rename = { $name }-এর নাম বদলান
 newtab-split-edit = { $name } সম্পাদনা করুন
 newtab-split-remove = { $name } সরান
 newtab-split-dialog = স্প্লিট সম্পাদনা করুন

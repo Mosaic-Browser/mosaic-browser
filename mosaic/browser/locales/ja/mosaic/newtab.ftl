@@ -62,7 +62,6 @@ newtab-split-tor = Tor { $count } 件
 newtab-split-label = { $name }、{ $summary }
 newtab-split-label-sandboxed = { $name }、{ $summary }、サンドボックス化したページはログアウト状態で開きます
 newtab-split-sandboxed-tip = サンドボックス化したページは新しいサンドボックスで、ログアウト状態で開きます
-newtab-split-rename = { $name } の名前を変更
 newtab-split-edit = { $name } を編集
 newtab-split-remove = { $name } を削除
 newtab-split-dialog = 分割ビューを編集
