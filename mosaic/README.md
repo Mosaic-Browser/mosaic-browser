@@ -1497,7 +1497,7 @@ under its own license:
 | What | Version | License |
 |---|---|---|
 | [@ghostery/adblocker](https://github.com/ghostery/adblocker), with @ghostery/adblocker-extended-selectors, @ghostery/url-parser and @remusao's guess-url-type, small, smaz, smaz-compress, smaz-decompress and trie (in `ghostery.sys.mjs`) | 2.20.3 | MPL 2.0 (`LICENSE`) |
-| [tldts](https://github.com/remusao/tldts) (tldts-experimental and tldts-core, in `ghostery.sys.mjs`) | 7.6.4 | MIT (`tldts-LICENSE`) |
+| [tldts](https://github.com/remusao/tldts) (tldts-experimental and tldts-core, in `ghostery.sys.mjs`) | 7.6.6 | MIT (`tldts-LICENSE`) |
 | [hash-wasm](https://github.com/Daninet/hash-wasm)'s Argon2 (`argon2.umd.min.js`) | 4.13.0 | MIT (`hash-wasm-LICENSE`) |
 | [zxcvbn-ts](https://github.com/zxcvbn-ts/zxcvbn) (`zxcvbn-*.js`: core 4.3.0, common 4.2.0, English 4.1.2) | 4.3.0 | MIT (`zxcvbn-LICENSE`); its word lists' sources in `zxcvbn-common-NOTICE.md` (Mark Burnett's passwords, public domain; EFF's diceware list, CC BY 4.0) and `zxcvbn-en-NOTICE.md` (OpenSubtitles via OPUS, ODC-BY) |
 

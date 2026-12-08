@@ -46,9 +46,9 @@
     "codemirror": "6.0.2",
     "esbuild": "0.25.10",
     "rcedit": "5.0.2",
-    "tldts-experimental": "7.6.4"
+    "tldts-experimental": "7.6.6"
   },
   "overrides": {
-    "tldts-core": "7.6.4"
+    "tldts-core": "7.6.6"
   }
 }
