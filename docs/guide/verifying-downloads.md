@@ -13,7 +13,7 @@ The browser does both itself before it [updates](/guide/updating). This page is 
 Each release has a `SHA256SUMS` file. Download it beside the installer, then, in a terminal in that folder:
 
 ```powershell
-certutil -hashfile mosaic-browser-161.0.1.en-US.win64.installer.exe SHA256
+certutil -hashfile mosaic-browser-162.0.en-US.win64.installer.exe SHA256
 ```
 
 Use the name of the installer you downloaded: the numbers in it are the Firefox version, which changes from release to release.

@@ -301,7 +301,7 @@ The rest of the new tab page (its shortcuts, how many to a row, saved splits) is
 
 | | What it does | Starts as |
 |---|---|---|
-| The version | "Version 1.0 · Firefox 161.0.1" | |
+| The version | "Version 1.0.2 · Firefox 162.0" | |
 | **Check for updates** | Looks for a newer version now. Then **Download**, and **Install and restart**. | |
 | **Check for updates on every launch** | Each time Mosaic Browser starts, it looks for a newer version and, if there is one, tells you in a small popup. Off, it checks once a day. | On |
 | **What's new in each version** | Every version's changes, from Mosaic Browser's releases on GitHub, in English | |
