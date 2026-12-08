@@ -76,7 +76,10 @@ export const part = {
         return update.call(this, browser);
       };
     }
-    this.window.addEventListener("TranslationsParent:LanguageState", () => this.sendState());
+    // (In a moment, not at once: Firefox's translations actor says so as it's
+    // made, and sendState asks for it, so at once it'd be made again, round
+    // and round till the stack ran out.)
+    this.window.addEventListener("TranslationsParent:LanguageState", () => this.sendStateSoon());
     // (A screenshot's preview, Firefox's dialog over the page: marked, so
     // window.css can draw it flowing out of the toolbar.)
     this.window.addEventListener("dialogopen", (e) => {
