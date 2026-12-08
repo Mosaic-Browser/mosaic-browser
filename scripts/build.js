@@ -250,9 +250,9 @@ async function torIntoDist(dist) {
 // is under the GPL (2 or 3; GNU's text from Firefox's tree), unchanged, its
 // source said where; the libraries' licences from Firefox's tree too.
 const TRANSMISSION = {
-  version: '4.1.4',
-  url: 'https://github.com/transmission/transmission/releases/download/4.1.4/transmission-4.1.4-x64.msi',
-  sha256: 'cf51e5772f39a3ead3c8f763b689399b9b4b8b016a4c0ca68ab5d6c634be2e1c',
+  version: '4.1.5',
+  url: 'https://github.com/transmission/transmission/releases/download/4.1.5/transmission-4.1.5-x64.msi',
+  sha256: '207d227441a3a2109b9ab8497465a356aaea24a2dda59774165f30995176ae29',
   files: ['transmission-daemon.exe', 'libcurl.dll', 'libssl-3-x64.dll', 'libcrypto-3-x64.dll', 'z.dll'],
   runtime: ['msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'],
   licences: {
@@ -263,15 +263,15 @@ const TRANSMISSION = {
   },
   source: [
     "transmission-daemon.exe here is the Transmission project's own build of",
-    "Transmission 4.1.4 for Windows (x64), from its installer",
-    '(transmission-4.1.4-x64.msi), unchanged, with the libraries it came with:',
+    "Transmission 4.1.5 for Windows (x64), from its installer",
+    '(transmission-4.1.5-x64.msi), unchanged, with the libraries it came with:',
     'curl 8.16.0 (curl.txt), OpenSSL 3.5.4 (Apache License 2.0: openssl.txt) and',
     "zlib 1.3.2 (zlib.txt). Transmission is under the GNU General Public License,",
     'version 2 or 3 (gpl-3.0.txt). msvcp140.dll and vcruntime140*.dll are',
     "Microsoft's Visual C++ runtime, as Firefox ships it.",
     '',
-    'Its source: https://github.com/transmission/transmission/releases/tag/4.1.4',
-    '(transmission-4.1.4.tar.xz)',
+    'Its source: https://github.com/transmission/transmission/releases/tag/4.1.5',
+    '(transmission-4.1.5.tar.xz)',
     '',
   ].join('\r\n'),
 };
