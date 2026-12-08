@@ -62,7 +62,6 @@ newtab-split-tor = Tor { $count }개
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, 샌드박스 페이지는 로그아웃된 상태로 열림
 newtab-split-sandboxed-tip = 샌드박스 페이지는 새 샌드박스에서 로그아웃된 상태로 열립니다
-newtab-split-rename = { $name } 이름 바꾸기
 newtab-split-edit = { $name } 편집
 newtab-split-remove = { $name } 삭제
 newtab-split-dialog = 분할 보기 편집

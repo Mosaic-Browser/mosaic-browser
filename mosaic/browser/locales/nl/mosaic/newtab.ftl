@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, pagina’s in een sandbox openen afgemeld
 newtab-split-sandboxed-tip = Pagina’s in een sandbox openen in nieuwe sandboxes, afgemeld
-newtab-split-rename = Naam van { $name } wijzigen
 newtab-split-edit = { $name } bewerken
 newtab-split-remove = { $name } verwijderen
 newtab-split-dialog = Gesplitste weergave bewerken

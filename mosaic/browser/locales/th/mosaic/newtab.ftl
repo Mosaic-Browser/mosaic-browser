@@ -62,7 +62,6 @@ newtab-split-tor = ผ่าน Tor { $count } หน้า
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, หน้าในแซนด์บ็อกซ์จะเปิดโดยยังไม่ได้เข้าสู่ระบบ
 newtab-split-sandboxed-tip = หน้าในแซนด์บ็อกซ์จะเปิดในแซนด์บ็อกซ์ใหม่ โดยยังไม่ได้เข้าสู่ระบบ
-newtab-split-rename = เปลี่ยนชื่อ { $name }
 newtab-split-edit = แก้ไข { $name }
 newtab-split-remove = เอา { $name } ออก
 newtab-split-dialog = แก้ไขมุมมองแยก

@@ -88,7 +88,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, страницы в песочницах открываются без входа в аккаунты
 newtab-split-sandboxed-tip = Страницы в песочницах открываются в новых песочницах, без входа в аккаунты
-newtab-split-rename = Переименовать { $name }
 newtab-split-edit = Изменить { $name }
 newtab-split-remove = Удалить { $name }
 newtab-split-dialog = Изменить разделённый вид

@@ -22,7 +22,6 @@ const ICONS = {
   plus: '<path d="M8 3v10M3 8h10"/>',
   edit: '<path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/>',
   remove: '<path d="M4 4l8 8M12 4l-8 8"/>',
-  rename: '<path d="M2.5 13.5h11"/><path d="M9.5 3l2.5 2.5L6 11.5H3.5V9z"/>',
   pin: '<path class="pin-head" d="M5.5 2h5l-.6 4.2L12 8.5H4l2.1-2.3z"/><path d="M8 8.5V14"/>',
   check: '<path d="m3.5 8.25 3 3 6-6.5"/>',
   note: '<circle cx="8" cy="8" r="5.75"/><path d="M8 5.25v3.25M8 10.75v.01"/>',
@@ -660,7 +659,6 @@ function renderSplits() {
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(
-      button('rename', 'rename', t('newtab-split-rename', { name: split.name }), () => rename(card, split)),
       button('edit', 'edit', t('newtab-split-edit', { name: split.name }), () => editSplit(split)),
       button('remove', 'remove', t('newtab-split-remove', { name: split.name }), () => remove('split', split)),
     );
@@ -680,57 +678,6 @@ function renderSplits() {
   });
   splitsEl.replaceChildren(...cards);
   $('splits-empty').hidden = data.splits.length > 0;
-}
-
-/**
- * Renaming right on the card: Enter or clicking away keeps it, Esc doesn't.
- *
- * @param {HTMLElement} card
- * @param {object} split the saved split it shows
- */
-function rename(card, split) {
-  const name = card.querySelector('.name');
-  const input = document.createElement('input');
-  input.className = 'rename';
-  input.value = split.name;
-  input.setAttribute('aria-label', t('newtab-dialog-name'));
-  let done = false;
-  const finish = (keep) => {
-    if (done) return;
-    done = true;
-    const value = input.value.trim();
-    const focused = document.activeElement === input;
-    input.replaceWith(name);
-    meta.setAttribute('aria-hidden', 'true');
-    if (focused) card.querySelector('.open')?.focus(); // (not lost, with the field)
-    if (keep && value && value !== split.name) {
-      name.textContent = value;
-      home.updateSplit({ id: split.id, name: value });
-    }
-  };
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') finish(true);
-    else if (e.key === 'Escape') {
-      e.preventDefault();
-      finish(false);
-    }
-  });
-  // (Not the window going behind another, Win+D say: the field's still
-  // there, with the keyboard, when it comes back.)
-  input.addEventListener('blur', () => {
-    let windowLeft = false;
-    try {
-      windowLeft = !(window.browsingContext?.topChromeWindow ?? window.top).document.hasFocus();
-    } catch {}
-    if (!windowLeft) finish(true);
-  });
-  // (Its name and pages are the open button's words; the field, while
-  // it's there, is heard.)
-  const meta = card.querySelector('.meta');
-  meta.removeAttribute('aria-hidden');
-  name.replaceWith(input);
-  input.focus();
-  input.select();
 }
 
 const splitDialog = $('split-dialog');

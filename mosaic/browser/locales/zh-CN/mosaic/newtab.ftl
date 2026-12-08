@@ -62,7 +62,6 @@ newtab-split-tor = { $count } 个使用 Tor
 newtab-split-label = { $name }，{ $summary }
 newtab-split-label-sandboxed = { $name }，{ $summary }，沙盒页面以未登录状态打开
 newtab-split-sandboxed-tip = 沙盒页面会在新的沙盒中以未登录状态打开
-newtab-split-rename = 重命名 { $name }
 newtab-split-edit = 编辑 { $name }
 newtab-split-remove = 移除 { $name }
 newtab-split-dialog = 编辑分屏

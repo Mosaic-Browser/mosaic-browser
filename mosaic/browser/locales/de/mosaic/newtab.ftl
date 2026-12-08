@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, Seiten in Sandbox öffnen sich abgemeldet
 newtab-split-sandboxed-tip = Seiten in Sandbox öffnen sich in neuen Sandboxes, abgemeldet
-newtab-split-rename = { $name } umbenennen
 newtab-split-edit = { $name } bearbeiten
 newtab-split-remove = { $name } entfernen
 newtab-split-dialog = Geteilte Ansicht bearbeiten

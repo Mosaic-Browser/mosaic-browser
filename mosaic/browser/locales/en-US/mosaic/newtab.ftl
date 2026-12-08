@@ -125,7 +125,6 @@ newtab-split-label-sandboxed = { $name }, { $summary }, sandboxed pages open sig
 # A card's tooltip, if some of its pages open sandboxed.
 newtab-split-sandboxed-tip = Sandboxed pages open in new sandboxes, signed out
 # $name: the split's name. (Its buttons' names, said by screen readers.)
-newtab-split-rename = Rename { $name }
 newtab-split-edit = Edit { $name }
 newtab-split-remove = Remove { $name }
 # The dialog's title.

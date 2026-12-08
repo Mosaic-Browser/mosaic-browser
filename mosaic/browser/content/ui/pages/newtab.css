@@ -755,8 +755,7 @@ img.arrived { animation: icon-in 220ms ease both; }
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
-/* Opening it: a button over the whole card, its own buttons (and its name,
-   while it's renamed) over that. */
+/* Opening it: a button over the whole card, its own buttons over that. */
 .split-card .open {
   position: absolute;
   inset: 0;
@@ -767,7 +766,6 @@ img.arrived { animation: icon-in 220ms ease both; }
   cursor: default;
 }
 .split-card .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.split-card input.rename { position: relative; z-index: 1; }
 
 /* The split's layout, each pane showing its site. */
 .layout {
@@ -859,17 +857,6 @@ img.arrived { animation: icon-in 220ms ease both; }
   flex: none;
   color: var(--muted);
   font-size: 12px;
-}
-.split-card .rename {
-  flex: 1;
-  min-width: 0;
-  margin: -3px 0;
-  padding: 2px 6px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--field);
-  font-weight: 600;
-  outline: none;
 }
 .split-card .actions { top: 12px; inset-inline-end: 12px; }
 

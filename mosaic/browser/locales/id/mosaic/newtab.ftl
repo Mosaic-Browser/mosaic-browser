@@ -62,7 +62,6 @@ newtab-split-tor = { $count } dengan Tor
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, laman dalam sandbox terbuka tanpa login
 newtab-split-sandboxed-tip = Laman dalam sandbox terbuka di sandbox baru, tanpa login
-newtab-split-rename = Ganti nama { $name }
 newtab-split-edit = Edit { $name }
 newtab-split-remove = Hapus { $name }
 newtab-split-dialog = Edit tampilan terbagi

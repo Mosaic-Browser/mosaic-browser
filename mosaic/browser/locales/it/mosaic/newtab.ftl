@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, le pagine in sandbox si aprono senza accessi
 newtab-split-sandboxed-tip = Le pagine in sandbox si aprono in nuove sandbox, senza accessi
-newtab-split-rename = Rinomina { $name }
 newtab-split-edit = Modifica { $name }
 newtab-split-remove = Rimuovi { $name }
 newtab-split-dialog = Modifica vista divisa

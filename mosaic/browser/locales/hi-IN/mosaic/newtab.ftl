@@ -86,7 +86,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, सैंडबॉक्स वाले पृष्ठ साइन आउट स्थिति में खुलते हैं
 newtab-split-sandboxed-tip = सैंडबॉक्स वाले पृष्ठ नए सैंडबॉक्स में, साइन आउट स्थिति में खुलते हैं
-newtab-split-rename = { $name } का नाम बदलें
 newtab-split-edit = { $name } संपादित करें
 newtab-split-remove = { $name } हटाएँ
 newtab-split-dialog = स्प्लिट संपादित करें

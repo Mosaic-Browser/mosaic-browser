@@ -92,7 +92,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, stránky v sandboxu se otevřou odhlášené
 newtab-split-sandboxed-tip = Stránky v sandboxu se otevřou v nových sandboxech, odhlášené
-newtab-split-rename = Přejmenovat { $name }
 newtab-split-edit = Upravit { $name }
 newtab-split-remove = Odebrat { $name }
 newtab-split-dialog = Upravit rozdělení

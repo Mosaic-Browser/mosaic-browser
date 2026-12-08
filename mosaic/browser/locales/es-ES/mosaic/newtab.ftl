@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, las páginas aisladas se abren sin sesión iniciada
 newtab-split-sandboxed-tip = Las páginas aisladas se abren en espacios aislados nuevos, sin sesión iniciada
-newtab-split-rename = Renombrar { $name }
 newtab-split-edit = Editar { $name }
 newtab-split-remove = Eliminar { $name }
 newtab-split-dialog = Editar vista dividida

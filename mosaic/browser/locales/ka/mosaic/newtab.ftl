@@ -62,7 +62,6 @@ newtab-split-tor = { $count } Tor-ით
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, იზოლირებული გვერდები ანგარიშებში შესვლის გარეშე იხსნება
 newtab-split-sandboxed-tip = იზოლირებული გვერდები ახალ იზოლირებულ გარემოში იხსნება, ანგარიშებში შესვლის გარეშე
-newtab-split-rename = გადარქმევა: { $name }
 newtab-split-edit = ჩასწორება: { $name }
 newtab-split-remove = წაშლა: { $name }
 newtab-split-dialog = გაყოფილი ხედის ჩასწორება

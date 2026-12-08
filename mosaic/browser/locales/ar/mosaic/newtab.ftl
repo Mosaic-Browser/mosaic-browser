@@ -76,7 +76,6 @@ newtab-split-tor = { $count } مع Tor
 newtab-split-label = { $name }، { $summary }
 newtab-split-label-sandboxed = { $name }، { $summary }، تُفتح الصفحات المعزولة دون ولوج
 newtab-split-sandboxed-tip = تُفتح الصفحات المعزولة في بيئات معزولة جديدة، دون ولوج
-newtab-split-rename = غيّر اسم { $name }
 newtab-split-edit = حرّر { $name }
 newtab-split-remove = أزِل { $name }
 newtab-split-dialog = حرّر العرض المقسّم

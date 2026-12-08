@@ -82,7 +82,6 @@ newtab-split-tor =
 newtab-split-label = { $name }، { $summary }
 newtab-split-label-sandboxed = { $name }، { $summary }، سینڈ باکس والے صفحات سائن آؤٹ حالت میں کھلتے ہیں
 newtab-split-sandboxed-tip = سینڈ باکس والے صفحات نئے سینڈ باکسز میں، سائن آؤٹ حالت میں کھلتے ہیں
-newtab-split-rename = { $name } کا نام بدلیں
 newtab-split-edit = { $name } میں ترمیم کریں
 newtab-split-remove = { $name } ہٹائیں
 newtab-split-dialog = اسپلٹ میں ترمیم کریں

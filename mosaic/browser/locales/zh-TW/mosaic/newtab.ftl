@@ -62,7 +62,6 @@ newtab-split-tor = { $count } 個經由 Tor
 newtab-split-label = { $name }，{ $summary }
 newtab-split-label-sandboxed = { $name }，{ $summary }，沙盒頁面開啟時為登出狀態
 newtab-split-sandboxed-tip = 沙盒頁面會在新的沙盒中開啟，且為登出狀態
-newtab-split-rename = 重新命名 { $name }
 newtab-split-edit = 編輯 { $name }
 newtab-split-remove = 移除 { $name }
 newtab-split-dialog = 編輯分割畫面
