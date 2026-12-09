@@ -43,6 +43,8 @@ Right-click an extension's button, or its row in the list:
 - **Manage extension**: its card on the extensions page
 - **Remove extension**
 
+From the list, the menu opens over the list, which stays open: <kbd>Esc</kbd> puts away only the extension's menu.
+
 ### Items in a page's right-click menu
 
 What extensions add to a page's right-click menu is at its bottom, after a divider. An extension with several items has them under its name.

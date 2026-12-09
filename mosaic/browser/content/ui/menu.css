@@ -92,8 +92,9 @@ body {
 /* A submenu, beside the item it's from (the menu's own box). */
 .submenu { min-width: 200px; }
 /* A menu over the others (a bookmark's own, right-clicked in a folder's menu
-   on the bookmarks bar): the item it's from lit, as one with its submenu
-   open; those beneath not lit by the pointer till it's put away. */
+   on the bookmarks bar; an extension's, in the extensions list): the item
+   it's from lit, as one with its submenu open; those beneath not lit by the
+   pointer till it's put away. */
 .item.lit { background: var(--hover); }
 @media not (forced-colors) {
   body.layered :is(#panel, .submenu:not(.layer, .of-layer)) .item:hover:not(.lit, :focus-visible) { background: transparent; }

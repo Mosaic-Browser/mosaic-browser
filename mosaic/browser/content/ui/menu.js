@@ -689,7 +689,8 @@ function update(next) {
   const visible = Boolean(document.activeElement?.matches(':focus-visible'));
   updateItems();
   place(openedAt);
-  if (focused && !panel.contains(document.activeElement)) panel.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: visible });
+  // (Not from a submenu, or the menu over it, the keyboard still there.)
+  if (focused && !panel.contains(document.activeElement) && !document.activeElement?.closest?.('.submenu')) panel.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: visible });
 }
 
 /**
@@ -1079,10 +1080,10 @@ function profileRow(entry) {
 const submenus = []; // those open, outermost first (the first is at depth 1)
 let restTimer = null;
 // A menu over those open, they staying as they are beneath it (a bookmark's
-// own, right-clicked in a folder's menu on the bookmarks bar): kept with the
-// submenus, after theirs, with its own submenus after it. What's chosen in it
-// goes as 'layer' ({ id, arg }); put away by itself (Esc, a press on the menus
-// beneath), as 'layer-close'.
+// own, right-clicked in a folder's menu on the bookmarks bar; an extension's,
+// in the extensions list): kept with the submenus, after theirs, with its own
+// submenus after it. What's chosen in it goes as 'layer' ({ id, arg }); put
+// away by itself (Esc, a press on the menus beneath), as 'layer-close'.
 let layer = null;
 let layerFrom = null; // the item right-clicked for it, lit while it's open
 let eaten = false; // a press on the menus beneath put it away: its click does nothing more
@@ -1343,8 +1344,10 @@ function extensionRow(e) {
     pin('pin-toolbar', t('shell-menu-extension-pin-toolbar'), t('shell-menu-extension-unpin-toolbar'), 'pin', e.place === 'toolbar');
     pin('pin-address', t('shell-menu-extension-pin-address'), t('shell-menu-extension-unpin-address'), 'pin-address', e.place === 'address');
   }
+  // (Its own menu comes over the list, from it: menu.onLayer.)
   row.addEventListener('contextmenu', (ev) => {
     ev.preventDefault();
+    layerFrom = main;
     menu.choose('context', JSON.stringify({ id: e.id, x: ev.clientX, y: ev.clientY }));
   });
   row.append(main, actions);

@@ -34,7 +34,8 @@ contextBridge.exposeInMainWorld('menu', {
   /**
    * A menu to show over the one that's open, that one staying as it is
    * beneath (a bookmark's own, right-clicked in a folder's menu on the
-   * bookmarks bar): `model` ({ items }), at `point` in the window.
+   * bookmarks bar; an extension's, in the extensions list): `model`
+   * ({ items }), at `point` in the window.
    *
    * @param {(model: object, point: { x: number, y: number }) => void} callback
    */

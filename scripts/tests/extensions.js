@@ -10,7 +10,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'extensions: listed under their button beside the address bar, with Manage extensions last; pinned to the toolbar and inside the address bar, with their badges',
+    'extensions: listed under their button beside the address bar, with Manage extensions last; pinned to the toolbar and inside the address bar, with their badges; one right-clicked in the list, its own menu over it (Esc putting away only that one; what\'s chosen in it done to that extension)',
     `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
      const { FileUtils } = ChromeUtils.importESModule('resource://gre/modules/FileUtils.sys.mjs');
      const { Extensions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Extensions.sys.mjs');
@@ -38,7 +38,28 @@ module.exports = [
      await until(() => menu.querySelectorAll('.extension .action.on').length === 2, 3000).catch(() => {
        throw new Error('the list does not show them pinned');
      });
-     s.closeMenu();`,
+     // One right-clicked: its own menu over the list, which stays.
+     const CLICK = 'smoke-click@example.com';
+     const row = () => [...menu.querySelectorAll('#panel .extension')].find((r) => r.textContent.includes('Smoke Click'));
+     const layer = () => menu.querySelector('.layer');
+     const rightClick = async () => {
+       row().dispatchEvent(new menu.defaultView.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 300, clientY: 200 }));
+       await until(() => s.menu?.kind === 'extensions' && s.menu.layer?.id === CLICK && layer()?.querySelectorAll('.item').length > 5 && !menu.getElementById('panel').hidden && row(), 3000).catch(() => expect(false, 'right-clicked in the list: ' + JSON.stringify([s.menu?.kind, s.menu?.layer, Boolean(layer())])));
+     };
+     await rightClick();
+     // Esc puts that one away, and the list is left.
+     layer().querySelector('.item').focus();
+     menu.activeElement.dispatchEvent(new menu.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+     await until(() => !layer() && s.menu?.kind === 'extensions' && s.menu.layer === null && row(), 3000).catch(() => expect(false, 'Esc in the menu over the list: ' + JSON.stringify([Boolean(layer()), s.menu?.kind, s.menu?.layer])));
+     // What's chosen in it is done to that extension: unpinned from the address bar (and pinned back).
+     await rightClick();
+     const unpin = [...layer().querySelectorAll('.item')][1];
+     expect(unpin.getAttribute('aria-checked') === 'true' && !unpin.disabled, 'its menu doesn’t have it pinned in the address bar: ' + unpin.textContent);
+     unpin.click();
+     await until(() => !s.menu && !Extensions.pins()[CLICK], 3000).catch(() => expect(false, 'chosen in the menu over the list: ' + JSON.stringify([s.menu?.kind, Extensions.pins()[CLICK]])));
+     Extensions.pin(CLICK, 'address');
+     await until(() => ui.querySelector('#address-end .ext-pin'));
+     if (s.menu) s.closeMenu();`,
   ],
   [
     "the extensions page, in place of Firefox's add-ons manager (its links, Ctrl+Shift+A, about:addons typed): every extension a card, one opened at its settings; pinned and switched off and on from there",

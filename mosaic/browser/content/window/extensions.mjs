@@ -169,14 +169,26 @@ export const part = {
 
   /**
    * From the list: an extension (its button pressed, or its card on the
-   * extensions page for one without), pinned or unpinned, its own menu
-   * (a right-click: `arg` { id, x, y }), or the extensions page.
+   * extensions page for one without), pinned or unpinned, or the extensions
+   * page. Or one right-clicked ('context'): its own menu over the list, which
+   * stays as it is beneath (ui/menu.js: onLayer); what's chosen in that one
+   * ('layer') is done as in it under its button; put away by itself
+   * ('layer-close'), the list is left as it was.
    *
-   * @param {string} type 'run', 'pin-toolbar', 'pin-address', 'context' or
-   *   'manage'
-   * @param {*} arg the extension's id; for 'context', { id, x, y } as JSON
+   * @param {string} type 'run', 'pin-toolbar', 'pin-address', 'context',
+   *   'layer', 'layer-close' or 'manage'
+   * @param {*} arg the extension's id; for 'context', { id, x, y } as JSON;
+   *   for 'layer', { id, arg } (the item's) as JSON
+   * @returns {*} nothing of use
    */
   runExtensionsAction(type, arg) {
+    const parse = () => {
+      try {
+        return JSON.parse(String(arg));
+      } catch {
+        return null;
+      }
+    };
     switch (type) {
       case "run":
         this.closeMenu({ refocus: false });
@@ -190,13 +202,26 @@ export const part = {
         return Extensions.pin(id, Extensions.pins()[id] === place ? null : place);
       }
       case "context": {
-        let at = null;
-        try {
-          at = JSON.parse(String(arg));
-        } catch {}
+        const at = parse();
         if (!at || !isPoint(at)) return undefined;
-        return this.openExtensionMenu(String(at.id), { x: at.x, y: at.y, width: 0, height: 0 });
+        const menu = this.menu;
+        const id = String(at.id);
+        // (Right-clicked again meanwhile: the last one's.)
+        const asked = (menu.asked = (menu.asked ?? 0) + 1);
+        return this.extensionOwnMenu(id).then((own) => {
+          if (!own || this.menu !== menu || menu.asked !== asked) return;
+          menu.layer = { id, name: own.name };
+          this.menuView.webContents.send("menu:layer", withKeyLabels({ items: own.items }), { x: at.x, y: at.y });
+        });
       }
+      case "layer": {
+        const pick = parse();
+        const layer = this.menu.layer;
+        return layer && typeof pick?.id === "string" ? this.runExtensionActionOn(layer, pick.id) : undefined;
+      }
+      case "layer-close":
+        this.menu.layer = null;
+        return undefined;
       case "manage":
         this.closeMenu({ refocus: false });
         return this.manageExtensions();
@@ -462,8 +487,22 @@ export const part = {
    *   the window
    */
   async openExtensionMenu(id, rect) {
+    if (!isRect(rect)) return;
+    const own = await this.extensionOwnMenu(id);
+    if (own) this.openMenu({ kind: "extension", id, name: own.name }, { items: own.items }, { x: startX(rect), y: rect.y + rect.height + BELOW });
+  },
+
+  /**
+   * An extension's own menu (openExtensionMenu's; and the one over the list,
+   * one of its extensions right-clicked there): its name, and its items.
+   *
+   * @param {string} id the extension's
+   * @returns {Promise<{ name: string, items: Array<object|string> }|null>}
+   *   null: there's no such extension running
+   */
+  async extensionOwnMenu(id) {
     const extension = Extensions.get(id);
-    if (!extension || !isRect(rect)) return;
+    if (!extension) return null;
     const addon = await AddonManager.getAddonByID(id).catch(() => null);
     const hasButton = Boolean(Extensions.button(extension, null));
     const place = Extensions.pins()[id] ?? null;
@@ -481,7 +520,7 @@ export const part = {
       { id: "manage", label: t("extensions-menu-manage-one"), icon: "settings" },
       { id: "remove", label: t("extensions-menu-remove"), icon: "trash", danger: true, disabled: !(addon && addon.permissions & AddonManager.PERM_CAN_UNINSTALL) },
     ];
-    this.openMenu({ kind: "extension", id, name: extension.name }, { items }, { x: startX(rect), y: rect.y + rect.height + BELOW });
+    return { name: extension.name, items };
   },
 
   /**
@@ -508,6 +547,19 @@ export const part = {
   runExtensionAction(type) {
     const menu = this.menu;
     if (menu?.kind !== "extension") return undefined;
+    return this.runExtensionActionOn(menu, type);
+  },
+
+  /**
+   * What was chosen in an extension's own menu done to it, the menu closed
+   * first (runExtensionAction's; and the one over the list's,
+   * runExtensionsAction).
+   *
+   * @param {{ id: string, name: string }} menu the extension's id and name
+   * @param {string} type as runExtensionAction's
+   * @returns {*} nothing of use
+   */
+  runExtensionActionOn(menu, type) {
     switch (type) {
       case "pin-toolbar":
       case "pin-address": {
