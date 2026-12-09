@@ -8,7 +8,7 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 ## The latest version
 
-**1.0.2**, on Firefox 162.0. To see which version you have: Settings > About.
+**1.0.3**, on Firefox 162.0. To see which version you have: Settings > About.
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
 
@@ -16,6 +16,7 @@ An installed copy finds a new release when it starts (or at once: Settings > Abo
 
 | Version | Date | Firefox | What changed |
 |---|---|---|---|
+| 1.0.3 | 2026-12-09 | 162.0 | A bookmark right-clicked in one of the bookmarks bar's menus, or an extension in the extensions list, has its own menu over the one it's in, which stays open: see [Bookmarks](/browsing/bookmarks#the-bookmarks-bar) and [Extensions](/browsing/extensions#an-extension-s-right-click-menu). A loop between the toolbar and Firefox's translations, which logged errors over and over, is fixed. |
 | 1.0.2 | 2026-12-09 | 162.0 | Firefox 162.0, Tor 16.0.4 and Transmission 4.1.5, with their security fixes. In the bookmarks bar's menus, the middle button opens a bookmark in a tab behind, and a right-click gives it its own menu: see [Bookmarks](/browsing/bookmarks#the-bookmarks-bar). A saved split's name is changed in its edit dialog. |
 | 1.0.1 | 2026-12-07 | 161.0.1 | Torrents can download only: Settings > Downloads > Torrents > **Download only**. See [Torrents](/browsing/torrents#download-only). |
 | 1.0 | 2026-12-05 | 161.0.1 | The first release: everything this documentation describes. |
