@@ -10,7 +10,7 @@
  * General, its own menu, "Show bookmarks bar"), for every window; never in
  * a page's pop-up. (Part of a window's Shell: shell.mjs.)
  */
-import { Mosaic, BOOKMARKS_BAR_HEIGHT, isPoint, isRect, startX, t } from "./common.mjs";
+import { Mosaic, BOOKMARKS_BAR_HEIGHT, isPoint, isRect, startX, t, withKeyLabels } from "./common.mjs";
 
 const { Bookmarks } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Bookmarks.sys.mjs");
 
@@ -281,23 +281,46 @@ export const part = {
   /**
    * A bookmark chosen in a folder's menu ('open'), or opened with the middle
    * button ('open-background'); or one of the menu's bookmarks or folders
-   * right-clicked ('context'), its own menu in its place.
+   * right-clicked ('context'), its own menu over it, the folder's menu staying
+   * as it is beneath (ui/menu.js: onLayer). What's chosen in that one
+   * ('layer') is done as in it on the bar; put away by itself ('layer-close'),
+   * the folder's menu is left as it was.
    *
-   * @param {string} type 'open', 'open-background' or 'context'; anything else
-   *   only closes the menu
-   * @param {*} arg the bookmark's address; for 'context', { guid, x, y } as JSON
+   * @param {string} type 'open', 'open-background', 'context', 'layer' or
+   *   'layer-close'; anything else only closes the menu
+   * @param {*} arg the bookmark's address; for 'context', { guid, x, y } as
+   *   JSON; for 'layer', { id, arg } (the item's) as JSON
    * @returns {*} nothing of use
    */
   runBookmarksFolderAction(type, arg) {
-    if (type === "context") {
-      let at = null;
+    const parse = () => {
       try {
-        at = JSON.parse(String(arg));
-      } catch {}
+        return JSON.parse(String(arg));
+      } catch {
+        return null;
+      }
+    };
+    if (type === "context") {
+      const at = parse();
       const bar = this.bookmarksBar;
       const e = bar && isPoint(at) ? findEntry([...bar.items, ...bar.other], String(at.guid)) : null;
       if (!e || e.kind === "separator") return undefined;
-      return this.openBookmarkMenu?.({ guid: e.guid, kind: e.kind, title: e.title, url: e.url, root: false, parent: e.parent ?? null }, { x: at.x, y: at.y }, { sidebar: false });
+      const entry = { guid: e.guid, kind: e.kind, title: e.title, url: e.url, root: false, parent: e.parent ?? null };
+      const point = { x: at.x, y: at.y };
+      this.menu.layer = { entry, point };
+      this.menuView.webContents.send("menu:layer", withKeyLabels({ items: this.bookmarkMenuItems(entry) }), point);
+      return undefined;
+    }
+    if (type === "layer-close") {
+      this.menu.layer = null;
+      return undefined;
+    }
+    if (type === "layer") {
+      const { entry, point } = this.menu.layer ?? {};
+      const pick = parse();
+      if (!entry || typeof pick?.id !== "string") return undefined;
+      this.closeMenu({ refocus: false });
+      return this.runBookmarkActionOn(entry, point, pick.id, typeof pick.arg === "string" ? pick.arg : null);
     }
     this.closeMenu();
     if ((type === "open" || type === "open-background") && typeof arg === "string") this.openBookmark(arg, type === "open" ? "current" : "background");

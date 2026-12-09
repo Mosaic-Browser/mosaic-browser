@@ -32,6 +32,14 @@ contextBridge.exposeInMainWorld('menu', {
    */
   onUpdate: (callback) => ipcRenderer.on('menu:update', (_event, model) => callback(model)),
   /**
+   * A menu to show over the one that's open, that one staying as it is
+   * beneath (a bookmark's own, right-clicked in a folder's menu on the
+   * bookmarks bar): `model` ({ items }), at `point` in the window.
+   *
+   * @param {(model: object, point: { x: number, y: number }) => void} callback
+   */
+  onLayer: (callback) => ipcRenderer.on('menu:layer', (_event, model, point) => callback(model, point)),
+  /**
    * The menu closed by the window (answered, or put away).
    *
    * @param {() => void} callback

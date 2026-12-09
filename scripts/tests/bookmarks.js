@@ -9,7 +9,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'the bookmarks bar: under the toolbar, the pages starting below it; the "Bookmarks bar" folder\'s bookmarks and folders on it (a hint with none), "Bookmarks" a folder at its end; a bookmark clicked opens in the tab in front, with Ctrl in a new one behind; a folder opens a menu of what\'s in it; those that don\'t fit go into a menu at its end, one of them opened from it with the middle button in a new tab behind, and right-clicked for its own menu; one moved before another; the page in front added from its menu; put away in a split, and by its command (the pages moving up), and back',
+    'the bookmarks bar: under the toolbar, the pages starting below it; the "Bookmarks bar" folder\'s bookmarks and folders on it (a hint with none), "Bookmarks" a folder at its end; a bookmark clicked opens in the tab in front, with Ctrl in a new one behind; a folder opens a menu of what\'s in it; those that don\'t fit go into a menu at its end, one of them opened from it with the middle button in a new tab behind, and right-clicked for its own menu over it (Esc, or a press on the folder\'s menu, putting away only that one; what\'s chosen in it done to that bookmark); one moved before another; the page in front added from its menu; put away in a split, and by its command (the pages moving up), and back',
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
      const { Bookmarks } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Bookmarks.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
@@ -28,6 +28,7 @@ module.exports = [
      const tab = s.newTopTab();
      let behind = null;
      let middle = null;
+     let fromLayer = null;
      try {
        expect(s.store.getSetting('bookmarksBar', true) === true, 'put away to begin with');
        await until(() => !bar.hidden, 5000).catch(() => expect(false, 'not shown'));
@@ -101,9 +102,35 @@ module.exports = [
        await until(() => s.urlOf(middle).endsWith('done?bar-many-39'), 10000).catch(() => expect(false, 'the middle button’s tab: ' + s.urlOf(middle)));
        click(more);
        await until(() => s.menu?.kind === 'bookmarks-folder' && [...menuDoc.querySelectorAll('.item')].some((i) => i.textContent.includes('One of many 39')), 3000);
-       press('contextmenu', 2);
-       await until(() => s.menu?.kind === 'bookmark' && s.menu.entry?.url.endsWith('done?bar-many-39'), 3000).catch(() => expect(false, 'right-clicked in its menu: ' + s.menu?.kind));
-       s.closeMenu();
+       // Right-clicked: its own menu over the folder's, which stays.
+       const layer = () => menuDoc.querySelector('.layer');
+       const folderStays = () => s.menu?.kind === 'bookmarks-folder' && !menuDoc.getElementById('panel').hidden && [...menuDoc.querySelectorAll('#panel .item')].some((i) => i.textContent.includes('One of many 39'));
+       const rightClick = async () => {
+         press('contextmenu', 2);
+         await until(() => folderStays() && s.menu.layer?.entry.url.endsWith('done?bar-many-39') && layer()?.querySelectorAll('.item').length > 5, 3000).catch(() => expect(false, 'right-clicked in its menu: ' + JSON.stringify([s.menu?.kind, s.menu?.layer?.entry?.url, Boolean(layer()), menuDoc.getElementById('panel').hidden])));
+       };
+       await rightClick();
+       // Esc puts that one away, and the folder's is left.
+       layer().querySelector('.item').focus();
+       menuDoc.activeElement.dispatchEvent(new menuDoc.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+       await until(() => !layer() && s.menu?.layer === null, 3000).catch(() => expect(false, 'Esc in the menu over it: ' + JSON.stringify([Boolean(layer()), s.menu?.kind, s.menu?.layer])));
+       expect(folderStays(), 'Esc in the menu over it put away the folder’s too');
+       // So does a press on the folder's, which opens nothing.
+       await rightClick();
+       const tabsBefore = s.tabs.size;
+       const neighbour = [...menuDoc.querySelectorAll('#panel .item')].find((i) => i.textContent.includes('One of many 38'));
+       for (const type of ['mousedown', 'mouseup', 'click']) neighbour.dispatchEvent(new menuDoc.defaultView.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, detail: 1 }));
+       await until(() => !layer() && s.menu?.layer === null, 3000).catch(() => expect(false, 'a press on the folder’s menu: ' + JSON.stringify([Boolean(layer()), s.menu?.kind, s.menu?.layer])));
+       await wait(300);
+       expect(folderStays() && s.tabs.size === tabsBefore && s.focusedTab() === tab, 'a press on the folder’s menu, with one over it, went on to open its bookmark');
+       // What's chosen in it is done to the bookmark right-clicked.
+       await rightClick();
+       const opened = new Set(s.tabs.keys());
+       [...layer().querySelectorAll('.item')][2].click(); // Open in a new tab behind
+       fromLayer = await until(() => [...s.tabs.values()].find((t) => !opened.has(t.id)), 5000).catch(() => null);
+       expect(fromLayer && !s.menu && s.focusedTab() === tab, 'chosen in the menu over it: not in a new tab behind');
+       await until(() => s.urlOf(fromLayer).endsWith('done?bar-many-39'), 10000).catch(() => expect(false, 'chosen in the menu over it, the tab: ' + s.urlOf(fromLayer)));
+       if (s.menu) s.closeMenu();
        // In a split it goes with the toolbar; and back.
        s.showTab(tab);
        s.split('row');
@@ -123,7 +150,7 @@ module.exports = [
        s.bookmarksBarChanged();
        if (s.menu) s.closeMenu();
        for (const guid of made.reverse()) await PlacesUtils.bookmarks.remove(guid).catch(() => {});
-       s.askToClose([tab, behind, middle].filter((t) => t && s.tabs.has(t.id)));
+       s.askToClose([tab, behind, middle, fromLayer].filter((t) => t && s.tabs.has(t.id)));
      }`,
   ],
   [

@@ -151,8 +151,19 @@ export const part = {
    */
   openBookmarkMenu(entry, point, { sidebar = true } = {}) {
     if (!entry || typeof entry !== "object" || !isPoint(point)) return;
+    this.openMenu({ kind: "bookmark", sidebar, entry, point }, { items: this.bookmarkMenuItems(entry) }, point);
+  },
+
+  /**
+   * A bookmark's or folder's menu, its items (openBookmarkMenu's; and the one
+   * over a folder's menu on the bookmarks bar, bookmarks-bar.mjs).
+   *
+   * @param {object} entry as openBookmarkMenu's
+   * @returns {(object|string)[]}
+   */
+  bookmarkMenuItems(entry) {
     const folder = entry.kind === "folder";
-    const items = folder
+    return folder
       ? [
           { id: "new-folder", label: t("menus-bookmark-new-folder"), icon: "new-folder" },
           ...(entry.root ? [] : [{ id: "rename", label: t("menus-bookmark-rename"), icon: "file" }, "-", { id: "delete", label: t("menus-bookmark-delete-folder"), icon: "trash", danger: true }]),
@@ -172,7 +183,6 @@ export const part = {
           "-",
           { id: "delete", label: t("menus-bookmark-delete"), icon: "trash", danger: true },
         ];
-    this.openMenu({ kind: "bookmark", sidebar, entry, point }, { items }, point);
   },
 
   /**
@@ -189,6 +199,21 @@ export const part = {
   runBookmarkAction(type, arg) {
     const { entry, point } = this.menu ?? {};
     this.closeMenu({ refocus: false });
+    return this.runBookmarkActionOn(entry, point, type, arg);
+  },
+
+  /**
+   * What's chosen in a bookmark's or folder's menu done to `entry`, the menu
+   * closed already (runBookmarkAction's; and the one over a folder's menu on
+   * the bookmarks bar's, bookmarks-bar.mjs).
+   *
+   * @param {object|null} entry as openBookmarkMenu's
+   * @param {{ x: number, y: number }|null} point where its menu was opened
+   * @param {string} type as runBookmarkAction's
+   * @param {*} arg as runBookmarkAction's
+   * @returns {*} nothing of use
+   */
+  runBookmarkActionOn(entry, point, type, arg) {
     if (!entry || type === "close") return undefined;
     switch (type) {
       case "open":

@@ -209,7 +209,7 @@ for (const type of ['keydown', 'keypress', 'keyup']) {
 
 menu.onOpen((next, point) => {
   // (The last one's submenus go with it, in case this takes its place.)
-  closeSubmenus();
+  closeSubmenus(1, { quiet: true });
   held = null;
   model = next;
   openedAt = point;
@@ -759,7 +759,7 @@ function morph(old, next) {
 
 menu.onClose(() => {
   held = null;
-  closeSubmenus();
+  closeSubmenus(1, { quiet: true });
   panel.hidden = true;
   document.body.classList.remove('dialog-open');
   model = null;
@@ -828,12 +828,16 @@ function item(id, label, icon, { disabled = false, danger = false, hint = '', ch
     button.setAttribute('aria-expanded', 'false');
     button.submenu = submenu;
     button.addEventListener('click', () => openSubmenu(button, { focus: true }));
-  } else button.addEventListener('click', (e) => (e.detail && tooSoon() ? undefined : menu.choose(id, arg)));
+  } else button.addEventListener('click', (e) => (e.detail && tooSoon() ? undefined : choose(button, id, arg)));
   if (guid) {
     // (The middle button doesn't start scrolling here.)
     button.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault());
     button.addEventListener('auxclick', (e) => e.button === 1 && !submenu && menu.choose('open-background', arg));
-    button.addEventListener('contextmenu', (e) => menu.choose('context', JSON.stringify({ guid, x: e.clientX, y: e.clientY })));
+    // (Its own menu comes over this one, from it: menu.onLayer.)
+    button.addEventListener('contextmenu', (e) => {
+      layerFrom = button;
+      menu.choose('context', JSON.stringify({ guid, x: e.clientX, y: e.clientY }));
+    });
   }
   return button;
 }
@@ -993,7 +997,7 @@ function render() {
  * the downloads list's rows: downloadRow).
  */
 function renderItems() {
-  closeSubmenus();
+  closeSubmenus(1, { quiet: true });
   panel.replaceChildren(...model.items.map(entryElement));
 }
 
@@ -1074,6 +1078,51 @@ function profileRow(entry) {
 
 const submenus = []; // those open, outermost first (the first is at depth 1)
 let restTimer = null;
+// A menu over those open, they staying as they are beneath it (a bookmark's
+// own, right-clicked in a folder's menu on the bookmarks bar): kept with the
+// submenus, after theirs, with its own submenus after it. What's chosen in it
+// goes as 'layer' ({ id, arg }); put away by itself (Esc, a press on the menus
+// beneath), as 'layer-close'.
+let layer = null;
+let layerFrom = null; // the item right-clicked for it, lit while it's open
+let eaten = false; // a press on the menus beneath put it away: its click does nothing more
+
+/**
+ * `id` chosen, with `arg`, in `button`'s menu: in the menu over the others
+ * (`layer`), or a submenu of it, as that one's.
+ *
+ * @param {HTMLElement} button the item
+ * @param {string} id
+ * @param {string|null} [arg=null]
+ */
+function choose(button, id, arg = null) {
+  if (button.closest('.layer, .of-layer')) return menu.choose('layer', JSON.stringify({ id, arg }));
+  return menu.choose(id, arg);
+}
+
+menu.onLayer((next, point) => {
+  if (!model || !Array.isArray(next?.items) || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return;
+  clearTimeout(restTimer);
+  // (Deeper than the item it's from, closed: another folder's, say. The
+  // window has this one in place of any before it.)
+  const from = layerFrom?.isConnected ? layerFrom : null;
+  closeSubmenus(from ? Number(from.closest('[data-depth]').dataset.depth) + 1 : submenus.length + 1, { quiet: true });
+  if (layer) closeSubmenus(Number(layer.dataset.depth), { quiet: true });
+  const sub = document.createElement('div');
+  sub.className = 'submenu layer';
+  sub.dataset.depth = String(submenus.length + 1);
+  sub.setAttribute('role', 'menu');
+  sub.opener = from;
+  sub.append(...next.items.map(entryElement));
+  document.body.append(sub);
+  submenus.push(sub);
+  layer = sub;
+  from?.classList.add('lit');
+  document.body.classList.add('layered');
+  sub.style.maxHeight = `${area().height - 2 * EDGE}px`;
+  place(point, sub);
+  sub.querySelector(STOPS)?.focus({ focusVisible: false });
+});
 
 /**
  * `opener`'s submenu, beside its menu (at its right, or at its left where
@@ -1093,7 +1142,7 @@ function openSubmenu(opener, { focus = false } = {}) {
   }
   closeSubmenus(depth + 1);
   const sub = document.createElement('div');
-  sub.className = 'submenu';
+  sub.className = `submenu${opener.closest('.layer, .of-layer') ? ' of-layer' : ''}`;
   sub.dataset.depth = String(depth + 1);
   sub.setAttribute('role', 'menu');
   sub.opener = opener;
@@ -1118,26 +1167,35 @@ function openSubmenu(opener, { focus = false } = {}) {
 }
 
 /**
- * Those at `depth` and deeper closed.
+ * Those at `depth` and deeper closed. (The menu over the others among them:
+ * the window's told, but not when it's put away with them, `quiet`.)
  *
  * @param {number} [depth=1] 1: all of them
+ * @param {object} [options]
+ * @param {boolean} [options.quiet=false]
  */
-function closeSubmenus(depth = 1) {
+function closeSubmenus(depth = 1, { quiet = false } = {}) {
   clearTimeout(restTimer);
   while (submenus.length >= depth) {
     const sub = submenus.pop();
-    sub.opener?.setAttribute('aria-expanded', 'false');
+    if (sub === layer) {
+      layer = null;
+      sub.opener?.classList.remove('lit');
+      document.body.classList.remove('layered');
+      if (!quiet) menu.choose('layer-close');
+    } else sub.opener?.setAttribute('aria-expanded', 'false');
     sub.remove();
   }
 }
 
 // The pointer resting on an item: its submenu opens; on another in a menu
 // with one open, that closes. (After a moment, so passing over on the way to
-// a submenu doesn't change it.)
+// a submenu doesn't change it.) Not in those beneath the menu over them.
 document.addEventListener('mouseover', (e) => {
   const button = e.target.closest?.('.item');
   const level = e.target.closest?.('[data-depth]');
   if (!button || !level) return;
+  if (layer && Number(level.dataset.depth) < Number(layer.dataset.depth)) return;
   clearTimeout(restTimer);
   const depth = Number(level.dataset.depth);
   if (button.submenu) restTimer = setTimeout(() => openSubmenu(button), SUBMENU_AFTER);
@@ -1357,20 +1415,22 @@ function showLevel(row, level, muted) {
 /**
  * At the pointer, running on from it to the right (to the left in a
  * right-to-left language), flipped to the other side where it would run off
- * the window, or its screen (area).
+ * the window, or its screen (area). (`el`: the menu's own box, or the one
+ * over it, `layer`.)
  *
  * @param {{ x: number, y: number }} point
+ * @param {HTMLElement} [el=panel]
  */
-function place(point) {
-  panel.hidden = false;
-  const { width, height } = panel.getBoundingClientRect();
+function place(point, el = panel) {
+  el.hidden = false;
+  const { width, height } = el.getBoundingClientRect();
   const b = bounds();
   const leftward = rtl() ? point.x - width >= b.left : point.x + width > b.right;
   const flipY = point.y + height > b.bottom;
   const x = leftward ? Math.max(b.left, point.x - width) : Math.min(point.x, Math.max(b.left, b.right - width));
   const y = flipY ? Math.max(b.top, point.y - height) : point.y;
-  panel.style.left = `${x}px`;
-  panel.style.top = `${y}px`;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
 }
 
 // Anywhere outside the menu closes it, as does Esc.
@@ -1378,11 +1438,31 @@ function place(point) {
 // on to move the window, Shell.pressThrough.)
 // (A question that stays: it keeps the keyboard, and the window's told all the
 // same: the window's buttons and its title bar go on working, Shell.pressBeside.)
+// (One on the menus beneath the one over them: only that one put away, the
+// press going no further, as in Firefox's.)
 document.addEventListener('mousedown', (e) => {
+  eaten = false;
+  if (layer && e.target.closest?.('#panel, .submenu') && !e.target.closest('.layer, .of-layer')) {
+    e.preventDefault();
+    eaten = true;
+    return closeSubmenus(Number(layer.dataset.depth));
+  }
   if (e.target.closest?.('#panel, .submenu')) return;
   if (model?.dialog?.stays) e.preventDefault();
   menu.close({ x: e.clientX, y: e.clientY, button: e.button });
 });
+for (const type of ['click', 'auxclick']) {
+  document.addEventListener(
+    type,
+    (e) => {
+      if (!eaten) return;
+      eaten = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
+}
 // (Pressed beside one that stays: it's still to be answered.)
 menu.onNudge(() => {
   panel.classList.remove('nudged');
@@ -1399,11 +1479,12 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('keydown', (e) => {
   // (In a submenu: Esc, or the arrow back towards the menu it's from (left,
   // or right in a right-to-left language), back to the item it's from; the
-  // other arrow, on one with a submenu, into it.)
+  // other arrow, on one with a submenu, into it. In the menu over the others,
+  // Esc alone puts it away, back to the item right-clicked.)
   const level = document.activeElement?.closest?.('[data-depth]') ?? panel;
   const depth = Number(level.dataset.depth);
   const [back, into] = rtl() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-  if ((e.key === 'Escape' || e.key === back) && depth > 0) {
+  if ((e.key === 'Escape' || (e.key === back && level !== layer)) && depth > 0) {
     e.preventDefault();
     const opener = level.opener;
     closeSubmenus(depth);

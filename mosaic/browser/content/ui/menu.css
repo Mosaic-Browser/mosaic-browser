@@ -91,6 +91,13 @@ body {
 .item[aria-expanded='true'] { background: var(--hover); }
 /* A submenu, beside the item it's from (the menu's own box). */
 .submenu { min-width: 200px; }
+/* A menu over the others (a bookmark's own, right-clicked in a folder's menu
+   on the bookmarks bar): the item it's from lit, as one with its submenu
+   open; those beneath not lit by the pointer till it's put away. */
+.item.lit { background: var(--hover); }
+@media not (forced-colors) {
+  body.layered :is(#panel, .submenu:not(.layer, .of-layer)) .item:hover:not(.lit, :focus-visible) { background: transparent; }
+}
 /* (An extension's icon that's drawn in the colour it's given.) */
 .item .image { -moz-context-properties: fill; fill: currentColor; }
 
@@ -530,13 +537,13 @@ input[type="range"]:focus-visible::-moz-range-thumb { transform: scale(1.15); }
     --danger: CanvasText;
   }
   body.dialog-open { background: transparent; }
-  .item:is(:hover:not(:disabled), :focus-visible, [aria-expanded='true']),
+  .item:is(:hover:not(:disabled), :focus-visible, [aria-expanded='true'], .lit),
   .dialog-pick:is(:hover, :focus-visible),
   .dialog-choice:hover,
   .dialog-file:hover,
   :is(.download, .extension) .action:is(:hover, :focus-visible),
   .volume .mute:is(:hover, :focus-visible) { background: SelectedItem; color: SelectedItemText; }
-  .item:is(:hover:not(:disabled), :focus-visible, [aria-expanded='true']) :is(.hint, .chevron, .check, .detail, .edit, .pencil),
+  .item:is(:hover:not(:disabled), :focus-visible, [aria-expanded='true'], .lit) :is(.hint, .chevron, .check, .detail, .edit, .pencil),
   .dialog-pick:is(:hover, :focus-visible) .hint,
   .dialog-choice:hover .detail,
   .dialog-file:hover .size { color: SelectedItemText; }
