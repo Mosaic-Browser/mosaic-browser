@@ -565,8 +565,8 @@ A browser built for heavy multitasking, and for security, on Firefox:
 
 Nothing of Firefox's is changed but its installer (four small patches) and
 its launcher of programs (one, to Subprocess: the token Tor and
-Transmission are started with), all in `patches/` (the repository's
-README, Changing Firefox itself). Firefox is
+Transmission are started with), all in `patches/` (`BUILDING.md`,
+Changing Firefox itself). Firefox is
 built with our branding (`build/mozconfig.common`:
 `--with-branding=mosaic/branding`), and the rest follows from there:
 
@@ -1340,8 +1340,8 @@ tab in front in the window in front.
   that release's version, so someone who got into the GitHub account can't
   put out an update; then it downloads the installer into the profile and
   checks it against `SHA256SUMS` before it can be installed. The installer
-  and the program aren't code-signed (a certificate) yet (the build
-  folder's README: Releasing, Signing keys).
+  and the program aren't code-signed (a certificate) yet (`BUILDING.md`:
+  Releasing, Signing keys).
 - **Our own pages** (chrome://mosaic) run with the browser's own
   privileges, so what they show of sites (titles, addresses, names) goes in
   as text, never as HTML; HTML they put in with innerHTML is Firefox's to

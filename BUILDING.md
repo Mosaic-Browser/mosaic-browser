@@ -14,7 +14,8 @@ This repository is the whole project. Our code is in [`mosaic/`](mosaic)
 scripts that fetch Firefox, put our code in it, and build, run, test,
 package, sign and release the result, the documentation for users
 ([`docs/`](docs)), and the releases themselves (GitHub's, of this
-repository). [`README.md`](README.md) is for users: what the browser does.
+repository). [`README.md`](README.md) is the front page for users: what the
+browser does in short, each line a link to its page in the documentation.
 
 This file is the whole developer guide, from a new Windows PC to a
 published release. If you're new, read it in order as far as
@@ -1582,7 +1583,8 @@ Rules:
   passphrase for both), so keep that passphrase with it, or somewhere the
   person who'd need the spare can get it.
 - The private keys stay on the computer releases are made from. Their public
-  halves are public (`README.md` lists them: Checking the download).
+  halves are public (the documentation lists them:
+  `docs/guide/verifying-downloads.md`).
 
 **If the signing key is lost, or may have been exposed:**
 
@@ -1598,7 +1600,7 @@ Rules:
    keys. A new key pair has to be made and sealed by hand, or the script
    changed to make one.)
 3. Say so in the release's notes, and update the public keys in
-   `README.md` (Checking the download).
+   `docs/guide/verifying-downloads.md`.
 
 Without the passphrase, or with both keys lost, no installed copy can
 update itself again: its users would have to download and run the next
@@ -1734,7 +1736,7 @@ Firefox version in the installer's name.
 
    One key must say `VERIFIED` (the main key, or the spare if it signed),
    and the last line must be `version X.Y.Z`. Or with OpenSSL 3, as users
-   can (`README.md`, Checking the download: the two public keys as
+   can (`docs/guide/verifying-downloads.md`: the two public keys as
    `mosaic.pem` and `mosaic-spare.pem`, saved in `src/obj-artifact/dist`), in
    Git Bash there:
 
@@ -1790,11 +1792,12 @@ Firefox version in the installer's name.
     `gh release download` takes the latest release, as browsers do.
 11. **Update `README.md` and the documentation** for what changed. Best
     done before step 1, so the release's tag has them; after it, they're a
-    commit of their own on `main`. In `README.md`: its feature list,
-    Settings, Known limits, and the version in Checking the download if
-    the Firefox version changed. In the documentation:
-    the page of each feature that changed (`docs/`, a folder for each
-    section), and in `docs/reference/` the pages that list things:
+    commit of their own on `main`. In `README.md`, only its short feature
+    list, if a feature is new or taken out (a line linking to its page).
+    In the documentation: the page of each feature that changed (`docs/`,
+    a folder for each section), the version in
+    `docs/guide/verifying-downloads.md` if the Firefox version changed,
+    and in `docs/reference/` the pages that list things:
     `settings.md` (every setting and its default), `keyboard-shortcuts.md`
     and `release-notes.md` (a row for each version). Labels are quoted as
     the browser shows them (`mosaic/browser/locales/en-US/mosaic/*.ftl`), and
@@ -1825,7 +1828,7 @@ What each release's notes have:
   at once: Settings > About > Check for updates).").
 - A quoted note under it (`> **...** ...`), only where a release has
   something its users must know before they update.
-- A link to the README's What it does.
+- A link to the documentation, where everything it does is, page by page.
 - The changes, under `## New in X.Y.Z`, `## Fixed`, `## Changed` (or
   `## Taken out`), each a bold sentence then what it means for the user.
   A pointer to the last release's notes when this one builds on it.
