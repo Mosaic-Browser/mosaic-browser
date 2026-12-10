@@ -98,7 +98,7 @@ built from this repository's `gh-pages` branch
 |---|---|---|
 | `mosaic/` | Our code: the interface and everything behind it, the branding, the installer, our patches to Firefox, the mozconfigs ([its README](mosaic/README.md)). | yes |
 | `scripts/` | The scripts behind every `npm run` command (below), and what they share (`env.js`: where everything is, how mach is run). | yes |
-| `docs/` | The documentation site's pages (a folder for each section), its look and navigation (`.vitepress/`), and VitePress as a package of its own (`docs/package.json`, `docs/package-lock.json`, `docs/node_modules/`: apart from the scripts' packages, so building the browser installs none of it). `docs/.vitepress/dist/` is the site as built. | yes (not `node_modules/`, `dist/`, `cache/`) |
+| `docs/` | The documentation site's pages (a folder for each section), its look and navigation (`.vitepress/`), its front page (`index.md`: the animated scenes of the browser in `.vitepress/theme/showcase/`, drawn in HTML and CSS, the version and Firefox's read from this folder as the site's built), and VitePress as a package of its own (`docs/package.json`, `docs/package-lock.json`, `docs/node_modules/`: apart from the scripts' packages, so building the browser installs none of it). `docs/.vitepress/dist/` is the site as built. | yes (not `node_modules/`, `dist/`, `cache/`) |
 | `pages/` | Pages to try a build with by hand (`npm run pages`): sharing a screen or a window. | yes |
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
@@ -1799,7 +1799,9 @@ Firefox version in the installer's name.
     `docs/guide/verifying-downloads.md` if the Firefox version changed,
     and in `docs/reference/` the pages that list things:
     `settings.md` (every setting and its default), `keyboard-shortcuts.md`
-    and `release-notes.md` (a row for each version). Labels are quoted as
+    and `release-notes.md` (a row for each version); and the front page's
+    scenes (`docs/.vitepress/theme/showcase/`) if a feature one shows
+    changed how it looks or what it's called. Labels are quoted as
     the browser shows them (`mosaic/browser/locales/en-US/mosaic/*.ftl`), and
     numbers and defaults as the code has them. Then (`npm install` in
     `docs/` once, for VitePress):

@@ -1,0 +1,714 @@
+/* The front page's pictures of the browser (Win.vue, Site.vue and the
+   scenes): its colours, light and dark, after the browser's own
+   (mosaic/browser/content/ui/theme.css, shell.css, pane.css), and the
+   pieces the scenes share. Everything here is under .showcase. */
+
+.showcase {
+  --w-backdrop: #e6e8ec;
+  --w-surface: #ffffff;
+  --w-field: #eef0f3;
+  --w-text: #1f1f1f;
+  --w-muted: #5f6368;
+  --w-line: rgba(0, 0, 0, 0.08);
+  --w-hover: rgba(0, 0, 0, 0.06);
+  --w-accent: #2f6fde;
+  --w-on-accent: #ffffff;
+  --w-tab-tint: rgba(255, 255, 255, 0.5);
+  --w-pane-edge: rgba(0, 0, 0, 0.12);
+  --w-active-tab: #e6e8ec;
+  --w-bar-shadow: 0 6px 16px rgba(15, 20, 30, 0.18);
+  --w-menu-shadow: 0 12px 32px rgba(15, 20, 30, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --w-shadow: 0 40px 90px -30px rgba(25, 40, 90, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.07);
+  /* The sites' own pages: their background, and the gray of their text and
+     pictures, drawn as bars. */
+  --w-page: #ffffff;
+  --w-ink: #d5d9e0;
+  --w-ink-soft: #e8ebef;
+  --w-ink-strong: #b4bac4;
+  --sandbox: #f2b31b;
+  --private: #f0525f;
+  --tor: #a77bf3;
+  --w-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --w-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark .showcase {
+  --w-backdrop: #1c1c1f;
+  --w-surface: #2a2a2e;
+  --w-field: #1c1c1f;
+  --w-text: #e8e8ea;
+  --w-muted: #a0a0a8;
+  --w-line: rgba(255, 255, 255, 0.08);
+  --w-hover: rgba(255, 255, 255, 0.07);
+  --w-accent: #6ea1ff;
+  --w-on-accent: #10213f;
+  --w-tab-tint: rgba(255, 255, 255, 0.05);
+  --w-pane-edge: rgba(255, 255, 255, 0.12);
+  --w-active-tab: #3a3a40;
+  --w-bar-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --w-menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --w-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --w-page: #232327;
+  --w-ink: #3b3b42;
+  --w-ink-soft: #2f2f35;
+  --w-ink-strong: #55555e;
+}
+
+/* A scene jumping to its first step, or to its still one, does it at once
+   (scene.ts); and with reduced motion asked for, nothing moves. */
+.showcase .instant,
+.showcase .instant * {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase *,
+  .showcase *::before,
+  .showcase *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---- The window ---- */
+
+.showcase .w {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--w-backdrop);
+  box-shadow: var(--w-shadow);
+  color: var(--w-text);
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  text-align: start;
+  user-select: none;
+}
+.showcase .w svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.showcase .w-strip {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  height: 48px;
+  padding-inline: 8px 0;
+}
+.showcase .w-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.showcase .w-ws {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 32px;
+  margin: 0 4px 8px 0;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+  background: var(--w-tab-tint);
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.showcase .w-ws.pressed {
+  background: var(--w-hover);
+  transform: scale(0.97);
+}
+.showcase .w-ws svg {
+  width: 16px;
+  height: 16px;
+}
+.showcase .w-ws-mark rect {
+  fill: var(--w-accent);
+  stroke: none;
+}
+.showcase .w-chev {
+  width: 14px !important;
+  color: var(--w-muted);
+}
+
+.showcase .w-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  width: 172px;
+  min-width: 0;
+  height: 32px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  overflow: visible;
+  border-radius: 8px;
+  background: var(--w-tab-tint);
+  white-space: nowrap;
+  transition:
+    width 420ms var(--w-ease),
+    padding 420ms var(--w-ease),
+    margin 420ms var(--w-ease),
+    opacity 300ms ease,
+    height 280ms var(--w-spring),
+    border-radius 280ms var(--w-spring),
+    background-color 280ms ease,
+    transform 250ms var(--w-spring),
+    box-shadow 250ms ease;
+}
+.showcase .w-tab.grouped {
+  background: color-mix(in srgb, var(--g) 22%, var(--w-tab-tint));
+}
+/* The selected tab reaches down through the gap and joins the toolbar, a
+   folder's tab: rounded on top, curving outwards where it meets it. */
+.showcase .w-tab.selected {
+  height: 40px;
+  margin-bottom: 0;
+  padding-bottom: 8px;
+  border-radius: 8px 8px 0 0;
+  background: var(--w-surface);
+}
+.showcase .w-tab.selected.grouped {
+  box-shadow: inset 0 2px 0 var(--g);
+}
+.showcase .w-tab::before,
+.showcase .w-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+.showcase .w-tab::before {
+  left: -8px;
+  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--w-surface) 8px);
+}
+.showcase .w-tab::after {
+  right: -8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--w-surface) 8px);
+}
+.showcase .w-tab.selected::before,
+.showcase .w-tab.selected::after {
+  opacity: 1;
+}
+.showcase .w-tab.selected.first::before {
+  opacity: 0;
+}
+/* In a split there's no toolbar to join: the selected entry's a pill. */
+.showcase .w.split .w-tab.selected {
+  height: 32px;
+  margin-bottom: 8px;
+  padding-bottom: 0;
+  border-radius: 8px;
+}
+.showcase .w.split .w-tab.selected::before,
+.showcase .w.split .w-tab.selected::after {
+  opacity: 0;
+}
+.showcase .w-tab.gone {
+  width: 0;
+  padding-inline: 0;
+  margin-inline-start: -4px;
+  opacity: 0;
+  overflow: hidden;
+}
+.showcase .w-tab.lifted {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(15, 20, 30, 0.18);
+}
+.showcase .w-tab.dim {
+  opacity: 0.4;
+}
+.showcase .w-fav {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--fav, var(--w-muted));
+}
+.showcase .w-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.showcase .w-map {
+  flex: none;
+  width: 20px;
+  height: 14px;
+  stroke: none !important;
+}
+.showcase .w-map rect {
+  fill: currentColor;
+  opacity: 0.4;
+  transition: all 420ms var(--w-ease);
+}
+.showcase .w-map rect.focused {
+  fill: var(--w-accent);
+  opacity: 1;
+}
+.showcase .w-map rect.sandboxed {
+  fill: var(--sandbox);
+  opacity: 0.9;
+}
+.showcase .w-audio {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  color: var(--w-muted);
+}
+.showcase .w-audio .wave {
+  animation: w-wave 1.4s ease-in-out infinite;
+}
+@keyframes w-wave {
+  50% { opacity: 0.25; }
+}
+
+/* A sandbox's mark: a rounded box in its colour with its number; a private
+   tab's and a Tor tab's, the same in theirs. */
+.showcase .w-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--sandbox);
+  color: #2b1d00;
+  font: 700 10px/1 system-ui, sans-serif;
+  font-style: normal;
+}
+.showcase .w-mark.private {
+  background: var(--private);
+  color: #fff;
+}
+.showcase .w-mark.tor {
+  background: var(--tor);
+  color: #fff;
+}
+
+.showcase .w-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 24px;
+  margin: 0 2px 12px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: var(--g);
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 120px;
+  transition: transform 150ms ease, filter 150ms ease, max-width 420ms var(--w-ease), padding 420ms var(--w-ease), margin 420ms var(--w-ease), opacity 300ms ease;
+}
+.showcase .w-group.gone {
+  max-width: 0;
+  padding-inline: 0;
+  margin-inline: 0 -4px;
+  opacity: 0;
+}
+.showcase .w-group.pressed {
+  transform: scale(0.94);
+  filter: brightness(0.92);
+}
+.showcase .w-count {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  opacity: 0;
+  transition: max-width 420ms var(--w-ease), opacity 300ms ease;
+}
+.showcase .w-group.folded .w-count {
+  max-width: 20px;
+  opacity: 0.85;
+}
+
+.showcase .w-new {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 8px 2px;
+  border-radius: 8px;
+  color: var(--w-muted);
+}
+.showcase .w-new svg {
+  width: 16px;
+  height: 16px;
+}
+.showcase .w-end {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex: none;
+  height: 100%;
+  padding: 0 18px 0 12px;
+  color: var(--w-text);
+}
+.showcase .w-end svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 1;
+}
+.showcase .w-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-inline-end: -4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5b8def, #7b4fd6);
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.showcase .w-body {
+  position: relative;
+  flex: 1;
+  margin: 0 8px 8px;
+}
+.showcase .w-toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 0 6px;
+  border-radius: 8px 8px 0 0;
+  background: var(--w-surface);
+  transition: opacity 280ms ease-out;
+}
+.showcase .w.split .w-toolbar {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.showcase .w-ic {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  color: var(--w-text);
+}
+.showcase .w-ic.faint {
+  opacity: 0.4;
+}
+.showcase .w-ic.small {
+  width: 26px;
+  height: 26px;
+  padding: 6px;
+  color: var(--w-muted);
+}
+.showcase .w-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0 4px;
+  padding: 0 4px 0 10px;
+  border-radius: 8px;
+  background: var(--w-field);
+  white-space: nowrap;
+}
+.showcase .w-lock {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--w-muted);
+}
+.showcase .w-host {
+  font-weight: 600;
+}
+.showcase .w-path {
+  margin-inline-start: -8px;
+  color: var(--w-muted);
+}
+.showcase .w-grow {
+  flex: 1;
+}
+.showcase .w-shield {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px 0 5px;
+  border-radius: 6px;
+  color: var(--w-accent);
+  transition: background-color 150ms ease;
+}
+.showcase .w-shield.pressed {
+  background: var(--w-hover);
+}
+.showcase .w-shield svg {
+  width: 16px;
+  height: 16px;
+  fill: color-mix(in srgb, var(--w-accent) 18%, transparent);
+}
+.showcase .w-shield b {
+  display: inline-block;
+  min-width: 14px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page area: below the toolbar for a single page; for a split, the
+   pages slide up over the toolbar as it fades. */
+.showcase .w-area {
+  position: absolute;
+  inset: 42px 0 0;
+  transition: top 420ms var(--w-ease);
+}
+.showcase .w.split .w-area {
+  top: 0;
+}
+
+/* What changes in place (a workspace's name, the shields' count) comes in
+   from below as it's drawn anew. */
+.showcase .w-pop {
+  display: inline-block;
+  animation: w-pop 260ms var(--w-spring);
+}
+@keyframes w-pop {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* One of two pages in a pane, cross-fading as the scene goes (a sandbox's
+   page signed out, then in; one workspace's page, then another's). */
+.showcase .pane > .site.fade {
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.showcase .pane > .site.fade.on {
+  opacity: 1;
+}
+
+/* ---- Panes: a page in the page area, and a split's ---- */
+
+.showcase .pane {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 0 0 8px 8px;
+  background: var(--w-page);
+  box-shadow: 0 -1px 0 var(--w-line);
+  transition:
+    left 480ms var(--w-ease),
+    top 480ms var(--w-ease),
+    width 480ms var(--w-ease),
+    height 480ms var(--w-ease),
+    opacity 380ms ease,
+    border-radius 420ms var(--w-ease),
+    box-shadow 300ms ease,
+    transform 480ms var(--w-ease);
+}
+.showcase .w.split .pane {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--w-pane-edge);
+}
+.showcase .w.split .pane.focused {
+  box-shadow: 0 0 0 2px var(--w-accent);
+}
+.showcase .w.split .pane.sandboxed {
+  box-shadow: 0 0 0 2px var(--sandbox);
+}
+.showcase .pane > .site {
+  position: absolute;
+  inset: 0;
+}
+
+/* A pane's bar: its tabs and address bar, on a card that hangs over its
+   page; it slides in when the pointer reaches the pane's top. */
+.showcase .pbar {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 70px;
+  padding: 4px 6px 6px;
+  border: 1px solid var(--w-line);
+  border-radius: 8px;
+  background: var(--w-surface);
+  box-shadow: var(--w-bar-shadow);
+  color: var(--w-text);
+  transform: translateY(-90px);
+  transition: transform 380ms var(--w-spring);
+}
+.showcase .pbar.shown {
+  transform: translateY(0);
+}
+.showcase .pbar-tabs {
+  display: flex;
+  gap: 4px;
+  height: 28px;
+}
+.showcase .pbar-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 150px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.showcase .pbar-tab.on {
+  background: var(--w-active-tab);
+}
+.showcase .pbar-tab .w-fav {
+  width: 14px;
+  height: 14px;
+}
+.showcase .pbar .w-field {
+  height: 30px;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+/* ---- The pointer, keys, menus ---- */
+
+.showcase .cursor {
+  position: absolute;
+  z-index: 20;
+  width: 22px;
+  height: 22px;
+  margin: -2px 0 0 -3px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  transition:
+    left 900ms cubic-bezier(0.45, 0.05, 0.25, 1),
+    top 900ms cubic-bezier(0.45, 0.05, 0.25, 1),
+    transform 140ms ease,
+    opacity 300ms ease;
+}
+.showcase .cursor.press {
+  transform: scale(0.82);
+}
+.showcase .cursor.hide {
+  opacity: 0;
+}
+.showcase .cursor svg {
+  width: 100%;
+  height: 100%;
+}
+.showcase .cursor .tip {
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.showcase .keys {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(20, 22, 28, 0.82);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font: 600 14px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 12px) scale(0.96);
+  transition: opacity 220ms ease, transform 260ms var(--w-spring);
+}
+.showcase .keys.shown {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.showcase .keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  font: inherit;
+  transition: transform 120ms ease, border-bottom-width 120ms ease;
+}
+.showcase .keys.down kbd {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+.showcase .keys .what {
+  margin-inline-start: 4px;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+}
+
+.showcase .menu {
+  position: absolute;
+  z-index: 15;
+  min-width: 230px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--w-surface);
+  box-shadow: var(--w-menu-shadow);
+  color: var(--w-text);
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top left;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms var(--w-spring);
+}
+.showcase .menu.shown {
+  opacity: 1;
+  transform: none;
+}
+.showcase .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+.showcase .menu-item.hot {
+  background: var(--w-hover);
+}
+.showcase .menu-item .end {
+  margin-inline-start: auto;
+  color: var(--w-muted);
+}
+.showcase .menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--w-line);
+}

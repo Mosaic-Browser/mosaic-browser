@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 
 // The documentation site: https://mosaic-browser.github.io/mosaic-browser/
@@ -9,6 +10,15 @@ const REPO = 'https://github.com/Mosaic-Browser/mosaic-browser'
 // The most characters a table's first column holds and still stays on one
 // line (a key, a setting's name): past it, the column wraps.
 const FIRST_COLUMN = 30
+// The release the front page names (theme/showcase): the browser's version
+// (mosaic.version in its branding prefs) and the Firefox it's built on (the
+// repository's package.json, config.firefox), as they are when the site is
+// built. The site is published with each release, so they're that release's.
+const ROOT = new URL('../../', import.meta.url)
+const RELEASE = {
+  version: /pref\("mosaic\.version", "([^"]+)"\)/.exec(readFileSync(new URL('mosaic/branding/pref/firefox-branding.js', ROOT), 'utf8'))?.[1] ?? '',
+  firefox: JSON.parse(readFileSync(new URL('package.json', ROOT), 'utf8')).config?.firefox ?? '',
+}
 
 export default defineConfig({
   lang: 'en-US',
@@ -18,6 +28,7 @@ export default defineConfig({
   base: BASE,
   cleanUrls: true,
   head: [['link', { rel: 'icon', type: 'image/png', href: `${BASE}favicon.png` }]],
+  vite: { define: { __MOSAIC_RELEASE__: JSON.stringify(RELEASE) } },
   markdown: {
     // Each table in a box of its own, which scrolls sideways when the table
     // is wider than the page; and a table whose first column holds a
