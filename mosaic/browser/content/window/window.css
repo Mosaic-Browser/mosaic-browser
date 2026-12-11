@@ -58,6 +58,9 @@
 }
 :root[mosaic] #notifications-toolbar {
   pointer-events: auto;
+  /* (Nova bars are transparent, painted by the toolbox, which is transparent
+     here: without this the page shows through them.) */
+  background: light-dark(#ffffff, #2a2a2e) !important;
   border-radius: var(--pb-radius) var(--pb-radius) 0 0;
   overflow: clip;
 }
