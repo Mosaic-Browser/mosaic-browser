@@ -518,6 +518,50 @@ module.exports = [
      }`,
   ],
   [
+    'a frame of another site’s going full screen (no video sandboxing) in a split, and out by Esc: the window as it was, the other pane showing again',
+    `const url = '` + SIGN_IN + `/fullscreen-frame';
+     const tab = s.newTopTab();
+     const group = s.groupForTab(tab.id);
+     const browser = tab.gtab.linkedBrowser;
+     const title = () => browser.contentTitle;
+     const marked = () => document.documentElement.hasAttribute('inDOMFullscreen');
+     try {
+       s.load(tab, url);
+       await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
+       s.split('row');
+       await until(() => group.layout.panes().length === 2);
+       s.focusPane(group.layout.paneForTab(tab.id).id);
+       await wait(500);
+       if (s.videoInPane(tab)) s.runCommand('video-in-pane');
+       await until(() => !s.videoInPane(tab), 3000).catch(() => expect(false, 'not turned off'));
+       const other = [...s.tabs.values()].find((t) => t !== tab && group.layout.paneForTab(t.id));
+       const before = JSON.stringify(s.geometry.panes.map((p) => p.rect));
+       // (Asked for by the frame itself: see the check above.)
+       Services.prefs.setBoolPref('full-screen-api.allow-trusted-requests-only', false);
+       const r = browser.getBoundingClientRect();
+       for (const type of ['mousedown', 'mouseup']) window.synthesizeMouseEvent(type, r.x + 500, r.y + 400, { button: 0, clickCount: 1 });
+       await wait(300);
+       const frame = browser.browsingContext.children[0];
+       frame.loadURI(Services.io.newURI(frame.currentURI.spec.split('#')[0] + '#go'), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       await until(() => title() === 'fs:on' && marked(), 5000).catch(() => expect(false, 'the frame didn’t go full screen: ' + title()));
+       await wait(300);
+       expect(browser.getBoundingClientRect().height >= window.innerHeight - 1, 'its page doesn’t fill the window: ' + browser.getBoundingClientRect().height + ' of ' + window.innerHeight);
+       const tip = Cc['@mozilla.org/text-input-processor;1'].createInstance(Ci.nsITextInputProcessor);
+       tip.beginInputTransactionForTests(window);
+       const esc = new KeyboardEvent('', { key: 'Escape', code: 'Escape', keyCode: 27 });
+       tip.keydown(esc);
+       tip.keyup(esc);
+       await until(() => title() === 'fs:off' && !marked() && !window.fullScreen, 5000).catch(() => expect(false, 'Esc didn’t take it out: ' + title() + ', the window ' + window.fullScreen + ', marked ' + marked()));
+       await wait(500);
+       expect(!s.fullscreenBrowser() && JSON.stringify(s.geometry.panes.map((p) => p.rect)) === before, 'the panes aren’t as they were');
+       expect(other && other.hiddenAt === 0, 'the other pane stayed hidden');
+       expect(browser.getBoundingClientRect().width < window.innerWidth * 0.75, 'its page still covers the window: ' + browser.getBoundingClientRect().width + ' of ' + window.innerWidth);
+     } finally {
+       Services.prefs.clearUserPref('full-screen-api.allow-trusted-requests-only');
+       if (s.groups.includes(group)) s.askToCloseGroup(group.id);
+     }`,
+  ],
+  [
     'audit: video sandboxing: a contained page\'s full screen leaves the window\'s request origin to another tab and still gets out; a notice says how; its frames\' later messages stay ours, a request once it\'s off doesn\'t',
     `const url = '' + '` + SIGN_IN + `' + '/fullscreen';
      const other = s.newTopTab();
