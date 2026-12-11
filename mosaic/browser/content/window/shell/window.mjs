@@ -60,7 +60,12 @@ export const part = {
       this.fitOverlay?.();
       this.applyLayout();
     }));
-    for (const event of ["MozDOMFullscreen:Entered", "MozDOMFullscreen:Exited"]) window.addEventListener(event, () => this.window.setTimeout(() => this.applyLayout(), 0));
+    // (As Firefox marks the window, which is what fullscreenBrowser reads, not
+    // as its events say: for a frame of another site's, a video player's say,
+    // the mark is set or taken off only once the page's frames have answered,
+    // after the event, and a layout applied between would keep the page over
+    // the whole window, and a split's other panes hidden, once it's out.)
+    new window.MutationObserver(() => this.applyLayout()).observe(this.document.documentElement, { attributeFilter: ["inDOMFullscreen"] });
     this.hookFullscreenNotices();
     // Firefox about to keep the window as it closes, or every window as the
     // browser quits: ours goes with it as it is now.
