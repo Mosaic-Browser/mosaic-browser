@@ -1505,7 +1505,7 @@ And in `browser/content/ui/vendor/`, for Settings' code editor:
 
 | What | Version | License |
 |---|---|---|
-| [CodeMirror](https://codemirror.net) (codemirror, @codemirror/view, state, commands, language, autocomplete, search, lint, lang-html, lang-css, lang-javascript; @lezer/common, lr, highlight, html, css, javascript; style-mod, w3c-keyname, crelt and @marijn/find-cluster-break: all Marijn Haverbeke's, in `codemirror.js`) | 6.0.2 (view 6.44.2) | MIT (`codemirror-LICENSE`) |
+| [CodeMirror](https://codemirror.net) (codemirror, @codemirror/view, state, commands, language, autocomplete, search, lint, lang-html, lang-css, lang-javascript; @lezer/common, lr, highlight, html, css, javascript; style-mod, w3c-keyname, crelt and @marijn/find-cluster-break: all Marijn Haverbeke's, in `codemirror.js`) | 6.0.2 (view 6.44.3) | MIT (`codemirror-LICENSE`) |
 
 Packaged, Mosaic Browser also carries the Tor Project's `tor.exe`, unchanged,
 under the GPL 3.0 (its licenses, and where its source is, beside it in
