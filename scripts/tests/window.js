@@ -1028,8 +1028,9 @@ module.exports = [
      const r = bar.getBoundingClientRect();
      const area = s.pageArea();
      expect(Math.abs(r.top - area.y) <= 1 && r.width > 0, 'not along the top of the pages: ' + JSON.stringify(r) + ' ' + JSON.stringify(area));
+     // (Opaque: Nova's toolbar colour is a see-through white, not transparent.)
      const bg = getComputedStyle(bar).backgroundColor;
-     expect(bg !== 'transparent' && !/, 0\\)$/.test(bg), 'the page shows through the bar: ' + bg);
+     expect(InspectorUtils.colorToRGBA(bg)?.a === 1, 'the page shows through the bar: ' + bg);
      } finally {
      if (note) box.removeNotification(note, true);
      }`,
