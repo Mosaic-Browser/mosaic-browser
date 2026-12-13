@@ -8,9 +8,15 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 ## The latest version
 
-**1.0.3**, on Firefox 162.0. To see which version you have: Settings > About.
+**1.1**, on Firefox 162.0. To see which version you have: Settings > About.
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
+
+## 1.1
+
+| Version | Date | Firefox | What changed |
+|---|---|---|---|
+| 1.1 | 2026-12-13 | 162.0 | Gaming mode: while a game runs, the browser makes way for it, within limits you set on its processor, memory, graphics card and network use. It turns on by itself when a game fills the screen, or for programs you list, and its button in the tab strip and its sidebar panel show what the browser uses. See [Gaming mode](/browsing/gaming-mode). Firefox's notification bars, across the top of a page, are no longer see-through. A window is put back as it was after a video in a frame from another site leaves full screen. Newer domain endings are known. |
 
 ## 1.0
 
