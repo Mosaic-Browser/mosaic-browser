@@ -43,6 +43,7 @@ sidebar-tabs = 标签页
 sidebar-notes = 笔记
 sidebar-media = 媒体
 sidebar-media-empty = 没有正在播放的内容。
+sidebar-gaming = 游戏模式
 sidebar-bookmarks-new-folder = 新建文件夹
 sidebar-history-all = 打开历史记录页面
 sidebar-downloads-all = 打开下载页面

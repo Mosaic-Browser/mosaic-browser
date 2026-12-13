@@ -46,6 +46,26 @@ shell-media-forward =
 shell-media-elsewhere = di jendela lain
 shell-media-to-sidebar = Pindahkan ke bilah samping
 shell-media-remove = Hapus dari bilah alat
+shell-gaming-off = Mode game nonaktif
+shell-gaming-off-auto = Aktif sendiri saat game memenuhi layar.
+shell-gaming-on-for = Mode game aktif untuk { $program }
+shell-gaming-on-by-hand = Mode game aktif
+shell-gaming-active = Sedang memberi jalan untuk game Anda
+shell-gaming-paused = Tidak ada yang dibatasi selama browser ada di depan.
+shell-gaming-turn-on = Aktifkan
+shell-gaming-turn-off = Nonaktifkan
+shell-gaming-leave-out = Jangan pernah untuk { $program }
+shell-gaming-settings = Pengaturan mode game
+shell-gaming-processor = Prosesor
+shell-gaming-memory = Memori
+shell-gaming-graphics = Kartu grafis
+shell-gaming-graphics-memory = Memori grafis
+shell-gaming-of-limit = { $value } dari { $limit }
+shell-gaming-measuring = Mengukur…
+shell-gaming-rested =
+    { $count ->
+       *[other] { $count } tab diistirahatkan
+    }
 shell-screenshot = Ambil tangkapan layar
 shell-screenshot-to-address = Pindahkan ke bilah alamat
 shell-screenshot-remove-address = Hapus dari bilah alamat

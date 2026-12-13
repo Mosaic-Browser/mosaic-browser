@@ -43,6 +43,7 @@ sidebar-tabs = לשוניות
 sidebar-notes = פתקים
 sidebar-media = מדיה
 sidebar-media-empty = שום דבר לא מתנגן.
+sidebar-gaming = מצב משחק
 sidebar-bookmarks-new-folder = תיקייה חדשה
 sidebar-history-all = פתיחת דף ההיסטוריה
 sidebar-downloads-all = פתיחת דף ההורדות

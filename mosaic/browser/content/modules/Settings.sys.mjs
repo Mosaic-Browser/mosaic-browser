@@ -25,6 +25,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Icons: "chrome://mosaic/content/modules/Icons.sys.mjs",
   Sidebar: "chrome://mosaic/content/modules/Sidebar.sys.mjs",
   Drm: "chrome://mosaic/content/modules/Drm.sys.mjs",
+  Gaming: "chrome://mosaic/content/modules/Gaming.sys.mjs",
   SafeBrowsing: "chrome://mosaic/content/modules/SafeBrowsing.sys.mjs",
   Accent: "chrome://mosaic/content/modules/Accent.sys.mjs",
   Updates: "chrome://mosaic/content/modules/Updates.sys.mjs",
@@ -56,7 +57,7 @@ const SHORTCUT_GROUPS = [
   ["settings-shortcuts-splits", ["split-right", "split-down", "snap-layouts", "close-pane", "toggle-pane-bar", "equalize-panes", "focus-left", "focus-right", "focus-up", "focus-down", "toggle-scrollable-tabs"]],
   ["settings-shortcuts-private", ["new-private-tab", "new-tor-tab", "new-sandbox-tab", "new-private-window", "new-tor-window", "new-sandbox-window", "sandbox-tab", "private-tab", "sandbox-beside", "private-beside", "tor-beside", "new-tor-circuit", "keep-sandbox", "rename-kept-sandbox", "delete-kept-sandbox"]],
   ["settings-shortcuts-page", ["focus-address", "back", "forward", "reload", "hard-reload", "stop", "find", "find-next", "find-previous", "find-in-tabs", "find-in-tabs-next", "find-in-tabs-previous", "zoom-in", "zoom-out", "zoom-reset", "bookmark-page", "focus-prompt", "print", "devtools"]],
-  ["settings-shortcuts-browser", ["command-palette", "history", "downloads", "toggle-sidebar", "bookmarks", "toggle-bookmarks-bar", "extensions", "passwords", "addresses", "payment-methods", "import", "welcome", "settings", "clear-browsing-data", "quit"]],
+  ["settings-shortcuts-browser", ["command-palette", "history", "downloads", "toggle-sidebar", "bookmarks", "toggle-bookmarks-bar", "extensions", "passwords", "addresses", "payment-methods", "import", "welcome", "settings", "clear-browsing-data", "toggle-gaming-mode", "quit"]],
 ];
 const HOLD_KEYS_FOR = 2 * 60 * 1000; // ms at most that shortcuts are held off while the page takes new keys
 
@@ -407,8 +408,8 @@ export const Settings = {
    * Everything the settings page shows, read afresh from where each is kept.
    *
    * @returns {Promise<object>} by section: general, tabs, privacy, sidebar,
-   *   shortcuts, keyNames, sites, languages, adblock, tracking, panels,
-   *   downloads, newtab, about
+   *   gaming, shortcuts, keyNames, sites, languages, adblock, tracking,
+   *   panels, downloads, newtab, about
    */
   async state() {
     const s = store();
@@ -464,6 +465,7 @@ export const Settings = {
         securityLevel: levelInForce(),
       },
       sidebar: lazy.Sidebar.settings(),
+      gaming: { ...lazy.Gaming.settings(), windows: Services.appinfo.OS === "WINNT", on: lazy.Gaming.state().on, active: lazy.Gaming.state().active, why: lazy.Gaming.state().why, program: lazy.Gaming.state().program }, // (Gaming.sys.mjs)
       shortcuts: this.shortcuts(),
       keyNames: keyNames(),
       sites: await lazy.Sites.siteSettings(),
@@ -512,6 +514,8 @@ export const Settings = {
     if (key.startsWith("sidebar.")) return lazy.Sidebar.set(key.slice("sidebar.".length), value);
     // (Tracking protection's options: TrackingProtection.sys.mjs, "tracking.blockTrackers" and the like.)
     if (key.startsWith("tracking.")) return lazy.TrackingProtection.instance.set(key.slice("tracking.".length), value);
+    // (Gaming mode's: Gaming.sys.mjs, "gaming.cpuLimit" and the like.)
+    if (key.startsWith("gaming.")) return lazy.Gaming.set(key.slice("gaming.".length), value);
     switch (key) {
       case "searchEngine":
         return lazy.Engines.choose(String(value));
@@ -842,6 +846,28 @@ export const Settings = {
         return this.pingDns(a.id, a.address);
       case "dns-dnssec":
         return this.dnsChecksDnssec(a.id, a.address);
+      // Gaming mode turned on or off by hand, and a program it's left out for brought back (Gaming.sys.mjs).
+      case "gaming-on":
+        return lazy.Gaming.turnOn();
+      case "gaming-off":
+        return lazy.Gaming.turnOff();
+      case "gaming-bring-back":
+        return lazy.Gaming.removeProgram("left", a.program);
+      // A program put in one of its lists by hand (`list`: "games", those it
+      // always turns on for, or "left", those it never does): typed, or its
+      // file picked; and one taken out of its games.
+      case "gaming-add-program":
+      case "gaming-pick-program": {
+        let program = String(a.program ?? "");
+        if (type === "gaming-pick-program") {
+          program = await shell.pickFile(Ci.nsIFilePicker.modeOpen, lazy.L10n.t("settings-gaming-pick-title"), { filter: [lazy.L10n.t("settings-gaming-programs"), "*.exe"] });
+          if (!program) return { cancelled: true };
+        }
+        const name = a.list === "left" ? lazy.Gaming.leaveOut(program) : lazy.Gaming.addGame(program);
+        return name ? { ok: true, program: name } : { error: lazy.L10n.t("settings-gaming-not-a-program") };
+      }
+      case "gaming-remove-game":
+        return lazy.Gaming.removeProgram("games", a.program);
       case "reset-button-order":
         store().setSetting("buttonOrder.toolbar", null);
         store().setSetting("buttonOrder.pane", null);

@@ -52,6 +52,26 @@ shell-media-forward =
 shell-media-elsewhere = בחלון אחר
 shell-media-to-sidebar = העברה לסרגל הצד
 shell-media-remove = הסרה מסרגל הכלים
+shell-gaming-off = מצב משחק כבוי
+shell-gaming-off-auto = הוא נדלק מעצמו כשמשחק ממלא את המסך.
+shell-gaming-on-for = מצב משחק פועל עבור { $program }
+shell-gaming-on-by-hand = מצב משחק פועל
+shell-gaming-active = מפנה עכשיו מקום למשחק
+shell-gaming-paused = שום דבר לא מוגבל כל עוד הדפדפן בחזית.
+shell-gaming-turn-on = הפעלה
+shell-gaming-turn-off = כיבוי
+shell-gaming-leave-out = אף פעם לא עבור { $program }
+shell-gaming-settings = הגדרות מצב משחק
+shell-gaming-processor = מעבד
+shell-gaming-memory = זיכרון
+shell-gaming-graphics = כרטיס מסך
+shell-gaming-graphics-memory = זיכרון גרפי
+shell-gaming-of-limit = { $value } מתוך { $limit }
+shell-gaming-measuring = מודד…
+shell-gaming-rested =
+    { $count ->
+       *[other] לשוניות שהועברו למנוחה: { $count }
+    }
 shell-screenshot = צילום מסך
 shell-screenshot-to-address = העברה לשורת הכתובת
 shell-screenshot-remove-address = הסרה משורת הכתובת

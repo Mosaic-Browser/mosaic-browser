@@ -47,6 +47,7 @@ menus-command-payment-methods = 결제 수단
 menus-command-import = 다른 브라우저에서 가져오기
 menus-command-welcome = 둘러보기: { -brand-name }의 기능
 menus-command-toggle-downloads-button = 다운로드 버튼 항상 표시 (켜기/끄기)
+menus-command-toggle-gaming-mode = 게임 모드 (켜기/끄기)
 menus-command-settings = 설정
 menus-command-focus-prompt = 사이트의 질문에 응답 (권한 요청)
 menus-command-clear-browsing-data = 인터넷 사용 기록 삭제…

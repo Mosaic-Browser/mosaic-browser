@@ -161,6 +161,7 @@ export default defineConfig({
           { text: 'Extensions', link: '/browsing/extensions' },
           { text: 'Screenshots and other tools', link: '/browsing/tools' },
           { text: 'Sharing your screen', link: '/browsing/screen-sharing' },
+          { text: 'Gaming mode', link: '/browsing/gaming-mode' },
           { text: 'Languages and spell check', link: '/browsing/languages' },
           { text: 'Appearance and the toolbar', link: '/browsing/appearance' },
         ],

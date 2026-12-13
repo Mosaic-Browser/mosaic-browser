@@ -49,6 +49,27 @@ shell-media-forward =
 shell-media-elsewhere = in einem anderen Fenster
 shell-media-to-sidebar = In die Sidebar verschieben
 shell-media-remove = Aus der Symbolleiste entfernen
+shell-gaming-off = Der Spielmodus ist aus
+shell-gaming-off-auto = Er schaltet sich selbst ein, wenn ein Spiel den Bildschirm füllt.
+shell-gaming-on-for = Der Spielmodus ist an für { $program }
+shell-gaming-on-by-hand = Der Spielmodus ist an
+shell-gaming-active = Macht gerade Platz für Ihr Spiel
+shell-gaming-paused = Solange der Browser im Vordergrund ist, wird nichts begrenzt.
+shell-gaming-turn-on = Einschalten
+shell-gaming-turn-off = Ausschalten
+shell-gaming-leave-out = Nie für { $program }
+shell-gaming-settings = Einstellungen für den Spielmodus
+shell-gaming-processor = Prozessor
+shell-gaming-memory = Arbeitsspeicher
+shell-gaming-graphics = Grafikkarte
+shell-gaming-graphics-memory = Grafikspeicher
+shell-gaming-of-limit = { $value } von { $limit }
+shell-gaming-measuring = Wird gemessen …
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } Tab ruhen gelassen
+       *[other] { $count } Tabs ruhen gelassen
+    }
 shell-screenshot = Ein Bildschirmfoto aufnehmen
 shell-screenshot-to-address = In die Adressleiste verschieben
 shell-screenshot-remove-address = Aus der Adressleiste entfernen

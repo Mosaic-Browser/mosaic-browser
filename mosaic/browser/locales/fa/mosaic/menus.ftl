@@ -47,6 +47,7 @@ menus-command-payment-methods = روش‌های پرداخت
 menus-command-import = وارد کردن از مرورگری دیگر
 menus-command-welcome = خوش آمدید: آنچه { -brand-name } انجام می‌دهد
 menus-command-toggle-downloads-button = همیشه نمایش دکمه بارگیری‌ها (روشن/خاموش)
+menus-command-toggle-gaming-mode = حالت بازی (روشن/خاموش)
 menus-command-settings = تنظیمات
 menus-command-focus-prompt = پاسخ به پرسش یک سایت (درخواست مجوز)
 menus-command-clear-browsing-data = پاک کردن داده‌های مرور…

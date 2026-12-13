@@ -320,6 +320,22 @@ contextBridge.exposeInMainWorld('shell', {
    *   the button is in this view
    */
   openMediaButtonMenu: (rect) => ipcRenderer.send('shell:media-button-menu', rect),
+  /**
+   * The gaming button's menu, under it (`rect`): what gaming mode's doing,
+   * and the browser's readings.
+   *
+   * @param {{ x: number, y: number, width: number, height: number }} rect where
+   *   the button is in this view
+   */
+  openGamingMenu: (rect) => ipcRenderer.send('shell:gaming-menu', rect),
+  /**
+   * The gaming button right-clicked: its menu (to the sidebar, or out of the
+   * strip), under it (`rect`).
+   *
+   * @param {{ x: number, y: number, width: number, height: number }} rect where
+   *   the button is in this view
+   */
+  openGamingButtonMenu: (rect) => ipcRenderer.send('shell:gaming-button-menu', rect),
   /** Reader view's button (in, or out), and translating's (its menu, under it). */
   toggleReader: () => ipcRenderer.send('shell:reader'),
   /**

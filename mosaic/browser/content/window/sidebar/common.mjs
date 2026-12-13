@@ -11,7 +11,7 @@ export const RAIL = 54;
 export const HEADER = 44; // px: a panel's title and buttons; keep in sync with ui/sidebar.css
 export const CHANGED_AFTER = 250; // ms: changes that come together are told of once
 export const HISTORY_PAGE = 120; // the History panel's pages, at first and each "Show more"; keep in sync with ui/sidebar.js
-export const BUILT_IN = ["bookmarks", "history", "downloads", "tabs", "notes"];
+export const BUILT_IN = ["bookmarks", "history", "downloads", "tabs", "notes", "gaming"];
 
 /**
  * The id of the pinned site (or custom panel) that panel `panel` is

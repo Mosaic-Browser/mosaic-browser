@@ -138,6 +138,9 @@ const MENUS = {
   // The media button's list (media.mjs), and its own menu.
   media: { run: "runMediaAction" },
   "media-button": { run: "runMediaButtonAction", close: "quiet" },
+  // The gaming button's menu (gaming.mjs), and its own.
+  gaming: { run: "runGamingAction" },
+  "gaming-button": { run: "runGamingButtonAction", close: "quiet" },
   // The screenshot button's own (tools.mjs).
   "screenshot-button": { run: "runScreenshotButtonAction", close: "quiet" },
   "tab-group": { run: "runTabGroupAction" },

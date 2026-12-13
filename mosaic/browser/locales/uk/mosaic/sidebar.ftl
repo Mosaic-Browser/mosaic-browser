@@ -43,6 +43,7 @@ sidebar-tabs = Вкладки
 sidebar-notes = Нотатки
 sidebar-media = Медіа
 sidebar-media-empty = Нічого не відтворюється.
+sidebar-gaming = Ігровий режим
 sidebar-bookmarks-new-folder = Нова тека
 sidebar-history-all = Відкрити сторінку історії
 sidebar-downloads-all = Відкрити сторінку завантажень

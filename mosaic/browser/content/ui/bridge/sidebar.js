@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('sidebar', {
    */
   onGeometry: (callback) => ipcRenderer.on('sidebar:geometry', (_event, geometry) => callback(geometry)),
   /**
-   * What a panel of its own shows changed: 'bookmarks', 'history', 'downloads', 'tabs', 'notes', 'media'.
+   * What a panel of its own shows changed: 'bookmarks', 'history', 'downloads', 'tabs', 'notes', 'media', 'gaming'.
    *
    * @param {(kind: string) => void} callback
    */
@@ -87,6 +87,23 @@ contextBridge.exposeInMainWorld('sidebar', {
    * @param {number|null} [value=null]
    */
   mediaAct: (key, action, value = null) => ipcRenderer.send('sidebar:media', { key: String(key), action: String(action), value: value === null ? null : Number(value) }),
+  /**
+   * The Gaming mode panel's: what it's doing (status, detail), whether it's
+   * on and making way, the game it's on for, the browser's readings (each
+   * { id, label, value, limit }) and how many tabs it's put to rest
+   * (window/gaming.mjs: gamingPanel). Asking keeps the readings measured a
+   * while.
+   *
+   * @returns {Promise<object|null>}
+   */
+  gaming: () => ipcRenderer.invoke('sidebar:gaming'),
+  /**
+   * Something done in the Gaming mode panel: 'on', 'off', 'leave-out' (never
+   * for this game) or 'settings'.
+   *
+   * @param {string} action
+   */
+  gamingAct: (action) => ipcRenderer.send('sidebar:gaming', String(action)),
   /**
    * The note for `key`, and the sites there are notes for (most recently
    * changed first).

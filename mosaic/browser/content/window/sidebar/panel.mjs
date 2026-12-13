@@ -285,6 +285,8 @@ export const part = {
         return this.everyWindowsTabs();
       case "sidebar:media":
         return this.mediaSessions?.() ?? [];
+      case "sidebar:gaming":
+        return this.gamingPanel?.() ?? null;
       case "sidebar:note":
         return { text: Mosaic.notes.get(String(a ?? "")), sites: Mosaic.notes.sites() };
     }

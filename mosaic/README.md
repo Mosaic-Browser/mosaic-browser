@@ -326,6 +326,45 @@ A browser built for heavy multitasking, and for security, on Firefox:
   `store: false`: never in Firefox's cache), decoded in the sandboxed
   decoder, and kept in memory only while its tab's listed. A Tor tab's never
   is (it would go past Tor): its site's icon instead.
+- **Gaming mode** (`Gaming.sys.mjs`, `gaming.worker.js`,
+  `window/gaming.mjs`; Settings > Gaming mode, `gaming`): while a game
+  runs, the browser makes way for it. It turns on by itself once a program
+  that isn't the browser has filled its screen in front for a few seconds
+  (full screen or borderless: `auto`), and lasts while that program runs,
+  till it's been out of the front for ten minutes; or by hand, till it's
+  turned off by hand (its command, `toggle-gaming-mode`, which has no
+  keys until it's given some; its button's menu; the sidebar's panel;
+  Settings). Two lists of programs' file names, typed or
+  picked as a file: `games`, on the moment one's in front, in a window
+  too; and `left`, never on for. Nothing's limited while the browser's
+  in front. While it isn't: its processes at a lower priority and in
+  Windows' efficiency mode (`yieldCpu`; pages at the lowest, which Task
+  Manager shows as "Efficiency mode", a page that's heard and the
+  browser's own processes a step above, or those at the lowest too:
+  `efficiency`), and, if asked, capped at a share of the whole processor
+  (`cpuLimit`: a job's CPU rate control for each process, its share by
+  what it uses, a heard page's three times over); over a memory limit
+  (`ramLimit`), pages asked to let go of what they can, then tabs out
+  of sight hibernating and sleeping, two at a look, or (`ramHard`)
+  Windows holding the browser to it: each process's working set given a
+  hard maximum, its share of the limit by what it has committed, so the
+  rest goes out of RAM and comes back as it's used; the browser's work on
+  the graphics card at a lower priority (`yieldGpu`), pages drawn at
+  most `frameRate` times a second (`layout.frame_rate`, on Firefox's
+  default branch, so never kept in the profile), and over a limit of
+  graphics memory (`vramLimit`) tabs out of sight sleeping; downloads
+  and torrents under one speed and uploads under another (`downLimit`,
+  `upLimit`). Everything is as it was the moment it's off: each
+  process's priority, efficiency mode and working set as they were, a
+  process started meanwhile (it begins at its parent's lowered priority)
+  put right too. What Windows is asked is all in the worker, off the main
+  thread (js-ctypes: the window in front and its program, each process's
+  processor time and memory, the GPU's counters as Task Manager reads
+  them). Its button in the tab strip, left of the media button, is there
+  while it's on (`button`), with what it's doing and the browser's
+  readings in its menu; the sidebar has a Gaming mode panel if that's
+  turned on (Settings > Sidebar). Never on by itself in a headless
+  browser (the checks').
 - **Picture-in-picture** from a video's right-click menu, and from a tab's
   for a tab with a video (one Firefox counts, as its address bar's button
   would): the video in a window of its own, on top; the same items take it
@@ -745,6 +784,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `tab-groups.mjs` | Tab groups: strip entries kept side by side under a named, coloured label that folds them away; made, added to, renamed, recoloured, ungrouped, closed. |
 | `links.mjs` | Links from other apps: where they open (a normal tab, a sandbox, a private tab, Tor, or asked each time), for the window's takeExternalLinks and Profiles.handleFirstLinks. |
 | `media.mjs` | The media controls: the media button just before the profile's and its list, or the sidebar's Media panel, or neither (Settings > Toolbar); what's done from them (Media.sys.mjs). |
+| `gaming.mjs` | Gaming mode in a window: its button in the tab strip, left of the media button, and its menu; its panel in the sidebar; its commands; and telling Gaming.sys.mjs when the window comes to the front and which of its pages are heard. |
 
 ### `browser/content/modules/`: what's the same for every window
 
@@ -798,6 +838,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Sidebar.sys.mjs` | The sidebar's settings and its pinned sites, for every window. |
 | `Notes.sys.mjs` | The sidebar's notes (one general, one for each site with one), in `mosaic-notes.json`. |
 | `Media.sys.mjs` | Every tab with sound, in every window, for the media controls: Firefox's controller for each, what it plays (its media session), its artwork (fetched with nothing of the user's, kept only in memory, none for a Tor tab); play, pause, previous, next, volume, mute and going to it. |
+| `Gaming.sys.mjs`, `gaming.worker.js` | Gaming mode: when it's on (a full-screen program in front, a listed game, or by hand) and what the browser yields while it isn't in front (processor, memory, graphics card, network), by its settings; and, in the worker, everything asked of Windows for it (the program in front, each process's use, its priority, efficiency mode, processor cap and memory limit set and put back). |
 | `Decoder.sys.mjs` | Pictures from outside (a site's icon, a search engine's logo, a background picture) decoded only in a sandboxed content process of their own, never in the browser's. |
 | `Confine.sys.mjs`, `confine.worker.js` | `tor.exe` and `transmission-daemon.exe` started confined: a restricted, low-integrity token of the browser's own, the folders each may reach granted to it (off the main thread). |
 | `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), and a promise with a time limit (`promises`). |
@@ -1360,7 +1401,8 @@ panes), Keyboard shortcuts, Sidebar, Custom panels, Privacy and security
 (clearing browsing data, ads and trackers, security, secure DNS), Ad
 blocking (the security level, the filter list catalogue, tracking
 protection, the user's own filters), Site settings (on a site's page, the user's own filters that name it, each to remove: ui/pages/settings/sites.js filtersFor), Languages (display
-language, spell check and its languages), Downloads, New tab page, About
+language, spell check and its languages), Downloads, Gaming mode, New tab
+page, About
 Mosaic Browser.
 
 Where Firefox has a setting of its own, it's kept there, as a preference:

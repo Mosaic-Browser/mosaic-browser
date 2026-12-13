@@ -47,6 +47,7 @@ menus-command-payment-methods = Platební metody
 menus-command-import = Importovat z jiného prohlížeče
 menus-command-welcome = Vítejte: co umí { -brand-name }
 menus-command-toggle-downloads-button = Vždy zobrazovat tlačítko stahování (přepnout)
+menus-command-toggle-gaming-mode = Herní režim (přepnout)
 menus-command-settings = Nastavení
 menus-command-focus-prompt = Odpovědět na dotaz serveru (žádost o oprávnění)
 menus-command-clear-browsing-data = Vymazat data prohlížení…

@@ -55,6 +55,29 @@ shell-media-forward =
 shell-media-elsewhere = в іншому вікні
 shell-media-to-sidebar = Перемістити на бічну панель
 shell-media-remove = Прибрати з панелі інструментів
+shell-gaming-off = Ігровий режим вимкнено
+shell-gaming-off-auto = Він вмикається сам, коли гра заповнює екран.
+shell-gaming-on-for = Ігровий режим увімкнено для { $program }
+shell-gaming-on-by-hand = Ігровий режим увімкнено
+shell-gaming-active = Зараз поступається місцем вашій грі
+shell-gaming-paused = Поки браузер на передньому плані, нічого не обмежується.
+shell-gaming-turn-on = Увімкнути
+shell-gaming-turn-off = Вимкнути
+shell-gaming-leave-out = Ніколи для { $program }
+shell-gaming-settings = Налаштування ігрового режиму
+shell-gaming-processor = Процесор
+shell-gaming-memory = Пам’ять
+shell-gaming-graphics = Відеокарта
+shell-gaming-graphics-memory = Відеопам’ять
+shell-gaming-of-limit = { $value } з { $limit }
+shell-gaming-measuring = Вимірювання…
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } вкладку приспано
+        [few] { $count } вкладки приспано
+        [many] { $count } вкладок приспано
+       *[other] { $count } вкладки приспано
+    }
 shell-screenshot = Зробити знімок екрана
 shell-screenshot-to-address = Перемістити в адресний рядок
 shell-screenshot-remove-address = Прибрати з адресного рядка

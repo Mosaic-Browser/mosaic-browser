@@ -43,6 +43,7 @@ sidebar-tabs = ჩანართები
 sidebar-notes = ჩანაწერები
 sidebar-media = მედია
 sidebar-media-empty = არაფერი უკრავს.
+sidebar-gaming = სათამაშო რეჟიმი
 sidebar-bookmarks-new-folder = ახალი საქაღალდე
 sidebar-history-all = ისტორიის გვერდის გახსნა
 sidebar-downloads-all = ჩამოტვირთვების გვერდის გახსნა

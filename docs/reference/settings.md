@@ -104,7 +104,7 @@ See [Splits](/tabs/splits), [Picture-in-picture and video](/tabs/picture-in-pict
 
 ### Panels
 
-Each of the sidebar's own panels, on or off: **Bookmarks**, **History**, **Downloads**, **Tabs**, **Notes**.
+Each of the sidebar's own panels, on or off: **Bookmarks**, **History**, **Downloads**, **Tabs**, **Notes**, and **Gaming mode** (off to begin with).
 
 See [The sidebar](/tabs/sidebar).
 
@@ -283,6 +283,40 @@ See [Languages and spell check](/browsing/languages).
 | **Upload speed** | The most torrents may share at, together: No limit, or a speed |
 
 See [Downloads](/browsing/downloads), [Torrents](/browsing/torrents).
+
+## Gaming mode
+
+At the top, what gaming mode is doing now, with **Turn on** or **Turn off**.
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Turn on for full-screen games** | When another program fills the screen for a few seconds, as games do. It turns off once that program closes, or after 10 minutes away from it. | On |
+
+While it's on, and the browser isn't in front:
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Let the game go first** | The browser runs at a lower priority, in Windows' efficiency mode | On |
+| **Efficiency mode** | How much of the browser runs at the lowest priority, which Task Manager shows as efficiency mode: Pages only, Whole browser while it's silent, or Whole browser | Pages only |
+| **Processor limit** | The most of the processor the browser may use, every core together: No limit, or 5% to 50% | No limit |
+| **Memory limit** | Over it, tabs out of sight are put to rest, the longest unused first: No limit, or 1 GB to 16 GB | No limit |
+| **Hard memory limit** | Windows holds the browser to the memory limit by moving the rest to disk, tabs in use too. Needs a memory limit | Off |
+| **Let the game draw first** | The browser's work on the graphics card waits behind the game's | On |
+| **Graphics memory limit** | Over it, tabs out of sight are put to sleep, the longest unused first: No limit, or 0.5 GB to 8 GB | No limit |
+| **Frame rate** | How often pages are drawn, at most: As often as the screen, or 30 to 120 FPS | 60 FPS |
+| **Download speed** | The most downloads may download at, all together: No limit, or a speed. Torrents keep to it too | No limit |
+| **Upload speed** | The most pages may upload at, all together: No limit, or a speed. Torrents keep to it too | No limit |
+| **Button in the tab strip** | While gaming mode is on, left of the media controls: what it's doing, and how much the browser uses | On |
+| **Panel in the sidebar** | Turn it on or off, and see how much the browser uses while you play (the same as Settings > Sidebar's **Gaming mode**) | Off |
+
+Under **Programs**, two lists of programs by their file names (*game.exe*), each added to by typing a name and choosing **Add**, or with **Choose a file…**:
+
+| List | What it does |
+|---|---|
+| **Programs it always turns on for** | Gaming mode turns on as soon as one of these is in front, in a window too, even with **Turn on for full-screen games** off. Each has **Remove** |
+| **Programs it doesn't turn on for** | Gaming mode never turns on by itself for these. **Never for** in the gaming button's menu adds to it too. Each has **Turn on for it again** |
+
+See [Gaming mode](/browsing/gaming-mode).
 
 ## New tab page
 

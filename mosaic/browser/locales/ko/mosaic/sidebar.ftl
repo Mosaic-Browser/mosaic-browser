@@ -43,6 +43,7 @@ sidebar-tabs = 탭
 sidebar-notes = 메모
 sidebar-media = 미디어
 sidebar-media-empty = 재생 중인 항목이 없습니다.
+sidebar-gaming = 게임 모드
 sidebar-bookmarks-new-folder = 새 폴더
 sidebar-history-all = 기록 페이지 열기
 sidebar-downloads-all = 다운로드 페이지 열기

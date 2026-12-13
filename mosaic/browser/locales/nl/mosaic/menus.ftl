@@ -47,6 +47,7 @@ menus-command-payment-methods = Betaalmethoden
 menus-command-import = Importeren uit een andere browser
 menus-command-welcome = Welkom: wat { -brand-name } doet
 menus-command-toggle-downloads-button = Downloadknop altijd tonen (aan/uit)
+menus-command-toggle-gaming-mode = Gamemodus (aan/uit)
 menus-command-settings = Instellingen
 menus-command-focus-prompt = De vraag van een website beantwoorden (toestemmingsvraag)
 menus-command-clear-browsing-data = Browsegegevens wissen…

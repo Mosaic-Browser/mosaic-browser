@@ -187,6 +187,8 @@ export const part = {
         return a && typeof a === "object" && this.sidebarTabAct(a);
       case "sidebar:media":
         return this.sidebarMediaAct?.(a);
+      case "sidebar:gaming":
+        return this.sidebarGamingAct?.(String(a ?? ""));
       case "sidebar:note":
         return Mosaic.notes.set(String(a ?? ""), String(b ?? ""));
       case "sidebar:download":

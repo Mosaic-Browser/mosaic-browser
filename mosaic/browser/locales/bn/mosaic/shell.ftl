@@ -47,6 +47,26 @@ shell-media-forward =
 shell-media-elsewhere = অন্য উইন্ডোতে
 shell-media-to-sidebar = সাইডবারে নিয়ে যান
 shell-media-remove = টুলবার থেকে সরিয়ে দিন
+shell-gaming-off = গেমিং মোড বন্ধ আছে
+shell-gaming-off-auto = কোনো গেম স্ক্রিন ভরে দিলে এটি নিজে থেকেই চালু হয়।
+shell-gaming-on-for = { $program }-এর জন্য গেমিং মোড চালু আছে
+shell-gaming-on-by-hand = গেমিং মোড চালু আছে
+shell-gaming-active = এখন আপনার গেমকে জায়গা ছেড়ে দিচ্ছে
+shell-gaming-paused = ব্রাউজার সামনে থাকা পর্যন্ত কিছুই সীমিত হয় না।
+shell-gaming-turn-on = চালু করুন
+shell-gaming-turn-off = বন্ধ করুন
+shell-gaming-leave-out = { $program }-এর জন্য কখনও নয়
+shell-gaming-settings = গেমিং মোডের সেটিংস
+shell-gaming-processor = প্রসেসর
+shell-gaming-memory = মেমরি
+shell-gaming-graphics = গ্রাফিক্স কার্ড
+shell-gaming-graphics-memory = গ্রাফিক্স মেমরি
+shell-gaming-of-limit = { $limit }-এর মধ্যে { $value }
+shell-gaming-measuring = মাপা হচ্ছে…
+shell-gaming-rested =
+    { $count ->
+       *[other] বিশ্রামে পাঠানো ট্যাব: { $count }
+    }
 shell-screenshot = স্ক্রিনশট নিন
 shell-screenshot-to-address = ঠিকানা বারে নিয়ে যান
 shell-screenshot-remove-address = ঠিকানা বার থেকে সরিয়ে দিন

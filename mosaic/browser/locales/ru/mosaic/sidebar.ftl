@@ -43,6 +43,7 @@ sidebar-tabs = Вкладки
 sidebar-notes = Заметки
 sidebar-media = Медиа
 sidebar-media-empty = Ничего не воспроизводится.
+sidebar-gaming = Игровой режим
 sidebar-bookmarks-new-folder = Новая папка
 sidebar-history-all = Открыть страницу журнала
 sidebar-downloads-all = Открыть страницу загрузок

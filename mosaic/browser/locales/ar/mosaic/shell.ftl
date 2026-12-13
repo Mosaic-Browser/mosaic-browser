@@ -57,6 +57,26 @@ shell-media-forward =
 shell-media-elsewhere = في نافذة أخرى
 shell-media-to-sidebar = انقله إلى الشريط الجانبي
 shell-media-remove = أزِله من شريط الأدوات
+shell-gaming-off = وضع الألعاب متوقف
+shell-gaming-off-auto = يعمل تلقائيًا عندما تملأ لعبة الشاشة.
+shell-gaming-on-for = وضع الألعاب يعمل لأجل { $program }
+shell-gaming-on-by-hand = وضع الألعاب يعمل
+shell-gaming-active = يفسح المجال للعبتك الآن
+shell-gaming-paused = لا شيء مقيَّد ما دام المتصفح في المقدمة.
+shell-gaming-turn-on = شغّله
+shell-gaming-turn-off = أوقفه
+shell-gaming-leave-out = لا تشغّله لأجل { $program } أبدًا
+shell-gaming-settings = إعدادات وضع الألعاب
+shell-gaming-processor = المعالج
+shell-gaming-memory = الذاكرة
+shell-gaming-graphics = بطاقة الرسوميات
+shell-gaming-graphics-memory = ذاكرة الرسوميات
+shell-gaming-of-limit = { $value } من { $limit }
+shell-gaming-measuring = جارٍ القياس…
+shell-gaming-rested =
+    { $count ->
+       *[other] ألسنة أُخلدت إلى الراحة: { $count }
+    }
 shell-screenshot = التقط لقطة شاشة
 shell-screenshot-to-address = انقله إلى شريط العناوين
 shell-screenshot-remove-address = أزِله من شريط العناوين

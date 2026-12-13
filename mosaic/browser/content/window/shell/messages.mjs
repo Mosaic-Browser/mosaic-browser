@@ -101,6 +101,11 @@ export const part = {
         return this.openMediaMenu?.(this.shellView, a);
       case "shell:media-button-menu":
         return this.openMediaButtonMenu?.(this.shellView, a);
+      // The gaming button, while gaming mode's on: what it's doing, under it (../gaming.mjs).
+      case "shell:gaming-menu":
+        return this.openGamingMenu?.(this.shellView, a);
+      case "shell:gaming-button-menu":
+        return this.openGamingButtonMenu?.(this.shellView, a);
       // The screenshot button (../tools.mjs): a screenshot of the page in front, or its menu.
       case "shell:screenshot": {
         const tab = this.focusedTab();

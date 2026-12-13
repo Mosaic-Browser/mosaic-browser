@@ -57,6 +57,7 @@ shell.onState((next) => {
   renderPanes();
   traceCardRing();
   renderUpdate();
+  renderGaming();
   renderMedia();
   renderProfile();
   renderWindowKind();
@@ -79,6 +80,34 @@ updateButton.addEventListener('click', () => shell.command('install-update'));
 function renderUpdate() {
   updateButton.hidden = !state.update;
   updateButton.dataset.tip = state.update ? t('shell-update-tip', { version: state.update }) : '';
+  renderStripActions();
+}
+
+// Gaming mode (window/gaming.mjs): while it's on, a button left of the media
+// button's, what it's doing and the browser's readings in a menu under it;
+// right-clicked, its own (to the sidebar, or out of the strip).
+const gamingButton = $('gaming');
+gamingButton.addEventListener('click', () => {
+  const r = gamingButton.getBoundingClientRect();
+  shell.openGamingMenu({ x: r.x, y: r.y, width: r.width, height: r.height });
+});
+gamingButton.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  const r = gamingButton.getBoundingClientRect();
+  shell.openGamingButtonMenu({ x: r.x, y: r.y, width: r.width, height: r.height });
+});
+/**
+ * The gaming button from the state: there while gaming mode's on (and its
+ * button's wanted), the game it's on for in its hint.
+ */
+function renderGaming() {
+  const gaming = state.gaming;
+  gamingButton.hidden = !gaming;
+  gamingButton.classList.toggle('active', Boolean(gaming?.active));
+  if (gaming) {
+    gamingButton.dataset.tip = gaming.program ? t('shell-gaming-on-for', { program: gaming.program }) : t('shell-gaming-on-by-hand');
+    gamingButton.setAttribute('aria-label', gamingButton.dataset.tip);
+  }
   renderStripActions();
 }
 

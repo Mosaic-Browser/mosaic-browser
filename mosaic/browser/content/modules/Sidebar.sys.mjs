@@ -44,7 +44,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const SIDES = ["right", "left"];
 const PEEKS = ["always", "splits", "never"]; // (when it comes out at the window's edge)
-const PANELS = ["bookmarks", "history", "downloads", "tabs", "notes"];
+const PANELS = ["bookmarks", "history", "downloads", "tabs", "notes", "gaming"];
+const PANELS_OFF = new Set(["gaming"]); // (off till they're turned on)
 const WIDTH = 380; // px, as it starts
 const MIN_WIDTH = 280;
 const MAX_WIDTH = 900;
@@ -167,7 +168,7 @@ export const Sidebar = {
       autoHide: s.getSetting("sidebar.autoHide", true) !== false,
       shown: s.getSetting("sidebar.shown", false) === true,
       panel: typeof s.getSetting("sidebar.panel", null) === "string" ? s.getSetting("sidebar.panel", null) : null,
-      panels: Object.fromEntries(PANELS.map((p) => [p, panels[p] !== false])),
+      panels: Object.fromEntries(PANELS.map((p) => [p, PANELS_OFF.has(p) ? panels[p] === true : panels[p] !== false])),
     };
   },
 

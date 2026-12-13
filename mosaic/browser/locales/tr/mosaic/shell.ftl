@@ -47,6 +47,27 @@ shell-media-forward =
 shell-media-elsewhere = başka bir pencerede
 shell-media-to-sidebar = Kenar çubuğuna taşı
 shell-media-remove = Araç çubuğundan kaldır
+shell-gaming-off = Oyun modu kapalı
+shell-gaming-off-auto = Bir oyun ekranı kapladığında kendiliğinden açılır.
+shell-gaming-on-for = Oyun modu { $program } için açık
+shell-gaming-on-by-hand = Oyun modu açık
+shell-gaming-active = Şu anda oyununa yer açıyor
+shell-gaming-paused = Tarayıcı öndeyken hiçbir şey sınırlanmaz.
+shell-gaming-turn-on = Aç
+shell-gaming-turn-off = Kapat
+shell-gaming-leave-out = { $program } için hiç açma
+shell-gaming-settings = Oyun modu ayarları
+shell-gaming-processor = İşlemci
+shell-gaming-memory = Bellek
+shell-gaming-graphics = Ekran kartı
+shell-gaming-graphics-memory = Grafik belleği
+shell-gaming-of-limit = { $value } / { $limit }
+shell-gaming-measuring = Ölçülüyor…
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } sekme dinlendirildi
+       *[other] { $count } sekme dinlendirildi
+    }
 shell-screenshot = Ekran görüntüsü al
 shell-screenshot-to-address = Adres çubuğuna taşı
 shell-screenshot-remove-address = Adres çubuğundan kaldır

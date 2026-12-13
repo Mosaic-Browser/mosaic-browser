@@ -55,6 +55,29 @@ shell-media-forward =
 shell-media-elsewhere = v jiném okně
 shell-media-to-sidebar = Přesunout na postranní lištu
 shell-media-remove = Odebrat z lišty nástrojů
+shell-gaming-off = Herní režim je vypnutý
+shell-gaming-off-auto = Zapne se sám, když hra vyplní obrazovku.
+shell-gaming-on-for = Herní režim je zapnutý pro { $program }
+shell-gaming-on-by-hand = Herní režim je zapnutý
+shell-gaming-active = Teď uvolňuje místo vaší hře
+shell-gaming-paused = Dokud je prohlížeč v popředí, nic se neomezuje.
+shell-gaming-turn-on = Zapnout
+shell-gaming-turn-off = Vypnout
+shell-gaming-leave-out = Nikdy pro { $program }
+shell-gaming-settings = Nastavení herního režimu
+shell-gaming-processor = Procesor
+shell-gaming-memory = Paměť
+shell-gaming-graphics = Grafická karta
+shell-gaming-graphics-memory = Grafická paměť
+shell-gaming-of-limit = { $value } z { $limit }
+shell-gaming-measuring = Měření…
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } panel uspán
+        [few] { $count } panely uspány
+        [many] { $count } panelu uspáno
+       *[other] { $count } panelů uspáno
+    }
 shell-screenshot = Pořídit snímek obrazovky
 shell-screenshot-to-address = Přesunout do adresního řádku
 shell-screenshot-remove-address = Odebrat z adresního řádku

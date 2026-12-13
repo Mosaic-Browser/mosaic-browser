@@ -43,6 +43,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   runsCode: "chrome://mosaic/content/modules/DownloadsList.sys.mjs",
   fileIcon: "chrome://mosaic/content/modules/DownloadsList.sys.mjs",
   FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+  Gaming: "chrome://mosaic/content/modules/Gaming.sys.mjs",
   mayFetch: "chrome://mosaic/content/modules/Icons.sys.mjs",
   Native: "chrome://mosaic/content/modules/Native.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -742,8 +743,9 @@ class TorrentsImpl {
 
   /**
    * The settings given the service, if it's running: seeding (SEEDING), the
-   * speed limits (DOWN_LIMIT, UP_LIMIT), DHT and peer exchange on, local peer
-   * discovery and port forwarding off. With download only on (DOWNLOAD_ONLY),
+   * speed limits (DOWN_LIMIT, UP_LIMIT; gaming mode's, Gaming.sys.mjs, while
+   * it's making way for a game, if they're lower), DHT and peer exchange on,
+   * local peer discovery and port forwarding off. With download only on (DOWNLOAD_ONLY),
    * whatever the others say: an upload limit of 0, at which the service
    * gives no peer a piece (a limit of 0 isn't "none" to it), and no seeding.
    */
@@ -751,8 +753,10 @@ class TorrentsImpl {
     if (!this.process) return;
     const only = this.downloadOnly();
     const seeding = only ? "done" : this.seeding();
-    const down = Services.prefs.getIntPref(DOWN_LIMIT, 0);
-    const up = Services.prefs.getIntPref(UP_LIMIT, 0);
+    const gaming = lazy.Gaming.torrentLimits();
+    const lower = (a, b) => (a > 0 && b > 0 ? Math.min(a, b) : a || b);
+    const down = lower(Services.prefs.getIntPref(DOWN_LIMIT, 0), gaming?.down ?? 0);
+    const up = lower(Services.prefs.getIntPref(UP_LIMIT, 0), gaming?.up ?? 0);
     await this.rpc("session_set", {
       seed_ratio_limited: seeding !== "always",
       seed_ratio_limit: SEEDING_RATIO[seeding] ?? 1,

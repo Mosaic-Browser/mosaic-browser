@@ -43,6 +43,7 @@ sidebar-tabs = Panely
 sidebar-notes = Poznámky
 sidebar-media = Média
 sidebar-media-empty = Nic nehraje.
+sidebar-gaming = Herní režim
 sidebar-bookmarks-new-folder = Nová složka
 sidebar-history-all = Otevřít stránku historie
 sidebar-downloads-all = Otevřít stránku stahování

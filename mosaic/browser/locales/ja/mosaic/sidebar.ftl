@@ -43,6 +43,7 @@ sidebar-tabs = タブ
 sidebar-notes = メモ
 sidebar-media = メディア
 sidebar-media-empty = 再生中のものはありません。
+sidebar-gaming = ゲームモード
 sidebar-bookmarks-new-folder = 新しいフォルダー
 sidebar-history-all = 履歴ページを開く
 sidebar-downloads-all = ダウンロードページを開く

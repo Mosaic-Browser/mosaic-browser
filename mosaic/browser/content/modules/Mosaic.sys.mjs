@@ -27,6 +27,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Bookmarks: "chrome://mosaic/content/modules/Bookmarks.sys.mjs",
   Notes: "chrome://mosaic/content/modules/Notes.sys.mjs",
   Media: "chrome://mosaic/content/modules/Media.sys.mjs",
+  Gaming: "chrome://mosaic/content/modules/Gaming.sys.mjs",
   Sidebar: "chrome://mosaic/content/modules/Sidebar.sys.mjs",
   Panels: "chrome://mosaic/content/modules/Panels.sys.mjs",
   Tor: "chrome://mosaic/content/modules/Tor.sys.mjs",
@@ -224,6 +225,14 @@ export const Mosaic = {
     return lazy.Media;
   },
   /**
+   * Gaming mode: the browser making way for a game (Gaming.sys.mjs).
+   *
+   * @type {object}
+   */
+  get gaming() {
+    return lazy.Gaming;
+  },
+  /**
    * Pages from history (History.sys.mjs).
    *
    * @type {object}
@@ -314,6 +323,7 @@ export const Mosaic = {
     lazy.Panels.start().catch((error) => console.error("Mosaic Browser: custom panels", error)); // (the user's own, in the sidebar)
     step("downloads", () => lazy.DownloadsList.instance); // (watching Firefox's downloads from the start)
     step("torrents", () => lazy.Torrents.instance.init()); // (torrents still going from before, going again)
+    step("gaming mode", () => lazy.setTimeout(() => lazy.Gaming.init(), 5000)); // (a game in front looked for, once the browser's up)
     try {
       lazy.SiteFixes.apply();
       lazy.SiteFixes.watchPictures(); // (before any page loads)

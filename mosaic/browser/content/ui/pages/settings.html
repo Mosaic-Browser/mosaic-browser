@@ -66,6 +66,10 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>
       <span data-l10n-id="settings-nav-downloads"></span>
     </a>
+    <a href="#gaming" data-section="gaming">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/></svg>
+      <span data-l10n-id="settings-nav-gaming"></span>
+    </a>
     <a href="#newtab" data-section="newtab">
       <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M8 5.75v4.5M5.75 8h4.5"/></svg>
       <span data-l10n-id="settings-nav-newtab"></span>
@@ -331,6 +335,10 @@
         <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-notes-row" data-l10n-attrs="data-keywords">
           <div class="text"><div class="name" data-l10n-id="settings-sidebar-notes-name"></div><div class="about" data-l10n-id="settings-sidebar-notes-about"></div></div>
           <input type="checkbox" class="toggle" data-setting="sidebar.panel.notes">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-sidebar-gaming-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-sidebar-gaming-name"></div><div class="about" data-l10n-id="settings-sidebar-gaming-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.gaming">
         </label>
       </div>
       <p class="hint" data-needs="sidebar" data-l10n-id="settings-sidebar-hint"><a href="#panels" data-l10n-name="panels"></a></p>
@@ -840,6 +848,175 @@
       </div>
     </section>
 
+    <!-- ---- Gaming mode (Gaming.sys.mjs; settings/gaming.js) ---- -->
+    <section id="gaming" data-l10n-id="settings-section-gaming" data-l10n-attrs="data-title">
+      <h2 data-l10n-id="settings-gaming"></h2>
+      <div class="card">
+        <!-- What it's doing now, and turning it on or off by hand (settings/gaming.js). -->
+        <div class="row" id="gaming-now-row" data-l10n-id="settings-gaming-now-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" id="gaming-now"></div><div class="about" id="gaming-now-detail"></div></div>
+          <button type="button" class="button" id="gaming-turn-on" data-act="gaming-on" data-l10n-id="shell-gaming-turn-on"></button>
+          <button type="button" class="button" id="gaming-turn-off" data-act="gaming-off" data-l10n-id="shell-gaming-turn-off" hidden></button>
+        </div>
+        <label class="row" data-l10n-id="settings-gaming-auto-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-auto-name"></div><div class="about" data-l10n-id="settings-gaming-auto-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="gaming.auto">
+        </label>
+      </div>
+      <p class="hint" data-l10n-id="settings-gaming-hint"></p>
+      <p class="hint" id="gaming-windows-only" data-l10n-id="settings-gaming-windows-only" hidden></p>
+      <h3 data-l10n-id="settings-gaming-processor"></h3>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-gaming-yield-cpu-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-yield-cpu-name"></div><div class="about" data-l10n-id="settings-gaming-yield-cpu-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="gaming.yieldCpu">
+        </label>
+        <!-- How much of the browser goes to the lowest priority with it (Task Manager's "Efficiency mode"). -->
+        <div class="row" data-l10n-id="settings-gaming-efficiency-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-efficiency-name"></div><div class="about" data-l10n-id="settings-gaming-efficiency-about"></div></div>
+          <select class="select" data-setting="gaming.efficiency" data-l10n-id="settings-gaming-efficiency-choice">
+            <option value="0" data-l10n-id="settings-gaming-efficiency-pages"></option>
+            <option value="1" data-l10n-id="settings-gaming-efficiency-quiet"></option>
+            <option value="2" data-l10n-id="settings-gaming-efficiency-all"></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-gaming-cpu-limit-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-cpu-limit-name"></div><div class="about" data-l10n-id="settings-gaming-cpu-limit-about"></div></div>
+          <select class="select" data-setting="gaming.cpuLimit" data-l10n-id="settings-gaming-cpu-limit-choice">
+            <option value="0" data-l10n-id="settings-gaming-none"></option>
+            <option value="5" data-l10n-id="settings-percent" data-l10n-args='{"value":5}'></option>
+            <option value="10" data-l10n-id="settings-percent" data-l10n-args='{"value":10}'></option>
+            <option value="15" data-l10n-id="settings-percent" data-l10n-args='{"value":15}'></option>
+            <option value="20" data-l10n-id="settings-percent" data-l10n-args='{"value":20}'></option>
+            <option value="25" data-l10n-id="settings-percent" data-l10n-args='{"value":25}'></option>
+            <option value="30" data-l10n-id="settings-percent" data-l10n-args='{"value":30}'></option>
+            <option value="40" data-l10n-id="settings-percent" data-l10n-args='{"value":40}'></option>
+            <option value="50" data-l10n-id="settings-percent" data-l10n-args='{"value":50}'></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-gaming-ram-limit-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-ram-limit-name"></div><div class="about" data-l10n-id="settings-gaming-ram-limit-about"></div></div>
+          <select class="select" data-setting="gaming.ramLimit" data-l10n-id="settings-gaming-ram-limit-choice">
+            <option value="0" data-l10n-id="settings-gaming-none"></option>
+            <option value="1" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":1}'></option>
+            <option value="2" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":2}'></option>
+            <option value="3" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":3}'></option>
+            <option value="4" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":4}'></option>
+            <option value="6" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":6}'></option>
+            <option value="8" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":8}'></option>
+            <option value="12" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":12}'></option>
+            <option value="16" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":16}'></option>
+          </select>
+        </div>
+        <!-- The memory limit held by Windows, whatever the tabs do (only with a limit: settings/gaming.js). -->
+        <label class="row" data-l10n-id="settings-gaming-ram-hard-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-ram-hard-name"></div><div class="about" data-l10n-id="settings-gaming-ram-hard-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="gaming.ramHard">
+        </label>
+      </div>
+      <h3 data-l10n-id="settings-gaming-graphics"></h3>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-gaming-yield-gpu-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-yield-gpu-name"></div><div class="about" data-l10n-id="settings-gaming-yield-gpu-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="gaming.yieldGpu">
+        </label>
+        <div class="row" data-l10n-id="settings-gaming-vram-limit-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-vram-limit-name"></div><div class="about" data-l10n-id="settings-gaming-vram-limit-about"></div></div>
+          <select class="select" data-setting="gaming.vramLimit" data-l10n-id="settings-gaming-vram-limit-choice">
+            <option value="0" data-l10n-id="settings-gaming-none"></option>
+            <option value="0.5" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":0.5}'></option>
+            <option value="1" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":1}'></option>
+            <option value="2" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":2}'></option>
+            <option value="3" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":3}'></option>
+            <option value="4" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":4}'></option>
+            <option value="6" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":6}'></option>
+            <option value="8" data-l10n-id="settings-gaming-gigabytes" data-l10n-args='{"size":8}'></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-gaming-frame-rate-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-frame-rate-name"></div><div class="about" data-l10n-id="settings-gaming-frame-rate-about"></div></div>
+          <select class="select" data-setting="gaming.frameRate" data-l10n-id="settings-gaming-frame-rate-choice">
+            <option value="0" data-l10n-id="settings-gaming-frame-rate-screen"></option>
+            <option value="30" data-l10n-id="settings-gaming-frame-rate-value" data-l10n-args='{"rate":30}'></option>
+            <option value="60" data-l10n-id="settings-gaming-frame-rate-value" data-l10n-args='{"rate":60}'></option>
+            <option value="90" data-l10n-id="settings-gaming-frame-rate-value" data-l10n-args='{"rate":90}'></option>
+            <option value="120" data-l10n-id="settings-gaming-frame-rate-value" data-l10n-args='{"rate":120}'></option>
+          </select>
+        </div>
+      </div>
+      <h3 data-l10n-id="settings-gaming-network"></h3>
+      <div class="card">
+        <div class="row" data-l10n-id="settings-gaming-down-limit-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-down-limit-name"></div><div class="about" data-l10n-id="settings-gaming-down-limit-about"></div></div>
+          <select class="select" data-setting="gaming.downLimit" data-l10n-id="settings-gaming-down-limit-choice">
+            <option value="0" data-l10n-id="settings-speed-none"></option>
+            <option value="512" data-l10n-id="settings-speed-kilobytes" data-l10n-args='{"speed":512}'></option>
+            <option value="1024" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":1}'></option>
+            <option value="2048" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":2}'></option>
+            <option value="5120" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":5}'></option>
+            <option value="10240" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":10}'></option>
+            <option value="25600" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":25}'></option>
+            <option value="51200" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":50}'></option>
+          </select>
+        </div>
+        <div class="row" data-l10n-id="settings-gaming-up-limit-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-up-limit-name"></div><div class="about" data-l10n-id="settings-gaming-up-limit-about"></div></div>
+          <select class="select" data-setting="gaming.upLimit" data-l10n-id="settings-gaming-up-limit-choice">
+            <option value="0" data-l10n-id="settings-speed-none"></option>
+            <option value="128" data-l10n-id="settings-speed-kilobytes" data-l10n-args='{"speed":128}'></option>
+            <option value="256" data-l10n-id="settings-speed-kilobytes" data-l10n-args='{"speed":256}'></option>
+            <option value="512" data-l10n-id="settings-speed-kilobytes" data-l10n-args='{"speed":512}'></option>
+            <option value="1024" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":1}'></option>
+            <option value="2048" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":2}'></option>
+            <option value="5120" data-l10n-id="settings-speed-megabytes" data-l10n-args='{"speed":5}'></option>
+          </select>
+        </div>
+      </div>
+      <h3 data-l10n-id="settings-gaming-where"></h3>
+      <div class="card">
+        <label class="row" data-l10n-id="settings-gaming-button-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-button-name"></div><div class="about" data-l10n-id="settings-gaming-button-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="gaming.button">
+        </label>
+        <label class="row" data-needs="sidebar" data-l10n-id="settings-gaming-panel-row" data-l10n-attrs="data-keywords">
+          <div class="text"><div class="name" data-l10n-id="settings-gaming-panel-name"></div><div class="about" data-l10n-id="settings-gaming-panel-about"></div></div>
+          <input type="checkbox" class="toggle" data-setting="sidebar.panel.gaming">
+        </label>
+      </div>
+      <!-- Its two lists of programs, by their files' names: those it always
+           turns on for, and those it never does; each added to by typing a
+           name or picking the file, and taken out of (settings/gaming.js). -->
+      <h3 data-l10n-id="settings-gaming-programs"></h3>
+      <div class="card">
+        <div class="row kept-row" data-l10n-id="settings-gaming-games-row" data-l10n-attrs="data-keywords">
+          <div class="text">
+            <div class="name" id="gaming-games-name" data-l10n-id="settings-gaming-games-name"></div>
+            <div class="about" data-l10n-id="settings-gaming-games-about"></div>
+            <ul class="kept-sites" id="gaming-games" aria-labelledby="gaming-games-name"></ul>
+            <form class="kept-add" id="gaming-games-form" data-list="games" novalidate>
+              <input type="text" class="field" id="gaming-games-program" dir="ltr" maxlength="259" spellcheck="false" autocomplete="off" data-l10n-id="settings-gaming-games-program" aria-describedby="gaming-games-note">
+              <button type="submit" class="button" data-l10n-id="settings-gaming-add"></button>
+              <button type="button" class="button" id="gaming-games-choose" data-l10n-id="settings-gaming-choose"></button>
+            </form>
+            <div class="about error" id="gaming-games-note" role="status"></div>
+          </div>
+        </div>
+        <div class="row kept-row" data-l10n-id="settings-gaming-left-row" data-l10n-attrs="data-keywords">
+          <div class="text">
+            <div class="name" id="gaming-left-name" data-l10n-id="settings-gaming-left"></div>
+            <div class="about" data-l10n-id="settings-gaming-left-about"></div>
+            <ul class="kept-sites" id="gaming-left" aria-labelledby="gaming-left-name"></ul>
+            <form class="kept-add" id="gaming-left-form" data-list="left" novalidate>
+              <input type="text" class="field" id="gaming-left-program" dir="ltr" maxlength="259" spellcheck="false" autocomplete="off" data-l10n-id="settings-gaming-left-program" aria-describedby="gaming-left-note">
+              <button type="submit" class="button" data-l10n-id="settings-gaming-add"></button>
+              <button type="button" class="button" id="gaming-left-choose" data-l10n-id="settings-gaming-choose"></button>
+            </form>
+            <div class="about error" id="gaming-left-note" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ---- New tab page ---- -->
     <section id="newtab" data-l10n-id="settings-section-newtab" data-l10n-attrs="data-title">
       <h2 data-l10n-id="settings-background"></h2>
@@ -920,6 +1097,7 @@
   <script src="settings/tracking.js"></script>
   <script src="settings/spellcheck.js"></script>
   <script src="settings/sites.js"></script>
+  <script src="settings/gaming.js"></script>
   <script src="settings/updates.js"></script>
   <script src="settings/changelog.js"></script>
   <script src="settings/shortcuts.js"></script>

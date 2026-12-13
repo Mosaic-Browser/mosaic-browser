@@ -102,6 +102,19 @@ export const part = {
   },
 
   /**
+   * The tabs gaming mode may put to rest over its memory limits
+   * (Gaming.sys.mjs: relieve), whatever Settings > Tabs says: those out of
+   * sight and not asleep, but none playing sound, pinned or kept awake, as
+   * restTabs has it. (Some can only hibernate: canSleep.)
+   *
+   * @returns {object[]} tabs, each with `hiddenAt`
+   */
+  tabsToRestForGaming() {
+    const shown = new Set(this.geometry.panes.map((p) => p.tabId));
+    return [...this.tabs.values()].filter((tab) => tab.hiddenAt && !this.asleep(tab) && !tab.gtab.soundPlaying && !shown.has(tab.id) && !this.groupForTab(tab.id)?.pinned && !this.keptAwake(tab));
+  },
+
+  /**
    * A split out of sight whose tabs are all asleep lets its panes' bars go
    * too; they're made again when it's shown, pinned if they were.
    */

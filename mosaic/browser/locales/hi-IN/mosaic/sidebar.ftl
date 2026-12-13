@@ -43,6 +43,7 @@ sidebar-tabs = टैब
 sidebar-notes = नोट्स
 sidebar-media = मीडिया
 sidebar-media-empty = कुछ नहीं चल रहा है।
+sidebar-gaming = गेमिंग मोड
 sidebar-bookmarks-new-folder = नया फ़ोल्डर
 sidebar-history-all = इतिहास पृष्ठ खोलें
 sidebar-downloads-all = डाउनलोड पृष्ठ खोलें

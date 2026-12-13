@@ -27,7 +27,7 @@
  */
 const $ = (id) => document.getElementById(id);
 
-const SECTIONS = ['general', 'tabs', 'sidebar', 'panels', 'shortcuts', 'privacy', 'adblock', 'sites', 'languages', 'downloads', 'newtab', 'about'];
+const SECTIONS = ['general', 'tabs', 'sidebar', 'panels', 'shortcuts', 'privacy', 'adblock', 'sites', 'languages', 'downloads', 'gaming', 'newtab', 'about'];
 const BLUR_EVERY = 80; // ms: the new tab page follows the slider this often
 const DAY = 24 * 60 * 60 * 1000;
 const SINCE = { hour: 60 * 60 * 1000, day: DAY, week: 7 * DAY, month: 28 * DAY };

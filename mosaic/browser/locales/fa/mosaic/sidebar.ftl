@@ -43,6 +43,7 @@ sidebar-tabs = زبانه‌ها
 sidebar-notes = یادداشت‌ها
 sidebar-media = رسانه
 sidebar-media-empty = چیزی در حال پخش نیست.
+sidebar-gaming = حالت بازی
 sidebar-bookmarks-new-folder = پوشه جدید
 sidebar-history-all = باز کردن صفحه تاریخچه
 sidebar-downloads-all = باز کردن صفحه بارگیری‌ها

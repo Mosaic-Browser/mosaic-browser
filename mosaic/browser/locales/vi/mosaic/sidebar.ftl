@@ -43,6 +43,7 @@ sidebar-tabs = Thẻ
 sidebar-notes = Ghi chú
 sidebar-media = Phương tiện
 sidebar-media-empty = Không có gì đang phát.
+sidebar-gaming = Chế độ chơi game
 sidebar-bookmarks-new-folder = Thư mục mới
 sidebar-history-all = Mở trang lịch sử
 sidebar-downloads-all = Mở trang tải xuống

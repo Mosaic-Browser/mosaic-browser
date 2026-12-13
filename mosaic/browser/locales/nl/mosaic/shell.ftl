@@ -49,6 +49,27 @@ shell-media-forward =
 shell-media-elsewhere = in een ander venster
 shell-media-to-sidebar = Naar de zijbalk verplaatsen
 shell-media-remove = Uit de werkbalk verwijderen
+shell-gaming-off = Gamemodus staat uit
+shell-gaming-off-auto = Hij gaat vanzelf aan als een game het scherm vult.
+shell-gaming-on-for = Gamemodus staat aan voor { $program }
+shell-gaming-on-by-hand = Gamemodus staat aan
+shell-gaming-active = Maakt nu plaats voor uw game
+shell-gaming-paused = Niets wordt beperkt zolang de browser op de voorgrond staat.
+shell-gaming-turn-on = Aanzetten
+shell-gaming-turn-off = Uitzetten
+shell-gaming-leave-out = Nooit voor { $program }
+shell-gaming-settings = Instellingen voor gamemodus
+shell-gaming-processor = Processor
+shell-gaming-memory = Geheugen
+shell-gaming-graphics = Videokaart
+shell-gaming-graphics-memory = Videogeheugen
+shell-gaming-of-limit = { $value } van { $limit }
+shell-gaming-measuring = Meten…
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } tabblad te ruste gelegd
+       *[other] { $count } tabbladen te ruste gelegd
+    }
 shell-screenshot = Een schermafbeelding maken
 shell-screenshot-to-address = Naar de adresbalk verplaatsen
 shell-screenshot-remove-address = Uit de adresbalk verwijderen

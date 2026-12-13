@@ -47,6 +47,26 @@ shell-media-forward =
 shell-media-elsewhere = სხვა ფანჯარაში
 shell-media-to-sidebar = გვერდით ზოლში გადატანა
 shell-media-remove = ხელსაწყოთა ზოლიდან ამოღება
+shell-gaming-off = სათამაშო რეჟიმი გამორთულია
+shell-gaming-off-auto = ის თავად ირთვება, როცა თამაში მთელ ეკრანს იკავებს.
+shell-gaming-on-for = სათამაშო რეჟიმი ჩართულია: { $program }
+shell-gaming-on-by-hand = სათამაშო რეჟიმი ჩართულია
+shell-gaming-active = ახლა ადგილს უთმობს თქვენს თამაშს
+shell-gaming-paused = სანამ ბრაუზერი წინა პლანზეა, არაფერი იზღუდება.
+shell-gaming-turn-on = ჩართვა
+shell-gaming-turn-off = გამორთვა
+shell-gaming-leave-out = არასოდეს ჩაირთოს: { $program }
+shell-gaming-settings = სათამაშო რეჟიმის პარამეტრები
+shell-gaming-processor = პროცესორი
+shell-gaming-memory = მეხსიერება
+shell-gaming-graphics = ვიდეობარათი
+shell-gaming-graphics-memory = ვიდეომეხსიერება
+shell-gaming-of-limit = { $value } / { $limit }
+shell-gaming-measuring = იზომება…
+shell-gaming-rested =
+    { $count ->
+       *[other] დასვენებული ჩანართები: { $count }
+    }
 shell-screenshot = ეკრანის სურათის გადაღება
 shell-screenshot-to-address = მისამართების ველში გადატანა
 shell-screenshot-remove-address = მისამართების ველიდან ამოღება

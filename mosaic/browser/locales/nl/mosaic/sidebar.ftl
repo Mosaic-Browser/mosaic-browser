@@ -43,6 +43,7 @@ sidebar-tabs = Tabbladen
 sidebar-notes = Notities
 sidebar-media = Media
 sidebar-media-empty = Er wordt niets afgespeeld.
+sidebar-gaming = Gamemodus
 sidebar-bookmarks-new-folder = Nieuwe map
 sidebar-history-all = De geschiedenispagina openen
 sidebar-downloads-all = De downloadpagina openen

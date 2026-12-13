@@ -47,6 +47,7 @@ menus-command-payment-methods = Zahlungsmethoden
 menus-command-import = Aus anderem Browser importieren
 menus-command-welcome = Willkommen: was { -brand-name } kann
 menus-command-toggle-downloads-button = Download-Schaltfläche immer anzeigen (ein/aus)
+menus-command-toggle-gaming-mode = Spielmodus (ein/aus)
 menus-command-settings = Einstellungen
 menus-command-focus-prompt = Frage einer Website beantworten (Berechtigungsanfrage)
 menus-command-clear-browsing-data = Browserdaten löschen…

@@ -29,6 +29,7 @@ const FEATURES = [
   'custom-panels',
   'languages', // and spell check, translation
   'tools', // screenshots, the print dialog, reader view, the task manager, zoom
+  'gaming', // gaming mode: making way for a game, its button, panel and settings
   'history',
   'sessions', // recently closed, saved sessions and splits
   'workspaces',

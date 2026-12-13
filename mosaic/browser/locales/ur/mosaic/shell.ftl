@@ -47,6 +47,26 @@ shell-media-forward =
 shell-media-elsewhere = کسی اور ونڈو میں
 shell-media-to-sidebar = بازو پٹی میں منتقل کریں
 shell-media-remove = اوزار پٹی سے ہٹائیں
+shell-gaming-off = گیمنگ موڈ بند ہے
+shell-gaming-off-auto = جب کوئی گیم اسکرین بھر دے تو یہ خود آن ہو جاتا ہے۔
+shell-gaming-on-for = گیمنگ موڈ { $program } کے لیے آن ہے
+shell-gaming-on-by-hand = گیمنگ موڈ آن ہے
+shell-gaming-active = ابھی آپ کے گیم کے لیے جگہ چھوڑ رہا ہے
+shell-gaming-paused = جب تک براؤزر سامنے ہے، کچھ بھی محدود نہیں ہوتا۔
+shell-gaming-turn-on = آن کریں
+shell-gaming-turn-off = بند کریں
+shell-gaming-leave-out = { $program } کے لیے کبھی نہیں
+shell-gaming-settings = گیمنگ موڈ کی ترتیبات
+shell-gaming-processor = پروسیسر
+shell-gaming-memory = میموری
+shell-gaming-graphics = گرافکس کارڈ
+shell-gaming-graphics-memory = گرافکس میموری
+shell-gaming-of-limit = { $limit } میں سے { $value }
+shell-gaming-measuring = پیمائش ہو رہی ہے…
+shell-gaming-rested =
+    { $count ->
+       *[other] آرام پر بھیجے گئے ٹیبز: { $count }
+    }
 shell-screenshot = اسکرین شاٹ لیں
 shell-screenshot-to-address = پتہ بار میں منتقل کریں
 shell-screenshot-remove-address = پتہ بار سے ہٹائیں

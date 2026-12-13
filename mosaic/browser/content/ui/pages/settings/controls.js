@@ -49,6 +49,7 @@ function render() {
   }
   renderDisplayLanguage();
   renderDns();
+  renderGaming();
   for (const control of document.querySelectorAll('[data-setting]')) {
     const value = VALUES[control.dataset.setting]?.(state);
     if (control.classList.contains('segmented')) {

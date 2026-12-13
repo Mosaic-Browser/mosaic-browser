@@ -43,6 +43,7 @@ sidebar-tabs = Sekmeler
 sidebar-notes = Notlar
 sidebar-media = Medya
 sidebar-media-empty = Hiçbir şey çalmıyor.
+sidebar-gaming = Oyun modu
 sidebar-bookmarks-new-folder = Yeni klasör
 sidebar-history-all = Geçmiş sayfasını aç
 sidebar-downloads-all = İndirmeler sayfasını aç

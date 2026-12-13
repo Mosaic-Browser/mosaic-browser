@@ -47,6 +47,7 @@ menus-command-payment-methods = Metode pembayaran
 menus-command-import = Impor dari peramban lain
 menus-command-welcome = Selamat datang: kemampuan { -brand-name }
 menus-command-toggle-downloads-button = Selalu tampilkan tombol unduhan (aktif/nonaktif)
+menus-command-toggle-gaming-mode = Mode game (aktif/nonaktif)
 menus-command-settings = Pengaturan
 menus-command-focus-prompt = Jawab pertanyaan situs (permintaan izin)
 menus-command-clear-browsing-data = Bersihkan data penjelajahan…

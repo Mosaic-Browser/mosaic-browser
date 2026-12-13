@@ -43,6 +43,7 @@ sidebar-tabs = 分頁
 sidebar-notes = 筆記
 sidebar-media = 媒體
 sidebar-media-empty = 沒有正在播放的內容。
+sidebar-gaming = 遊戲模式
 sidebar-bookmarks-new-folder = 新增資料夾
 sidebar-history-all = 開啟瀏覽紀錄頁面
 sidebar-downloads-all = 開啟下載項目頁面

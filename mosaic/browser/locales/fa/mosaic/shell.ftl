@@ -47,6 +47,26 @@ shell-media-forward =
 shell-media-elsewhere = در پنجره‌ای دیگر
 shell-media-to-sidebar = انتقال به نوار کناری
 shell-media-remove = برداشتن از نوار ابزار
+shell-gaming-off = حالت بازی خاموش است
+shell-gaming-off-auto = وقتی بازی‌ای صفحه را پر کند، خودش روشن می‌شود.
+shell-gaming-on-for = حالت بازی برای { $program } روشن است
+shell-gaming-on-by-hand = حالت بازی روشن است
+shell-gaming-active = اکنون برای بازی شما جا باز می‌کند
+shell-gaming-paused = تا وقتی مرورگر جلوی صفحه است، هیچ چیز محدود نمی‌شود.
+shell-gaming-turn-on = روشن کردن
+shell-gaming-turn-off = خاموش کردن
+shell-gaming-leave-out = هرگز برای { $program }
+shell-gaming-settings = تنظیمات حالت بازی
+shell-gaming-processor = پردازنده
+shell-gaming-memory = حافظه
+shell-gaming-graphics = کارت گرافیک
+shell-gaming-graphics-memory = حافظهٔ گرافیکی
+shell-gaming-of-limit = { $value } از { $limit }
+shell-gaming-measuring = در حال اندازه‌گیری…
+shell-gaming-rested =
+    { $count ->
+       *[other] زبانه‌هایی که به استراحت رفتند: { $count }
+    }
 shell-screenshot = گرفتن عکس صفحه
 shell-screenshot-to-address = انتقال به نوار آدرس
 shell-screenshot-remove-address = برداشتن از نوار آدرس

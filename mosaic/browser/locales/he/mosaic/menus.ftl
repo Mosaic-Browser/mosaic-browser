@@ -47,6 +47,7 @@ menus-command-payment-methods = אמצעי תשלום
 menus-command-import = ייבוא מדפדפן אחר
 menus-command-welcome = ברוכים הבאים: מה אפשר לעשות ב־{ -brand-name }
 menus-command-toggle-downloads-button = הצגה תמידית של כפתור ההורדות (הפעלה/כיבוי)
+menus-command-toggle-gaming-mode = מצב משחק (הפעלה/כיבוי)
 menus-command-settings = הגדרות
 menus-command-focus-prompt = מענה לשאלה של אתר (בקשת הרשאה)
 menus-command-clear-browsing-data = ניקוי נתוני גלישה…

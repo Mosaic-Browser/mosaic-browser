@@ -46,6 +46,8 @@ const GLYPHS = {
   downloads: '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1"/>',
   tabs: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2 6.5h12M6.5 3.5v3"/>',
   notes: '<path d="M4 2.5h5.5l2.5 2.5v8.5H4z"/><path d="M6 7.5h4M6 10h4M6 12.5h2"/>',
+  gaming: '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
+  settings: '<path d="M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z"/><circle cx="8" cy="8" r="2"/>',
   globe: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.9 1.7 1.9 10.3 0 12M8 2c-1.9 1.7-1.9 10.3 0 12"/>',
   folder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
   newFolder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M8 7v4M6 9h4"/>',
@@ -75,6 +77,7 @@ const PANELS = {
   tabs: { title: 'sidebar-tabs', mount: mountTabs, actions: [] },
   notes: { title: 'sidebar-notes', mount: mountNotes, actions: [] },
   media: { title: 'sidebar-media', mount: mountMedia, actions: [] },
+  gaming: { title: 'sidebar-gaming', mount: mountGaming, actions: [{ id: 'settings', tip: 'shell-gaming-settings', glyph: 'settings', run: () => sidebar.gamingAct('settings') }] },
 };
 
 let state = null;
@@ -1390,6 +1393,66 @@ function mountMedia(into) {
     wanted.forEach((el, i) => {
       if (box.children[i] !== el) box.insertBefore(el, box.children[i] ?? null);
     });
+  }
+
+  return { fill };
+}
+
+// ---- Gaming mode ----
+
+/**
+ * Gaming mode (window/gaming.mjs): what it's doing, a button to turn it on
+ * or off, the browser's readings (the processor, memory, the graphics card
+ * and its memory, each against its limit, if it has one), how many tabs
+ * it's put to rest, and, while a game turned it on, leaving that game out.
+ * Asked for again as it changes, while it shows (which keeps the readings
+ * measured).
+ *
+ * @param {HTMLElement} into the panel's body
+ * @returns {{ fill: () => Promise<void> }} `fill()`: asked for and drawn again
+ */
+function mountGaming(into) {
+  const part = (tag, className, parent) => parent.appendChild(Object.assign(document.createElement(tag), { className }));
+  const box = part('div', 'gaming', into);
+  const card = part('div', 'gaming-card', box);
+  part('span', 'gaming-icon', card).append(glyphEl('gaming'));
+  const words = part('div', 'gaming-text', card);
+  const status = part('div', 'gaming-status', words);
+  const detail = part('div', 'gaming-detail', words);
+  const toggle = part('button', 'gaming-toggle', box);
+  toggle.type = 'button';
+  const readings = part('dl', 'gaming-readings', box);
+  const rested = part('div', 'gaming-rested', box);
+  rested.hidden = true;
+  const leave = part('button', 'more gaming-leave', box);
+  leave.type = 'button';
+  leave.hidden = true;
+  let on = false;
+  toggle.addEventListener('click', () => sidebar.gamingAct(on ? 'off' : 'on'));
+  leave.addEventListener('click', () => sidebar.gamingAct('leave-out'));
+
+  async function fill() {
+    const got = await sidebar.gaming();
+    if (shown !== 'gaming' || !box.isConnected || !got) return;
+    on = Boolean(got.on);
+    box.classList.toggle('on', on);
+    box.classList.toggle('active', Boolean(got.active));
+    status.textContent = got.status;
+    detail.textContent = got.detail;
+    detail.hidden = !got.detail;
+    toggle.textContent = t(on ? 'shell-gaming-turn-off' : 'shell-gaming-turn-on');
+    toggle.hidden = !got.windows;
+    readings.replaceChildren(
+      ...got.readings.flatMap((r) => {
+        const name = Object.assign(document.createElement('dt'), { textContent: r.label });
+        const value = Object.assign(document.createElement('dd'), { textContent: r.value ? (r.limit ? t('shell-gaming-of-limit', { value: r.value, limit: r.limit }) : r.value) : t('shell-gaming-measuring') });
+        return [name, value];
+      }),
+    );
+    rested.hidden = !got.rested;
+    if (got.rested) rested.textContent = t('shell-gaming-rested', { count: got.rested });
+    leave.hidden = !got.program;
+    if (got.program) leave.textContent = t('shell-gaming-leave-out', { program: got.program });
   }
 
   return { fill };

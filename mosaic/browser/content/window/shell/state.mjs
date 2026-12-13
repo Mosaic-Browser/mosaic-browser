@@ -289,6 +289,7 @@ export const part = {
       update: null,
       profile: this.profileState?.() ?? null,
       media: this.mediaState?.() ?? null, // (the media button, beside the profile's: ../media.mjs)
+      gaming: this.gamingState?.() ?? null, // (the gaming button, left of the media button's, while gaming mode's on: ../gaming.mjs)
       downloads: Mosaic.downloads?.summary(this.downloadsScope?.(focused) ?? 0) ?? null,
       downloadsPinned: this.downloadsPinned?.() ?? false,
       extensions: this.extensionsState?.(focused) ?? null,

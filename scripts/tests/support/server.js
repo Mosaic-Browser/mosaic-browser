@@ -247,6 +247,33 @@ function serveSignIn() {
       });
       return;
     }
+    // (Gaming mode's speed limits: a file of 8 MB sent over a second or so,
+    // quicker than the limit it's checked against; and an upload taken in,
+    // answered with how much came.)
+    if (request.url.startsWith('/pb-gaming-file')) {
+      const chunk = Buffer.alloc(64 * 1024, 1);
+      let left = 128;
+      response.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': chunk.length * left, 'Content-Disposition': 'attachment; filename="pb-gaming.bin"' });
+      const timer = setInterval(() => {
+        if (response.destroyed || left <= 0) {
+          clearInterval(timer);
+          if (!response.destroyed) response.end();
+          return;
+        }
+        response.write(chunk);
+        left--;
+      }, 10);
+      return;
+    }
+    if (request.url.startsWith('/pb-gaming-upload')) {
+      let bytes = 0;
+      request.on('data', (data) => (bytes += data.length));
+      request.on('end', () => {
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify({ bytes }));
+      });
+      return;
+    }
     if (request.url.startsWith('/pb-fp')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const sent = JSON.stringify({ dnt: request.headers.dnt ?? null, gpc: request.headers['sec-gpc'] ?? null });

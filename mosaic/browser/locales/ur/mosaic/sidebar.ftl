@@ -43,6 +43,7 @@ sidebar-tabs = ٹیبز
 sidebar-notes = نوٹس
 sidebar-media = میڈیا
 sidebar-media-empty = کچھ نہیں چل رہا۔
+sidebar-gaming = گیمنگ موڈ
 sidebar-bookmarks-new-folder = نیا فولڈر
 sidebar-history-all = تاریخ کا صفحہ کھولیں
 sidebar-downloads-all = ڈاؤن لوڈز کا صفحہ کھولیں

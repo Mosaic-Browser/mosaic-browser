@@ -46,6 +46,26 @@ shell-media-forward =
 shell-media-elsewhere = ở cửa sổ khác
 shell-media-to-sidebar = Chuyển sang thanh lề
 shell-media-remove = Bỏ khỏi thanh công cụ
+shell-gaming-off = Chế độ chơi game đang tắt
+shell-gaming-off-auto = Tự bật khi một trò chơi lấp đầy màn hình.
+shell-gaming-on-for = Chế độ chơi game đang bật cho { $program }
+shell-gaming-on-by-hand = Chế độ chơi game đang bật
+shell-gaming-active = Đang nhường chỗ cho trò chơi của bạn
+shell-gaming-paused = Không có gì bị giới hạn khi trình duyệt ở phía trước.
+shell-gaming-turn-on = Bật
+shell-gaming-turn-off = Tắt
+shell-gaming-leave-out = Không bao giờ cho { $program }
+shell-gaming-settings = Cài đặt chế độ chơi game
+shell-gaming-processor = Bộ xử lý
+shell-gaming-memory = Bộ nhớ
+shell-gaming-graphics = Card đồ họa
+shell-gaming-graphics-memory = Bộ nhớ đồ họa
+shell-gaming-of-limit = { $value } / { $limit }
+shell-gaming-measuring = Đang đo…
+shell-gaming-rested =
+    { $count ->
+       *[other] Đã cho { $count } thẻ nghỉ
+    }
 shell-screenshot = Chụp màn hình
 shell-screenshot-to-address = Chuyển vào thanh địa chỉ
 shell-screenshot-remove-address = Bỏ khỏi thanh địa chỉ

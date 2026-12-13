@@ -43,6 +43,7 @@ sidebar-tabs = Schede
 sidebar-notes = Note
 sidebar-media = Multimedia
 sidebar-media-empty = Nessuna riproduzione in corso.
+sidebar-gaming = Modalità gioco
 sidebar-bookmarks-new-folder = Nuova cartella
 sidebar-history-all = Apri la pagina della cronologia
 sidebar-downloads-all = Apri la pagina dei download

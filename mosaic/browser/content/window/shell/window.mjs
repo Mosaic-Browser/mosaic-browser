@@ -175,6 +175,7 @@ export const part = {
     this.stopSidebar?.();
     this.stopTorWatch?.();
     this.stopMedia?.();
+    this.stopGaming?.();
   },
 
   /**

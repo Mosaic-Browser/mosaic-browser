@@ -33,6 +33,10 @@ A notepad, kept as you type:
 - **General**: one note for everything.
 - **This site**: a note of its own for each site, shown beside its page. Open a site to keep a note for it.
 
+### Gaming mode
+
+Off to begin with: turn it on in Settings > Sidebar. What [gaming mode](/browsing/gaming-mode) is doing, a button to turn it on or off, and how much the browser uses now: its processor, memory, graphics card and graphics memory, each against its limit.
+
 ### Media
 
 If you [put the media controls in the sidebar](/tabs/sound-and-media#where-the-controls-are), a **Media** panel lists every tab with sound. Its icon is there only while a tab has sound, or while the panel is open.
@@ -132,7 +136,7 @@ In **Settings > Sidebar**:
 | **Hide its panel when the pointer leaves** | Not pinned, the panel slides away once the pointer has moved off. Off, it stays until its icon is clicked again. |
 | **Show at the window's edge** | **Always**, **In splits** or **Never** |
 | **Its button in a split's corner** | Whether the sidebar's button sits in a split's top corner |
-| **Panels** | Which of Bookmarks, History, Downloads, Tabs and Notes it has |
+| **Panels** | Which of Bookmarks, History, Downloads, Tabs, Notes and Gaming mode it has |
 
 The sidebar's own **Sidebar settings** button goes there.
 

@@ -46,6 +46,26 @@ shell-media-forward =
 shell-media-elsewhere = 在另一個視窗中
 shell-media-to-sidebar = 移至側邊欄
 shell-media-remove = 從工具列移除
+shell-gaming-off = 遊戲模式已關閉
+shell-gaming-off-auto = 遊戲佔滿螢幕時會自動開啟。
+shell-gaming-on-for = 已為 { $program } 開啟遊戲模式
+shell-gaming-on-by-hand = 遊戲模式已開啟
+shell-gaming-active = 正在為你的遊戲讓路
+shell-gaming-paused = 瀏覽器在前景時不做任何限制。
+shell-gaming-turn-on = 開啟
+shell-gaming-turn-off = 關閉
+shell-gaming-leave-out = 不再為 { $program } 開啟
+shell-gaming-settings = 遊戲模式設定
+shell-gaming-processor = 處理器
+shell-gaming-memory = 記憶體
+shell-gaming-graphics = 顯示卡
+shell-gaming-graphics-memory = 顯示記憶體
+shell-gaming-of-limit = { $value } / { $limit }
+shell-gaming-measuring = 正在測量…
+shell-gaming-rested =
+    { $count ->
+       *[other] 已讓 { $count } 個分頁休息
+    }
 shell-screenshot = 擷取畫面
 shell-screenshot-to-address = 移至網址列
 shell-screenshot-remove-address = 從網址列移除

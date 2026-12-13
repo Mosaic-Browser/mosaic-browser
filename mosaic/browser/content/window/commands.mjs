@@ -114,6 +114,8 @@ const RUN = {
   settings: (shell) => shell.openSettingsPage?.(),
   "clear-browsing-data": (shell) => shell.openSettingsPage?.("privacy/clear"),
   "toggle-downloads-button": (shell) => shell.pinDownloads?.(!shell.downloadsPinned()),
+  // Gaming mode (Gaming.sys.mjs) on by hand, or off.
+  "toggle-gaming-mode": () => (Mosaic.gaming.state().on ? Mosaic.gaming.turnOff() : Mosaic.gaming.turnOn()),
   "install-update": () => {},
   // Splits
   "split-right": (shell) => shell.split("row"),
@@ -291,6 +293,7 @@ const POPUP_ELSEWHERE = new Set([
   "clear-browsing-data",
   "bookmarks",
   "toggle-sidebar",
+  "toggle-gaming-mode",
 ]);
 // Those of them for a tab in a sandbox: with no browser's window to open it
 // in, done in a new one (never an ordinary tab in its place).

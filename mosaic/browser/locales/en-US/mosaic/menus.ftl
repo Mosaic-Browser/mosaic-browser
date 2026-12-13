@@ -62,6 +62,7 @@ menus-command-import = Import from another browser
 # The welcome tour's pages.
 menus-command-welcome = Welcome: what { -brand-name } does
 menus-command-toggle-downloads-button = Always show the downloads button (toggle)
+menus-command-toggle-gaming-mode = Gaming mode (toggle)
 menus-command-settings = Settings
 menus-command-focus-prompt = Answer a site’s question (permission prompt)
 menus-command-clear-browsing-data = Clear browsing data…

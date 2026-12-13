@@ -70,6 +70,20 @@ const VALUES = {
   'sidebar.panel.downloads': (s) => s.sidebar.panels.downloads,
   'sidebar.panel.tabs': (s) => s.sidebar.panels.tabs,
   'sidebar.panel.notes': (s) => s.sidebar.panels.notes,
+  'sidebar.panel.gaming': (s) => s.sidebar.panels.gaming,
+  // Gaming mode (Gaming.sys.mjs): each limit 0 for none.
+  'gaming.auto': (s) => s.gaming.auto,
+  'gaming.yieldCpu': (s) => s.gaming.yieldCpu,
+  'gaming.efficiency': (s) => s.gaming.efficiency,
+  'gaming.cpuLimit': (s) => s.gaming.cpuLimit,
+  'gaming.ramLimit': (s) => s.gaming.ramLimit,
+  'gaming.ramHard': (s) => s.gaming.ramHard,
+  'gaming.yieldGpu': (s) => s.gaming.yieldGpu,
+  'gaming.vramLimit': (s) => s.gaming.vramLimit,
+  'gaming.frameRate': (s) => s.gaming.frameRate,
+  'gaming.downLimit': (s) => s.gaming.downLimit,
+  'gaming.upLimit': (s) => s.gaming.upLimit,
+  'gaming.button': (s) => s.gaming.button,
 };
 
 /**

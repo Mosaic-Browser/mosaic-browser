@@ -46,6 +46,26 @@ shell-media-forward =
 shell-media-elsewhere = ในหน้าต่างอื่น
 shell-media-to-sidebar = ย้ายไปที่แถบข้าง
 shell-media-remove = นำออกจากแถบเครื่องมือ
+shell-gaming-off = โหมดเกมปิดอยู่
+shell-gaming-off-auto = จะเปิดเองเมื่อเกมเต็มหน้าจอ
+shell-gaming-on-for = โหมดเกมเปิดอยู่สำหรับ { $program }
+shell-gaming-on-by-hand = โหมดเกมเปิดอยู่
+shell-gaming-active = กำลังหลีกทางให้เกมของคุณ
+shell-gaming-paused = ไม่มีการจำกัดใดๆ ขณะที่เบราว์เซอร์อยู่ด้านหน้า
+shell-gaming-turn-on = เปิด
+shell-gaming-turn-off = ปิด
+shell-gaming-leave-out = ไม่ใช้กับ { $program } อีก
+shell-gaming-settings = การตั้งค่าโหมดเกม
+shell-gaming-processor = หน่วยประมวลผล
+shell-gaming-memory = หน่วยความจำ
+shell-gaming-graphics = การ์ดจอ
+shell-gaming-graphics-memory = หน่วยความจำกราฟิก
+shell-gaming-of-limit = { $value } จาก { $limit }
+shell-gaming-measuring = กำลังวัด…
+shell-gaming-rested =
+    { $count ->
+       *[other] พักแท็บแล้ว { $count } แท็บ
+    }
 shell-screenshot = จับภาพหน้าจอ
 shell-screenshot-to-address = ย้ายไปที่แถบที่อยู่
 shell-screenshot-remove-address = นำออกจากแถบที่อยู่

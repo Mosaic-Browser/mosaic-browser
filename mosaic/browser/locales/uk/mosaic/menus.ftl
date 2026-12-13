@@ -47,6 +47,7 @@ menus-command-payment-methods = Способи оплати
 menus-command-import = Імпортувати з іншого браузера
 menus-command-welcome = Знайомство: що вміє { -brand-name }
 menus-command-toggle-downloads-button = Завжди показувати кнопку завантажень (перемикач)
+menus-command-toggle-gaming-mode = Ігровий режим (перемикач)
 menus-command-settings = Налаштування
 menus-command-focus-prompt = Відповісти на запит сайту (запит дозволу)
 menus-command-clear-browsing-data = Очистити дані перегляду…

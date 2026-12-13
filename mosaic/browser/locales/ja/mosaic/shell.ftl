@@ -46,6 +46,26 @@ shell-media-forward =
 shell-media-elsewhere = 別のウィンドウ
 shell-media-to-sidebar = サイドバーに移動
 shell-media-remove = ツールバーから外す
+shell-gaming-off = ゲームモードはオフです
+shell-gaming-off-auto = ゲームが画面いっぱいに表示されると自動でオンになります。
+shell-gaming-on-for = { $program } のためにゲームモードがオンです
+shell-gaming-on-by-hand = ゲームモードはオンです
+shell-gaming-active = いまゲームを優先しています
+shell-gaming-paused = ブラウザーが前面にある間は何も制限されません。
+shell-gaming-turn-on = オンにする
+shell-gaming-turn-off = オフにする
+shell-gaming-leave-out = { $program } では使わない
+shell-gaming-settings = ゲームモードの設定
+shell-gaming-processor = プロセッサー
+shell-gaming-memory = メモリー
+shell-gaming-graphics = グラフィックカード
+shell-gaming-graphics-memory = グラフィックメモリー
+shell-gaming-of-limit = { $value } / { $limit }
+shell-gaming-measuring = 測定中…
+shell-gaming-rested =
+    { $count ->
+       *[other] { $count } 個のタブを休止
+    }
 shell-screenshot = スクリーンショットを撮影
 shell-screenshot-to-address = アドレスバーに移動
 shell-screenshot-remove-address = アドレスバーから外す

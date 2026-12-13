@@ -46,6 +46,26 @@ shell-media-forward =
 shell-media-elsewhere = 다른 창
 shell-media-to-sidebar = 사이드바로 이동
 shell-media-remove = 도구 모음에서 제거
+shell-gaming-off = 게임 모드가 꺼져 있습니다
+shell-gaming-off-auto = 게임이 화면을 채우면 저절로 켜집니다.
+shell-gaming-on-for = { $program }에 대해 게임 모드가 켜져 있습니다
+shell-gaming-on-by-hand = 게임 모드가 켜져 있습니다
+shell-gaming-active = 지금 게임에 자리를 내주는 중
+shell-gaming-paused = 브라우저가 앞에 있는 동안에는 아무것도 제한되지 않습니다.
+shell-gaming-turn-on = 켜기
+shell-gaming-turn-off = 끄기
+shell-gaming-leave-out = { $program }에서는 사용 안 함
+shell-gaming-settings = 게임 모드 설정
+shell-gaming-processor = 프로세서
+shell-gaming-memory = 메모리
+shell-gaming-graphics = 그래픽 카드
+shell-gaming-graphics-memory = 그래픽 메모리
+shell-gaming-of-limit = { $value } / { $limit }
+shell-gaming-measuring = 측정 중…
+shell-gaming-rested =
+    { $count ->
+       *[other] 탭 { $count }개를 쉬게 함
+    }
 shell-screenshot = 스크린샷 찍기
 shell-screenshot-to-address = 주소 표시줄로 이동
 shell-screenshot-remove-address = 주소 표시줄에서 제거

@@ -43,6 +43,7 @@ sidebar-tabs = แท็บ
 sidebar-notes = บันทึกย่อ
 sidebar-media = สื่อ
 sidebar-media-empty = ไม่มีอะไรกำลังเล่นอยู่
+sidebar-gaming = โหมดเกม
 sidebar-bookmarks-new-folder = โฟลเดอร์ใหม่
 sidebar-history-all = เปิดหน้าประวัติ
 sidebar-downloads-all = เปิดหน้าการดาวน์โหลด

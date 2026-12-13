@@ -21,6 +21,7 @@ settings-nav-adblock = Ad blocking
 settings-nav-sites = Site settings
 settings-nav-languages = Languages
 settings-nav-downloads = Downloads
+settings-nav-gaming = Gaming mode
 settings-nav-newtab = New tab page
 settings-nav-about = About { -brand-name }
 # Each section's name, as the search finds it: its name down the side.
@@ -44,6 +45,8 @@ settings-section-languages =
     .data-title = { settings-nav-languages }
 settings-section-downloads =
     .data-title = { settings-nav-downloads }
+settings-section-gaming =
+    .data-title = { settings-nav-gaming }
 settings-section-newtab =
     .data-title = { settings-nav-newtab }
 settings-section-about =
@@ -387,6 +390,10 @@ settings-sidebar-notes-row =
     .data-keywords = sidebar panel notes notepad
 settings-sidebar-notes-name = Notes
 settings-sidebar-notes-about = A notepad, and a note of its own for each site
+settings-sidebar-gaming-row =
+    .data-keywords = sidebar panel gaming game play
+settings-sidebar-gaming-name = Gaming mode
+settings-sidebar-gaming-about = Turn it on or off, and see how much the browser uses while you play
 # The link goes to the Custom panels section.
 settings-sidebar-hint = Sites pinned to the sidebar keep their page as you left it. Right-click one’s icon for its mobile view, a sign-in of its own, sleeping when unused, or to unpin it. Your own panels are made in <a data-l10n-name="panels">Custom panels</a>.
 
@@ -1221,6 +1228,121 @@ settings-torrent-up-choice =
 settings-speed-none = No limit
 settings-speed-kilobytes = { $speed } KB/s
 settings-speed-megabytes = { $speed } MB/s
+
+## Gaming mode: while a game fills the screen (or it's turned on by hand),
+## the browser makes way for it, and keeps under the limits set here.
+## Whenever the browser itself is in front, nothing is limited.
+
+settings-gaming = Gaming mode
+settings-gaming-now-row =
+    .data-keywords = gaming game games play full screen turn on off
+settings-gaming-auto-row =
+    .data-keywords = gaming game full screen automatic detect start
+settings-gaming-auto-name = Turn on for full-screen games
+settings-gaming-auto-about = When another program fills the screen for a few seconds, as games do. It turns off once that program closes, or after 10 minutes away from it.
+settings-gaming-hint = While it’s on, the browser makes way for your game, within the limits below. Whenever you switch to the browser, nothing is limited, so it’s as quick as ever.
+settings-gaming-windows-only = Gaming mode works on Windows only.
+# A limit's choice for none (the processor's, memory's, the graphics card's).
+settings-gaming-none = No limit
+settings-gaming-processor = Processor and memory
+settings-gaming-yield-cpu-row =
+    .data-keywords = gaming cpu processor priority efficiency mode eco
+settings-gaming-yield-cpu-name = Let the game go first
+settings-gaming-yield-cpu-about = The browser runs at a lower priority, in Windows’ efficiency mode
+settings-gaming-efficiency-row =
+    .data-keywords = gaming efficiency mode eco task manager leaf priority low whole browser
+settings-gaming-efficiency-name = Efficiency mode
+settings-gaming-efficiency-about = How much of the browser runs at the lowest priority, which Task Manager shows as efficiency mode. The whole browser makes more way for the game, but sound and downloads in it may falter.
+settings-gaming-efficiency-choice =
+    .aria-label = Efficiency mode
+settings-gaming-efficiency-pages = Pages only
+settings-gaming-efficiency-quiet = Whole browser, while it’s silent
+settings-gaming-efficiency-all = Whole browser
+settings-gaming-cpu-limit-row =
+    .data-keywords = gaming cpu processor limit cap percent
+settings-gaming-cpu-limit-name = Processor limit
+settings-gaming-cpu-limit-about = The most of the processor the browser may use, every core together. Windows holds it to this.
+settings-gaming-cpu-limit-choice =
+    .aria-label = Processor limit
+settings-gaming-ram-limit-row =
+    .data-keywords = gaming ram memory limit tabs rest sleep
+settings-gaming-ram-limit-name = Memory limit
+settings-gaming-ram-limit-about = Over it, tabs out of sight are put to rest, the longest unused first
+settings-gaming-ram-limit-choice =
+    .aria-label = Memory limit
+settings-gaming-ram-hard-row =
+    .data-keywords = gaming ram memory hard limit cap strict hold disk
+settings-gaming-ram-hard-name = Hard memory limit
+settings-gaming-ram-hard-about = Windows holds the browser to the memory limit by moving the rest to disk, tabs in use too. Video and sound in the browser may stutter while you play, and the browser takes a moment to come back.
+settings-gaming-graphics = Graphics
+settings-gaming-yield-gpu-row =
+    .data-keywords = gaming gpu graphics card priority
+settings-gaming-yield-gpu-name = Let the game draw first
+settings-gaming-yield-gpu-about = The browser’s work on the graphics card waits behind the game’s
+settings-gaming-vram-limit-row =
+    .data-keywords = gaming vram gpu graphics video memory limit
+settings-gaming-vram-limit-name = Graphics memory limit
+settings-gaming-vram-limit-about = Over it, tabs out of sight are put to sleep, the longest unused first
+settings-gaming-vram-limit-choice =
+    .aria-label = Graphics memory limit
+settings-gaming-frame-rate-row =
+    .data-keywords = gaming fps frame rate frames refresh animation
+settings-gaming-frame-rate-name = Frame rate
+settings-gaming-frame-rate-about = How often pages are drawn, at most
+settings-gaming-frame-rate-choice =
+    .aria-label = Frame rate
+settings-gaming-frame-rate-screen = As often as the screen
+# $rate: frames a second.
+settings-gaming-frame-rate-value = { $rate } FPS
+# $size: gigabytes (as 0.5, or 4).
+settings-gaming-gigabytes = { $size } GB
+settings-gaming-network = Network
+settings-gaming-down-limit-row =
+    .data-keywords = gaming download speed limit bandwidth torrent network
+settings-gaming-down-limit-name = Download speed
+settings-gaming-down-limit-about = The most downloads may download at, all together. Torrents keep to it too.
+settings-gaming-down-limit-choice =
+    .aria-label = Download speed while gaming
+settings-gaming-up-limit-row =
+    .data-keywords = gaming upload speed limit bandwidth torrent network
+settings-gaming-up-limit-name = Upload speed
+settings-gaming-up-limit-about = The most pages may upload at, all together. Torrents keep to it too.
+settings-gaming-up-limit-choice =
+    .aria-label = Upload speed while gaming
+settings-gaming-where = Where it shows
+settings-gaming-button-row =
+    .data-keywords = gaming button tab strip toolbar
+settings-gaming-button-name = Button in the tab strip
+settings-gaming-button-about = While gaming mode is on, left of the media controls: what it’s doing, and how much the browser uses
+settings-gaming-panel-row =
+    .data-keywords = gaming sidebar panel
+settings-gaming-panel-name = Panel in the sidebar
+settings-gaming-panel-about = Turn it on or off, and see how much the browser uses while you play
+settings-gaming-left = Programs it doesn’t turn on for
+settings-gaming-bring-back = Turn on for it again
+settings-gaming-programs = Programs
+settings-gaming-games-row =
+    .data-keywords = gaming game program exe app add always windowed borderless list
+settings-gaming-games-name = Programs it always turns on for
+settings-gaming-games-about = Gaming mode turns on as soon as one of these is in front, in a window too, even with “{ settings-gaming-auto-name }” off. Type a program’s file name (game.exe), or choose its file.
+settings-gaming-games-program =
+    .placeholder = game.exe
+    .aria-label = A program it always turns on for
+settings-gaming-add = Add
+settings-gaming-choose = Choose a file…
+settings-gaming-remove = Remove
+# $program: a program’s file name (game.exe).
+settings-gaming-remove-label = Remove { $program }
+settings-gaming-left-row =
+    .data-keywords = gaming program exe app never leave out exclude video player list
+settings-gaming-left-about = Gaming mode never turns on by itself for these, whatever fills the screen: a video player, say. Type a program’s file name, or choose its file.
+settings-gaming-left-program =
+    .placeholder = player.exe
+    .aria-label = A program it doesn’t turn on for
+# $program: a program’s file name (player.exe).
+settings-gaming-bring-back-label = Turn on for { $program } again
+settings-gaming-pick-title = Choose a program
+settings-gaming-not-a-program = That isn’t a program’s file name.
 
 ## New tab page
 

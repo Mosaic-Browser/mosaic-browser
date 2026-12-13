@@ -72,6 +72,8 @@ sidebar-notes = Notes
 # every tab with sound, in every window.
 sidebar-media = Media
 sidebar-media-empty = Nothing is playing.
+# Gaming mode's panel (Settings > Sidebar turns it on).
+sidebar-gaming = Gaming mode
 sidebar-bookmarks-new-folder = New folder
 sidebar-history-all = Open the history page
 sidebar-downloads-all = Open the downloads page

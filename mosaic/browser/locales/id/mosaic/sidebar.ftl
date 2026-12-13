@@ -43,6 +43,7 @@ sidebar-tabs = Tab
 sidebar-notes = Catatan
 sidebar-media = Media
 sidebar-media-empty = Tidak ada yang diputar.
+sidebar-gaming = Mode game
 sidebar-bookmarks-new-folder = Folder baru
 sidebar-history-all = Buka laman riwayat
 sidebar-downloads-all = Buka laman unduhan

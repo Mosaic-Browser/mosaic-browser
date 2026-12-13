@@ -78,6 +78,39 @@ shell-media-elsewhere = in another window
 # the sidebar instead, or nowhere (Settings > Toolbar puts them back).
 shell-media-to-sidebar = Move to sidebar
 shell-media-remove = Remove from toolbar
+# Gaming mode (Settings > Gaming mode): while it's on, the browser makes way
+# for a game. Its button in the tab strip, left of the media controls',
+# shows what it's doing and how much the browser uses (with
+# shell-media-to-sidebar and shell-media-remove in its own menu); so do its
+# panel in the sidebar and its section in Settings. $program: the game's
+# file's name (as game.exe).
+shell-gaming-off = Gaming mode is off
+shell-gaming-off-auto = It turns on by itself when a game fills the screen.
+shell-gaming-on-for = Gaming mode is on for { $program }
+shell-gaming-on-by-hand = Gaming mode is on
+shell-gaming-active = Making way for your game now
+shell-gaming-paused = Nothing is limited while the browser is in front.
+shell-gaming-turn-on = Turn on
+shell-gaming-turn-off = Turn off
+# Not turned on by itself for this program again (Settings > Gaming mode
+# brings it back).
+shell-gaming-leave-out = Never for { $program }
+shell-gaming-settings = Gaming mode settings
+# What the browser uses, all of it together: the processor (every core),
+# memory, the graphics card (its busiest part) and the card's own memory.
+shell-gaming-processor = Processor
+shell-gaming-memory = Memory
+shell-gaming-graphics = Graphics card
+shell-gaming-graphics-memory = Graphics memory
+# A reading and its limit. $value, $limit: each a percentage or a size.
+shell-gaming-of-limit = { $value } of { $limit }
+shell-gaming-measuring = Measuring…
+# $count: tabs out of sight put to rest, to keep under a memory limit.
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } tab put to rest
+       *[other] { $count } tabs put to rest
+    }
 # The screenshot button, if it's put in the toolbar or the address bar
 # (Settings > Toolbar): its hint, and its menu's (with shell-media-remove and
 # sidebar-menu-to-toolbar for the toolbar's): moved to the address bar, or

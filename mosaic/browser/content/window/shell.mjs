@@ -150,6 +150,7 @@ export class Shell {
     this.startResting?.();
     this.startBookmarksBar?.();
     this.startMedia?.();
+    this.startGaming?.();
     this.watchExternalLinks();
     this.focusOnShow();
     this.applyTaskbarGroup?.(); // (on its profile's taskbar button before it's shown)
@@ -348,7 +349,7 @@ export class Shell {
 
 // The window's parts, each adding its methods. (Those in shell/ are the
 // Shell's own, which the window can't do without.)
-const PARTS = ["shell/firefox-tabs", "shell/groups", "shell/tabs", "shell/focus", "shell/going", "shell/window", "shell/messages", "shell/panes", "shell/state", "shell/closing", "shell/sandboxes", "shell/keeping", "commands", "menus", "palette", "address-bar", "tooltips", "previews", "pane-bars", "peek", "link-drops", "kept-sandboxes", "snap", "find", "find-all", "zoom", "sites", "downloads", "extensions", "passwords", "welcome", "resting", "pages", "moving", "permissions", "dialogs", "sidebar/sidebar", "sidebar/place", "sidebar/panel", "sidebar/view", "sidebar/site-pages", "sidebar/pinning", "bookmarks", "bookmarks-bar", "tools", "sessions", "workspaces", "profiles", "tab-groups", "media", "links"];
+const PARTS = ["shell/firefox-tabs", "shell/groups", "shell/tabs", "shell/focus", "shell/going", "shell/window", "shell/messages", "shell/panes", "shell/state", "shell/closing", "shell/sandboxes", "shell/keeping", "commands", "menus", "palette", "address-bar", "tooltips", "previews", "pane-bars", "peek", "link-drops", "kept-sandboxes", "snap", "find", "find-all", "zoom", "sites", "downloads", "extensions", "passwords", "welcome", "resting", "pages", "moving", "permissions", "dialogs", "sidebar/sidebar", "sidebar/place", "sidebar/panel", "sidebar/view", "sidebar/site-pages", "sidebar/pinning", "bookmarks", "bookmarks-bar", "tools", "sessions", "workspaces", "profiles", "tab-groups", "media", "gaming", "links"];
 for (const part of PARTS) {
   try {
     const module = ChromeUtils.importESModule(`chrome://mosaic/content/window/${part}.mjs`, { global: "current" });

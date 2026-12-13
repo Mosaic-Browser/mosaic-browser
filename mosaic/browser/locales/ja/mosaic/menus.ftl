@@ -47,6 +47,7 @@ menus-command-payment-methods = 支払い方法
 menus-command-import = 他のブラウザーからインポート
 menus-command-welcome = ようこそ: { -brand-name } でできること
 menus-command-toggle-downloads-button = ダウンロードボタンを常に表示 (切り替え)
+menus-command-toggle-gaming-mode = ゲームモード (切り替え)
 menus-command-settings = 設定
 menus-command-focus-prompt = サイトからの確認に応答 (許可の確認)
 menus-command-clear-browsing-data = 閲覧データを消去…

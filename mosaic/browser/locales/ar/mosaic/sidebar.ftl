@@ -43,6 +43,7 @@ sidebar-tabs = الألسنة
 sidebar-notes = الملاحظات
 sidebar-media = الوسائط
 sidebar-media-empty = لا شيء قيد التشغيل.
+sidebar-gaming = وضع الألعاب
 sidebar-bookmarks-new-folder = مجلد جديد
 sidebar-history-all = افتح صفحة التأريخ
 sidebar-downloads-all = افتح صفحة التنزيلات

@@ -148,6 +148,7 @@ These are the commands as the palette names them.
 | Settings | <kbd>Ctrl</kbd>+<kbd>,</kbd> |
 | Clear browsing data… | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Delete</kbd> |
 | Task manager: memory and processor use of each tab | |
+| Gaming mode (toggle) | |
 | Exit | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> |
 
 ### More

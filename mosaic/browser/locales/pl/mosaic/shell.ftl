@@ -55,6 +55,29 @@ shell-media-forward =
 shell-media-elsewhere = w innym oknie
 shell-media-to-sidebar = Przenieś na pasek boczny
 shell-media-remove = Usuń z paska narzędzi
+shell-gaming-off = Tryb gry jest wyłączony
+shell-gaming-off-auto = Włącza się sam, gdy gra wypełnia ekran.
+shell-gaming-on-for = Tryb gry jest włączony dla { $program }
+shell-gaming-on-by-hand = Tryb gry jest włączony
+shell-gaming-active = Teraz ustępuje miejsca grze
+shell-gaming-paused = Nic nie jest ograniczane, gdy przeglądarka jest na pierwszym planie.
+shell-gaming-turn-on = Włącz
+shell-gaming-turn-off = Wyłącz
+shell-gaming-leave-out = Nigdy dla { $program }
+shell-gaming-settings = Ustawienia trybu gry
+shell-gaming-processor = Procesor
+shell-gaming-memory = Pamięć
+shell-gaming-graphics = Karta graficzna
+shell-gaming-graphics-memory = Pamięć graficzna
+shell-gaming-of-limit = { $value } z { $limit }
+shell-gaming-measuring = Pomiar…
+shell-gaming-rested =
+    { $count ->
+        [one] { $count } karta uśpiona
+        [few] { $count } karty uśpione
+        [many] { $count } kart uśpionych
+       *[other] { $count } karty uśpione
+    }
 shell-screenshot = Zrób zrzut ekranu
 shell-screenshot-to-address = Przenieś na pasek adresu
 shell-screenshot-remove-address = Usuń z paska adresu
