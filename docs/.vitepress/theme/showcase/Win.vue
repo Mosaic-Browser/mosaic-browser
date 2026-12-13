@@ -6,7 +6,7 @@
 // with a page, or a split's panes. In a split the toolbar fades and the
 // pages slide up over it, and the selected entry is a pill like the tabs, as
 // in the browser. The `over` slot is for what's over the whole window: the
-// pointer, menus.
+// pointer, menus (and, in the gaming scene, the game that fills the screen).
 
 /** A tab in the strip. `icon` is its site's colour (a square favicon). */
 export interface Tab {
@@ -52,6 +52,9 @@ defineProps<{
   /** How many the shields blocked, beside the address (none: not shown). */
   blocked?: number
   shieldPressed?: boolean
+  /** The gaming button in the strip, just before the profile's (there while gaming mode's on). */
+  gaming?: boolean
+  gamingPressed?: boolean
 }>()
 
 const isGroup = (item: Tab | Group): item is Group => 'label' in item
@@ -89,6 +92,9 @@ const isGroup = (item: Tab | Group): item is Group => 'label' in item
         <div class="w-new"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg></div>
       </div>
       <div class="w-end">
+        <span v-if="gaming !== undefined" class="w-game" :class="{ shown: gaming, pressed: gamingPressed }">
+          <svg viewBox="0 0 16 16"><path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z" /><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01" /></svg>
+        </span>
         <span class="w-avatar">A</span>
         <svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg>
         <svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1.5" /></svg>

@@ -368,6 +368,34 @@
   height: 10px;
   stroke-width: 1;
 }
+/* The gaming button, in the accent like the strip's other buttons of its
+   kind: it takes its place as gaming mode turns on. */
+.showcase .w-game {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 0;
+  height: 30px;
+  margin-inline-end: -26px;
+  overflow: hidden;
+  border-radius: 8px;
+  color: var(--w-accent);
+  opacity: 0;
+  transition: width 320ms var(--w-ease), margin 320ms var(--w-ease), opacity 260ms ease, background-color 150ms ease;
+}
+.showcase .w-game.shown {
+  width: 30px;
+  margin-inline-end: -12px;
+  opacity: 1;
+}
+.showcase .w-game.pressed {
+  background: var(--w-hover);
+}
+.showcase .w-end .w-game svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.3;
+}
 .showcase .w-avatar {
   display: grid;
   place-items: center;

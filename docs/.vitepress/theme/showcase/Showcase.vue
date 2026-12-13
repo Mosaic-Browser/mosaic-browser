@@ -5,6 +5,7 @@
 // the scenes), after the browser's own look and with its own words.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
+import GamingScene from './GamingScene.vue'
 import HeroScene from './HeroScene.vue'
 import PaletteScene from './PaletteScene.vue'
 import PeekScene from './PeekScene.vue'
@@ -190,6 +191,21 @@ onBeforeUnmount(() => observer?.disconnect())
         </div>
       </div>
       <div class="f-stage narrow"><VaultScene /></div>
+    </section>
+
+    <!-- Gaming mode -->
+    <section class="feature reveal">
+      <div class="f-text">
+        <p class="kicker">Gaming mode</p>
+        <h2>Out of your game's way</h2>
+        <p>
+          When a game fills the screen, the browser makes way for it: it runs at a lower priority, in Windows' efficiency mode, and its work on the graphics card waits behind the game's. Set limits, too, on the processor, memory, graphics memory, frame rate and network speed it may use while you play. Come back to it and nothing is limited.
+        </p>
+        <div class="f-links">
+          <a :href="withBase('/browsing/gaming-mode')">Gaming mode</a>
+        </div>
+      </div>
+      <div class="f-stage"><GamingScene /></div>
     </section>
 
     <!-- The rest -->
