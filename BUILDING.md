@@ -103,8 +103,9 @@ workflow here built (`.github/workflows/docs.yml`, run with each release:
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages, when asked ([Releasing](#releasing), step 11); a pull request that changes `docs/` is built, not published. | yes |
-| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check` and `npm run check` ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check` ([Working on it](#working-on-it)). | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
+| `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
@@ -388,14 +389,15 @@ The usual round:
 3. Close every window of the build, and start it again (`npm run run`, or
    the desktop shortcut, which starts the same build with the same
    profile). A running browser keeps the code it started with.
-4. `npm run format`, `npm run check`, then `npm test` (headless), before
-   committing. The format lays the code out one way (seconds); the check
-   reads it without running it (seconds); the test starts a build of its
-   own, on a profile of its own, so it's fine to leave yours open. GitHub
-   runs the first two itself on every push to `main` and every pull request
+4. `npm run format`, `npm run lint`, `npm run check`, then `npm test`
+   (headless), before committing. The format lays the code out one way
+   (seconds); the lint and the check read it without running it (seconds
+   each); the test starts a build of its own, on a profile of its own, so
+   it's fine to leave yours open. GitHub runs the first three itself on
+   every push to `main` and every pull request
    (`.github/workflows/checks.yml`: `npm run format:check`, which changes
-   nothing, and `npm run check`), and marks the commit with how they went;
-   the test it doesn't run, so that one is always yours.
+   nothing, `npm run lint` and `npm run check`), and marks the commit with
+   how they went; the test it doesn't run, so that one is always yours.
 5. `npm run l10n` if you changed any text.
 6. Commit, and push:
 
@@ -435,7 +437,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 
 | Command | What it does |
 |---|---|
-| `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
+| `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, ESLint, the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
 | `npm run sync` | Firefox at the release in `package.json`, in `src/`: cloned, or moved to that release if it's at another (`git fetch --depth 1 origin tag <tag>`, then `git checkout --force`). Then our code: `src/mosaic` made a link to `mosaic/` if it isn't one. Then our patches. Run again after changing the release. |
 | `npm run patches` | Our patches (`mosaic/patches/*.patch`: six: four the installer's, one the launcher of programs we start, one picture-in-picture's) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
 | `npm run bootstrap` | mach's own setup, without questions: clang, Rust, the Windows SDK and the rest, into `%USERPROFILE%\.mozbuild`. Only needed for a `dev` build, or when mach asks for it. |
@@ -448,6 +450,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run run -- <name> --profile <p>` | Build `<name>` with `profile-<p>/`, made if it isn't there. |
 | `npm run run -- artifact --profile test --marionette` | Drivable from outside by `scripts/drive.js` and `scripts/keys.js` (on port 2828). |
 | `npm run check` | Our code read, not run (`scripts/check.js`): every script and module parses; Firefox would read every pref of our preference file (`mosaic/branding/pref/`, read by Firefox's own parser, which leaves a pref it can't read at Firefox's default without saying so); in our code's modules and in each view, no name is used that isn't defined, and nothing imported, or defined at a module's top and not exported, goes unused; and what a module takes from another of ours by name is something that one exports. Seconds; nothing is built or started. |
+| `npm run lint` | Our code read by ESLint (`eslint.config.js`), with a narrow set of rules: its recommended ones (a key twice in an object, code after a `return`, a condition that's always the same, a name declared in a function and never used), less those that don't fit how this code is written, each with why in that file. Not for names that aren't there (`npm run check` knows what a view's scripts share and what Firefox gives a module; ESLint doesn't), nor the layout (Prettier's). Not the bundled libraries or Firefox's preference file. Seconds; fails if it finds anything. |
 | `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand, nor Firefox's preference file (`mosaic/branding/pref/`: named `.js` but not JavaScript, and Firefox drops a pref Prettier has wrapped). Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
 | `npm test` | The smoke test, on the artifact build. Always with `MOZ_HEADLESS=1` ([The smoke test](#the-smoke-test)). `-- dev`: another build, if it has a `firefox.exe` (a dev build makes only `mosaic.exe`: give that with `--exe`); `-- --keep`: left running afterwards; `-- --exe <path>`: another program (a package's `mosaic.exe`, unpacked); `-- --feature <name>`: one feature's checks (its file in `scripts/tests/`); `-- --only <text>`: the checks whose names have it. |
 | `npm run coverage` | The smoke test with the engine counting what it runs, then how much of our code the checks ran, and which functions never did ([What the checks run of our code](#what-the-checks-run-of-our-code)). `npm test`'s options, and headless as it is; `-- --report`: the report again, of the last run. |

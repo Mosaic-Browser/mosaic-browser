@@ -3,7 +3,7 @@
  * What the command palette (ui/overlay.*) is given to talk to its window, through the bridge (bridge.js).
  */
 {
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('palette', {
     /**
      * The palette opened: under a menu button (`options.anchor`: the button's

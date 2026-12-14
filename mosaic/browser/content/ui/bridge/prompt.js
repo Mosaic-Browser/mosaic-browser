@@ -5,7 +5,7 @@
 {
   // The API a site's question uses (ui/prompt.*; asked and answered in
   // window/permissions.mjs). (Not window.prompt: that's taken.)
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('promptBar', {
     /**
      * A question to lay out (and say how tall it came out: size), then to

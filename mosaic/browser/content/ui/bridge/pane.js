@@ -4,7 +4,7 @@
  */
 {
   // The API a pane bar (the per-pane tab bar and address bar in a split) uses.
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   /**
    * A message to the window from this pane's bar (window/pane-bars.mjs:
    * handlePaneMessage, which knows whose bar it is).

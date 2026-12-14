@@ -5,9 +5,7 @@
  * ask questions or measure what fingerprinting varies, filter lists, a
  * release of ours to update to, torrents and their web seed.
  */
-const fs = require('node:fs');
 const http = require('node:http');
-const path = require('node:path');
 const { SIGN_IN_PORT, SIGN_IN, FAKE_INSTALLER, FAKE_INSTALLER_BODY, SIGNER, NOT_SIGNER } = require('./common');
 
 let dnsAsked = 0; // (how many times /pb-dns-sometimes was asked for it)

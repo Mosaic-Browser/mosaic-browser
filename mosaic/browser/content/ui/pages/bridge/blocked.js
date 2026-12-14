@@ -3,7 +3,7 @@
  * What the warning page (pages/blocked.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
 {
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('safety', {
     /** Back where the user was before the warning (or to a new tab page). */
     goBack: () => ipcRenderer.send('safety', 'back'),

@@ -1,8 +1,8 @@
 # Our code read, not run, on every push to main and every pull request: laid
-# out as Prettier lays it out (npm run format:check), and every script and
-# module parsing, with every name it uses there, and our preference file as
-# Firefox reads it (npm run check). Seconds each; neither needs Firefox, only
-# npm's packages. What they can't find is still the smoke test's (npm test),
+# out as Prettier lays it out (npm run format:check), without the slips ESLint
+# looks for (npm run lint), and every script and module parsing, with every
+# name it uses there, and our preference file as Firefox reads it (npm run
+# check). Seconds each; none needs Firefox, only npm's packages. What they can't find is still the smoke test's (npm test),
 # which needs a build and is run by hand (BUILDING.md: Working on it).
 name: Checks
 
@@ -35,5 +35,7 @@ jobs:
       - run: npm ci
       - name: Laid out as Prettier lays it out
         run: npm run format:check
+      - name: None of the slips ESLint looks for
+        run: npm run lint
       - name: Everything parses, every name is there
         run: npm run check

@@ -4,7 +4,7 @@
  */
 {
   // The API the right-click menus use.
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   /**
    * A message to the window about the menu that's open (window/menus.mjs:
    * handleMenuMessage).

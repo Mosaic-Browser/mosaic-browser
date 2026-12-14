@@ -10,7 +10,6 @@
  * which anyone can do). Here, off the main thread: Windows'
  * question waits for its answer. (js-ctypes, as Native.sys.mjs.)
  */
-/* eslint-env worker */
 /* global ctypes */
 
 const PROVIDER = "Microsoft Passport Key Storage Provider";

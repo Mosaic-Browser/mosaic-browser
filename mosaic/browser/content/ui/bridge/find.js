@@ -5,7 +5,7 @@
 {
   // The API the find bar uses (ui/find.*; the browser searches:
   // window/find.mjs).
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('findBar', {
     /**
      * Opened; with the last search, to start from, and whether every match

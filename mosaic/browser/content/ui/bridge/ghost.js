@@ -5,7 +5,7 @@
 {
   // The API the drag ghost (the copy of a tab that follows the pointer while
   // it's dragged) uses. It only listens.
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('ghost', {
     /**
      * A tab's drag has begun: the copy of it to draw, `info` (the tab as it
