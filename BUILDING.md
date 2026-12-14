@@ -104,6 +104,7 @@ workflow here built (`.github/workflows/docs.yml`, run with each release:
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages, when asked ([Releasing](#releasing), step 11); a pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check` and `npm run check` ([Working on it](#working-on-it)). | yes |
+| `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
