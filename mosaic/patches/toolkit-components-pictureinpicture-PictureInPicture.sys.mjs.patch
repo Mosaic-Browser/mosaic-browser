@@ -1,0 +1,19 @@
+diff --git a/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs b/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs
+index 08c6951218..4a8ef46392 100644
+--- a/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs
++++ b/toolkit/components/pictureinpicture/PictureInPicture.sys.mjs
+@@ -1313,7 +1313,13 @@ export var PictureInPicture = {
+ 
+     // If the window is Private the icon will have already been set when
+     // it was opened.
+-    if (Services.appinfo.OS == "WINNT" && !isPrivate) {
++    // Mosaic Browser: not when headless (npm test): setWindowIconNoData takes
++    // the widget for an nsWindow and writes past the end of a headless one.
++    if (
++      Services.appinfo.OS == "WINNT" &&
++      !isPrivate &&
++      !Cc["@mozilla.org/gfx/info;1"].getService(Ci.nsIGfxInfo).isHeadless
++    ) {
+       lazy.WindowsUIUtils.setWindowIconNoData(pipWindow);
+     }
+ 

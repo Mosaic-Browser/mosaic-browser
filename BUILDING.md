@@ -327,7 +327,7 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
    npm.cmd run patches
    ```
 
-   It should say `Patches: 5 (0 put on now, 5 on already).`
+   It should say `Patches: 6 (0 put on now, 6 on already).`
 
 5. Optionally, set up the build folder without building, to see that mach
    and MozillaBuild work (the build does this itself anyway):
@@ -430,7 +430,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 |---|---|
 | `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
 | `npm run sync` | Firefox at the release in `package.json`, in `src/`: cloned, or moved to that release if it's at another (`git fetch --depth 1 origin tag <tag>`, then `git checkout --force`). Then our code: `src/mosaic` made a link to `mosaic/` if it isn't one. Then our patches. Run again after changing the release. |
-| `npm run patches` | Our patches (`mosaic/patches/*.patch`: five: four the installer's, one the launcher of programs we start) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
+| `npm run patches` | Our patches (`mosaic/patches/*.patch`: six: four the installer's, one the launcher of programs we start, one picture-in-picture's) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
 | `npm run bootstrap` | mach's own setup, without questions: clang, Rust, the Windows SDK and the rest, into `%USERPROFILE%\.mozbuild`. Only needed for a `dev` build, or when mach asks for it. |
 | `npm run configure -- <name>` | The build folder for `<name>` set up (`mach configure`), nothing built. Leave out `<name>` for the artifact build. |
 | `npm run build` | The artifact build (`src/obj-artifact`), then Tor, Transmission and the language packs into it, and `mosaic.exe`. |
@@ -1167,7 +1167,7 @@ Look for where its id is built before deleting one from that list.
 
 ## Changing Firefox itself
 
-Almost nothing of Firefox's is changed: five patches, four of them the
+Almost nothing of Firefox's is changed: six patches, four of them the
 installer's (below). Firefox builds our branding
 folder, which brings in the rest of our code, and Firefox starts our code
 itself, from its own startup categories (`mosaic/browser/Mosaic.manifest`),
@@ -1181,7 +1181,7 @@ unless it's on already; one that no longer fits (Firefox changed there)
 stops it, saying which, to be redone by hand. `npm run sync` puts them on
 too.
 
-The five there are:
+The six there are:
 
 - `browser-installer-windows-nsis-installer.nsi.patch`: the installer's
   window has our icon (the branding's `firefox64.ico`, not the setup box),
@@ -1217,6 +1217,16 @@ The five there are:
   refused, saying so; where either can't be confined at all it isn't
   started, never with all the browser has. `mosaic.helpers.confined` false
   starts both as before.
+- `toolkit-components-pictureinpicture-PictureInPicture.sys.mjs.patch`:
+  Firefox's picture-in-picture doesn't set its window's icon in a headless
+  browser (`npm test`'s). The call (`setWindowIconNoData`,
+  `widget/windows/WindowsUIUtils.cpp`) takes any window's widget for
+  Windows' own kind (`nsWindow`); a headless window's is a smaller one, so
+  the two icons were written past its end, over the start of whatever was
+  next in memory, and the browser exited (0xC0000005) somewhere else a
+  moment later: in about half the runs that opened picture-in-picture. A
+  window that's shown is unchanged. Firefox's own bug, to be dropped when
+  the release we're on has it fixed.
 
 ### Making or changing a patch
 
@@ -2271,7 +2281,7 @@ mosaic/
     branding.nsi               the installer's names
   build/                       mozconfig.common, mozconfig.artifact, mozconfig.dev
   installer/                   Setup.cs, Setup.xaml, Uninstall.cs, app.manifest: our installer and uninstaller
-  patches/                     our five patches to Firefox (its installer, its launcher of programs)
+  patches/                     our six patches to Firefox (its installer, its launcher of programs, its picture-in-picture)
   tools/                       branding.ps1, the logo
   browser/
     Mosaic.manifest          how Firefox starts our code

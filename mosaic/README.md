@@ -30,7 +30,7 @@ This folder (`mosaic/` of
 [Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser),
 branch `main`) is Mosaic Browser's own code: the interface and everything
 behind it, the branding, our defaults for Firefox's settings, the installer,
-our five patches to Firefox (its installer; its launcher of programs), and the mozconfigs. It isn't built
+our six patches to Firefox (its installer; its launcher of programs; its picture-in-picture), and the mozconfigs. It isn't built
 on its own: the repository's scripts fetch Firefox at the release we're on
 into `src/`, link this folder in as `src/mosaic`, and build the two
 together. [`BUILDING.md`](../BUILDING.md) is the full guide, step by step:
@@ -81,7 +81,7 @@ Where things are (more in [What's where](#whats-where)):
 | `browser/locales/` | The interface's text: English and 25 more languages |
 | `branding/` | Icons, names, and `pref/firefox-branding.js`: our defaults for Firefox's settings, and `mosaic.version` |
 | `installer/` | Our installer and uninstaller (C#, built by the repository's `npm run package`) |
-| `patches/` | Our five patches to Firefox: four to its installer, one to its launcher of programs (Subprocess: a token to start Tor and Transmission with, Confine.sys.mjs) (put on by `npm run sync` and `npm run patches`) |
+| `patches/` | Our six patches to Firefox: four to its installer, one to its launcher of programs (Subprocess: a token to start Tor and Transmission with, Confine.sys.mjs), one to its picture-in-picture (no window icon set in a headless browser, where setting it writes past the window's memory) (put on by `npm run sync` and `npm run patches`) |
 | `build/` | The mozconfigs: `artifact` (the one we use), `dev` |
 | `tools/` | `branding.ps1`, which makes `branding/` from the logo |
 
@@ -653,7 +653,7 @@ installer/
   Setup.cs, Setup.xaml      the installer people see: our window, Firefox's installer run silently inside it (Windows' own DLLs loaded from System32 alone: never one left beside it in Downloads)
   Uninstall.cs              the installed copy's uninstaller: our window, Firefox's run silently, and the data deleted if asked (started by Windows with an administrator's rights, for a copy installed for everyone: nothing run from, or unpacked into, a folder the user's programs can write to, and no data deleted as another account; the data deleted and the lists rewritten by handle, `ByHandle`, never through a link or by a path that could be pointed elsewhere meanwhile: the repository's `npm run uninstaller-check`)
   app.manifest              run as the user, made for Windows 10 and 11
-patches/                    our five patches to Firefox (installer; Subprocess) (the repository's npm run patches)
+patches/                    our six patches to Firefox (installer; Subprocess; picture-in-picture) (the repository's npm run patches)
 browser/
   moz.build, jar.mn         our code into the build, as chrome://mosaic/content/
   Mosaic.manifest         Firefox's startup categories, for us
@@ -1506,8 +1506,8 @@ user's.
   Nothing we do should leave a window or page broken when it fails: catch,
   say so, and carry on.
 - **Almost no patches.** Everything is done from outside Firefox's files,
-  but for five small patches (four to its installer, one to its launcher of
-  programs: `patches/`). If something
+  but for six small patches (four to its installer, one to its launcher of
+  programs, one to its picture-in-picture: `patches/`). If something
   else truly can't be, a patch goes there too (`BUILDING.md`,
   Changing Firefox itself: how to make one), kept to a few lines.
 - **Comments** say what something is and why, as the code around them does.
