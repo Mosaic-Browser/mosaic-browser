@@ -88,9 +88,9 @@ GitHub for its latest one (`Updates.sys.mjs`: `REPO`), without signing in.
 The documentation for users is a site of its own,
 <https://mosaic-browser.github.io/mosaic-browser/>: its pages are in
 `docs/` (one page for each feature, written for users: nothing of how the
-browser is built), VitePress builds them, and GitHub Pages serves what was
-built from this repository's `gh-pages` branch
-([Releasing](#releasing), step 11).
+browser is built), VitePress builds them, and GitHub Pages serves what a
+workflow here built (`.github/workflows/docs.yml`, run with each release:
+[Releasing](#releasing), step 11). No branch holds the built site.
 
 ### What's where in this folder
 
@@ -102,6 +102,7 @@ built from this repository's `gh-pages` branch
 | `pages/` | Pages to try a build with by hand (`npm run pages`): sharing a screen or a window. | yes |
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
+| `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages, when asked ([Releasing](#releasing), step 11); a pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check` and `npm run check` ([Working on it](#working-on-it)). | yes |
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
@@ -460,7 +461,6 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run sign` | After `npm run package`: its `SHA256SUMS` signed (`SHA256SUMS.sig`), asking the passphrase. `-- --spare <file>`: with the spare key. |
 | `npm run docs:dev` | The documentation site on this computer (http://localhost:5173/mosaic-browser/), each page again as it's saved, until Ctrl+C. First, once: `npm install` in `docs/` (VitePress, a package of its own there). |
 | `npm run docs:build` | The site built, into `docs/.vitepress/dist/`: stops on a link to a page that isn't there. `npm run docs:preview` serves what was built. |
-| `npm run docs:publish` | The site built and pushed to this repository's `gh-pages` branch, one more commit on it, which GitHub Pages serves (`scripts/publish-docs.mjs`). `-- --dry`: built and committed in a temporary folder, nothing pushed. |
 
 The build and the package run below normal priority, so the computer stays
 usable while they do.
@@ -1834,15 +1834,19 @@ Firefox version in the installer's name.
     npm run docs:dev       # the site on this computer, to read it through
     ```
 
-    Commit and push the pages on `main`, and publish them:
+    Get the pages into `main` (a pull request: one that changes `docs/`
+    is built on GitHub too, which stops on a link to a missing page), and
+    publish them from there:
 
     ```powershell
-    npm run docs:publish   # builds, and pushes one more commit to gh-pages
+    gh workflow run docs.yml             # builds main's pages on GitHub and publishes them
+    gh run list --workflow docs.yml --limit 3
     ```
 
-    (`npm run docs:publish -- --dry` builds and commits in a temporary
-    folder and pushes nothing.) GitHub Pages takes a minute or so to serve
-    what was pushed.
+    (Or on GitHub: Actions > Documentation > Run workflow, on `main`.
+    `.github/workflows/docs.yml`: the site goes to GitHub Pages straight
+    from that run, with no branch of built pages in between; Settings >
+    Pages has "GitHub Actions" as its source.) It takes a minute or two.
 
 ### Release notes
 
