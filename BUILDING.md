@@ -89,8 +89,9 @@ The documentation for users is a site of its own,
 <https://mosaic-browser.github.io/mosaic-browser/>: its pages are in
 `docs/` (one page for each feature, written for users: nothing of how the
 browser is built), VitePress builds them, and GitHub Pages serves what a
-workflow here built (`.github/workflows/docs.yml`, run with each release:
-[Releasing](#releasing), step 11). No branch holds the built site.
+workflow here built (`.github/workflows/docs.yml`: by itself, whenever a
+change to `docs/` reaches `main`; [Releasing](#releasing), step 11). No
+branch holds the built site.
 
 ### What's where in this folder
 
@@ -102,7 +103,7 @@ workflow here built (`.github/workflows/docs.yml`, run with each release:
 | `pages/` | Pages to try a build with by hand (`npm run pages`): sharing a screen or a window. | yes |
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
-| `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages, when asked ([Releasing](#releasing), step 11); a pull request that changes `docs/` is built, not published. | yes |
+| `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check` ([Working on it](#working-on-it)). | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
@@ -1848,18 +1849,27 @@ Firefox version in the installer's name.
     ```
 
     Get the pages into `main` (a pull request: one that changes `docs/`
-    is built on GitHub too, which stops on a link to a missing page), and
-    publish them from there:
+    is built on GitHub too, which stops on a link to a missing page).
+    GitHub publishes them by itself once they're there, in a minute or
+    two (`.github/workflows/docs.yml`: the site goes to GitHub Pages
+    straight from that run, with no branch of built pages in between;
+    Settings > Pages has "GitHub Actions" as its source):
+
+    ```powershell
+    gh run list --workflow docs.yml --limit 3    # how the publishing went
+    ```
+
+    The front page names the browser's version and Firefox's as `main`
+    has them when the site is built (`mosaic/branding/pref/` and
+    `package.json`, not `docs/`). A release changes a page anyway (its row
+    in `release-notes.md`), so it's published with the new ones; to
+    publish without a change to a page:
 
     ```powershell
     gh workflow run docs.yml             # builds main's pages on GitHub and publishes them
-    gh run list --workflow docs.yml --limit 3
     ```
 
-    (Or on GitHub: Actions > Documentation > Run workflow, on `main`.
-    `.github/workflows/docs.yml`: the site goes to GitHub Pages straight
-    from that run, with no branch of built pages in between; Settings >
-    Pages has "GitHub Actions" as its source.) It takes a minute or two.
+    (Or on GitHub: Actions > Documentation > Run workflow, on `main`.)
 
 ### Release notes
 
