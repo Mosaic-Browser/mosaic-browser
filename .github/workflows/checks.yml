@@ -1,9 +1,9 @@
 # Our code read, not run, on every push to main and every pull request: laid
 # out as Prettier lays it out (npm run format:check), and every script and
-# module parsing, with every name it uses there (npm run check). Seconds
-# each; neither needs Firefox, only npm's packages. What they can't find is
-# still the smoke test's (npm test), which needs a build and is run by hand
-# (BUILDING.md: Working on it).
+# module parsing, with every name it uses there, and our preference file as
+# Firefox reads it (npm run check). Seconds each; neither needs Firefox, only
+# npm's packages. What they can't find is still the smoke test's (npm test),
+# which needs a build and is run by hand (BUILDING.md: Working on it).
 name: Checks
 
 on:
