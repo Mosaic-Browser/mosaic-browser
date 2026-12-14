@@ -4,7 +4,7 @@
  */
 {
   // The API of the view that draws a button's hint (ui/tooltip.*).
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('hint', {
     /**
      * `after`: text after the keys, for a notice (the full-screen one) rather

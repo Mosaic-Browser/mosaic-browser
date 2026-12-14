@@ -3,7 +3,7 @@
  * What the new tab page (pages/newtab.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
 {
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   /**
    * Something the page does, told to its window on the page's one channel
    * ('home'): `type` says what, `args` with what (window/pages.mjs:

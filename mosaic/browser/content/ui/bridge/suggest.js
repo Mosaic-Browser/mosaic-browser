@@ -4,7 +4,7 @@
  */
 {
   // The API the address bar's suggestions use.
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('suggest', {
     /**
      * { items, typed, selected, panel: { left, top, width, height } }

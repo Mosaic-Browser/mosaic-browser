@@ -3,7 +3,7 @@
  * What the settings page (pages/settings.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
 {
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('settings', {
     /**
      * Everything the settings page shows, read afresh from where each is kept

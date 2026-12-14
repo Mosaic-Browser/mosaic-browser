@@ -4,7 +4,7 @@
  */
 {
   // The API of the tab hover preview card.
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('preview', {
     /**
      * What the card shows (window/previews.mjs: previewData): a tab (its title,

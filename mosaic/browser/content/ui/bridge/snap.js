@@ -5,7 +5,7 @@
 {
   // The API of the snap layer: the layouts picker and the tab chooser that
   // fills the new spaces afterwards.
-  const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   /**
    * A message to the window about the snap layer (window/snap.mjs:
    * handleSnapMessage).

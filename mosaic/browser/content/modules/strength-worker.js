@@ -4,7 +4,6 @@
  * lists of common passwords, English words and names, and keyboard layouts
  * (vendor/zxcvbn-*.js), loaded here once, off the main thread.
  */
-/* eslint-env worker */
 /* global zxcvbnts */
 importScripts(
   "resource://mosaic/modules/vendor/zxcvbn-core.js",
