@@ -30,8 +30,7 @@
     "l10n": "node scripts/l10n.js",
     "docs:dev": "npm --prefix docs run dev",
     "docs:build": "npm --prefix docs run build",
-    "docs:preview": "npm --prefix docs run preview",
-    "docs:publish": "node scripts/publish-docs.mjs"
+    "docs:preview": "npm --prefix docs run preview"
   },
   "devDependencies": {
     "@codemirror/commands": "6.11.2",

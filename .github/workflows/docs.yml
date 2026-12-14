@@ -1,0 +1,65 @@
+# The documentation site (docs/, built with VitePress), published to GitHub
+# Pages at https://mosaic-browser.github.io/mosaic-browser/ straight from
+# what's built here: no branch holds the built site (Settings > Pages:
+# Source, GitHub Actions).
+#
+# Published when asked, with each release (BUILDING.md: Releasing): Actions >
+# Documentation > Run workflow, on main, or `gh workflow run docs.yml`. A
+# pull request that changes the pages is only built, which stops on a link
+# to a page that isn't there; nothing is published from one.
+name: Documentation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - docs/**
+      - .github/workflows/docs.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # (Each by its commit, not its tag, which its owners can move: v4.4.0, v7.2.0, v5.0.0.)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      # (VitePress: docs/'s own packages, exactly what its package-lock.json lists.)
+      - run: npm ci
+        working-directory: docs
+      - name: Build the site
+        run: npm run build
+        working-directory: docs
+      - name: The site as built, for Pages
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: docs/.vitepress/dist
+
+  publish:
+    # (Only main's pages are published, whatever branch it's asked on.)
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One publish at a time, each let finish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # (v5.0.1.)
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
