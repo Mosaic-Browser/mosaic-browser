@@ -1,9 +1,12 @@
 /**
  * @file
- * npm run check: our code read, not run. Four things a run only finds when
+ * npm run check: our code read, not run. Five things a run only finds when
  * it gets to the line:
  *
  * - every script and module of ours parses (the core's, and these scripts);
+ * - Firefox would read every pref of our preference file (branding/pref/:
+ *   not JavaScript, and a pref Firefox can't read it leaves at its own
+ *   default without a word);
  * - in each module of the core, every name used is one it defines or
  *   imports, or the engine's; and nothing it imports, or defines at its
  *   top without exporting it, goes unused;
@@ -226,6 +229,139 @@ function checkParses(files) {
   return wrong;
 }
 
+// Firefox's preference files (mosaic/branding/pref/): named .js, but read by
+// Firefox's own parser (its modules/libpref/parser, whose grammar this
+// follows), not as JavaScript. A pref it can't read it skips, up to the next
+// `;`, saying so only in the browser's console: the pref is silently left at
+// Firefox's default. (A long pref wrapped as JavaScript is, with a comma
+// after its value, was one: Safe Browsing's proxy and the fingerprinting
+// overrides, once.)
+const PREF_KINDS = new Set(['pref', 'user_pref', 'sticky_pref']);
+const PREF_ATTRIBUTES = new Set(['sticky', 'locked']);
+
+/**
+ * A preference file's text in the pieces Firefox's parser takes it in:
+ * comments (`#`, `//`, non-nested C ones) and white space left out.
+ *
+ * @param {string} text
+ * @returns {{ kind: string, text: string, at: number }[]} each piece's kind
+ *   ('word', 'string', 'number', a punctuation mark itself, or 'wrong':
+ *   something Firefox stops at, `text` saying what), and where it starts
+ */
+function prefTokens(text) {
+  const tokens = [];
+  const word = /[A-Za-z_][A-Za-z0-9_]*/y;
+  const digits = /[0-9]+/y;
+  let i = 0;
+  while (i < text.length && text[i] !== '\0') {
+    const c = text[i];
+    if (' \t\v\f\r\n'.includes(c)) i++;
+    else if (c === '#' || text.startsWith('//', i)) while (i < text.length && !'\r\n'.includes(text[i])) i++;
+    else if (text.startsWith('/*', i)) {
+      const end = text.indexOf('*/', i + 2);
+      if (end === -1) {
+        tokens.push({ kind: 'wrong', text: 'a /* comment that never ends', at: i });
+        break;
+      }
+      i = end + 2;
+    } else if ('(),;+-'.includes(c)) tokens.push({ kind: c, text: c, at: i++ });
+    else if (/[A-Za-z_]/.test(c)) {
+      word.lastIndex = i;
+      const name = word.exec(text)[0];
+      tokens.push({ kind: 'word', text: name, at: i });
+      i += name.length;
+    } else if (/[0-9]/.test(c)) {
+      digits.lastIndex = i;
+      const number = digits.exec(text)[0];
+      const after = i + number.length;
+      word.lastIndex = after;
+      const run = word.exec(text)?.[0];
+      if (run) tokens.push({ kind: 'wrong', text: `a number run into a name (${number}${run})`, at: i });
+      else tokens.push({ kind: 'number', text: number, at: i });
+      i = after + (run?.length ?? 0);
+    } else if (c === '"' || c === "'") {
+      // (An escape Firefox doesn't know spoils the string; it still ends at its quote.)
+      let bad = null;
+      let j = i + 1;
+      while (j < text.length && text[j] !== c && text[j] !== '\0') {
+        if (text[j] !== '\\') j++;
+        else {
+          const hex = text[j + 1] === 'x' ? 2 : text[j + 1] === 'u' ? 4 : 0;
+          const code = hex && new RegExp(`^[0-9A-Fa-f]{${hex}}`).exec(text.slice(j + 2, j + 2 + hex))?.[0];
+          if (hex && (!code || !parseInt(code, 16)))
+            bad ??= `a \\${text[j + 1]} escape without ${hex} hex digits, or of zero`;
+          else if (!hex && !'"\'\\nr'.includes(text[j + 1] ?? ' '))
+            bad ??= `an escape Firefox's prefs don't have (\\${text[j + 1] ?? ''})`;
+          j += 2 + (code ? hex : 0);
+        }
+      }
+      if (text[j] !== c) bad = 'a string that never ends';
+      tokens.push(bad ? { kind: 'wrong', text: bad, at: i } : { kind: 'string', text: text.slice(i + 1, j), at: i });
+      i = j + 1;
+    } else tokens.push({ kind: 'wrong', text: `a character no pref has there (${c})`, at: i++ });
+  }
+  return tokens;
+}
+
+/**
+ * Whether Firefox would read every pref of each preference file: each is
+ * `pref("name", value);` (or user_pref, sticky_pref), its value a string,
+ * true, false or a whole number an int holds, and after the value nothing
+ * but `, sticky` or `, locked`.
+ *
+ * @param {string[]} files
+ * @returns {string[]} what's wrong: 'file:line: what', one for each pref Firefox would skip
+ */
+function checkPrefs(files) {
+  const wrong = [];
+  const said = (t) =>
+    !t ? 'the end of the file' : t.kind === 'string' ? 'a string' : t.kind === 'number' ? 'a number' : `"${t.text}"`;
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    const tokens = prefTokens(text);
+    let i = 0;
+    while (i < tokens.length) {
+      let failed = null;
+      // The next piece, if it's what a pref has there; else why Firefox stops (the first reason is kept).
+      const take = (is, expected) => {
+        const t = tokens[i];
+        if (failed) return null;
+        if (t && t.kind !== 'wrong' && is(t)) return tokens[i++];
+        const what = t?.kind === 'wrong' ? t.text : `${expected} expected, found ${said(t)}`;
+        failed = { at: t ? t.at : text.length, what };
+        return null;
+      };
+      const mark = (kind) => take((t) => t.kind === kind, `"${kind}"`);
+      take((t) => t.kind === 'word' && PREF_KINDS.has(t.text), 'pref, user_pref or sticky_pref');
+      mark('(');
+      const name = take((t) => t.kind === 'string', "the pref's name, a string,");
+      mark(',');
+      const sign = !failed && '+-'.includes(tokens[i]?.kind ?? ' ') ? tokens[i++].kind : '';
+      const value = take(
+        (t) => t.kind === 'number' || (!sign && (t.kind === 'string' || ['true', 'false'].includes(t.text))),
+        sign ? 'a number after the sign' : 'a value (a string, true, false or a whole number)',
+      );
+      if (value?.kind === 'number' && Number(value.text) > (sign === '-' ? 2147483648 : 2147483647))
+        failed = { at: value.at, what: `a number an int can't hold (${sign}${value.text})` };
+      while (!failed && tokens[i]?.kind === ',') {
+        i++;
+        take((t) => t.kind === 'word' && PREF_ATTRIBUTES.has(t.text), 'after the comma, sticky or locked');
+      }
+      mark(')');
+      mark(';');
+      if (!failed) continue;
+      const which = name ? `"${name.text}"` : 'a pref';
+      wrong.push(
+        `${path.relative(ROOT, file)}:${lineOf(text, failed.at)}: Firefox wouldn't read ${which}: ${failed.what} (left at Firefox's default, and nothing says so)`,
+      );
+      // (As Firefox goes on: from the next `;`.)
+      while (i < tokens.length && tokens[i].kind !== ';') i++;
+      i++;
+    }
+  }
+  return wrong;
+}
+
 /**
  * The core's modules: names used and never defined, and names defined or
  * imported and never used.
@@ -405,15 +541,19 @@ function checkViews(pages) {
 /** Everything checked; what's wrong said, and the exit code set by it. */
 function main() {
   const content = path.join(CORE, 'browser', 'content');
-  const ours = [...filesUnder(CORE, /\.(js|mjs)$/), ...filesUnder(path.join(ROOT, 'scripts'), /\.js$/)];
+  const prefs = filesUnder(path.join(CORE, 'branding', 'pref'), /\.js$/);
+  const ours = [
+    ...filesUnder(CORE, /\.(js|mjs)$/).filter((file) => !prefs.includes(file)),
+    ...filesUnder(path.join(ROOT, 'scripts'), /\.js$/),
+  ];
   const modules = filesUnder(content, /\.mjs$/);
   const views = filesUnder(path.join(content, 'ui'), /\.html$/);
-  const wrong = [...checkParses(ours), ...checkModules(modules), ...checkViews(views)];
+  const wrong = [...checkParses(ours), ...checkPrefs(prefs), ...checkModules(modules), ...checkViews(views)];
   for (const line of wrong) console.log(line);
   console.log(
     wrong.length
       ? `\n${wrong.length} to fix`
-      : `ok: ${ours.length} files parse; ${modules.length} modules' and ${views.length} views' names are all there and all used`,
+      : `ok: ${ours.length} files parse; ${prefs.length} of Firefox's preference files read as Firefox reads them; ${modules.length} modules' and ${views.length} views' names are all there and all used`,
   );
   process.exitCode = wrong.length ? 1 : 0;
 }
