@@ -196,14 +196,20 @@ settings don't matter.
 
 ### 3. Node.js
 
-Node.js 24 (the LTS; it's what everything here is used with). The scripts
-use Node's built-in `fetch`, `crypto` and `child_process`; anything much
-older won't do.
+Node.js 26 (the LTS, which the command below installs). The first build
+here (`npm install`, `npm run sync`, `npm run build`, `npm run check`) has
+been run with 26.15.0; Node.js 24, the LTS before it, is what everything
+here was used with until then. The scripts use Node's built-in `fetch`,
+`crypto` and `child_process`; anything much older won't do.
 
 ```powershell
 winget install --id OpenJS.NodeJS.LTS
 node --version
 ```
+
+With Node.js 26's npm (11), `npm install` warns that esbuild's install
+script isn't "covered by allowScripts". esbuild works all the same: there's
+nothing to do about it.
 
 **In PowerShell, type `npm.cmd` and `npx.cmd`, not `npm` and `npx`.**
 Windows PowerShell's default execution policy blocks the `npm.ps1` and
