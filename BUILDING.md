@@ -501,6 +501,15 @@ open), runs each check in the browser window itself, and quits. Each check
 prints `ok - <title>` or `not ok - <title>: <why>`; it ends with
 `all <n> ok` or `<n> of <total> not ok`, and the exit code is how many
 weren't ok. A few checks need the network (example.com, the filter lists).
+
+If the browser goes during a check (a crash, mostly), the run carries on.
+That check is `not ok` with the browser's exit code, and so is the rest of
+its feature's, not run (a file's checks can go on from one another; files
+don't). Then the build is started again on a new profile, a line starting
+`#` says so, and the run goes on from the next feature. After the fourth
+such exit in one run it isn't started again, and the checks left are
+counted not ok, not run.
+
 Everything else they need is served by the test itself, on
 http://127.0.0.1:2830 (sign-in, card, update, torrent and other pages:
 `serveSignIn` in `scripts/tests/support/server.js`). Its profile has had its welcome (one
