@@ -392,6 +392,9 @@ module.exports = [
      const tab = s.newTopTab();
      s.load(tab, url);
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
+     // (The video's size known, as its page says: opened before, the window has no size till Firefox
+     // hears the video's, and what this checks is a window that was fitted to its video.)
+     await until(() => tab.gtab.linkedBrowser.contentTitle === 'Video, sized', 10000).catch(() => expect(false, 'the video never had its size'));
      await until(() => s.tabMenuModel({ tabId: tab.id })?.pip, 10000).catch(() => expect(false, 'its tab’s menu doesn’t offer picture-in-picture'));
      const pips = () => [...Services.wm.getEnumerator('Toolkit:PictureInPicture')];
      const open = async () => {
