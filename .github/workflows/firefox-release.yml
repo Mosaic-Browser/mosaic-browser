@@ -23,8 +23,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      # (By its commit, not its tag, which its owners can move: v4.4.0.)
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # (By its commit, not its tag, which its owners can move: v7.0.1.)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Compare with Mozilla's latest Firefox
         env:
           GH_TOKEN: ${{ github.token }}
