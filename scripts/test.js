@@ -20,7 +20,10 @@
  *   npm test -- --only <text>   the checks whose names have it (several: a|b), and the first
  *
  * Each check prints "ok" or "not ok" and why; the exit code is the number
- * that weren't ok. Some need the network (example.com, the lists).
+ * that weren't ok. Some need the network (example.com, the lists). If the
+ * browser goes during a check (a crash), the rest of that feature's checks
+ * are not ok, not run, and the build is started again for the features
+ * after it.
  *
  * Started by npm run coverage (scripts/coverage.js: with
  * JS_CODE_COVERAGE_OUTPUT_DIR set), it also has what the engine counted of
@@ -73,6 +76,9 @@ const START_TIMEOUT = 60 * 1000;
 // the next starts.
 const CHECK_TIMEOUT = 5 * 60 * 1000;
 const SETTLE_TIMEOUT = 2 * 60 * 1000;
+// How many times a run starts the browser again after it's gone during a
+// check: a build that falls over every time isn't started for ever.
+const MAX_RESTARTS = 3;
 const CAPABILITIES = {
   alwaysMatch: {
     'moz:accessibilityChecks': false,
@@ -118,19 +124,17 @@ const PRELUDE = `
  *
  * @param {string|null} feature file names, a|b
  * @param {string|null} only text in a title, a|b
- * @returns {Array<[string, string, object?]>}
+ * @returns {Array<{ feature: string, check: [string, string, object?] }>} each with its feature (its file's name)
  */
 function chosenChecks(feature, only) {
   const names = feature ? feature.split('|') : null;
   const unknown = (names ?? []).filter((name) => !FEATURES.some((f) => f.name === name));
   if (unknown.length) throw new Error(`No such feature: ${unknown.join(', ')} (scripts/tests/index.js has them)`);
   const all = FEATURES.flatMap((f) => f.checks.map((check) => ({ feature: f.name, check })));
-  return all
-    .filter(
-      ({ feature: f, check: [title] }, i) =>
-        i === 0 || ((!names || names.includes(f)) && (!only || only.split('|').some((part) => title.includes(part)))),
-    )
-    .map(({ check }) => check);
+  return all.filter(
+    ({ feature: f, check: [title] }, i) =>
+      i === 0 || ((!names || names.includes(f)) && (!only || only.split('|').some((part) => title.includes(part)))),
+  );
 }
 
 /**
@@ -155,11 +159,143 @@ async function settled(client) {
 }
 
 /**
- * The smoke test, run (the header's options): profile-smoke made new, the
- * test's server and the build started, each check run in the build's window in
- * turn and said ok or not ok, and the build quit (`--keep`: left running). The
- * exit code is how many weren't ok; 1 if the browser went during a check or the
- * run itself stopped.
+ * The build started on profile-smoke, made new, and answering: its window's
+ * chrome ready for the checks.
+ *
+ * @param {{ exe: string, keep: boolean, recordedTo: string|null }} options the
+ *   program; whether it's left running after the run (`--keep`); and the
+ *   folder coverage is recorded to, if it is
+ * @returns {Promise<{ child: import('node:child_process').ChildProcess, client: Marionette, home: string|null,
+ *   gone: Promise<{ code: number|null, signal: string|null }> }>} the browser:
+ *   its process, the connection to it, its window (the run's), and its exit
+ */
+async function started({ exe, keep, recordedTo }) {
+  // A new profile each time, answering on its own port. (A browser just gone
+  // may hold a file of the last one a moment longer: tried again.)
+  const profile = path.join(ROOT, 'profile-smoke');
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+  fs.mkdirSync(profile, { recursive: true });
+  // (Downloads into the profile, not the computer's Downloads folder.)
+  const prefs = [
+    ...USER_PREFS,
+    ['browser.download.folderList', 2],
+    ['browser.download.dir', path.join(profile, 'downloads')],
+  ];
+  // (Coverage being recorded, scripts/coverage.js: the engine writes what a
+  // worker ran as the worker ends, and the last of them end as the browser
+  // shuts down; so in full, not by Firefox's quick exit, as Mozilla's own
+  // coverage builds do.)
+  if (recordedTo) prefs.push(['toolkit.shutdown.fastShutdownStage', 0], ['toolkit.shutdown.lateWriteChecksStage', 0]);
+  fs.writeFileSync(
+    path.join(profile, 'user.js'),
+    prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''),
+  );
+  for (const [name, files] of Object.entries(TEST_EXTENSIONS)) {
+    const dir = path.join(profile, 'test-extensions', name);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, file), text);
+  }
+  // (Our checks run in the window's chrome, which Marionette reaches only with
+  // system access: since Firefox 159, from the environment alone. Mozilla's
+  // crash reporter, which the artifact build's program has, off.)
+  const env = { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', MOZ_CRASHREPORTER_DISABLE: '1' };
+  const child = spawn(exe, ['-no-remote', '-profile', profile, '--marionette'], {
+    env,
+    stdio: 'ignore',
+    detached: keep,
+  });
+  const gone = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
+  let client = null;
+  for (const end = Date.now() + START_TIMEOUT; !client && Date.now() < end;) {
+    client = await Marionette.connect(PORT).catch(() => null);
+    if (!client) await sleep(500);
+  }
+  try {
+    if (!client) throw new Error('the build never answered');
+    await client.send('WebDriver:NewSession', { capabilities: CAPABILITIES });
+    // (Marionette takes a session's timeouts only from this: the capabilities' are WebDriver's over HTTP.)
+    await client.send('WebDriver:SetTimeouts', { script: CHECK_TIMEOUT });
+    await client.send('Marionette:SetContext', { value: 'chrome' });
+    // (The window the run began in: every check runs in it.)
+    const home = (await client.send('WebDriver:GetWindowHandle'))?.value ?? null;
+    if (recordedTo)
+      await client.send('WebDriver:ExecuteScript', { script: coverage.startScript(recordedTo), args: [] });
+    return { child, client, home, gone };
+  } catch (error) {
+    // (Nothing left running that the run can't use.)
+    client?.socket.end();
+    child.kill();
+    throw error;
+  }
+}
+
+/**
+ * One check run in the browser's window.
+ *
+ * @param {{ client: Marionette, home: string|null }} browser as `started` gives it
+ * @param {[string, string, object?]} check its title, its script, and `content`: a script for its page first
+ * @returns {Promise<string>} why it isn't ok; '' if it is
+ */
+async function ran({ client, home }, [title, body, { content } = {}]) {
+  let pageFailed = null;
+  if (content) {
+    // (In the tab in front: a session's pages are the tab it started in,
+    // so a new one, in the run's window, whichever's in front.)
+    await client.send('WebDriver:DeleteSession').catch(() => {});
+    await client.send('WebDriver:NewSession', { capabilities: CAPABILITIES });
+    await client.send('WebDriver:SetTimeouts', { script: CHECK_TIMEOUT });
+    if (home) await client.send('WebDriver:SwitchToWindow', { handle: home, focus: false }).catch(() => {});
+    await client.send('Marionette:SetContext', { value: 'content' });
+    await client
+      .send('WebDriver:ExecuteScript', { script: content, args: [] })
+      .catch((error) => (pageFailed = error.message.split('\n')[0]));
+    await client.send('Marionette:SetContext', { value: 'chrome' });
+  }
+  const script = `const done = arguments[arguments.length - 1];
+        const run = (window.pbRun = { settled: false });
+        (async () => { ${PRELUDE} ${body} })().then((v) => done({ ok: true, value: v ?? null }), (e) => done({ ok: false, error: String(e && e.message || e) })).finally(() => (run.settled = true));`;
+  let result;
+  try {
+    result = (await client.send('WebDriver:ExecuteAsyncScript', { script, args: [] }))?.value;
+  } catch (error) {
+    result = { ok: false, error: error.message.split('\n')[0] };
+    // (Cut off, it may still be running: not into the next check.)
+    if (!client.closed && /^script timeout/.test(error.message) && !(await settled(client)))
+      console.log(`# ${title}: still running ${SETTLE_TIMEOUT / 1000} s after it was cut off`);
+  }
+  return [
+    pageFailed && `its page's script failed: ${pageFailed}`,
+    result?.ok ? (typeof result.value === 'string' ? result.value : null) : (result?.error ?? 'no answer'),
+  ]
+    .filter(Boolean)
+    .join('; ');
+}
+
+/**
+ * How a browser whose connection closed ended: its exit, waited for a little
+ * (it's on its way out); ended by us if it's still there after that.
+ *
+ * @param {{ child: import('node:child_process').ChildProcess, gone: Promise<{ code: number|null, signal: string|null }> }} browser
+ * @returns {Promise<{ code: number|null, signal: string|null }>}
+ */
+async function ended({ child, gone }) {
+  const exit = await Promise.race([gone, sleep(10000).then(() => null)]);
+  if (!exit) child.kill();
+  return exit ?? gone;
+}
+
+/**
+ * The smoke test, run (the header's options): the test's server and the build
+ * started, each check run in the build's window in turn and said ok or not
+ * ok, and the build quit (`--keep`: left running). The exit code is how many
+ * weren't ok; 1 if the run itself stopped.
+ *
+ * The browser gone during a check (crashed, or closed) doesn't end the run:
+ * that check is not ok, and so is the rest of its feature's, not run (a
+ * file's checks can go on from one another); then the build is started
+ * again, on a new profile, its window coming up checked as at the start, and
+ * the run goes on from the next feature. After MAX_RESTARTS of that, the
+ * checks left are said not run instead.
  */
 async function main() {
   const args = process.argv.slice(2);
@@ -172,124 +308,73 @@ async function main() {
   const exe = given ? path.resolve(given) : path.join(SRC, `obj-${name}`, 'dist', 'bin', 'firefox.exe');
   if (!fs.existsSync(exe))
     throw new Error(given ? `No program at ${exe}` : `No build at ${exe} (npm run build -- ${name})`);
-  // A new profile each time, answering on its own port.
-  const profile = path.join(ROOT, 'profile-smoke');
-  fs.rmSync(profile, { recursive: true, force: true });
-  fs.mkdirSync(profile, { recursive: true });
-  // (Downloads into the profile, not the computer's Downloads folder.)
-  const prefs = [
-    ...USER_PREFS,
-    ['browser.download.folderList', 2],
-    ['browser.download.dir', path.join(profile, 'downloads')],
-  ];
-  // (Coverage being recorded, scripts/coverage.js: the engine writes what a
-  // worker ran as the worker ends, and the last of them end as the browser
-  // shuts down; so in full, not by Firefox's quick exit, as Mozilla's own
-  // coverage builds do.)
   const recordedTo = process.env.JS_CODE_COVERAGE_OUTPUT_DIR
     ? path.resolve(process.env.JS_CODE_COVERAGE_OUTPUT_DIR)
     : null;
-  if (recordedTo) prefs.push(['toolkit.shutdown.fastShutdownStage', 0], ['toolkit.shutdown.lateWriteChecksStage', 0]);
-  fs.writeFileSync(
-    path.join(profile, 'user.js'),
-    prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''),
-  );
-  for (const [name, files] of Object.entries(TEST_EXTENSIONS)) {
-    const dir = path.join(profile, 'test-extensions', name);
-    fs.mkdirSync(dir, { recursive: true });
-    for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, file), text);
-  }
+  const options = { exe, keep: args.includes('--keep'), recordedTo };
   const signIn = await serveSignIn();
-  // (Our checks run in the window's chrome, which Marionette reaches only with
-  // system access: since Firefox 159, from the environment alone. Mozilla's
-  // crash reporter, which the artifact build's program has, off.)
-  const env = { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', MOZ_CRASHREPORTER_DISABLE: '1' };
-  const child = spawn(exe, ['-no-remote', '-profile', profile, '--marionette'], {
-    env,
-    stdio: 'ignore',
-    detached: args.includes('--keep'),
-  });
-  // (The browser gone during a check, crashed or closed: that check not ok,
-  // and the run ended there with its summary, rather than waiting on it.)
-  let running = null;
+  let browser;
+  try {
+    browser = await started(options);
+  } catch (error) {
+    signIn.close();
+    throw error;
+  }
   let failed = 0;
-  child.on('exit', (code, signal) => {
-    if (!running) return;
-    console.log(`not ok - ${running}: the browser exited (code ${code} / signal ${signal}) during it`);
-    signIn.close();
-    console.log(`${failed + 1} of ${checks.length} not ok`);
-    process.exit(1);
-  });
-  let client = null;
-  for (const end = Date.now() + START_TIMEOUT; !client && Date.now() < end;) {
-    client = await Marionette.connect(PORT).catch(() => null);
-    if (!client) await sleep(500);
-  }
-  if (!client) {
-    // (Nothing left running: the sign-in page's server, nor the build.)
-    signIn.close();
-    child.kill();
-    throw new Error('the build never answered');
-  }
+  let restarts = 0;
   let stopped = null;
   try {
-    await client.send('WebDriver:NewSession', { capabilities: CAPABILITIES });
-    // (Marionette takes a session's timeouts only from this: the capabilities' are WebDriver's over HTTP.)
-    await client.send('WebDriver:SetTimeouts', { script: CHECK_TIMEOUT });
-    await client.send('Marionette:SetContext', { value: 'chrome' });
-    // (The window the run began in: every check runs in it.)
-    const home = (await client.send('WebDriver:GetWindowHandle'))?.value ?? null;
-    if (recordedTo)
-      await client.send('WebDriver:ExecuteScript', { script: coverage.startScript(recordedTo), args: [] });
-    for (const [title, body, { content } = {}] of checks) {
-      running = title;
-      let pageFailed = null;
-      if (content) {
-        // (In the tab in front: a session's pages are the tab it started in,
-        // so a new one, in the run's window, whichever's in front.)
-        await client.send('WebDriver:DeleteSession').catch(() => {});
-        await client.send('WebDriver:NewSession', { capabilities: CAPABILITIES });
-        await client.send('WebDriver:SetTimeouts', { script: CHECK_TIMEOUT });
-        if (home) await client.send('WebDriver:SwitchToWindow', { handle: home, focus: false }).catch(() => {});
-        await client.send('Marionette:SetContext', { value: 'content' });
-        await client
-          .send('WebDriver:ExecuteScript', { script: content, args: [] })
-          .catch((error) => (pageFailed = error.message.split('\n')[0]));
-        await client.send('Marionette:SetContext', { value: 'chrome' });
+    for (let i = 0; i < checks.length; i++) {
+      const { feature: its, check } = checks[i];
+      const why = await ran(browser, check).catch((error) => {
+        if (!browser.client.closed) throw error;
+        return error.message.split('\n')[0];
+      });
+      if (!browser.client.closed) {
+        if (!why) console.log(`ok - ${check[0]}`);
+        else {
+          failed++;
+          console.log(`not ok - ${check[0]}: ${why}`);
+        }
+        continue;
       }
-      const script = `const done = arguments[arguments.length - 1];
-        const run = (window.pbRun = { settled: false });
-        (async () => { ${PRELUDE} ${body} })().then((v) => done({ ok: true, value: v ?? null }), (e) => done({ ok: false, error: String(e && e.message || e) })).finally(() => (run.settled = true));`;
-      let result;
-      try {
-        result = (await client.send('WebDriver:ExecuteAsyncScript', { script, args: [] }))?.value;
-      } catch (error) {
-        // (Its connection closed: the browser's going, and said as it exits.)
-        if (client.closed) await sleep(10000);
-        result = { ok: false, error: error.message.split('\n')[0] };
-        // (Cut off, it may still be running: not into the next check.)
-        if (/^script timeout/.test(error.message) && !(await settled(client)))
-          console.log(`# ${title}: still running ${SETTLE_TIMEOUT / 1000} s after it was cut off`);
-      }
-      const why = [
-        pageFailed && `its page's script failed: ${pageFailed}`,
-        result?.ok ? (typeof result.value === 'string' ? result.value : null) : (result?.error ?? 'no answer'),
-      ]
-        .filter(Boolean)
-        .join('; ');
-      if (!why) console.log(`ok - ${title}`);
-      else {
+      // The browser gone during it: not ok, and the rest of its feature's with it.
+      const { code, signal } = await ended(browser);
+      failed++;
+      console.log(`not ok - ${check[0]}: the browser exited (code ${code} / signal ${signal}) during it`);
+      for (; i + 1 < checks.length && checks[i + 1].feature === its; i++) {
         failed++;
-        console.log(`not ok - ${title}: ${why}`);
+        console.log(
+          `not ok - ${checks[i + 1].check[0]}: not run: the browser exited during an earlier check of ${its}`,
+        );
       }
-      if (client.closed) break;
+      const left = checks.length - i - 1;
+      if (!left) break;
+      if (restarts === MAX_RESTARTS) {
+        failed += left;
+        console.log(
+          `# the browser has exited ${restarts + 1} times: not started again, the ${left} checks left not run`,
+        );
+        break;
+      }
+      // Started again for the features after it, as a run of those alone starts.
+      restarts++;
+      console.log(`# the browser started again, on a new profile, for the checks from ${checks[i + 1].feature} on`);
+      browser = await started(options);
+      const opening = await ran(browser, checks[0].check).catch((error) => error.message.split('\n')[0]);
+      if (opening || browser.client.closed) {
+        failed += left;
+        console.log(
+          `# started again, its window didn't come up (${opening || 'the browser exited'}): the ${left} checks left not run`,
+        );
+        break;
+      }
     }
   } catch (error) {
-    if (client.closed) await sleep(10000);
     // (The run itself stopped, not a check: kept to say so, as without --keep.)
     stopped = error;
   } finally {
-    running = null;
+    const { client, child, gone } = browser;
     if (recordedTo && !client.closed) {
       // (Coverage: what's still alive in the browser asked for, before it's gone.)
       await client.send('Marionette:SetContext', { value: 'chrome' }).catch(() => {});
@@ -304,7 +389,7 @@ async function main() {
       );
     }
     signIn.close();
-    if (args.includes('--keep')) {
+    if (options.keep) {
       await client.send('WebDriver:DeleteSession').catch(() => {});
       client.socket.end();
       if (stopped) console.error(stopped.message);
@@ -316,7 +401,7 @@ async function main() {
     client.socket.end();
     // (Not answering, it can't be asked to quit.)
     if (client.closed && child.exitCode === null) child.kill();
-    await new Promise((resolve) => (child.exitCode === null ? child.once('exit', resolve) : resolve()));
+    await gone;
   }
   if (stopped) throw stopped;
   console.log(failed ? `${failed} of ${checks.length} not ok` : `all ${checks.length} ok`);

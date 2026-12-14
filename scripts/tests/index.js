@@ -2,7 +2,8 @@
  * @file
  * The checks, a file for each feature, in the order they run: scripts/test.js
  * runs them in one browser and one profile, one after another, each file's in
- * order. What each file covers is at its top.
+ * order (the browser gone during one, a crash, it starts another on a new
+ * profile for the files after that one's). What each file covers is at its top.
  *
  * first-steps is first, and its first check (the window coming up) always
  * runs, even with --only or --feature. Within a file, a check can go on from
