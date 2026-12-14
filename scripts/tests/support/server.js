@@ -674,13 +674,14 @@ function serveSignIn() {
     // The picture-in-picture check: a page with a video drawn from a canvas,
     // at its top left (one with pictures: a video's menu), and one of a
     // minute of a tone under it (long enough, with sound, for Firefox to
-    // count it: its tab's menu).
+    // count it: its tab's menu). Its title says when the drawn video has its
+    // size ("Video, sized"): a moment after the page loads.
     if (request.url.startsWith('/pip-video')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       return response.end(
         '<!doctype html><title>Video</title><style>body { margin: 0; } video { position: fixed; left: 0; width: 480px; height: 270px; background: #123; }</style>' +
           '<video id="drawn" autoplay muted style="top: 0"></video><video src="/tone.wav" controls style="top: 300px"></video><canvas width="160" height="90" hidden></canvas>' +
-          '<script>const c = document.querySelector("canvas"); const g = c.getContext("2d"); let n = 0; setInterval(() => { g.fillStyle = n++ % 2 ? "#3a7" : "#37a"; g.fillRect(0, 0, 160, 90); }, 100); document.getElementById("drawn").srcObject = c.captureStream(10);</script>',
+          '<script>const c = document.querySelector("canvas"); const g = c.getContext("2d"); let n = 0; setInterval(() => { g.fillStyle = n++ % 2 ? "#3a7" : "#37a"; g.fillRect(0, 0, 160, 90); }, 100); const v = document.getElementById("drawn"); const sized = () => { if (v.videoWidth) document.title = "Video, sized"; }; v.addEventListener("loadedmetadata", sized); v.addEventListener("resize", sized); v.srcObject = c.captureStream(10);</script>',
       );
     }
     // The media controls' check: a page playing a minute of a tone, again
