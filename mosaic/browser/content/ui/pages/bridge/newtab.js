@@ -3,7 +3,7 @@
  * What the new tab page (pages/newtab.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
 {
-const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer, process } = window.__bridge;
   /**
    * Something the page does, told to its window on the page's one channel
    * ('home'): `type` says what, `args` with what (window/pages.mjs:
@@ -152,7 +152,8 @@ const { contextBridge, ipcRenderer, process } = window.__bridge;
      *
      * @param {{ align: string, perRow: number }} layout
      */
-    setShortcutsLayout: (layout) => send('shortcuts-layout', { align: String(layout?.align ?? ''), perRow: Number(layout?.perRow ?? 0) }),
+    setShortcutsLayout: (layout) =>
+      send('shortcuts-layout', { align: String(layout?.align ?? ''), perRow: Number(layout?.perRow ?? 0) }),
     /**
      * Text typed or pasted on the page, to carry on with in the address bar.
      *

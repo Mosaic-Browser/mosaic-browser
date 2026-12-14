@@ -23,7 +23,9 @@ function renderDns() {
       button.setAttribute('aria-expanded', String(group === open));
       button.setAttribute('aria-controls', `dns-group-${group}`);
       button.prepend(chevron());
-      button.append(el('span', 'count', new Intl.NumberFormat(document.documentElement.lang || undefined).format(own.length)));
+      button.append(
+        el('span', 'count', new Intl.NumberFormat(document.documentElement.lang || undefined).format(own.length)),
+      );
       const card = el('div', 'card');
       card.id = `dns-group-${group}`;
       card.classList.toggle('folded', group !== open);
@@ -39,7 +41,10 @@ function renderDns() {
   const other = $('dns-other');
   if (!other.querySelector('.dns-checks')) {
     $('dns-own').append(dnsChecks('custom', t('settings-dns-custom-name')));
-    other.querySelector('input[value="off"]').closest('.row').append(dnsChecks('off', t('settings-dns-off-name')));
+    other
+      .querySelector('input[value="off"]')
+      .closest('.row')
+      .append(dnsChecks('off', t('settings-dns-off-name')));
   }
   const address = $('dns-own-address');
   if (document.activeElement !== address) address.value = secureDns === 'custom' ? secureDnsUri : secureDnsOwn;
@@ -64,7 +69,9 @@ function dnsRow(provider, isDefault) {
   const lang = document.documentElement.lang || undefined;
   const said = [];
   if (provider.blocks.length) {
-    const what = new Intl.ListFormat(lang, { type: 'unit', style: 'long' }).format(provider.blocks.map((each) => t(`settings-dns-what-${each}`)));
+    const what = new Intl.ListFormat(lang, { type: 'unit', style: 'long' }).format(
+      provider.blocks.map((each) => t(`settings-dns-what-${each}`)),
+    );
     said.push(t(provider.unlessStrict ? 'settings-dns-blocks-strict' : 'settings-dns-blocks', { what }));
   } else {
     said.push(t('settings-dns-group-none'));
@@ -81,7 +88,11 @@ function dnsRow(provider, isDefault) {
     where.append(' · ', el('bdi', '', new Intl.DisplayNames(lang, { type: 'region' }).of(provider.country)));
   } catch {} // (a country it has no name for: left out)
   const text = el('div', 'text');
-  text.append(el('div', 'name', isDefault ? t('settings-dns-default', { name: provider.name }) : provider.name), about, where);
+  text.append(
+    el('div', 'name', isDefault ? t('settings-dns-default', { name: provider.name }) : provider.name),
+    about,
+    where,
+  );
   row.append(radio, text, dnsChecks(provider.id, provider.name));
   return row;
 }
@@ -103,15 +114,27 @@ function dnsChecks(id, name) {
       text: t('settings-dns-ping'),
       label: t('settings-dns-ping-label', { name }),
       about: t('settings-dns-ping-about'),
-      say: ({ ms }) => [ms === null ? t('settings-dns-ping-failed') : new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'unit', unit: 'millisecond', maximumFractionDigits: 0 }).format(Math.max(1, ms)), ms === null],
+      say: ({ ms }) => [
+        ms === null
+          ? t('settings-dns-ping-failed')
+          : new Intl.NumberFormat(document.documentElement.lang || undefined, {
+              style: 'unit',
+              unit: 'millisecond',
+              maximumFractionDigits: 0,
+            }).format(Math.max(1, ms)),
+        ms === null,
+      ],
     }),
     ...dnsCheck(id, {
       act: 'dns-dnssec',
       text: 'DNSSEC',
       label: t('settings-dns-dnssec-label', { name }),
       about: t('settings-dns-dnssec-about'),
-      say: ({ checks }) => [checks === null ? t('settings-dns-ping-failed') : t(`settings-dns-dnssec-${checks}`), [null, 'no', 'sometimes'].includes(checks)],
-    })
+      say: ({ checks }) => [
+        checks === null ? t('settings-dns-ping-failed') : t(`settings-dns-dnssec-${checks}`),
+        [null, 'no', 'sometimes'].includes(checks),
+      ],
+    }),
   );
   return box;
 }

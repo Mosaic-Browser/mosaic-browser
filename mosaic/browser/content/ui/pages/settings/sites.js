@@ -20,7 +20,9 @@ function summary(item) {
     case 'leave':
       return t('settings-site-leave-summary');
     case 'cookies':
-      return item.value === 'block' ? t('settings-site-cookies-blocked-summary') : t('settings-site-cookies-session-summary');
+      return item.value === 'block'
+        ? t('settings-site-cookies-blocked-summary')
+        : t('settings-site-cookies-session-summary');
     case 'forget':
       return t('settings-site-forget-summary');
     case 'sandbox':
@@ -28,7 +30,9 @@ function summary(item) {
     case 'extensions':
       return t('settings-site-extensions-summary');
     case 'permission':
-      return t(item.value === 'allow' ? 'settings-site-permission-allowed' : 'settings-site-permission-blocked', { permission: item.label });
+      return t(item.value === 'allow' ? 'settings-site-permission-allowed' : 'settings-site-permission-blocked', {
+        permission: item.label,
+      });
     case 'zoom':
       return t('settings-site-zoom-summary', { zoom: item.value });
   }
@@ -51,7 +55,10 @@ function fillKept(card, list) {
     const mark = el('span', 'site-icon kept-mark', ([...k.name][0] ?? '?').toUpperCase());
     mark.style.setProperty('--kept', k.color);
     const text = el('div', 'text');
-    text.append(el('div', 'name', k.name), el('div', 'about', k.sites.length ? k.sites.join(', ') : t('settings-kept-no-sites')));
+    text.append(
+      el('div', 'name', k.name),
+      el('div', 'about', k.sites.length ? k.sites.join(', ') : t('settings-kept-no-sites')),
+    );
     const button = (label, act) => {
       const b = el('button', 'button', t(label));
       b.type = 'button';
@@ -59,7 +66,12 @@ function fillKept(card, list) {
       b.addEventListener('click', () => settings.act(act, { id: k.id }));
       return b;
     };
-    row.append(mark, text, button('settings-kept-rename', 'kept-rename'), button('settings-kept-delete', 'kept-delete'));
+    row.append(
+      mark,
+      text,
+      button('settings-kept-rename', 'kept-rename'),
+      button('settings-kept-delete', 'kept-delete'),
+    );
     card.append(row);
   }
 }
@@ -93,7 +105,17 @@ function renderSites() {
 // What's been put back as it was stays shown while the site is (`shown`),
 // so the rows don't move from under the pointer.
 let shown = { site: null, items: new Map() };
-const DEFAULTS = { shields: true, popups: false, leave: true, cookies: 'allow', forget: false, sandbox: 'none', extensions: false, permission: 'ask', zoom: 100 };
+const DEFAULTS = {
+  shields: true,
+  popups: false,
+  leave: true,
+  cookies: 'allow',
+  forget: false,
+  sandbox: 'none',
+  extensions: false,
+  permission: 'ask',
+  zoom: 100,
+};
 /**
  * What tells one thing kept for a site from the others: its type and, if it has
  * one, its kind.
@@ -183,9 +205,16 @@ function filtersFor(text, site) {
     if (!line || line.startsWith('!') || line.startsWith('[')) continue;
     const cosmetic = /^([^#]*?)(#@?[$%?]{0,2}#)(.*)$/.exec(line);
     if (cosmetic) {
-      const domains = cosmetic[1].split(',').map((d) => d.trim()).filter((d) => d && !d.startsWith('~'));
+      const domains = cosmetic[1]
+        .split(',')
+        .map((d) => d.trim())
+        .filter((d) => d && !d.startsWith('~'));
       if (!domains.some((d) => ofSite(d, site))) continue;
-      const kind = cosmetic[2].includes('@') ? 'shows' : cosmetic[2].includes('$') || cosmetic[3].startsWith('+js(') ? 'script' : 'hides';
+      const kind = cosmetic[2].includes('@')
+        ? 'shows'
+        : cosmetic[2].includes('$') || cosmetic[3].startsWith('+js(')
+          ? 'script'
+          : 'hides';
       found.push({ line, kind });
       continue;
     }
@@ -195,8 +224,11 @@ function filtersFor(text, site) {
     const options = at > 0 && /^[\w~-]/.test(body.slice(at + 1)) ? body.slice(at + 1).split(',') : [];
     const pattern = options.length ? body.slice(0, at) : body;
     const host = /^\|\|([^/^$|*:]+)/.exec(pattern)?.[1] ?? '';
-    const pages = options.flatMap((o) => (/^(domain|from)=/.test(o) ? o.split('=')[1].split('|') : [])).filter((d) => d && !d.startsWith('~'));
-    if ((host && ofSite(host, site)) || pages.some((d) => ofSite(d, site))) found.push({ line, kind: allows ? 'allows' : 'blocks' });
+    const pages = options
+      .flatMap((o) => (/^(domain|from)=/.test(o) ? o.split('=')[1].split('|') : []))
+      .filter((d) => d && !d.startsWith('~'));
+    if ((host && ofSite(host, site)) || pages.some((d) => ofSite(d, site)))
+      found.push({ line, kind: allows ? 'allows' : 'blocks' });
   }
   return found;
 }
@@ -229,7 +261,9 @@ function renderSiteFilters(site) {
       const lines = String(state.adblock.filters ?? '').split('\n');
       const at = lines.findIndex((l) => l.trim() === line);
       if (at !== -1) lines.splice(at, 1);
-      const result = await settings.act('adblock-filters', { text: lines.join('\n') }).catch((error) => ({ error: String(error) }));
+      const result = await settings
+        .act('adblock-filters', { text: lines.join('\n') })
+        .catch((error) => ({ error: String(error) }));
       if (result?.error) {
         remove.disabled = false;
         return;
@@ -266,14 +300,27 @@ async function renderCookies(site) {
   if (cookiesFor !== site) return;
   const card = $('site-cookies');
   card.replaceChildren();
-  $('site-cookies-lead').textContent = cookies.length ? t('settings-site-cookies-lead', { count: cookies.length, site }) : t('settings-site-cookies-none', { site });
+  $('site-cookies-lead').textContent = cookies.length
+    ? t('settings-site-cookies-lead', { count: cookies.length, site })
+    : t('settings-site-cookies-none', { site });
   $('site-cookies-delete').disabled = !cookies.length;
   for (const cookie of cookies) {
     const row = el('div', 'row');
     const text = el('div', 'text');
-    const goes = cookie.expires ? t('settings-cookie-until', { date: new Date(cookie.expires).toLocaleDateString() }) : t('settings-cookie-session');
+    const goes = cookie.expires
+      ? t('settings-cookie-until', { date: new Date(cookie.expires).toLocaleDateString() })
+      : t('settings-cookie-session');
     const where = `${cookie.host}${cookie.path === '/' ? '' : cookie.path}`;
-    text.append(el('div', 'name', cookie.name || t('settings-cookie-no-name')), el('div', 'about', [where, goes, cookie.partitionedOn ? t('settings-cookie-partitioned', { site: cookie.partitionedOn }) : ''].filter(Boolean).join(' · ')));
+    text.append(
+      el('div', 'name', cookie.name || t('settings-cookie-no-name')),
+      el(
+        'div',
+        'about',
+        [where, goes, cookie.partitionedOn ? t('settings-cookie-partitioned', { site: cookie.partitionedOn }) : '']
+          .filter(Boolean)
+          .join(' · '),
+      ),
+    );
     const remove = el('button', 'button', t('settings-cookie-delete'));
     remove.type = 'button';
     remove.setAttribute('aria-label', t('settings-cookie-delete-label', { cookie: cookie.name }));
@@ -330,7 +377,11 @@ function siteRow(item, value) {
       const toggle = el('input', 'toggle');
       toggle.type = 'checkbox';
       toggle.checked = Boolean(value);
-      name.textContent = { shields: t('settings-site-shields-name'), popups: t('settings-site-popups-name'), leave: t('settings-site-leave-name') }[item.type];
+      name.textContent = {
+        shields: t('settings-site-shields-name'),
+        popups: t('settings-site-popups-name'),
+        leave: t('settings-site-leave-name'),
+      }[item.type];
       about.textContent = {
         shields: value ? t('settings-site-shields-on') : t('settings-site-shields-off'),
         popups: value ? t('settings-site-popups-on') : t('settings-site-popups-off'),
@@ -365,7 +416,12 @@ function siteRow(item, value) {
     case 'sandbox': {
       const row = el('div', 'row');
       name.textContent = t('settings-site-sandbox-name');
-      about.textContent = { none: t('settings-site-sandbox-none-about'), sandbox: t('settings-site-sandbox-sandbox-about'), private: t('settings-site-sandbox-private-about') }[value] ?? '';
+      about.textContent =
+        {
+          none: t('settings-site-sandbox-none-about'),
+          sandbox: t('settings-site-sandbox-sandbox-about'),
+          private: t('settings-site-sandbox-private-about'),
+        }[value] ?? '';
       const select = el('select', 'select');
       select.setAttribute('aria-label', t('settings-site-sandbox-name'));
       for (const [v, label] of [
@@ -382,7 +438,12 @@ function siteRow(item, value) {
     case 'cookies': {
       const row = el('div', 'row');
       name.textContent = t('settings-site-cookies-name');
-      about.textContent = { allow: t('settings-site-cookies-allow-about'), session: t('settings-site-cookies-session-about'), block: t('settings-site-cookies-block-about') }[value] ?? '';
+      about.textContent =
+        {
+          allow: t('settings-site-cookies-allow-about'),
+          session: t('settings-site-cookies-session-about'),
+          block: t('settings-site-cookies-block-about'),
+        }[value] ?? '';
       const select = el('select', 'select');
       select.setAttribute('aria-label', t('settings-site-cookies-name'));
       for (const [v, label] of [

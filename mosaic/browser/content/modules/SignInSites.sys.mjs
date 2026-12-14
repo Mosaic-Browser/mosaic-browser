@@ -164,7 +164,12 @@ export const SignInSites = {
    */
   async save() {
     if (!this.sealed) return;
-    const kept = { version: VERSION, key: this.sealed, sites: this.sites ? [...this.sites] : undefined, accounts: this.accounts ? [...this.accounts] : undefined };
+    const kept = {
+      version: VERSION,
+      key: this.sealed,
+      sites: this.sites ? [...this.sites] : undefined,
+      accounts: this.accounts ? [...this.accounts] : undefined,
+    };
     await IOUtils.writeJSON(this.path, kept, { tmpPath: `${this.path}.tmp` });
   },
 
@@ -187,7 +192,11 @@ export const SignInSites = {
    * @returns {Promise<number>}
    */
   async accountFingerprint(site, username) {
-    return this.hmac(`account\0${site}\0${String(username ?? "").trim().toLowerCase()}`);
+    return this.hmac(
+      `account\0${site}\0${String(username ?? "")
+        .trim()
+        .toLowerCase()}`,
+    );
   },
 
   /**

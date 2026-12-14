@@ -16,7 +16,10 @@ function renderPanels() {
     row.dataset.keywords = t('settings-panel-keywords');
     const text = el('div', 'text');
     const runs = panel.keepRunning ? t('settings-panel-keeps-running') : t('settings-panel-like-a-tab');
-    text.append(el('div', 'name', panel.title), el('div', 'about', panel.pageAccess ? `${runs} · ${t('settings-panel-reads-pages')}` : runs));
+    text.append(
+      el('div', 'name', panel.title),
+      el('div', 'about', panel.pageAccess ? `${runs} · ${t('settings-panel-reads-pages')}` : runs),
+    );
     const edit = el('a', 'button', t('settings-panel-edit'));
     edit.href = `#panels/${panel.id}`;
     edit.dataset.key = `edit:${panel.id}`;
@@ -48,7 +51,9 @@ function renderPanels() {
         make.setAttribute('aria-label', t('settings-template-make-label', { template: template.name }));
         make.addEventListener('click', async () => {
           make.disabled = true;
-          const made = await settings.act('panel-save', { template: template.id }).catch((error) => ({ error: String(error) }));
+          const made = await settings
+            .act('panel-save', { template: template.id })
+            .catch((error) => ({ error: String(error) }));
           make.disabled = false;
           if (made?.id) location.hash = `panels/${made.id}`;
         });
@@ -150,8 +155,11 @@ async function openPanelEditor(id) {
  * @param {boolean} keepRunning
  */
 function showRuns(keepRunning) {
-  for (const b of $('panel-runs').querySelectorAll('button')) b.setAttribute('aria-checked', String((b.dataset.value === 'running') === keepRunning));
-  $('panel-runs-about').textContent = keepRunning ? t('settings-panel-runs-running-about') : t('settings-panel-runs-tab-about');
+  for (const b of $('panel-runs').querySelectorAll('button'))
+    b.setAttribute('aria-checked', String((b.dataset.value === 'running') === keepRunning));
+  $('panel-runs-about').textContent = keepRunning
+    ? t('settings-panel-runs-running-about')
+    : t('settings-panel-runs-tab-about');
 }
 
 /**
@@ -160,7 +168,8 @@ function showRuns(keepRunning) {
  * @param {string} code 'html', 'css' or 'js'
  */
 function showCode(code) {
-  for (const tab of document.querySelectorAll('.code-tabs button')) tab.setAttribute('aria-selected', String(tab.dataset.code === code));
+  for (const tab of document.querySelectorAll('.code-tabs button'))
+    tab.setAttribute('aria-selected', String(tab.dataset.code === code));
   for (const area of codeAreas) area.hidden = codeEditors.size > 0 || area.dataset.code !== code;
   for (const [kind, { view, host }] of codeEditors) {
     host.hidden = kind !== code;
@@ -195,7 +204,10 @@ function makeCodeEditors() {
   if (!CM || codeEditors.size) return;
   const t = CM.tags;
   const highlight = CM.HighlightStyle.define([
-    { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword, t.moduleKeyword], color: 'var(--code-keyword)' },
+    {
+      tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword, t.moduleKeyword],
+      color: 'var(--code-keyword)',
+    },
     { tag: [t.string, t.special(t.string), t.regexp, t.url], color: 'var(--code-string)' },
     { tag: [t.number, t.bool, t.null, t.atom, t.unit, t.color], color: 'var(--code-number)' },
     { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--code-comment)', fontStyle: 'italic' },
@@ -208,18 +220,35 @@ function makeCodeEditors() {
   const theme = CM.EditorView.theme({
     '&': { height: '100%', fontSize: '13px', color: 'var(--text)', backgroundColor: 'transparent' },
     '&.cm-focused': { outline: 'none' },
-    '.cm-scroller': { fontFamily: 'ui-monospace, "Cascadia Mono", Consolas, monospace', lineHeight: '1.55', padding: '6px 0' },
+    '.cm-scroller': {
+      fontFamily: 'ui-monospace, "Cascadia Mono", Consolas, monospace',
+      lineHeight: '1.55',
+      padding: '6px 0',
+    },
     '.cm-content': { caretColor: 'var(--text)' },
     '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--text)' },
     '.cm-gutters': { backgroundColor: 'transparent', color: 'var(--muted)', border: 'none' },
     '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--hover)' },
-    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'var(--code-selection)' },
+    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
+      backgroundColor: 'var(--code-selection)',
+    },
     '.cm-matchingBracket': { backgroundColor: 'var(--accent-soft)', outline: 'none' },
     '.cm-placeholder': { color: 'var(--muted)' },
     '.cm-tooltip, .cm-panels': { backgroundColor: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)' },
     '.cm-panels-bottom': { borderTop: '1px solid var(--line)' },
-    '.cm-textfield': { backgroundColor: 'var(--field)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: '6px' },
-    '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--field)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: '6px' },
+    '.cm-textfield': {
+      backgroundColor: 'var(--field)',
+      color: 'var(--text)',
+      border: '1px solid var(--line)',
+      borderRadius: '6px',
+    },
+    '.cm-button': {
+      backgroundImage: 'none',
+      backgroundColor: 'var(--field)',
+      color: 'var(--text)',
+      border: '1px solid var(--line)',
+      borderRadius: '6px',
+    },
   });
   const languages = { html: () => CM.html(), css: () => CM.css(), js: () => CM.javascript() };
   for (const area of codeAreas) {
@@ -243,7 +272,11 @@ function makeCodeEditors() {
     host.dataset.code = code;
     const shadow = host.attachShadow({ mode: 'open' });
     area.after(host);
-    const view = new CM.EditorView({ state: CM.EditorState.create({ doc: area.value, extensions }), parent: shadow, root: shadow });
+    const view = new CM.EditorView({
+      state: CM.EditorState.create({ doc: area.value, extensions }),
+      parent: shadow,
+      root: shadow,
+    });
     codeEditors.set(code, { view, host, extensions });
   }
 }
@@ -288,7 +321,8 @@ async function savePanel() {
   return true;
 }
 
-for (const tab of document.querySelectorAll('.code-tabs button')) tab.addEventListener('click', () => showCode(tab.dataset.code));
+for (const tab of document.querySelectorAll('.code-tabs button'))
+  tab.addEventListener('click', () => showCode(tab.dataset.code));
 for (const input of [$('panel-name'), $('panel-icon'), ...codeAreas]) input.addEventListener('input', changedPanel);
 $('panel-access').addEventListener('change', changedPanel);
 for (const b of $('panel-runs').querySelectorAll('button')) {

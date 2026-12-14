@@ -58,7 +58,8 @@ const PAGE_ICON_SIZE = 64; // px, on the extensions page (shown at 32)
  * @param {object|null} addon AddonManager's
  * @returns {boolean}
  */
-const mayRunRestricted = (addon) => Boolean(addon && addon.type === "extension" && !addon.isPrivileged && WebExtensionPolicy.quarantinedDomainsEnabled);
+const mayRunRestricted = (addon) =>
+  Boolean(addon && addon.type === "extension" && !addon.isPrivileged && WebExtensionPolicy.quarantinedDomainsEnabled);
 const CHANGED_AFTER = 100; // ms: changes that come together (a badge counting up) are told of once
 const GENERIC_ICON = "chrome://mozapps/skin/extensions/extensionGeneric.svg";
 const ICON_BOX = 64; // px: an icon decoded no larger (safeIcon)
@@ -76,7 +77,11 @@ const OWN_COMMANDS = {
 };
 // What each kind of sandbox is called, where an extension isn't allowed
 // (kindOf).
-const KIND_NAMES = { tor: "extensions-kind-tor", private: "extensions-kind-private", sandbox: "extensions-kind-sandbox" };
+const KIND_NAMES = {
+  tor: "extensions-kind-tor",
+  private: "extensions-kind-private",
+  sandbox: "extensions-kind-sandbox",
+};
 
 /**
  * "rgba(...)" of Firefox's [r, g, b, a] (a out of 255).
@@ -84,7 +89,8 @@ const KIND_NAMES = { tor: "extensions-kind-tor", private: "extensions-kind-priva
  * @param {number[]|null} color
  * @returns {string|null} null if there's no colour
  */
-const cssColor = (color) => (Array.isArray(color) ? `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})` : null);
+const cssColor = (color) =>
+  Array.isArray(color) ? `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] / 255})` : null;
 /**
  * Which of two comes first by name, as the user's language orders them: for
  * sorting.
@@ -125,8 +131,10 @@ function onlyThese(api, name, kept) {
   const only = {};
   for (const [key, value] of Object.entries(api)) {
     if (Object.hasOwn(kept, key)) only[key] = kept[key];
-    else if (typeof value === "function") only[key] = () => Promise.reject({ message: `${name}.${key} isn't available to a custom panel` });
-    else if (value && typeof value.addListener === "function") only[key] = { addListener() {}, removeListener() {}, hasListener: () => false };
+    else if (typeof value === "function")
+      only[key] = () => Promise.reject({ message: `${name}.${key} isn't available to a custom panel` });
+    else if (value && typeof value.addListener === "function")
+      only[key] = { addListener() {}, removeListener() {}, hasListener: () => false };
     else only[key] = value;
   }
   return only;
@@ -168,7 +176,8 @@ export const Extensions = {
     // (Restricted sites, the sites kept off extensions among them: their
     // hosts as they're opened, and those started before this.)
     lazy.Sites.watchExtensionsOff();
-    for (const policy of WebExtensionPolicy.getActiveExtensions()) this.holdToRestricted(policy.extension, { running: true });
+    for (const policy of WebExtensionPolicy.getActiveExtensions())
+      this.holdToRestricted(policy.extension, { running: true });
     api.on("ready", (_event, extension) => {
       this.hook(extension);
       this.guard();
@@ -348,7 +357,10 @@ export const Extensions = {
     try {
       const response = await fetch(url);
       const bytes = new Uint8Array(await response.arrayBuffer());
-      return (await lazy.Decoder.instance.dataUrl(bytes, response.headers.get("content-type") ?? "", { box: ICON_BOX })) ?? GENERIC_ICON;
+      return (
+        (await lazy.Decoder.instance.dataUrl(bytes, response.headers.get("content-type") ?? "", { box: ICON_BOX })) ??
+        GENERIC_ICON
+      );
     } catch {
       return GENERIC_ICON;
     }
@@ -448,7 +460,10 @@ export const Extensions = {
       version: addon.version ?? "",
       description: addon.description ?? "",
       // (One without an icon of its own: its button's, if it has one.)
-      icon: this.safeIcon(lazy.AddonManager.getPreferredIconURL(addon, PAGE_ICON_SIZE)) || (running && this.button(running, null)?.icon) || GENERIC_ICON,
+      icon:
+        this.safeIcon(lazy.AddonManager.getPreferredIconURL(addon, PAGE_ICON_SIZE)) ||
+        (running && this.button(running, null)?.icon) ||
+        GENERIC_ICON,
       on: !addon.userDisabled,
       running: Boolean(addon.isActive),
       canSwitch: allowed(addon, addon.userDisabled ? "PERM_CAN_ENABLE" : "PERM_CAN_DISABLE"),
@@ -469,14 +484,16 @@ export const Extensions = {
    */
   notice(addon) {
     const { STATE_BLOCKED, STATE_SOFTBLOCKED } = Ci.nsIBlocklistService;
-    if (addon.blocklistState === STATE_BLOCKED) return { level: "error", text: lazy.L10n.t("extensions-notice-blocked") };
+    if (addon.blocklistState === STATE_BLOCKED)
+      return { level: "error", text: lazy.L10n.t("extensions-notice-blocked") };
     if (addon.isCorrectlySigned === false && !addon.temporarilyInstalled) {
       return addon.appDisabled
         ? { level: "error", text: lazy.L10n.t("extensions-notice-unverified-off") }
         : { level: "warning", text: lazy.L10n.t("extensions-notice-unverified") };
     }
     if (!addon.isCompatible) return { level: "error", text: lazy.L10n.t("extensions-notice-incompatible") };
-    if (addon.blocklistState === STATE_SOFTBLOCKED) return { level: "warning", text: lazy.L10n.t("extensions-notice-softblocked") };
+    if (addon.blocklistState === STATE_SOFTBLOCKED)
+      return { level: "warning", text: lazy.L10n.t("extensions-notice-softblocked") };
     if (addon.temporarilyInstalled) return { level: "info", text: lazy.L10n.t("extensions-notice-temporary") };
     return null;
   },
@@ -503,7 +520,8 @@ export const Extensions = {
     else if (!allowed(addon, "PERM_CAN_CHANGE_PRIVATEBROWSING_ACCESS")) privately = "always";
     const updates =
       allowed(addon, "PERM_CAN_UPGRADE") && !addon.isApplyBackgroundUpdatesControlledByPolicies
-        ? (Object.keys(UPDATES).find((name) => lazy.AddonManager[UPDATES[name]] === addon.applyBackgroundUpdates) ?? "default")
+        ? (Object.keys(UPDATES).find((name) => lazy.AddonManager[UPDATES[name]] === addon.applyBackgroundUpdates) ??
+          "default")
         : null;
     return {
       ...this.summary(addon),
@@ -539,11 +557,22 @@ export const Extensions = {
     const required = { ...(addon.userPermissions ?? empty) };
     const optional = { ...(addon.optionalPermissions ?? empty) };
     // (Optional all sites: any site it's been allowed is listed too.)
-    optional.origins = [...new Set([...(addon.optionalOriginsNormalized ?? []), ...granted.origins.filter((o) => !required.origins.includes(o))])];
+    optional.origins = [
+      ...new Set([
+        ...(addon.optionalOriginsNormalized ?? []),
+        ...granted.origins.filter((o) => !required.origins.includes(o)),
+      ]),
+    ];
     try {
-      const strings = lazy.ExtensionData.formatPermissionStrings({ permissions: required, optionalPermissions: optional }, { buildOptionalOrigins: true });
+      const strings = lazy.ExtensionData.formatPermissionStrings(
+        { permissions: required, optionalPermissions: optional },
+        { buildOptionalOrigins: true },
+      );
       const allSites = granted.origins.some((o) => lazy.ExtensionData.isAllSitesPermission(o));
-      const has = (key) => granted.permissions.includes(key) || granted.origins.includes(key) || (granted.data_collection ?? []).includes(key);
+      const has = (key) =>
+        granted.permissions.includes(key) ||
+        granted.origins.includes(key) ||
+        (granted.data_collection ?? []).includes(key);
       const kinds = [
         ["permission", strings.optionalPermissions],
         ["origin", strings.optionalOrigins],
@@ -586,7 +615,11 @@ export const Extensions = {
     else if (type === "data_collection") perms.data_collection = [String(key)];
     else return;
     perms = lazy.ExtensionPermissions.normalizeOptional(perms, addon.optionalPermissions);
-    await lazy.ExtensionPermissions[on ? "add" : "remove"](addon.id, perms, WebExtensionPolicy.getByID(addon.id)?.extension);
+    await lazy.ExtensionPermissions[on ? "add" : "remove"](
+      addon.id,
+      perms,
+      WebExtensionPolicy.getByID(addon.id)?.extension,
+    );
   },
 
   /**
@@ -598,7 +631,11 @@ export const Extensions = {
   async setPrivate(id, on) {
     const addon = await lazy.AddonManager.getAddonByID(String(id));
     if (!addon || !allowed(addon, "PERM_CAN_CHANGE_PRIVATEBROWSING_ACCESS")) return;
-    await lazy.ExtensionPermissions[on ? "add" : "remove"](addon.id, PRIVATE_BROWSING, WebExtensionPolicy.getByID(addon.id)?.extension);
+    await lazy.ExtensionPermissions[on ? "add" : "remove"](
+      addon.id,
+      PRIVATE_BROWSING,
+      WebExtensionPolicy.getByID(addon.id)?.extension,
+    );
     if (addon.isActive) await addon.reload();
     this.restrict();
     this.changed();
@@ -653,7 +690,8 @@ export const Extensions = {
    */
   async setUpdates(id, value) {
     const addon = await lazy.AddonManager.getAddonByID(String(id));
-    if (addon && UPDATES[value] && allowed(addon, "PERM_CAN_UPGRADE")) addon.applyBackgroundUpdates = lazy.AddonManager[UPDATES[value]];
+    if (addon && UPDATES[value] && allowed(addon, "PERM_CAN_UPGRADE"))
+      addon.applyBackgroundUpdates = lazy.AddonManager[UPDATES[value]];
   },
 
   /**
@@ -665,7 +703,9 @@ export const Extensions = {
    * @returns {Promise<number>}
    */
   async checkUpdates(id = null) {
-    const addons = id ? [await lazy.AddonManager.getAddonByID(String(id))] : await lazy.AddonManager.getAddonsByTypes(["extension"]);
+    const addons = id
+      ? [await lazy.AddonManager.getAddonByID(String(id))]
+      : await lazy.AddonManager.getAddonsByTypes(["extension"]);
     const found = await Promise.all(
       addons
         .filter((addon) => addon && !addon.hidden && allowed(addon, "PERM_CAN_UPGRADE"))
@@ -713,7 +753,10 @@ export const Extensions = {
         icon: this.icon(extension),
         commands: commands.map((command) => ({
           name: command.name,
-          description: String(command.description || (OWN_COMMANDS[command.name] ? lazy.L10n.t(OWN_COMMANDS[command.name]) : command.name)),
+          description: String(
+            command.description ||
+              (OWN_COMMANDS[command.name] ? lazy.L10n.t(OWN_COMMANDS[command.name]) : command.name),
+          ),
           shortcut: command.shortcut ?? "",
           taken: Boolean(command.shortcut) && keys.get(command.shortcut).size > 1,
         })),
@@ -759,7 +802,9 @@ export const Extensions = {
       if (ShortcutUtils.isSystem(window, shortcut)) return lazy.L10n.t("extensions-shortcut-browser");
       const keys = new lazy.ExtensionShortcutKeyMap();
       await keys.buildForAddonIds(this.running().map((e) => e.id));
-      const others = [...(keys.has(shortcut) ? keys.get(shortcut) : [])].filter((user) => !(user.addonName === extension.name && user.commandName === name));
+      const others = [...(keys.has(shortcut) ? keys.get(shortcut) : [])].filter(
+        (user) => !(user.addonName === extension.name && user.commandName === name),
+      );
       if (others.length) return lazy.L10n.t("extensions-shortcut-other", { name: others[0].addonName });
     }
     await extension.shortcuts.updateCommand({ name, shortcut });
@@ -933,7 +978,13 @@ export const Extensions = {
       const now = Date.now();
       this.prompted = this.prompted.filter((p) => now - p.at < PROMPTED_FOR);
       // (`never`: it says it's never in private windows, nor so in Tor tabs.)
-      this.prompted.push({ browser: target, id: info.addon.id, name: info.addon.name, never: info.addon.incognito === "not_allowed", at: now });
+      this.prompted.push({
+        browser: target,
+        id: info.addon.id,
+        name: info.addon.name,
+        never: info.addon.incognito === "not_allowed",
+        at: now,
+      });
     }, "webextension-permission-prompt");
   },
 
@@ -1028,13 +1079,18 @@ export const Extensions = {
       const result = getAPI.call(this, context);
       const find = result?.find;
       const extension = this.extension ?? context?.extension;
-      const tabIdOf = { find: (args) => args[1]?.tabId, highlightResults: (args) => args[0]?.tabId, removeHighlighting: (args) => args[0] };
+      const tabIdOf = {
+        find: (args) => args[1]?.tabId,
+        highlightResults: (args) => args[0]?.tabId,
+        removeHighlighting: (args) => args[0],
+      };
       for (const [name, tabId] of Object.entries(tabIdOf)) {
         const asked = find?.[name];
         if (typeof asked !== "function") continue;
         find[name] = function (...args) {
           const id = tabId(args);
-          if (extensions.keptFromTab(extension, id, { front: true })) return Promise.reject({ message: `Unable to search: ${id ?? ""}`.trim() });
+          if (extensions.keptFromTab(extension, id, { front: true }))
+            return Promise.reject({ message: `Unable to search: ${id ?? ""}`.trim() });
           return asked.apply(this, args);
         };
       }
@@ -1069,7 +1125,13 @@ export const Extensions = {
       if (tabs && isPanel(extension?.id)) {
         const open = tabs.create;
         // (Its address, and whether in front: the rest as if not said, null, as Firefox has what isn't.)
-        const plain = (properties) => Object.fromEntries(Object.entries(properties ?? {}).map(([key, value]) => [key, key === "url" || key === "active" ? value : null]));
+        const plain = (properties) =>
+          Object.fromEntries(
+            Object.entries(properties ?? {}).map(([key, value]) => [
+              key,
+              key === "url" || key === "active" ? value : null,
+            ]),
+          );
         result.tabs = onlyThese(tabs, "tabs", { create: (properties) => open.call(tabs, plain(properties)) });
         return result;
       }
@@ -1077,7 +1139,8 @@ export const Extensions = {
       if (typeof create === "function") {
         tabs.create = function (properties, ...rest) {
           const opener = properties?.openerTabId;
-          if (opener != null && extensions.keptFromTab(extension, opener)) return Promise.reject({ message: `Invalid tab ID: ${opener}` });
+          if (opener != null && extensions.keptFromTab(extension, opener))
+            return Promise.reject({ message: `Invalid tab ID: ${opener}` });
           return create.call(this, properties, ...rest);
         };
       }
@@ -1085,7 +1148,8 @@ export const Extensions = {
       if (typeof update === "function") {
         tabs.update = function (tabId, properties, ...rest) {
           const opener = (properties ?? tabId)?.openerTabId;
-          if (opener != null && extensions.keptFromTab(extension, opener)) return Promise.reject({ message: `Invalid tab ID: ${opener}` });
+          if (opener != null && extensions.keptFromTab(extension, opener))
+            return Promise.reject({ message: `Invalid tab ID: ${opener}` });
           return update.call(this, tabId, properties, ...rest);
         };
       }
@@ -1098,8 +1162,10 @@ export const Extensions = {
       if (typeof event === "number") return extensions.keptFromTab(extension, event);
       if (!event || typeof event !== "object") return false;
       if (typeof event.tabId === "number" && extensions.keptFromTab(extension, event.tabId)) return true;
-      if (typeof event.previousTabId === "number" && extensions.keptFromTab(extension, event.previousTabId)) event.previousTabId = undefined;
-      if (Array.isArray(event.tabIds)) event.tabIds = event.tabIds.filter((id) => !extensions.keptFromTab(extension, id));
+      if (typeof event.previousTabId === "number" && extensions.keptFromTab(extension, event.previousTabId))
+        event.previousTabId = undefined;
+      if (Array.isArray(event.tabIds))
+        event.tabIds = event.tabIds.filter((id) => !extensions.keptFromTab(extension, id));
       return false;
     });
     return true;
@@ -1132,7 +1198,8 @@ export const Extensions = {
       if (typeof create === "function") {
         windows.create = function (createData, ...rest) {
           const tabId = createData?.tabId;
-          if (tabId != null && extensions.keptFromTab(extension, tabId)) return Promise.reject({ message: `Invalid tab ID: ${tabId}` });
+          if (tabId != null && extensions.keptFromTab(extension, tabId))
+            return Promise.reject({ message: `Invalid tab ID: ${tabId}` });
           return create.call(this, createData, ...rest);
         };
       }
@@ -1183,7 +1250,12 @@ export const Extensions = {
         hasRulesWithAllowAllRequests: rules.hasRulesWithAllowAllRequests,
       };
       const none = rules.makeRuleset("_none", 0);
-      Object.assign(rules, { sessionRules: none, dynamicRules: none, enabledStaticRules: [], hasRulesWithAllowAllRequests: false });
+      Object.assign(rules, {
+        sessionRules: none,
+        dynamicRules: none,
+        enabledStaticRules: [],
+        hasRulesWithAllowAllRequests: false,
+      });
       hidden.push(() => Object.assign(rules, kept));
     }
     return hidden;
@@ -1220,7 +1292,8 @@ export const Extensions = {
         const asked = cookies?.[name];
         if (typeof asked !== "function") continue;
         cookies[name] = function (details, ...rest) {
-          if (keptOut(extension, details?.storeId)) return Promise.reject({ message: `Invalid cookie store id: "${details.storeId}"` });
+          if (keptOut(extension, details?.storeId))
+            return Promise.reject({ message: `Invalid cookie store id: "${details.storeId}"` });
           return asked.call(this, details, ...rest);
         };
       }
@@ -1295,7 +1368,13 @@ export const Extensions = {
     if (!Downloads?.prototype) return false;
     // (Firefox's list of them, by the ids extensions know them by. The
     // script's named: the parent process won't run one named "[System Principal]".)
-    const map = Cu.evalInSandbox("DownloadMap", api.global, null, "chrome://mosaic/content/modules/Extensions.sys.mjs", 1);
+    const map = Cu.evalInSandbox(
+      "DownloadMap",
+      api.global,
+      null,
+      "chrome://mosaic/content/modules/Extensions.sys.mjs",
+      1,
+    );
     if (!map?.byId) throw new Error("no DownloadMap");
     const extensions = this;
     // (By the sandbox it started in, ended since or not; one from before
@@ -1332,13 +1411,16 @@ export const Extensions = {
         // (Those it may see, one by one: each by its id, with the rest of the query, whose unset terms Firefox needs null.)
         downloads.erase = async function (query) {
           const erased = [];
-          for (const item of await downloads.search.call(this, query)) erased.push(...(await erase.call(this, { ...query, id: item.id })));
+          for (const item of await downloads.search.call(this, query))
+            erased.push(...(await erase.call(this, { ...query, id: item.id })));
           return erased;
         };
       }
       return result;
     };
-    this.guardEvents(Downloads, (extension, event) => keptOut(extension, typeof event === "number" ? event : event?.id));
+    this.guardEvents(Downloads, (extension, event) =>
+      keptOut(extension, typeof event === "number" ? event : event?.id),
+    );
   },
 
   /**
@@ -1354,14 +1436,20 @@ export const Extensions = {
     if (!Sessions?.prototype) return false;
     const extensions = this;
     const store = lazy.SessionStore;
-    const allowed = (extension, state) => !state?.userContextId || extensions.allowedIn(extension.id, state.userContextId);
+    const allowed = (extension, state) =>
+      !state?.userContextId || extensions.allowedIn(extension.id, state.userContextId);
     // Each closed tab's and window's id: whether the extension may see each of its tabs.
     const closed = (extension) => {
       const seen = new Map();
-      for (const win of store.getClosedWindowData()) seen.set(win.closedId, (win.tabs ?? []).map((tab) => allowed(extension, tab)));
+      for (const win of store.getClosedWindowData())
+        seen.set(
+          win.closedId,
+          (win.tabs ?? []).map((tab) => allowed(extension, tab)),
+        );
       for (const window of Services.wm.getEnumerator("navigator:browser")) {
         try {
-          for (const tab of store.getClosedTabDataForWindow(window)) seen.set(tab.closedId, [allowed(extension, tab.state)]);
+          for (const tab of store.getClosedTabDataForWindow(window))
+            seen.set(tab.closedId, [allowed(extension, tab.state)]);
         } catch {}
       }
       return seen;
@@ -1385,7 +1473,8 @@ export const Extensions = {
           for (const item of all) {
             const tabs = seen.get(parseInt((item?.tab ?? item?.window)?.sessionId, 10));
             if (tabs?.length && !tabs.some(Boolean)) continue;
-            if (tabs && Array.isArray(item.window?.tabs)) item.window.tabs = item.window.tabs.filter((_, i) => tabs[i] !== false);
+            if (tabs && Array.isArray(item.window?.tabs))
+              item.window.tabs = item.window.tabs.filter((_, i) => tabs[i] !== false);
             shown.push(item);
           }
           return filter?.maxResults ? shown.slice(0, filter.maxResults) : shown;
@@ -1397,7 +1486,8 @@ export const Extensions = {
           if (!sessionId) {
             const [newest] = await sessions.getRecentlyClosed.call(this, { maxResults: 1 });
             sessionId = (newest?.tab ?? newest?.window)?.sessionId;
-            if (sessionId == null) return Promise.reject({ message: "Could not restore object using sessionId undefined." });
+            if (sessionId == null)
+              return Promise.reject({ message: "Could not restore object using sessionId undefined." });
           } else if (hidden(extension, sessionId)) {
             return Promise.reject({ message: `Could not restore object using sessionId ${sessionId}.` });
           }
@@ -1406,13 +1496,15 @@ export const Extensions = {
       }
       if (typeof forgetClosedTab === "function") {
         sessions.forgetClosedTab = function (windowId, sessionId) {
-          if (hidden(extension, sessionId)) return Promise.reject({ message: `Could not find closed tab using sessionId ${sessionId}.` });
+          if (hidden(extension, sessionId))
+            return Promise.reject({ message: `Could not find closed tab using sessionId ${sessionId}.` });
           return forgetClosedTab.call(this, windowId, sessionId);
         };
       }
       if (typeof forgetClosedWindow === "function") {
         sessions.forgetClosedWindow = function (sessionId) {
-          if (hidden(extension, sessionId)) return Promise.reject({ message: `Could not find closed window using sessionId ${sessionId}.` });
+          if (hidden(extension, sessionId))
+            return Promise.reject({ message: `Could not find closed window using sessionId ${sessionId}.` });
           return forgetClosedWindow.call(this, sessionId);
         };
       }
@@ -1473,7 +1565,9 @@ export const Extensions = {
       }
       if (typeof setSiteAssociation === "function") {
         identities.setSiteAssociation = function (details, ...rest) {
-          return ours(details?.cookieStoreId) ? invalid(details.cookieStoreId) : setSiteAssociation.call(this, details, ...rest);
+          return ours(details?.cookieStoreId)
+            ? invalid(details.cookieStoreId)
+            : setSiteAssociation.call(this, details, ...rest);
         };
       }
       return result;
@@ -1508,7 +1602,8 @@ export const Extensions = {
       this.hooked.add(buttons);
       const openPopup = buttons.openPopup;
       buttons.openPopup = function (window, withoutUserInteraction = false) {
-        if (window?.pbShell?.openExtensionPopupFor) return window.pbShell.openExtensionPopupFor(this.extension, { withoutUserInteraction });
+        if (window?.pbShell?.openExtensionPopupFor)
+          return window.pbShell.openExtensionPopupFor(this.extension, { withoutUserInteraction });
         return openPopup.call(this, window, withoutUserInteraction);
       };
     }

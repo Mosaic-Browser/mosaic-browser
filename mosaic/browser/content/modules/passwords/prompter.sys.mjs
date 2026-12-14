@@ -41,7 +41,12 @@ export const Prompter = {
   promptToSavePassword(browser, login, dismissed) {
     if (dismissed || inPrivateTab(browser)) return { dismiss() {} };
     (async () => {
-      if (!Vault.unlocked && lazy.Passwords.vaultExists && (await lazy.SignInSites.hasAccount(login?.origin, login?.username))) return;
+      if (
+        !Vault.unlocked &&
+        lazy.Passwords.vaultExists &&
+        (await lazy.SignInSites.hasAccount(login?.origin, login?.username))
+      )
+        return;
       shellOf(browser)?.askToSaveLogin(browser, login);
     })().catch((error) => console.error("Mosaic Browser: asking to keep a sign-in", error));
     return { dismiss() {} };

@@ -145,7 +145,11 @@ export const part = {
     let gtab;
     this.sidebarOpening = true;
     try {
-      gtab = gBrowser.addTrustedTab("about:blank", { inBackground: true, skipAnimation: true, userContextId: site.sandbox || 0 });
+      gtab = gBrowser.addTrustedTab("about:blank", {
+        inBackground: true,
+        skipAnimation: true,
+        userContextId: site.sandbox || 0,
+      });
     } finally {
       this.sidebarOpening = false;
     }
@@ -364,7 +368,15 @@ export const part = {
     let slept = false;
     for (const [siteId, tab] of this.sidebarTabs) {
       const site = Sidebar.site(siteId);
-      if (!site || site.sleep === false || !tab.hiddenAt || now - tab.hiddenAt < after || this.asleep(tab) || tab.gtab.soundPlaying) continue;
+      if (
+        !site ||
+        site.sleep === false ||
+        !tab.hiddenAt ||
+        now - tab.hiddenAt < after ||
+        this.asleep(tab) ||
+        tab.gtab.soundPlaying
+      )
+        continue;
       try {
         this.gBrowser.discardBrowser(tab.gtab);
         slept = true;

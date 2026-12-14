@@ -29,7 +29,9 @@ export const part = {
    */
   snapshot() {
     const kept = (id) => !this.sandboxOf(this.tabs.get(id));
-    const gtabs = [...this.gBrowser.tabs].filter((g) => !Mosaic.sandboxes.isSandbox(g.userContextId) && !this.isSiteTab(g));
+    const gtabs = [...this.gBrowser.tabs].filter(
+      (g) => !Mosaic.sandboxes.isSandbox(g.userContextId) && !this.isSiteTab(g),
+    );
     const keep = (id) => {
       const tab = this.tabs.get(id);
       return { at: gtabs.indexOf(tab?.gtab), url: tab ? this.urlOf(tab) : "" };
@@ -44,7 +46,9 @@ export const part = {
     return {
       active: Math.max(0, groups.indexOf(this.activeGroup())),
       workspaces: workspaces.map(({ id, name }) => ({ id, name })),
-      activeWorkspace: workspaces.some(({ id }) => id === this.activeWorkspace) ? this.activeWorkspace : (workspaces[0]?.id ?? this.activeWorkspace),
+      activeWorkspace: workspaces.some(({ id }) => id === this.activeWorkspace)
+        ? this.activeWorkspace
+        : (workspaces[0]?.id ?? this.activeWorkspace),
       tabGroups: (this.tabGroupsSnapshot?.() ?? []).filter((g) => usedTabGroups.has(g.id)),
       groups: groups.map((group) => {
         const { tree, zones } = group.layout.toTemplate();
@@ -138,7 +142,9 @@ export const part = {
     const gtabs = [...this.gBrowser.tabs].filter((g) => !this.isSiteTab(g));
     const siteTabs = [...this.gBrowser.tabs].filter((g) => !g.pbSidebarSite && this.isSiteTab(g));
     for (const gtab of gtabs) this.recordTab(gtab);
-    const blank = new Set(Mosaic.restoringStartup ? gtabs.filter((g) => this.onlyNewTabPage(g)).map((g) => this.tabOf(g)) : []);
+    const blank = new Set(
+      Mosaic.restoringStartup ? gtabs.filter((g) => this.onlyNewTabPage(g)).map((g) => this.tabOf(g)) : [],
+    );
     // (Those left out of an entry: a split's pane keeps its one tab.)
     const leaveOut = (tabs, split) => {
       const rest = tabs.filter((t) => !blank.has(t));
@@ -158,7 +164,11 @@ export const part = {
     const workspaces = (Array.isArray(kept?.workspaces) ? kept.workspaces : [])
       .filter((w) => typeof w?.id === "string" && w.id && typeof w.name === "string")
       .slice(0, MAX_WORKSPACES)
-      .map((w) => ({ id: w.id.slice(0, 40), name: w.name.slice(0, WORKSPACE_NAME_MAX) || firstWorkspace(), activeGroupId: null }));
+      .map((w) => ({
+        id: w.id.slice(0, 40),
+        name: w.name.slice(0, WORKSPACE_NAME_MAX) || firstWorkspace(),
+        activeGroupId: null,
+      }));
     if (workspaces.length) {
       this.workspaces = workspaces;
       this.activeWorkspace = workspaces.find((w) => w.id === kept.activeWorkspace)?.id ?? workspaces[0].id;
@@ -188,7 +198,11 @@ export const part = {
         }
         let layout;
         try {
-          ({ layout } = Layout.fromTemplate(g.tree, (zone) => zoneTabs[zone][0].id, Math.min(g.focusedZone ?? 0, zoneTabs.length - 1)));
+          ({ layout } = Layout.fromTemplate(
+            g.tree,
+            (zone) => zoneTabs[zone][0].id,
+            Math.min(g.focusedZone ?? 0, zoneTabs.length - 1),
+          ));
         } catch {
           return;
         }
@@ -201,7 +215,14 @@ export const part = {
           pane.barSticky = Boolean(g.zones[zone].sticky);
         });
         for (const tabs of zoneTabs) for (const t of tabs) placed.add(t);
-        const group = { id: `g${Mosaic.ids.group++}`, layout, workspace: workspaceOf(g.workspace), pinned: Boolean(g.pinned), name: typeof g.name === "string" && g.name ? g.name.slice(0, 80) : null, tabGroup: typeof g.tabGroup === "string" ? g.tabGroup : null };
+        const group = {
+          id: `g${Mosaic.ids.group++}`,
+          layout,
+          workspace: workspaceOf(g.workspace),
+          pinned: Boolean(g.pinned),
+          name: typeof g.name === "string" && g.name ? g.name.slice(0, 80) : null,
+          tabGroup: typeof g.tabGroup === "string" ? g.tabGroup : null,
+        };
         groups.push(group);
         // (The entry in front; or, left out, the one after it.)
         if (i === kept.active || (i > kept.active && !active)) active = group;

@@ -61,7 +61,8 @@ const TEMPLATES = [
     title: "settings-template-blank-title",
     icon: "✨",
     sleep: true,
-    html: () => `<h1>${escapeHtml(lazy.L10n.t("settings-template-blank-heading"))}</h1>\n<p>${escapeHtml(lazy.L10n.t("settings-template-blank-text"))}</p>\n`,
+    html: () =>
+      `<h1>${escapeHtml(lazy.L10n.t("settings-template-blank-heading"))}</h1>\n<p>${escapeHtml(lazy.L10n.t("settings-template-blank-text"))}</p>\n`,
     css: "body {\n  font: 14px system-ui, sans-serif;\n  margin: 16px;\n}\n",
     js: "",
   },
@@ -72,7 +73,8 @@ const TEMPLATES = [
     title: "settings-template-scratchpad",
     icon: "📝",
     sleep: true,
-    html: () => `<textarea id="pad" placeholder="${escapeHtml(lazy.L10n.t("settings-template-scratchpad-placeholder"))}" spellcheck="true"></textarea>\n`,
+    html: () =>
+      `<textarea id="pad" placeholder="${escapeHtml(lazy.L10n.t("settings-template-scratchpad-placeholder"))}" spellcheck="true"></textarea>\n`,
     css: "html, body {\n  height: 100%;\n  margin: 0;\n}\n#pad {\n  box-sizing: border-box;\n  width: 100%;\n  height: 100%;\n  padding: 16px;\n  border: 0;\n  outline: 0;\n  resize: none;\n  font: 14px/1.5 system-ui, sans-serif;\n  background: Canvas;\n  color: CanvasText;\n}\n",
     js: 'const pad = document.getElementById("pad");\npad.value = localStorage.getItem("pad") ?? "";\npad.addEventListener("input", () => localStorage.setItem("pad", pad.value));\n',
   },
@@ -110,7 +112,8 @@ const field = (value) => String(value ?? "").replace(/\r\n?/g, "\n");
  * @param {*} text
  * @returns {string}
  */
-const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /**
  * The https sites its scripts come from: those the page names (<script
@@ -124,7 +127,8 @@ function scriptHosts(texts) {
   const hosts = new Set();
   for (const text of texts) {
     for (const pattern of [SCRIPT_SRC, IMPORT_FROM]) {
-      for (const m of text.matchAll(pattern)) if (!m[1].startsWith(".") && m[1].includes(".")) hosts.add(m[1].toLowerCase());
+      for (const m of text.matchAll(pattern))
+        if (!m[1].startsWith(".") && m[1].includes(".")) hosts.add(m[1].toLowerCase());
     }
   }
   return [...hosts].slice(0, MOST_HOSTS);
@@ -231,7 +235,9 @@ function pageFiles({ title, html, css, js, pageAccess = false }) {
       page = page.replace(/<head\b[^>]*>/i, (open) => `${open}${api}${closed ? "" : style}`);
       if (closed) page = page.replace(/<\/head\s*>/i, `${style}</head>`);
     } else page = page.replace(/(<html[^>]*>)/i, `$1<head>${head}</head>`);
-    page = /<\/body\s*>/i.test(page) ? page.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, `${script}</body>`) : `${page}${script}`;
+    page = /<\/body\s*>/i.test(page)
+      ? page.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, `${script}</body>`)
+      : `${page}${script}`;
   } else {
     // (In the browser's language, and its direction, as its own pages are.)
     const lang = escapeHtml(Services.locale.appLocaleAsBCP47);
@@ -268,7 +274,9 @@ function manifest(id, title, hosts, pageAccess) {
     // code: none from a site, which could change after it was looked at,
     // nor made as it runs.)
     permissions: ["notifications"],
-    content_security_policy: pageAccess ? "script-src 'self'; object-src 'self'" : `script-src 'self' 'unsafe-eval'${hosts.map((h) => ` https://${h}`).join("")}; object-src 'self'`,
+    content_security_policy: pageAccess
+      ? "script-src 'self'; object-src 'self'"
+      : `script-src 'self' 'unsafe-eval'${hosts.map((h) => ` https://${h}`).join("")}; object-src 'self'`,
   };
 }
 
@@ -302,7 +310,11 @@ export const Panels = {
 
   /** As the browser starts: each one's extension started. */
   async start() {
-    await Promise.all(lazy.Sidebar.allPanels().map((p) => this.run(p.id).catch((error) => console.error("Mosaic Browser: a custom panel", p.id, error))));
+    await Promise.all(
+      lazy.Sidebar.allPanels().map((p) =>
+        this.run(p.id).catch((error) => console.error("Mosaic Browser: a custom panel", p.id, error)),
+      ),
+    );
   },
 
   /**
@@ -413,7 +425,12 @@ export const Panels = {
    * @param {boolean} [pageAccess] as the sidebar has it, unless given
    * @returns {Promise<boolean>}
    */
-  async write(id, { html, css, js }, title = lazy.Sidebar.panel(id)?.title ?? "", pageAccess = lazy.Sidebar.panel(id)?.pageAccess === true) {
+  async write(
+    id,
+    { html, css, js },
+    title = lazy.Sidebar.panel(id)?.title ?? "",
+    pageAccess = lazy.Sidebar.panel(id)?.pageAccess === true,
+  ) {
     const dir = dirOf(id);
     const { files, hosts } = pageFiles({ title, html, css, js, pageAccess });
     const manifestText = JSON.stringify(manifest(id, title, hosts, pageAccess), null, 2);
@@ -459,19 +476,29 @@ export const Panels = {
    */
   async save({ id = null, title, icon, html, css, js, sleep, pageAccess, template = null }) {
     const from = !id && template ? TEMPLATES.find((t) => t.id === template) : null;
-    const source = from ? { html: from.html(), css: from.css, js: from.js } : { html: field(html), css: field(css), js: field(js) };
-    if (Object.values(source).some((text) => text.length > MOST_FIELD)) return { error: lazy.L10n.t("settings-panel-too-big") };
-    const name = String((from ? lazy.L10n.t(from.title) : title) ?? "").trim().slice(0, 60) || lazy.L10n.t("settings-panel-default-name");
-    const glyph = [...String((from ? from.icon : icon) ?? "").trim()].slice(0, 4).join("") || name.slice(0, 1).toUpperCase();
+    const source = from
+      ? { html: from.html(), css: from.css, js: from.js }
+      : { html: field(html), css: field(css), js: field(js) };
+    if (Object.values(source).some((text) => text.length > MOST_FIELD))
+      return { error: lazy.L10n.t("settings-panel-too-big") };
+    const name =
+      String((from ? lazy.L10n.t(from.title) : title) ?? "")
+        .trim()
+        .slice(0, 60) || lazy.L10n.t("settings-panel-default-name");
+    const glyph =
+      [...String((from ? from.icon : icon) ?? "").trim()].slice(0, 4).join("") || name.slice(0, 1).toUpperCase();
     const keepRunning = from ? from.sleep === false : sleep === false;
     if (id && !lazy.Sidebar.panel(id)) return { error: lazy.L10n.t("settings-panel-missing") };
     if (id && !VALID_ID.test(id)) return { error: lazy.L10n.t("settings-panel-missing") };
     const panelId = id ?? `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-    const access = typeof pageAccess === "boolean" ? pageAccess : id ? lazy.Sidebar.panel(id)?.pageAccess === true : false;
+    const access =
+      typeof pageAccess === "boolean" ? pageAccess : id ? lazy.Sidebar.panel(id)?.pageAccess === true : false;
     try {
       const changed = await this.write(panelId, source, name, access);
       if (id) lazy.Sidebar.updatePanel(id, { title: name, icon: glyph, sleep: !keepRunning, pageAccess: access });
-      else if (!lazy.Sidebar.addPanel({ id: panelId, title: name, icon: glyph, sleep: !keepRunning, pageAccess: access })) {
+      else if (
+        !lazy.Sidebar.addPanel({ id: panelId, title: name, icon: glyph, sleep: !keepRunning, pageAccess: access })
+      ) {
         await IOUtils.remove(dirOf(panelId), { recursive: true }).catch(() => {});
         return { error: lazy.L10n.t("settings-panel-sidebar-full") };
       }
@@ -518,7 +545,14 @@ export const Panels = {
    *   }
    */
   list() {
-    return lazy.Sidebar.allPanels().map(({ id, title, icon, sleep, shown, pageAccess }) => ({ id, title, icon, keepRunning: sleep === false, shown: shown !== false, pageAccess: pageAccess === true }));
+    return lazy.Sidebar.allPanels().map(({ id, title, icon, sleep, shown, pageAccess }) => ({
+      id,
+      title,
+      icon,
+      keepRunning: sleep === false,
+      shown: shown !== false,
+      pageAccess: pageAccess === true,
+    }));
   },
 
   // ---- As a file ----
@@ -536,7 +570,17 @@ export const Panels = {
     const panel = VALID_ID.test(id) ? lazy.Sidebar.panel(id) : null;
     if (!panel) return null;
     const { html, css, js } = await this.source(id);
-    const file = { type: FILE_TYPE, version: 1, title: panel.title, icon: panel.icon, keepRunning: panel.sleep === false, readsPages: panel.pageAccess === true, html, css, js };
+    const file = {
+      type: FILE_TYPE,
+      version: 1,
+      title: panel.title,
+      icon: panel.icon,
+      keepRunning: panel.sleep === false,
+      readsPages: panel.pageAccess === true,
+      html,
+      css,
+      js,
+    };
     return `${JSON.stringify(file, null, 2)}\n`;
   },
 
@@ -573,10 +617,25 @@ export const Panels = {
     } catch {
       return { error: lazy.L10n.t("settings-panel-not-a-file") };
     }
-    if (file?.type !== FILE_TYPE || typeof file !== "object" || !["html", "css", "js"].every((k) => typeof (file[k] ?? "") === "string")) return { error: lazy.L10n.t("settings-panel-not-a-file") };
+    if (
+      file?.type !== FILE_TYPE ||
+      typeof file !== "object" ||
+      !["html", "css", "js"].every((k) => typeof (file[k] ?? "") === "string")
+    )
+      return { error: lazy.L10n.t("settings-panel-not-a-file") };
     if (!Number.isInteger(file.version) || file.version > 1) return { error: lazy.L10n.t("settings-panel-newer") };
-    const made = await this.save({ title: String(file.title ?? ""), icon: String(file.icon ?? ""), html: file.html ?? "", css: file.css ?? "", js: file.js ?? "", sleep: true, pageAccess: false }); // (asleep till it's shown, whatever the file says: kept running only as the user chooses)
-    return made.error ? made : { id: made.id, title: lazy.Sidebar.panel(made.id)?.title ?? "", readsPages: file.readsPages === true };
+    const made = await this.save({
+      title: String(file.title ?? ""),
+      icon: String(file.icon ?? ""),
+      html: file.html ?? "",
+      css: file.css ?? "",
+      js: file.js ?? "",
+      sleep: true,
+      pageAccess: false,
+    }); // (asleep till it's shown, whatever the file says: kept running only as the user chooses)
+    return made.error
+      ? made
+      : { id: made.id, title: lazy.Sidebar.panel(made.id)?.title ?? "", readsPages: file.readsPages === true };
   },
 
   /**

@@ -73,7 +73,7 @@ module.exports = [
      s.askToClose([tab]);`,
   ],
   [
-    'medium: settings: \'Restart now\' asks first through quit-application-requested and stays if that is cancelled',
+    "medium: settings: 'Restart now' asks first through quit-application-requested and stays if that is cancelled",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      let seen = null;
      const observer = { observe(subject, topic, data) { seen = data; subject.QueryInterface(Ci.nsISupportsPRBool).data = true; } };
@@ -87,7 +87,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: settings: mosaic.json is read as it is, and while it\'s not been read (another program holding it) nothing\'s written over it',
+    "medium: settings: mosaic.json is read as it is, and while it's not been read (another program holding it) nothing's written over it",
     `const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const st = Store.instance;
      const data = st.read();
@@ -113,7 +113,7 @@ module.exports = [
      expect(!html.includes('data-l10n-id="settings-clear-history-about"'), 'the old wording still used');`,
   ],
   [
-    'medium: store: once mosaic.json can be read, what it has wins over what was set meanwhile (a list set meanwhile doesn\'t replace it); keys only set meanwhile are kept and written',
+    "medium: store: once mosaic.json can be read, what it has wins over what was set meanwhile (a list set meanwhile doesn't replace it); keys only set meanwhile are kept and written",
     `const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const Impl = Store.instance.constructor;
      const path = PathUtils.join(PathUtils.tempDir, 'pb-store-check.json');
@@ -195,7 +195,7 @@ module.exports = [
      expect(ours.split('\\n').some((line) => line.trim() === 'pref("browser.sessionstore.resume_from_crash", false);'), 'resuming from a crash is left on in our defaults');`,
   ],
   [
-    'audit: on startup: Settings says the tabs won\'t come back when Firefox\'s settings clear history as it closes',
+    "audit: on startup: Settings says the tabs won't come back when Firefox's settings clear history as it closes",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const names = ['privacy.sanitize.sanitizeOnShutdown', 'privacy.clearOnShutdown_v2.browsingHistoryAndDownloads'];
      const saved = names.map((n) => [n, Services.prefs.prefHasUserValue(n) ? Services.prefs.getBoolPref(n) : null]);

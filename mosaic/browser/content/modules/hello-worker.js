@@ -52,19 +52,63 @@ function load() {
     DWORD,
     BYTES,
     OpenStorageProvider: ncrypt.declare("NCryptOpenStorageProvider", winapi, STATUS, HANDLE.ptr, WSTR, DWORD),
-    CreatePersistedKey: ncrypt.declare("NCryptCreatePersistedKey", winapi, STATUS, HANDLE, HANDLE.ptr, WSTR, WSTR, DWORD, DWORD),
+    CreatePersistedKey: ncrypt.declare(
+      "NCryptCreatePersistedKey",
+      winapi,
+      STATUS,
+      HANDLE,
+      HANDLE.ptr,
+      WSTR,
+      WSTR,
+      DWORD,
+      DWORD,
+    ),
     OpenKey: ncrypt.declare("NCryptOpenKey", winapi, STATUS, HANDLE, HANDLE.ptr, WSTR, DWORD, DWORD),
     SetProperty: ncrypt.declare("NCryptSetProperty", winapi, STATUS, HANDLE, WSTR, BYTES, DWORD, DWORD),
     FinalizeKey: ncrypt.declare("NCryptFinalizeKey", winapi, STATUS, HANDLE, DWORD),
-    SignHash: ncrypt.declare("NCryptSignHash", winapi, STATUS, HANDLE, ctypes.voidptr_t, BYTES, DWORD, BYTES, DWORD, DWORD.ptr, DWORD),
+    SignHash: ncrypt.declare(
+      "NCryptSignHash",
+      winapi,
+      STATUS,
+      HANDLE,
+      ctypes.voidptr_t,
+      BYTES,
+      DWORD,
+      BYTES,
+      DWORD,
+      DWORD.ptr,
+      DWORD,
+    ),
     DeleteKey: ncrypt.declare("NCryptDeleteKey", winapi, STATUS, HANDLE, DWORD),
     FreeObject: ncrypt.declare("NCryptFreeObject", winapi, STATUS, HANDLE),
     GetCurrentProcess: kernel32.declare("GetCurrentProcess", winapi, ctypes.voidptr_t),
     CloseHandle: kernel32.declare("CloseHandle", winapi, ctypes.int32_t, ctypes.voidptr_t),
     LocalFree: kernel32.declare("LocalFree", winapi, ctypes.voidptr_t, ctypes.voidptr_t),
-    OpenProcessToken: advapi32.declare("OpenProcessToken", winapi, ctypes.int32_t, ctypes.voidptr_t, DWORD, ctypes.voidptr_t.ptr),
-    GetTokenInformation: advapi32.declare("GetTokenInformation", winapi, ctypes.int32_t, ctypes.voidptr_t, ctypes.int32_t, ctypes.voidptr_t, DWORD, DWORD.ptr),
-    ConvertSidToStringSid: advapi32.declare("ConvertSidToStringSidW", winapi, ctypes.int32_t, ctypes.voidptr_t, WSTR.ptr),
+    OpenProcessToken: advapi32.declare(
+      "OpenProcessToken",
+      winapi,
+      ctypes.int32_t,
+      ctypes.voidptr_t,
+      DWORD,
+      ctypes.voidptr_t.ptr,
+    ),
+    GetTokenInformation: advapi32.declare(
+      "GetTokenInformation",
+      winapi,
+      ctypes.int32_t,
+      ctypes.voidptr_t,
+      ctypes.int32_t,
+      ctypes.voidptr_t,
+      DWORD,
+      DWORD.ptr,
+    ),
+    ConvertSidToStringSid: advapi32.declare(
+      "ConvertSidToStringSidW",
+      winapi,
+      ctypes.int32_t,
+      ctypes.voidptr_t,
+      WSTR.ptr,
+    ),
   };
   return api;
 }
@@ -107,11 +151,13 @@ function check(what, status) {
 function sid() {
   const w = load();
   const token = ctypes.voidptr_t();
-  if (!w.OpenProcessToken(w.GetCurrentProcess(), TOKEN_QUERY, token.address())) throw new Error("OpenProcessToken failed");
+  if (!w.OpenProcessToken(w.GetCurrentProcess(), TOKEN_QUERY, token.address()))
+    throw new Error("OpenProcessToken failed");
   try {
     const buffer = ctypes.uint8_t.array(512)();
     const length = w.DWORD(0);
-    if (!w.GetTokenInformation(token, TOKEN_USER, buffer.address(), 512, length.address())) throw new Error("GetTokenInformation failed");
+    if (!w.GetTokenInformation(token, TOKEN_USER, buffer.address(), 512, length.address()))
+      throw new Error("GetTokenInformation failed");
     // (TOKEN_USER starts with the SID's address.)
     const sidPointer = ctypes.cast(buffer.address(), ctypes.voidptr_t.ptr).contents;
     const text = ctypes.char16_t.ptr();
@@ -270,12 +316,16 @@ const ops = {
     const key = w.HANDLE(0);
     let made = false;
     try {
-      check("NCryptCreatePersistedKey", w.CreatePersistedKey(prov, key.address(), "RSA", name, 0, NCRYPT_OVERWRITE_KEY_FLAG));
+      check(
+        "NCryptCreatePersistedKey",
+        w.CreatePersistedKey(prov, key.address(), "RSA", name, 0, NCRYPT_OVERWRITE_KEY_FLAG),
+      );
       made = true;
       check("Length", setNumber(key, "Length", RSA_BITS));
       check("Key Usage", setNumber(key, "Key Usage", NCRYPT_ALLOW_DECRYPT_FLAG | NCRYPT_ALLOW_SIGNING_FLAG));
       // (Asked every time it decrypts; older Windows names it otherwise.)
-      if (setNumber(key, "NgcCacheType", NGC_AUTH_MANDATORY) !== 0) check("NgcCacheTypeProperty", setNumber(key, "NgcCacheTypeProperty", NGC_AUTH_MANDATORY));
+      if (setNumber(key, "NgcCacheType", NGC_AUTH_MANDATORY) !== 0)
+        check("NgcCacheTypeProperty", setNumber(key, "NgcCacheTypeProperty", NGC_AUTH_MANDATORY));
       setAsking(key, hwnd, message);
       check("NCryptFinalizeKey", w.FinalizeKey(key, 0));
       return true;
@@ -310,7 +360,19 @@ const ops = {
       const output = ctypes.uint8_t.array(RSA_BITS / 8)();
       const length = w.DWORD(0);
       try {
-        check("NCryptSignHash", w.SignHash(key, ctypes.cast(padding.address(), ctypes.voidptr_t), input, hash.length, output, output.length, length.address(), NCRYPT_PAD_PKCS1_FLAG));
+        check(
+          "NCryptSignHash",
+          w.SignHash(
+            key,
+            ctypes.cast(padding.address(), ctypes.voidptr_t),
+            input,
+            hash.length,
+            output,
+            output.length,
+            length.address(),
+            NCRYPT_PAD_PKCS1_FLAG,
+          ),
+        );
         return bytesOut(output, length.value);
       } finally {
         zero(output);
@@ -361,6 +423,12 @@ onmessage = ({ data: { id, op, ...args } }) => {
     postMessage({ id, result }, result instanceof Uint8Array ? [result.buffer] : []);
   } catch (error) {
     const status = error.status ?? 0;
-    postMessage({ id, error: String(error.message ?? error), status, cancelled: CANCELLED.includes(status), noKey: NO_KEY.includes(status) });
+    postMessage({
+      id,
+      error: String(error.message ?? error),
+      status,
+      cancelled: CANCELLED.includes(status),
+      noKey: NO_KEY.includes(status),
+    });
   }
 };

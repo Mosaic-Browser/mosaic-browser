@@ -6,10 +6,27 @@
  * allowed is Firefox's (Sites.sys.mjs); pop-ups are blocked by Firefox, and
  * offered from the address bar here.
  */
-import { Mosaic, isRect, webSite, shortUrl, isPage, BLOCKED_URL, ERROR_URL, CRASHED, isCertificateError, t, startX, endX } from "./common.mjs";
+import {
+  Mosaic,
+  isRect,
+  webSite,
+  shortUrl,
+  isPage,
+  BLOCKED_URL,
+  ERROR_URL,
+  CRASHED,
+  isCertificateError,
+  t,
+  startX,
+  endX,
+} from "./common.mjs";
 
-const { Sites, describe, originOf, KINDS, isAppKind, isBlockOnly } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Sites.sys.mjs");
-const { ContextualIdentityService } = ChromeUtils.importESModule("moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs");
+const { Sites, describe, originOf, KINDS, isAppKind, isBlockOnly } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/Sites.sys.mjs",
+);
+const { ContextualIdentityService } = ChromeUtils.importESModule(
+  "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+);
 const { Shields } = ChromeUtils.importESModule("resource://mosaic/modules/Shields.sys.mjs");
 
 /**
@@ -73,12 +90,12 @@ export const part = {
     // (Each: its message, its icon, and the message for the line under it.)
     const about =
       failed && tab.failedThreat
-        ? {
+        ? ({
             http: ["menus-site-not-secure", "warning", "menus-site-http-more"],
             malware: ["menus-site-dangerous", "warning", "menus-site-malware-more"],
             phishing: ["menus-site-dangerous", "warning", "menus-site-phishing-more"],
             listed: ["menus-site-listed", "warning", "menus-site-listed-more"],
-          }[tab.failedThreat] ?? ["menus-site-dangerous", "warning", "menus-site-dangerous-more"]
+          }[tab.failedThreat] ?? ["menus-site-dangerous", "warning", "menus-site-dangerous-more"])
         : failed && tab.failedCode === CRASHED
           ? ["menus-site-crashed", "info", "menus-site-crashed-more"]
           : failed
@@ -106,25 +123,61 @@ export const part = {
       items.push(
         "-",
         { id: "shields", label: t("menus-site-shields", { site }), icon: "shield", checked: up },
-        { id: "shields-count", label: up ? t("menus-site-shields-count", { count: blocked }) : t("menus-site-shields-down"), icon: "", disabled: true },
+        {
+          id: "shields-count",
+          label: up ? t("menus-site-shields-count", { count: blocked }) : t("menus-site-shields-down"),
+          icon: "",
+          disabled: true,
+        },
         ...(up ? [{ id: "block-element", label: t("menus-site-block-element"), icon: "block-element" }] : []),
-        ...(hidden ? [{ id: "unblock-elements", label: t("menus-site-unblock-elements", { count: hidden }), icon: "reset" }] : []),
+        ...(hidden
+          ? [{ id: "unblock-elements", label: t("menus-site-unblock-elements", { count: hidden }), icon: "reset" }]
+          : []),
         "-",
-        { id: "popups", label: t("menus-site-popups", { site }), icon: "popup", checked: Sites.popupsAllowed(site, attrs) },
+        {
+          id: "popups",
+          label: t("menus-site-popups", { site }),
+          icon: "popup",
+          checked: Sites.popupsAllowed(site, attrs),
+        },
       );
       // ("Don't ask again" in its "Leave site?", to undo.)
-      if (Sites.leavesQuietly(site, attrs)) items.push({ id: "leave-ask", label: t("menus-site-leave-ask", { site }), icon: "warning", checked: false });
+      if (Sites.leavesQuietly(site, attrs))
+        items.push({ id: "leave-ask", label: t("menus-site-leave-ask", { site }), icon: "warning", checked: false });
       // (Extensions kept off it, a bank's or an email's: before any's added too.)
-      items.push({ id: "extensions-off", label: t("menus-site-extensions-off", { site }), icon: "puzzle", checked: Sites.extensionsOff(site) });
+      items.push({
+        id: "extensions-off",
+        label: t("menus-site-extensions-off", { site }),
+        icon: "puzzle",
+        checked: Sites.extensionsOff(site),
+      });
       // What it keeps: its cookies (how many; each on its page in Settings),
       // forgetting it once none of its tabs is open, and clearing it now.
       const cookies = Sites.cookiesOf(site, attrs).length;
       items.push(
         "-",
-        { id: "cookies-count", label: Sites.cookiePolicy(site) === "block" ? t("menus-site-cookies-blocked") : t("menus-site-cookies", { count: cookies, site }), icon: "", disabled: true },
+        {
+          id: "cookies-count",
+          label:
+            Sites.cookiePolicy(site) === "block"
+              ? t("menus-site-cookies-blocked")
+              : t("menus-site-cookies", { count: cookies, site }),
+          icon: "",
+          disabled: true,
+        },
         { id: "manage-cookies", label: t("menus-site-manage-cookies"), icon: "settings" },
-        { id: "forget-on-close", label: t("menus-site-forget", { site }), icon: "trash", checked: Sites.forgets(site, attrs) },
-        { id: "always-sandbox", label: t("menus-site-always-sandbox", { site }), icon: "sandbox", checked: Boolean(Sites.sandboxRule(site, attrs)) },
+        {
+          id: "forget-on-close",
+          label: t("menus-site-forget", { site }),
+          icon: "trash",
+          checked: Sites.forgets(site, attrs),
+        },
+        {
+          id: "always-sandbox",
+          label: t("menus-site-always-sandbox", { site }),
+          icon: "sandbox",
+          checked: Boolean(Sites.sandboxRule(site, attrs)),
+        },
         { id: "clear-site-data", label: t("menus-site-clear-data", { site }), icon: "clear" },
       );
     }
@@ -145,13 +198,21 @@ export const part = {
       for (const kind of kinds) {
         const { label, icon } = describe(kind);
         const allowed = decided[kind] === "allow";
-        items.push({ id: "permission", arg: kind, label, icon, checked: allowed, hint: allowed ? "" : t(isAppKind(kind) ? "menus-site-permission-asks" : "menus-site-permission-blocked") });
+        items.push({
+          id: "permission",
+          arg: kind,
+          label,
+          icon,
+          checked: allowed,
+          hint: allowed ? "" : t(isAppKind(kind) ? "menus-site-permission-asks" : "menus-site-permission-blocked"),
+        });
       }
       items.push({ id: "permissions-reset", label: t("menus-site-permissions-reset"), icon: "reset" });
     }
     if (site) items.push("-", { id: "site-settings", label: t("menus-site-settings"), icon: "settings" });
     // (A Tor tab's: a new circuit, for a site that turned away the last one's exit.)
-    if (Mosaic.tor.isTor(tab.gtab.userContextId)) items.push("-", { id: "tor-circuit", label: t("menus-site-tor-circuit"), icon: "tor" });
+    if (Mosaic.tor.isTor(tab.gtab.userContextId))
+      items.push("-", { id: "tor-circuit", label: t("menus-site-tor-circuit"), icon: "tor" });
     const point = { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "site", site, origin: siteOrigin, tabId: tab.id, attrs }, { items }, point);
   },
@@ -182,8 +243,10 @@ export const part = {
     if (type === "unblock-elements" && site) this.unblockElements(site, attrs.userContextId);
     if ((type === "site-settings" || type === "manage-cookies") && site) this.openSettingsPage(`sites/${site}`);
     if (type === "forget-on-close" && site) Sites.setForgets(site, !Sites.forgets(site, attrs), attrs);
-    if (type === "always-sandbox" && site) Sites.setSandboxRule(site, Sites.sandboxRule(site, attrs) ? null : "sandbox", attrs);
-    if (type === "clear-site-data" && site) this.clearSiteData(site, attrs).catch((error) => console.error("Mosaic Browser: clearing a site's data", error));
+    if (type === "always-sandbox" && site)
+      Sites.setSandboxRule(site, Sites.sandboxRule(site, attrs) ? null : "sandbox", attrs);
+    if (type === "clear-site-data" && site)
+      this.clearSiteData(site, attrs).catch((error) => console.error("Mosaic Browser: clearing a site's data", error));
     this.sendState();
   },
 
@@ -317,7 +380,10 @@ export const part = {
     let child = frame;
     while (child?.parent && child.parent !== top) child = child.parent;
     try {
-      top.currentWindowGlobal.getActor("MosaicShields").startPicking({ frameId: child && child !== top ? child.id : null, fromMenu: fromMenu && (!frame || frame === top) });
+      top.currentWindowGlobal.getActor("MosaicShields").startPicking({
+        frameId: child && child !== top ? child.id : null,
+        fromMenu: fromMenu && (!frame || frame === top),
+      });
       this.focusPage();
     } catch (error) {
       console.error("Mosaic Browser: blocking an element", error);
@@ -335,7 +401,15 @@ export const part = {
   elementBlocked(browser, filter) {
     const site = filter.slice(0, filter.indexOf("##"));
     const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
-    if (tab) this.showNotice?.(t(Mosaic.sandboxes.isPrivate(tab.gtab.userContextId) ? "prompts-element-hidden-private" : "prompts-element-hidden", { site }));
+    if (tab)
+      this.showNotice?.(
+        t(
+          Mosaic.sandboxes.isPrivate(tab.gtab.userContextId)
+            ? "prompts-element-hidden-private"
+            : "prompts-element-hidden",
+          { site },
+        ),
+      );
   },
 
   /**
@@ -349,7 +423,8 @@ export const part = {
     Shields.instance.unblockSandboxElements(site, userContextId);
     Mosaic.forEachShell((shell) => {
       for (const tab of shell.tabs.values()) {
-        if (tab.gtab.userContextId === userContextId && !shell.asleep(tab) && webSite(shell.urlOf(tab)) === site) tab.gtab.linkedBrowser?.reload();
+        if (tab.gtab.userContextId === userContextId && !shell.asleep(tab) && webSite(shell.urlOf(tab)) === site)
+          tab.gtab.linkedBrowser?.reload();
       }
     });
   },
@@ -390,11 +465,18 @@ export const part = {
     const tab = this.tabForView(view);
     const blocker = tab?.gtab.linkedBrowser?.popupAndRedirectBlocker;
     if (!isRect(rect) || !blocker) return;
-    const popups = (await blocker.getBlockedPopups().catch(() => [])).filter((p) => !tab.popupsLetThrough?.has(popupKey(p)));
+    const popups = (await blocker.getBlockedPopups().catch(() => [])).filter(
+      (p) => !tab.popupsLetThrough?.has(popupKey(p)),
+    );
     if (!popups.length) return;
     const origin = view.getBounds();
     const site = webSite(this.urlOf(tab));
-    const items = popups.map((p, i) => ({ id: "open", arg: String(i), label: p.popupWindowURISpec ? shortUrl(p.popupWindowURISpec) : t("menus-popups-unnamed"), icon: "popup" }));
+    const items = popups.map((p, i) => ({
+      id: "open",
+      arg: String(i),
+      label: p.popupWindowURISpec ? shortUrl(p.popupWindowURISpec) : t("menus-popups-unnamed"),
+      icon: "popup",
+    }));
     if (site) items.push("-", { id: "allow", label: t("menus-popups-allow", { site }), icon: "check" });
     const point = { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "popups", tabId: tab.id, site, popups }, { items }, point);

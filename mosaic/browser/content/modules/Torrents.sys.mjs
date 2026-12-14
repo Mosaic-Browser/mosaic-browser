@@ -80,15 +80,52 @@ const POLL_FAILED_MAX = 60000; // ms between looks, at most, while it doesn't an
 const GONE_EVERY = 5000; // ms: those done with looked for on the disk this often at most (checkGone)
 const CLOSE_WITHIN = 5000; // ms it's given to close as the browser quits
 const FIELDS = [
-  "id", "hash_string", "name", "status", "percent_done", "size_when_done", "have_valid", "downloaded_ever", "uploaded_ever",
-  "rate_download", "rate_upload", "peers_connected", "webseeds_sending_to_us", "error", "error_string", "eta", "is_finished", "metadata_percent_complete",
-  "download_dir", "added_date", "done_date", "magnet_link", "files", "download_limited", "download_limit",
+  "id",
+  "hash_string",
+  "name",
+  "status",
+  "percent_done",
+  "size_when_done",
+  "have_valid",
+  "downloaded_ever",
+  "uploaded_ever",
+  "rate_download",
+  "rate_upload",
+  "peers_connected",
+  "webseeds_sending_to_us",
+  "error",
+  "error_string",
+  "eta",
+  "is_finished",
+  "metadata_percent_complete",
+  "download_dir",
+  "added_date",
+  "done_date",
+  "magnet_link",
+  "files",
+  "download_limited",
+  "download_limit",
 ];
 // What its details (the downloads page's, opened) add.
 const DETAIL_FIELDS = [
-  ...FIELDS, "total_size", "left_until_done", "corrupt_ever", "upload_ratio", "peers_sending_to_us", "peers_getting_from_us",
-  "desired_available", "piece_count", "piece_size", "comment", "creator", "date_created", "is_private",
-  "file_stats", "tracker_stats", "seconds_downloading", "seconds_seeding",
+  ...FIELDS,
+  "total_size",
+  "left_until_done",
+  "corrupt_ever",
+  "upload_ratio",
+  "peers_sending_to_us",
+  "peers_getting_from_us",
+  "desired_available",
+  "piece_count",
+  "piece_size",
+  "comment",
+  "creator",
+  "date_created",
+  "is_private",
+  "file_stats",
+  "tracker_stats",
+  "seconds_downloading",
+  "seconds_seeding",
 ];
 /**
  * A torrent's or its file's name as shown: without the marks that turn text
@@ -253,19 +290,31 @@ class TorrentsImpl {
       // (Asked to close as quitting's confirmed, while it can still be
       // reached: by the time the profile closes, the network has. Ended then
       // if it hasn't closed.)
-      lazy.AsyncShutdown.appShutdownConfirmed.addBlocker("Mosaic Browser: torrents' service asked to close", () => this.askToClose());
+      lazy.AsyncShutdown.appShutdownConfirmed.addBlocker("Mosaic Browser: torrents' service asked to close", () =>
+        this.askToClose(),
+      );
     } catch (error) {
       console.error("Mosaic Browser: torrents", error);
     }
     // (Download only turned on: those seeding are let go of at the next look, which is now.)
-    for (const pref of [SEEDING, DOWN_LIMIT, UP_LIMIT, DOWNLOAD_ONLY]) Services.prefs.addObserver(pref, () => this.applySettings().then(() => this.refresh()).catch(() => {}));
+    for (const pref of [SEEDING, DOWN_LIMIT, UP_LIMIT, DOWNLOAD_ONLY])
+      Services.prefs.addObserver(pref, () =>
+        this.applySettings()
+          .then(() => this.refresh())
+          .catch(() => {}),
+      );
     // (One whose files weren't chosen yet: still asked about, not started without.)
     const choosing = store().getSetting(CHOOSING, {});
-    for (const [hash, c] of Object.entries(choosing && typeof choosing === "object" ? choosing : {})) this.choosing.set(hash, { magnet: Boolean(c?.magnet), asked: Boolean(c?.asked) });
+    for (const [hash, c] of Object.entries(choosing && typeof choosing === "object" ? choosing : {}))
+      this.choosing.set(hash, { magnet: Boolean(c?.magnet), asked: Boolean(c?.asked) });
     const kept = this.files().config;
     kept.append("torrents");
     // (A magnet link's is kept as a .magnet until its files are known.)
-    if (this.available() && kept.exists() && [...kept.directoryEntries].some((f) => /\.(torrent|magnet)$/.test(f.leafName))) {
+    if (
+      this.available() &&
+      kept.exists() &&
+      [...kept.directoryEntries].some((f) => /\.(torrent|magnet)$/.test(f.leafName))
+    ) {
       this.start().catch((error) => console.error("Mosaic Browser: torrents", error));
     }
   }
@@ -309,7 +358,10 @@ class TorrentsImpl {
       delete settings[`rpc-${name}`];
       delete settings[`rpc_${name.replace("-", "_")}`];
     }
-    const salt = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => SALT_LETTERS[byte % SALT_LETTERS.length]).join("");
+    const salt = Array.from(
+      crypto.getRandomValues(new Uint8Array(8)),
+      (byte) => SALT_LETTERS[byte % SALT_LETTERS.length],
+    ).join("");
     const hash = Cc["@mozilla.org/security/hash;1"].createInstance(Ci.nsICryptoHash);
     hash.init(Ci.nsICryptoHash.SHA1);
     const bytes = new TextEncoder().encode(password + salt);
@@ -365,7 +417,17 @@ class TorrentsImpl {
     const library = ctypes.open("iphlpapi.dll");
     try {
       const DWORD = ctypes.uint32_t;
-      const table = library.declare("GetExtendedTcpTable", ctypes.winapi_abi, DWORD, ctypes.voidptr_t, DWORD.ptr, ctypes.int32_t, DWORD, ctypes.int32_t, DWORD);
+      const table = library.declare(
+        "GetExtendedTcpTable",
+        ctypes.winapi_abi,
+        DWORD,
+        ctypes.voidptr_t,
+        DWORD.ptr,
+        ctypes.int32_t,
+        DWORD,
+        ctypes.int32_t,
+        DWORD,
+      );
       const size = DWORD(0);
       table(null, size.address(), 0, 2, 3, 0); // (how big: AF_INET, TCP_TABLE_OWNER_PID_LISTENER)
       for (let tries = 0; tries < 5; tries++) {
@@ -441,7 +503,9 @@ class TorrentsImpl {
         ]);
         const IO_COUNTERS = new ctypes.StructType(
           "IO_COUNTERS",
-          ["Read", "Write", "Other", "ReadTransfer", "WriteTransfer", "OtherTransfer"].map((name) => ({ [name]: ctypes.uint64_t })),
+          ["Read", "Write", "Other", "ReadTransfer", "WriteTransfer", "OtherTransfer"].map((name) => ({
+            [name]: ctypes.uint64_t,
+          })),
         );
         const EXTENDED = new ctypes.StructType("JOBOBJECT_EXTENDED_LIMIT_INFORMATION", [
           { BasicLimitInformation: BASIC },
@@ -454,9 +518,29 @@ class TorrentsImpl {
         this.jobApi = {
           kernel32,
           EXTENDED,
-          CreateJobObjectW: kernel32.declare("CreateJobObjectW", ctypes.winapi_abi, HANDLE, ctypes.voidptr_t, ctypes.char16_t.ptr),
-          SetInformationJobObject: kernel32.declare("SetInformationJobObject", ctypes.winapi_abi, BOOL, HANDLE, ctypes.int, ctypes.voidptr_t, DWORD),
-          AssignProcessToJobObject: kernel32.declare("AssignProcessToJobObject", ctypes.winapi_abi, BOOL, HANDLE, HANDLE),
+          CreateJobObjectW: kernel32.declare(
+            "CreateJobObjectW",
+            ctypes.winapi_abi,
+            HANDLE,
+            ctypes.voidptr_t,
+            ctypes.char16_t.ptr,
+          ),
+          SetInformationJobObject: kernel32.declare(
+            "SetInformationJobObject",
+            ctypes.winapi_abi,
+            BOOL,
+            HANDLE,
+            ctypes.int,
+            ctypes.voidptr_t,
+            DWORD,
+          ),
+          AssignProcessToJobObject: kernel32.declare(
+            "AssignProcessToJobObject",
+            ctypes.winapi_abi,
+            BOOL,
+            HANDLE,
+            HANDLE,
+          ),
           OpenProcess: kernel32.declare("OpenProcess", ctypes.winapi_abi, HANDLE, DWORD, BOOL, DWORD),
           CloseHandle: kernel32.declare("CloseHandle", ctypes.winapi_abi, BOOL, HANDLE),
         };
@@ -475,9 +559,11 @@ class TorrentsImpl {
         limits.BasicLimitInformation.LimitFlags = 0x2000 | 0x0008 | 0x0400; // KILL_ON_JOB_CLOSE, ACTIVE_PROCESS, DIE_ON_UNHANDLED_EXCEPTION
         limits.BasicLimitInformation.ActiveProcessLimit = 1;
         // (9: JobObjectExtendedLimitInformation.)
-        if (!api.SetInformationJobObject(job, 9, limits.address(), api.EXTENDED.size)) throw new Error(`job not set: ${ctypes.winLastError}`);
+        if (!api.SetInformationJobObject(job, 9, limits.address(), api.EXTENDED.size))
+          throw new Error(`job not set: ${ctypes.winLastError}`);
         const ui = ctypes.uint32_t(0xff); // (JOBOBJECT_BASIC_UI_RESTRICTIONS: all)
-        if (!api.SetInformationJobObject(job, 4, ui.address(), 4)) throw new Error(`job's UI limits not set: ${ctypes.winLastError}`);
+        if (!api.SetInformationJobObject(job, 4, ui.address(), 4))
+          throw new Error(`job's UI limits not set: ${ctypes.winLastError}`);
         const handle = api.OpenProcess(0x0100 | 0x0001, 0, proc.pid); // PROCESS_SET_QUOTA, PROCESS_TERMINATE
         if (!handle || handle.isNull()) throw new Error(`not opened: ${ctypes.winLastError}`);
         try {
@@ -531,7 +617,8 @@ class TorrentsImpl {
     if (!config.exists()) config.create(Ci.nsIFile.DIRECTORY_TYPE, 0o700);
     this.port = this.freePort();
     // (In hex: never starting with "{", which the service would read as a password hashed already.)
-    const random = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const random = () =>
+      Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join("");
     const user = random();
     const password = random();
     this.auth = `Basic ${btoa(`${user}:${password}`)}`;
@@ -544,20 +631,27 @@ class TorrentsImpl {
     await this.keepDownloadOnly(config);
     const args = [
       "--foreground",
-      "--config-dir", config.path,
-      "--port", String(this.port),
-      "--peerport", String(this.peerPort()),
-      "--rpc-bind-address", "127.0.0.1",
-      "--allowed", "127.0.0.1",
+      "--config-dir",
+      config.path,
+      "--port",
+      String(this.port),
+      "--peerport",
+      String(this.peerPort()),
+      "--rpc-bind-address",
+      "127.0.0.1",
+      "--allowed",
+      "127.0.0.1",
       "--auth",
-      "--download-dir", await this.folder(),
+      "--download-dir",
+      await this.folder(),
       "--no-incomplete-dir",
       "--no-portmap",
       "--no-lpd",
       // (Left unset, it binds its web requests, IPv4 ones too, to the IPv6
       // address it takes as the computer's own: a VPN's, say, and then no
       // web seed or tracker over HTTP is reached.)
-      "--bind-address-ipv6", "::",
+      "--bind-address-ipv6",
+      "::",
       "--no-blocklist",
       "--no-watch-dir",
       "--encryption-preferred",
@@ -582,14 +676,22 @@ class TorrentsImpl {
     }
     try {
       for (const folder of confined ? await this.foldersInUse() : []) {
-        if (!(await lazy.Confine.allow(folder, confined.sid))) console.error("Mosaic Browser: a torrents' folder not granted the service", folder);
+        if (!(await lazy.Confine.allow(folder, confined.sid)))
+          console.error("Mosaic Browser: a torrents' folder not granted the service", folder);
       }
     } catch (error) {
       console.error("Mosaic Browser: torrents' folders", error);
     }
     let proc;
     try {
-      proc = await lazy.Subprocess.call({ command: exe.path, arguments: args, stderr: "stdout", workdir: config.path, token: confined?.token, environment: confined?.environment });
+      proc = await lazy.Subprocess.call({
+        command: exe.path,
+        arguments: args,
+        stderr: "stdout",
+        workdir: config.path,
+        token: confined?.token,
+        environment: confined?.environment,
+      });
     } finally {
       confined?.close();
     }
@@ -627,9 +729,19 @@ class TorrentsImpl {
         await this.rpc("session_get", { fields: ["version"] });
         break;
       } catch (error) {
-        if (!this.process) throw new Error(lazy.L10n.t("downloads-torrent-not-started", { problem: this.problem || lazy.L10n.t("downloads-torrent-no-answer") }));
-        if (whose === "another") console.error("Mosaic Browser: another program is listening on the port picked for the torrents' service, which isn't used", this.port);
-        else if (whose === "" && Date.now() > end) console.error("Mosaic Browser: whose the torrents' service's port is couldn't be asked", error);
+        if (!this.process)
+          throw new Error(
+            lazy.L10n.t("downloads-torrent-not-started", {
+              problem: this.problem || lazy.L10n.t("downloads-torrent-no-answer"),
+            }),
+          );
+        if (whose === "another")
+          console.error(
+            "Mosaic Browser: another program is listening on the port picked for the torrents' service, which isn't used",
+            this.port,
+          );
+        else if (whose === "" && Date.now() > end)
+          console.error("Mosaic Browser: whose the torrents' service's port is couldn't be asked", error);
         if (whose === "another" || Date.now() > end) {
           this.stopping = true;
           this.process = null;
@@ -645,7 +757,9 @@ class TorrentsImpl {
     this.failedPolls = 0;
     this.looked = false;
     if (this.dropped.size) {
-      await this.rpc("torrent_remove", { ids: [...this.dropped], delete_local_data: false }).catch((error) => console.error("Mosaic Browser: torrents", error));
+      await this.rpc("torrent_remove", { ids: [...this.dropped], delete_local_data: false }).catch((error) =>
+        console.error("Mosaic Browser: torrents", error),
+      );
       this.dropped.clear();
     }
     await this.applySettings();
@@ -690,7 +804,10 @@ class TorrentsImpl {
     this.stopping = true;
     lazy.clearTimeout(this.pollTimer);
     if (!asked) await this.rpc("session_close").catch(() => {});
-    const closed = await Promise.race([proc.wait().then(() => true), new Promise((resolve) => lazy.setTimeout(() => resolve(false), CLOSE_WITHIN))]);
+    const closed = await Promise.race([
+      proc.wait().then(() => true),
+      new Promise((resolve) => lazy.setTimeout(() => resolve(false), CLOSE_WITHIN)),
+    ]);
     if (!closed) await proc.kill().catch(() => {});
     this.process = null;
   }
@@ -702,7 +819,10 @@ class TorrentsImpl {
     this.stopping = true;
     lazy.clearTimeout(this.pollTimer);
     // (Not waited for long: one that doesn't answer is ended by stop.)
-    await Promise.race([this.rpc("session_close").catch(() => {}), new Promise((resolve) => lazy.setTimeout(resolve, CLOSE_WITHIN))]);
+    await Promise.race([
+      this.rpc("session_close").catch(() => {}),
+      new Promise((resolve) => lazy.setTimeout(resolve, CLOSE_WITHIN)),
+    ]);
   }
 
   /**
@@ -722,7 +842,11 @@ class TorrentsImpl {
           method: "POST",
           credentials: "omit",
           cache: "no-store",
-          headers: { Authorization: this.auth, "X-Transmission-Session-Id": this.session, "Content-Type": "application/json" },
+          headers: {
+            Authorization: this.auth,
+            "X-Transmission-Session-Id": this.session,
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({ jsonrpc: "2.0", method, params, id: 1 }),
         });
       } catch {
@@ -871,7 +995,9 @@ class TorrentsImpl {
     if (!folder) return;
     if (lazy.Confine.enabled && !(await lazy.Confine.allow(folder, lazy.Confine.sidFor("transmission")))) {
       console.error("Mosaic Browser: a folder the torrents' service can't be granted", folder);
-      throw new Error(lazy.L10n.t("downloads-torrent-folder-refused", { folder: PathUtils.filename(folder) || folder }));
+      throw new Error(
+        lazy.L10n.t("downloads-torrent-folder-refused", { folder: PathUtils.filename(folder) || folder }),
+      );
     }
     this.keepFolder(folder);
   }
@@ -930,7 +1056,11 @@ class TorrentsImpl {
     const may = (node) => {
       if (!node.text) return true; // (not an address: left for the service to make of it)
       const asHttp = text.decode(node.text).replace(/^[a-z][a-z0-9+.-]*:/i, "http:");
-      if (!answers.has(asHttp)) answers.set(asHttp, lazy.mayFetch(asHttp, "").then(Boolean, () => false));
+      if (!answers.has(asHttp))
+        answers.set(
+          asHttp,
+          lazy.mayFetch(asHttp, "").then(Boolean, () => false),
+        );
       return answers.get(asHttp);
     };
     const raw = (node) => bytes.subarray(node.start, node.end);
@@ -957,7 +1087,8 @@ class TorrentsImpl {
       if (!["announce", "announce-list", "url-list", "httpseeds"].includes(entry.key)) parts.push(raw(entry));
       else if (value.list) {
         const items = await kept(value.list);
-        if (items.length || !value.list.length) parts.push(bytes.subarray(entry.start, value.start), mark("l"), ...items, mark("e"));
+        if (items.length || !value.list.length)
+          parts.push(bytes.subarray(entry.start, value.start), mark("l"), ...items, mark("e"));
         else changed = true;
       } else if (await may(value)) parts.push(raw(entry));
       else changed = true;
@@ -1028,7 +1159,8 @@ class TorrentsImpl {
     if (result.torrent_added) {
       this.choosing.set(added.hash_string, { magnet: !metainfo, asked: false });
       this.keepChoosing();
-      if (!metainfo) await this.rpc("torrent_set", { ids: [added.id], download_limited: true, download_limit: HELD_TO });
+      if (!metainfo)
+        await this.rpc("torrent_set", { ids: [added.id], download_limited: true, download_limit: HELD_TO });
     }
     await this.refresh();
     return { name: added.name ?? "", duplicate: Boolean(result.torrent_duplicate) };
@@ -1068,7 +1200,11 @@ class TorrentsImpl {
     const shell = Services.wm.getMostRecentWindow("navigator:browser")?.pbShell;
     if (!t || !shell?.chooseTorrentFiles) return undefined;
     const pending = this.pending(t);
-    return shell.chooseTorrentFiles({ ...pending, name: shown(pending.name), files: pending.files.map((f) => ({ ...f, name: shown(f.name) })) });
+    return shell.chooseTorrentFiles({
+      ...pending,
+      name: shown(pending.name),
+      files: pending.files.map((f) => ({ ...f, name: shown(f.name) })),
+    });
   }
 
   /**
@@ -1171,11 +1307,43 @@ class TorrentsImpl {
       const f = this.finished().find((x) => x.hash === hash);
       if (!f) return null;
       return {
-        hash, name: shown(f.name), phase: "done", problem: "", size: f.size, selected: f.size, have: f.size, left: 0, downloaded: f.size, uploaded: f.uploaded,
-        ratio: f.size ? f.uploaded / f.size : 0, wasted: 0, down: 0, up: 0, eta: -1, peers: null, available: f.size, pieces: null,
-        folder: PathUtils.parent(f.path), path: f.path, addedAt: f.addedAt, doneAt: f.doneAt, comment: "", creator: "", createdAt: 0, private: false,
-        magnet: f.magnet, trackers: [], files: (f.files ?? []).map((x, index) => ({ index, name: shown(x.name), size: x.size, done: x.size, wanted: true })),
-        downloadingFor: 0, seedingFor: 0,
+        hash,
+        name: shown(f.name),
+        phase: "done",
+        problem: "",
+        size: f.size,
+        selected: f.size,
+        have: f.size,
+        left: 0,
+        downloaded: f.size,
+        uploaded: f.uploaded,
+        ratio: f.size ? f.uploaded / f.size : 0,
+        wasted: 0,
+        down: 0,
+        up: 0,
+        eta: -1,
+        peers: null,
+        available: f.size,
+        pieces: null,
+        folder: PathUtils.parent(f.path),
+        path: f.path,
+        addedAt: f.addedAt,
+        doneAt: f.doneAt,
+        comment: "",
+        creator: "",
+        createdAt: 0,
+        private: false,
+        magnet: f.magnet,
+        trackers: [],
+        files: (f.files ?? []).map((x, index) => ({
+          index,
+          name: shown(x.name),
+          size: x.size,
+          done: x.size,
+          wanted: true,
+        })),
+        downloadingFor: 0,
+        seedingFor: 0,
       };
     }
     const [d] = (await this.rpc("torrent_get", { ids: [t.id], fields: DETAIL_FIELDS })).torrents ?? [];
@@ -1199,7 +1367,12 @@ class TorrentsImpl {
       down: d.rate_download,
       up: d.rate_upload,
       eta: d.eta,
-      peers: { connected: d.peers_connected, sending: d.peers_sending_to_us, getting: d.peers_getting_from_us, webseeds: d.webseeds_sending_to_us },
+      peers: {
+        connected: d.peers_connected,
+        sending: d.peers_sending_to_us,
+        getting: d.peers_getting_from_us,
+        webseeds: d.webseeds_sending_to_us,
+      },
       available: d.desired_available + d.have_valid,
       pieces: { count: d.piece_count, size: d.piece_size },
       folder: d.download_dir,
@@ -1219,7 +1392,12 @@ class TorrentsImpl {
         ok: Boolean(x.last_announce_succeeded),
         at: (x.last_announce_time || 0) * 1000,
       })),
-      files: files.map((f) => ({ ...f, name: shown(f.name), done: stats[f.index]?.bytes_completed ?? 0, wanted: stats[f.index]?.wanted !== false })),
+      files: files.map((f) => ({
+        ...f,
+        name: shown(f.name),
+        done: stats[f.index]?.bytes_completed ?? 0,
+        wanted: stats[f.index]?.wanted !== false,
+      })),
       downloadingFor: d.seconds_downloading,
       seedingFor: d.seconds_seeding,
     };
@@ -1268,25 +1446,44 @@ class TorrentsImpl {
       // known kept, and asked again in a while, less often each time.)
       this.problem = String(error?.message ?? error);
       this.failedPolls++;
-      if (this.process && !this.stopping) this.pollTimer = lazy.setTimeout(() => this.refresh(), Math.min(POLL_IDLE * this.failedPolls, POLL_FAILED_MAX));
+      if (this.process && !this.stopping)
+        this.pollTimer = lazy.setTimeout(() => this.refresh(), Math.min(POLL_IDLE * this.failedPolls, POLL_FAILED_MAX));
       return;
     }
     this.failedPolls = 0;
     const first = !this.looked;
     this.looked = true;
     const had = this.torrents.size;
-    const before = JSON.stringify([...this.torrents.values()].map((t) => [t.hash_string, t.status, t.percent_done, t.rate_download, t.rate_upload, t.peers_connected, t.uploaded_ever, t.error]));
+    const before = JSON.stringify(
+      [...this.torrents.values()].map((t) => [
+        t.hash_string,
+        t.status,
+        t.percent_done,
+        t.rate_download,
+        t.rate_upload,
+        t.peers_connected,
+        t.uploaded_ever,
+        t.error,
+      ]),
+    );
     this.torrents = new Map(torrents.map((t) => [t.hash_string, t]));
     for (const t of torrents) {
       // (One the service kept held to HELD_TO for its files to be chosen, by
       // a version that didn't keep that: still asked about.)
-      if (first && !this.choosing.has(t.hash_string) && t.download_limited && t.download_limit === HELD_TO && t.percent_done < 1) {
+      if (
+        first &&
+        !this.choosing.has(t.hash_string) &&
+        t.download_limited &&
+        t.download_limit === HELD_TO &&
+        t.percent_done < 1
+      ) {
         this.choosing.set(t.hash_string, { magnet: true, asked: false });
         this.keepChoosing();
       }
       // (Its files known, and not asked about yet: asked.)
       const choosing = this.choosing.get(t.hash_string);
-      if (choosing && !choosing.asked && t.metadata_percent_complete >= 1) await this.offerChoice(t).catch((error) => console.error("Mosaic Browser: a torrent's files", error));
+      if (choosing && !choosing.asked && t.metadata_percent_complete >= 1)
+        await this.offerChoice(t).catch((error) => console.error("Mosaic Browser: a torrent's files", error));
       if (choosing) continue;
       await this.markFiles(t);
       // (Done seeding, by the ratio set: let go of.)
@@ -1299,7 +1496,18 @@ class TorrentsImpl {
         await this.finish(t);
       }
     }
-    const after = JSON.stringify([...this.torrents.values()].map((t) => [t.hash_string, t.status, t.percent_done, t.rate_download, t.rate_upload, t.peers_connected, t.uploaded_ever, t.error]));
+    const after = JSON.stringify(
+      [...this.torrents.values()].map((t) => [
+        t.hash_string,
+        t.status,
+        t.percent_done,
+        t.rate_download,
+        t.rate_upload,
+        t.peers_connected,
+        t.uploaded_ever,
+        t.error,
+      ]),
+    );
     if (before !== after) this.changed();
     if (!this.torrents.size) {
       // (The last gone: nothing to stay connected for. Just started, with
@@ -1341,7 +1549,9 @@ class TorrentsImpl {
         const file = new lazy.FileUtils.File(PathUtils.join(t.download_dir, ...String(f.name).split(/[\\/]/)));
         if (!file.exists()) continue;
         platform ??= Cc["@mozilla.org/toolkit/download-platform;1"].getService(Ci.mozIDownloadPlatform);
-        await platform.maybeWriteDownloadOriginInformation(file, lazy.NetUtil.newURI("about:internet"), null, true).catch(() => {});
+        await platform
+          .maybeWriteDownloadOriginInformation(file, lazy.NetUtil.newURI("about:internet"), null, true)
+          .catch(() => {});
         this.marked.add(key);
       }
     } catch (error) {
@@ -1456,24 +1666,31 @@ class TorrentsImpl {
     const within = f.dir;
     const relative = typeof f.root === "string" ? (f.files ?? []).map((x) => `${f.root}${x.name}`) : [];
     if (typeof within !== "string" || !within || !PathUtils.isAbsolute(within)) return;
-    const inside = (p) => p.toLowerCase().startsWith(`${within.toLowerCase()}\\`) || p.toLowerCase().startsWith(`${within.toLowerCase()}/`);
+    const inside = (p) =>
+      p.toLowerCase().startsWith(`${within.toLowerCase()}\\`) || p.toLowerCase().startsWith(`${within.toLowerCase()}/`);
     const folders = new Set();
     const files = [];
     for (const name of relative) {
       const parts = name.split(/[\\/]/);
       // (Nothing that could lead out of it, or be it.)
-      if (!parts.length || parts.some((part) => !part.trim() || part === "." || part === ".." || /[.\s]$/.test(part) || part.includes(":"))) continue;
+      if (
+        !parts.length ||
+        parts.some((part) => !part.trim() || part === "." || part === ".." || /[.\s]$/.test(part) || part.includes(":"))
+      )
+        continue;
       const path = PathUtils.join(within, ...parts);
       if (!inside(path)) continue;
       for (const file of [path, `${path}.part`]) {
         const info = await IOUtils.stat(file).catch(() => null);
         if (info?.type === "regular") files.push(file);
       }
-      for (let folder = PathUtils.parent(path); folder && inside(folder); folder = PathUtils.parent(folder)) folders.add(folder);
+      for (let folder = PathUtils.parent(path); folder && inside(folder); folder = PathUtils.parent(folder))
+        folders.add(folder);
     }
     // (To the Recycle Bin, as a download's are, all at once: nothing deleted
     // for good on what a record says. Not gone there: nothing more's done.)
-    if (files.length && !lazy.Native.recycle(files, Services.wm.getMostRecentWindow("navigator:browser"))) throw new Error("not put in the Recycle Bin");
+    if (files.length && !lazy.Native.recycle(files, Services.wm.getMostRecentWindow("navigator:browser")))
+      throw new Error("not put in the Recycle Bin");
     // (Deepest first; one with anything left in it isn't removed.)
     for (const folder of [...folders].sort((a, b) => b.length - a.length)) await IOUtils.remove(folder).catch(() => {});
   }
@@ -1500,14 +1717,31 @@ class TorrentsImpl {
       const phase = failed
         ? "failed"
         : choosing
-          ? finding ? "finding" : "choosing"
-          : SEEDING_STATUSES.has(t.status) ? (only ? "done" : "seeding") : t.status === 0 ? (t.percent_done >= 1 ? "done" : "paused") : finding ? "finding" : t.status <= 2 ? "checking" : "downloading";
+          ? finding
+            ? "finding"
+            : "choosing"
+          : SEEDING_STATUSES.has(t.status)
+            ? only
+              ? "done"
+              : "seeding"
+            : t.status === 0
+              ? t.percent_done >= 1
+                ? "done"
+                : "paused"
+              : finding
+                ? "finding"
+                : t.status <= 2
+                  ? "checking"
+                  : "downloading";
       const single = (t.files ?? []).length === 1;
       const path = PathUtils.join(t.download_dir, ...String(t.name).split(/[\\/]/));
       items.push({
         id: `t:${t.hash_string}`,
         name: shown(t.name),
-        state: { failed: "interrupted", seeding: "completed", done: "completed", paused: "paused", choosing: "paused" }[phase] ?? "progressing",
+        state:
+          { failed: "interrupted", seeding: "completed", done: "completed", paused: "paused", choosing: "paused" }[
+            phase
+          ] ?? "progressing",
         dangerous: false,
         risk: null,
         progress: phase === "downloading" || phase === "checking" ? t.percent_done : null,
@@ -1520,7 +1754,15 @@ class TorrentsImpl {
         startedAt: (t.added_date || 0) * 1000,
         // (One still coming, or to be chosen: cancelled, not just taken off the list.)
         removable: ["seeding", "done", "failed"].includes(phase),
-        torrent: { phase, peers: t.peers_connected, webseeds: t.webseeds_sending_to_us ?? 0, uploaded: t.uploaded_ever, upSpeed: t.rate_upload, eta: t.eta, problem: (!this.process && this.problem) || t.error_string || "" },
+        torrent: {
+          phase,
+          peers: t.peers_connected,
+          webseeds: t.webseeds_sending_to_us ?? 0,
+          uploaded: t.uploaded_ever,
+          upSpeed: t.rate_upload,
+          eta: t.eta,
+          problem: (!this.process && this.problem) || t.error_string || "",
+        },
       });
     }
     for (const f of this.finished()) {
@@ -1636,7 +1878,10 @@ class TorrentsImpl {
         if (file().exists()) file().reveal();
         break;
       case "copy":
-        if (t?.magnet_link || f?.magnet) Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(t?.magnet_link || f.magnet);
+        if (t?.magnet_link || f?.magnet)
+          Cc["@mozilla.org/widget/clipboardhelper;1"]
+            .getService(Ci.nsIClipboardHelper)
+            .copyString(t?.magnet_link || f.magnet);
         break;
     }
     if (t) await this.refresh();
@@ -1659,7 +1904,10 @@ class TorrentsImpl {
    * @param {string} hash
    */
   forget(hash) {
-    store().setSetting(FINISHED, this.finished().filter((f) => f.hash !== hash));
+    store().setSetting(
+      FINISHED,
+      this.finished().filter((f) => f.hash !== hash),
+    );
     this.changed();
   }
 

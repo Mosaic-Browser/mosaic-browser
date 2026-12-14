@@ -17,7 +17,9 @@ module.exports = [
      const browser = tab.gtab.linkedBrowser;
      const read = async () => {
        const n = String(Math.random()).slice(2);
-       browser.loadURI(Services.io.newURI('` + SIGN_IN + `/pb-fp?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       browser.loadURI(Services.io.newURI('` +
+      SIGN_IN +
+      `/pb-fp?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
        await until(() => browser.currentURI.spec.includes(n) && browser.contentTitle.startsWith('fp:') && !tab.gtab.hasAttribute('busy'), 15000);
        return JSON.parse(browser.contentTitle.slice(3));
      };
@@ -54,7 +56,9 @@ module.exports = [
      const browser = tab.gtab.linkedBrowser;
      const read = async () => {
        const n = String(Math.random()).slice(2);
-       browser.loadURI(Services.io.newURI('` + SIGN_IN + `/pb-fp?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       browser.loadURI(Services.io.newURI('` +
+      SIGN_IN +
+      `/pb-fp?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
        await until(() => browser.currentURI.spec.includes(n) && browser.contentTitle.startsWith('fp:') && !tab.gtab.hasAttribute('busy'), 15000);
        return JSON.parse(browser.contentTitle.slice(3));
      };
@@ -88,8 +92,12 @@ module.exports = [
      const kept = Object.fromEntries(PREFS.map((p) => [p, P.prefHasUserValue(p) ? (P.getPrefType(p) === P.PREF_BOOL ? P.getBoolPref(p) : P.getStringPref(p)) : null]));
      const tab = s.newTopTab();
      const browser = tab.gtab.linkedBrowser;
-     const A = '` + SIGN_IN + `';
-     const B = '` + SIGN_IN.replace('127.0.0.1', 'localhost') + `';
+     const A = '` +
+      SIGN_IN +
+      `';
+     const B = '` +
+      SIGN_IN.replace('127.0.0.1', 'localhost') +
+      `';
      const read = async (site) => {
        const n = String(Math.random()).slice(2);
        browser.loadURI(Services.io.newURI(site + '/pb-fp?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });

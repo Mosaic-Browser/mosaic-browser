@@ -20,13 +20,19 @@ function renderDisplayLanguage() {
   displayLanguageWas ??= chosen;
   const select = $('display-language');
   const nameOf = (code) => locales.find((l) => l.code === code)?.name ?? code;
-  const options = [new Option(t('settings-display-language-windows', { language: nameOf(chosen ? state.languages.display.windows : current) }), '')];
+  const options = [
+    new Option(
+      t('settings-display-language-windows', { language: nameOf(chosen ? state.languages.display.windows : current) }),
+      '',
+    ),
+  ];
   for (const { code, name } of locales) {
     const option = new Option(name, code);
     option.lang = code;
     options.push(option);
   }
-  if (select.options.length !== options.length || select.options[0].text !== options[0].text) select.replaceChildren(...options);
+  if (select.options.length !== options.length || select.options[0].text !== options[0].text)
+    select.replaceChildren(...options);
   const changed = chosen !== displayLanguageWas;
   $('display-language-restart').hidden = !changed;
   if (changed) {
@@ -53,7 +59,8 @@ function render() {
   for (const control of document.querySelectorAll('[data-setting]')) {
     const value = VALUES[control.dataset.setting]?.(state);
     if (control.classList.contains('segmented')) {
-      for (const b of control.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.value === value));
+      for (const b of control.querySelectorAll('button'))
+        b.setAttribute('aria-checked', String(b.dataset.value === value));
     } else if (control.getAttribute('role') === 'radiogroup') {
       for (const r of control.querySelectorAll('input[type="radio"]')) r.checked = r.value === value;
     } else if (control.type === 'checkbox') {
@@ -96,7 +103,9 @@ function render() {
   $('torrent-seeding-row').hidden = $('torrent-up-row').hidden = state.downloads.torrentDownloadOnly;
   // New tab page
   const bg = state.newtab.background;
-  $('background-name').textContent = bg ? t(bg.source === 'link' ? 'settings-background-from-link' : 'settings-background-from-pc', { name: bg.name }) : t('settings-background-none');
+  $('background-name').textContent = bg
+    ? t(bg.source === 'link' ? 'settings-background-from-link' : 'settings-background-from-pc', { name: bg.name })
+    : t('settings-background-none');
   $('background-remove').hidden = !bg;
   $('blur').disabled = !bg; // (as on the page: there's nothing to blur)
   // About
@@ -126,7 +135,10 @@ const blurText = (level) => (level ? t('settings-percent', { value: level }) : t
  * keep history, or clear it as the browser closes (said under it).
  */
 function renderStartupNote() {
-  const text = document.querySelector('[data-setting="startup"] input[value="restore"]').closest('.row').querySelector('.text');
+  const text = document
+    .querySelector('[data-setting="startup"] input[value="restore"]')
+    .closest('.row')
+    .querySelector('.text');
   let note = $('startup-not-kept');
   if (!note) {
     note = text.appendChild(el('div', 'about error'));

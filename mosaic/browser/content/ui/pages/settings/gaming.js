@@ -17,9 +17,17 @@
  */
 function renderGaming() {
   const g = state.gaming;
-  $('gaming-now').textContent = !g.on ? t('shell-gaming-off') : g.why === 'auto' ? t('shell-gaming-on-for', { program: g.program }) : t('shell-gaming-on-by-hand');
+  $('gaming-now').textContent = !g.on
+    ? t('shell-gaming-off')
+    : g.why === 'auto'
+      ? t('shell-gaming-on-for', { program: g.program })
+      : t('shell-gaming-on-by-hand');
   const detail = $('gaming-now-detail');
-  detail.textContent = g.on ? t(g.active ? 'shell-gaming-active' : 'shell-gaming-paused') : g.auto ? t('shell-gaming-off-auto') : '';
+  detail.textContent = g.on
+    ? t(g.active ? 'shell-gaming-active' : 'shell-gaming-paused')
+    : g.auto
+      ? t('shell-gaming-off-auto')
+      : '';
   detail.hidden = !detail.textContent;
   $('gaming-turn-on').hidden = g.on || !g.windows;
   $('gaming-turn-off').hidden = !g.on;
@@ -27,7 +35,13 @@ function renderGaming() {
   document.querySelector('[data-setting="gaming.efficiency"]').disabled = !g.yieldCpu; // (it's how far "Let the game go first" goes)
   document.querySelector('[data-setting="gaming.ramHard"]').disabled = !g.ramLimit; // (there's no limit to hold it to)
   renderGamingList('games', g.games, 'settings-gaming-remove', 'settings-gaming-remove-label', 'gaming-remove-game');
-  renderGamingList('left', g.left, 'settings-gaming-bring-back', 'settings-gaming-bring-back-label', 'gaming-bring-back');
+  renderGamingList(
+    'left',
+    g.left,
+    'settings-gaming-bring-back',
+    'settings-gaming-bring-back-label',
+    'gaming-bring-back',
+  );
 }
 
 /**
@@ -95,7 +109,9 @@ for (const form of [$('gaming-games-form'), $('gaming-left-form')]) {
     if (!program) return input.focus();
     added(await settings.act('gaming-add-program', { list, program }).catch(() => null));
   });
-  $(`gaming-${list}-choose`).addEventListener('click', async () => added(await settings.act('gaming-pick-program', { list }).catch(() => null)));
+  $(`gaming-${list}-choose`).addEventListener('click', async () =>
+    added(await settings.act('gaming-pick-program', { list }).catch(() => null)),
+  );
   input.addEventListener('input', () => {
     input.removeAttribute('aria-invalid');
     note.textContent = '';

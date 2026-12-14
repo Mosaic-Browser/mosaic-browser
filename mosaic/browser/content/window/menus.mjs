@@ -19,9 +19,13 @@ import {
   Mosaic,
 } from "./common.mjs";
 
-const { pageMenuItems, fieldMenuItems, stripMenuItems, newTabMenuItems, SPLIT_SIDES } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/context-menu.sys.mjs");
+const { pageMenuItems, fieldMenuItems, stripMenuItems, newTabMenuItems, SPLIT_SIDES } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/core/context-menu.sys.mjs",
+);
 const { Native } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Native.sys.mjs");
-const { PictureInPicture } = ChromeUtils.importESModule("moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs");
+const { PictureInPicture } = ChromeUtils.importESModule(
+  "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
+);
 
 const { languageName } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Spelling.sys.mjs");
 
@@ -219,7 +223,11 @@ export const part = {
     this.menuView.setBounds({ x: 0, y: 0, width: this.window.innerWidth, height: this.window.innerHeight });
     this.menuView.setVisible(true);
     if (focus) this.giveFocus(this.menuView);
-    this.menuView.webContents.send("menu:open", withKeyLabels(model), { x: point.x, y: point.y, area: this.screenArea(point) });
+    this.menuView.webContents.send("menu:open", withKeyLabels(model), {
+      x: point.x,
+      y: point.y,
+      area: this.screenArea(point),
+    });
     this.shellView.webContents.send("shell:menu-open", true);
     return true;
   },
@@ -236,7 +244,8 @@ export const part = {
   openTabMenu(subject, point, view = this.shellView) {
     const model = this.tabMenuModel(subject);
     const origin = view.getBounds();
-    if (model && isPoint(point)) this.openMenu({ kind: "tab", subject }, model, { x: origin.x + point.x, y: origin.y + point.y });
+    if (model && isPoint(point))
+      this.openMenu({ kind: "tab", subject }, model, { x: origin.x + point.x, y: origin.y + point.y });
   },
 
   /**
@@ -291,7 +300,12 @@ export const part = {
     const page = back?.localName === "browser";
     const there =
       back?.isConnected &&
-      (page ? (this.shownBrowsers?.() ?? []).includes(back) : back.localName === "iframe" && !back.hasAttribute("data-out") && back !== this.menuView.frame && back !== this.overlay?.frame);
+      (page
+        ? (this.shownBrowsers?.() ?? []).includes(back)
+        : back.localName === "iframe" &&
+          !back.hasAttribute("data-out") &&
+          back !== this.menuView.frame &&
+          back !== this.overlay?.frame);
     if (!there) return this.focusPage();
     this.focusTarget = place.backTarget ?? null;
     back.focus();
@@ -314,8 +328,13 @@ export const part = {
     const whole = { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight };
     try {
       const scale = win.devicePixelRatio / win.desktopToDeviceScale; // (the window's pixels to the desktop's)
-      const at = (x, y) => [Math.round((win.mozInnerScreenX + x) * scale), Math.round((win.mozInnerScreenY + y) * scale)];
-      const screen = Cc["@mozilla.org/gfx/screenmanager;1"].getService(Ci.nsIScreenManager).screenForRect(...at(point.x, point.y), 1, 1);
+      const at = (x, y) => [
+        Math.round((win.mozInnerScreenX + x) * scale),
+        Math.round((win.mozInnerScreenY + y) * scale),
+      ];
+      const screen = Cc["@mozilla.org/gfx/screenmanager;1"]
+        .getService(Ci.nsIScreenManager)
+        .screenForRect(...at(point.x, point.y), 1, 1);
       const [l, t, w, h] = [{}, {}, {}, {}];
       // (Full screen, over the taskbar: all of the monitor.)
       if (win.fullScreen) screen.GetRectDisplayPix(l, t, w, h);
@@ -385,10 +404,15 @@ export const part = {
       },
       misspelledWord: spell?.misspelling ?? "",
       // (A text box in a site's page: its site's two-factor codes, the vault unlocked: passwords.mjs.)
-      codes: context.onTextInput && !context.onPassword ? Mosaic.passwords.codesFor(Mosaic.passwords.codeOrigin(context.frameBrowsingContext)) : [],
+      codes:
+        context.onTextInput && !context.onPassword
+          ? Mosaic.passwords.codesFor(Mosaic.passwords.codeOrigin(context.frameBrowsingContext))
+          : [],
       // (A site's languages aren't chosen from a sandbox's tab: Firefox keeps them for the site, on disk.)
       spell: spell?.canSpellCheck ? spellChoices(spell, !this.sandboxOf(tab)) : null,
-      dictionarySuggestions: Array.isArray(context.spellSuggestions ?? spell?.spellSuggestions) ? (context.spellSuggestions ?? spell.spellSuggestions) : [],
+      dictionarySuggestions: Array.isArray(context.spellSuggestions ?? spell?.spellSuggestions)
+        ? (context.spellSuggestions ?? spell.spellSuggestions)
+        : [],
       linkURL: context.onLink ? (context.linkURL ?? "") : "",
       srcURL: context.mediaURL ?? "",
       mediaType: context.onImage ? "image" : context.onVideo ? "video" : context.onAudio ? "audio" : "none",
@@ -406,13 +430,16 @@ export const part = {
         canPictureInPicture: Services.prefs.getBoolPref(PIP_PREF, true) && (context.target?.readyState ?? 1) > 0,
         inPictureInPicture: Boolean(context.onPiPVideo),
       },
-      selectionText: context.isContentSelected ? String(context.selectionInfo?.fullText ?? context.selectedText ?? "") : "",
+      selectionText: context.isContentSelected
+        ? String(context.selectionInfo?.fullText ?? context.selectedText ?? "")
+        : "",
     };
     const browserAt = this.boundsOfPage(tab);
     const screenX = (context.contentData?.context?.screenXDevPx ?? 0) / this.window.devicePixelRatio;
     const screenY = (context.contentData?.context?.screenYDevPx ?? 0) / this.window.devicePixelRatio;
     const point = { x: screenX - this.window.mozInnerScreenX, y: screenY - this.window.mozInnerScreenY };
-    if (!isPoint(point) || point.x < 0 || point.y < 0) Object.assign(point, { x: browserAt.x + 40, y: browserAt.y + 40 });
+    if (!isPoint(point) || point.x < 0 || point.y < 0)
+      Object.assign(point, { x: browserAt.x + 40, y: browserAt.y + 40 });
     const items = pageMenuItems(params, {
       canGoBack: Boolean(browser.canGoBack),
       canGoForward: Boolean(browser.canGoForward),
@@ -423,7 +450,11 @@ export const part = {
       // which isn't in one.)
       // (Nor from a private tab: its address would be kept, and the site
       // shown in the sidebar outside its sandbox.)
-      pinPage: Boolean(this.sidebarOn?.()) && !tab.sidebarSite && !this.sandboxOf(tab)?.private && /^https?:/i.test(this.urlOf(tab)),
+      pinPage:
+        Boolean(this.sidebarOn?.()) &&
+        !tab.sidebarSite &&
+        !this.sandboxOf(tab)?.private &&
+        /^https?:/i.test(this.urlOf(tab)),
       pinLink: Boolean(this.sidebarOn?.()) && !this.sandboxOf(tab)?.private,
       split: !this.popup && !tab.sidebarSite,
       // (A link in a card over the page, to look at: peek.mjs.)
@@ -503,7 +534,11 @@ export const part = {
           dictionarySuggestions: [],
         };
         const origin = view.getBounds();
-        this.openMenu({ kind: "field", view, field }, { items: fieldMenuItems(params, text) }, { x: origin.x + event.clientX, y: origin.y + event.clientY });
+        this.openMenu(
+          { kind: "field", view, field },
+          { items: fieldMenuItems(params, text) },
+          { x: origin.x + event.clientX, y: origin.y + event.clientY },
+        );
       });
     });
   },
@@ -542,10 +577,21 @@ export const part = {
       // manage: kept-sandboxes.mjs.)
       sandbox:
         tabs.length === 1 && !group?.layout.isSplit
-          ? { in: this.sandboxOf(tabs[0]), kept: this.keptOf?.(tabs[0]) ?? null, saved: this.keptForTab?.(tabs[0]) ?? [], any: Mosaic.sandboxes.kept().length > 0, offered: !this.private && !this.popup }
+          ? {
+              in: this.sandboxOf(tabs[0]),
+              kept: this.keptOf?.(tabs[0]) ?? null,
+              saved: this.keptForTab?.(tabs[0]) ?? [],
+              any: Mosaic.sandboxes.kept().length > 0,
+              offered: !this.private && !this.popup,
+            }
           : null,
       // (A tab, not a split, of a site's page: into the sidebar.)
-      sidebar: Boolean(this.sidebarOn?.()) && tabs.length === 1 && !group?.layout.isSplit && !this.sandboxOf(tabs[0])?.private && /^https?:/i.test(this.urlOf(tabs[0])),
+      sidebar:
+        Boolean(this.sidebarOn?.()) &&
+        tabs.length === 1 &&
+        !group?.layout.isSplit &&
+        !this.sandboxOf(tabs[0])?.private &&
+        /^https?:/i.test(this.urlOf(tabs[0])),
       // (An entry in the strip: the other workspaces it can go to: workspaces.mjs.)
       workspaces: group ? (this.workspaceChoices?.(group.id) ?? null) : null,
       // (An entry in the strip, not pinned: its tab group, and the others it can go into: tab-groups.mjs.)
@@ -553,7 +599,9 @@ export const part = {
       // (Showing, a tab rests where it is, held so: resting.mjs, restHere.)
       rest: {
         hibernate: tabs.some((t) => !this.asleep(t) && !t.hibernating && !this.keptAwake(t)),
-        sleep: tabs.some((t) => !this.asleep(t) && !this.keptAwake(t) && (shown.has(t.id) ? this.canSleepHere(t) : this.canSleep(t))),
+        sleep: tabs.some(
+          (t) => !this.asleep(t) && !this.keptAwake(t) && (shown.has(t.id) ? this.canSleepHere(t) : this.canSleep(t)),
+        ),
         wake: tabs.some((t) => this.asleep(t) || t.hibernating),
       },
       muted: tabs.every((t) => t.gtab.muted),
@@ -729,7 +777,13 @@ export const part = {
     if (Native.mainButtonHeld() === false && !click) return; // let go already: the press only closed the menu
     const send = (type, { x, y }, buttons) => {
       try {
-        view.frame.contentWindow?.synthesizeMouseEvent(type, x, y, { button: 0, buttons, inputSource: MOZ_SOURCE_MOUSE }, { toWindow: true, isDOMEventSynthesized: false });
+        view.frame.contentWindow?.synthesizeMouseEvent(
+          type,
+          x,
+          y,
+          { button: 0, buttons, inputSource: MOZ_SOURCE_MOUSE },
+          { toWindow: true, isDOMEventSynthesized: false },
+        );
         return true;
       } catch {
         return false;
@@ -786,7 +840,8 @@ export const part = {
     const group = subject.groupId ? this.groups.find((g) => g.id === subject.groupId) : null;
     if (!tabs.length) return this.closeMenu();
     // Sound changes keep the menu open, showing the new state.
-    const refresh = () => this.menu && this.menuView.webContents.send("menu:update", withKeyLabels(this.tabMenuModel(subject)));
+    const refresh = () =>
+      this.menu && this.menuView.webContents.send("menu:update", withKeyLabels(this.tabMenuModel(subject)));
     switch (type) {
       case "volume":
         if (!Number.isFinite(Number(arg))) return undefined;
@@ -820,11 +875,24 @@ export const part = {
         }
         return this.sendState();
       case "sandbox":
-        return tabs.length === 1 && !this.sandboxOf(tabs[0]) && this.sandboxTab(tabs[0]).catch((error) => console.error("Mosaic Browser: sandboxing a tab", error));
+        return (
+          tabs.length === 1 &&
+          !this.sandboxOf(tabs[0]) &&
+          this.sandboxTab(tabs[0]).catch((error) => console.error("Mosaic Browser: sandboxing a tab", error))
+        );
       case "private":
-        return tabs.length === 1 && !this.sandboxOf(tabs[0]) && this.sandboxTab(tabs[0], { isPrivate: true }).catch((error) => console.error("Mosaic Browser: making a tab private", error));
+        return (
+          tabs.length === 1 &&
+          !this.sandboxOf(tabs[0]) &&
+          this.sandboxTab(tabs[0], { isPrivate: true }).catch((error) =>
+            console.error("Mosaic Browser: making a tab private", error),
+          )
+        );
       case "to-normal":
-        return tabs.length === 1 && this.unsandboxTab(tabs[0]).catch((error) => console.error("Mosaic Browser: a tab into a normal one", error));
+        return (
+          tabs.length === 1 &&
+          this.unsandboxTab(tabs[0]).catch((error) => console.error("Mosaic Browser: a tab into a normal one", error))
+        );
       // (Saved sandboxes: kept-sandboxes.mjs.)
       case "keep-sandbox":
         return tabs.length === 1 && this.askToKeepSandbox?.(tabs[0]);
@@ -833,7 +901,12 @@ export const part = {
       case "delete-kept-sandbox":
         return tabs.length === 1 && this.askToDeleteKept?.(tabs[0].gtab.userContextId);
       case "to-kept-sandbox":
-        return tabs.length === 1 && this.moveToKept?.(tabs[0], Number(arg)).catch((error) => console.error("Mosaic Browser: a tab into a kept sandbox", error));
+        return (
+          tabs.length === 1 &&
+          this.moveToKept?.(tabs[0], Number(arg)).catch((error) =>
+            console.error("Mosaic Browser: a tab into a kept sandbox", error),
+          )
+        );
       case "kept-beside":
         return tabs.length === 1 && this.keptBeside?.(tabs[0], Number(arg));
       case "manage-kept-sandboxes":
@@ -864,7 +937,12 @@ export const part = {
       case "from-tab-group":
         return group && this.setEntryTabGroup?.(group.id, null);
       case "to-new-workspace":
-        return group && this.askForNewWorkspace?.({ moving: group.id }).catch((error) => console.error("Mosaic Browser: a new workspace", error));
+        return (
+          group &&
+          this.askForNewWorkspace?.({ moving: group.id }).catch((error) =>
+            console.error("Mosaic Browser: a new workspace", error),
+          )
+        );
       case "pip":
         return tabs.length === 1 && this.togglePictureInPicture(tabs[0]);
       case "video-in-pane":
@@ -914,9 +992,18 @@ export const part = {
         return {
           tabs: tabs.map((tab) => {
             const url = this.displayUrl(tab);
-            return { url: /^https?:/i.test(url) ? url : "", title: url ? this.titleOf(tab) : "", sandbox: sandboxOf(tab), private: Boolean(this.sandboxOf(tab)?.private), tor: Boolean(this.sandboxOf(tab)?.tor) };
+            return {
+              url: /^https?:/i.test(url) ? url : "",
+              title: url ? this.titleOf(tab) : "",
+              sandbox: sandboxOf(tab),
+              private: Boolean(this.sandboxOf(tab)?.private),
+              tor: Boolean(this.sandboxOf(tab)?.tor),
+            };
           }),
-          active: Math.max(0, tabs.findIndex((tab) => tab.id === pane.active)),
+          active: Math.max(
+            0,
+            tabs.findIndex((tab) => tab.id === pane.active),
+          ),
           // (A pane whose bar isn't made yet, or was let go of asleep: as it was kept.)
           sticky: Boolean(this.bars.get(pane.id)?.sticky ?? pane.barSticky),
         };
@@ -1052,7 +1139,9 @@ export const part = {
       case "spell-settings":
         return this.openSettingsPage("languages");
       case "fill-code":
-        return Mosaic.passwords.fillCode(context.frameBrowsingContext, context.targetIdentifier, String(arg ?? "")).catch((error) => console.error("Mosaic Browser: filling a two-factor code", error));
+        return Mosaic.passwords
+          .fillCode(context.frameBrowsingContext, context.targetIdentifier, String(arg ?? ""))
+          .catch((error) => console.error("Mosaic Browser: filling a two-factor code", error));
     }
     // (The keyboard back in its page: the sidebar's site's, if it's that.)
     if (tab.sidebarSite) browser.focus();
@@ -1077,7 +1166,10 @@ export const part = {
         case "tor":
           return /^https?:/i.test(url) && this.openPrivately(url, { tor: true, fromPage: true });
         case "split":
-          return !tab.sidebarSite && this.openFromPage(tab, url, "split", SPLIT_SIDES.includes(arg) ? arg : "right", { fromPage: true });
+          return (
+            !tab.sidebarSite &&
+            this.openFromPage(tab, url, "split", SPLIT_SIDES.includes(arg) ? arg : "right", { fromPage: true })
+          );
       }
     }
     switch (type) {
@@ -1098,7 +1190,10 @@ export const part = {
       case "peek-link":
         return openable(params.linkURL, this.urlOf(tab)) && this.peekFrom?.(browser, params.linkURL);
       case "open-link-window":
-        if (!tab.sidebarSite && this.sandboxOf(tab)) return openable(params.linkURL, this.urlOf(tab)) && this.openInKindWindow(params.linkURL, tab.gtab.userContextId);
+        if (!tab.sidebarSite && this.sandboxOf(tab))
+          return (
+            openable(params.linkURL, this.urlOf(tab)) && this.openInKindWindow(params.linkURL, tab.gtab.userContextId)
+          );
         return context.openLink();
       case "copy-link":
         return copyText(params.linkURL, sensitive);
@@ -1137,7 +1232,15 @@ export const part = {
       case "pin-page":
         return this.pinSite?.(this.urlOf(tab), this.titleOf(tab));
       case "pin-link":
-        return /^https?:/i.test(params.linkURL) && this.pinSite?.(params.linkURL, String(context.linkTextStr ?? "").trim().slice(0, 200));
+        return (
+          /^https?:/i.test(params.linkURL) &&
+          this.pinSite?.(
+            params.linkURL,
+            String(context.linkTextStr ?? "")
+              .trim()
+              .slice(0, 200),
+          )
+        );
     }
     return undefined;
   },

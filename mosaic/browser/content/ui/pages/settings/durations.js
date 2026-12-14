@@ -26,7 +26,8 @@ function showDuration(control, time) {
  */
 function unitsFor(control, count) {
   if (!Number.isInteger(count)) return;
-  for (const option of control.querySelectorAll('option[data-l10n-args]')) option.setAttribute('data-l10n-args', JSON.stringify({ count }));
+  for (const option of control.querySelectorAll('option[data-l10n-args]'))
+    option.setAttribute('data-l10n-args', JSON.stringify({ count }));
 }
 document.addEventListener('input', (event) => {
   const control = event.target.closest('.duration[data-setting]');
@@ -60,7 +61,10 @@ function changeDuration(control) {
     return;
   }
   const [least, most] = DURATION_LIMITS[control.dataset.setting] ?? [0, Infinity];
-  const time = { value: Math.min(most, Math.max(least, value * UNIT_MS[select.value])) / UNIT_MS[select.value], unit: select.value };
+  const time = {
+    value: Math.min(most, Math.max(least, value * UNIT_MS[select.value])) / UNIT_MS[select.value],
+    unit: select.value,
+  };
   input.value = String(time.value);
   unitsFor(control, time.value);
   settings.set(control.dataset.setting, time);

@@ -86,7 +86,11 @@ const store = () => lazy.Store.instance;
  * @returns {Uint8Array} throws if it isn't base64
  */
 function fromBase64(text) {
-  const url = String(text ?? "").trim().replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const url = String(text ?? "")
+    .trim()
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
   return new Uint8Array(ChromeUtils.base64URLDecode(url, { padding: "reject" }));
 }
 
@@ -99,7 +103,13 @@ function fromBase64(text) {
  */
 function parseVersion(text) {
   const found = /^v?(\d+(?:\.\d+)*)(?:([a-z]+)(\d*))?$/i.exec(String(text ?? "").trim());
-  return found ? { numbers: found[1].split(".").map(Number), letters: (found[2] ?? "").toLowerCase(), number: Number(found[3]) || 0 } : null;
+  return found
+    ? {
+        numbers: found[1].split(".").map(Number),
+        letters: (found[2] ?? "").toLowerCase(),
+        number: Number(found[3]) || 0,
+      }
+    : null;
 }
 
 /**
@@ -249,7 +259,9 @@ export const Updates = {
     // started this copy may still be finishing.)
     lazy.setTimeout(() => {
       if (this.state.path || ["downloading", "ready"].includes(this.state.state)) return;
-      IOUtils.remove(PathUtils.join(PathUtils.profileDir, "updates"), { recursive: true, ignoreAbsent: true }).catch(() => {});
+      IOUtils.remove(PathUtils.join(PathUtils.profileDir, "updates"), { recursive: true, ignoreAbsent: true }).catch(
+        () => {},
+      );
     }, FIRST_CHECK_AFTER);
   },
 
@@ -351,14 +363,25 @@ export const Updates = {
    */
   async check() {
     if (["checking", "downloading"].includes(this.state.state)) return true;
-    const kept = { state: this.state.state, checkedAt: this.state.checkedAt, release: this.state.release ?? null, path: this.state.path ?? null };
+    const kept = {
+      state: this.state.state,
+      checkedAt: this.state.checkedAt,
+      release: this.state.release ?? null,
+      path: this.state.path ?? null,
+    };
     this.set({ state: "checking" });
     try {
       const release = await this.latest();
       const checkedAt = Date.now();
       store().setState(CHECKED_AT, checkedAt);
       // (Downloaded and checked already, this session: still ready.)
-      if (release && kept.path && kept.release?.version === release.version && this.compareVersions(release.version, this.version()) > 0 && (await IOUtils.exists(kept.path))) {
+      if (
+        release &&
+        kept.path &&
+        kept.release?.version === release.version &&
+        this.compareVersions(release.version, this.version()) > 0 &&
+        (await IOUtils.exists(kept.path))
+      ) {
         this.set({ state: "ready", checkedAt, version: release.version, release: kept.release, path: kept.path });
         return true;
       }
@@ -375,14 +398,27 @@ export const Updates = {
         this.set({ state: "error", why: "unsigned", checkedAt, version: release.version, release: null, path: null });
         return true;
       }
-      this.set({ state: "available", checkedAt, version: release.version, size: Math.round(release.installer.size / 1e6), release, path: null });
+      this.set({
+        state: "available",
+        checkedAt,
+        version: release.version,
+        size: Math.round(release.installer.size / 1e6),
+        release,
+        path: null,
+      });
       return true;
     } catch (error) {
       console.warn("Mosaic Browser: checking for updates", error);
       // (One downloaded and checked stays ready to install: it needn't be
       // looked up again for that.)
       const ready = kept.state === "ready" && kept.path && (await IOUtils.exists(kept.path).catch(() => false));
-      this.set({ state: ready ? "ready" : "error", why: "offline", checkedAt: kept.checkedAt, release: kept.release, path: kept.path });
+      this.set({
+        state: ready ? "ready" : "error",
+        why: "offline",
+        checkedAt: kept.checkedAt,
+        release: kept.release,
+        path: kept.path,
+      });
       return false;
     }
   },
@@ -441,7 +477,13 @@ export const Updates = {
     const controller = new AbortController();
     const timer = lazy.setTimeout(() => controller.abort(), timeout);
     try {
-      return await fetch(url, { headers, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: controller.signal });
+      return await fetch(url, {
+        headers,
+        credentials: "omit",
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+      });
     } finally {
       lazy.clearTimeout(timer);
     }
@@ -462,15 +504,25 @@ export const Updates = {
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     const release = this.read(JSON.parse(await this.readText(response, MOST_RELEASE)));
     if (release?.sums && release.installer) {
-      const [sums, signature] = await Promise.all([this.fetch(release.sums), release.signature ? this.fetch(release.signature) : null]);
+      const [sums, signature] = await Promise.all([
+        this.fetch(release.sums),
+        release.signature ? this.fetch(release.signature) : null,
+      ]);
       // (A file the release has that didn't come, GitHub busy say: tried
       // again as for no answer at all, not taken as unsigned.)
-      if (!sums.ok || (signature && !signature.ok)) throw new Error(`a release file answered ${sums.ok ? signature.status : sums.status}`);
+      if (!sums.ok || (signature && !signature.ok))
+        throw new Error(`a release file answered ${sums.ok ? signature.status : sums.status}`);
       const text = await this.readText(sums, MOST_SUMS);
       // (Its checksum taken only from what's signed, for its own version: one
       // that says none isn't taken for any.)
       const said = this.signedVersion(text);
-      if (signature && said && (await this.signed(text, await this.readText(signature, MOST_SIGNATURE))) && this.compareVersions(said, release.version) === 0 && parseVersion(said)) {
+      if (
+        signature &&
+        said &&
+        (await this.signed(text, await this.readText(signature, MOST_SIGNATURE))) &&
+        this.compareVersions(said, release.version) === 0 &&
+        parseVersion(said)
+      ) {
         release.sha256 = this.sumFor(text, release.installer.name);
       } else {
         release.unsigned = true;
@@ -489,17 +541,36 @@ export const Updates = {
    *   and signature: null), with sha256, or unsigned: true
    */
   async latestFromDownloads() {
-    const [sums, signature] = await Promise.all([this.fetch(this.LATEST_DOWNLOADS + SUMS), this.fetch(this.LATEST_DOWNLOADS + SIGNATURE)]);
+    const [sums, signature] = await Promise.all([
+      this.fetch(this.LATEST_DOWNLOADS + SUMS),
+      this.fetch(this.LATEST_DOWNLOADS + SIGNATURE),
+    ]);
     if (sums.status === 404) return null;
-    if (!sums.ok || !signature.ok) throw new Error(`a release file answered ${sums.ok ? signature.status : sums.status}`);
+    if (!sums.ok || !signature.ok)
+      throw new Error(`a release file answered ${sums.ok ? signature.status : sums.status}`);
     const text = await this.readText(sums, MOST_SUMS);
     const version = this.signedVersion(text);
     if (!version) return null;
-    const release = { version, page: `${this.RELEASES}/tag/v${version}`, installer: null, sums: null, signature: null, sha256: null };
-    if (!(await this.signed(text, await this.readText(signature, MOST_SIGNATURE)))) return { ...release, unsigned: true };
-    const name = String(text).split(/\r?\n/).map((line) => /^[0-9a-f]{64}\s+\*?(.+?)\s*$/i.exec(line)?.[1]).find((n) => n && INSTALLER.test(n));
+    const release = {
+      version,
+      page: `${this.RELEASES}/tag/v${version}`,
+      installer: null,
+      sums: null,
+      signature: null,
+      sha256: null,
+    };
+    if (!(await this.signed(text, await this.readText(signature, MOST_SIGNATURE))))
+      return { ...release, unsigned: true };
+    const name = String(text)
+      .split(/\r?\n/)
+      .map((line) => /^[0-9a-f]{64}\s+\*?(.+?)\s*$/i.exec(line)?.[1])
+      .find((n) => n && INSTALLER.test(n));
     if (!name) return release;
-    release.installer = { name, url: `${this.DOWNLOADS}v${encodeURIComponent(version)}/${encodeURIComponent(name)}`, size: 0 };
+    release.installer = {
+      name,
+      url: `${this.DOWNLOADS}v${encodeURIComponent(version)}/${encodeURIComponent(name)}`,
+      size: 0,
+    };
     release.sha256 = this.sumFor(text, name);
     return release;
   },
@@ -557,14 +628,19 @@ export const Updates = {
   read(json) {
     if (!json || json.draft || json.prerelease || !parseVersion(json.tag_name)) return null;
     const assets = Array.isArray(json.assets) ? json.assets : [];
-    const from = (asset) => (typeof asset?.browser_download_url === "string" && this.FROM.test(asset.browser_download_url) ? asset.browser_download_url : null);
+    const from = (asset) =>
+      typeof asset?.browser_download_url === "string" && this.FROM.test(asset.browser_download_url)
+        ? asset.browser_download_url
+        : null;
     const installer = assets.find((a) => INSTALLER.test(String(a?.name ?? "")) && from(a));
     const sums = assets.find((a) => a?.name === SUMS && from(a));
     const signature = assets.find((a) => a?.name === SIGNATURE && from(a));
     return {
       version: String(json.tag_name).trim().replace(/^v/, ""),
       page: typeof json.html_url === "string" && /^https:\/\//.test(json.html_url) ? json.html_url : this.RELEASES,
-      installer: installer ? { name: String(installer.name), url: from(installer), size: Number(installer.size) || 0 } : null,
+      installer: installer
+        ? { name: String(installer.name), url: from(installer), size: Number(installer.size) || 0 }
+        : null,
       sums: sums ? from(sums) : null,
       signature: signature ? from(signature) : null,
       sha256: null,
@@ -605,7 +681,12 @@ export const Updates = {
     try {
       await IOUtils.remove(updates, { recursive: true, ignoreAbsent: true });
       await IOUtils.makeDirectory(dir, { createAncestors: true });
-      const response = await fetch(release.installer.url, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: controller.signal });
+      const response = await fetch(release.installer.url, {
+        credentials: "omit",
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+      });
       if (!response.ok || !response.body) throw new Error(`the installer's download answered ${response.status}`);
       const total = Number(response.headers.get("content-length")) || release.installer.size || 0;
       const reader = response.body.getReader();
@@ -616,7 +697,8 @@ export const Updates = {
         if (done) break;
         await IOUtils.write(path, value, { mode: "appendOrCreate" });
         received += value.byteLength;
-        if (received > (release.installer.size || MOST_INSTALLER) || received > MOST_INSTALLER) throw new Error("the installer's download is bigger than it should be");
+        if (received > (release.installer.size || MOST_INSTALLER) || received > MOST_INSTALLER)
+          throw new Error("the installer's download is bigger than it should be");
         const progress = total ? Math.min(99, Math.floor((received / total) * 100)) : 0;
         if (progress !== shown) {
           shown = progress;
@@ -651,7 +733,9 @@ export const Updates = {
     // it first.)
     const others = lazy.Profiles.runningOthers?.() ?? [];
     if (others.length) {
-      const names = new Intl.ListFormat(Services.locale.appLocalesAsBCP47, { type: "conjunction" }).format(others.map((p) => String(p.name)));
+      const names = new Intl.ListFormat(Services.locale.appLocalesAsBCP47, { type: "conjunction" }).format(
+        others.map((p) => String(p.name)),
+      );
       await lazy.Mosaic.frontShell()?.ask(
         {
           title: lazy.L10n.t("settings-update-profiles-title"),
@@ -663,7 +747,8 @@ export const Updates = {
       return;
     }
     try {
-      if ((await IOUtils.computeHexDigest(path, "sha256")).toLowerCase() !== release.sha256) throw new Error("the installer changed since it was checked");
+      if ((await IOUtils.computeHexDigest(path, "sha256")).toLowerCase() !== release.sha256)
+        throw new Error("the installer changed since it was checked");
       if (!(await this.alone(path))) throw new Error("something put beside the installer");
     } catch (error) {
       console.error("Mosaic Browser: installing an update", error);
@@ -746,13 +831,15 @@ export const Updates = {
     const { release, path } = this.state;
     const asked = this.installAskedAt;
     this.installAskedAt = 0;
-    if (!asked || Date.now() - asked > INSTALL_WAIT || this.state.state !== "ready" || !path || !release?.sha256) return;
+    if (!asked || Date.now() - asked > INSTALL_WAIT || this.state.state !== "ready" || !path || !release?.sha256)
+      return;
     try {
       // (Checked once more, right before it's run, as the browser closes:
       // the same file, alone in its folder. Since install() checked it, a
       // while may have passed waiting for the browser to close.)
       const file = new lazy.FileUtils.File(path);
-      if (!this.aloneNow(file) || this.sha256Now(file) !== release.sha256) throw new Error("the installer changed before it was run");
+      if (!this.aloneNow(file) || this.sha256Now(file) !== release.sha256)
+        throw new Error("the installer changed before it was run");
       // (--update: over this copy, at once, then started again. Firefox's
       // own installer, in a release from before ours, takes no notice.)
       const installer = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
@@ -769,7 +856,10 @@ export const Updates = {
     lazy.clearTimeout(this.timer);
     this.timer = null;
     this.offered = false;
-    await IOUtils.remove(PathUtils.join(PathUtils.profileDir, "updates"), { recursive: true, ignoreAbsent: true }).catch(() => {});
+    await IOUtils.remove(PathUtils.join(PathUtils.profileDir, "updates"), {
+      recursive: true,
+      ignoreAbsent: true,
+    }).catch(() => {});
     this.state = { state: "idle", checkedAt: 0 };
   },
 };

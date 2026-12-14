@@ -150,7 +150,14 @@ export const part = {
   async askForNewWorkspace({ moving = null } = {}) {
     if (this.popup) return null;
     if (this.workspaces.length >= MAX_WORKSPACES) {
-      await this.ask({ title: t("prompts-workspaces-full-title"), text: t("prompts-workspaces-full-text", { max: MAX_WORKSPACES }), buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }] }, "workspaces-full");
+      await this.ask(
+        {
+          title: t("prompts-workspaces-full-title"),
+          text: t("prompts-workspaces-full-text", { max: MAX_WORKSPACES }),
+          buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }],
+        },
+        "workspaces-full",
+      );
       return null;
     }
     let suggested = this.workspaces.length + 1;
@@ -169,7 +176,8 @@ export const part = {
     );
     if (answer?.choice !== "make" || this.window.closed) return null;
     const workspace = this.addWorkspace(answer.fields?.name);
-    if (moving && this.groups.some((g) => g.id === moving)) this.moveToWorkspace(moving, workspace.id, { follow: true });
+    if (moving && this.groups.some((g) => g.id === moving))
+      this.moveToWorkspace(moving, workspace.id, { follow: true });
     else this.switchWorkspace(workspace.id);
     return workspace;
   },
@@ -211,11 +219,15 @@ export const part = {
   async askToDeleteWorkspace(id = this.activeWorkspace) {
     const workspace = this.workspaceOf(id);
     if (!workspace || this.workspaces.length < 2) return;
-    const tabs = this.stripGroups(id).flatMap((g) => g.layout.tabs().map((t) => this.tabs.get(t))).filter(Boolean);
+    const tabs = this.stripGroups(id)
+      .flatMap((g) => g.layout.tabs().map((t) => this.tabs.get(t)))
+      .filter(Boolean);
     const answer = await this.ask(
       {
         title: t("prompts-workspace-delete-title", { name: workspace.name }),
-        text: tabs.length ? t("prompts-workspace-delete-tabs", { count: tabs.length }) : t("prompts-workspace-delete-empty"),
+        text: tabs.length
+          ? t("prompts-workspace-delete-tabs", { count: tabs.length })
+          : t("prompts-workspace-delete-empty"),
         buttons: [
           { id: "delete", label: t("prompts-button-delete"), primary: true },
           { id: "cancel", label: t("prompts-button-cancel") },
@@ -245,7 +257,9 @@ export const part = {
    * had its own first): not the one in front.
    */
   dropEmptyWorkspaces() {
-    this.workspaces = this.workspaces.filter((w) => w.id === this.activeWorkspace || this.groups.some((g) => g.workspace === w.id));
+    this.workspaces = this.workspaces.filter(
+      (w) => w.id === this.activeWorkspace || this.groups.some((g) => g.workspace === w.id),
+    );
   },
 
   /**
@@ -262,13 +276,26 @@ export const part = {
     const current = this.workspaceOf();
     const items = this.workspaces.map((w) => {
       const count = this.stripGroups(w.id).reduce((n, g) => n + g.layout.tabs().length, 0);
-      return { id: "switch", arg: w.id, label: w.name, icon: "window", checked: w.id === this.activeWorkspace, hint: w.id === this.activeWorkspace ? "" : t("menus-tab-count", { count }) };
+      return {
+        id: "switch",
+        arg: w.id,
+        label: w.name,
+        icon: "window",
+        checked: w.id === this.activeWorkspace,
+        hint: w.id === this.activeWorkspace ? "" : t("menus-tab-count", { count }),
+      };
     });
     items.push(
       "-",
       { id: "new", label: t("menus-workspace-new"), icon: "new-tab" },
       { id: "rename", label: t("menus-workspace-rename", { name: current?.name ?? "" }), icon: "rename" },
-      { id: "delete", label: t("menus-workspace-delete", { name: current?.name ?? "" }), icon: "trash", danger: true, disabled: this.workspaces.length < 2 },
+      {
+        id: "delete",
+        label: t("menus-workspace-delete", { name: current?.name ?? "" }),
+        icon: "trash",
+        danger: true,
+        disabled: this.workspaces.length < 2,
+      },
     );
     const point = { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "workspaces" }, { items }, point);

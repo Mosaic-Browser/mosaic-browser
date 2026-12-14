@@ -16,7 +16,13 @@ const { ROOT } = require('./env');
 
 const PORT = 2831; // (2828, 2829: Marionette; 2830: the smoke test's own pages)
 const PAGES = path.join(ROOT, 'pages');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
 
 /**
  * `/`: a list of the pages, each a link.
@@ -52,5 +58,6 @@ server.on('error', (error) => {
 });
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Test pages on http://127.0.0.1:${PORT}/ (Ctrl+C to stop):`);
-  for (const name of fs.readdirSync(PAGES).filter((n) => n.endsWith('.html'))) console.log(`  http://127.0.0.1:${PORT}/${name}`);
+  for (const name of fs.readdirSync(PAGES).filter((n) => n.endsWith('.html')))
+    console.log(`  http://127.0.0.1:${PORT}/${name}`);
 });

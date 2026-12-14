@@ -7,10 +7,23 @@
  * the profile.
  */
 
-import { LISTS, SAFE_BROWSING_HAS, UNCLOAK, TRACKING_PROTECTION, ADDED_LISTS, LISTS_ON, store, sha256Hex, secureList, sameAddress } from "./common.sys.mjs";
+import {
+  LISTS,
+  SAFE_BROWSING_HAS,
+  UNCLOAK,
+  TRACKING_PROTECTION,
+  ADDED_LISTS,
+  LISTS_ON,
+  store,
+  sha256Hex,
+  secureList,
+  sameAddress,
+} from "./common.sys.mjs";
 
 const { ENGINE_VERSION } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
-const { CATEGORIES, UBLOCK_CORE, PRESETS } = ChromeUtils.importESModule("chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs");
+const { CATEGORIES, UBLOCK_CORE, PRESETS } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs",
+);
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -25,7 +38,8 @@ const ENGINE_BUILD = "procedural,popups,if,include,trust,removeparam-pages,bot-c
 // AdGuard's list of the trackers themselves, for software that uncloaks:
 // fetched with its Tracking Protection, while uncloaking's on
 // (TRACKING_PROTECTION).
-const CNAME_ORIGINALS = "https://raw.githubusercontent.com/AdguardTeam/cname-trackers/master/data/combined_original_trackers.txt";
+const CNAME_ORIGINALS =
+  "https://raw.githubusercontent.com/AdguardTeam/cname-trackers/master/data/combined_original_trackers.txt";
 const LEVEL = "securityLevel"; // (our store's) the security level last chosen (Settings.applySecurityLevel)
 
 /**
@@ -46,8 +60,17 @@ export const part = {
    */
   includedLists() {
     const on = this.listsOn();
-    const originals = on[TRACKING_PROTECTION] === true && Services.prefs.getBoolPref(UNCLOAK, true) ? [{ key: "cname-originals", url: CNAME_ORIGINALS, companion: true }] : [];
-    return [...LISTS.filter((list) => on[list.key] === true && !Object.hasOwn(SAFE_BROWSING_HAS, list.key)), ...originals, ...this.addedLists().filter((list) => list.on !== false && secureList(list.url)).map((list) => ({ url: list.url, added: true }))];
+    const originals =
+      on[TRACKING_PROTECTION] === true && Services.prefs.getBoolPref(UNCLOAK, true)
+        ? [{ key: "cname-originals", url: CNAME_ORIGINALS, companion: true }]
+        : [];
+    return [
+      ...LISTS.filter((list) => on[list.key] === true && !Object.hasOwn(SAFE_BROWSING_HAS, list.key)),
+      ...originals,
+      ...this.addedLists()
+        .filter((list) => list.on !== false && secureList(list.url))
+        .map((list) => ({ url: list.url, added: true })),
+    ];
   },
 
   /**
@@ -80,7 +103,11 @@ export const part = {
     const ours = (url) => LISTS.find((list) => sameAddress(list.url, url));
     const added = this.addedLists();
     for (const list of added) if (ours(list.url)) chosen[ours(list.url).key] = list.on !== false;
-    if (added.some((list) => ours(list.url))) store().setSetting(ADDED_LISTS, added.filter((list) => !ours(list.url)));
+    if (added.some((list) => ours(list.url)))
+      store().setSetting(
+        ADDED_LISTS,
+        added.filter((list) => !ours(list.url)),
+      );
     store().setSetting(LISTS_ON, chosen);
     return chosen;
   },
@@ -148,8 +175,18 @@ export const part = {
    */
   setCategoryOn(category, on) {
     if (!CATEGORIES.includes(category)) return { error: lazy.L10n.t("settings-adblock-no-list") };
-    if (category === "custom") store().setSetting(ADDED_LISTS, this.addedLists().map((list) => ({ url: list.url, on: on === true && secureList(list.url) })));
-    else store().setSetting(LISTS_ON, { ...this.listsOn(), ...Object.fromEntries(LISTS.filter((list) => list.category === category).map((list) => [list.key, on === true])) });
+    if (category === "custom")
+      store().setSetting(
+        ADDED_LISTS,
+        this.addedLists().map((list) => ({ url: list.url, on: on === true && secureList(list.url) })),
+      );
+    else
+      store().setSetting(LISTS_ON, {
+        ...this.listsOn(),
+        ...Object.fromEntries(
+          LISTS.filter((list) => list.category === category).map((list) => [list.key, on === true]),
+        ),
+      });
     return this.rebuildSoon();
   },
 
@@ -179,7 +216,9 @@ export const part = {
    * @returns {Promise<string>} the file's name, not its path
    */
   async engineNameFor(lists) {
-    const made = (await sha256Hex(`${lists.map((list) => list.url).join("\n")}\n${RESOURCES_CHANGES}\n${ENGINE_BUILD}`)).slice(0, 8);
+    const made = (
+      await sha256Hex(`${lists.map((list) => list.url).join("\n")}\n${RESOURCES_CHANGES}\n${ENGINE_BUILD}`)
+    ).slice(0, 8);
     return `engine-${ENGINE_VERSION}-${made}.bin`;
   },
 

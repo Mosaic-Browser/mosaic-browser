@@ -76,13 +76,16 @@ function formatBytes(bytes) {
   if (!bytes) return '—';
   const mb = bytes / (1024 * 1024);
   if (mb >= 1024) return t('shell-preview-gigabytes', { size: mb / 1024 });
-  return mb >= 100 ? t('shell-preview-megabytes', { size: Math.round(mb) }) : t('shell-preview-megabytes-tenths', { size: mb });
+  return mb >= 100
+    ? t('shell-preview-megabytes', { size: Math.round(mb) })
+    : t('shell-preview-megabytes-tenths', { size: mb });
 }
 
 const CHIP_ICON =
   '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/><path d="M6 1.5v2M10 1.5v2M6 12.5v2M10 12.5v2M1.5 6h2M1.5 10h2M12.5 6h2M12.5 10h2"/></svg>';
 
-const MOON_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z"/></svg>';
+const MOON_ICON =
+  '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z"/></svg>';
 
 /**
  * A tab's memory, as its line on the card: how much, and how many other tabs
@@ -96,7 +99,11 @@ function memoryLine(bytes, sharedWith) {
   const line = el('div', { className: 'memory' });
   line.innerHTML = CHIP_ICON;
   const size = el('strong', { textContent: formatBytes(bytes) });
-  line.append(...(sharedWith ? tNodes('shell-preview-memory-shared', { size, count: sharedWith }) : tNodes('shell-preview-memory', { size })));
+  line.append(
+    ...(sharedWith
+      ? tNodes('shell-preview-memory-shared', { size, count: sharedWith })
+      : tNodes('shell-preview-memory', { size })),
+  );
   return line;
 }
 
@@ -108,7 +115,9 @@ function memoryLine(bytes, sharedWith) {
 function sleepingLine() {
   const line = el('div', { className: 'memory' });
   line.innerHTML = MOON_ICON;
-  line.append(...tNodes('shell-preview-sleeping-line', { sleeping: el('strong', { textContent: t('shell-preview-sleeping') }) }));
+  line.append(
+    ...tNodes('shell-preview-sleeping-line', { sleeping: el('strong', { textContent: t('shell-preview-sleeping') }) }),
+  );
   return line;
 }
 
@@ -125,7 +134,12 @@ const SNOW_ICON =
 function hibernatingLine(inRam) {
   const line = el('div', { className: 'memory' });
   line.innerHTML = SNOW_ICON;
-  line.append(...tNodes('shell-preview-hibernating-line', { hibernating: el('strong', { textContent: t('shell-preview-hibernating') }), size: formatBytes(inRam) }));
+  line.append(
+    ...tNodes('shell-preview-hibernating-line', {
+      hibernating: el('strong', { textContent: t('shell-preview-hibernating') }),
+      size: formatBytes(inRam),
+    }),
+  );
   return line;
 }
 
@@ -154,7 +168,8 @@ const restClass = (rest) => (rest === 'asleep' ? ' asleep' : rest === 'hibernati
  * @param {string|null|undefined} rest 'asleep', 'hibernating', or none: awake
  * @returns {string|null}
  */
-const restLabel = (rest) => (rest === 'asleep' ? t('shell-preview-sleeping') : rest === 'hibernating' ? t('shell-preview-hibernating') : null);
+const restLabel = (rest) =>
+  rest === 'asleep' ? t('shell-preview-sleeping') : rest === 'hibernating' ? t('shell-preview-hibernating') : null;
 
 /**
  * A tab's card: its picture (if there's one), its title, its site, and its
@@ -174,7 +189,11 @@ function renderTab(tab) {
       el('div', { className: 'title', dir: 'auto', textContent: tab.title }),
       // (Marked left to right, so its dots stay in place as it's cut at its start: preview.css.)
       tab.url && el('div', { className: 'site', textContent: `‎${siteOf(tab.url)}‎` }),
-      tab.asleep ? sleepingLine() : tab.hibernating ? hibernatingLine(tab.inRam) : memoryLine(tab.memory, tab.sharedWith),
+      tab.asleep
+        ? sleepingLine()
+        : tab.hibernating
+          ? hibernatingLine(tab.inRam)
+          : memoryLine(tab.memory, tab.sharedWith),
     ),
   ].filter(Boolean);
 }
@@ -209,8 +228,12 @@ function renderSplit(split) {
         {},
         image(pane.favicon) ?? el('span', { className: 'no-icon' }), // keeps the titles lined up
         el('span', { className: 'name', dir: 'auto', textContent: pane.title }),
-        pane.tabCount > 1 && el('span', { className: 'count', textContent: t('shell-preview-tabs', { count: pane.tabCount }) }),
-        el('span', { className: `amount${restClass(pane.rest)}`, textContent: restLabel(pane.rest) ?? formatBytes(pane.memory) }),
+        pane.tabCount > 1 &&
+          el('span', { className: 'count', textContent: t('shell-preview-tabs', { count: pane.tabCount }) }),
+        el('span', {
+          className: `amount${restClass(pane.rest)}`,
+          textContent: restLabel(pane.rest) ?? formatBytes(pane.memory),
+        }),
       ),
     );
   }
@@ -218,7 +241,10 @@ function renderSplit(split) {
   const heading = el('div', { className: 'heading' });
   heading.append(
     el('span', { textContent: t('shell-preview-split', { count: split.panes.length }) }),
-    el('span', { className: `total${restClass(split.rest)}`, textContent: restLabel(split.rest) ?? formatBytes(split.memory) }),
+    el('span', {
+      className: `total${restClass(split.rest)}`,
+      textContent: restLabel(split.rest) ?? formatBytes(split.memory),
+    }),
   );
 
   return [map, el('div', { className: 'details' }, heading, rows)];

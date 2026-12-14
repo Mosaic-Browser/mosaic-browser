@@ -23,7 +23,11 @@ const en = zxcvbnts["language-en"];
  */
 const keys = (said) => Object.fromEntries(Object.keys(said).map((key) => [key, key]));
 const zxcvbn = new zxcvbnts.core.ZxcvbnFactory({
-  translations: { ...en.translations, warnings: keys(en.translations.warnings), suggestions: keys(en.translations.suggestions) },
+  translations: {
+    ...en.translations,
+    warnings: keys(en.translations.warnings),
+    suggestions: keys(en.translations.suggestions),
+  },
   graphs: common.adjacencyGraphs,
   dictionary: { ...common.dictionary, ...en.dictionary },
   // (Near misses of what's listed too: "passw0rd1". Up to 3 changes off,

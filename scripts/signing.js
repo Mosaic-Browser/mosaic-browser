@@ -132,8 +132,14 @@ function sealed(privateKey, publicKey, passphrase) {
  */
 function opened(file, passphrase) {
   const kept = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (kept.version !== 1 || kept.kdf?.name !== 'scrypt' || kept.cipher?.name !== 'aes-256-gcm') throw new Error(`${file} isn't a signing key of ours`);
-  const key = crypto.scryptSync(passphrase.normalize('NFC'), unb64(kept.kdf.salt), 32, { N: kept.kdf.N, r: kept.kdf.r, p: kept.kdf.p, maxmem: SCRYPT.maxmem });
+  if (kept.version !== 1 || kept.kdf?.name !== 'scrypt' || kept.cipher?.name !== 'aes-256-gcm')
+    throw new Error(`${file} isn't a signing key of ours`);
+  const key = crypto.scryptSync(passphrase.normalize('NFC'), unb64(kept.kdf.salt), 32, {
+    N: kept.kdf.N,
+    r: kept.kdf.r,
+    p: kept.kdf.p,
+    maxmem: SCRYPT.maxmem,
+  });
   const decipher = crypto.createDecipheriv('aes-256-gcm', key, unb64(kept.cipher.iv));
   decipher.setAuthTag(unb64(kept.cipher.tag));
   let der;
@@ -164,12 +170,21 @@ function signers() {
  * passphrase is too short.
  */
 async function makeKeys() {
-  if (fs.existsSync(KEY) || fs.existsSync(SPARE)) throw new Error(`There are signing keys already, in ${KEYS}. (To make new ones, move those away first: the browser takes only the keys in SIGNERS.)`);
-  if (signers().length) throw new Error(`Updates.sys.mjs takes keys already (SIGNERS): new ones would be refused by every copy installed. Sign with the spare instead (npm run sign -- --spare <file>).`);
+  if (fs.existsSync(KEY) || fs.existsSync(SPARE))
+    throw new Error(
+      `There are signing keys already, in ${KEYS}. (To make new ones, move those away first: the browser takes only the keys in SIGNERS.)`,
+    );
+  if (signers().length)
+    throw new Error(
+      `Updates.sys.mjs takes keys already (SIGNERS): new ones would be refused by every copy installed. Sign with the spare instead (npm run sign -- --spare <file>).`,
+    );
   console.log(`Two signing keys will be made, in ${KEYS}, each encrypted with a passphrase.`);
   console.log(`At least ${SHORTEST} characters; kept nowhere: without it, nothing can be signed.`);
   const passphrase = await askHidden('Passphrase: ');
-  if (passphrase.length < SHORTEST) throw new Error(`That was ${passphrase.length} characters: it needs at least ${SHORTEST}. Nothing was made; run it again.`);
+  if (passphrase.length < SHORTEST)
+    throw new Error(
+      `That was ${passphrase.length} characters: it needs at least ${SHORTEST}. Nothing was made; run it again.`,
+    );
   if ((await askHidden('Again: ')) !== passphrase) throw new Error("They don't match.");
   fs.mkdirSync(KEYS, { recursive: true });
   const made = [KEY, SPARE].map((file) => {
@@ -178,7 +193,9 @@ async function makeKeys() {
     fs.writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`, { flag: 'wx' });
     return kept.public;
   });
-  const source = fs.readFileSync(UPDATES, 'utf8').replace(/^ {2}SIGNERS: \[.*\],$/m, `  SIGNERS: [${made.map((k) => JSON.stringify(k)).join(', ')}],`);
+  const source = fs
+    .readFileSync(UPDATES, 'utf8')
+    .replace(/^ {2}SIGNERS: \[.*\],$/m, `  SIGNERS: [${made.map((k) => JSON.stringify(k)).join(', ')}],`);
   fs.writeFileSync(UPDATES, source);
   console.log(`\nMade:\n  ${KEY}   (releases are signed with it)\n  ${SPARE}   (the spare)`);
   console.log(`Their public halves are in ${path.relative(ROOT, UPDATES)} (SIGNERS): commit it.`);
@@ -199,15 +216,24 @@ async function sign() {
   if (!fs.existsSync(SUMS)) throw new Error(`No ${path.relative(ROOT, SUMS)} (npm run package)`);
   const text = fs.readFileSync(SUMS, 'utf8');
   const version = /^version\s+(\S+)\s*$/m.exec(text)?.[1];
-  const ours = /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'))?.[1];
-  if (!version || version !== ours) throw new Error(`SHA256SUMS is for version ${version ?? '(none)'}, the code's is ${ours}: npm run package again`);
+  const ours = /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(
+    fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'),
+  )?.[1];
+  if (!version || version !== ours)
+    throw new Error(`SHA256SUMS is for version ${version ?? '(none)'}, the code's is ${ours}: npm run package again`);
   const { privateKey, public: key } = opened(file, await askHidden(`Passphrase for ${path.basename(file)}: `));
   if (!signers().includes(key)) throw new Error(`That key isn't one the browser takes (Updates.sys.mjs: SIGNERS)`);
   const signature = crypto.sign(null, Buffer.from(text, 'utf8'), privateKey);
-  const publicKey = crypto.createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: unb64(key).toString('base64url') }, format: 'jwk' });
-  if (!crypto.verify(null, Buffer.from(text, 'utf8'), publicKey, signature)) throw new Error("The signature doesn't check out.");
+  const publicKey = crypto.createPublicKey({
+    key: { kty: 'OKP', crv: 'Ed25519', x: unb64(key).toString('base64url') },
+    format: 'jwk',
+  });
+  if (!crypto.verify(null, Buffer.from(text, 'utf8'), publicKey, signature))
+    throw new Error("The signature doesn't check out.");
   fs.writeFileSync(`${SUMS}.sig`, `${b64(signature)}\n`);
-  console.log(`Signed: ${path.relative(ROOT, SUMS)}.sig, for version ${version}. Attach it to the release with the installer and SHA256SUMS.`);
+  console.log(
+    `Signed: ${path.relative(ROOT, SUMS)}.sig, for version ${version}. Attach it to the release with the installer and SHA256SUMS.`,
+  );
 }
 
 (process.argv.includes('keys') ? makeKeys() : sign()).catch((error) => {

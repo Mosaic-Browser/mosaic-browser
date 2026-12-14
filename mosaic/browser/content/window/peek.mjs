@@ -167,7 +167,11 @@ export const part = {
     let gtab;
     this.sidebarOpening = true; // (not placed in the strip: onTabOpen leaves it be)
     try {
-      gtab = this.gBrowser.addTrustedTab("about:blank", { inBackground: true, skipAnimation: true, userContextId: host.gtab.userContextId || 0 });
+      gtab = this.gBrowser.addTrustedTab("about:blank", {
+        inBackground: true,
+        skipAnimation: true,
+        userContextId: host.gtab.userContextId || 0,
+      });
     } finally {
       this.sidebarOpening = false;
     }
@@ -176,9 +180,31 @@ export const part = {
       SessionStore.setCustomTabValue(gtab, Sidebar.SESSION_KEY, "peek");
     } catch {}
     this.gBrowser.hideTab(gtab);
-    const tab = { id: `t${Mosaic.ids.tab++}`, gtab, owner: this, peek: true, hibernating: false, hiddenAt: 0, volume: 1, homeInSplit: null, blockedPopups: [], asks: [], page: null };
+    const tab = {
+      id: `t${Mosaic.ids.tab++}`,
+      gtab,
+      owner: this,
+      peek: true,
+      hibernating: false,
+      hiddenAt: 0,
+      volume: 1,
+      homeInSplit: null,
+      blockedPopups: [],
+      asks: [],
+      page: null,
+    };
     this.tabOfElement.set(gtab, tab);
-    const peek = { tab, host: host.id, url, up: false, whole: false, copiedUntil: 0, copiedTimer: 0, shade: null, bar: null };
+    const peek = {
+      tab,
+      host: host.id,
+      url,
+      up: false,
+      whole: false,
+      copiedUntil: 0,
+      copiedTimer: 0,
+      shade: null,
+      bar: null,
+    };
     this.makePeekParts(peek);
     (this.peeks ??= new Map()).set(host.id, peek);
     this.peekKeys ??= (event) => {
@@ -222,8 +248,15 @@ export const part = {
     const whole = this.peeksOverSplit();
     const over = whole ? this.splitBounds() : this.pageBounds(shown, 0);
     if (over.width < SMALLEST.width || over.height < SMALLEST.height) return null;
-    const margin = Math.round(Math.min(MARGIN.most, Math.max(MARGIN.least, Math.min(over.width, over.height) * MARGIN.share)));
-    const card = { x: over.x + margin, y: over.y + margin, width: over.width - 2 * margin, height: over.height - 2 * margin };
+    const margin = Math.round(
+      Math.min(MARGIN.most, Math.max(MARGIN.least, Math.min(over.width, over.height) * MARGIN.share)),
+    );
+    const card = {
+      x: over.x + margin,
+      y: over.y + margin,
+      width: over.width - 2 * margin,
+      height: over.height - 2 * margin,
+    };
     return { over, card, page: { x: card.x, y: card.y + BAR, width: card.width, height: card.height - BAR }, whole };
   },
 
@@ -253,7 +286,8 @@ export const part = {
   placePeeks() {
     const cards = [];
     for (const peek of [...(this.peeks?.values() ?? [])]) {
-      if (peek.tab.gtab.closing || !peek.tab.gtab.isConnected || !this.tabs.has(peek.host)) this.closePeek({ peek, refocus: false, place: false });
+      if (peek.tab.gtab.closing || !peek.tab.gtab.isConnected || !this.tabs.has(peek.host))
+        this.closePeek({ peek, refocus: false, place: false });
       else cards.push(peek);
     }
     // (Over the whole split there's one at a time: the last opened of those
@@ -282,8 +316,19 @@ export const part = {
       const y = card.y - over.y;
       const r = RADIUS;
       const hole = `M${x + r} ${y}H${x + card.width - r}A${r} ${r} 0 0 1 ${x + card.width} ${y + r}V${y + card.height - r}A${r} ${r} 0 0 1 ${x + card.width - r} ${y + card.height}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + card.height - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
-      Object.assign(shade.style, { left: `${over.x}px`, top: `${over.y}px`, width: `${over.width}px`, height: `${over.height}px`, clipPath: `path(evenodd, "M0 0H${over.width}V${over.height}H0Z${hole}")` });
-      Object.assign(bar.style, { left: `${card.x}px`, top: `${card.y}px`, width: `${card.width}px`, height: `${BAR}px` });
+      Object.assign(shade.style, {
+        left: `${over.x}px`,
+        top: `${over.y}px`,
+        width: `${over.width}px`,
+        height: `${over.height}px`,
+        clipPath: `path(evenodd, "M0 0H${over.width}V${over.height}H0Z${hole}")`,
+      });
+      Object.assign(bar.style, {
+        left: `${card.x}px`,
+        top: `${card.y}px`,
+        width: `${card.width}px`,
+        height: `${BAR}px`,
+      });
       shade.hidden = false;
       bar.hidden = false;
     }
@@ -377,7 +422,11 @@ export const part = {
       const { tab, bar } = peek;
       const url = this.urlOf(tab);
       const title = this.titleOf(tab);
-      const shown = (title && title !== "about:blank" ? title : "") || (/^https?:/i.test(url) ? url.replace(/^https?:\/\/(www\.)?/i, "") : "") || tab.torWaiting || "";
+      const shown =
+        (title && title !== "about:blank" ? title : "") ||
+        (/^https?:/i.test(url) ? url.replace(/^https?:\/\/(www\.)?/i, "") : "") ||
+        tab.torWaiting ||
+        "";
       const set = (selector, text, label = text) => {
         const el = bar.querySelector(selector);
         const span = el.matches("span") ? el : el.querySelector("span");
@@ -525,7 +574,8 @@ export const part = {
    */
   peekBrowsers() {
     const browsers = [];
-    for (const peek of this.peeks?.values() ?? []) if (peek.up && peek.tab.gtab.linkedBrowser) browsers.push(peek.tab.gtab.linkedBrowser);
+    for (const peek of this.peeks?.values() ?? [])
+      if (peek.up && peek.tab.gtab.linkedBrowser) browsers.push(peek.tab.gtab.linkedBrowser);
     return browsers;
   },
 };

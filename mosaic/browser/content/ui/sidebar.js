@@ -39,18 +39,23 @@ const body = $('body');
  * @param {string} [cls='']
  * @returns {string}
  */
-const SVG = (paths, cls = '') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 16 16" aria-hidden="true">${paths}</svg>`;
+const SVG = (paths, cls = '') =>
+  `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 16 16" aria-hidden="true">${paths}</svg>`;
 const GLYPHS = {
   bookmarks: '<path d="M4.5 2.5h7a1 1 0 0 1 1 1v10l-4.5-3-4.5 3v-10a1 1 0 0 1 1-1z"/>',
   history: '<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.8"/><path d="M2.5 2.75v2.5H5M8 5.25V8l2 1.5"/>',
   downloads: '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1"/>',
   tabs: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2 6.5h12M6.5 3.5v3"/>',
   notes: '<path d="M4 2.5h5.5l2.5 2.5v8.5H4z"/><path d="M6 7.5h4M6 10h4M6 12.5h2"/>',
-  gaming: '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
-  settings: '<path d="M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z"/><circle cx="8" cy="8" r="2"/>',
+  gaming:
+    '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
+  settings:
+    '<path d="M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z"/><circle cx="8" cy="8" r="2"/>',
   globe: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.9 1.7 1.9 10.3 0 12M8 2c-1.9 1.7-1.9 10.3 0 12"/>',
-  folder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
-  newFolder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M8 7v4M6 9h4"/>',
+  folder:
+    '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
+  newFolder:
+    '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M8 7v4M6 9h4"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',
   close: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
   page: '<path d="M9.5 2.5H12a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 12 13.5H4A1.5 1.5 0 0 1 2.5 12V9.5"/><path d="M2.5 2.5h5v5M2.5 7.5l5-5"/>',
@@ -71,13 +76,33 @@ const GLYPHS = {
 // header (their text: sidebar.ftl's ids), and how its body's made (mount:
 // { fill }, filled again as what it shows changes).
 const PANELS = {
-  bookmarks: { title: 'sidebar-bookmarks', mount: mountBookmarks, actions: [{ id: 'new-folder', tip: 'sidebar-bookmarks-new-folder', glyph: 'newFolder', run: () => sidebar.newFolder(null) }] },
-  history: { title: 'sidebar-history', mount: mountHistory, actions: [{ id: 'all', tip: 'sidebar-history-all', glyph: 'page', run: () => sidebar.openPage('history') }] },
-  downloads: { title: 'sidebar-downloads', mount: mountDownloads, actions: [{ id: 'all', tip: 'sidebar-downloads-all', glyph: 'page', run: () => sidebar.openPage('downloads') }] },
+  bookmarks: {
+    title: 'sidebar-bookmarks',
+    mount: mountBookmarks,
+    actions: [
+      { id: 'new-folder', tip: 'sidebar-bookmarks-new-folder', glyph: 'newFolder', run: () => sidebar.newFolder(null) },
+    ],
+  },
+  history: {
+    title: 'sidebar-history',
+    mount: mountHistory,
+    actions: [{ id: 'all', tip: 'sidebar-history-all', glyph: 'page', run: () => sidebar.openPage('history') }],
+  },
+  downloads: {
+    title: 'sidebar-downloads',
+    mount: mountDownloads,
+    actions: [{ id: 'all', tip: 'sidebar-downloads-all', glyph: 'page', run: () => sidebar.openPage('downloads') }],
+  },
   tabs: { title: 'sidebar-tabs', mount: mountTabs, actions: [] },
   notes: { title: 'sidebar-notes', mount: mountNotes, actions: [] },
   media: { title: 'sidebar-media', mount: mountMedia, actions: [] },
-  gaming: { title: 'sidebar-gaming', mount: mountGaming, actions: [{ id: 'settings', tip: 'shell-gaming-settings', glyph: 'settings', run: () => sidebar.gamingAct('settings') }] },
+  gaming: {
+    title: 'sidebar-gaming',
+    mount: mountGaming,
+    actions: [
+      { id: 'settings', tip: 'shell-gaming-settings', glyph: 'settings', run: () => sidebar.gamingAct('settings') },
+    ],
+  },
 };
 
 let state = null;
@@ -200,7 +225,10 @@ sidebar.onChanged((kind) => {
 });
 
 sidebar.onFocus(() => {
-  const target = (state?.open && body.querySelector('input, textarea, .row')) || document.querySelector('.rail-button.chosen') || document.querySelector('.rail-button:not([hidden])');
+  const target =
+    (state?.open && body.querySelector('input, textarea, .row')) ||
+    document.querySelector('.rail-button.chosen') ||
+    document.querySelector('.rail-button:not([hidden])');
   target?.focus();
 });
 
@@ -412,7 +440,12 @@ function renderHeader() {
     titleEl.textContent = elsewhere ? where.host : nav?.title || site.title;
     titleEl.classList.toggle('elsewhere', elsewhere);
     titleEl.classList.toggle('insecure', insecure);
-    const said = [elsewhere ? t('sidebar-site-elsewhere', { site: where.pinned }) : '', insecure ? t('sidebar-site-not-secure') : ''].filter(Boolean).join(' ');
+    const said = [
+      elsewhere ? t('sidebar-site-elsewhere', { site: where.pinned }) : '',
+      insecure ? t('sidebar-site-not-secure') : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
     if (said) titleEl.dataset.tip = said;
     else delete titleEl.dataset.tip;
     titleEl.setAttribute('aria-description', said);
@@ -426,7 +459,14 @@ function renderHeader() {
   }
   // (What the panel has of its own: a site's, its menu.)
   const actions = site
-    ? [{ id: `site-more:${site.id}`, tip: 'sidebar-site-more', glyph: 'more', run: (el) => sidebar.siteMenu(site.id, below(el)) }]
+    ? [
+        {
+          id: `site-more:${site.id}`,
+          tip: 'sidebar-site-more',
+          glyph: 'more',
+          run: (el) => sidebar.siteMenu(site.id, below(el)),
+        },
+      ]
     : (PANELS[state.panel]?.actions ?? []);
   sync(
     actionsEl,
@@ -671,8 +711,10 @@ function morphRow(old, now) {
     if (old.nodeValue !== now.nodeValue) old.nodeValue = now.nodeValue;
     return old;
   }
-  for (const { name } of [...old.attributes]) if (name !== 'style' && !now.hasAttribute(name)) old.removeAttribute(name);
-  for (const { name, value } of now.attributes) if (name !== 'style' && old.getAttribute(name) !== value) old.setAttribute(name, value);
+  for (const { name } of [...old.attributes])
+    if (name !== 'style' && !now.hasAttribute(name)) old.removeAttribute(name);
+  for (const { name, value } of now.attributes)
+    if (name !== 'style' && old.getAttribute(name) !== value) old.setAttribute(name, value);
   if (old.style && old.style.cssText !== now.style.cssText) old.style.cssText = now.style.cssText;
   const had = [...old.childNodes];
   const nodes = [...now.childNodes];
@@ -816,7 +858,12 @@ function dayOf(time) {
   const days = Math.round((start(today) - start(date)) / 86400000);
   if (days === 0) return t('sidebar-today');
   if (days === 1) return t('sidebar-yesterday');
-  return date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  return date.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+  });
 }
 /**
  * The time of day at `time`, hours and minutes as the system writes them (''
@@ -825,7 +872,8 @@ function dayOf(time) {
  * @param {number} time ms since 1970; 0 or none: ''
  * @returns {string}
  */
-const timeOf = (time) => (time ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '');
+const timeOf = (time) =>
+  time ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
 
 // ---- Bookmarks ----
 
@@ -867,7 +915,8 @@ function mountBookmarks(into) {
       const walk = (items) => {
         for (const e of items) {
           if (e.kind === 'folder') walk(e.children ?? []);
-          else if (e.kind === 'bookmark' && words.every((w) => `${e.title} ${e.url}`.toLowerCase().includes(w))) found.push(e);
+          else if (e.kind === 'bookmark' && words.every((w) => `${e.title} ${e.url}`.toLowerCase().includes(w)))
+            found.push(e);
         }
       };
       walk(entries);
@@ -921,7 +970,10 @@ function mountBookmarks(into) {
     li.addEventListener('click', toggle);
     li.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
-      sidebar.bookmarkMenu({ guid: e.guid, kind: 'folder', title: e.title, root: Boolean(e.root), parent: e.parent ?? null }, pointOf(ev));
+      sidebar.bookmarkMenu(
+        { guid: e.guid, kind: 'folder', title: e.title, root: Boolean(e.root), parent: e.parent ?? null },
+        pointOf(ev),
+      );
     });
     dragTarget(li, e, true);
     if (!e.root) draggable(li, e);
@@ -934,7 +986,10 @@ function mountBookmarks(into) {
     opens(li, e.url);
     li.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
-      sidebar.bookmarkMenu({ guid: e.guid, kind: 'bookmark', title: e.title, url: e.url, parent: e.parent ?? null }, pointOf(ev));
+      sidebar.bookmarkMenu(
+        { guid: e.guid, kind: 'bookmark', title: e.title, url: e.url, parent: e.parent ?? null },
+        pointOf(ev),
+      );
     });
     if (!search.value.trim()) {
       dragTarget(li, e, false);
@@ -955,7 +1010,8 @@ function mountBookmarks(into) {
     li.addEventListener('dragend', () => {
       dragged = null;
       li.classList.remove('dragging');
-      for (const el of ul.querySelectorAll('.drop-into, .drop-before, .drop-after')) el.classList.remove('drop-into', 'drop-before', 'drop-after');
+      for (const el of ul.querySelectorAll('.drop-into, .drop-before, .drop-after'))
+        el.classList.remove('drop-into', 'drop-before', 'drop-after');
     });
   }
 
@@ -967,11 +1023,13 @@ function mountBookmarks(into) {
       return y < 0.5 ? 'before' : 'after';
     };
     li.addEventListener('dragover', (ev) => {
-      if (!dragged || dragged.guid === e.guid || !ev.dataTransfer.types.includes('application/x-mosaic-bookmark')) return;
+      if (!dragged || dragged.guid === e.guid || !ev.dataTransfer.types.includes('application/x-mosaic-bookmark'))
+        return;
       const at = where(ev);
       if (at !== 'into' && !e.parent) return; // (Firefox's own folders stay where they are)
       ev.preventDefault();
-      for (const el of ul.querySelectorAll('.drop-into, .drop-before, .drop-after')) el.classList.remove('drop-into', 'drop-before', 'drop-after');
+      for (const el of ul.querySelectorAll('.drop-into, .drop-before, .drop-after'))
+        el.classList.remove('drop-into', 'drop-before', 'drop-after');
       li.classList.add(`drop-${at}`);
     });
     li.addEventListener('dragleave', () => li.classList.remove('drop-into', 'drop-before', 'drop-after'));
@@ -1103,13 +1161,24 @@ function mountDownloads(into) {
     for (const d of items) {
       const acts = [];
       // (A torrent: paused and resumed, its seeding stopped.)
-      if (d.torrent && d.state === 'progressing') acts.push({ glyph: 'pause', tip: t('sidebar-download-pause'), run: () => sidebar.download('pause', d.id) });
-      if (d.torrent?.phase === 'choosing') acts.push({ glyph: 'file', tip: t('sidebar-download-choose'), run: () => sidebar.download('choose', d.id) });
-      else if (d.torrent && d.state === 'paused') acts.push({ glyph: 'resume', tip: t('sidebar-download-resume'), run: () => sidebar.download('resume', d.id) });
-      if (d.torrent?.phase === 'seeding') acts.push({ glyph: 'stop', tip: t('sidebar-download-stop-seeding'), run: () => sidebar.download('stop-seeding', d.id) });
-      if (d.state === 'progressing' || (d.torrent && d.state === 'paused')) acts.push({ glyph: 'cancel', tip: t('sidebar-download-cancel'), run: () => sidebar.download('cancel', d.id) });
-      if (d.state === 'completed') acts.push({ glyph: 'folder', tip: t('sidebar-download-show'), run: () => sidebar.download('show', d.id) });
-      if (d.removable) acts.push({ glyph: 'close', tip: t('sidebar-download-remove'), run: () => sidebar.download('remove', d.id) });
+      if (d.torrent && d.state === 'progressing')
+        acts.push({ glyph: 'pause', tip: t('sidebar-download-pause'), run: () => sidebar.download('pause', d.id) });
+      if (d.torrent?.phase === 'choosing')
+        acts.push({ glyph: 'file', tip: t('sidebar-download-choose'), run: () => sidebar.download('choose', d.id) });
+      else if (d.torrent && d.state === 'paused')
+        acts.push({ glyph: 'resume', tip: t('sidebar-download-resume'), run: () => sidebar.download('resume', d.id) });
+      if (d.torrent?.phase === 'seeding')
+        acts.push({
+          glyph: 'stop',
+          tip: t('sidebar-download-stop-seeding'),
+          run: () => sidebar.download('stop-seeding', d.id),
+        });
+      if (d.state === 'progressing' || (d.torrent && d.state === 'paused'))
+        acts.push({ glyph: 'cancel', tip: t('sidebar-download-cancel'), run: () => sidebar.download('cancel', d.id) });
+      if (d.state === 'completed')
+        acts.push({ glyph: 'folder', tip: t('sidebar-download-show'), run: () => sidebar.download('show', d.id) });
+      if (d.removable)
+        acts.push({ glyph: 'close', tip: t('sidebar-download-remove'), run: () => sidebar.download('remove', d.id) });
       const li = row({ key: d.id, icon: d.icon, glyph: 'file', name: d.name || d.host, detail: detailOf(d), acts });
       if (d.dangerous) li.querySelector('.detail')?.classList.add('danger');
       if (d.state === 'progressing' && Number.isFinite(d.progress)) {
@@ -1123,7 +1192,10 @@ function mountDownloads(into) {
       if (d.dangerous) {
         const buttons = document.createElement('div');
         buttons.className = 'buttons';
-        for (const [type, label] of [['keep', t('sidebar-download-keep')], ['discard', t('sidebar-download-discard')]]) {
+        for (const [type, label] of [
+          ['keep', t('sidebar-download-keep')],
+          ['discard', t('sidebar-download-discard')],
+        ]) {
           const button = document.createElement('button');
           button.textContent = label;
           button.addEventListener('click', (e) => {
@@ -1135,7 +1207,12 @@ function mountDownloads(into) {
         li.querySelector('.text').append(buttons);
       }
       // (Opened, or tried again: a click, or Enter on the row.)
-      const action = d.state === 'completed' && !d.dangerous ? 'open' : d.state === 'cancelled' || d.state === 'interrupted' ? 'retry' : null;
+      const action =
+        d.state === 'completed' && !d.dangerous
+          ? 'open'
+          : d.state === 'cancelled' || d.state === 'interrupted'
+            ? 'retry'
+            : null;
       if (action) {
         li.addEventListener('click', () => sidebar.download(action, d.id));
         li.addEventListener('keydown', (e) => e.key === 'Enter' && e.target === li && sidebar.download(action, d.id));
@@ -1159,12 +1236,20 @@ function mountDownloads(into) {
  */
 function detailOf(d) {
   if (d.torrent) return DownloadText.torrent(d);
-  if (d.dangerous) return t({ insecure: 'sidebar-download-insecure', flagged: 'sidebar-download-flagged' }[d.risk] ?? 'sidebar-download-harmful');
+  if (d.dangerous)
+    return t(
+      { insecure: 'sidebar-download-insecure', flagged: 'sidebar-download-flagged' }[d.risk] ??
+        'sidebar-download-harmful',
+    );
   switch (d.state) {
     case 'progressing':
-      return d.total > 0 ? t('sidebar-download-progress', { received: DownloadText.size(d.received), total: DownloadText.size(d.total) }) : DownloadText.size(d.received);
+      return d.total > 0
+        ? t('sidebar-download-progress', { received: DownloadText.size(d.received), total: DownloadText.size(d.total) })
+        : DownloadText.size(d.received);
     case 'completed':
-      return d.host ? t('sidebar-download-done', { size: DownloadText.size(d.total), host: d.host }) : DownloadText.size(d.total);
+      return d.host
+        ? t('sidebar-download-done', { size: DownloadText.size(d.total), host: d.host })
+        : DownloadText.size(d.total);
     case 'cancelled':
       return t('sidebar-download-cancelled');
     case 'gone':
@@ -1268,18 +1353,27 @@ function mountTabs(into) {
     for (const w of windows) {
       // (Searched: the tabs that match, in their splits; all of a split whose name does.)
       const entries = (w.entries ?? [])
-        .map((e) => (words.length && e.split && e.name && matches(e.name) ? e : { ...e, panes: e.panes.map((p) => ({ ...p, tabs: p.tabs.filter((tab) => matches(`${tab.title} ${tab.url}`)) })) }))
+        .map((e) =>
+          words.length && e.split && e.name && matches(e.name)
+            ? e
+            : {
+                ...e,
+                panes: e.panes.map((p) => ({ ...p, tabs: p.tabs.filter((tab) => matches(`${tab.title} ${tab.url}`)) })),
+              },
+        )
         .filter((e) => e.panes.some((p) => p.tabs.length));
       if (!entries.length) continue;
       any = true;
-      if (windows.length > 1) ul.append(note('heading', t('sidebar-tabs-heading', { window: w.title, count: w.count })));
+      if (windows.length > 1)
+        ul.append(note('heading', t('sidebar-tabs-heading', { window: w.title, count: w.count })));
       for (const e of entries) {
         if (!e.split) {
           for (const tab of e.panes[0].tabs) ul.append(tabRow(w, tab, { pinned: e.pinned }));
           continue;
         }
         ul.append(splitRow(w, e));
-        for (const p of e.panes) p.tabs.forEach((tab, i) => ul.append(tabRow(w, tab, { split: e, pane: p, stacked: i > 0 })));
+        for (const p of e.panes)
+          p.tabs.forEach((tab, i) => ul.append(tabRow(w, tab, { split: e, pane: p, stacked: i > 0 })));
       }
     }
     if (!any) ul.append(note('empty', t(words.length ? 'sidebar-tabs-none-match' : 'sidebar-tabs-empty')));
@@ -1336,7 +1430,13 @@ function mountTabs(into) {
     });
     li.classList.add('split-head');
     li.classList.toggle('front', e.front);
-    li.querySelector('.icon').replaceWith(layoutGlyph(e.tree, e.panes.filter((p) => p.focused).map((p) => p.zone), { width: 20, height: 15 }));
+    li.querySelector('.icon').replaceWith(
+      layoutGlyph(
+        e.tree,
+        e.panes.filter((p) => p.focused).map((p) => p.zone),
+        { width: 20, height: 15 },
+      ),
+    );
     if (e.pinned) {
       const marks = document.createElement('span');
       marks.className = 'marks';
@@ -1344,7 +1444,10 @@ function mountTabs(into) {
       li.querySelector('.text').after(marks);
     }
     li.addEventListener('click', () => sidebar.tab(w.id, e.id, 'show-group'));
-    li.addEventListener('keydown', (ev) => ev.key === 'Enter' && ev.target === li && sidebar.tab(w.id, e.id, 'show-group'));
+    li.addEventListener(
+      'keydown',
+      (ev) => ev.key === 'Enter' && ev.target === li && sidebar.tab(w.id, e.id, 'show-group'),
+    );
     return li;
   }
 
@@ -1412,7 +1515,8 @@ function mountMedia(into) {
  * @returns {{ fill: () => Promise<void> }} `fill()`: asked for and drawn again
  */
 function mountGaming(into) {
-  const part = (tag, className, parent) => parent.appendChild(Object.assign(document.createElement(tag), { className }));
+  const part = (tag, className, parent) =>
+    parent.appendChild(Object.assign(document.createElement(tag), { className }));
   const box = part('div', 'gaming', into);
   const card = part('div', 'gaming-card', box);
   part('span', 'gaming-icon', card).append(glyphEl('gaming'));
@@ -1445,7 +1549,13 @@ function mountGaming(into) {
     readings.replaceChildren(
       ...got.readings.flatMap((r) => {
         const name = Object.assign(document.createElement('dt'), { textContent: r.label });
-        const value = Object.assign(document.createElement('dd'), { textContent: r.value ? (r.limit ? t('shell-gaming-of-limit', { value: r.value, limit: r.limit }) : r.value) : t('shell-gaming-measuring') });
+        const value = Object.assign(document.createElement('dd'), {
+          textContent: r.value
+            ? r.limit
+              ? t('shell-gaming-of-limit', { value: r.value, limit: r.limit })
+              : r.value
+            : t('shell-gaming-measuring'),
+        });
         return [name, value];
       }),
     );
@@ -1497,7 +1607,8 @@ function mountNotes(into) {
     forSite.dataset.tip = host ? t('sidebar-notes-site-tip', { host }) : t('sidebar-notes-no-site-tip');
     general.setAttribute('aria-pressed', String(!noteForSite || !host));
     forSite.setAttribute('aria-pressed', String(noteForSite && Boolean(host)));
-    area.placeholder = noteForSite && host ? t('sidebar-notes-site-placeholder', { host }) : t('sidebar-notes-placeholder');
+    area.placeholder =
+      noteForSite && host ? t('sidebar-notes-site-placeholder', { host }) : t('sidebar-notes-placeholder');
   }
 
   async function fill() {

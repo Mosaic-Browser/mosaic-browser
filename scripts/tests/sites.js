@@ -70,7 +70,9 @@ module.exports = [
        await Sites.forgetClosed();
        expect(names() === '', 'not forgotten once its tabs closed: ' + names());
        // The site menu, on a page of this computer's.
-       const url = '` + SIGN_IN + `/login';
+       const url = '` +
+      SIGN_IN +
+      `/login';
        s.load(tab, url);
        await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
        s.openSiteInfo(s.shellView, { x: 130, y: 60, width: 20, height: 20 });
@@ -92,7 +94,9 @@ module.exports = [
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      // (localhost: this computer's sign-in page under another name, a site of its own.)
      const site = 'localhost';
-     const page = '` + SIGN_IN.replace('127.0.0.1', 'localhost') + `/done';
+     const page = '` +
+      SIGN_IN.replace('127.0.0.1', 'localhost') +
+      `/done';
      const FORGET_AFTER = 1500; // (Sites.sys.mjs's)
      const add = () => Services.cookies.add(site, '/', 'pb-forget', 'v', false, false, false, Date.now() + 86400000, {}, Ci.nsICookie.SAMESITE_LAX, Ci.nsICookie.SCHEME_HTTP);
      const kept = () => Services.cookies.cookieExists(site, '/', 'pb-forget', {});
@@ -138,7 +142,9 @@ module.exports = [
        expect(Sites.sandboxRule(site) === 'sandbox', 'no rule');
        // A new tab, its first page there: in its place.
        const fresh = s.newTopTab();
-       const first = '` + SIGN_IN + `/login?rule-first';
+       const first = '` +
+      SIGN_IN +
+      `/login?rule-first';
        s.load(fresh, first);
        const sandboxed = await until(() => at(first).find((t) => s.sandboxOf(t)), 10000).catch(() => null);
        expect(sandboxed, 'not opened in a sandbox: ' + at(first).map((t) => t.gtab.userContextId).join());
@@ -149,11 +155,15 @@ module.exports = [
        Sites.setSandboxRule(site, null);
        const plain = s.newTopTab();
        opened.push(plain);
-       const before = '` + SIGN_IN + `/login?rule-before';
+       const before = '` +
+      SIGN_IN +
+      `/login?rule-before';
        s.load(plain, before);
        await until(() => s.urlOf(plain) === before && !plain.gtab.hasAttribute('busy'), 10000);
        Sites.setSandboxRule(site, 'private');
-       const second = '` + SIGN_IN + `/login?rule-second';
+       const second = '` +
+      SIGN_IN +
+      `/login?rule-second';
        s.load(plain, second);
        const beside = await until(() => at(second).find((t) => s.sandboxOf(t)), 10000).catch(() => null);
        expect(beside && s.sandboxOf(beside).private, 'not opened in a private tab: ' + (beside ? JSON.stringify(s.sandboxOf(beside)) : 'none'));
@@ -184,7 +194,9 @@ module.exports = [
        return [...context.getImageData(x, y, 1, 1).data.slice(0, 3)];
      };
      const painted = async (frames, page = 'dark') => {
-       const url = '` + SIGN_IN + `/gsi-host?' + page + frames.length;
+       const url = '` +
+      SIGN_IN +
+      `/gsi-host?' + page + frames.length;
        SiteFixes.apply(frames);
        s.load(tab, url);
        await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
@@ -194,7 +206,9 @@ module.exports = [
      try {
        const without = await painted([]);
        expect(without.corner.every((c) => c > 200), 'the test doesn’t show Firefox’s white around it: ' + JSON.stringify(without));
-       const frames = ['` + SIGN_IN.replace('127.0.0.1', 'localhost') + `/gsi/'];
+       const frames = ['` +
+      SIGN_IN.replace('127.0.0.1', 'localhost') +
+      `/gsi/'];
        const fixed = await painted(frames);
        expect(fixed.corner.every((c) => c < 30), 'still not see-through around it: ' + JSON.stringify(fixed));
        expect(fixed.card.join() === '32,33,36', 'its card isn’t dark as it was: ' + JSON.stringify(fixed));
@@ -209,7 +223,9 @@ module.exports = [
   [
     'sites: a picture whose host sends one asked for as a page on to another (Reddit’s, to its viewer, and from there to the post) opens as the picture, in a tab of its own and in a pane beside a page',
     `const { SiteFixes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/SiteFixes.sys.mjs');
-     const PICTURE = '` + SIGN_IN.replace('127.0.0.1', 'localhost') + `/pb-picture';
+     const PICTURE = '` +
+      SIGN_IN.replace('127.0.0.1', 'localhost') +
+      `/pb-picture';
      const opened = [];
      const open = async (url) => {
        const tab = s.openTab(url, { userContextId: 0, place: (t) => (s.activeGroupId = s.addGroup(t.id).id) });
@@ -249,7 +265,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: sites: a sandbox\'s permissions, pop-ups and tracker exception are its own, apart from normal tabs\', and not listed in Settings',
+    "medium: sites: a sandbox's permissions, pop-ups and tracker exception are its own, apart from normal tabs', and not listed in Settings",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const site = 'perm-box-check.pb-test';
      const origin = 'https://' + site;
@@ -296,7 +312,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: sites: choices made from a private tab\'s site menu (shields down, don\'t ask on leaving, forget, always in a sandbox) are its sandbox\'s alone: not in our store or Settings, Firefox\'s tracker blocking down in that container only, and gone as it ends',
+    "medium: sites: choices made from a private tab's site menu (shields down, don't ask on leaving, forget, always in a sandbox) are its sandbox's alone: not in our store or Settings, Firefox's tracker blocking down in that container only, and gone as it ends",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
@@ -335,7 +351,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: sites: a site forgotten for every tab isn\'t forgotten in a private tab\'s sandbox that said to keep it; the normal tabs\' data still goes, and a plain sandbox\'s choice is still every tab\'s',
+    "medium: sites: a site forgotten for every tab isn't forgotten in a private tab's sandbox that said to keep it; the normal tabs' data still goes, and a plain sandbox's choice is still every tab's",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const site = 'private-forget.pb-test';
@@ -373,7 +389,9 @@ module.exports = [
     'audit: low: site menu: an app link allowed is turned back to asking first, not Blocked',
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const tab = s.newTopTab();
-     const url = '' + '` + SIGN_IN + `' + '/login';
+     const url = '' + '` +
+      SIGN_IN +
+      `' + '/login';
      const origin = new URL(url).origin;
      try {
      s.load(tab, url);
@@ -395,7 +413,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: sites: \'always open in a sandbox\' outlives a store reset; tracker blocking left down for a site with shields up goes back up',
+    "audit: low: sites: 'always open in a sandbox' outlives a store reset; tracker blocking left down for a site with shields up goes back up",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const store = Store.instance;
@@ -435,7 +453,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: sites: clearing a site\'s data says whether it was cleared',
+    "audit: sites: clearing a site's data says whether it was cleared",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const result = await Sites.clearData('example.org');
      expect(result && result.cleared === true, 'clearing example.org’s data didn’t answer { cleared: true }: ' + JSON.stringify(result));`,

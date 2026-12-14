@@ -30,16 +30,24 @@ export class MosaicPageParent extends JSWindowActorParent {
    */
   receiveMessage(message) {
     if (message.name === "MosaicPage:SignInField") {
-      lazy.Passwords.offerSignInsFor(this.browsingContext, message.data?.field, message.data?.rect).catch((error) => console.error("Mosaic Browser: a sign-in field's menu", error));
+      lazy.Passwords.offerSignInsFor(this.browsingContext, message.data?.field, message.data?.rect).catch((error) =>
+        console.error("Mosaic Browser: a sign-in field's menu", error),
+      );
       return null;
     }
     if (message.name === "MosaicPage:CodeField") {
-      lazy.Passwords.offerCodes(this.browsingContext, message.data?.field, message.data?.rect).catch((error) => console.error("Mosaic Browser: a two-factor code field", error));
+      lazy.Passwords.offerCodes(this.browsingContext, message.data?.field, message.data?.rect).catch((error) =>
+        console.error("Mosaic Browser: a two-factor code field", error),
+      );
       return null;
     }
     if (message.name === "MosaicPage:DragTakes") {
       const browser = this.browsingContext.top.embedderElement;
-      browser?.documentGlobal?.pbShell?.noteDragTakes?.(browser, message.data?.takes === true, message.data?.own === true);
+      browser?.documentGlobal?.pbShell?.noteDragTakes?.(
+        browser,
+        message.data?.takes === true,
+        message.data?.own === true,
+      );
       return null;
     }
     if (message.name === "MosaicPage:Magnet") {

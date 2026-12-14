@@ -24,7 +24,8 @@
  * sliders), which the pages build with createElement instead.
  */
 (() => {
-  const chromeWindow = window.browsingContext?.topChromeWindow ?? window.docShell?.chromeEventHandler?.documentGlobal ?? window.parent;
+  const chromeWindow =
+    window.browsingContext?.topChromeWindow ?? window.docShell?.chromeEventHandler?.documentGlobal ?? window.parent;
   const listeners = new Map(); // channel -> Set of callbacks
   const later = [];
   let flushing = false;

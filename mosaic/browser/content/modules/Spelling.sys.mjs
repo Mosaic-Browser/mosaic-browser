@@ -86,7 +86,12 @@ async function amo(url) {
   const timer = lazy.setTimeout(() => controller.abort(), FETCH_TIMEOUT);
   let response;
   try {
-    response = await fetch(url, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: controller.signal });
+    response = await fetch(url, {
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    });
     if (response.ok) return await response.json();
   } catch {
     throw new Error(lazy.L10n.t(controller.signal.aborted ? "settings-spell-too-slow" : "settings-spell-unreachable"));
@@ -147,7 +152,10 @@ export const Spelling = {
     const chosen = split(prefs.getCharPref(IN_USE, "")).filter((code) => installed.includes(code));
     if (chosen.length) return chosen;
     const own = Services.locale.appLocaleAsBCP47;
-    const fallback = installed.find((code) => code === own) ?? installed.find((code) => code.split("-")[0] === own.split("-")[0]) ?? installed[0];
+    const fallback =
+      installed.find((code) => code === own) ??
+      installed.find((code) => code.split("-")[0] === own.split("-")[0]) ??
+      installed[0];
     return fallback ? [fallback] : [];
   },
 
@@ -213,12 +221,19 @@ export const Spelling = {
     this.available ??= amo(LIST).then(
       (data) => {
         const byCode = new Map();
-        const results = (Array.isArray(data?.results) ? data.results : []).filter((r) => r?.type === "dictionary" && typeof r.guid === "string" && typeof r.target_locale === "string");
+        const results = (Array.isArray(data?.results) ? data.results : []).filter(
+          (r) => r?.type === "dictionary" && typeof r.guid === "string" && typeof r.target_locale === "string",
+        );
         const own = (r) => r.guid === `${r.target_locale}@dictionaries.addons.mozilla.org`;
         for (const r of results.sort((a, b) => own(b) - own(a) || (Number(a.id) || 0) - (Number(b.id) || 0))) {
           if (byCode.has(r.target_locale)) continue;
           const title = String((r.name && (r.name["en-US"] ?? Object.values(r.name)[0])) ?? "").slice(0, 100);
-          byCode.set(r.target_locale, { guid: r.guid, code: r.target_locale, name: languageName(r.target_locale), title });
+          byCode.set(r.target_locale, {
+            guid: r.guid,
+            code: r.target_locale,
+            name: languageName(r.target_locale),
+            title,
+          });
         }
         return [...byCode.values()];
       },
@@ -231,7 +246,9 @@ export const Spelling = {
     const has = (code) => installed.some((c) => c === code || c.split("-")[0] === code);
     const addons = await this.addonsByLanguage().catch(() => new Map());
     const ids = new Set([...addons.values()].map((a) => a.id));
-    return (await this.available).filter((d) => !has(d.code) && !ids.has(d.guid)).sort((a, b) => a.name.localeCompare(b.name));
+    return (await this.available)
+      .filter((d) => !has(d.code) && !ids.has(d.guid))
+      .sort((a, b) => a.name.localeCompare(b.name));
   },
 
   /**
@@ -250,11 +267,15 @@ export const Spelling = {
     const file = (await amo(ADDON(guid)))?.current_version?.file;
     const url = String(file?.url ?? "");
     const hash = String(file?.hash ?? "");
-    if (!url.startsWith(`${AMO}firefox/downloads/`) || !/^sha256:[0-9a-f]{64}$/.test(hash)) throw new Error(lazy.L10n.t("settings-spell-no-download"));
+    if (!url.startsWith(`${AMO}firefox/downloads/`) || !/^sha256:[0-9a-f]{64}$/.test(hash))
+      throw new Error(lazy.L10n.t("settings-spell-no-download"));
     const before = new Set(this.installed());
     let addon;
     try {
-      const install = await lazy.AddonManager.getInstallForURL(url, { hash, telemetryInfo: { source: "mosaic-settings" } });
+      const install = await lazy.AddonManager.getInstallForURL(url, {
+        hash,
+        telemetryInfo: { source: "mosaic-settings" },
+      });
       addon = await install.install();
     } catch {
       throw new Error(lazy.L10n.t("settings-spell-install-failed")); // (the add-on manager's own words: English, and no more use)

@@ -51,12 +51,17 @@ async function loadChangelog({ fresh = false } = {}) {
   // (A newer one is marked so, linked to, and open, only once the update
   // check's found it signed: anyone in the releases' account could put one
   // there, its notes saying to fetch it by hand.)
-  const verified = (r) => ['available', 'downloading', 'ready'].includes(lastUpdate?.state) && lastUpdate?.version === r.version;
+  const verified = (r) =>
+    ['available', 'downloading', 'ready'].includes(lastUpdate?.state) && lastUpdate?.version === r.version;
   $('changelog-list').replaceChildren(
     ...releases.map((r, i) => {
       const newer = mine !== -1 && i < mine;
       const trusted = !newer || verified(r);
-      return releaseEl(r, { open: trusted && (mine === -1 ? i === 0 : i <= mine), newer: newer && trusted, linked: trusted });
+      return releaseEl(r, {
+        open: trusted && (mine === -1 ? i === 0 : i <= mine),
+        newer: newer && trusted,
+        linked: trusted,
+      });
     }),
   );
 }
@@ -80,12 +85,23 @@ function releaseEl(release, { open, newer, linked = true }) {
   box.className = `release${release.current ? ' current' : ''}`;
   box.open = open;
   const summary = document.createElement('summary');
-  summary.append(Object.assign(document.createElement('span'), { className: 'version', textContent: String(release.version ?? '') }));
+  summary.append(
+    Object.assign(document.createElement('span'), { className: 'version', textContent: String(release.version ?? '') }),
+  );
   if (release.current || newer) {
-    summary.append(Object.assign(document.createElement('span'), { className: `tag${newer ? ' newer' : ''}`, textContent: t(newer ? 'settings-changelog-newer' : 'settings-changelog-this') }));
+    summary.append(
+      Object.assign(document.createElement('span'), {
+        className: `tag${newer ? ' newer' : ''}`,
+        textContent: t(newer ? 'settings-changelog-newer' : 'settings-changelog-this'),
+      }),
+    );
   }
   if (Number.isFinite(release.date)) {
-    const date = new Date(release.date).toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    const date = new Date(release.date).toLocaleDateString(document.documentElement.lang || undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
     summary.append(Object.assign(document.createElement('span'), { className: 'date', textContent: date }));
   }
   const notes = document.createElement('div');
@@ -101,7 +117,8 @@ function releaseEl(release, { open, newer, linked = true }) {
     // files, which anyone in that account could add, signed or not. Audit
     // S029.)
     const where = a.href.startsWith(repo ?? '\0') ? a.href.slice(repo.length) : null;
-    if (!linked || where === null || !/^releases(\/(tag\/[^/?#]+)?)?\/?([?#].*)?$/.test(where)) a.replaceWith(a.textContent);
+    if (!linked || where === null || !/^releases(\/(tag\/[^/?#]+)?)?\/?([?#].*)?$/.test(where))
+      a.replaceWith(a.textContent);
   }
   const page = notesLink(t('settings-changelog-on-github'), release.page);
   page.classList.add('on-github');
@@ -120,7 +137,9 @@ function releaseEl(release, { open, newer, linked = true }) {
  */
 function renderNotes(markdown) {
   const out = document.createDocumentFragment();
-  const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+  const lines = String(markdown ?? '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n');
   let section = null; // the heading over what's read (null: before the first)
   let skip = false;
   let paragraph = null;
@@ -211,7 +230,8 @@ function inlineNotes(text, depth = 0) {
   let at = 0;
   for (const found of text.matchAll(NOTES_INLINE)) {
     if (found.index > at) nodes.push(text.slice(at, found.index));
-    if (found[1] !== undefined) nodes.push(element('strong', depth < 2 ? inlineNotes(found[1], depth + 1) : [found[1]]));
+    if (found[1] !== undefined)
+      nodes.push(element('strong', depth < 2 ? inlineNotes(found[1], depth + 1) : [found[1]]));
     else if (found[2] !== undefined) nodes.push(element('code', [found[2]]));
     else nodes.push(NOTES_LINK.test(found[4]) ? notesLink(found[3], found[4]) : found[3]);
     at = found.index + found[0].length;

@@ -5,7 +5,18 @@
  * cut round.
  */
 
-import { GAP, FRAME, GUTTER, NOTCH, NOTCH_BEND, NOTCH_MOTION, STRIP_HEIGHT, cubicBezier, insetRect, intersectRect } from "../common.mjs";
+import {
+  GAP,
+  FRAME,
+  GUTTER,
+  NOTCH,
+  NOTCH_BEND,
+  NOTCH_MOTION,
+  STRIP_HEIGHT,
+  cubicBezier,
+  insetRect,
+  intersectRect,
+} from "../common.mjs";
 import { RAIL, HEADER } from "./common.mjs";
 
 const { Sidebar } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Sidebar.sys.mjs");
@@ -76,7 +87,12 @@ export const part = {
     const width = this.window.innerWidth;
     const height = this.window.innerHeight;
     const top = STRIP_HEIGHT + this.toolbarHeight() * this.toolbarTarget;
-    const area = { x: GUTTER, y: Math.round(top), width: Math.max(0, Math.round(width - GUTTER * 2)), height: Math.max(0, Math.round(height - top - GUTTER)) };
+    const area = {
+      x: GUTTER,
+      y: Math.round(top),
+      width: Math.max(0, Math.round(width - GUTTER * 2)),
+      height: Math.max(0, Math.round(height - top - GUTTER)),
+    };
     return this.activeGroup()?.layout.isSplit ? insetRect(area, -FRAME) : area;
   },
 
@@ -91,7 +107,8 @@ export const part = {
   sidebarDock() {
     if (!this.sidebar?.shown || this.fullscreenBrowser()) return null;
     const area = this.windowArea();
-    const width = RAIL + (this.sidebarDocked() ? this.sidebarPanelWidth(area) + GAP : this.activeGroup()?.layout.isSplit ? GAP : 0);
+    const width =
+      RAIL + (this.sidebarDocked() ? this.sidebarPanelWidth(area) + GAP : this.activeGroup()?.layout.isSplit ? GAP : 0);
     return { side: Sidebar.settings().side, width };
   },
 
@@ -135,7 +152,18 @@ export const part = {
     const panel = { x: (right ? rail.x - width : rail.x + RAIL) + shift, y, width, height };
     const content = { x: panel.x, y: y + HEADER, width, height: Math.max(0, height - HEADER) };
     const handle = { x: right ? panel.x - GAP : panel.x + width, y, width: GAP, height };
-    return { side, rail, railProgress, panel, content, handle, progress, open: progress > 0, docked: this.sidebarDocked(), peeking: this.sidebar.peeking };
+    return {
+      side,
+      rail,
+      railProgress,
+      panel,
+      content,
+      handle,
+      progress,
+      open: progress > 0,
+      docked: this.sidebarDocked(),
+      peeking: this.sidebar.peeking,
+    };
   },
 
   /**
@@ -155,7 +183,8 @@ export const part = {
     const area = this.windowArea();
     const edge = g.side !== "left" ? area.x + area.width : area.x;
     let reach = g.peeking ? (RAIL + GAP) * g.railProgress : 0;
-    if (g.open && !g.docked) reach = Math.max(reach, (g.side !== "left" ? edge - g.panel.x : g.panel.x + g.panel.width - edge) + GAP);
+    if (g.open && !g.docked)
+      reach = Math.max(reach, (g.side !== "left" ? edge - g.panel.x : g.panel.x + g.panel.width - edge) + GAP);
     return Math.round(reach);
   },
 
@@ -221,12 +250,23 @@ export const part = {
    */
   sidebarNotchPlace() {
     const group = this.activeGroup();
-    if (!this.sidebarOn() || this.sidebar.shown || !group?.layout.isSplit || !this.geometry || !this.area || this.fullscreenBrowser()) return null;
+    if (
+      !this.sidebarOn() ||
+      this.sidebar.shown ||
+      !group?.layout.isSplit ||
+      !this.geometry ||
+      !this.area ||
+      this.fullscreenBrowser()
+    )
+      return null;
     if (!Sidebar.settings().splitButton) return null; // (set not to be: it comes out at the window's edge, or by Ctrl+B)
     const left = Sidebar.settings().side === "left";
     const area = this.area;
     const near = (a, b) => Math.abs(a - b) < 1;
-    const pane = this.geometry.panes.find(({ rect }) => near(rect.y, area.y) && (left ? near(rect.x, area.x) : near(rect.x + rect.width, area.x + area.width)));
+    const pane = this.geometry.panes.find(
+      ({ rect }) =>
+        near(rect.y, area.y) && (left ? near(rect.x, area.x) : near(rect.x + rect.width, area.x + area.width)),
+    );
     if (!pane) return null;
     const button = { x: left ? area.x : area.x + area.width - NOTCH, y: area.y, width: NOTCH, height: NOTCH };
     return { side: left ? "left" : "right", paneId: pane.id, button, size: NOTCH + GAP, bend: NOTCH_BEND };
@@ -313,7 +353,12 @@ export const part = {
     const notch = this.sidebarNotch();
     if (notch?.paneId !== pane.id) return null;
     const size = notch.size + FRAME;
-    return { x: notch.side === "left" ? at.x : at.x + at.width - size, y: at.y + this.slideOffset(), width: size, height: size };
+    return {
+      x: notch.side === "left" ? at.x : at.x + at.width - size,
+      y: at.y + this.slideOffset(),
+      width: size,
+      height: size,
+    };
   },
 
   /**
@@ -426,7 +471,10 @@ export const part = {
   stepSidebarPanel() {
     const now = Date.now();
     let moved = false;
-    for (const [key, name] of [["progress", "motion"], ["rail", "railMotion"]]) {
+    for (const [key, name] of [
+      ["progress", "motion"],
+      ["rail", "railMotion"],
+    ]) {
       const motion = this.sidebar[name];
       if (!motion || this.window.closed) continue;
       const t = motion.duration > 0 ? Math.min(1, (now - motion.start) / motion.duration) : 1;

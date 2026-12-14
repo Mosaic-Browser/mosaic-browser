@@ -42,8 +42,12 @@ module.exports = [
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const downloads = Mosaic.downloads;
      const stamp = Date.now();
-     const plainly = '` + SIGN_IN + `/file.bin?plain-' + stamp;
-     const privately = '` + SIGN_IN + `/file.bin?private-' + stamp;
+     const plainly = '` +
+      SIGN_IN +
+      `/file.bin?plain-' + stamp;
+     const privately = '` +
+      SIGN_IN +
+      `/file.bin?private-' + stamp;
      const normal = s.openTab(plainly, {});
      const done = async (url, scope) => (await downloads.list({ scope })).find((d) => d.url === url && d.state === 'completed');
      await until(() => done(plainly, 0), 20000).catch(() => expect(false, 'the normal tab’s download didn’t come'));
@@ -75,7 +79,7 @@ module.exports = [
      s.askToClose([normal]);`,
   ],
   [
-    'medium: A Firefox private window\'s downloads are listed in its own scope only',
+    "medium: A Firefox private window's downloads are listed in its own scope only",
     `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
      const list = DownloadsList.instance;
@@ -96,7 +100,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: downloads page: the private-window scope (-1) doesn\'t become a tab\'s userContextId',
+    "medium: downloads page: the private-window scope (-1) doesn't become a tab's userContextId",
     `let tab = null;
      const before = new Set(s.tabs.keys());
      try {
@@ -132,7 +136,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Native.recycle puts a file in the Recycle Bin, and says false for one that isn\'t there or no path',
+    "medium: Native.recycle puts a file in the Recycle Bin, and says false for one that isn't there or no path",
     `const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
      const path = PathUtils.join(PathUtils.tempDir, 'pb-recycle-check.txt');
      try {
@@ -168,7 +172,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: downloads: a web page or picture file asked for (a click, its site slow to answer; or saved through the save dialog) isn\'t held back; one from a page without MosaicPage (an extension\'s popup) doesn\'t fail',
+    "audit: downloads: a web page or picture file asked for (a click, its site slow to answer; or saved through the save dialog) isn't held back; one from a page without MosaicPage (an extension's popup) doesn't fail",
     `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
      const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
@@ -198,7 +202,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: downloads page: a row that hasn\'t changed isn\'t drawn again on a refresh (its buttons stay under the pointer); a row with the keyboard has an outline (kept in forced colors)',
+    "audit: downloads page: a row that hasn't changed isn't drawn again on a refresh (its buttons stay under the pointer); a row with the keyboard has an outline (kept in forced colors)",
     `s.openDownloadsPage();
      const page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/downloads.html') && t.page?.window.document.readyState === 'complete'));
      try {
@@ -224,7 +228,9 @@ module.exports = [
      const target = PathUtils.join(PathUtils.tempDir, 'pb-slow-download.bin');
      await IOUtils.remove(target).catch(() => {});
      await IOUtils.remove(target + '.part').catch(() => {});
-     const d = await Downloads.createDownload({ source: '` + SIGN_IN + `/pb-slow-download.bin', target, tryToKeepPartialData: true });
+     const d = await Downloads.createDownload({ source: '` +
+      SIGN_IN +
+      `/pb-slow-download.bin', target, tryToKeepPartialData: true });
      await (await Downloads.getList(Downloads.PUBLIC)).add(d);
      d.start().catch(() => {});
      s.openDownloadsPage();

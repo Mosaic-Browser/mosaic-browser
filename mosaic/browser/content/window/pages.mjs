@@ -5,11 +5,42 @@
  * only for itself: a page's messages are only taken from that page. And
  * opening them. (Part of a window's Shell: shell.mjs.)
  */
-import { Mosaic, Layout, NEW_TAB_URL, DOWNLOADS_URL, EXTENSIONS_URL, PASSWORDS_URL, WELCOME_URL, HISTORY_URL, SETTINGS_URL, BLOCKED_URL, ERROR_URL, CRASHED, isPage, isOnion } from "./common.mjs";
+import {
+  Mosaic,
+  Layout,
+  NEW_TAB_URL,
+  DOWNLOADS_URL,
+  EXTENSIONS_URL,
+  PASSWORDS_URL,
+  WELCOME_URL,
+  HISTORY_URL,
+  SETTINGS_URL,
+  BLOCKED_URL,
+  ERROR_URL,
+  CRASHED,
+  isPage,
+  isOnion,
+} from "./common.mjs";
 const { History } = ChromeUtils.importESModule("chrome://mosaic/content/modules/History.sys.mjs");
 
 const HISTORY_MOST = 20000; // the history page's list, at most
-const DOWNLOAD_ACTS = new Set(["open", "show", "copy", "delete", "remove", "cancel", "retry", "keep", "discard", "folder", "clear", "pause", "resume", "stop-seeding", "choose"]);
+const DOWNLOAD_ACTS = new Set([
+  "open",
+  "show",
+  "copy",
+  "delete",
+  "remove",
+  "cancel",
+  "retry",
+  "keep",
+  "discard",
+  "folder",
+  "clear",
+  "pause",
+  "resume",
+  "stop-seeding",
+  "choose",
+]);
 
 // Why a page couldn't be loaded, as Chromium says it (our error page shows
 // its words), from Firefox's error page for it: its kind
@@ -54,7 +85,12 @@ const CERT_ERRORS = {
 const NS_ERROR_MODULE_SECURITY = 21;
 // What Firefox's blocked page (its `e`) stopped a page for, as the warning
 // page says it.
-const CLASSIFIED = { deceptiveBlocked: "phishing", malwareBlocked: "malware", unwantedBlocked: "unwanted", harmfulBlocked: "harmful" };
+const CLASSIFIED = {
+  deceptiveBlocked: "phishing",
+  malwareBlocked: "malware",
+  unwantedBlocked: "unwanted",
+  harmfulBlocked: "harmful",
+};
 
 /**
  * `status`: how the failed load ended (onNavigated has it).
@@ -86,8 +122,16 @@ function failureReason(doc, status) {
 function allowInsecure(url, browser) {
   try {
     const uri = Services.io.newURI(url).mutate().setScheme("http").finalize();
-    const principal = Services.scriptSecurityManager.createContentPrincipal(uri, browser?.contentPrincipal?.originAttributes ?? {});
-    Services.perms.addFromPrincipal(principal, "https-only-load-insecure", Ci.nsIHttpsOnlyModePermission.LOAD_INSECURE_ALLOW_SESSION, Ci.nsIPermissionManager.EXPIRE_SESSION);
+    const principal = Services.scriptSecurityManager.createContentPrincipal(
+      uri,
+      browser?.contentPrincipal?.originAttributes ?? {},
+    );
+    Services.perms.addFromPrincipal(
+      principal,
+      "https-only-load-insecure",
+      Ci.nsIHttpsOnlyModePermission.LOAD_INSECURE_ALLOW_SESSION,
+      Ci.nsIPermissionManager.EXPIRE_SESSION,
+    );
   } catch (error) {
     console.error("Mosaic Browser: going on over http", error);
   }
@@ -125,8 +169,10 @@ export const part = {
           if (!Cu.isDeadWrapper(pageWindow) && !pageWindow.closed) deliver(channel, Cu.cloneInto(args, pageWindow));
         } catch {}
       },
-      receive: (channel, args) => (page.tab.page === page ? page.shell.pageMessage(page.tab, page, channel, args) : undefined),
-      answer: (channel, args) => (page.tab.page === page ? page.shell.pageQuestion(page.tab, page, channel, args) : null),
+      receive: (channel, args) =>
+        page.tab.page === page ? page.shell.pageMessage(page.tab, page, channel, args) : undefined,
+      answer: (channel, args) =>
+        page.tab.page === page ? page.shell.pageQuestion(page.tab, page, channel, args) : null,
     };
     tab.page = page;
     pageWindow.addEventListener("unload", () => {
@@ -191,13 +237,16 @@ export const part = {
     }
     // (A torrent's files, downloaded or not, from its details.)
     if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:files" && String(a).startsWith("t:")) {
-      return Mosaic.torrents.setWanted(String(a), Array.isArray(b) ? b.slice(0, 100000) : [], Boolean(args[2])).catch((error) => console.error("Mosaic Browser: a torrent's files", error));
+      return Mosaic.torrents
+        .setWanted(String(a), Array.isArray(b) ? b.slice(0, 100000) : [], Boolean(args[2]))
+        .catch((error) => console.error("Mosaic Browser: a torrent's files", error));
     }
     if (isPage(page.href, BLOCKED_URL) && channel === "safety") return this.leaveWarning(tab, String(a));
     if (isPage(page.href, ERROR_URL) && channel === "onion" && a === "open") return this.openOnionWithTor(tab);
     if (isPage(page.href, ERROR_URL) && channel === "error" && a === "retry") return this.reloadTab(tab);
     if (isPage(page.href, HISTORY_URL) && channel === "history:act") return this.historyAct(tab, String(a), b);
-    if (isPage(page.href, HISTORY_URL) && channel === "sessions:act") return this.sessionsAct?.(String(a), b == null ? "" : String(b).slice(0, 40));
+    if (isPage(page.href, HISTORY_URL) && channel === "sessions:act")
+      return this.sessionsAct?.(String(a), b == null ? "" : String(b).slice(0, 40));
     return undefined;
   },
 
@@ -310,7 +359,9 @@ export const part = {
     const browser = tab.gtab.linkedBrowser;
     let provider = "";
     try {
-      ({ provider } = await browser.browsingContext.currentWindowGlobal.getActor("MosaicPage").sendQuery("MosaicPage:Matched"));
+      ({ provider } = await browser.browsingContext.currentWindowGlobal
+        .getActor("MosaicPage")
+        .sendQuery("MosaicPage:Matched"));
     } catch {}
     if (!this.tabs.has(tab.id) || browser.documentURI?.spec !== doc) return; // (gone on meanwhile)
     tab.failedUrl = url;
@@ -407,7 +458,12 @@ export const part = {
    */
   leaveWarning(tab, type) {
     const browser = tab.gtab.linkedBrowser;
-    if (type === "advisory") return this.openFromPage(tab, Services.prefs.getCharPref("browser.safebrowsing.provider.google5.advisoryURL", ""), "foreground");
+    if (type === "advisory")
+      return this.openFromPage(
+        tab,
+        Services.prefs.getCharPref("browser.safebrowsing.provider.google5.advisoryURL", ""),
+        "foreground",
+      );
     if (type === "proceed") {
       // (No warning's showing now: a second click, say.)
       // (Only ever on to a web page: the warning's for one, whatever
@@ -416,13 +472,19 @@ export const part = {
       // (Where the tab is: a choice in a private or Tor tab counts in its
       // sandbox alone, and Google's lists, which Firefox skips for every tab
       // alike, are passed for this load only.)
-      const context = Mosaic.safeBrowsing.contextKey(tab.gtab.userContextId, Boolean(browser.browsingContext?.usePrivateBrowsing));
+      const context = Mosaic.safeBrowsing.contextKey(
+        tab.gtab.userContextId,
+        Boolean(browser.browsingContext?.usePrivateBrowsing),
+      );
       const everyday = context === Mosaic.safeBrowsing.contextKey();
       if (tab.failedThreat === "http") allowInsecure(tab.failedUrl, browser);
       else if (tab.failedThreat === "listed") Mosaic.shields.allowPage(tab.failedUrl, context);
       else Mosaic.safeBrowsing.allow(tab.failedUrl, context);
       // (In the warning's place: Back goes to where the user was before it.)
-      this.load(tab, tab.failedUrl, { replace: true, pastClassifier: !everyday && tab.failedThreat !== "http" && tab.failedThreat !== "listed" });
+      this.load(tab, tab.failedUrl, {
+        replace: true,
+        pastClassifier: !everyday && tab.failedThreat !== "http" && tab.failedThreat !== "listed",
+      });
       return;
     }
     if (type !== "back") return;
@@ -456,8 +518,22 @@ export const part = {
           // sites' then, nor their icons fetched, which wouldn't be
           // through Tor.)
           const box = this.sandboxOf(tab);
-          const privately = box?.private ? { kind: box.tor ? "tor" : "private", color: box.color, number: box.number } : !box && this.private ? { kind: "private", color: Mosaic.sandboxes.COLORS.private, number: 0 } : null;
-          if (privately) return { shortcuts: [], splits: [], inSplit, suggestions: [], icons: {}, animated: home.animated(), privately, tor: box?.tor ? Mosaic.tor.info() : null };
+          const privately = box?.private
+            ? { kind: box.tor ? "tor" : "private", color: box.color, number: box.number }
+            : !box && this.private
+              ? { kind: "private", color: Mosaic.sandboxes.COLORS.private, number: 0 }
+              : null;
+          if (privately)
+            return {
+              shortcuts: [],
+              splits: [],
+              inSplit,
+              suggestions: [],
+              icons: {},
+              animated: home.animated(),
+              privately,
+              tor: box?.tor ? Mosaic.tor.info() : null,
+            };
           const view = { ...(await home.view(inSplit)), privately, tor: null };
           if (!tab.customizeOnOpen) return view;
           tab.customizeOnOpen = false;
@@ -467,7 +543,10 @@ export const part = {
           return home.background.image();
         case "home:background-pick":
         case "home:background-link": {
-          const result = channel === "home:background-pick" ? await home.background.pick(this.window) : await home.background.fromLink(String(a ?? "").slice(0, 4000));
+          const result =
+            channel === "home:background-pick"
+              ? await home.background.pick(this.window)
+              : await home.background.fromLink(String(a ?? "").slice(0, 4000));
           if (result.ok) home.notify();
           return result;
         }
@@ -483,7 +562,11 @@ export const part = {
       // finds the rest, and "Show more" goes.)
       const wanted = Math.max(1, Math.min(Number(b?.limit) || 200, HISTORY_MOST));
       const before = Number(b?.before);
-      const items = await History.visits({ text: String(a ?? "").slice(0, 200), before: Number.isFinite(before) && before > 0 ? before : null, limit: wanted + 1 });
+      const items = await History.visits({
+        text: String(a ?? "").slice(0, 200),
+        before: Number.isFinite(before) && before > 0 ? before : null,
+        limit: wanted + 1,
+      });
       return { items: items.slice(0, wanted), more: items.length > wanted && wanted < HISTORY_MOST };
     }
     if (isPage(page.href, EXTENSIONS_URL)) return this.answerExtensionsPage?.(tab, channel, args) ?? null;
@@ -498,7 +581,11 @@ export const part = {
       const scope = this.downloadsScope(tab);
       const items = await Mosaic.downloads.list({ limit: wanted + 1, query: String(a ?? "").slice(0, 200), scope });
       const sandbox = scope ? this.sandboxOf(tab) : null;
-      return { items: items.slice(0, wanted), more: items.length > wanted, private: sandbox ? { number: sandbox.number, tor: Boolean(sandbox.tor) } : null };
+      return {
+        items: items.slice(0, wanted),
+        more: items.length > wanted,
+        private: sandbox ? { number: sandbox.number, tor: Boolean(sandbox.tor) } : null,
+      };
     }
     return null;
   },
@@ -548,18 +635,28 @@ export const part = {
       case "shortcut-open": {
         const url = String(args[0] ?? "");
         if (!/^https?:/i.test(url)) return undefined;
-        if (args[1] === "window") return void this.window.openTrustedLinkIn(url, "window", { userContextId: tab.gtab.userContextId || 0 });
+        if (args[1] === "window")
+          return void this.window.openTrustedLinkIn(url, "window", { userContextId: tab.gtab.userContextId || 0 });
         return this.openFromPage(tab, url, "background");
       }
       // A private tab's page: Tor in this tab instead (a new sandbox, with
       // Tor, in its place); Tor started again, if it couldn't be.
       case "use-tor": {
         const box = this.sandboxOf(tab);
-        return (box ? box.private && !box.tor : this.private) && this.sandboxTab(tab, { tor: true }).catch((error) => console.error("Mosaic Browser: Tor in a private tab", error));
+        return (
+          (box ? box.private && !box.tor : this.private) &&
+          this.sandboxTab(tab, { tor: true }).catch((error) =>
+            console.error("Mosaic Browser: Tor in a private tab", error),
+          )
+        );
       }
       case "tor-retry":
         // (Or stopped, with this tab still open: opened as it was stopping.)
-        return Mosaic.tor.isTor(tab.gtab.userContextId) && ["failed", "off"].includes(Mosaic.tor.info().status) && Mosaic.tor.start();
+        return (
+          Mosaic.tor.isTor(tab.gtab.userContextId) &&
+          ["failed", "off"].includes(Mosaic.tor.info().status) &&
+          Mosaic.tor.start()
+        );
       case "split-open": {
         const split = home.findSplit(String(args[0]));
         if (split) this.openSavedSplit(tab.id, split);
@@ -585,7 +682,8 @@ export const part = {
     const sandboxes = new Map(); // its number in the split -> a new sandbox's userContextId
     const sandboxFor = ({ sandbox: n, private: isPrivate, tor }) => {
       if (!n) return 0;
-      if (!sandboxes.has(n)) sandboxes.set(n, Mosaic.sandboxes.create({ isPrivate: Boolean(isPrivate), tor: Boolean(tor) }).userContextId);
+      if (!sandboxes.has(n))
+        sandboxes.set(n, Mosaic.sandboxes.create({ isPrivate: Boolean(isPrivate), tor: Boolean(tor) }).userContextId);
       return sandboxes.get(n);
     };
     // (A Tor tab's page, once Tor's connected: load.)
@@ -629,7 +727,9 @@ export const part = {
     // (From a pop-up: in the browser's window in front, or a new one.)
     if (this.popup) {
       const main = this.mainShell();
-      return main ? main.openOwnPage(url, match, { onOpen, userContextId }) : void this.window.openTrustedLinkIn(url, "window", { userContextId });
+      return main
+        ? main.openOwnPage(url, match, { onOpen, userContextId })
+        : void this.window.openTrustedLinkIn(url, "window", { userContextId });
     }
     const open = [...this.tabs.values()].find((t) => match(this.urlOf(t), t));
     if (open) {
@@ -654,7 +754,9 @@ export const part = {
    * @param {number} [scope=this.downloadsScope()]
    */
   openDownloadsPage(scope = this.downloadsScope()) {
-    this.openOwnPage(DOWNLOADS_URL, (url, tab) => isPage(url, DOWNLOADS_URL) && this.downloadsScope(tab) === scope, { userContextId: scope > 0 ? scope : scope === 0 ? 0 : undefined });
+    this.openOwnPage(DOWNLOADS_URL, (url, tab) => isPage(url, DOWNLOADS_URL) && this.downloadsScope(tab) === scope, {
+      userContextId: scope > 0 ? scope : scope === 0 ? 0 : undefined,
+    });
   },
 
   /**
@@ -682,7 +784,10 @@ export const part = {
    * @returns {Promise<void>|undefined} for "remove", once they're out
    */
   historyAct(tab, type, arg) {
-    if (type === "remove" && Array.isArray(arg)) return History.remove(arg.map(String)).catch((error) => console.error("Mosaic Browser: removing from history", error));
+    if (type === "remove" && Array.isArray(arg))
+      return History.remove(arg.map(String)).catch((error) =>
+        console.error("Mosaic Browser: removing from history", error),
+      );
     if (type === "clear") return this.openSettingsPage("privacy/clear");
     if (type === "open-window" && /^(https?|file):/i.test(String(arg ?? ""))) {
       return void this.window.openTrustedLinkIn(String(arg), "window", { userContextId: tab.gtab.userContextId || 0 });

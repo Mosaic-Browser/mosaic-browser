@@ -8,7 +8,7 @@
  * which step to show when it's opened again.
  */
 {
-const { contextBridge, ipcRenderer } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('welcome', {
     /**
      * Whether to ask for a security level first (`ask`: none chosen yet, and

@@ -41,7 +41,11 @@ const LISTS = [
   { threat: "phishing", file: "phishing-filter.txt" },
   { threat: "malware", file: "urlhaus-filter-online.txt" },
 ];
-const MIRRORS = ["https://malware-filter.gitlab.io/malware-filter/", "https://malware-filter.pages.dev/", "https://curbengh.github.io/malware-filter/"];
+const MIRRORS = [
+  "https://malware-filter.gitlab.io/malware-filter/",
+  "https://malware-filter.pages.dev/",
+  "https://curbengh.github.io/malware-filter/",
+];
 const REFRESH = 12 * 60 * 60 * 1000; // ms: as often as the lists are updated
 const RETRY = 30 * 60 * 1000; // ms: after a fetch that didn't work
 const FETCH_TIMEOUT = 30 * 1000; // ms
@@ -59,7 +63,11 @@ const SEPARATOR = /[^\w\-.%]/;
 const IP = /^(\d+\.){3}\d+$|:/; // (no sites under an address)
 // Firefox's Safe Browsing (Google's lists), each part: pages, and
 // downloads' addresses.
-const GOOGLE_PREFS = ["browser.safebrowsing.phishing.enabled", "browser.safebrowsing.malware.enabled", "browser.safebrowsing.downloads.enabled"];
+const GOOGLE_PREFS = [
+  "browser.safebrowsing.phishing.enabled",
+  "browser.safebrowsing.malware.enabled",
+  "browser.safebrowsing.downloads.enabled",
+];
 // Sites Firefox's Safe Browsing doesn't check (allow): kept as Firefox's
 // default, never written to the profile, so they're for this session alone.
 const SKIPPED = "urlclassifier.skipHostnames";
@@ -76,7 +84,12 @@ async function fetchList(url) {
   const controller = new AbortController();
   const timer = lazy.setTimeout(() => controller.abort(), FETCH_TIMEOUT);
   try {
-    const response = await fetch(url, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: controller.signal });
+    const response = await fetch(url, {
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    });
     if (!response.ok || Number(response.headers.get("content-length")) >= MAX_LIST) return null;
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -280,7 +293,7 @@ class SafeBrowsingImpl {
     // The host, then each site it's under ("a.b.example.com", "b.example.com",
     // "example.com"; not the top-level domain alone).
     const rest = normalPath(u.pathname + u.search);
-    for (let at = host; at; ) {
+    for (let at = host; at;) {
       const threat = this.sites.get(at);
       if (threat) return threat;
       const rules = this.pages.get(at);

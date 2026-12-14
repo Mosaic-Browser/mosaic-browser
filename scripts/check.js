@@ -63,7 +63,8 @@ function filesUnder(dir, which, found = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name !== 'vendor' && entry.name !== 'node_modules' && entry.name !== '.git') filesUnder(file, which, found);
+      if (entry.name !== 'vendor' && entry.name !== 'node_modules' && entry.name !== '.git')
+        filesUnder(file, which, found);
     } else if (which.test(entry.name)) found.push(file);
   }
   return found;
@@ -83,8 +84,27 @@ function lineOf(text, at) {
 }
 
 // What has names of its own (a scope), and which of them a `var` belongs to.
-const SCOPES = new Set(['Script', 'FunctionDeclaration', 'FunctionExpression', 'ArrowFunction', 'MethodDeclaration', 'Property', 'Block', 'ForStatement', 'CatchClause', 'SwitchBody', 'ClassBody']);
-const FUNCTIONS = new Set(['Script', 'FunctionDeclaration', 'FunctionExpression', 'ArrowFunction', 'MethodDeclaration', 'Property']);
+const SCOPES = new Set([
+  'Script',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunction',
+  'MethodDeclaration',
+  'Property',
+  'Block',
+  'ForStatement',
+  'CatchClause',
+  'SwitchBody',
+  'ClassBody',
+]);
+const FUNCTIONS = new Set([
+  'Script',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunction',
+  'MethodDeclaration',
+  'Property',
+]);
 
 /**
  * The names of a script or module: those it defines at its top, with where
@@ -119,9 +139,19 @@ function namesOf(text) {
     if (node.name === 'VariableDefinition') defined.push(node);
     else if (node.name === 'VariableName') {
       // (Not another module's name for what's imported, nor the name something's exported as.)
-      if (node.parent?.name === 'ImportGroup' || (node.parent?.name === 'ExportGroup' && node.prevSibling?.name === 'as')) continue;
+      if (
+        node.parent?.name === 'ImportGroup' ||
+        (node.parent?.name === 'ExportGroup' && node.prevSibling?.name === 'as')
+      )
+        continue;
       used.push(node);
-    } else if (node.name === 'PropertyDefinition' && node.parent?.name === 'Property' && node.parent.parent?.name === 'ObjectExpression' && !node.nextSibling && !node.prevSibling) {
+    } else if (
+      node.name === 'PropertyDefinition' &&
+      node.parent?.name === 'Property' &&
+      node.parent.parent?.name === 'ObjectExpression' &&
+      !node.nextSibling &&
+      !node.prevSibling
+    ) {
       used.push(node); // ({ a }: the variable a.)
     }
   } while (cursor.next());
@@ -134,9 +164,11 @@ function namesOf(text) {
     else {
       home = scopeAt(parent);
       let declaration = parent;
-      while (declaration && declaration.name !== 'VariableDeclaration' && !SCOPES.has(declaration.name)) declaration = declaration.parent;
+      while (declaration && declaration.name !== 'VariableDeclaration' && !SCOPES.has(declaration.name))
+        declaration = declaration.parent;
       // (A var is its function's.)
-      if (declaration?.name === 'VariableDeclaration' && declaration.firstChild?.name === 'var') while (home && !FUNCTIONS.has(home.name)) home = scopeAt(home.parent);
+      if (declaration?.name === 'VariableDeclaration' && declaration.firstChild?.name === 'var')
+        while (home && !FUNCTIONS.has(home.name)) home = scopeAt(home.parent);
     }
     if (!scopes.has(key(home))) scopes.set(key(home), new Map());
     if (!scopes.get(key(home)).has(word(node))) scopes.get(key(home)).set(word(node), node);
@@ -148,8 +180,14 @@ function namesOf(text) {
     while (statement.parent && statement.parent.name !== 'Script') statement = statement.parent;
     const exported = statement.name === 'ExportDeclaration';
     const inner = exported ? statement.lastChild : statement;
-    const lexical = inner.name === 'ClassDeclaration' || (inner.name === 'VariableDeclaration' && inner.firstChild.name !== 'var');
-    top.set(name, { line: lineOf(text, node.from), kind: statement.name === 'ImportDeclaration' ? 'import' : lexical ? 'lexical' : 'var', exported, uses: 0 });
+    const lexical =
+      inner.name === 'ClassDeclaration' || (inner.name === 'VariableDeclaration' && inner.firstChild.name !== 'var');
+    top.set(name, {
+      line: lineOf(text, node.from),
+      kind: statement.name === 'ImportDeclaration' ? 'import' : lexical ? 'lexical' : 'var',
+      exported,
+      uses: 0,
+    });
   }
 
   const free = new Map();
@@ -180,7 +218,9 @@ function checkParses(files) {
       esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'js', logLevel: 'silent' });
     } catch (error) {
       const first = error.errors?.[0];
-      wrong.push(`${path.relative(ROOT, file)}:${first?.location?.line ?? 1}: doesn't parse: ${first?.text ?? error.message}`);
+      wrong.push(
+        `${path.relative(ROOT, file)}:${first?.location?.line ?? 1}: doesn't parse: ${first?.text ?? error.message}`,
+      );
     }
   }
   return wrong;
@@ -206,7 +246,8 @@ function checkModules(files) {
     }
     for (const [name, { line, kind, exported, uses }] of top) {
       // (`lazy`: what's got from it is used, lazy.name.)
-      if (!exported && !uses && name !== 'lazy') wrong.push(`${where}:${line}: ${name} is ${kind === 'import' ? 'imported' : 'defined'} and never used`);
+      if (!exported && !uses && name !== 'lazy')
+        wrong.push(`${where}:${line}: ${name} is ${kind === 'import' ? 'imported' : 'defined'} and never used`);
     }
   }
   return [...wrong, ...checkImports(files)];
@@ -238,7 +279,9 @@ function checkImports(files) {
       else if (file.split(path.sep).includes('vendor')) names = null;
       else {
         const text = fs.readFileSync(file, 'utf8');
-        names = /^export\s*\*/m.test(text) ? null : new Set([...namesOf(text).top].filter(([, { exported: is }]) => is).map(([name]) => name));
+        names = /^export\s*\*/m.test(text)
+          ? null
+          : new Set([...namesOf(text).top].filter(([, { exported: is }]) => is).map(([name]) => name));
         // (export { a as b }: it's b that's exported.)
         for (const group of names ? text.matchAll(/^export\s*\{([^}]*)\}/gm) : []) {
           for (const one of group[1].split(',')) {
@@ -270,20 +313,26 @@ function checkImports(files) {
     const where = path.relative(ROOT, file);
     const taken = []; // { name, address, at }
     for (const match of text.matchAll(/^import\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']/gm)) {
-      for (const one of match[1].split(',')) if (one.trim()) taken.push({ name: one.trim().split(/\s+as\s+/)[0], address: match[2], at: match.index });
+      for (const one of match[1].split(','))
+        if (one.trim()) taken.push({ name: one.trim().split(/\s+as\s+/)[0], address: match[2], at: match.index });
     }
     for (const match of text.matchAll(/\{([^{}]*)\}\s*=\s*ChromeUtils\.importESModule\(\s*["']([^"']+)["']/g)) {
-      for (const one of match[1].split(',')) if (one.trim()) taken.push({ name: one.trim().split(/\s*[:=]\s*/)[0], address: match[2], at: match.index });
+      for (const one of match[1].split(','))
+        if (one.trim()) taken.push({ name: one.trim().split(/\s*[:=]\s*/)[0], address: match[2], at: match.index });
     }
     for (const getters of text.matchAll(/ChromeUtils\.defineESModuleGetters\(\s*\w+,\s*\{([^}]*)\}/g)) {
-      for (const match of getters[1].matchAll(/(\w+):\s*["']([^"']+)["']/g)) taken.push({ name: match[1], address: match[2], at: getters.index + getters[0].indexOf(match[0]) });
+      for (const match of getters[1].matchAll(/(\w+):\s*["']([^"']+)["']/g))
+        taken.push({ name: match[1], address: match[2], at: getters.index + getters[0].indexOf(match[0]) });
     }
     for (const { name, address, at } of taken) {
       const target = fileAt(address, file);
       if (!target) continue;
       const names = exported(target);
       if (names === undefined) wrong.push(`${where}:${lineOf(text, at)}: ${address} isn't there`);
-      else if (names && !names.has(name)) wrong.push(`${where}:${lineOf(text, at)}: ${name} isn't exported by ${path.relative(content, target).split(path.sep).join('/')}`);
+      else if (names && !names.has(name))
+        wrong.push(
+          `${where}:${lineOf(text, at)}: ${name} isn't exported by ${path.relative(content, target).split(path.sep).join('/')}`,
+        );
     }
   }
   return wrong;
@@ -311,13 +360,23 @@ function checkViews(pages) {
     if (!read.has(file)) {
       let text = null;
       if (!file.split(path.sep).includes('vendor') && fs.existsSync(file)) text = fs.readFileSync(file, 'utf8');
-      read.set(file, text === null ? null : { ...namesOf(text), given: [...text.matchAll(/exposeInMainWorld\('(\w+)'|\bwindow\.(\w+) = /g)].map((m) => m[1] ?? m[2]) });
+      read.set(
+        file,
+        text === null
+          ? null
+          : {
+              ...namesOf(text),
+              given: [...text.matchAll(/exposeInMainWorld\('(\w+)'|\bwindow\.(\w+) = /g)].map((m) => m[1] ?? m[2]),
+            },
+      );
     }
     return read.get(file);
   };
   for (const page of pages) {
     const where = path.relative(ROOT, page);
-    const sources = [...fs.readFileSync(page, 'utf8').matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.join(path.dirname(page), m[1]));
+    const sources = [...fs.readFileSync(page, 'utf8').matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) =>
+      path.join(path.dirname(page), m[1]),
+    );
     const declared = new Map(); // name -> [{ file, kind }]
     const given = new Set();
     for (const file of sources) {
@@ -330,7 +389,8 @@ function checkViews(pages) {
       for (const [name, { kind }] of names.top) declared.set(name, [...(declared.get(name) ?? []), { file, kind }]);
     }
     for (const [name, by] of declared) {
-      if (by.length > 1 && by.some((d) => d.kind === 'lexical')) wrong.push(`${where}:1: ${name} is declared by ${by.map((d) => path.basename(d.file)).join(' and ')}`);
+      if (by.length > 1 && by.some((d) => d.kind === 'lexical'))
+        wrong.push(`${where}:1: ${name} is declared by ${by.map((d) => path.basename(d.file)).join(' and ')}`);
     }
     for (const file of sources) {
       for (const [name, line] of script(file)?.free ?? []) {
@@ -350,7 +410,11 @@ function main() {
   const views = filesUnder(path.join(content, 'ui'), /\.html$/);
   const wrong = [...checkParses(ours), ...checkModules(modules), ...checkViews(views)];
   for (const line of wrong) console.log(line);
-  console.log(wrong.length ? `\n${wrong.length} to fix` : `ok: ${ours.length} files parse; ${modules.length} modules' and ${views.length} views' names are all there and all used`);
+  console.log(
+    wrong.length
+      ? `\n${wrong.length} to fix`
+      : `ok: ${ours.length} files parse; ${modules.length} modules' and ${views.length} views' names are all there and all used`,
+  );
   process.exitCode = wrong.length ? 1 : 0;
 }
 

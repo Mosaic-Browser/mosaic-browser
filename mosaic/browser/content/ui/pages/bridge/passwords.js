@@ -8,7 +8,7 @@
  * what to search for (or where to go) when it's opened again.
  */
 {
-const { contextBridge, ipcRenderer } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('passwords', {
     /**
      * What the page shows of the vault and its settings (Passwords.sys.mjs:

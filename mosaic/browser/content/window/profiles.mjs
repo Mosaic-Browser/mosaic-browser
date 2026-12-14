@@ -9,12 +9,25 @@
  */
 import { isRect, endX, t, Mosaic } from "./common.mjs";
 
-const { Profiles, PALETTE, initialOf, cleanName } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Profiles.sys.mjs");
+const { Profiles, PALETTE, initialOf, cleanName } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/Profiles.sys.mjs",
+);
 const { Vault } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Vault.sys.mjs");
 const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 const { Decoder } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Decoder.sys.mjs");
 // A picture's type, by its file's name (for the decoder).
-const PICTURE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", jfif: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", ico: "image/x-icon", avif: "image/avif", svg: "image/svg+xml" };
+const PICTURE_TYPES = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  jfif: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  bmp: "image/bmp",
+  ico: "image/x-icon",
+  avif: "image/avif",
+  svg: "image/svg+xml",
+};
 const MOST_PICTURE = 64 * 1024 * 1024; // bytes: a picture file bigger isn't read
 
 const BELOW = 4; // px between the button and its menu
@@ -22,7 +35,9 @@ const AVATAR = 128; // px square, an avatar as drawn for Firefox (the taskbar's 
 const HTML = "http://www.w3.org/1999/xhtml";
 const LINK_SHOWN = 120; // characters of a link from another app shown, asking where it opens
 // Each of PALETTE's colours by name (as a tab group's are), for screen readers and tooltips.
-const PALETTE_NAMES = ["blue", "purple", "pink", "red", "orange", "green", "cyan", "grey"].map((c) => `shell-tab-group-colour-${c}`);
+const PALETTE_NAMES = ["blue", "purple", "pink", "red", "orange", "green", "cyan", "grey"].map(
+  (c) => `shell-tab-group-colour-${c}`,
+);
 
 /**
  * What a profile's avatar is drawn from: its initial, its colour and its
@@ -190,7 +205,14 @@ export const part = {
           text,
           anchored: true,
           fields: [{ id: "name", label: t("prompts-field-name"), value: name }],
-          look: { colors: PALETTE, names: PALETTE_NAMES.map((id) => t(id)), chosen, picture: shown, label: t("prompts-profile-look"), pictureLabel: t(shown ? "prompts-profile-picture-change" : "prompts-profile-picture") },
+          look: {
+            colors: PALETTE,
+            names: PALETTE_NAMES.map((id) => t(id)),
+            chosen,
+            picture: shown,
+            label: t("prompts-profile-look"),
+            pictureLabel: t(shown ? "prompts-profile-picture-change" : "prompts-profile-picture"),
+          },
           buttons,
         },
         about,
@@ -261,7 +283,11 @@ export const part = {
     const made = await this.profileFrom(answer, suggested);
     // (This one too, the first time: it becomes one of Firefox's, as it was shown.)
     const now = Profiles.summary.current;
-    const first = { name: now.name, png: await this.drawAvatar({ initial: now.initial, color: now.color }), look: { color: now.color, picture: false } };
+    const first = {
+      name: now.name,
+      png: await this.drawAvatar({ initial: now.initial, color: now.color }),
+      look: { color: now.color, picture: false },
+    };
     await Profiles.create(made, first);
   },
 
@@ -280,7 +306,8 @@ export const part = {
       { id: "cancel", label: t("prompts-button-cancel") },
     ];
     // (Only with another to open instead: it's that one's windows after.)
-    if (others.length && current.id !== null) buttons.unshift({ id: "delete", label: t("prompts-profile-delete"), danger: true });
+    if (others.length && current.id !== null)
+      buttons.unshift({ id: "delete", label: t("prompts-profile-delete"), danger: true });
     const answer = await this.askProfileLook({
       title: t("prompts-profile-edit-title"),
       name: current.name,
@@ -384,7 +411,12 @@ export const part = {
       text: shown.join("\n"),
       middle: true,
       stays: true,
-      pick: [here, ...running].map((p, i) => ({ id: i ? String(p.id) : "here", label: p.name, ...looks(p), hint: i ? "" : t("prompts-profile-link-here") })),
+      pick: [here, ...running].map((p, i) => ({
+        id: i ? String(p.id) : "here",
+        label: p.name,
+        ...looks(p),
+        hint: i ? "" : t("prompts-profile-link-here"),
+      })),
       buttons: [{ id: "cancel", label: t("prompts-button-cancel") }],
     };
     for (;;) {
@@ -395,8 +427,10 @@ export const part = {
       // Cancel or Esc), or put away by something else.)
       const answer = await new Promise((resolve) => {
         const menu = { kind: "ask", about: "link-profile", stays: true, resolve, answered: false };
-        menu.onClose = () => menu.answered || resolve({ choice: this.menu && this.menu !== menu ? "displaced" : "away" });
-        if (!this.openMenu(menu, { dialog: model }, { x: this.window.innerWidth / 2, y: this.window.innerHeight / 2 })) resolve({ choice: "away" });
+        menu.onClose = () =>
+          menu.answered || resolve({ choice: this.menu && this.menu !== menu ? "displaced" : "away" });
+        if (!this.openMenu(menu, { dialog: model }, { x: this.window.innerWidth / 2, y: this.window.innerHeight / 2 }))
+          resolve({ choice: "away" });
       });
       if (answer?.choice === "displaced") continue;
       if (answer?.choice === "away") return "here";
@@ -439,10 +473,20 @@ export const part = {
       const bytes = await IOUtils.read(path, { maxBytes: MOST_PICTURE });
       const got = await Decoder.instance.pixels(bytes, type, { box: AVATAR * 4, maxPixels: 8192 * 8192 });
       if (!got?.pixels) throw new Error("not a picture");
-      const bitmap = await this.window.createImageBitmap(new this.window.ImageData(new this.window.Uint8ClampedArray(got.pixels), got.width, got.height));
+      const bitmap = await this.window.createImageBitmap(
+        new this.window.ImageData(new this.window.Uint8ClampedArray(got.pixels), got.width, got.height),
+      );
       return await this.drawAvatar({ bitmap });
     } catch {
-      await this.ask({ title: t("prompts-profile-picture-unreadable"), anchored: true, buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }] }, "profile-picture", this.underProfileButton());
+      await this.ask(
+        {
+          title: t("prompts-profile-picture-unreadable"),
+          anchored: true,
+          buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }],
+        },
+        "profile-picture",
+        this.underProfileButton(),
+      );
       return null;
     }
   },

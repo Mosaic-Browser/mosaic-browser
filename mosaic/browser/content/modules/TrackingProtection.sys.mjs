@@ -54,7 +54,17 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const prefs = Services.prefs;
 const BRANCH = "mosaic.tracking.";
-const FLAGS = ["enabled", "blockTrackers", "stripParams", "hideSearchQueries", "askNotToTrack", "thirdPartyCookies", "firstPartyCookies", "webrtc", "hideReferrer"];
+const FLAGS = [
+  "enabled",
+  "blockTrackers",
+  "stripParams",
+  "hideSearchQueries",
+  "askNotToTrack",
+  "thirdPartyCookies",
+  "firstPartyCookies",
+  "webrtc",
+  "hideReferrer",
+];
 const MINUTES = ["thirdPartyMinutes", "firstPartyMinutes"];
 const MOST_MINUTES = 365 * 24 * 60; // a cookie's lifetime, at most (minutes)
 const KEPT_SITES = "cookiesKept"; // our store's: sites whose cookies are never deleted by age (the user's choice)
@@ -83,10 +93,58 @@ const OWN_SERVERS = [
 
 // Each security level's options (Settings.applySecurityLevel).
 const PRESETS = {
-  maximum: { enabled: true, blockTrackers: true, stripParams: true, hideSearchQueries: true, askNotToTrack: true, thirdPartyCookies: true, thirdPartyMinutes: 2880, firstPartyCookies: false, firstPartyMinutes: 4320, webrtc: true, hideReferrer: true },
-  balanced: { enabled: true, blockTrackers: true, stripParams: true, hideSearchQueries: true, askNotToTrack: true, thirdPartyCookies: false, thirdPartyMinutes: 2880, firstPartyCookies: false, firstPartyMinutes: 4320, webrtc: false, hideReferrer: false },
-  minimum: { enabled: true, blockTrackers: true, stripParams: false, hideSearchQueries: false, askNotToTrack: true, thirdPartyCookies: false, thirdPartyMinutes: 2880, firstPartyCookies: false, firstPartyMinutes: 4320, webrtc: false, hideReferrer: false },
-  none: { enabled: true, blockTrackers: false, stripParams: false, hideSearchQueries: false, askNotToTrack: false, thirdPartyCookies: false, thirdPartyMinutes: 2880, firstPartyCookies: false, firstPartyMinutes: 4320, webrtc: false, hideReferrer: false },
+  maximum: {
+    enabled: true,
+    blockTrackers: true,
+    stripParams: true,
+    hideSearchQueries: true,
+    askNotToTrack: true,
+    thirdPartyCookies: true,
+    thirdPartyMinutes: 2880,
+    firstPartyCookies: false,
+    firstPartyMinutes: 4320,
+    webrtc: true,
+    hideReferrer: true,
+  },
+  balanced: {
+    enabled: true,
+    blockTrackers: true,
+    stripParams: true,
+    hideSearchQueries: true,
+    askNotToTrack: true,
+    thirdPartyCookies: false,
+    thirdPartyMinutes: 2880,
+    firstPartyCookies: false,
+    firstPartyMinutes: 4320,
+    webrtc: false,
+    hideReferrer: false,
+  },
+  minimum: {
+    enabled: true,
+    blockTrackers: true,
+    stripParams: false,
+    hideSearchQueries: false,
+    askNotToTrack: true,
+    thirdPartyCookies: false,
+    thirdPartyMinutes: 2880,
+    firstPartyCookies: false,
+    firstPartyMinutes: 4320,
+    webrtc: false,
+    hideReferrer: false,
+  },
+  none: {
+    enabled: true,
+    blockTrackers: false,
+    stripParams: false,
+    hideSearchQueries: false,
+    askNotToTrack: false,
+    thirdPartyCookies: false,
+    thirdPartyMinutes: 2880,
+    firstPartyCookies: false,
+    firstPartyMinutes: 4320,
+    webrtc: false,
+    hideReferrer: false,
+  },
 };
 
 /**
@@ -110,7 +168,12 @@ function firefoxPrefs(o) {
     "privacy.query_stripping.enabled.pbmode": o.stripParams,
     "privacy.globalprivacycontrol.enabled": o.askNotToTrack,
     "privacy.donottrackheader.enabled": false,
-    "network.cookie.cookieBehavior": o.firstPartyCookies && o.firstPartyMinutes === 0 ? REJECT_ALL : o.thirdPartyCookies && o.thirdPartyMinutes === 0 ? REJECT_FOREIGN : null,
+    "network.cookie.cookieBehavior":
+      o.firstPartyCookies && o.firstPartyMinutes === 0
+        ? REJECT_ALL
+        : o.thirdPartyCookies && o.thirdPartyMinutes === 0
+          ? REJECT_FOREIGN
+          : null,
     "media.peerconnection.ice.no_host": o.webrtc ? true : null,
     "network.http.referer.XOriginPolicy": o.hideReferrer ? 1 : null,
   };
@@ -170,7 +233,9 @@ const userValue = (name) => {
  *   domain
  */
 function baseOf(host) {
-  const h = String(host ?? "").replace(/^\./, "").toLowerCase();
+  const h = String(host ?? "")
+    .replace(/^\./, "")
+    .toLowerCase();
   try {
     return Services.eTLD.getBaseDomainFromHost(h);
   } catch {
@@ -236,7 +301,8 @@ class TrackingProtectionImpl {
   options() {
     const o = {};
     for (const flag of FLAGS) o[flag] = prefs.getBoolPref(`${BRANCH}${flag}`, false);
-    for (const minutes of MINUTES) o[minutes] = Math.min(MOST_MINUTES, Math.max(0, prefs.getIntPref(`${BRANCH}${minutes}`, 0)));
+    for (const minutes of MINUTES)
+      o[minutes] = Math.min(MOST_MINUTES, Math.max(0, prefs.getIntPref(`${BRANCH}${minutes}`, 0)));
     return o;
   }
 
@@ -271,7 +337,12 @@ class TrackingProtectionImpl {
     const o = this.effective();
     for (const [name, value] of Object.entries(firefoxPrefs(o))) {
       // (cookieBehavior undone only from what we'd set: another choice of the user's, made elsewhere, stays.)
-      if (name === "network.cookie.cookieBehavior" && value === null && ![REJECT_FOREIGN, REJECT_ALL].includes(userValue(name))) continue;
+      if (
+        name === "network.cookie.cookieBehavior" &&
+        value === null &&
+        ![REJECT_FOREIGN, REJECT_ALL].includes(userValue(name))
+      )
+        continue;
       setPref(name, value);
     }
     const watch = o.hideSearchQueries || o.hideReferrer;
@@ -385,7 +456,11 @@ class TrackingProtectionImpl {
     try {
       const channel = subject.QueryInterface(Ci.nsIHttpChannel);
       const loadInfo = channel.loadInfo;
-      if (loadInfo.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_SUBDOCUMENT || !this.embeddedPlayers.test(channel.URI.spec)) return;
+      if (
+        loadInfo.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_SUBDOCUMENT ||
+        !this.embeddedPlayers.test(channel.URI.spec)
+      )
+        return;
       if (channel.referrerInfo?.referrerPolicy === Ci.nsIReferrerInfo.NO_REFERRER) return;
       const page = loadInfo.loadingPrincipal;
       if (!page?.isContentPrincipal || !/^https?:\/\//.test(page.originNoSuffix)) return;
@@ -455,7 +530,11 @@ class TrackingProtectionImpl {
    */
   pinnedSites() {
     try {
-      return new Set(lazy.Sidebar.sites().filter((s) => !s.kind && !s.sandbox && /^https?:/i.test(s.url ?? "")).map((s) => baseOf(new URL(s.url).hostname)));
+      return new Set(
+        lazy.Sidebar.sites()
+          .filter((s) => !s.kind && !s.sandbox && /^https?:/i.test(s.url ?? ""))
+          .map((s) => baseOf(new URL(s.url).hostname)),
+      );
     } catch {
       return new Set();
     }
@@ -477,7 +556,8 @@ class TrackingProtectionImpl {
     const refusing = o.firstPartyCookies && o.firstPartyMinutes === 0;
     const wanted = new Set();
     if (refusing) {
-      for (const site of new Set([...this.keptSites(), ...this.pinnedSites()])) for (const scheme of ["https", "http"]) wanted.add(`${scheme}://${site}`);
+      for (const site of new Set([...this.keptSites(), ...this.pinnedSites()]))
+        for (const scheme of ["https", "http"]) wanted.add(`${scheme}://${site}`);
     }
     const store = lazy.Store.instance;
     const was = store.getSetting(ALLOWED, []);
@@ -487,7 +567,8 @@ class TrackingProtectionImpl {
     for (const origin of [...given]) {
       try {
         const p = principal(origin);
-        const ours = Services.perms.testExactPermissionFromPrincipal(p, "cookie") === Ci.nsICookiePermission.ACCESS_ALLOW;
+        const ours =
+          Services.perms.testExactPermissionFromPrincipal(p, "cookie") === Ci.nsICookiePermission.ACCESS_ALLOW;
         if (ours && wanted.has(origin)) continue;
         if (ours) Services.perms.removeFromPrincipal(p, "cookie");
       } catch {}
@@ -518,7 +599,9 @@ class TrackingProtectionImpl {
     if (this.keptSites().includes(site) || pinned.has(site)) return true;
     try {
       const principal = Services.scriptSecurityManager.createContentPrincipalFromOrigin(`https://${site}`);
-      return Services.perms.testExactPermissionFromPrincipal(principal, "cookie") === Ci.nsICookiePermission.ACCESS_ALLOW;
+      return (
+        Services.perms.testExactPermissionFromPrincipal(principal, "cookie") === Ci.nsICookiePermission.ACCESS_ALLOW
+      );
     } catch {
       return false;
     }
@@ -541,7 +624,8 @@ class TrackingProtectionImpl {
     this.allowKept(o);
     const pinned = this.pinnedSites();
     const verdicts = new Map(); // site -> keeps
-    const keeps = (site) => (verdicts.has(site) ? verdicts.get(site) : verdicts.set(site, this.keeps(site, pinned)).get(site));
+    const keeps = (site) =>
+      verdicts.has(site) ? verdicts.get(site) : verdicts.set(site, this.keeps(site, pinned)).get(site);
     const now = at * 1000; // (cookies' times are in microseconds)
     let deleted = 0;
     let cookies = [];
@@ -551,7 +635,8 @@ class TrackingProtectionImpl {
     for (const cookie of cookies) {
       try {
         const attrs = cookie.originAttributes;
-        if (attrs.userContextId || attrs.privateBrowsingId || attrs.firstPartyDomain || attrs.geckoViewSessionContextId) continue;
+        if (attrs.userContextId || attrs.privateBrowsingId || attrs.firstPartyDomain || attrs.geckoViewSessionContextId)
+          continue;
         const site = baseOf(cookie.rawHost);
         const on = /^\(https?,([^,)]+)/.exec(attrs.partitionKey ?? "")?.[1] ?? "";
         const thirdParty = Boolean(on) && baseOf(on) !== site;

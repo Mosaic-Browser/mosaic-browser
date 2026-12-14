@@ -17,12 +17,16 @@ const panel = document.getElementById('panel');
 
 const ICONS = {
   camera: '<rect x="1.75" y="4.25" width="9" height="7.5" rx="1.5"/><path d="M10.75 7 14.25 5v6l-3.5-2"/>',
-  microphone: '<rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25"/>',
+  microphone:
+    '<rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25"/>',
   screen: '<rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/>',
-  speaker: '<path d="M2.5 6.25v3.5h2.5l3.5 3V3.25L5 6.25z"/><path d="M11 5.75a3.25 3.25 0 0 1 0 4.5M12.75 3.75a6 6 0 0 1 0 8.5"/>',
-  location: '<path d="M8 14.25s4.5-4.1 4.5-7.75a4.5 4.5 0 0 0-9 0c0 3.65 4.5 7.75 4.5 7.75z"/><circle cx="8" cy="6.5" r="1.6"/>',
+  speaker:
+    '<path d="M2.5 6.25v3.5h2.5l3.5 3V3.25L5 6.25z"/><path d="M11 5.75a3.25 3.25 0 0 1 0 4.5M12.75 3.75a6 6 0 0 1 0 8.5"/>',
+  location:
+    '<path d="M8 14.25s4.5-4.1 4.5-7.75a4.5 4.5 0 0 0-9 0c0 3.65 4.5 7.75 4.5 7.75z"/><circle cx="8" cy="6.5" r="1.6"/>',
   bell: '<path d="M4 11V7a4 4 0 0 1 8 0v4l1.25 1.5H2.75z"/><path d="M6.5 14a1.6 1.6 0 0 0 3 0"/>',
-  paste: '<path d="M10.5 3H12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h1.5"/><rect x="5.5" y="1.75" width="5" height="2.5" rx="1"/>',
+  paste:
+    '<path d="M10.5 3H12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h1.5"/><rect x="5.5" y="1.75" width="5" height="2.5" rx="1"/>',
   midi: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 13V8.5M10 13V8.5M5 3v5.5h2V3M9 3v5.5h2V3"/>',
   window: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12"/>',
   close: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
@@ -36,7 +40,12 @@ const ICONS = {
 const svg = (name) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
 
 // What each kind's list is called, read aloud.
-const LIST_NAMES = { camera: 'shell-prompt-camera', microphone: 'shell-prompt-microphone', screen: 'shell-prompt-screen-or-window', speaker: 'shell-prompt-speakers' };
+const LIST_NAMES = {
+  camera: 'shell-prompt-camera',
+  microphone: 'shell-prompt-microphone',
+  screen: 'shell-prompt-screen-or-window',
+  speaker: 'shell-prompt-speakers',
+};
 
 let current = null; // the question showing
 let armedAt = Infinity; // when its answers start to count
@@ -185,9 +194,13 @@ function chooser(choice) {
   list.className = 'devices';
   list.setAttribute('role', 'radiogroup');
   list.setAttribute('aria-label', LIST_NAMES[kind] ? t(LIST_NAMES[kind]) : kind);
-  const groups = kind === 'screen'
-    ? [[t('shell-prompt-screens'), items.filter((i) => i.type === 'screen')], [t('shell-prompt-windows'), items.filter((i) => i.type !== 'screen')]]
-    : [[null, items]];
+  const groups =
+    kind === 'screen'
+      ? [
+          [t('shell-prompt-screens'), items.filter((i) => i.type === 'screen')],
+          [t('shell-prompt-windows'), items.filter((i) => i.type !== 'screen')],
+        ]
+      : [[null, items]];
   for (const [heading, members] of groups) {
     if (!members.length) continue;
     if (heading && groups.every(([, m]) => m.length)) {
@@ -271,7 +284,8 @@ function screenPicker(items) {
   grid.setAttribute('aria-label', t('shell-prompt-screen-or-window'));
   tiles = new Map(items.map((item) => [item.value, tile(item)]));
   const show = (name) => {
-    for (const tab of wrap.querySelectorAll('.tab')) tab.setAttribute('aria-selected', String(tab.dataset.name === name));
+    for (const tab of wrap.querySelectorAll('.tab'))
+      tab.setAttribute('aria-selected', String(tab.dataset.name === name));
     grid.replaceChildren(...sections.find(([n]) => n === name)[2].map((item) => tiles.get(item.value)));
     grid.scrollTop = 0;
   };
@@ -390,7 +404,9 @@ async function takePictures(items) {
       video.srcObject = stream;
       await video.play();
       // (The first frame can come blank: the one after.)
-      await new Promise((resolve) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(resolve) : setTimeout(resolve, 200)));
+      await new Promise((resolve) =>
+        video.requestVideoFrameCallback ? video.requestVideoFrameCallback(resolve) : setTimeout(resolve, 200),
+      );
       await wait(150);
       if (round !== shooting || !video.videoWidth) continue;
       const scale = Math.min(THUMB.width / video.videoWidth, THUMB.height / video.videoHeight, 1);
@@ -510,7 +526,8 @@ function choose(choice, always = false) {
   const now = Date.now();
   if (now < armedAt) {
     // (Too soon: and the wait starts over from this click.)
-    if (Number.isFinite(armedAt)) armedAt = Math.min(Math.max(armedAt, now + armDelay()), armedFrom + ARM_MOST * armDelay());
+    if (Number.isFinite(armedAt))
+      armedAt = Math.min(Math.max(armedAt, now + armDelay()), armedFrom + ARM_MOST * armDelay());
     return;
   }
   answered = true;

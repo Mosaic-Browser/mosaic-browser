@@ -10,35 +10,35 @@
 // own, from its site.
 const ENGINES = [
   {
-    id: 'google',
-    name: 'Google',
-    search: 'https://www.google.com/search?q=',
-    suggest: 'https://www.google.com/complete/search?client=firefox&ie=utf-8&oe=utf-8&q=',
-    icon: 'https://www.google.com/favicon.ico',
+    id: "google",
+    name: "Google",
+    search: "https://www.google.com/search?q=",
+    suggest: "https://www.google.com/complete/search?client=firefox&ie=utf-8&oe=utf-8&q=",
+    icon: "https://www.google.com/favicon.ico",
   },
   {
-    id: 'bing',
-    name: 'Bing',
-    search: 'https://www.bing.com/search?q=',
-    suggest: 'https://api.bing.com/osjson.aspx?query=',
-    icon: 'https://www.bing.com/favicon.ico',
+    id: "bing",
+    name: "Bing",
+    search: "https://www.bing.com/search?q=",
+    suggest: "https://api.bing.com/osjson.aspx?query=",
+    icon: "https://www.bing.com/favicon.ico",
   },
   {
-    id: 'duckduckgo',
-    name: 'DuckDuckGo',
-    search: 'https://duckduckgo.com/?q=',
-    suggest: 'https://duckduckgo.com/ac/?type=list&q=',
-    icon: 'https://duckduckgo.com/favicon.ico',
+    id: "duckduckgo",
+    name: "DuckDuckGo",
+    search: "https://duckduckgo.com/?q=",
+    suggest: "https://duckduckgo.com/ac/?type=list&q=",
+    icon: "https://duckduckgo.com/favicon.ico",
   },
   {
-    id: 'brave',
-    name: 'Brave Search',
-    search: 'https://search.brave.com/search?q=',
-    suggest: 'https://search.brave.com/api/suggest?q=',
-    icon: 'https://brave.com/static-assets/images/brave-favicon.png',
+    id: "brave",
+    name: "Brave Search",
+    search: "https://search.brave.com/search?q=",
+    suggest: "https://search.brave.com/api/suggest?q=",
+    icon: "https://brave.com/static-assets/images/brave-favicon.png",
   },
 ];
-const DEFAULT_ENGINE = 'google';
+const DEFAULT_ENGINE = "google";
 
 let engine = ENGINES.find((e) => e.id === DEFAULT_ENGINE);
 
@@ -66,7 +66,7 @@ function knownHost(host) {
     const ascii = new URL(`http://${host}/`).hostname;
     const prefs = Services.prefs;
     if (prefs.getBoolPref(`browser.fixup.domainwhitelist.${ascii}`, false)) return true;
-    if (prefs.getBoolPref(`browser.fixup.domainsuffixwhitelist.${ascii.split('.').pop()}`, false)) return true;
+    if (prefs.getBoolPref(`browser.fixup.domainsuffixwhitelist.${ascii.split(".").pop()}`, false)) return true;
     return Services.eTLD.hasKnownPublicSuffixFromHost(ascii);
   } catch {
     return false;
@@ -82,7 +82,7 @@ function knownHost(host) {
  * @returns {{ url: string, isSearch: boolean }|null}
  */
 function normalizeInput(raw) {
-  const text = String(raw ?? '').trim();
+  const text = String(raw ?? "").trim();
   if (!text) return null;
   if (WINDOWS_PATH.test(text)) {
     try {
@@ -112,7 +112,7 @@ function normalizeInput(raw) {
  * @returns {string} the search's address, with the engine searched in now
  */
 function searchUrl(text) {
-  return engine.search + encodeURIComponent(String(text ?? '').trim());
+  return engine.search + encodeURIComponent(String(text ?? "").trim());
 }
 
 /**
@@ -122,7 +122,7 @@ function searchUrl(text) {
  * @returns {string}
  */
 function suggestUrl(text) {
-  return engine.suggest + encodeURIComponent(String(text ?? '').trim());
+  return engine.suggest + encodeURIComponent(String(text ?? "").trim());
 }
 
 /**
@@ -153,9 +153,9 @@ const searchEngine = () => engine;
  */
 function shownHost(url) {
   try {
-    return new URL(url).hostname.replace(/^www\./, '');
+    return new URL(url).hostname.replace(/^www\./, "");
   } catch {
-    return '';
+    return "";
   }
 }
 
@@ -168,7 +168,7 @@ function shownHost(url) {
 function webHost(url) {
   try {
     const { protocol, hostname } = new URL(url);
-    return protocol === 'https:' || protocol === 'http:' ? hostname.toLowerCase() : null;
+    return protocol === "https:" || protocol === "http:" ? hostname.toLowerCase() : null;
   } catch {
     return null;
   }
@@ -182,7 +182,7 @@ function webHost(url) {
  * @returns {string|null}
  */
 function webSite(url) {
-  return webHost(url)?.replace(/^www\./, '') ?? null;
+  return webHost(url)?.replace(/^www\./, "") ?? null;
 }
 
 /**
@@ -203,4 +203,15 @@ function baseDomain(url) {
   }
 }
 
-export { ENGINES, normalizeInput, searchUrl, suggestUrl, setSearchEngine, searchEngine, shownHost, webHost, webSite, baseDomain };
+export {
+  ENGINES,
+  normalizeInput,
+  searchUrl,
+  suggestUrl,
+  setSearchEngine,
+  searchEngine,
+  shownHost,
+  webHost,
+  webSite,
+  baseDomain,
+};

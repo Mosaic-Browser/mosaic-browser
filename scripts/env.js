@@ -88,7 +88,8 @@ const msysPath = (p) => p.replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowe
  */
 function mach(args, { mozconfig = null, quiet = false } = {}) {
   const bash = path.join(MOZILLABUILD, 'msys2', 'usr', 'bin', 'bash.exe');
-  if (!fs.existsSync(bash)) throw new Error(`No MozillaBuild at ${MOZILLABUILD} (see BUILDING.md: Setting up a new computer)`);
+  if (!fs.existsSync(bash))
+    throw new Error(`No MozillaBuild at ${MOZILLABUILD} (see BUILDING.md: Setting up a new computer)`);
   const vars = env();
   vars.MOZILLABUILD = `${MOZILLABUILD}\\`;
   vars.MSYSTEM = 'MSYS';
@@ -99,7 +100,9 @@ function mach(args, { mozconfig = null, quiet = false } = {}) {
   // with the user's name in about:buildconfig.)
   vars.MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE = vars.MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE ?? 'pip';
   if (mozconfig) vars.MOZCONFIG = path.join(CORE_IN_FIREFOX, 'build', `mozconfig.${mozconfig}`);
-  const line = ['./mach', ...args].map((a) => (/^[\w./:=@+-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`)).join(' ');
+  const line = ['./mach', ...args]
+    .map((a) => (/^[\w./:=@+-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))
+    .join(' ');
   if (!quiet) console.log(`\n> ${line}   (mozconfig: ${mozconfig ?? 'none'})`);
   const result = spawnSync(bash, ['-l', '-c', `cd '${msysPath(SRC)}' && ${line}`], {
     cwd: SRC,
@@ -109,7 +112,9 @@ function mach(args, { mozconfig = null, quiet = false } = {}) {
     maxBuffer: 256 * 1024 * 1024,
   });
   if (result.status !== 0) {
-    throw new Error(`mach ${args[0] ?? ''} failed (exit ${result.status})${quiet ? `:\n${result.stdout}\n${result.stderr}` : ''}`);
+    throw new Error(
+      `mach ${args[0] ?? ''} failed (exit ${result.status})${quiet ? `:\n${result.stdout}\n${result.stderr}` : ''}`,
+    );
   }
   return result.stdout;
 }

@@ -28,7 +28,21 @@ const UPDATES = [
 // The keys a shortcut can have, as Firefox's add-ons manager names them.
 const KEYS = new Set([
   ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
-  ...['Home', 'End', 'PageUp', 'PageDown', 'Insert', 'Delete', 'Up', 'Down', 'Left', 'Right', 'Comma', 'Period', 'Space'],
+  ...[
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+    'Insert',
+    'Delete',
+    'Up',
+    'Down',
+    'Left',
+    'Right',
+    'Comma',
+    'Period',
+    'Space',
+  ],
   ...['MediaNextTrack', 'MediaPlayPause', 'MediaPrevTrack', 'MediaStop'],
   ...Array.from({ length: 19 }, (_, i) => `F${i + 1}`),
 ]);
@@ -257,7 +271,13 @@ function keepingFocus(draw) {
  * @param {...string} texts
  * @returns {boolean}
  */
-const matches = (...texts) => !query || texts.some((t) => String(t ?? '').toLowerCase().includes(query.toLowerCase()));
+const matches = (...texts) =>
+  !query ||
+  texts.some((t) =>
+    String(t ?? '')
+      .toLowerCase()
+      .includes(query.toLowerCase()),
+  );
 
 // ---- Your extensions ---------------------------------------------------------------
 
@@ -311,8 +331,14 @@ function card(e) {
   });
   // (Drawn again once it's done: switching on may be turned down, in its
   // question of what it may do, leaving it as it was.)
-  const flip = (on) => Promise.resolve(extensions.act('switch', e.id, on)).catch(() => {}).then(refresh);
-  head.append(opener, toggle(e.on, t('extensions-switch', { name: e.name }), `switch:${e.id}`, flip, { disabled: !e.canSwitch }));
+  const flip = (on) =>
+    Promise.resolve(extensions.act('switch', e.id, on))
+      .catch(() => {})
+      .then(refresh);
+  head.append(
+    opener,
+    toggle(e.on, t('extensions-switch', { name: e.name }), `switch:${e.id}`, flip, { disabled: !e.canSwitch }),
+  );
   el.append(head);
   if (details) el.append(cardBody(details));
   return el;
@@ -331,11 +357,23 @@ function cardBody(d) {
   const body = element('div', 'body');
   const act = (type, arg) => extensions.act(type, d.id, arg);
   if (d.hasButton) {
-    body.append(row(t('extensions-its-button'), t('extensions-its-button-about'), segmented(PLACES, d.place, t('extensions-its-button-place'), `place:${d.id}`, (place) => act('pin', place))));
+    body.append(
+      row(
+        t('extensions-its-button'),
+        t('extensions-its-button-about'),
+        segmented(PLACES, d.place, t('extensions-its-button-place'), `place:${d.id}`, (place) => act('pin', place)),
+      ),
+    );
   }
   body.append(placesRow(d));
   if (d.restricted !== null) {
-    body.append(row(t('extensions-restricted'), t('extensions-restricted-about'), toggle(d.restricted, t('extensions-restricted'), `restricted:${d.id}`, (on) => act('restricted', on))));
+    body.append(
+      row(
+        t('extensions-restricted'),
+        t('extensions-restricted-about'),
+        toggle(d.restricted, t('extensions-restricted'), `restricted:${d.id}`, (on) => act('restricted', on)),
+      ),
+    );
   }
   if (d.updates !== null) {
     const note = notes.get(d.id);
@@ -346,13 +384,23 @@ function cardBody(d) {
       setTimeout(() => notes.delete(d.id), STATUS_FOR);
       refresh();
     });
-    body.append(row(t('extensions-updates'), note ?? t('extensions-updates-about'), segmented(UPDATES, d.updates, t('extensions-updates'), `updates:${d.id}`, (value) => act('updates', value)), check));
+    body.append(
+      row(
+        t('extensions-updates'),
+        note ?? t('extensions-updates-about'),
+        segmented(UPDATES, d.updates, t('extensions-updates'), `updates:${d.id}`, (value) => act('updates', value)),
+        check,
+      ),
+    );
   }
   body.append(...permissionRows(d));
   body.append(factsRow(d));
   const actions = element('div', 'row actions');
   if (d.options) actions.append(button(t('extensions-options'), `options:${d.id}`, () => act('options')));
-  if (d.canRemove) actions.append(button(t('extensions-remove'), `remove:${d.id}`, () => act('remove'), { className: 'button danger' }));
+  if (d.canRemove)
+    actions.append(
+      button(t('extensions-remove'), `remove:${d.id}`, () => act('remove'), { className: 'button danger' }),
+    );
   if (actions.children.length) body.append(actions);
   return body;
 }
@@ -375,12 +423,21 @@ function placesRow(d) {
     input.checked = checked;
     input.disabled = disabled;
     input.dataset.key = `access:${d.id}:${kind}`;
-    input.addEventListener('change', () => (kind === 'private' ? extensions.act('private', d.id, input.checked) : extensions.act('access', d.id, { kind, on: input.checked })));
+    input.addEventListener('change', () =>
+      kind === 'private'
+        ? extensions.act('private', d.id, input.checked)
+        : extensions.act('access', d.id, { kind, on: input.checked }),
+    );
     el.append(input, element('span', '', label));
     checks.append(el);
   };
   const never = d.privately === 'never';
-  check('private', t('extensions-runs-private'), d.privately === 'allowed' || d.privately === 'always', never || d.privately === 'always');
+  check(
+    'private',
+    t('extensions-runs-private'),
+    d.privately === 'allowed' || d.privately === 'always',
+    never || d.privately === 'always',
+  );
   check('tor', t('extensions-runs-tor'), d.tor === true, d.tor === null);
   check('sandbox', t('extensions-runs-sandbox'), d.sandbox, false);
   const about = never
@@ -416,7 +473,12 @@ function permissionRows(d) {
   const rows = [first];
   for (const p of optional) {
     const el = element('div', 'row optional');
-    el.append(element('div', 'text', p.label), toggle(p.granted, p.label, `permission:${d.id}:${p.type}:${p.key}`, (on) => extensions.act('permission', d.id, { key: p.key, type: p.type, on })));
+    el.append(
+      element('div', 'text', p.label),
+      toggle(p.granted, p.label, `permission:${d.id}:${p.type}:${p.key}`, (on) =>
+        extensions.act('permission', d.id, { key: p.key, type: p.type, on }),
+      ),
+    );
     rows.push(el);
   }
   return rows;
@@ -435,11 +497,19 @@ function factsRow(d) {
   const text = element('div', 'text');
   const facts = [
     d.version && t('extensions-version', { version: d.version }),
-    d.updated && t('extensions-updated', { date: new Date(d.updated).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) }),
+    d.updated &&
+      t('extensions-updated', {
+        date: new Date(d.updated).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
+      }),
     d.author && t('extensions-author', { author: d.author }),
   ].filter(Boolean);
   for (const fact of facts) text.append(element('span', '', fact));
-  if (d.homepage) text.append(button(t('extensions-homepage'), `homepage:${d.id}`, () => extensions.act('homepage', d.id), { className: 'link' }));
+  if (d.homepage)
+    text.append(
+      button(t('extensions-homepage'), `homepage:${d.id}`, () => extensions.act('homepage', d.id), {
+        className: 'link',
+      }),
+    );
   el.append(text);
   const more = String(d.fullDescription ?? '').trim();
   if (!more || more === d.description.trim()) return el;
@@ -465,7 +535,9 @@ function renderShortcuts() {
     .filter((s) => s.commands.length);
   keepingFocus(() => $('shortcut-cards').replaceChildren(...shown.map(shortcutCard)));
   $('shortcuts-empty').hidden = shown.length > 0;
-  $('shortcuts-empty').textContent = shortcuts.length ? t('extensions-shortcuts-none-match', { query }) : t('extensions-shortcuts-none');
+  $('shortcuts-empty').textContent = shortcuts.length
+    ? t('extensions-shortcuts-none-match', { query })
+    : t('extensions-shortcuts-none');
 }
 
 /**
@@ -490,10 +562,25 @@ function shortcutCard(s) {
     const why = errors.get(`${s.id}\n${c.name}`);
     if (why) text.append(element('div', 'about error', why));
     else if (c.taken) text.append(element('div', 'about warning', t('extensions-shortcut-taken')));
-    const keys = button(c.shortcut || t('extensions-shortcut-not-set'), `keys:${s.id}:${c.name}`, () => record(s.id, c.name, keys), { className: `keys${c.shortcut ? '' : ' none'}` });
-    keys.setAttribute('aria-label', c.shortcut ? t('extensions-shortcut-change', { command: c.description, keys: c.shortcut }) : t('extensions-shortcut-change-none', { command: c.description }));
+    const keys = button(
+      c.shortcut || t('extensions-shortcut-not-set'),
+      `keys:${s.id}:${c.name}`,
+      () => record(s.id, c.name, keys),
+      { className: `keys${c.shortcut ? '' : ' none'}` },
+    );
+    keys.setAttribute(
+      'aria-label',
+      c.shortcut
+        ? t('extensions-shortcut-change', { command: c.description, keys: c.shortcut })
+        : t('extensions-shortcut-change-none', { command: c.description }),
+    );
     keys.addEventListener('blur', () => recording?.button === keys && stopRecording());
-    const reset = button(t('extensions-shortcut-reset'), `reset:${s.id}:${c.name}`, () => setShortcut(s.id, c.name, null), { className: 'link' });
+    const reset = button(
+      t('extensions-shortcut-reset'),
+      `reset:${s.id}:${c.name}`,
+      () => setShortcut(s.id, c.name, null),
+      { className: 'link' },
+    );
     reset.title = t('extensions-shortcut-reset-tip');
     r.append(text, keys, reset);
     el.append(r);
@@ -535,7 +622,8 @@ document.addEventListener(
     e.stopPropagation();
     if (e.key === 'Escape') return stopRecording();
     const held = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift'].filter(Boolean);
-    if (!held.length && (e.key === 'Backspace' || e.key === 'Delete')) return setShortcut(recording.id, recording.name, '');
+    if (!held.length && (e.key === 'Backspace' || e.key === 'Delete'))
+      return setShortcut(recording.id, recording.name, '');
     const key = keyOf(e);
     recording.button.textContent = [...held, key || '…'].join('+');
     if (key) setShortcut(recording.id, recording.name, [...held, key].join('+'));
@@ -603,6 +691,7 @@ $('check-updates').addEventListener('click', async () => {
 });
 $('install-file').addEventListener('click', () => extensions.act('install-file'));
 $('empty-find').addEventListener('click', () => extensions.act('find', '', list.length ? query : ''));
-for (const link of document.querySelectorAll('.nav-link')) link.addEventListener('click', () => extensions.act(link.dataset.act));
+for (const link of document.querySelectorAll('.nav-link'))
+  link.addEventListener('click', () => extensions.act(link.dataset.act));
 
 showRoute();

@@ -55,7 +55,9 @@ export const part = {
       if (ours && on) store().setSetting(LISTS_ON, { ...this.listsOn(), [ours.key]: true });
       store().setSetting(
         ADDED_LISTS,
-        this.addedLists().flatMap((l) => (l.url !== list.url ? [l] : !moved ? [{ url: l.url, on: false }] : had ? [] : [{ url, on }])),
+        this.addedLists().flatMap((l) =>
+          l.url !== list.url ? [l] : !moved ? [{ url: l.url, on: false }] : had ? [] : [{ url, on }],
+        ),
       );
     }
   },
@@ -75,11 +77,15 @@ export const part = {
     } catch {
       return { error: lazy.L10n.t("settings-adblock-not-an-address") };
     }
-    if (url.protocol === "http:" && !secureList(url.href)) return { error: lazy.L10n.t("settings-adblock-http-refused") };
-    if (url.protocol !== "https:" && url.protocol !== "http:") return { error: lazy.L10n.t("settings-adblock-not-https") };
+    if (url.protocol === "http:" && !secureList(url.href))
+      return { error: lazy.L10n.t("settings-adblock-http-refused") };
+    if (url.protocol !== "https:" && url.protocol !== "http:")
+      return { error: lazy.L10n.t("settings-adblock-not-https") };
     url = url.href;
-    if (CATALOGUE.some((list) => sameAddress(list.url, url))) return { error: lazy.L10n.t("settings-adblock-built-in-already") };
-    if (this.addedLists().some((list) => list.url === url)) return { error: lazy.L10n.t("settings-adblock-added-already") };
+    if (CATALOGUE.some((list) => sameAddress(list.url, url)))
+      return { error: lazy.L10n.t("settings-adblock-built-in-already") };
+    if (this.addedLists().some((list) => list.url === url))
+      return { error: lazy.L10n.t("settings-adblock-added-already") };
     this.updating++;
     this.tell();
     try {

@@ -3,7 +3,18 @@
  * Hints for buttons (ui/tooltips.js asks for them; ui/tooltip.* draws them),
  * and the full-screen notice. (Part of a window's Shell: shell.mjs.)
  */
-import { keyLabel, isRect, TIP_PAD, TIP_GAP, TIP_ROOM, NOTICE_TOP, FULLSCREEN_NOTICE, webSite, NOTICE_FOR, t } from "./common.mjs";
+import {
+  keyLabel,
+  isRect,
+  TIP_PAD,
+  TIP_GAP,
+  TIP_ROOM,
+  NOTICE_TOP,
+  FULLSCREEN_NOTICE,
+  webSite,
+  NOTICE_FOR,
+  t,
+} from "./common.mjs";
 const { BrowserUtils } = ChromeUtils.importESModule("resource://gre/modules/BrowserUtils.sys.mjs");
 
 const KEY_AT = "\ue000"; // where a sentence's key goes, as it's split around it (aroundKey)
@@ -73,11 +84,19 @@ export const part = {
       : site
         ? aroundKey(held ? "prompts-fullscreen-hold" : "prompts-fullscreen", { site })
         : aroundKey(held ? "prompts-fullscreen-page-hold" : "prompts-fullscreen-page");
-    const timeout = held ? Math.max(FULLSCREEN_NOTICE, Services.prefs.getIntPref("full-screen-api.keyboardlock-warning.timeout", 0)) : FULLSCREEN_NOTICE;
+    const timeout = held
+      ? Math.max(FULLSCREEN_NOTICE, Services.prefs.getIntPref("full-screen-api.keyboardlock-warning.timeout", 0))
+      : FULLSCREEN_NOTICE;
     // (`kind`: which notice it is, Firefox's close() closing only the one
     // it names; `until`: before then, the full-screen one isn't taken down
     // while the page is still full screen: fullscreenNoticeHeld.)
-    this.tip = { sender: null, notice: true, kind: pointer ? "pointer" : "fullscreen", until: Date.now() + timeout, below: true };
+    this.tip = {
+      sender: null,
+      notice: true,
+      kind: pointer ? "pointer" : "fullscreen",
+      until: Date.now() + timeout,
+      below: true,
+    };
     this.tooltipView.webContents.send("tip:show", text, keyLabel("Esc"), true, after);
     this.noticeTimer = this.window.setTimeout(() => this.hideFullscreenNotice({ ended: true }), timeout);
   },

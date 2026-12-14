@@ -100,7 +100,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: find bar: more than 1000 matches reads \'of more than 1000\', not -1; cleared, it shows nothing (no red \'No results\')',
+    "audit: find bar: more than 1000 matches reads 'of more than 1000', not -1; cleared, it shows nothing (no red 'No results')",
     `const tab = s.newTopTab();
      try {
      s.load(tab, 'data:text/html,<p>' + 'ee '.repeat(1100) + '</p>');

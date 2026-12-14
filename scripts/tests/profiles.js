@@ -336,7 +336,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: profiles: a profile other than the first turns off the install\'s jump list in its own prefs; the first turns it back on, but not when the user turned it off',
+    "medium: profiles: a profile other than the first turns off the install's jump list in its own prefs; the first turns it back on, but not when the user turned it off",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const LISTS = 'browser.taskbar.lists.enabled';
      const OFF = 'mosaic.profiles.jumpListOff';
@@ -365,7 +365,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: profiles: the jump list pref isn\'t changed while the browser runs, only set to change as it quits, and not if the user set it',
+    "medium: profiles: the jump list pref isn't changed while the browser runs, only set to change as it quits, and not if the user set it",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const PREF = 'browser.taskbar.lists.enabled';
      const had = Services.prefs.prefHasUserValue(PREF);
@@ -382,7 +382,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: profiles: the dialog\'s avatar preview keeps a leading lowercase s (school is S, not C)',
+    "audit: profiles: the dialog's avatar preview keeps a leading lowercase s (school is S, not C)",
     `const text = await (await fetch('chrome://mosaic/content/ui/avatar.js')).text();
      const sb = Cu.Sandbox(null);
      const names = ['school', 'sam', 'ss', '  stuff', 'Work', ''];
@@ -403,7 +403,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: profiles: a new profile\'s suggested name is one not taken, and same-named profiles\' shortcuts get distinct names',
+    "audit: profiles: a new profile's suggested name is one not taken, and same-named profiles' shortcuts get distinct names",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const profile = (id, name) => ({ id, name, avatar: 'star', hasCustomAvatar: false, path: '/nowhere/p' + id });
      const fake = {
@@ -434,7 +434,9 @@ module.exports = [
     'audit: profiles: a link question put away unanswered opens the link here; it waits for another open question; two links are asked one after the other',
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const menuDoc = () => s.menuView.frame.contentDocument;
-     const URL = '' + '` + SIGN_IN + `' + '/done?link-put-away';
+     const URL = '' + '` +
+      SIGN_IN +
+      `' + '/done?link-put-away';
      const profile = (id, name) => ({ id, name, avatar: 'star', hasCustomAvatar: false, path: '/nowhere/p' + id });
      const fake = {
      isEnabled: true, storeID: null, profiles: [profile(1, 'Personal'), profile(2, 'Work')],
@@ -481,7 +483,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: profiles: a profile keeps its own taskbar button once it\'s had one, and a deleted profile\'s shortcut isn\'t made again by a refresh',
+    "audit: profiles: a profile keeps its own taskbar button once it's had one, and a deleted profile's shortcut isn't made again by a refresh",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const dir = PathUtils.join(PathUtils.tempDir, 'mosaic-keep-' + Date.now());
      await IOUtils.makeDirectory(dir, { createAncestors: true });
@@ -531,7 +533,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: profiles: a new window\'s taskbar button before the profiles are read is the one cached, if it\'s this install\'s',
+    "audit: profiles: a new window's taskbar button before the profiles are read is the one cached, if it's this install's",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const taskbar = Profiles.taskbar;
      const PREF = 'mosaic.profiles.taskbarGroup';
@@ -550,7 +552,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: profiles: the first profile\'s jump list tasks carry --profile, others\' don\'t, and they\'re restored',
+    "audit: profiles: the first profile's jump list tasks carry --profile, others' don't, and they're restored",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const { WinTaskbarJumpList } = ChromeUtils.importESModule('resource:///modules/WindowsJumpLists.sys.mjs');
      const tasks = WinTaskbarJumpList._builder?._tasks;

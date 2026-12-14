@@ -54,7 +54,10 @@ export const PipPlayer = {
       console.error("Mosaic Browser: picture-in-picture's look", error);
     }
     try {
-      win.docShell.treeOwner.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIAppWindow).lockAspectRatio(false);
+      win.docShell.treeOwner
+        .QueryInterface(Ci.nsIInterfaceRequestor)
+        .getInterface(Ci.nsIAppWindow)
+        .lockAspectRatio(false);
     } catch (error) {
       console.error("Mosaic Browser: picture-in-picture's size", error);
     }

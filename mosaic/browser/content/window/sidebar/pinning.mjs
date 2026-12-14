@@ -30,12 +30,17 @@ export const part = {
     const url = focused ? this.urlOf(focused) : "";
     // (Not a private or Tor tab's: a sidebar site goes the usual way, not
     // through Tor, with the everyday sign-ins. In such a window, it says so.)
-    const kept = Boolean(focused && (this.sandboxOf(focused)?.private || this.sandboxOf(focused)?.tor)) || this.kind === "private" || this.kind === "tor";
+    const kept =
+      Boolean(focused && (this.sandboxOf(focused)?.private || this.sandboxOf(focused)?.tor)) ||
+      this.kind === "private" ||
+      this.kind === "tor";
     const offered = !kept && /^https?:/i.test(url) ? url : "";
     const dialog = {
       model: () => ({
         title: t("sidebar-pin-dialog-title"),
-        text: kept ? `${t("sidebar-pin-dialog-text")} ${t("sidebar-pin-dialog-not-private")}` : t("sidebar-pin-dialog-text"),
+        text: kept
+          ? `${t("sidebar-pin-dialog-text")} ${t("sidebar-pin-dialog-not-private")}`
+          : t("sidebar-pin-dialog-text"),
         fields: [{ id: "url", label: t("sidebar-pin-dialog-address"), value: offered }],
         buttons: [
           { id: "pin", label: t("sidebar-pin-dialog-pin"), primary: true },
@@ -44,8 +49,23 @@ export const part = {
       }),
     };
     const g = this.sidebarGeometry();
-    const at = isPoint(point) ? point : g ? { x: g.panel.x + g.panel.width / 2, y: g.panel.y + 60 } : { x: this.window.innerWidth / 2, y: 120 };
-    this.openMenu({ kind: "own-dialog", sidebar: true, dialog, run: (choice, fields) => choice === "pin" && this.pinSite(fields.url, focused && offered && offered === fields.url ? this.titleOf(focused) : "") }, { dialog: dialog.model() }, at);
+    const at = isPoint(point)
+      ? point
+      : g
+        ? { x: g.panel.x + g.panel.width / 2, y: g.panel.y + 60 }
+        : { x: this.window.innerWidth / 2, y: 120 };
+    this.openMenu(
+      {
+        kind: "own-dialog",
+        sidebar: true,
+        dialog,
+        run: (choice, fields) =>
+          choice === "pin" &&
+          this.pinSite(fields.url, focused && offered && offered === fields.url ? this.titleOf(focused) : ""),
+      },
+      { dialog: dialog.model() },
+      at,
+    );
   },
 
   /**
@@ -135,11 +155,30 @@ export const part = {
       { id: "reload", label: t("sidebar-menu-reload"), icon: "reload", disabled: !loaded },
       "-",
       { id: "mobile", label: t("sidebar-menu-mobile"), icon: "phone", checked: Boolean(site.mobile) },
-      { id: "sandbox", label: t(site.sandbox ? "sidebar-menu-own-sign-in-on" : "sidebar-menu-own-sign-in"), icon: "sandbox", checked: Boolean(site.sandbox) },
+      {
+        id: "sandbox",
+        label: t(site.sandbox ? "sidebar-menu-own-sign-in-on" : "sidebar-menu-own-sign-in"),
+        icon: "sandbox",
+        checked: Boolean(site.sandbox),
+      },
       { id: "sleep", label: t("sidebar-menu-sleep"), icon: "sleep", checked: site.sleep !== false },
       "-",
       { id: "open-tab", label: t("sidebar-menu-open-tab"), icon: "new-tab" },
-      ...(this.popup ? [] : [{ id: "open-split", label: t("sidebar-menu-open-split"), icon: "split", submenu: SPLIT_SIDES.map((side) => ({ id: "open-split", arg: side, label: t(`menus-page-split-${side}`), icon: `split-${side}` })) }]),
+      ...(this.popup
+        ? []
+        : [
+            {
+              id: "open-split",
+              label: t("sidebar-menu-open-split"),
+              icon: "split",
+              submenu: SPLIT_SIDES.map((side) => ({
+                id: "open-split",
+                arg: side,
+                label: t(`menus-page-split-${side}`),
+                icon: `split-${side}`,
+              })),
+            },
+          ]),
       { id: "copy", label: t("sidebar-menu-copy"), icon: "copy" },
       { id: "rename", label: t("sidebar-menu-rename"), icon: "file" },
       "-",
@@ -231,7 +270,15 @@ export const part = {
         const front = this.focusedTab();
         const tab = this.sidebarTabs.get(site.id);
         const url = (tab && this.urlOf(tab)) || site.url;
-        return front && this.splitWith(front, url === "about:blank" ? site.url : url, SPLIT_SIDES.includes(arg) ? arg : "right", site.sandbox || 0);
+        return (
+          front &&
+          this.splitWith(
+            front,
+            url === "about:blank" ? site.url : url,
+            SPLIT_SIDES.includes(arg) ? arg : "right",
+            site.sandbox || 0,
+          )
+        );
       }
       case "copy": {
         // (Where its page is now, not where it was pinned.)
@@ -283,7 +330,17 @@ export const part = {
     };
     const g = this.sidebarGeometry();
     const at = g ? { x: g.panel.x + g.panel.width / 2, y: g.panel.y + 60 } : { x: this.window.innerWidth / 2, y: 120 };
-    this.openMenu({ kind: "own-dialog", sidebar: true, dialog, run: (choice, fields) => choice === "save" && Sidebar.updateSite(site.id, { title: String(fields.title ?? "").trim() || site.title }) }, { dialog: dialog.model() }, at);
+    this.openMenu(
+      {
+        kind: "own-dialog",
+        sidebar: true,
+        dialog,
+        run: (choice, fields) =>
+          choice === "save" && Sidebar.updateSite(site.id, { title: String(fields.title ?? "").trim() || site.title }),
+      },
+      { dialog: dialog.model() },
+      at,
+    );
   },
 
   /**

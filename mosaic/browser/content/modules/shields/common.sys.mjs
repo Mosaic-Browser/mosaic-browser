@@ -22,7 +22,10 @@ export const LISTS = CATALOGUE.filter((list) => list.url.startsWith("https://"))
 // Shown in the catalogue as they are, and on as they're chosen, but never
 // fetched again or put into the engine, where they'd be checked a second
 // time: hundreds of thousands of addresses, the slowest of its look-ups.
-export const SAFE_BROWSING_HAS = { "urlhaus-online": "urlhaus-filter-online.txt", "phishing-filter": "phishing-filter.txt" };
+export const SAFE_BROWSING_HAS = {
+  "urlhaus-online": "urlhaus-filter-online.txt",
+  "phishing-filter": "phishing-filter.txt",
+};
 // "Trusted" scriptlets only from uBlock Origin's own lists, as uBlock Origin does.
 export const TRUSTED_LISTS = /^https:\/\/raw\.githubusercontent\.com\/uBlockOrigin\/uAssets\//;
 // What sites run to tell a person from a bot, let through whatever the lists
@@ -31,7 +34,14 @@ export const TRUSTED_LISTS = /^https:\/\/raw\.githubusercontent\.com\/uBlockOrig
 // site's own address; DataDome's; PerimeterX's (HUMAN's), its collector on the
 // site's own address too (Skyscanner's, which a list blocks). Not the fraud
 // checks that only fingerprint (ThreatMetrix, Sift, Forter, FingerprintJS).
-export const BOT_CHECKS = ["@@/akam/$1p", "@@||datadome.co^$script,xhr", "@@||px-cloud.net^$script,xhr,image,ping", "@@||px-cdn.net^$script,xhr", "@@||perimeterx.net^$script,xhr", "@@/xhr/api/v2/collector$1p"].join("\n");
+export const BOT_CHECKS = [
+  "@@/akam/$1p",
+  "@@||datadome.co^$script,xhr",
+  "@@||px-cloud.net^$script,xhr,image,ping",
+  "@@||px-cdn.net^$script,xhr",
+  "@@||perimeterx.net^$script,xhr",
+  "@@/xhr/api/v2/collector$1p",
+].join("\n");
 export const LIST_HEADER = /^\s*(!|\[(Adblock|uBlock))/i; // ("[uBlock Origin]" too: Block Outsider Intrusion into LAN's)
 export const MIN_LIST = 1000; // bytes
 export const MOST_ADDED_LIST = 30 * 1024 * 1024; // bytes: a list the user adds, at most
@@ -156,7 +166,10 @@ export async function sha256Hex(text) {
 export function secureList(url) {
   try {
     const { protocol, hostname } = new URL(url);
-    return protocol === "https:" || (protocol === "http:" && /^(localhost|.+\.localhost|127\.\d+\.\d+\.\d+|\[::1\])$/i.test(hostname));
+    return (
+      protocol === "https:" ||
+      (protocol === "http:" && /^(localhost|.+\.localhost|127\.\d+\.\d+\.\d+|\[::1\])$/i.test(hostname))
+    );
   } catch {
     return false;
   }

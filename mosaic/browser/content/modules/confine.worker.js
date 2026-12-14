@@ -56,15 +56,61 @@ function grant(path, sid, access) {
     { Trustee: TRUSTEE_W },
   ]);
   const LocalFree = kernel32.declare("LocalFree", ctypes.winapi_abi, PVOID, PVOID);
-  const ConvertStringSidToSidW = advapi32.declare("ConvertStringSidToSidW", ctypes.winapi_abi, ctypes.int, ctypes.char16_t.ptr, PVOID.ptr);
-  const GetNamedSecurityInfoW = advapi32.declare("GetNamedSecurityInfoW", ctypes.winapi_abi, DWORD, ctypes.char16_t.ptr, ctypes.int, DWORD, PVOID, PVOID, PVOID.ptr, PVOID, PVOID.ptr);
-  const SetNamedSecurityInfoW = advapi32.declare("SetNamedSecurityInfoW", ctypes.winapi_abi, DWORD, ctypes.char16_t.ptr, ctypes.int, DWORD, PVOID, PVOID, PVOID, PVOID);
-  const SetEntriesInAclW = advapi32.declare("SetEntriesInAclW", ctypes.winapi_abi, DWORD, DWORD, EXPLICIT_ACCESS_W.ptr, PVOID, PVOID.ptr);
+  const ConvertStringSidToSidW = advapi32.declare(
+    "ConvertStringSidToSidW",
+    ctypes.winapi_abi,
+    ctypes.int,
+    ctypes.char16_t.ptr,
+    PVOID.ptr,
+  );
+  const GetNamedSecurityInfoW = advapi32.declare(
+    "GetNamedSecurityInfoW",
+    ctypes.winapi_abi,
+    DWORD,
+    ctypes.char16_t.ptr,
+    ctypes.int,
+    DWORD,
+    PVOID,
+    PVOID,
+    PVOID.ptr,
+    PVOID,
+    PVOID.ptr,
+  );
+  const SetNamedSecurityInfoW = advapi32.declare(
+    "SetNamedSecurityInfoW",
+    ctypes.winapi_abi,
+    DWORD,
+    ctypes.char16_t.ptr,
+    ctypes.int,
+    DWORD,
+    PVOID,
+    PVOID,
+    PVOID,
+    PVOID,
+  );
+  const SetEntriesInAclW = advapi32.declare(
+    "SetEntriesInAclW",
+    ctypes.winapi_abi,
+    DWORD,
+    DWORD,
+    EXPLICIT_ACCESS_W.ptr,
+    PVOID,
+    PVOID.ptr,
+  );
   const SE_FILE_OBJECT = 1;
   const DACL_SECURITY_INFORMATION = 0x4;
   const dacl = PVOID();
   const sd = PVOID();
-  let error = GetNamedSecurityInfoW(path, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, null, null, dacl.address(), null, sd.address());
+  let error = GetNamedSecurityInfoW(
+    path,
+    SE_FILE_OBJECT,
+    DACL_SECURITY_INFORMATION,
+    null,
+    null,
+    dacl.address(),
+    null,
+    sd.address(),
+  );
   if (error) return `its permissions unread: ${error}`;
   const sidBytes = PVOID();
   const merged = PVOID();

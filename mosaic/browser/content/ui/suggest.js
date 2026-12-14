@@ -58,7 +58,10 @@ function row(item, i, typed, selected) {
   const hint = document.createElement('span');
   hint.className = 'hint';
   hint.textContent = item.hint;
-  el.append(item.kind === 'page' || item.kind === 'bookmark' || i === 0 ? title(item.title, '') : title(item.title, typed), hint);
+  el.append(
+    item.kind === 'page' || item.kind === 'bookmark' || i === 0 ? title(item.title, '') : title(item.title, typed),
+    hint,
+  );
   el.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -72,7 +75,12 @@ function row(item, i, typed, selected) {
 suggest.onShow(({ items, typed, selected, panel: at }) => {
   rows.replaceChildren(...items.map((item, i) => row(item, i, typed, selected)));
   panel.classList.remove('closing');
-  Object.assign(panel.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px` });
+  Object.assign(panel.style, {
+    left: `${at.left}px`,
+    top: `${at.top}px`,
+    width: `${at.width}px`,
+    height: `${at.height}px`,
+  });
 });
 
 // Back into the address bar; `instant` when it's moving, so it just goes.

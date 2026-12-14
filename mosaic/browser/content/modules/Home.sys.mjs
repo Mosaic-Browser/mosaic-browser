@@ -145,13 +145,17 @@ export function readTree(raw) {
 export function readPanes(raw, zones, old = []) {
   if (!Array.isArray(raw) || raw.length !== zones) return null;
   return raw.map((pane, zone) => {
-    const tabs = (Array.isArray(pane?.tabs) ? pane.tabs : [])
-      .slice(0, MAX_TABS_PER_PANE)
-      .map((t) => {
-        const sandbox = sandboxOf(t?.sandbox);
-        const tor = Boolean(sandbox && t?.tor === true);
-        return { url: t?.url ? webUrl(t.url) : "", title: text(t?.title, 200), sandbox, private: Boolean(sandbox && (t?.private === true || tor)), tor };
-      });
+    const tabs = (Array.isArray(pane?.tabs) ? pane.tabs : []).slice(0, MAX_TABS_PER_PANE).map((t) => {
+      const sandbox = sandboxOf(t?.sandbox);
+      const tor = Boolean(sandbox && t?.tor === true);
+      return {
+        url: t?.url ? webUrl(t.url) : "",
+        title: text(t?.title, 200),
+        sandbox,
+        private: Boolean(sandbox && (t?.private === true || tor)),
+        tor,
+      };
+    });
     if (!tabs.length) tabs.push({ url: "", title: "", sandbox: 0, private: false, tor: false });
     const active = Math.max(0, Math.min(tabs.length - 1, Number.parseInt(pane?.active, 10) || 0));
     const sticky = typeof pane?.sticky === "boolean" ? pane.sticky : Boolean(old[zone]?.sticky);
@@ -197,7 +201,9 @@ function nameFor(panes) {
     return tab.title || shownHost(tab.url) || lazy.L10n.t("newtab-split-new-tab");
   });
   if (names.length > 2) return lazy.L10n.t("newtab-split-name-more", { first: names[0], count: names.length - 1 });
-  return names.length === 2 ? lazy.L10n.t("newtab-split-name-two", { first: names[0], second: names[1] }) : (names[0] ?? "");
+  return names.length === 2
+    ? lazy.L10n.t("newtab-split-name-two", { first: names[0], second: names[1] })
+    : (names[0] ?? "");
 }
 
 // ---- The background picture ----------------------------------------------
@@ -399,7 +405,8 @@ class Background {
     if (!got.bytes) {
       if (got.failed === "unsafe") return { error: lazy.L10n.t("newtab-background-link-unsafe") };
       if (got.failed === "big") return tooBig();
-      if (got.failed === "status") return { error: lazy.L10n.t("newtab-background-link-error", { status: String(got.status) }) };
+      if (got.failed === "status")
+        return { error: lazy.L10n.t("newtab-background-link-error", { status: String(got.status) }) };
       if (got.failed === "slow") return { error: lazy.L10n.t("newtab-background-link-slow") };
       if (got.failed === "blocked") return { error: lazy.L10n.t("newtab-background-link-local") };
       return { error: lazy.L10n.t("newtab-background-link-failed") };
@@ -479,7 +486,14 @@ class HomeImpl {
    */
   shortcuts() {
     const kept = this.store.getSetting(SHORTCUTS, []);
-    return (Array.isArray(kept) ? kept : []).filter((s) => s && typeof s === "object" && typeof s.id === "string" && typeof s.url === "string" && /^https?:\/\//i.test(s.url));
+    return (Array.isArray(kept) ? kept : []).filter(
+      (s) =>
+        s &&
+        typeof s === "object" &&
+        typeof s.id === "string" &&
+        typeof s.url === "string" &&
+        /^https?:\/\//i.test(s.url),
+    );
   }
 
   /**
@@ -498,7 +512,9 @@ class HomeImpl {
       const panes = tree && readPanes(split.panes, zoneCount(tree));
       return panes ? [{ ...split, name: text(split.name, 80), tree, panes }] : [];
     });
-    return read.map((split) => (split.named === false ? { ...split, name: nameFor(split.panes) } : { ...split, named: true }));
+    return read.map((split) =>
+      split.named === false ? { ...split, name: nameFor(split.panes) } : { ...split, named: true },
+    );
   }
 
   /**
@@ -509,7 +525,10 @@ class HomeImpl {
    */
   shortcutsLayout() {
     const align = this.store.getSetting(SHORTCUTS_ALIGN, "center");
-    return { align: ALIGNS.includes(align) ? align : "center", perRow: perRowOf(this.store.getSetting(SHORTCUTS_PER_ROW, 0)) };
+    return {
+      align: ALIGNS.includes(align) ? align : "center",
+      perRow: perRowOf(this.store.getSetting(SHORTCUTS_PER_ROW, 0)),
+    };
   }
 
   /**
@@ -614,7 +633,19 @@ class HomeImpl {
     // (The footer's hints: the keys as they are now, named in the
     // interface's language; '' for a command without one.)
     const keys = { palette: lazy.keyLabel("Ctrl+K"), split: lazy.keyLabel("Ctrl+\\") };
-    return { shortcuts: this.shortcuts(), maxShortcuts: MAX_SHORTCUTS, shortcutsLayout: this.shortcutsLayout(), splits, inSplit, suggestions, icons, keys, sandboxColors: lazy.Sandboxes.COLORS, animated: this.animated(), ...this.background.info() };
+    return {
+      shortcuts: this.shortcuts(),
+      maxShortcuts: MAX_SHORTCUTS,
+      shortcutsLayout: this.shortcutsLayout(),
+      splits,
+      inSplit,
+      suggestions,
+      icons,
+      keys,
+      sandboxColors: lazy.Sandboxes.COLORS,
+      animated: this.animated(),
+      ...this.background.info(),
+    };
   }
 
   /**
@@ -630,7 +661,11 @@ class HomeImpl {
       const kept = this.store.getState(ICONS, null);
       this.icons = new Map(
         Object.entries(kept && typeof kept === "object" ? kept : {}).filter(
-          ([site, icon]) => originOf(site) === site && typeof icon === "string" && icon.length <= MAX_ICON_LENGTH && icon.startsWith("data:image/png;base64,"),
+          ([site, icon]) =>
+            originOf(site) === site &&
+            typeof icon === "string" &&
+            icon.length <= MAX_ICON_LENGTH &&
+            icon.startsWith("data:image/png;base64,"),
         ),
       );
     }
@@ -645,7 +680,9 @@ class HomeImpl {
     if (!same) {
       // (Kept for the next start: not one too long, nor more than so much in all.)
       let total = 0;
-      const kept = [...icons].filter(([, icon]) => icon.length <= MAX_ICON_LENGTH && (total += icon.length) <= MAX_ICONS_LENGTH);
+      const kept = [...icons].filter(
+        ([, icon]) => icon.length <= MAX_ICON_LENGTH && (total += icon.length) <= MAX_ICONS_LENGTH,
+      );
       this.store.setState(ICONS, Object.fromEntries(kept));
     }
     this.icons = icons;
@@ -754,7 +791,10 @@ class HomeImpl {
     if (this.splits().length >= MAX_SPLITS) return { error: lazy.L10n.t("newtab-splits-full", { count: MAX_SPLITS }) };
     // (A split with a name of its own, opened from one saved, keeps it.)
     const name = text(described.name, 80);
-    const list = [{ id: newId("s"), name: name || nameFor(panes), named: Boolean(name), tree, panes, savedAt: Date.now() }, ...this.splits()];
+    const list = [
+      { id: newId("s"), name: name || nameFor(panes), named: Boolean(name), tree, panes, savedAt: Date.now() },
+      ...this.splits(),
+    ];
     this.store.setSetting(SPLITS, list);
     this.notify();
     return null;
@@ -809,7 +849,14 @@ class HomeImpl {
     if (!panes || !id || list.length >= MAX_SPLITS) return;
     const savedAt = Number.isFinite(raw.savedAt) ? raw.savedAt : Date.now();
     const name = text(raw.name, 80);
-    list.splice(clampIndex(index, list.length), 0, { id, name: name || nameFor(panes), named: raw.named ?? Boolean(name), tree, panes, savedAt });
+    list.splice(clampIndex(index, list.length), 0, {
+      id,
+      name: name || nameFor(panes),
+      named: raw.named ?? Boolean(name),
+      tree,
+      panes,
+      savedAt,
+    });
     this.store.setSetting(SPLITS, list);
     this.notify();
   }

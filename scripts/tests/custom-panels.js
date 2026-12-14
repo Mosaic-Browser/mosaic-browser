@@ -132,7 +132,9 @@ module.exports = [
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const act = (type, arg) => Mosaic.settings.act(s, type, arg);
      const titleOf = (id) => s.sidebarTabs.get(id)?.gtab.linkedBrowser.contentTitle ?? '';
-     const fine = '` + SIGN_IN + `/pb-popup-fine';
+     const fine = '` +
+      SIGN_IN +
+      `/pb-popup-fine';
      const openedTabs = () => [...s.tabs.values()].filter((t) => s.urlOf(t).startsWith(fine + '?from-panel'));
      let id = null;
      const page = s.newTopTab();
@@ -275,7 +277,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: custom panels: a template\'s text comes from the strings, its page has the browser\'s language, and its files are written whole',
+    "audit: custom panels: a template's text comes from the strings, its page has the browser's language, and its files are written whole",
     `const { Panels } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Panels.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
      let id = null;
@@ -300,7 +302,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: custom panels: a switch keeps the focus as the list is redrawn; Delete asked once doesn\'t carry to another panel; unsaved changes ask before the tab closes',
+    "audit: custom panels: a switch keeps the focus as the list is redrawn; Delete asked once doesn't carry to another panel; unsaved changes ask before the tab closes",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const act = (type, arg) => Mosaic.settings.act(s, type, arg);
      const made = [];

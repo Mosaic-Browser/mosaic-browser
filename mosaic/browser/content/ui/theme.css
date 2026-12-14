@@ -7,8 +7,14 @@
 
 /* Which way the interface runs: 1 left to right, -1 right to left (its
    language's way), for what moves along it; and the side its ends are on. */
-:root { --dir: 1; --end-side: right; }
-:root:dir(rtl) { --dir: -1; --end-side: left; }
+:root {
+  --dir: 1;
+  --end-side: right;
+}
+:root:dir(rtl) {
+  --dir: -1;
+  --end-side: left;
+}
 
 :root {
   --surface: #ffffff;

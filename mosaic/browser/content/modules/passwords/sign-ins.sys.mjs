@@ -71,7 +71,9 @@ export const part = {
    */
   async list() {
     if (!Vault.unlocked) return [];
-    const logins = (await Services.logins.getAllLogins()).filter((login) => !lazy.LoginHelper.isUserFacingLogin || lazy.LoginHelper.isUserFacingLogin(login));
+    const logins = (await Services.logins.getAllLogins()).filter(
+      (login) => !lazy.LoginHelper.isUserFacingLogin || lazy.LoginHelper.isUserFacingLogin(login),
+    );
     // (Which are the same: by their hashes, not the passwords themselves.)
     const hashes = await Promise.all(logins.map((login) => sha256(login.password)));
     const uses = new Map();
@@ -187,7 +189,9 @@ export const part = {
       // (Unlocked first: locked, Firefox finds none kept, and one kept
       // already would look new, and not be kept.)
       if (!(await this.ready({ ask: "save", site: siteOf(kept.origin) }))) throw aborted();
-      const [same] = (await Services.logins.searchLoginsAsync({ origin: kept.origin, httpRealm: kept.httpRealm })).filter((l) => l.username === kept.username);
+      const [same] = (
+        await Services.logins.searchLoginsAsync({ origin: kept.origin, httpRealm: kept.httpRealm })
+      ).filter((l) => l.username === kept.username);
       if (same) return this.update(same, kept);
       await Services.logins.addLoginAsync(kept);
       return true;
@@ -261,7 +265,10 @@ export const part = {
       if (!code) return false;
       this.copySecret(code.code);
     } else if (what === "password") this.copySecret(login.password);
-    else Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(login.username, null, Ci.nsIClipboardHelper.Sensitive);
+    else
+      Cc["@mozilla.org/widget/clipboardhelper;1"]
+        .getService(Ci.nsIClipboardHelper)
+        .copyString(login.username, null, Ci.nsIClipboardHelper.Sensitive);
     return true;
   },
 

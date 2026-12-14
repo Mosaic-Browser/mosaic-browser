@@ -12,7 +12,9 @@ module.exports = [
     'recently closed and saved sessions: a closed tab listed (not a sandbox’s), found by the palette, opened again from the history page; a window with a split closed, listed, and back as it was from Ctrl+Shift+T; a window saved as a session (named in our dialog), opened in a new window as it was (only its front entry’s pages loading), listed on the history page, renamed and deleted',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Sessions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sessions.sys.mjs');
-     const page = (name) => '` + SIGN_IN + `/article?' + name;
+     const page = (name) => '` +
+      SIGN_IN +
+      `/article?' + name;
      const loaded = (shell, tab, name) => shell.urlOf(tab) === page(name) && !tab.gtab.hasAttribute('busy');
      const newWindow = async () => {
        const before = new Set(Mosaic.shells);
@@ -199,11 +201,13 @@ module.exports = [
      }`,
   ],
   [
-    'medium: a saved session opened in a new window: the window is shown with the session\'s tabs already in it (no new tab page first)',
+    "medium: a saved session opened in a new window: the window is shown with the session's tabs already in it (no new tab page first)",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Sessions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sessions.sys.mjs');
      const tab = s.newTopTab();
-     s.load(tab, '' + '` + SIGN_IN + `' + '/article?pb-session-arrival');
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/article?pb-session-arrival');
      let saved = null;
      let other = null;
      try {
@@ -229,7 +233,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: saving a split from its tab menu when Home won\'t save it: the reason is shown as a notice',
+    "medium: saving a split from its tab menu when Home won't save it: the reason is shown as a notice",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const opened = s.newTopTab();
      const group = s.groupForTab(opened.id);
@@ -256,12 +260,14 @@ module.exports = [
      }`,
   ],
   [
-    'medium: \'Save this window as a session\' with no room for another: says so and saves nothing',
+    "medium: 'Save this window as a session' with no room for another: says so and saves nothing",
     `const { Sessions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sessions.sys.mjs');
      const full = Sessions.full;
      const ask = s.ask;
      const tab = s.newTopTab();
-     s.load(tab, '' + '` + SIGN_IN + `' + '/article?pb-session-full');
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/article?pb-session-full');
      let asked = null;
      try {
      await until(() => s.urlOf(tab).endsWith('pb-session-full'), 10000);

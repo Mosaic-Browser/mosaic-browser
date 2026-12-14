@@ -236,7 +236,9 @@ module.exports = [
   ],
   [
     'zoom: a sandbox’s tab (a private one) zooms on its own: what’s set there isn’t kept for the site, nor does a normal tab of it zoom with it; and a normal tab’s zoom for the site isn’t taken there',
-    `const url = '` + SIGN_IN + `/login?zoom';
+    `const url = '` +
+      SIGN_IN +
+      `/login?zoom';
      const loaded = (tab) => until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
      const keptForSite = () => new Promise((resolve) => {
        let value;
@@ -301,7 +303,9 @@ module.exports = [
        await until(() => marked(b));
        expect(!marked(s), 'an ordinary window is marked');
        // A link from another app, with the private window in front: in its sandbox.
-       p.window.browserDOMWindow.openURI(Services.io.newURI('` + SIGN_IN + `/login?external'), null, Ci.nsIBrowserDOMWindow.OPEN_NEWTAB, Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL, Services.scriptSecurityManager.getSystemPrincipal());
+       p.window.browserDOMWindow.openURI(Services.io.newURI('` +
+      SIGN_IN +
+      `/login?external'), null, Ci.nsIBrowserDOMWindow.OPEN_NEWTAB, Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL, Services.scriptSecurityManager.getSystemPrincipal());
        const external = await until(() => [...p.tabs.values()].find((t) => p.urlOf(t).includes('external')), 15000);
        expect(external.gtab.userContextId === shared, 'a link from another app opened outside the private window’s sandbox: ' + external.gtab.userContextId);
        // Tabs moved in keep what they are: a private one into the sandbox
@@ -359,7 +363,9 @@ module.exports = [
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
      const loaded = (tab, url) => until(() => s.urlOf(tab) === url && !tab.gtab.linkedBrowser.webProgress?.isLoadingDocument, 20000);
      const stamp = Date.now();
-     const privately = '` + SIGN_IN + `/login?private=' + stamp;
+     const privately = '` +
+      SIGN_IN +
+      `/login?private=' + stamp;
      const tab = s.openPrivately(privately, {});
      await loaded(tab, privately);
      await wait(1500);
@@ -369,7 +375,9 @@ module.exports = [
      await wait(1000);
      expect(!(await PlacesUtils.history.hasVisits(privately + '&again')), 'the private tab’s next page is in history');
      s.gBrowser.removeTab(tab.gtab, { animate: false, skipPermitUnload: true });
-     const plainly = '` + SIGN_IN + `/login?plain=' + stamp;
+     const plainly = '` +
+      SIGN_IN +
+      `/login?plain=' + stamp;
      const normal = s.openTab(plainly, {});
      await loaded(normal, plainly);
      await until(() => PlacesUtils.history.hasVisits(plainly), 10000);
@@ -379,7 +387,9 @@ module.exports = [
     'private tabs: a download in one isn’t written in download history, and leaves the list as the tab closes',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
-     const url = '` + SIGN_IN + `/file.bin?' + Date.now();
+     const url = '` +
+      SIGN_IN +
+      `/file.bin?' + Date.now();
      const tab = s.openPrivately(url, {});
      const scope = tab.gtab.userContextId;
      const listed = async () => (await Mosaic.downloads.list({ scope })).find((d) => d.url === url);
@@ -427,7 +437,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: A sandbox\'s requests don\'t take or use Alt-Svc; a normal one\'s do',
+    "medium: A sandbox's requests don't take or use Alt-Svc; a normal one's do",
     `const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
      const sandbox = 990005;
@@ -446,7 +456,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: A sandbox\'s finished download has no source or referrer address in its Zone.Identifier',
+    "medium: A sandbox's finished download has no source or referrer address in its Zone.Identifier",
     `const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
      const sandbox = 990004;
@@ -953,7 +963,7 @@ module.exports = [
      expect(!(Store.instance.getState('sandboxes')?.ids ?? []).includes(id), 'not written again once read');`,
   ],
   [
-    'medium: sandboxes: the sites a private tab must forget (HSTS) are noted in mosaic-sandboxes.json, not mosaic.json (only its id there), and the file goes once there\'s nothing left to undo',
+    "medium: sandboxes: the sites a private tab must forget (HSTS) are noted in mosaic-sandboxes.json, not mosaic.json (only its id there), and the file goes once there's nothing left to undo",
     `const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const path = PathUtils.join(PathUtils.profileDir, 'mosaic-sandboxes.json');
@@ -985,7 +995,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: sandboxes: a site pref saved from before the crash, read after a sandbox has loaded the site again, is what\'s put back (not what the crash left)',
+    "medium: sandboxes: a site pref saved from before the crash, read after a sandbox has loaded the site again, is what's put back (not what the crash left)",
     `const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const site = 'adopt-check.example.org';
      const entry = { users: new Set([990003]), before: { 'browser.download.lastDir': '/leftover', 'spellcheck.lang': null }, changed: false };
@@ -1038,14 +1048,16 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a private window\'s tab from an extension starts in its sandbox',
+    "audit: a private window's tab from an extension starts in its sandbox",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const before = new Set(Mosaic.shells);
      let p = null;
      try {
      s.openKindWindow('private');
      await until(() => (p = [...Mosaic.shells].find((x) => !before.has(x) && x.shown && x.kind === 'private')), 20000);
-     const gtab = p.gBrowser.addTab('' + '` + SIGN_IN + `' + '/done?from-extension', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+     const gtab = p.gBrowser.addTab('' + '` +
+      SIGN_IN +
+      `' + '/done?from-extension', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
      expect(gtab.userContextId && gtab.userContextId === p.windowSandbox, 'opened outside the window’s sandbox: ' + gtab.userContextId);
      await wait(300);
      expect(gtab.isConnected, 'swapped for another tab after all');
@@ -1054,7 +1066,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a Firefox private window opens our new tab page, as a private tab\'s',
+    "audit: a Firefox private window opens our new tab page, as a private tab's",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      let w = null;
      try {
@@ -1070,7 +1082,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: sandboxes: a site\'s https-only noted by two sandboxes is forgotten only once both have ended',
+    "audit: low: sandboxes: a site's https-only noted by two sandboxes is forgotten only once both have ended",
     `const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const sss = Cc['@mozilla.org/ssservice;1'].getService(Ci.nsISiteSecurityService);
      const site = 'https://hsts-shared.pb-test';
@@ -1096,7 +1108,9 @@ module.exports = [
   [
     'sandboxes: a private tab’s cookies are the session’s (its answers’, made so before Firefox keeps them, and its page’s own), in memory only; the user’s own tabs’ cookies of the site stay as they were, with no cookie permission for it (Firefox keeps that for every container, and as it quits wipes the site and the domains above it: the user’s Google sign-in went so)',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const page = '` + SIGN_IN + `/pb-session-cookies';
+     const page = '` +
+      SIGN_IN +
+      `/pb-session-cookies';
      const names = ['pbAge', 'pbDate', 'pbGone', 'pbScript'];
      const of = (attrs) => Services.cookies.getCookiesFromHost('127.0.0.1', attrs).filter((c) => names.includes(c.name));
      const listed = (cookies) => cookies.map((c) => c.name + (c.isSession ? '' : ' (lasting)')).sort().join();

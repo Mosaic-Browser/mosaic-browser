@@ -54,7 +54,11 @@ export const part = {
     };
     const now = where(this.urlOf(tab));
     const pinned = where(Sidebar.site(siteOfPanel(this.sidebar.panel))?.url ?? "");
-    return { host: now?.host ?? "", pinned: pinned?.site ?? "", elsewhere: Boolean(now && pinned && now.site !== pinned.site) };
+    return {
+      host: now?.host ?? "",
+      pinned: pinned?.site ?? "",
+      elsewhere: Boolean(now && pinned && now.site !== pinned.site),
+    };
   },
 
   /**
@@ -81,13 +85,27 @@ export const part = {
       panel: this.sidebar.panel,
       panels: this.ownSidebarPanels(),
       sites: Sidebar.sites().map((s) => this.sidebarSiteSummary(s)),
-      site: site ? { ...this.navState(site), title: this.titleOf(site), loading: this.showsLoading(site), where: this.sidebarSiteWhere(site) } : null,
+      site: site
+        ? {
+            ...this.navState(site),
+            title: this.titleOf(site),
+            loading: this.showsLoading(site),
+            where: this.sidebarSiteWhere(site),
+          }
+        : null,
       elsewhere: this.sidebarShowsElsewhere(),
       // (Notes for the site of the page in front: its host, if it can have one.)
       host: Mosaic.notes.canKeep(host) ? host : "",
       pageUrl: focused ? this.urlOf(focused) : "",
       pageTitle: focused ? this.titleOf(focused) : "",
-      sizes: { rail: RAIL, header: HEADER, radius: RADIUS, gap: GAP, minWidth: Sidebar.MIN_WIDTH, maxWidth: Sidebar.MAX_WIDTH },
+      sizes: {
+        rail: RAIL,
+        header: HEADER,
+        radius: RADIUS,
+        gap: GAP,
+        minWidth: Sidebar.MIN_WIDTH,
+        maxWidth: Sidebar.MAX_WIDTH,
+      },
     });
   },
 
@@ -100,7 +118,9 @@ export const part = {
    *   sandbox, sleep }
    */
   sidebarSiteSummary(site) {
-    const tab = this.sidebarTabs.get(site.id) ?? (keptRunning(site) ? this.panelElsewhere(site.id)?.sidebarTabs.get(site.id) : null);
+    const tab =
+      this.sidebarTabs.get(site.id) ??
+      (keptRunning(site) ? this.panelElsewhere(site.id)?.sidebarTabs.get(site.id) : null);
     const title = tab ? (tab.gtab.label ?? "") : "";
     const count = BADGE.exec(title);
     const panel = site.kind === "panel";

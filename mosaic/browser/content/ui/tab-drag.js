@@ -73,7 +73,11 @@ const TabDrag = (() => {
    */
   function carriesLink(transfer) {
     const types = transfer ? [...transfer.types] : [];
-    return (types.includes('text/x-moz-url') || types.includes('text/uri-list')) && !types.includes('Files') && !types.includes('application/x-moz-tabbrowser-tab');
+    return (
+      (types.includes('text/x-moz-url') || types.includes('text/uri-list')) &&
+      !types.includes('Files') &&
+      !types.includes('application/x-moz-tabbrowser-tab')
+    );
   }
 
   /** A link dragged over the row has left it: its space closes up. */
@@ -90,7 +94,13 @@ const TabDrag = (() => {
    *
    * @returns {Element[]} the row's tabs, in order
    */
-  const tabsIn = () => [...list.children].filter((c) => (c.classList.contains('tab') || c.classList.contains('tab-group-label')) && !c.classList.contains('leaving') && !c.classList.contains('folded'));
+  const tabsIn = () =>
+    [...list.children].filter(
+      (c) =>
+        (c.classList.contains('tab') || c.classList.contains('tab-group-label')) &&
+        !c.classList.contains('leaving') &&
+        !c.classList.contains('folded'),
+    );
   /**
    * Whether `x` falls on `el`, from its left edge up to its right.
    *
@@ -372,7 +382,8 @@ const TabDrag = (() => {
     const own = ownTab(tabs);
     const previous = before ? tabs[tabs.indexOf(before) - 1] : tabs.at(-1);
     if (own && (before === own || previous === own)) return null;
-    if (own && dragInfo.tabGroup && own.dataset.labelOf && previous?.dataset.tabGroup === own.dataset.labelOf) return null;
+    if (own && dragInfo.tabGroup && own.dataset.labelOf && previous?.dataset.tabGroup === own.dataset.labelOf)
+      return null;
     return { before };
   }
 
@@ -406,7 +417,9 @@ const TabDrag = (() => {
     const r = el.getBoundingClientRect();
     if (!slot || !(slot.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return r;
     const shift =
-      slot.el.getBoundingClientRect().width + parseFloat(getComputedStyle(list).columnGap || 0) + parseFloat(getComputedStyle(slot.el).marginInlineEnd || 0);
+      slot.el.getBoundingClientRect().width +
+      parseFloat(getComputedStyle(list).columnGap || 0) +
+      parseFloat(getComputedStyle(slot.el).marginInlineEnd || 0);
     return new DOMRect(rtl() ? r.x + shift : r.x - shift, r.y, r.width, r.height);
   }
 
@@ -444,7 +457,8 @@ const TabDrag = (() => {
     if (slot && slot.before === point.before) return showGroup(slot, group);
     closeSlot();
     const el = document.createElement('div');
-    el.className = sections && dragInfo.pinned ? `tab-slot pinned${dragInfo.sandboxed ? ' sandboxed' : ''}` : 'tab-slot'; // the size of what's coming
+    el.className =
+      sections && dragInfo.pinned ? `tab-slot pinned${dragInfo.sandboxed ? ' sandboxed' : ''}` : 'tab-slot'; // the size of what's coming
     el.setAttribute('aria-hidden', 'true');
     list.insertBefore(el, point.before);
     el.getBoundingClientRect(); // open from nothing
@@ -556,7 +570,11 @@ const TabDrag = (() => {
     if (!el.dataset.labelOf) return el.dataset.id ?? null;
     if (!dragged || el.dataset.first !== dragged.el.dataset.id) return el.dataset.first ?? null;
     let next = el.nextElementSibling;
-    while (next && (!next.classList.contains('tab') || next === dragged.el || next.classList.contains('leaving') || !next.dataset.id)) next = next.nextElementSibling;
+    while (
+      next &&
+      (!next.classList.contains('tab') || next === dragged.el || next.classList.contains('leaving') || !next.dataset.id)
+    )
+      next = next.nextElementSibling;
     return next?.dataset.id ?? null;
   }
 

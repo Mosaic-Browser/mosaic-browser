@@ -38,7 +38,14 @@ const ARTWORK_BOX = 96; // px: the artwork as it's kept (shown at 40, sharp at 2
 const ARTWORK_BYTES = 2 * 1024 * 1024; // the most an artwork may be
 const ARTWORK_TIMEOUT = 8000; // ms
 export const SEEK = 10; // s: how far back and forward go (keep in sync with ui/media-rows.js)
-const EVENTS = ["activated", "deactivated", "metadatachange", "playbackstatechange", "supportedkeyschange", "audiblechange"];
+const EVENTS = [
+  "activated",
+  "deactivated",
+  "metadatachange",
+  "playbackstatechange",
+  "supportedkeyschange",
+  "audiblechange",
+];
 const TAB_EVENTS = ["TabClose", "TabRemotenessChange", "TabBrowserDiscarded", "TabBrowserInserted"];
 const SOUND = new Set(["soundplaying", "muted"]);
 
@@ -226,7 +233,12 @@ export const Media = {
         artwork: source ? this.artworkFor(source, url) : null,
         icon: shell.faviconOf(tab) || null,
         state: active ? (controller.isPlaying ? "playing" : "paused") : "none",
-        keys: { previous: supported.includes("previoustrack"), next: supported.includes("nexttrack"), back: supported.includes("seekbackward"), forward: supported.includes("seekforward") },
+        keys: {
+          previous: supported.includes("previoustrack"),
+          next: supported.includes("nexttrack"),
+          back: supported.includes("seekbackward"),
+          forward: supported.includes("seekforward"),
+        },
         volume: Number.isFinite(tab.volume) ? tab.volume : 1,
         muted: Boolean(gtab.muted),
         tor,
@@ -309,7 +321,12 @@ export const Media = {
   find(key) {
     const entry = this.list.find((e) => e.key === key);
     if (!entry) return null;
-    return this.tabs().find(({ shell, tab, site }) => shell.uid === entry.windowId && (entry.site ? site === entry.site : tab.id === entry.tabId)) ?? null;
+    return (
+      this.tabs().find(
+        ({ shell, tab, site }) =>
+          shell.uid === entry.windowId && (entry.site ? site === entry.site : tab.id === entry.tabId),
+      ) ?? null
+    );
   },
 
   /**

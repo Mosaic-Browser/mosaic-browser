@@ -117,7 +117,10 @@ export const part = {
     } catch {
       return undefined;
     }
-    if (!this.allowedPages.get(this.choicesOf(details))?.has(u.hostname.toLowerCase()) && this.verdict(Request.fromRawDetails({ url, type: "main_frame" })).block) {
+    if (
+      !this.allowedPages.get(this.choicesOf(details))?.has(u.hostname.toLowerCase()) &&
+      this.verdict(Request.fromRawDetails({ url, type: "main_frame" })).block
+    ) {
       this.dangerousPage(details.tabId, url, "listed");
       return { cancel: true };
     }

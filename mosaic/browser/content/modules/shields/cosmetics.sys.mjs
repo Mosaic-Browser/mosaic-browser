@@ -47,7 +47,8 @@ export const part = {
   cosmetics(url, dom = null, { keep = true, userContextId = 0, page = url } = {}) {
     // (A private tab's sandbox's blocked elements too: blockElement.)
     const own = this.sandboxElements.get(Number(userContextId) || 0)?.engine ?? null;
-    if ((!this.engine && !this.mine && !own) || !this.upFor(page, userContextId)) return { styles: "", scripts: [], extended: [], base: false };
+    if ((!this.engine && !this.mine && !own) || !this.upFor(page, userContextId))
+      return { styles: "", scripts: [], extended: [], base: false };
     const { hostname, domain } = parseDomain(url);
     if (!hostname) return { styles: "", scripts: [], extended: [], base: false };
     const { base = false, varies = false } = dom ? {} : this.hidingFor(url, hostname, domain);
@@ -80,7 +81,10 @@ export const part = {
       }),
     );
     const answer = {
-      styles: results.map((r) => r?.styles ?? "").filter(Boolean).join("\n"),
+      styles: results
+        .map((r) => r?.styles ?? "")
+        .filter(Boolean)
+        .join("\n"),
       scripts: dom ? [] : results.flatMap((r) => r?.scripts ?? []),
       extended: dom ? [] : results.flatMap((r) => r?.extended ?? []),
     };
@@ -122,7 +126,9 @@ export const part = {
       });
       // (Every page: its first, and one deep in it.)
       const origin = new URL(url).origin;
-      const pages = [`${origin}/`, `${origin}/pb-any/page?pb`].map((page) => Request.fromRawDetails({ url: page, hostname, domain, sourceDomain: "", sourceHostname: "", sourceUrl: "" }));
+      const pages = [`${origin}/`, `${origin}/pb-any/page?pb`].map((page) =>
+        Request.fromRawDetails({ url: page, hostname, domain, sourceDomain: "", sourceHostname: "", sourceUrl: "" }),
+      );
       const varies = matches.some(({ exception }) => exception && !pages.every((page) => exception.match(page)));
       return { base: allowGenericHides, varies };
     } catch {

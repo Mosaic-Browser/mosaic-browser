@@ -266,13 +266,17 @@ module.exports = [
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const boxes = Mosaic.sandboxes;
      const at = (part) => [...s.tabs.values()].filter((t) => s.urlOf(t).includes(part));
-     const principal = (id) => Services.scriptSecurityManager.createContentPrincipal(Services.io.newURI('` + SIGN_IN + `/login'), { userContextId: id });
+     const principal = (id) => Services.scriptSecurityManager.createContentPrincipal(Services.io.newURI('` +
+      SIGN_IN +
+      `/login'), { userContextId: id });
      const opened = [];
      let boxId = 0;
      try {
        const tab = s.newTopTab();
        opened.push(tab);
-       s.load(tab, '` + SIGN_IN + `/login?links');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/login?links');
        await until(() => s.urlOf(tab).includes('?links') && !tab.gtab.hasAttribute('busy'), 15000);
        const browser = tab.gtab.linkedBrowser;
        s.applyLayout();
@@ -291,7 +295,9 @@ module.exports = [
        expect(!s.pageTakesDrag(browser, {}), 'still taken by the page');
        // Let go at the right edge: a new pane there, in the sandbox the link came from.
        boxId = boxes.create().userContextId;
-       s.splitWithLink({ paneId: pane.id, side: 'right' }, { url: '` + SIGN_IN + `/login?dropped-beside', principal: principal(boxId), policyContainer: null, userContextId: boxId });
+       s.splitWithLink({ paneId: pane.id, side: 'right' }, { url: '` +
+      SIGN_IN +
+      `/login?dropped-beside', principal: principal(boxId), policyContainer: null, userContextId: boxId });
        const beside = await until(() => at('dropped-beside')[0], 10000).catch(() => expect(false, 'no tab with the link'));
        opened.push(beside);
        const group = s.groupForTab(tab.id);
@@ -305,7 +311,9 @@ module.exports = [
        // on it, its own always, and then nothing's let go); let go there, a new pane.
        const trusted = (type, target, px, py) => {
          const dt = new DataTransfer();
-         dt.setData('text/x-moz-url', '` + SIGN_IN + `/login?dropped-real\\nReal');
+         dt.setData('text/x-moz-url', '` +
+      SIGN_IN +
+      `/login?dropped-real\\nReal');
          const event = new DragEvent(type, { dataTransfer: dt, screenX: window.mozInnerScreenX + px, screenY: window.mozInnerScreenY + py, clientX: px, clientY: py, bubbles: true, cancelable: true });
          window.windowUtils.dispatchDOMEventViaPresShellForTesting(target, event);
          return event;
@@ -327,7 +335,9 @@ module.exports = [
        expect(catcher.hidden && s.groupForTab(real.id) === s.groupForTab(tab.id), 'not split in, or the catcher left behind');
        // The page's process handing the same drop back: not opened in the page as well.
        s.linkDrops.taken = { browser, at: Date.now() };
-       expect(browser.dropLinks(['` + SIGN_IN + `/login?handed-back', '', ''], principal(0)) === true, 'handed back, not taken');
+       expect(browser.dropLinks(['` +
+      SIGN_IN +
+      `/login?handed-back', '', ''], principal(0)) === true, 'handed back, not taken');
        await wait(800);
        expect(!at('handed-back').length && s.urlOf(tab).includes('?links'), 'opened again: ' + s.urlOf(tab));
        s.linkDrops.taken = null;
@@ -338,12 +348,16 @@ module.exports = [
        trusted('dragover', browser, middle.x + middle.width / 2, middle.y + middle.height / 2);
        expect(s.linkDrops.zone?.side === 'middle' && s.dropZone && !s.dropZone.hidden && s.linkDrops.catcher.hidden, 'the middle of a split’s pane not shown as where it goes: ' + s.linkDrops.zone?.side);
        s.hideLinkZone();
-       expect(browser.dropLinks(['` + SIGN_IN + `/login?dropped-middle', '', ''], principal(0)) === true, 'the middle’s link not taken');
+       expect(browser.dropLinks(['` +
+      SIGN_IN +
+      `/login?dropped-middle', '', ''], principal(0)) === true, 'the middle’s link not taken');
        const inPane = await until(() => at('dropped-middle')[0], 10000).catch(() => expect(false, 'no tab from the middle'));
        opened.push(inPane);
        const its = s.groupForTab(tab.id).layout.paneForTab(tab.id);
        expect(its.tabs.indexOf(inPane.id) === its.tabs.indexOf(tab.id) + 1 && s.urlOf(tab).includes('?links'), 'not a tab in that pane after the page, or the page replaced: ' + s.urlOf(tab));
-       s.load(tab, '` + SIGN_IN + `/login?links');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/login?links');
        await until(() => s.urlOf(tab).includes('?links'), 10000);
        // On a pane's row of tabs: its space opens; let go, a new tab in that pane.
        const paneId = s.groupForTab(tab.id).layout.paneForTab(tab.id).id;
@@ -351,14 +365,18 @@ module.exports = [
        const doc = await until(() => bar.view.frame.contentDocument?.getElementById('tabs-row') && bar.view.frame.contentDocument);
        const drag = (type, el) => {
          const dt = new doc.defaultView.DataTransfer();
-         dt.setData('text/x-moz-url', '` + SIGN_IN + `/login?dropped-row\\nRow');
+         dt.setData('text/x-moz-url', '` +
+      SIGN_IN +
+      `/login?dropped-row\\nRow');
          const box = el.getBoundingClientRect();
          el.dispatchEvent(new doc.defaultView.DragEvent(type, { dataTransfer: dt, clientX: box.x + box.width - 4, clientY: box.y + box.height / 2, bubbles: true, cancelable: true }));
        };
        const row = doc.getElementById('tabs-row');
        drag('dragover', row);
        await until(() => doc.querySelector('.tab-slot.open'), 3000).catch(() => expect(false, 'no space opened in the row'));
-       s.linkDrops.dropped = { url: '` + SIGN_IN + `/login?dropped-row', principal: principal(0), policyContainer: null, userContextId: 0, view: bar.view, at: Date.now() };
+       s.linkDrops.dropped = { url: '` +
+      SIGN_IN +
+      `/login?dropped-row', principal: principal(0), policyContainer: null, userContextId: 0, view: bar.view, at: Date.now() };
        drag('drop', row);
        const inRow = await until(() => at('dropped-row')[0], 10000).catch(() => expect(false, 'no tab from the row'));
        opened.push(inRow);
@@ -367,9 +385,13 @@ module.exports = [
        // On the strip: a new entry of its own.
        const strip = s.shellView.frame.contentDocument;
        const entries = s.groups.length;
-       s.linkDrops.dropped = { url: '` + SIGN_IN + `/login?dropped-strip', principal: principal(0), policyContainer: null, userContextId: 0, view: s.shellView, at: Date.now() };
+       s.linkDrops.dropped = { url: '` +
+      SIGN_IN +
+      `/login?dropped-strip', principal: principal(0), policyContainer: null, userContextId: 0, view: s.shellView, at: Date.now() };
        const dt = new strip.defaultView.DataTransfer();
-       dt.setData('text/x-moz-url', '` + SIGN_IN + `/login?dropped-strip\\nStrip');
+       dt.setData('text/x-moz-url', '` +
+      SIGN_IN +
+      `/login?dropped-strip\\nStrip');
        const zone = strip.getElementById('tabstrip');
        const box = zone.getBoundingClientRect();
        zone.dispatchEvent(new strip.defaultView.DragEvent('drop', { dataTransfer: dt, clientX: box.x + 4, clientY: box.y + box.height / 2, bubbles: true, cancelable: true }));
@@ -389,7 +411,9 @@ module.exports = [
      const ds = Cc['@mozilla.org/widget/dragservice;1'].getService(Ci.nsIDragService);
      let session = null;
      try {
-       s.load(tab, '` + SIGN_IN + `/drops-anywhere');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/drops-anywhere');
        await until(() => s.urlOf(tab).includes('drops-anywhere') && !tab.gtab.hasAttribute('busy'), 15000);
        const browser = tab.gtab.linkedBrowser;
        s.applyLayout();
@@ -439,7 +463,9 @@ module.exports = [
     'the new tab page’s shortcuts dragged out: a link Firefox lets go beside a page (the drag allows a link, not only a move); let go near the page’s edge, a new pane there with the shortcut’s site; over the shortcuts (this page’s or another’s) still moved, not copied; nothing dragged out of a saved split',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const home = Mosaic.home;
-     const url = '` + SIGN_IN + `/login?from-shortcut';
+     const url = '` +
+      SIGN_IN +
+      `/login?from-shortcut';
      home.saveShortcut({ url, name: 'Dragged out' });
      const shortcut = home.shortcuts().find((x) => x.url === url);
      const made = home.saveSplit({ tree: { dir: 'row', ratio: 0.5, a: 0, b: 1 }, name: 'pb not dragged', panes: [0, 1].map((n) => ({ tabs: [{ url: 'https://example.com/' + n, title: 'p' + n }], active: 0, sticky: false })) });

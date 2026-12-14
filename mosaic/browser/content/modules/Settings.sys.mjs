@@ -42,10 +42,18 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
-const { readRestTime, restTime } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/rest-times.sys.mjs");
-const { DEFAULT_DNS, DNS_GROUPS, DNS_PROVIDERS, dnsAddress, dnsProvider, dnsProviderAt } = ChromeUtils.importESModule("chrome://mosaic/content/modules/DnsProviders.sys.mjs");
-const { checksDnssec, computersChecksDnssec, pingComputersDns, pingDns } = ChromeUtils.importESModule("chrome://mosaic/content/modules/DnsPing.sys.mjs");
-const { COMMANDS, setCustomKeys, whyNot } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/commands.sys.mjs");
+const { readRestTime, restTime } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/core/rest-times.sys.mjs",
+);
+const { DEFAULT_DNS, DNS_GROUPS, DNS_PROVIDERS, dnsAddress, dnsProvider, dnsProviderAt } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/DnsProviders.sys.mjs",
+);
+const { checksDnssec, computersChecksDnssec, pingComputersDns, pingDns } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/DnsPing.sys.mjs",
+);
+const { COMMANDS, setCustomKeys, whyNot } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/core/commands.sys.mjs",
+);
 
 // Keyboard shortcuts the user's changed: { [command id]: [combo, ...] },
 // only those changed (core/commands.sys.mjs: setCustomKeys). And how the
@@ -53,17 +61,117 @@ const { COMMANDS, setCustomKeys, whyNot } = ChromeUtils.importESModule("chrome:/
 // settings.ftl); any not named here, under More.
 const SHORTCUTS = "shortcuts";
 const SHORTCUT_GROUPS = [
-  ["settings-shortcuts-tabs", ["new-tab", "new-window", "close-tab", "close-all-tabs", "reopen-closed-tab", "recently-closed", "save-session", "sessions", "new-workspace", "next-workspace", "previous-workspace", "rename-workspace", "delete-workspace", "next-tab", "previous-tab"]],
-  ["settings-shortcuts-splits", ["split-right", "split-down", "snap-layouts", "close-pane", "toggle-pane-bar", "equalize-panes", "focus-left", "focus-right", "focus-up", "focus-down", "toggle-scrollable-tabs"]],
-  ["settings-shortcuts-private", ["new-private-tab", "new-tor-tab", "new-sandbox-tab", "new-private-window", "new-tor-window", "new-sandbox-window", "sandbox-tab", "private-tab", "sandbox-beside", "private-beside", "tor-beside", "new-tor-circuit", "keep-sandbox", "rename-kept-sandbox", "delete-kept-sandbox"]],
-  ["settings-shortcuts-page", ["focus-address", "back", "forward", "reload", "hard-reload", "stop", "find", "find-next", "find-previous", "find-in-tabs", "find-in-tabs-next", "find-in-tabs-previous", "zoom-in", "zoom-out", "zoom-reset", "bookmark-page", "focus-prompt", "print", "devtools"]],
-  ["settings-shortcuts-browser", ["command-palette", "history", "downloads", "toggle-sidebar", "bookmarks", "toggle-bookmarks-bar", "extensions", "passwords", "addresses", "payment-methods", "import", "welcome", "settings", "clear-browsing-data", "toggle-gaming-mode", "quit"]],
+  [
+    "settings-shortcuts-tabs",
+    [
+      "new-tab",
+      "new-window",
+      "close-tab",
+      "close-all-tabs",
+      "reopen-closed-tab",
+      "recently-closed",
+      "save-session",
+      "sessions",
+      "new-workspace",
+      "next-workspace",
+      "previous-workspace",
+      "rename-workspace",
+      "delete-workspace",
+      "next-tab",
+      "previous-tab",
+    ],
+  ],
+  [
+    "settings-shortcuts-splits",
+    [
+      "split-right",
+      "split-down",
+      "snap-layouts",
+      "close-pane",
+      "toggle-pane-bar",
+      "equalize-panes",
+      "focus-left",
+      "focus-right",
+      "focus-up",
+      "focus-down",
+      "toggle-scrollable-tabs",
+    ],
+  ],
+  [
+    "settings-shortcuts-private",
+    [
+      "new-private-tab",
+      "new-tor-tab",
+      "new-sandbox-tab",
+      "new-private-window",
+      "new-tor-window",
+      "new-sandbox-window",
+      "sandbox-tab",
+      "private-tab",
+      "sandbox-beside",
+      "private-beside",
+      "tor-beside",
+      "new-tor-circuit",
+      "keep-sandbox",
+      "rename-kept-sandbox",
+      "delete-kept-sandbox",
+    ],
+  ],
+  [
+    "settings-shortcuts-page",
+    [
+      "focus-address",
+      "back",
+      "forward",
+      "reload",
+      "hard-reload",
+      "stop",
+      "find",
+      "find-next",
+      "find-previous",
+      "find-in-tabs",
+      "find-in-tabs-next",
+      "find-in-tabs-previous",
+      "zoom-in",
+      "zoom-out",
+      "zoom-reset",
+      "bookmark-page",
+      "focus-prompt",
+      "print",
+      "devtools",
+    ],
+  ],
+  [
+    "settings-shortcuts-browser",
+    [
+      "command-palette",
+      "history",
+      "downloads",
+      "toggle-sidebar",
+      "bookmarks",
+      "toggle-bookmarks-bar",
+      "extensions",
+      "passwords",
+      "addresses",
+      "payment-methods",
+      "import",
+      "welcome",
+      "settings",
+      "clear-browsing-data",
+      "toggle-gaming-mode",
+      "quit",
+    ],
+  ],
 ];
 const HOLD_KEYS_FOR = 2 * 60 * 1000; // ms at most that shortcuts are held off while the page takes new keys
 
 // The theme: Firefox's own built-in themes (the browser's look; sites are
 // asked for the same: layout.css.prefers-color-scheme.content-override 2).
-const THEMES = { system: "default-theme@mozilla.org", light: "firefox-compact-light@mozilla.org", dark: "firefox-compact-dark@mozilla.org" };
+const THEMES = {
+  system: "default-theme@mozilla.org",
+  light: "firefox-compact-light@mozilla.org",
+  dark: "firefox-compact-dark@mozilla.org",
+};
 const STARTUP = ["restore", "newtab"];
 // The mouse wheel over a tab's sound icon: how far each notch turns its
 // volume (percent), and the key held for it over a pane's tabs that scroll.
@@ -158,10 +266,38 @@ const ALSO_OFF = ["privacy.baselineFingerprintingProtection", "privacy.fingerpri
 // dangerous sites, downloads held back, cookies kept apart) is the same in
 // every one.
 const SECURITY_LEVELS = {
-  maximum: { shieldsEnabled: true, httpsOnly: true, googleSafeBrowsing: true, fingerprinting: "strict", secureDns: DEFAULT_DNS, dnsStrict: true },
-  balanced: { shieldsEnabled: true, httpsOnly: true, googleSafeBrowsing: true, fingerprinting: "standard", secureDns: DEFAULT_DNS, dnsStrict: false },
-  minimum: { shieldsEnabled: false, httpsOnly: false, googleSafeBrowsing: true, fingerprinting: "standard", secureDns: DEFAULT_DNS, dnsStrict: false },
-  none: { shieldsEnabled: false, httpsOnly: false, googleSafeBrowsing: false, fingerprinting: "off", secureDns: "off", dnsStrict: false },
+  maximum: {
+    shieldsEnabled: true,
+    httpsOnly: true,
+    googleSafeBrowsing: true,
+    fingerprinting: "strict",
+    secureDns: DEFAULT_DNS,
+    dnsStrict: true,
+  },
+  balanced: {
+    shieldsEnabled: true,
+    httpsOnly: true,
+    googleSafeBrowsing: true,
+    fingerprinting: "standard",
+    secureDns: DEFAULT_DNS,
+    dnsStrict: false,
+  },
+  minimum: {
+    shieldsEnabled: false,
+    httpsOnly: false,
+    googleSafeBrowsing: true,
+    fingerprinting: "standard",
+    secureDns: DEFAULT_DNS,
+    dnsStrict: false,
+  },
+  none: {
+    shieldsEnabled: false,
+    httpsOnly: false,
+    googleSafeBrowsing: false,
+    fingerprinting: "off",
+    secureDns: "off",
+    dnsStrict: false,
+  },
 };
 
 /**
@@ -180,7 +316,9 @@ const prefs = Services.prefs;
  */
 function fingerprintingChoice() {
   if (!prefs.getBoolPref(FINGERPRINTING_ON, true)) return "off";
-  return prefs.getStringPref("privacy.fingerprintingProtection.overrides", "") === STRICT_FINGERPRINTING ? "strict" : "standard";
+  return prefs.getStringPref("privacy.fingerprintingProtection.overrides", "") === STRICT_FINGERPRINTING
+    ? "strict"
+    : "standard";
 }
 
 /**
@@ -232,18 +370,37 @@ function secureDnsChoice() {
  */
 function sessionNotKept() {
   if (prefs.getBoolPref("browser.privatebrowsing.autostart", false)) return true;
-  return prefs.getBoolPref("privacy.sanitize.sanitizeOnShutdown", false) && prefs.getBoolPref("privacy.clearOnShutdown_v2.browsingHistoryAndDownloads", true);
+  return (
+    prefs.getBoolPref("privacy.sanitize.sanitizeOnShutdown", false) &&
+    prefs.getBoolPref("privacy.clearOnShutdown_v2.browsingHistoryAndDownloads", true)
+  );
 }
 
 // A shortcut's keys as the interface's language names them ("Strg" for
 // Ctrl in German), as menus have them (core/commands.sys.mjs: keyNames),
 // for the Keyboard shortcuts page: { Ctrl: "Strg", ... }.
 const KEY_NAMES = {
-  Ctrl: "menus-key-ctrl", Alt: "menus-key-alt", Shift: "menus-key-shift",
-  Left: "menus-key-left", Right: "menus-key-right", Up: "menus-key-up", Down: "menus-key-down", Home: "menus-key-home", End: "menus-key-end",
-  PageUp: "menus-key-page-up", PageDown: "menus-key-page-down", Insert: "menus-key-insert", Delete: "menus-key-delete", Backspace: "menus-key-backspace",
-  Enter: "menus-key-enter", Space: "menus-key-space", Tab: "menus-key-tab", Esc: "menus-key-esc",
-  NumpadAdd: "menus-key-numpad-add", NumpadSubtract: "menus-key-numpad-subtract", Numpad0: "menus-key-numpad-0",
+  Ctrl: "menus-key-ctrl",
+  Alt: "menus-key-alt",
+  Shift: "menus-key-shift",
+  Left: "menus-key-left",
+  Right: "menus-key-right",
+  Up: "menus-key-up",
+  Down: "menus-key-down",
+  Home: "menus-key-home",
+  End: "menus-key-end",
+  PageUp: "menus-key-page-up",
+  PageDown: "menus-key-page-down",
+  Insert: "menus-key-insert",
+  Delete: "menus-key-delete",
+  Backspace: "menus-key-backspace",
+  Enter: "menus-key-enter",
+  Space: "menus-key-space",
+  Tab: "menus-key-tab",
+  Esc: "menus-key-esc",
+  NumpadAdd: "menus-key-numpad-add",
+  NumpadSubtract: "menus-key-numpad-subtract",
+  Numpad0: "menus-key-numpad-0",
 };
 /**
  * Each key's name in the interface's language, by the name shortcuts have it
@@ -275,7 +432,10 @@ function registeredWithWindows() {
       browsers.open(root, "Software\\Clients\\StartMenuInternet", Ci.nsIWindowsRegKey.ACCESS_READ);
       for (let i = 0; i < browsers.childCount; i++) {
         try {
-          const command = browsers.openChild(`${browsers.getChildName(i)}\\shell\\open\\command`, Ci.nsIWindowsRegKey.ACCESS_READ);
+          const command = browsers.openChild(
+            `${browsers.getChildName(i)}\\shell\\open\\command`,
+            Ci.nsIWindowsRegKey.ACCESS_READ,
+          );
           try {
             if (command.readStringValue("").toLowerCase().includes(exe)) return true;
           } finally {
@@ -389,7 +549,25 @@ export const Settings = {
     });
     store().onChange(() => this.notify());
     lazy.Sandboxes.onChanged(() => this.notify()); // (a saved sandbox made, renamed or deleted: listed under Sites)
-    for (const branch of ["network.trr.", "intl.locale.requested", "dom.security.https_only_mode", "extensions.activeThemeID", "browser.startup.page", "browser.privatebrowsing.autostart", "privacy.sanitize.sanitizeOnShutdown", "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads", "browser.download.", "privacy.fingerprintingProtection", "browser.safebrowsing.phishing.enabled", "browser.safebrowsing.malware.enabled", "mosaic.torrents.", "mosaic.update.checkOnLaunch", "mosaic.tracking.", "layout.spellcheckDefault", "spellchecker.dictionary"]) {
+    for (const branch of [
+      "network.trr.",
+      "intl.locale.requested",
+      "dom.security.https_only_mode",
+      "extensions.activeThemeID",
+      "browser.startup.page",
+      "browser.privatebrowsing.autostart",
+      "privacy.sanitize.sanitizeOnShutdown",
+      "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads",
+      "browser.download.",
+      "privacy.fingerprintingProtection",
+      "browser.safebrowsing.phishing.enabled",
+      "browser.safebrowsing.malware.enabled",
+      "mosaic.torrents.",
+      "mosaic.update.checkOnLaunch",
+      "mosaic.tracking.",
+      "layout.spellcheckDefault",
+      "spellchecker.dictionary",
+    ]) {
       prefs.addObserver(branch, () => this.notify());
     }
     Services.obs.addObserver(() => this.notify(), "perm-changed");
@@ -429,13 +607,21 @@ export const Settings = {
         accents: lazy.Accent.presets(),
         downloadsPinned: Boolean(s.getSetting("downloadsPinned", false)),
         bookmarksBar: s.getSetting("bookmarksBar", true) === true,
-        screenshotButton: SCREENSHOT_PLACES.includes(s.getSetting("screenshotButton", "off")) ? s.getSetting("screenshotButton", "off") : "off", // (where: window/tools.mjs)
-        mediaControls: MEDIA_PLACES.includes(s.getSetting("mediaControls", "strip")) ? s.getSetting("mediaControls", "strip") : "strip", // (where: window/media.mjs)
-        buttonOrderChanged: Boolean(s.getSetting("buttonOrder.toolbar", null) || s.getSetting("buttonOrder.pane", null)),
+        screenshotButton: SCREENSHOT_PLACES.includes(s.getSetting("screenshotButton", "off"))
+          ? s.getSetting("screenshotButton", "off")
+          : "off", // (where: window/tools.mjs)
+        mediaControls: MEDIA_PLACES.includes(s.getSetting("mediaControls", "strip"))
+          ? s.getSetting("mediaControls", "strip")
+          : "strip", // (where: window/media.mjs)
+        buttonOrderChanged: Boolean(
+          s.getSetting("buttonOrder.toolbar", null) || s.getSetting("buttonOrder.pane", null),
+        ),
         startup: prefs.getIntPref("browser.startup.page", 3) === 3 ? "restore" : "newtab",
         sessionNotKept: sessionNotKept(),
         defaultBrowser: isDefault,
-        externalLinks: EXTERNAL_LINKS.includes(s.getSetting("externalLinks", "normal")) ? s.getSetting("externalLinks", "normal") : "normal", // (where links from other apps open: window/links.mjs)
+        externalLinks: EXTERNAL_LINKS.includes(s.getSetting("externalLinks", "normal"))
+          ? s.getSetting("externalLinks", "normal")
+          : "normal", // (where links from other apps open: window/links.mjs)
       },
       tabs: {
         restTabs: s.getSetting("restTabs", true),
@@ -465,12 +651,27 @@ export const Settings = {
         securityLevel: levelInForce(),
       },
       sidebar: lazy.Sidebar.settings(),
-      gaming: { ...lazy.Gaming.settings(), windows: Services.appinfo.OS === "WINNT", on: lazy.Gaming.state().on, active: lazy.Gaming.state().active, why: lazy.Gaming.state().why, program: lazy.Gaming.state().program }, // (Gaming.sys.mjs)
+      gaming: {
+        ...lazy.Gaming.settings(),
+        windows: Services.appinfo.OS === "WINNT",
+        on: lazy.Gaming.state().on,
+        active: lazy.Gaming.state().active,
+        why: lazy.Gaming.state().why,
+        program: lazy.Gaming.state().program,
+      }, // (Gaming.sys.mjs)
       shortcuts: this.shortcuts(),
       keyNames: keyNames(),
       sites: await lazy.Sites.siteSettings(),
       keptSandboxes: lazy.Sites.keptSandboxes(), // (listed under Site settings, each with the sites it's for)
-      languages: { ...(await lazy.Spelling.state()), display: { chosen: lazy.L10n.chosen(), current: lazy.L10n.current(), windows: lazy.L10n.windows(), locales: lazy.L10n.LOCALES } },
+      languages: {
+        ...(await lazy.Spelling.state()),
+        display: {
+          chosen: lazy.L10n.chosen(),
+          current: lazy.L10n.current(),
+          windows: lazy.L10n.windows(),
+          locales: lazy.L10n.LOCALES,
+        },
+      },
       adblock: await lazy.Shields.instance.state(),
       tracking: lazy.TrackingProtection.instance.state(),
       panels: { list: lazy.Panels.list(), templates: lazy.Panels.TEMPLATES },
@@ -555,7 +756,8 @@ export const Settings = {
         }
         if (value === "off") return prefs.setBoolPref(FINGERPRINTING_ON, false);
         prefs.clearUserPref(FINGERPRINTING_ON); // (on: the default)
-        if (value === "strict") return prefs.setStringPref("privacy.fingerprintingProtection.overrides", STRICT_FINGERPRINTING);
+        if (value === "strict")
+          return prefs.setStringPref("privacy.fingerprintingProtection.overrides", STRICT_FINGERPRINTING);
         return prefs.clearUserPref("privacy.fingerprintingProtection.overrides"); // (standard: the default)
       case "hibernateAfter":
       case "sleepAfter": {
@@ -657,7 +859,13 @@ export const Settings = {
     const named = new Set(SHORTCUT_GROUPS.flatMap(([, ids]) => ids));
     const shown = (c) => ({ id: c.id, title: c.title, keys: [...c.keys], defaults: [...c.defaultKeys] });
     const byId = new Map(COMMANDS.map((c) => [c.id, c]));
-    const groups = SHORTCUT_GROUPS.map(([name, ids]) => ({ name: lazy.L10n.t(name), commands: ids.map((id) => byId.get(id)).filter(Boolean).map(shown) }));
+    const groups = SHORTCUT_GROUPS.map(([name, ids]) => ({
+      name: lazy.L10n.t(name),
+      commands: ids
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .map(shown),
+    }));
     const more = COMMANDS.filter((c) => !named.has(c.id)).map(shown);
     if (more.length) groups.push({ name: lazy.L10n.t("settings-shortcuts-more"), commands: more });
     return groups.filter((g) => g.commands.length);
@@ -685,7 +893,8 @@ export const Settings = {
     const conflicts = [];
     for (const other of COMMANDS) {
       if (other === command) continue;
-      for (const combo of wanted) if (other.keys.includes(combo)) conflicts.push({ combo, id: other.id, title: other.title });
+      for (const combo of wanted)
+        if (other.keys.includes(combo)) conflicts.push({ combo, id: other.id, title: other.title });
     }
     if (conflicts.length && !take) return { conflicts };
     const custom = { ...store().getSetting(SHORTCUTS, {}) };
@@ -716,7 +925,8 @@ export const Settings = {
     // (One of ours by name: not "constructor", which every object has.)
     const chosen = Object.hasOwn(SECURITY_LEVELS, level) ? SECURITY_LEVELS[level] : null;
     if (!chosen) return false;
-    for (const key of ["shieldsEnabled", "httpsOnly", "googleSafeBrowsing", "fingerprinting", "secureDns"]) this.set(null, key, chosen[key]);
+    for (const key of ["shieldsEnabled", "httpsOnly", "googleSafeBrowsing", "fingerprinting", "secureDns"])
+      this.set(null, key, chosen[key]);
     if (chosen.secureDns !== "off") this.setDnsStrict(chosen.dnsStrict);
     lazy.Shields.instance.applyPreset(level);
     lazy.TrackingProtection.instance.applyPreset(level);
@@ -860,7 +1070,9 @@ export const Settings = {
       case "gaming-pick-program": {
         let program = String(a.program ?? "");
         if (type === "gaming-pick-program") {
-          program = await shell.pickFile(Ci.nsIFilePicker.modeOpen, lazy.L10n.t("settings-gaming-pick-title"), { filter: [lazy.L10n.t("settings-gaming-programs"), "*.exe"] });
+          program = await shell.pickFile(Ci.nsIFilePicker.modeOpen, lazy.L10n.t("settings-gaming-pick-title"), {
+            filter: [lazy.L10n.t("settings-gaming-programs"), "*.exe"],
+          });
           if (!program) return { cancelled: true };
         }
         const name = a.list === "left" ? lazy.Gaming.leaveOut(program) : lazy.Gaming.addGame(program);
@@ -905,7 +1117,9 @@ export const Settings = {
         return this.setShortcut(String(a.id ?? ""), a.keys, { take: a.take === true });
       case "shortcut-reset": {
         const command = COMMANDS.find((c) => c.id === String(a.id ?? ""));
-        return command ? this.setShortcut(command.id, command.defaultKeys, { take: true }) : { error: lazy.L10n.t("settings-shortcut-no-command") };
+        return command
+          ? this.setShortcut(command.id, command.defaultKeys, { take: true })
+          : { error: lazy.L10n.t("settings-shortcut-no-command") };
       }
       case "shortcuts-reset-all":
         store().setSetting(SHORTCUTS, null);
@@ -965,7 +1179,17 @@ export const Settings = {
       // made from one.
       case "panel-get": {
         const panel = lazy.Sidebar.panel(String(a.id ?? ""));
-        return panel ? { id: panel.id, title: panel.title, icon: panel.icon, keepRunning: panel.sleep === false, shown: panel.shown !== false, pageAccess: panel.pageAccess === true, ...(await lazy.Panels.source(panel.id)) } : null;
+        return panel
+          ? {
+              id: panel.id,
+              title: panel.title,
+              icon: panel.icon,
+              keepRunning: panel.sleep === false,
+              shown: panel.shown !== false,
+              pageAccess: panel.pageAccess === true,
+              ...(await lazy.Panels.source(panel.id)),
+            }
+          : null;
       }
       case "panel-save":
         return lazy.Panels.save({
@@ -984,17 +1208,24 @@ export const Settings = {
         const panel = lazy.Sidebar.panel(id);
         if (!panel) return { error: lazy.L10n.t("settings-panel-missing") };
         const name = `${panel.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || lazy.L10n.t("settings-panel-file-name")}.${lazy.Panels.FILE_EXTENSION}`;
-        const path = await shell.pickFile(Ci.nsIFilePicker.modeSave, lazy.L10n.t("settings-panel-export-title"), { name, filter: [lazy.L10n.t("settings-panel-file-type"), `*.${lazy.Panels.FILE_EXTENSION}`] });
+        const path = await shell.pickFile(Ci.nsIFilePicker.modeSave, lazy.L10n.t("settings-panel-export-title"), {
+          name,
+          filter: [lazy.L10n.t("settings-panel-file-type"), `*.${lazy.Panels.FILE_EXTENSION}`],
+        });
         return path ? lazy.Panels.exportTo(id, path) : { cancelled: true };
       }
       case "panel-import": {
-        const path = await shell.pickFile(Ci.nsIFilePicker.modeOpen, lazy.L10n.t("settings-panel-import-title"), { filter: [lazy.L10n.t("settings-panel-file-type"), `*.${lazy.Panels.FILE_EXTENSION}`] });
+        const path = await shell.pickFile(Ci.nsIFilePicker.modeOpen, lazy.L10n.t("settings-panel-import-title"), {
+          filter: [lazy.L10n.t("settings-panel-file-type"), `*.${lazy.Panels.FILE_EXTENSION}`],
+        });
         return path ? lazy.Panels.importFrom(path) : { cancelled: true };
       }
       case "panel-delete":
         return lazy.Panels.remove(String(a.id ?? ""));
       case "panel-shown":
-        return lazy.Sidebar.updatePanel(String(a.id ?? ""), { shown: a.shown === true }) ? { ok: true } : { error: lazy.L10n.t("settings-panel-missing") };
+        return lazy.Sidebar.updatePanel(String(a.id ?? ""), { shown: a.shown === true })
+          ? { ok: true }
+          : { error: lazy.L10n.t("settings-panel-missing") };
       case "panel-open": {
         const id = String(a.id ?? "");
         if (!lazy.Sidebar.panel(id)) return { error: lazy.L10n.t("settings-panel-missing") };

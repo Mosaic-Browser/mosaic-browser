@@ -9,7 +9,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'the bookmarks bar: under the toolbar, the pages starting below it; the "Bookmarks bar" folder\'s bookmarks and folders on it (a hint with none), "Bookmarks" a folder at its end; a bookmark clicked opens in the tab in front, with Ctrl in a new one behind; a folder opens a menu of what\'s in it; those that don\'t fit go into a menu at its end, one of them opened from it with the middle button in a new tab behind, and right-clicked for its own menu over it (Esc, or a press on the folder\'s menu, putting away only that one; what\'s chosen in it done to that bookmark); one moved before another; the page in front added from its menu; put away in a split, and by its command (the pages moving up), and back',
+    "the bookmarks bar: under the toolbar, the pages starting below it; the \"Bookmarks bar\" folder's bookmarks and folders on it (a hint with none), \"Bookmarks\" a folder at its end; a bookmark clicked opens in the tab in front, with Ctrl in a new one behind; a folder opens a menu of what's in it; those that don't fit go into a menu at its end, one of them opened from it with the middle button in a new tab behind, and right-clicked for its own menu over it (Esc, or a press on the folder's menu, putting away only that one; what's chosen in it done to that bookmark); one moved before another; the page in front added from its menu; put away in a split, and by its command (the pages moving up), and back",
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
      const { Bookmarks } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Bookmarks.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
@@ -191,9 +191,11 @@ module.exports = [
      expect(!(await firefoxFolder()), 'a new profile has Firefox’s folder');`,
   ],
   [
-    'audit: bookmarks: the star twice quickly makes one bookmark; its Remove takes every bookmark of the page; the star\'s cache stays small',
+    "audit: bookmarks: the star twice quickly makes one bookmark; its Remove takes every bookmark of the page; the star's cache stays small",
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
-     const url = '' + '` + SIGN_IN + `' + '/?pb-star-twice';
+     const url = '' + '` +
+      SIGN_IN +
+      `' + '/?pb-star-twice';
      const count = async () => {
      let n = 0;
      await PlacesUtils.bookmarks.fetch({ url }, () => n++);
@@ -226,7 +228,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: bookmarks exported where they can\'t be saved: the dialog says so in our words, with the file\'s name, not Firefox\'s error',
+    "audit: bookmarks exported where they can't be saved: the dialog says so in our words, with the file's name, not Firefox's error",
     `const own = (k) => Object.prototype.hasOwnProperty.call(s, k);
      const had = { pick: own('pickFile'), ask: own('ask') };
      let asked = null;

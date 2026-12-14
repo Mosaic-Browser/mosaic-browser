@@ -96,7 +96,8 @@ export const part = {
     // (A sign-in the vault has whose password changed since the backup, or
     // when it did, stays as it is: Firefox would put the backup's back.)
     const vault = new Map();
-    for (const login of await Services.logins.getAllLogins()) vault.set(login.guid, login.QueryInterface(Ci.nsILoginMetaInfo));
+    for (const login of await Services.logins.getAllLogins())
+      vault.set(login.guid, login.QueryInterface(Ci.nsILoginMetaInfo));
     let newer = 0;
     const datas = [...records]
       .filter(([id, login]) => {
@@ -130,7 +131,12 @@ export const part = {
       const all = await Services.logins.getAllLogins();
       for (const [, login] of coded) {
         const username = field(login.encryptedUsername);
-        const here = all.find((l) => l.origin === login.hostname && l.username === username && (l.httpRealm ?? null) === (login.httpRealm ?? null));
+        const here = all.find(
+          (l) =>
+            l.origin === login.hostname &&
+            l.username === username &&
+            (l.httpRealm ?? null) === (login.httpRealm ?? null),
+        );
         const record = here && this.recordOf(here.guid);
         if (!record || record[CODE]) continue;
         try {
@@ -141,6 +147,12 @@ export const part = {
       this.changed();
     }
     const count = (result) => rows.filter((row) => row.result === result).length;
-    return { added: count("added"), modified: count("modified"), same: count("no_change") + newer, errors: rows.filter((row) => String(row.result).startsWith("error")).length, ...autofill };
+    return {
+      added: count("added"),
+      modified: count("modified"),
+      same: count("no_change") + newer,
+      errors: rows.filter((row) => String(row.result).startsWith("error")).length,
+      ...autofill,
+    };
   },
 };

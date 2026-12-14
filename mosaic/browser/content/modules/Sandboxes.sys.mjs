@@ -127,7 +127,11 @@ const INTERACTIONS_AFTER = 2000;
 const WIPED_AGAIN_AFTER = 10 * 1000; // ms after a sandbox ends that what's kept in it is wiped once more: what its pages' processes wrote as they wound down
 const PRIVATE_SHARED = "mosaic:private"; // (Services.ppmm.sharedData: { contexts: [userContextId, ...] } of private tabs' sandboxes)
 // The loads a site's noted for them by (its pages, and what's saved from it).
-const SITE_LOADS = [Ci.nsIContentPolicy.TYPE_DOCUMENT, Ci.nsIContentPolicy.TYPE_SUBDOCUMENT, Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD];
+const SITE_LOADS = [
+  Ci.nsIContentPolicy.TYPE_DOCUMENT,
+  Ci.nsIContentPolicy.TYPE_SUBDOCUMENT,
+  Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+];
 
 /**
  * Firefox's site security service: what keeps sites' "https only from now on"
@@ -253,7 +257,8 @@ export const Sandboxes = {
     for (const window of Services.wm.getEnumerator("navigator:browser")) {
       if (window.closed || !window.gBrowser) continue;
       const tabs = window.gBrowser.tabs.filter((t) => this.former.has(t.userContextId));
-      for (const tab of tabs) window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
+      for (const tab of tabs)
+        window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
     }
     for (const userContextId of this.former) {
       this.remove(userContextId);
@@ -291,7 +296,9 @@ export const Sandboxes = {
     } catch (error) {
       console.error("Mosaic Browser: sandboxes left from before", error);
     }
-    const formerIds = [...new Set([...this.former, ...ids.map(Number)])].filter((id) => id && !this.live.has(id) && !this.keptOf(id));
+    const formerIds = [...new Set([...this.former, ...ids.map(Number)])].filter(
+      (id) => id && !this.live.has(id) && !this.keptOf(id),
+    );
     // (One written down whose container isn't there: ended last time, what
     // came for it after its wipe still kept; or its container never written
     // by Firefox before a crash, its number about to be another's. Wiped too.)
@@ -389,19 +396,32 @@ export const Sandboxes = {
       const store = lazy.Store.instance;
       // (Those ended this session too: wiped once more as the next starts.)
       const ids = [...new Set([...this.live.keys(), ...this.former, ...this.ended.keys()])];
-      if (!store.unread && JSON.stringify(store.getState(SAVED, null)) !== JSON.stringify({ ids })) store.setState(SAVED, { ids });
+      if (!store.unread && JSON.stringify(store.getState(SAVED, null)) !== JSON.stringify({ ids }))
+        store.setState(SAVED, { ids });
     } catch (error) {
       console.error("Mosaic Browser: writing down the sandboxes", error);
     }
     if (!this.tracesRead) return;
-    const hsts = Object.fromEntries([...this.hsts].filter(([, sites]) => sites.size).map(([userContextId, sites]) => [userContextId, [...sites.values()]]));
-    const prefs = Object.fromEntries([...this.sitePrefs].filter(([, entry]) => entry.changed && entry.before).map(([site, entry]) => [site, entry.before]));
+    const hsts = Object.fromEntries(
+      [...this.hsts]
+        .filter(([, sites]) => sites.size)
+        .map(([userContextId, sites]) => [userContextId, [...sites.values()]]),
+    );
+    const prefs = Object.fromEntries(
+      [...this.sitePrefs]
+        .filter(([, entry]) => entry.changed && entry.before)
+        .map(([site, entry]) => [site, entry.before]),
+    );
     const traces = Object.keys(hsts).length || Object.keys(prefs).length ? JSON.stringify({ hsts, prefs }) : null;
     if (traces === this.tracesOnDisk) return;
     this.tracesOnDisk = traces;
     const path = PathUtils.join(PathUtils.profileDir, TRACES);
     this.tracesWritten = this.tracesWritten
-      .then(() => (traces ? IOUtils.writeUTF8(path, traces, { tmpPath: path + ".tmp" }) : IOUtils.remove(path, { ignoreAbsent: true })))
+      .then(() =>
+        traces
+          ? IOUtils.writeUTF8(path, traces, { tmpPath: path + ".tmp" })
+          : IOUtils.remove(path, { ignoreAbsent: true }),
+      )
       .catch((error) => {
         if (this.tracesOnDisk === traces) this.tracesOnDisk = undefined;
         console.error("Mosaic Browser: writing down the sandboxes' traces", error);
@@ -452,7 +472,9 @@ export const Sandboxes = {
     // (Which are private tabs', Tor's among them, for their pages' processes:
     // actors/MosaicPageChild.sys.mjs, privateProof.)
     try {
-      Services.ppmm.sharedData.set(PRIVATE_SHARED, { contexts: [...this.live.values()].filter((s) => s.private).map((s) => s.userContextId) });
+      Services.ppmm.sharedData.set(PRIVATE_SHARED, {
+        contexts: [...this.live.values()].filter((s) => s.private).map((s) => s.userContextId),
+      });
       Services.ppmm.sharedData.flush();
     } catch {}
     for (const listener of this.listeners) {
@@ -492,7 +514,13 @@ export const Sandboxes = {
           const { userContextId } = identity;
           if (!name.startsWith(KEPT_NAME) || this.live.has(userContextId)) continue;
           const colorName = identity.color in KEPT_COLORS ? identity.color : "turquoise";
-          this.keptById.set(userContextId, { userContextId, name: name.slice(KEPT_NAME.length), color: KEPT_COLORS[colorName], colorName, kept: true });
+          this.keptById.set(userContextId, {
+            userContextId,
+            name: name.slice(KEPT_NAME.length),
+            color: KEPT_COLORS[colorName],
+            colorName,
+            kept: true,
+          });
         }
       } catch (error) {
         console.error("Mosaic Browser: the kept sandboxes", error);
@@ -568,7 +596,8 @@ export const Sandboxes = {
     name = tidyName(name);
     if (!sandbox || sandbox.private || sandbox.tor || !name || !this.canKeepMore()) return null;
     try {
-      if (!lazy.ContextualIdentityService.update(userContextId, KEPT_NAME + name, "fence", this.keptColor())) return null;
+      if (!lazy.ContextualIdentityService.update(userContextId, KEPT_NAME + name, "fence", this.keptColor()))
+        return null;
     } catch (error) {
       console.error("Mosaic Browser: keeping a sandbox", error);
       return null;
@@ -632,7 +661,8 @@ export const Sandboxes = {
     if (!kept) return false;
     for (const window of Services.wm.getEnumerator("navigator:browser")) {
       if (window.closed || !window.gBrowser) continue;
-      for (const tab of window.gBrowser.tabs.filter((t) => t.userContextId === kept.userContextId)) window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
+      for (const tab of window.gBrowser.tabs.filter((t) => t.userContextId === kept.userContextId))
+        window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
     }
     this.ended.set(kept.userContextId, null);
     this.remove(kept.userContextId);
@@ -706,7 +736,12 @@ export const Sandboxes = {
   ours(userContextId, name) {
     // (A kept sandbox too: an extension renaming or removing its container
     // would let go of its sign-ins.)
-    return this.isSandbox(userContextId) || named(name) || String(name ?? "").startsWith(KEPT_NAME) || Boolean(this.keptOf(userContextId));
+    return (
+      this.isSandbox(userContextId) ||
+      named(name) ||
+      String(name ?? "").startsWith(KEPT_NAME) ||
+      Boolean(this.keptOf(userContextId))
+    );
   },
 
   /**
@@ -762,14 +797,17 @@ export const Sandboxes = {
         if (win.selected > i) win.selected--; // (1 and up)
       }
       if (win && !tabs.length) win.selected = 0;
-      if (Array.isArray(win?._closedTabs)) win._closedTabs = win._closedTabs.filter((closed) => !sandboxed(closed?.state));
+      if (Array.isArray(win?._closedTabs))
+        win._closedTabs = win._closedTabs.filter((closed) => !sandboxed(closed?.state));
     };
     for (const win of state?.windows ?? []) fromWindow(win);
     for (const win of state?._closedWindows ?? []) fromWindow(win);
     // (Nor a sandbox's cookies: Firefox keeps its session cookies there,
     // its own for each container.)
-    if (Array.isArray(state?.cookies)) state.cookies = state.cookies.filter((cookie) => !this.wasSandbox(cookie?.originAttributes?.userContextId));
-    if (Array.isArray(state?._closedWindows)) state._closedWindows = state._closedWindows.filter((win) => win.tabs?.length);
+    if (Array.isArray(state?.cookies))
+      state.cookies = state.cookies.filter((cookie) => !this.wasSandbox(cookie?.originAttributes?.userContextId));
+    if (Array.isArray(state?._closedWindows))
+      state._closedWindows = state._closedWindows.filter((win) => win.tabs?.length);
   },
 
   /**
@@ -783,7 +821,11 @@ export const Sandboxes = {
       const receive = FormHistoryParent.prototype.receiveMessage;
       const sandboxes = this;
       FormHistoryParent.prototype.receiveMessage = function (message) {
-        if (message?.name === "FormHistory:FormSubmitEntries" && sandboxes.isSandbox(this.browsingContext?.originAttributes?.userContextId)) return undefined;
+        if (
+          message?.name === "FormHistory:FormSubmitEntries" &&
+          sandboxes.isSandbox(this.browsingContext?.originAttributes?.userContextId)
+        )
+          return undefined;
         return receive.call(this, message);
       };
     } catch (error) {
@@ -808,7 +850,11 @@ export const Sandboxes = {
       const receive = AutoCompleteParent.prototype.receiveMessage;
       const sandboxes = this;
       AutoCompleteParent.prototype.receiveMessage = function (message) {
-        if (message?.name === "AutoComplete:StartSearch" && sandboxes.isPrivate(this.browsingContext?.originAttributes?.userContextId)) return Promise.resolve([]);
+        if (
+          message?.name === "AutoComplete:StartSearch" &&
+          sandboxes.isPrivate(this.browsingContext?.originAttributes?.userContextId)
+        )
+          return Promise.resolve([]);
         return receive.call(this, message);
       };
     } catch (error) {
@@ -829,7 +875,10 @@ export const Sandboxes = {
       for (const name of ["addDownloadToHistory", "updateMetaData"]) {
         const firefox = history[name];
         if (typeof firefox !== "function") throw new Error(`no ${name}`);
-        history[name] = (download, ...rest) => (this.wasSandbox(download?.source?.userContextId) ? Promise.resolve() : firefox.call(history, download, ...rest));
+        history[name] = (download, ...rest) =>
+          this.wasSandbox(download?.source?.userContextId)
+            ? Promise.resolve()
+            : firefox.call(history, download, ...rest);
       }
     } catch (error) {
       console.error("Mosaic Browser: keeping sandboxes out of download history", error);
@@ -883,7 +932,10 @@ export const Sandboxes = {
         if (!sandboxes.wasSandbox(download?.source?.userContextId)) return firefox.call(this, download);
         // (Private to it, but not opened from a temporary file, made read-only: it's where it was saved.)
         const source = Object.create(download.source, { isPrivate: { value: true } });
-        return firefox.call(this, Object.create(download, { source: { value: source }, launchWhenSucceeded: { value: false } }));
+        return firefox.call(
+          this,
+          Object.create(download, { source: { value: source }, launchWhenSucceeded: { value: false } }),
+        );
       };
     } catch (error) {
       console.error("Mosaic Browser: keeping sandboxes' addresses off their downloads", error);
@@ -904,11 +956,41 @@ export const Sandboxes = {
     try {
       const transfer = lazy.DownloadLegacyTransfer.prototype;
       const firefox = transfer.init;
-      if (typeof firefox !== "function" || typeof transfer._nsITransferInitInternal !== "function") throw new Error("no nsITransfer.init");
-      transfer.init = function (source, original, target, name, mime, start, temp, cancelable, isPrivate, classification, referrer, openList, filesFolder) {
+      if (typeof firefox !== "function" || typeof transfer._nsITransferInitInternal !== "function")
+        throw new Error("no nsITransfer.init");
+      transfer.init = function (
+        source,
+        original,
+        target,
+        name,
+        mime,
+        start,
+        temp,
+        cancelable,
+        isPrivate,
+        classification,
+        referrer,
+        openList,
+        filesFolder,
+      ) {
         const userContextId = sandboxes.saveFor(source?.spec, original?.spec) || sandboxes.saveInFront();
         if (!userContextId) return firefox.apply(this, arguments);
-        return this._nsITransferInitInternal(source, original, target, name, mime, start, temp, cancelable, isPrivate, classification, referrer, openList, filesFolder, userContextId);
+        return this._nsITransferInitInternal(
+          source,
+          original,
+          target,
+          name,
+          mime,
+          start,
+          temp,
+          cancelable,
+          isPrivate,
+          classification,
+          referrer,
+          openList,
+          filesFolder,
+          userContextId,
+        );
       };
     } catch (error) {
       console.error("Mosaic Browser: keeping saves in their sandboxes", error);
@@ -926,18 +1008,24 @@ export const Sandboxes = {
    */
   keepScreenshotsInSandboxes() {
     try {
-      const { ScreenshotsUtils } = ChromeUtils.importESModule("moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs");
+      const { ScreenshotsUtils } = ChromeUtils.importESModule(
+        "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
+      );
       const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
       const saving = []; // the screenshots being saved now: { url, userContextId }, each one's picture and its tab's sandbox
       const create = Downloads.createDownload;
       Downloads.createDownload = (properties) => {
         const shot = saving.find((s) => s.url === properties?.source?.url);
-        return create.call(Downloads, shot ? { ...properties, source: { ...properties.source, userContextId: shot.userContextId } } : properties);
+        return create.call(
+          Downloads,
+          shot ? { ...properties, source: { ...properties.source, userContextId: shot.userContextId } } : properties,
+        );
       };
       const download = ScreenshotsUtils.downloadScreenshot;
       ScreenshotsUtils.downloadScreenshot = async function (title, blobURL, browser, ...rest) {
         const userContextId = Number(browser?.browsingContext?.originAttributes?.userContextId) || 0;
-        if (!blobURL || !userContextId || !Sandboxes.isSandbox(userContextId)) return download.call(this, title, blobURL, browser, ...rest);
+        if (!blobURL || !userContextId || !Sandboxes.isSandbox(userContextId))
+          return download.call(this, title, blobURL, browser, ...rest);
         const shot = { url: blobURL, userContextId };
         saving.push(shot);
         try {
@@ -977,7 +1065,9 @@ export const Sandboxes = {
    */
   saveFor(url, original) {
     const now = Date.now();
-    const at = (this.saves ?? []).findIndex((s) => now - s.at < SAVE_NOTED_FOR && (s.url === url || s.url === original));
+    const at = (this.saves ?? []).findIndex(
+      (s) => now - s.at < SAVE_NOTED_FOR && (s.url === url || s.url === original),
+    );
     if (at === -1) return 0;
     return this.saves.splice(at, 1)[0].userContextId;
   },
@@ -1017,11 +1107,14 @@ export const Sandboxes = {
     try {
       const data = await IOUtils.readJSON(path);
       if (!Array.isArray(data?.list)) return;
-      const dropped = data.list.filter((d) => this.isSandbox(d?.source?.userContextId) || this.leftOver(d?.source?.userContextId));
+      const dropped = data.list.filter(
+        (d) => this.isSandbox(d?.source?.userContextId) || this.leftOver(d?.source?.userContextId),
+      );
       if (!dropped.length) return;
       data.list = data.list.filter((d) => !dropped.includes(d));
       for (const d of dropped) {
-        if (typeof d?.target?.partFilePath === "string") await IOUtils.remove(d.target.partFilePath, { ignoreAbsent: true }).catch(() => {});
+        if (typeof d?.target?.partFilePath === "string")
+          await IOUtils.remove(d.target.partFilePath, { ignoreAbsent: true }).catch(() => {});
       }
       await IOUtils.writeJSON(path, data, { tmpPath: path + ".tmp" });
     } catch (error) {
@@ -1069,7 +1162,11 @@ export const Sandboxes = {
    *   over http(s) is noted
    */
   noteSite(userContextId, channel) {
-    if (!SITE_LOADS.includes(channel.loadInfo?.externalContentPolicyType) || !(channel.URI.schemeIs("https") || channel.URI.schemeIs("http"))) return;
+    if (
+      !SITE_LOADS.includes(channel.loadInfo?.externalContentPolicyType) ||
+      !(channel.URI.schemeIs("https") || channel.URI.schemeIs("http"))
+    )
+      return;
     const site = contentPrefs().extractDomain(channel.URI.spec);
     let entry = this.sitePrefs.get(site);
     if (!entry) {
@@ -1171,7 +1268,9 @@ export const Sandboxes = {
    * @param {() => Promise<void>} job
    */
   afterSitePrefs(job) {
-    this.sitePrefsDone = this.sitePrefsDone.then(job).catch((error) => console.error("Mosaic Browser: sandboxes' sites' prefs", error));
+    this.sitePrefsDone = this.sitePrefsDone
+      .then(job)
+      .catch((error) => console.error("Mosaic Browser: sandboxes' sites' prefs", error));
   },
 
   /**
@@ -1202,7 +1301,13 @@ export const Sandboxes = {
     // closed tabs bring it back, into it.)
     if (url && /^https?:/.test(url) && !sandbox.private) {
       // (Its kind too: one with Tor opens again with Tor.)
-      this.closed.push({ url, closedAt: Date.now(), userContextId, private: Boolean(sandbox.private), tor: Boolean(sandbox.tor) });
+      this.closed.push({
+        url,
+        closedAt: Date.now(),
+        userContextId,
+        private: Boolean(sandbox.private),
+        tor: Boolean(sandbox.tor),
+      });
       if (this.closed.length > CLOSED_KEPT) this.closed.shift();
     }
     this.endSoon();
@@ -1251,7 +1356,9 @@ export const Sandboxes = {
       this.forgetSiteSecurity(userContextId);
       this.sitePrefsEnded(userContextId);
       this.save();
-      lazy.DownloadsList.instance.sandboxEnded(userContextId).catch((error) => console.error("Mosaic Browser: a sandbox's downloads", error));
+      lazy.DownloadsList.instance
+        .sandboxEnded(userContextId)
+        .catch((error) => console.error("Mosaic Browser: a sandbox's downloads", error));
       if (sandbox.tor) lazy.Tor.release(userContextId);
       this.changed();
     }
@@ -1290,7 +1397,8 @@ export const Sandboxes = {
     // too; Firefox's clearing of a container leaves it.)
     try {
       const gmp = Cc["@mozilla.org/gecko-media-plugin-service;1"].getService(Ci.mozIGeckoMediaPluginChromeService);
-      for (const [site, entry] of this.sitePrefs) if (entry.users.has(userContextId)) gmp.forgetThisSite(site, JSON.stringify({ userContextId }));
+      for (const [site, entry] of this.sitePrefs)
+        if (entry.users.has(userContextId)) gmp.forgetThisSite(site, JSON.stringify({ userContextId }));
     } catch (error) {
       console.error("Mosaic Browser: a sandbox's protected content", error);
     }
@@ -1340,7 +1448,9 @@ export const Sandboxes = {
       }
       if (oldest === Infinity) return;
       // (In microseconds, as Firefox's own clearing gives it.)
-      Cc["@mozilla.org/mediaManagerService;1"].getService(Ci.nsIMediaManagerService).sanitizeDeviceIds(oldest * 1000000);
+      Cc["@mozilla.org/mediaManagerService;1"]
+        .getService(Ci.nsIMediaManagerService)
+        .sanitizeDeviceIds(oldest * 1000000);
     } catch (error) {
       console.error("Mosaic Browser: forgetting sandboxes' sites' devices", error);
     }
@@ -1371,7 +1481,12 @@ export const Sandboxes = {
         // "&userContextId=N" after another attribute; and maybe more after.)
         await db.execute(
           "DELETE FROM moz_origin_interactions WHERE origin LIKE :a ESCAPE '\\' OR origin LIKE :b ESCAPE '\\' OR origin LIKE :c ESCAPE '\\' OR origin LIKE :d ESCAPE '\\'",
-          { a: `%^userContextId=${n}`, b: `%&userContextId=${n}`, c: `%^userContextId=${n}&%`, d: `%&userContextId=${n}&%` }
+          {
+            a: `%^userContextId=${n}`,
+            b: `%&userContextId=${n}`,
+            c: `%^userContextId=${n}&%`,
+            d: `%&userContextId=${n}&%`,
+          },
         );
       }
     } catch (error) {
@@ -1409,9 +1524,12 @@ export const Sandboxes = {
       const lasting = attributes.filter((attribute) => ["expires", "max-age"].includes(name(attribute)));
       if (!lasting.length) return line;
       // (Max-Age, if a number, over Expires: RFC 6265 5.3.)
-      const maxAge = lasting.map(value).find((_, i) => name(lasting[i]) === "max-age" && /^-?\d+$/.test(value(lasting[i])));
+      const maxAge = lasting
+        .map(value)
+        .find((_, i) => name(lasting[i]) === "max-age" && /^-?\d+$/.test(value(lasting[i])));
       const expires = lasting.find((attribute) => name(attribute) === "expires");
-      const deletes = maxAge !== undefined ? Number(maxAge) <= 0 : Boolean(expires) && Date.parse(value(expires)) <= now;
+      const deletes =
+        maxAge !== undefined ? Number(maxAge) <= 0 : Boolean(expires) && Date.parse(value(expires)) <= now;
       if (deletes) return line;
       return [pair, ...attributes.filter((attribute) => !lasting.includes(attribute))].join(";");
     });
@@ -1434,7 +1552,20 @@ export const Sandboxes = {
   sessionCookie(cookie) {
     if (cookie.isSession || !this.live.get(Number(cookie.originAttributes?.userContextId) || 0)?.private) return;
     try {
-      Services.cookies.add(cookie.host, cookie.path, cookie.name, cookie.value, cookie.isSecure, cookie.isHttpOnly, true, cookie.expiry, cookie.originAttributes, cookie.sameSite, cookie.schemeMap, cookie.isPartitioned);
+      Services.cookies.add(
+        cookie.host,
+        cookie.path,
+        cookie.name,
+        cookie.value,
+        cookie.isSecure,
+        cookie.isHttpOnly,
+        true,
+        cookie.expiry,
+        cookie.originAttributes,
+        cookie.sameSite,
+        cookie.schemeMap,
+        cookie.isPartitioned,
+      );
     } catch (error) {
       console.error("Mosaic Browser: a private tab's cookie", error);
     }
@@ -1527,7 +1658,8 @@ export const Sandboxes = {
     if (topic === "cookie-changed") {
       try {
         const { action, cookie } = subject.QueryInterface(Ci.nsICookieNotification);
-        if (action === Ci.nsICookieNotification.COOKIE_ADDED || action === Ci.nsICookieNotification.COOKIE_CHANGED) this.sessionCookie(cookie);
+        if (action === Ci.nsICookieNotification.COOKIE_ADDED || action === Ci.nsICookieNotification.COOKIE_CHANGED)
+          this.sessionCookie(cookie);
       } catch {}
       return;
     }
@@ -1539,7 +1671,12 @@ export const Sandboxes = {
         const permission = subject.QueryInterface(Ci.nsIPermission);
         const id = Number(permission.principal?.originAttributes?.userContextId) || 0;
         if (!this.live.get(id)?.private || permission.expireType === Services.perms.EXPIRE_SESSION) return;
-        Services.perms.addFromPrincipal(permission.principal, permission.type, permission.capability, Services.perms.EXPIRE_SESSION);
+        Services.perms.addFromPrincipal(
+          permission.principal,
+          permission.type,
+          permission.capability,
+          Services.perms.EXPIRE_SESSION,
+        );
       } catch {}
       return;
     }
@@ -1557,7 +1694,8 @@ export const Sandboxes = {
           channel.cancel(Cr.NS_BINDING_ABORTED);
           return;
         }
-        if (topic === "http-on-examine-response" && this.live.get(userContextId)?.private) this.sessionCookieHeaders(channel.QueryInterface(Ci.nsIHttpChannel));
+        if (topic === "http-on-examine-response" && this.live.get(userContextId)?.private)
+          this.sessionCookieHeaders(channel.QueryInterface(Ci.nsIHttpChannel));
       } catch {}
     }
     if (topic === "http-on-opening-request" && this.sandboxByRule(subject)) return;
@@ -1585,14 +1723,16 @@ export const Sandboxes = {
     if (topic === "browser:purge-session-history") {
       const from = Number(data) / 1000 || 0; // (it's in microseconds; none: all of it)
       this.closed = this.closed.filter((closed) => closed.closedAt < from);
-      for (const entry of this.sitePrefs.values()) if (entry.before) for (const name of CLEARED_WITH_HISTORY) entry.before[name] = null;
+      for (const entry of this.sitePrefs.values())
+        if (entry.before) for (const name of CLEARED_WITH_HISTORY) entry.before[name] = null;
       this.save();
       return;
     }
     if (topic === "browser:purge-session-history-for-domain") {
       const domain = String(data ?? "").toLowerCase();
       for (const [site, entry] of this.sitePrefs) {
-        if (entry.before && domain && (site === domain || site.endsWith(`.${domain}`))) entry.before = Object.fromEntries(SITE_PREFS.map((name) => [name, null]));
+        if (entry.before && domain && (site === domain || site.endsWith(`.${domain}`)))
+          entry.before = Object.fromEntries(SITE_PREFS.map((name) => [name, null]));
       }
       this.save();
       this.closed = this.closed.filter((closed) => {
@@ -1645,7 +1785,8 @@ export const Sandboxes = {
           this.save();
           return;
         }
-        if (this.hsts.get(userContextId)?.has(key) || (!noted && siteSecurity().isSecureURI(channel.URI, attributes))) return;
+        if (this.hsts.get(userContextId)?.has(key) || (!noted && siteSecurity().isSecureURI(channel.URI, attributes)))
+          return;
         if (!this.hsts.has(userContextId)) this.hsts.set(userContextId, new Map());
         this.hsts.get(userContextId).set(key, { site: channel.URI.prePath, attributes });
         this.save();
@@ -1659,7 +1800,8 @@ export const Sandboxes = {
     // braces, as that came too late by itself for the tab's first page.)
     if (topic === "tabbrowser-browser-element-will-be-inserted") {
       try {
-        if (this.isSandbox(Number(subject.getAttribute("usercontextid")))) subject.setAttribute("disableglobalhistory", "true");
+        if (this.isSandbox(Number(subject.getAttribute("usercontextid"))))
+          subject.setAttribute("disableglobalhistory", "true");
       } catch {}
       return;
     }

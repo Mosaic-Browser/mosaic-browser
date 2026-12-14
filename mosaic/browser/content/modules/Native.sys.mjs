@@ -78,7 +78,16 @@ function sessionApi(ctypes, BOOL, HANDLE, DWORD) {
   try {
     const wtsapi32 = ctypes.open("wtsapi32.dll");
     return {
-      WTSQuerySessionInformationW: wtsapi32.declare("WTSQuerySessionInformationW", ctypes.winapi_abi, BOOL, HANDLE, DWORD, ctypes.int, ctypes.voidptr_t.ptr, DWORD.ptr),
+      WTSQuerySessionInformationW: wtsapi32.declare(
+        "WTSQuerySessionInformationW",
+        ctypes.winapi_abi,
+        BOOL,
+        HANDLE,
+        DWORD,
+        ctypes.int,
+        ctypes.voidptr_t.ptr,
+        DWORD.ptr,
+      ),
       WTSFreeMemory: wtsapi32.declare("WTSFreeMemory", ctypes.winapi_abi, ctypes.void_t, ctypes.voidptr_t),
     };
   } catch (error) {
@@ -103,7 +112,17 @@ function sessionSaysLocked(w) {
   const buffer = ctypes.voidptr_t();
   const length = ctypes.uint32_t(0);
   try {
-    if (!w.WTSQuerySessionInformationW(null, WTS_CURRENT_SESSION, WTS_SESSION_INFO_EX, buffer.address(), length.address()) || buffer.isNull()) return null;
+    if (
+      !w.WTSQuerySessionInformationW(
+        null,
+        WTS_CURRENT_SESSION,
+        WTS_SESSION_INFO_EX,
+        buffer.address(),
+        length.address(),
+      ) ||
+      buffer.isNull()
+    )
+      return null;
     try {
       // (Level, padding, then level 1's SessionId, SessionState, SessionFlags.)
       if (length.value < 20) return null;
@@ -138,7 +157,12 @@ function load() {
     const crypt32 = ctypes.open("crypt32.dll");
     const shell32 = ctypes.open("shell32.dll");
     const POINT = new ctypes.StructType("POINT", [{ x: ctypes.long }, { y: ctypes.long }]);
-    const RECT = new ctypes.StructType("RECT", [{ left: ctypes.long }, { top: ctypes.long }, { right: ctypes.long }, { bottom: ctypes.long }]);
+    const RECT = new ctypes.StructType("RECT", [
+      { left: ctypes.long },
+      { top: ctypes.long },
+      { right: ctypes.long },
+      { bottom: ctypes.long },
+    ]);
     const BOOL = ctypes.int32_t;
     const HANDLE = ctypes.voidptr_t;
     const DWORD = ctypes.uint32_t;
@@ -153,7 +177,19 @@ function load() {
       { hNameMappings: ctypes.voidptr_t },
       { lpszProgressTitle: ctypes.char16_t.ptr },
     ]);
-    const protecting = (name) => crypt32.declare(name, ctypes.winapi_abi, BOOL, DATA_BLOB.ptr, ctypes.char16_t.ptr, DATA_BLOB.ptr, ctypes.voidptr_t, ctypes.voidptr_t, DWORD, DATA_BLOB.ptr);
+    const protecting = (name) =>
+      crypt32.declare(
+        name,
+        ctypes.winapi_abi,
+        BOOL,
+        DATA_BLOB.ptr,
+        ctypes.char16_t.ptr,
+        DATA_BLOB.ptr,
+        ctypes.voidptr_t,
+        ctypes.voidptr_t,
+        DWORD,
+        DATA_BLOB.ptr,
+      );
     api = {
       ctypes,
       POINT,
@@ -166,7 +202,15 @@ function load() {
       GetAsyncKeyState: user32.declare("GetAsyncKeyState", ctypes.winapi_abi, ctypes.short, ctypes.int),
       GetSystemMetrics: user32.declare("GetSystemMetrics", ctypes.winapi_abi, ctypes.int, ctypes.int),
       ReleaseCapture: user32.declare("ReleaseCapture", ctypes.winapi_abi, BOOL),
-      PostMessageW: user32.declare("PostMessageW", ctypes.winapi_abi, BOOL, HANDLE, ctypes.uint32_t, ctypes.uintptr_t, ctypes.intptr_t),
+      PostMessageW: user32.declare(
+        "PostMessageW",
+        ctypes.winapi_abi,
+        BOOL,
+        HANDLE,
+        ctypes.uint32_t,
+        ctypes.uintptr_t,
+        ctypes.intptr_t,
+      ),
       IsWindowVisible: user32.declare("IsWindowVisible", ctypes.winapi_abi, BOOL, HANDLE),
       GetTopWindow: user32.declare("GetTopWindow", ctypes.winapi_abi, HANDLE, HANDLE),
       GetWindow: user32.declare("GetWindow", ctypes.winapi_abi, HANDLE, HANDLE, ctypes.uint32_t),
@@ -175,24 +219,85 @@ function load() {
       GetWindowThreadProcessId: user32.declare("GetWindowThreadProcessId", ctypes.winapi_abi, DWORD, HANDLE, DWORD.ptr),
       SetWindowRgn: user32.declare("SetWindowRgn", ctypes.winapi_abi, ctypes.int, HANDLE, HANDLE, BOOL),
       GetWindowLongPtrW: user32.declare("GetWindowLongPtrW", ctypes.winapi_abi, ctypes.intptr_t, HANDLE, ctypes.int),
-      SetWindowLongPtrW: user32.declare("SetWindowLongPtrW", ctypes.winapi_abi, ctypes.intptr_t, HANDLE, ctypes.int, ctypes.intptr_t),
-      SetWindowPos: user32.declare("SetWindowPos", ctypes.winapi_abi, BOOL, HANDLE, HANDLE, ctypes.int, ctypes.int, ctypes.int, ctypes.int, ctypes.uint32_t),
-      SetLayeredWindowAttributes: user32.declare("SetLayeredWindowAttributes", ctypes.winapi_abi, BOOL, HANDLE, DWORD, ctypes.uint8_t, DWORD),
+      SetWindowLongPtrW: user32.declare(
+        "SetWindowLongPtrW",
+        ctypes.winapi_abi,
+        ctypes.intptr_t,
+        HANDLE,
+        ctypes.int,
+        ctypes.intptr_t,
+      ),
+      SetWindowPos: user32.declare(
+        "SetWindowPos",
+        ctypes.winapi_abi,
+        BOOL,
+        HANDLE,
+        HANDLE,
+        ctypes.int,
+        ctypes.int,
+        ctypes.int,
+        ctypes.int,
+        ctypes.uint32_t,
+      ),
+      SetLayeredWindowAttributes: user32.declare(
+        "SetLayeredWindowAttributes",
+        ctypes.winapi_abi,
+        BOOL,
+        HANDLE,
+        DWORD,
+        ctypes.uint8_t,
+        DWORD,
+      ),
       OpenInputDesktop: user32.declare("OpenInputDesktop", ctypes.winapi_abi, HANDLE, DWORD, BOOL, DWORD),
       CloseDesktop: user32.declare("CloseDesktop", ctypes.winapi_abi, BOOL, HANDLE),
       ...sessionApi(ctypes, BOOL, HANDLE, DWORD),
-      CreateRectRgn: gdi32.declare("CreateRectRgn", ctypes.winapi_abi, HANDLE, ctypes.int, ctypes.int, ctypes.int, ctypes.int),
+      CreateRectRgn: gdi32.declare(
+        "CreateRectRgn",
+        ctypes.winapi_abi,
+        HANDLE,
+        ctypes.int,
+        ctypes.int,
+        ctypes.int,
+        ctypes.int,
+      ),
       DeleteObject: gdi32.declare("DeleteObject", ctypes.winapi_abi, BOOL, HANDLE),
       // (Its HRESULT as a number: a ctypes.long would come back as an object.)
-      DwmSetWindowAttribute: dwmapi.declare("DwmSetWindowAttribute", ctypes.winapi_abi, ctypes.int32_t, HANDLE, DWORD, ctypes.voidptr_t, DWORD),
-      DwmGetWindowAttribute: dwmapi.declare("DwmGetWindowAttribute", ctypes.winapi_abi, ctypes.int32_t, HANDLE, DWORD, ctypes.voidptr_t, DWORD),
+      DwmSetWindowAttribute: dwmapi.declare(
+        "DwmSetWindowAttribute",
+        ctypes.winapi_abi,
+        ctypes.int32_t,
+        HANDLE,
+        DWORD,
+        ctypes.voidptr_t,
+        DWORD,
+      ),
+      DwmGetWindowAttribute: dwmapi.declare(
+        "DwmGetWindowAttribute",
+        ctypes.winapi_abi,
+        ctypes.int32_t,
+        HANDLE,
+        DWORD,
+        ctypes.voidptr_t,
+        DWORD,
+      ),
       OpenProcess: kernel32.declare("OpenProcess", ctypes.winapi_abi, HANDLE, DWORD, BOOL, DWORD),
       CloseHandle: kernel32.declare("CloseHandle", ctypes.winapi_abi, BOOL, HANDLE),
       EmptyWorkingSet: kernel32.declare("K32EmptyWorkingSet", ctypes.winapi_abi, BOOL, HANDLE),
       LocalFree: kernel32.declare("LocalFree", ctypes.winapi_abi, HANDLE, HANDLE),
       CryptProtectData: protecting("CryptProtectData"),
       // (Its description out: a null.)
-      CryptUnprotectData: crypt32.declare("CryptUnprotectData", ctypes.winapi_abi, BOOL, DATA_BLOB.ptr, ctypes.voidptr_t, DATA_BLOB.ptr, ctypes.voidptr_t, ctypes.voidptr_t, DWORD, DATA_BLOB.ptr),
+      CryptUnprotectData: crypt32.declare(
+        "CryptUnprotectData",
+        ctypes.winapi_abi,
+        BOOL,
+        DATA_BLOB.ptr,
+        ctypes.voidptr_t,
+        DATA_BLOB.ptr,
+        ctypes.voidptr_t,
+        ctypes.voidptr_t,
+        DWORD,
+        DATA_BLOB.ptr,
+      ),
     };
   } catch (error) {
     console.error("Mosaic Browser: Windows' functions couldn't be loaded", error);
@@ -275,14 +380,17 @@ export const Native = {
       const rect = new w.RECT();
       const pid = new w.ctypes.uint32_t(0);
       const ourPopup = (h) =>
-        (Number(w.GetWindowLongPtrW(h, GWL_STYLE)) & WS_POPUP) !== 0 && w.GetWindowThreadProcessId(h, pid.address()) !== 0 && pid.value === Services.appinfo.processID;
+        (Number(w.GetWindowLongPtrW(h, GWL_STYLE)) & WS_POPUP) !== 0 &&
+        w.GetWindowThreadProcessId(h, pid.address()) !== 0 &&
+        pid.value === Services.appinfo.processID;
       // (A limit, should the order keep changing as it's walked.)
       let h = w.GetTopWindow(null);
       for (let i = 0; i < 10000 && h && !h.isNull(); i++, h = w.GetWindow(h, GW_HWNDNEXT)) {
         if (!w.IsWindowVisible(h) || address(h) === skipped || cloaked(h)) continue;
         if (Number(w.GetWindowLongPtrW(h, GWL_EXSTYLE)) & WS_EX_TRANSPARENT || ourPopup(h)) continue;
         if (!w.GetWindowRect(h, rect.address())) continue;
-        if (x < Number(rect.left) || x >= Number(rect.right) || y < Number(rect.top) || y >= Number(rect.bottom)) continue;
+        if (x < Number(rect.left) || x >= Number(rect.right) || y < Number(rect.top) || y >= Number(rect.bottom))
+          continue;
         return address(w.GetAncestor(h, GA_ROOT)) === own;
       }
       return null;
@@ -650,8 +758,24 @@ function dataProtection(call, bytes, purpose, name = NAME) {
   try {
     const ok =
       call === "CryptProtectData"
-        ? w.CryptProtectData(input.blob.address(), `${name}: ${purpose}`, entropy.blob.address(), null, null, CRYPTPROTECT_UI_FORBIDDEN, out.address())
-        : w.CryptUnprotectData(input.blob.address(), null, entropy.blob.address(), null, null, CRYPTPROTECT_UI_FORBIDDEN, out.address());
+        ? w.CryptProtectData(
+            input.blob.address(),
+            `${name}: ${purpose}`,
+            entropy.blob.address(),
+            null,
+            null,
+            CRYPTPROTECT_UI_FORBIDDEN,
+            out.address(),
+          )
+        : w.CryptUnprotectData(
+            input.blob.address(),
+            null,
+            entropy.blob.address(),
+            null,
+            null,
+            CRYPTPROTECT_UI_FORBIDDEN,
+            out.address(),
+          );
     if (!ok || out.pbData.isNull()) return null;
     const view = ctypes.cast(out.pbData, ctypes.uint8_t.array(out.cbData).ptr).contents;
     const result = new Uint8Array(out.cbData);

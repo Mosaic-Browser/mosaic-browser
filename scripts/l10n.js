@@ -79,15 +79,29 @@ function read(locale) {
       const kind = entry.type === 'Term' ? 'term' : 'message';
       const id = entry.id.name;
       const key = kind === 'term' ? `-${id}` : id;
-      if (kind === 'message' && !id.startsWith(`${name.slice(0, -4)}-`)) say(`${where}: ${id} doesn't start with its file's name`);
+      if (kind === 'message' && !id.startsWith(`${name.slice(0, -4)}-`))
+        say(`${where}: ${id} doesn't start with its file's name`);
       if (entries.has(key)) say(`${where}: ${key} again (it's in ${entries.get(key).file} too)`);
-      const shown = new Map([['', shownIn(entry.value)], ...entry.attributes.map((a) => [`.${a.id.name}`, shownIn(a.value)])]);
-      entries.set(key, { file: name, kind, vars: variablesOf(entry), displayed: displayedOf(entry), shown, selectors: selectorsOf(entry), names: namesOf(entry), attrs: new Set(entry.attributes.map((a) => a.id.name)) });
+      const shown = new Map([
+        ['', shownIn(entry.value)],
+        ...entry.attributes.map((a) => [`.${a.id.name}`, shownIn(a.value)]),
+      ]);
+      entries.set(key, {
+        file: name,
+        kind,
+        vars: variablesOf(entry),
+        displayed: displayedOf(entry),
+        shown,
+        selectors: selectorsOf(entry),
+        names: namesOf(entry),
+        attrs: new Set(entry.attributes.map((a) => a.id.name)),
+      });
     }
   }
   // (A message named as a term is: Fluent keeps them in one place.)
   for (const [key, entry] of entries) {
-    if (entry.kind === 'message' && entries.has(`-${key}`)) say(`${locale}: message ${key} has a term's name (-${key})`);
+    if (entry.kind === 'message' && entries.has(`-${key}`))
+      say(`${locale}: message ${key} has a term's name (-${key})`);
   }
   return entries;
 }
@@ -177,7 +191,9 @@ function shownIn(pattern) {
   const ofExpression = (expression) => {
     if (expression.type === 'Placeable') return ofExpression(expression.expression);
     if (expression.type !== 'SelectExpression') return variablesOf(expression);
-    return expression.variants.map((variant) => shownIn(variant.value)).reduce((a, b) => new Set([...a].filter((v) => b.has(v))));
+    return expression.variants
+      .map((variant) => shownIn(variant.value))
+      .reduce((a, b) => new Set([...a].filter((v) => b.has(v))));
   };
   for (const element of pattern?.elements ?? []) {
     if (element.type === 'Placeable') for (const v of ofExpression(element.expression)) found.add(v);
@@ -204,7 +220,8 @@ function idsInCode() {
         const text = fs.readFileSync(file, 'utf8');
         for (const m of text.matchAll(/data-l10n-id="([a-z][a-z0-9-]*)"/g)) ids.add(m[1]);
         for (const m of text.matchAll(/\b(?:t|tNodes|L10n\.t)\(\s*['"`]([a-z][a-z0-9-]*)['"`]/g)) ids.add(m[1]);
-        for (const m of text.matchAll(/(?:l10nId|setAttributes\([^,]+,)\s*=?\s*['"`]([a-z][a-z0-9-]*)['"`]/g)) ids.add(m[1]);
+        for (const m of text.matchAll(/(?:l10nId|setAttributes\([^,]+,)\s*=?\s*['"`]([a-z][a-z0-9-]*)['"`]/g))
+          ids.add(m[1]);
         for (const m of text.matchAll(/['"`]([a-z][a-z0-9]*(?:-[a-z0-9]+)+)['"`]/g)) mentioned.add(m[1]);
       }
     }
@@ -217,7 +234,12 @@ const locales = fs.readdirSync(LOCALES_DIR).filter((d) => fs.statSync(path.join(
 const source = read(SOURCE);
 const messages = [...source].filter(([, e]) => e.kind === 'message');
 
-const OURS = new RegExp(`^(${fs.readdirSync(path.join(LOCALES_DIR, SOURCE, 'mosaic')).map((f) => f.slice(0, -4)).join('|')})-`);
+const OURS = new RegExp(
+  `^(${fs
+    .readdirSync(path.join(LOCALES_DIR, SOURCE, 'mosaic'))
+    .map((f) => f.slice(0, -4))
+    .join('|')})-`,
+);
 const inCode = idsInCode();
 const asked = new Set([...inCode.ids].filter((id) => OURS.test(id)));
 for (const id of asked) if (!source.has(id)) say(`the code asks for ${id}, which English hasn't`);
@@ -225,12 +247,16 @@ const unused = messages.filter(([id]) => !asked.has(id) && !inCode.mentioned.has
 
 // (The files the browser asks for: L10n.sys.mjs's FILES.)
 const englishFiles = filesOf(SOURCE);
-const listed = /const FILES = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(CODE_DIR, 'modules', 'L10n.sys.mjs'), 'utf8'));
+const listed = /const FILES = \[([^\]]*)\]/.exec(
+  fs.readFileSync(path.join(CODE_DIR, 'modules', 'L10n.sys.mjs'), 'utf8'),
+);
 if (!listed) say('L10n.sys.mjs: no FILES');
 else {
   const files = new Set([...listed[1].matchAll(/["']([\w-]+)["']/g)].map((m) => `${m[1]}.ftl`));
-  for (const name of englishFiles) if (!files.has(name)) say(`L10n.sys.mjs: FILES hasn't ${name.slice(0, -4)}, which English has`);
-  for (const name of files) if (!englishFiles.includes(name)) say(`L10n.sys.mjs: FILES has ${name.slice(0, -4)}, which English hasn't`);
+  for (const name of englishFiles)
+    if (!files.has(name)) say(`L10n.sys.mjs: FILES hasn't ${name.slice(0, -4)}, which English has`);
+  for (const name of files)
+    if (!englishFiles.includes(name)) say(`L10n.sys.mjs: FILES has ${name.slice(0, -4)}, which English hasn't`);
 }
 
 const counts = [];
@@ -246,27 +272,42 @@ for (const locale of locales.filter((l) => l !== SOURCE).sort()) {
       continue;
     }
     if (entry.kind === 'message') had++;
-    for (const v of entry.vars) if (!english.vars.has(v)) say(`${locale}/${entry.file}: ${id} has { $${v} }, which English's hasn't`);
-    for (const v of english.displayed) if (!entry.vars.has(v)) say(`${locale}/${entry.file}: ${id} hasn't { $${v} }, which English's has`);
+    for (const v of entry.vars)
+      if (!english.vars.has(v)) say(`${locale}/${entry.file}: ${id} has { $${v} }, which English's hasn't`);
+    for (const v of english.displayed)
+      if (!entry.vars.has(v)) say(`${locale}/${entry.file}: ${id} hasn't { $${v} }, which English's has`);
     for (const [part, vars] of english.shown) {
       const theirs = entry.shown.get(part);
       if (!theirs) continue;
       for (const v of vars) {
-        if (entry.vars.has(v) && !theirs.has(v) && !entry.selectors.has(v)) say(`${locale}/${entry.file}: ${id}${part} shows { $${v} } in some variants only, English's in all`);
+        if (entry.vars.has(v) && !theirs.has(v) && !entry.selectors.has(v))
+          say(`${locale}/${entry.file}: ${id}${part} shows { $${v} } in some variants only, English's in all`);
       }
     }
-    for (const n of english.names) if (!entry.names.has(n)) say(`${locale}/${entry.file}: ${id} hasn't data-l10n-name="${n}", which English's has`);
-    for (const n of entry.names) if (!english.names.has(n)) say(`${locale}/${entry.file}: ${id} has data-l10n-name="${n}", which English's hasn't`);
-    for (const a of entry.attrs) if (!english.attrs.has(a)) say(`${locale}/${entry.file}: ${id} has .${a}, which English's hasn't`);
-    for (const a of english.attrs) if (!entry.attrs.has(a)) say(`${locale}/${entry.file}: ${id} hasn't .${a}, which English's has`);
+    for (const n of english.names)
+      if (!entry.names.has(n)) say(`${locale}/${entry.file}: ${id} hasn't data-l10n-name="${n}", which English's has`);
+    for (const n of entry.names)
+      if (!english.names.has(n))
+        say(`${locale}/${entry.file}: ${id} has data-l10n-name="${n}", which English's hasn't`);
+    for (const a of entry.attrs)
+      if (!english.attrs.has(a)) say(`${locale}/${entry.file}: ${id} has .${a}, which English's hasn't`);
+    for (const a of english.attrs)
+      if (!entry.attrs.has(a)) say(`${locale}/${entry.file}: ${id} hasn't .${a}, which English's has`);
   }
-  counts.push(`${locale.padEnd(6)} ${String(had).padStart(5)} of ${messages.length} (${messages.length ? Math.floor((100 * had) / messages.length) : 100}%)`);
+  counts.push(
+    `${locale.padEnd(6)} ${String(had).padStart(5)} of ${messages.length} (${messages.length ? Math.floor((100 * had) / messages.length) : 100}%)`,
+  );
 }
 
 const quiet = process.argv.includes('--quiet');
 if (!quiet || problems.length) {
-  console.log(`English: ${messages.length} messages in ${new Set(messages.map(([, e]) => e.file)).size} files; the code asks for ${asked.size} ids.`);
-  if (unused.length) console.log(`(English has ${unused.length} the code doesn't ask for: ${unused.slice(0, 10).join(', ')}${unused.length > 10 ? '...' : ''})`);
+  console.log(
+    `English: ${messages.length} messages in ${new Set(messages.map(([, e]) => e.file)).size} files; the code asks for ${asked.size} ids.`,
+  );
+  if (unused.length)
+    console.log(
+      `(English has ${unused.length} the code doesn't ask for: ${unused.slice(0, 10).join(', ')}${unused.length > 10 ? '...' : ''})`,
+    );
 }
 console.log(counts.join('\n'));
 if (problems.length) {

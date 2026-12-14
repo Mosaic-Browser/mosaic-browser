@@ -26,11 +26,7 @@
  * they all share is common.mjs.
  */
 
-import {
-  Mosaic,
-  firstWorkspace,
-  newWorkspaceId,
-} from "./common.mjs";
+import { Mosaic, firstWorkspace, newWorkspaceId } from "./common.mjs";
 import { UiView, connector } from "./views.mjs";
 
 const { Native } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Native.sys.mjs");
@@ -335,21 +331,82 @@ export class Shell {
     this.menu = null;
     this.prompt = null;
     const view = (name, file, layer, extra = {}) =>
-      new UiView(this, name, file, { layer, onMessage: (channel, args, v) => this.handleViewMessage(v, channel, args), ...extra });
+      new UiView(this, name, file, {
+        layer,
+        onMessage: (channel, args, v) => this.handleViewMessage(v, channel, args),
+        ...extra,
+      });
     this.findView = view("find", "find.html", "hanging");
     this.promptView = view("prompt", "prompt.html", "hanging");
     this.previewView = view("preview", "preview.html", "preview");
     this.snapView = view("snap", "snap.html", "snap");
     this.suggestView = view("suggest", "suggest.html", "suggest");
-    this.menuView = view("menu", "menu.html", "menu", { onInvoke: (channel, args) => this.answerMenu?.(channel, args) ?? null });
-    this.overlay = view("overlay", "overlay.html", "overlay", { onInvoke: (channel, args) => this.answerOverlay(channel, args) });
+    this.menuView = view("menu", "menu.html", "menu", {
+      onInvoke: (channel, args) => this.answerMenu?.(channel, args) ?? null,
+    });
+    this.overlay = view("overlay", "overlay.html", "overlay", {
+      onInvoke: (channel, args) => this.answerOverlay(channel, args),
+    });
     this.tooltipView = view("tooltip", "tooltip.html", "tooltip");
   }
 }
 
 // The window's parts, each adding its methods. (Those in shell/ are the
 // Shell's own, which the window can't do without.)
-const PARTS = ["shell/firefox-tabs", "shell/groups", "shell/tabs", "shell/focus", "shell/going", "shell/window", "shell/messages", "shell/panes", "shell/state", "shell/closing", "shell/sandboxes", "shell/keeping", "commands", "menus", "palette", "address-bar", "tooltips", "previews", "pane-bars", "peek", "link-drops", "kept-sandboxes", "snap", "find", "find-all", "zoom", "sites", "downloads", "extensions", "passwords", "welcome", "resting", "pages", "moving", "permissions", "dialogs", "sidebar/sidebar", "sidebar/place", "sidebar/panel", "sidebar/view", "sidebar/site-pages", "sidebar/pinning", "bookmarks", "bookmarks-bar", "tools", "sessions", "workspaces", "profiles", "tab-groups", "media", "gaming", "links"];
+const PARTS = [
+  "shell/firefox-tabs",
+  "shell/groups",
+  "shell/tabs",
+  "shell/focus",
+  "shell/going",
+  "shell/window",
+  "shell/messages",
+  "shell/panes",
+  "shell/state",
+  "shell/closing",
+  "shell/sandboxes",
+  "shell/keeping",
+  "commands",
+  "menus",
+  "palette",
+  "address-bar",
+  "tooltips",
+  "previews",
+  "pane-bars",
+  "peek",
+  "link-drops",
+  "kept-sandboxes",
+  "snap",
+  "find",
+  "find-all",
+  "zoom",
+  "sites",
+  "downloads",
+  "extensions",
+  "passwords",
+  "welcome",
+  "resting",
+  "pages",
+  "moving",
+  "permissions",
+  "dialogs",
+  "sidebar/sidebar",
+  "sidebar/place",
+  "sidebar/panel",
+  "sidebar/view",
+  "sidebar/site-pages",
+  "sidebar/pinning",
+  "bookmarks",
+  "bookmarks-bar",
+  "tools",
+  "sessions",
+  "workspaces",
+  "profiles",
+  "tab-groups",
+  "media",
+  "gaming",
+  "links",
+];
 for (const part of PARTS) {
   try {
     const module = ChromeUtils.importESModule(`chrome://mosaic/content/window/${part}.mjs`, { global: "current" });

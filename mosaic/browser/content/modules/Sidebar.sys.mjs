@@ -86,7 +86,9 @@ const isPanel = (s) => s.kind === "panel" && /^p[a-z0-9]{4,20}$/.test(s.id);
 function readEntries() {
   const sites = store().getSetting("sidebar.sites", []);
   return Array.isArray(sites)
-    ? sites.filter((s) => s && typeof s.id === "string" && (isPanel(s) || (!s.kind && isWeb(s.url)))).map((s) => (isPanel(s) ? { ...s, url: lazy.Panels.url(s.id) ?? "" } : s))
+    ? sites
+        .filter((s) => s && typeof s.id === "string" && (isPanel(s) || (!s.kind && isWeb(s.url))))
+        .map((s) => (isPanel(s) ? { ...s, url: lazy.Panels.url(s.id) ?? "" } : s))
     : [];
 }
 
@@ -132,7 +134,11 @@ export const Sidebar = {
   init() {
     this.keepOutOfTheSession();
     try {
-      const used = new Set(readSites().map((s) => s.sandbox).filter(Boolean));
+      const used = new Set(
+        readSites()
+          .map((s) => s.sandbox)
+          .filter(Boolean),
+      );
       for (const identity of lazy.ContextualIdentityService.getPublicIdentities()) {
         const name = identity.name ?? "";
         if (!name.startsWith(NAME)) continue;
@@ -188,7 +194,8 @@ export const Sidebar = {
         if (SIDES.includes(value)) s.setSetting("sidebar.side", value);
         return;
       case "width":
-        if (Number.isFinite(value)) s.setSetting("sidebar.width", Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value))));
+        if (Number.isFinite(value))
+          s.setSetting("sidebar.width", Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value))));
         return;
       case "peek":
         if (PEEKS.includes(value)) s.setSetting("sidebar.peek", value);
@@ -329,7 +336,11 @@ export const Sidebar = {
     const site = sites.find((s) => s.id === id);
     if (!site || isPanel(site) || Boolean(site.sandbox) === on) return site;
     if (on) {
-      const identity = lazy.ContextualIdentityService.create(`${NAME} ${lazy.shownHost(site.url)}`.trim(), "briefcase", "blue");
+      const identity = lazy.ContextualIdentityService.create(
+        `${NAME} ${lazy.shownHost(site.url)}`.trim(),
+        "briefcase",
+        "blue",
+      );
       site.sandbox = identity.userContextId;
     } else {
       this.removeContainer(site.sandbox);
@@ -392,7 +403,15 @@ export const Sidebar = {
   addPanel({ id, title, icon, sleep, pageAccess = false }) {
     const sites = readEntries();
     if (sites.length >= SITES || sites.some((s) => s.id === id)) return null;
-    const panel = { id, kind: "panel", title, icon, sleep: sleep !== false, shown: true, pageAccess: pageAccess === true };
+    const panel = {
+      id,
+      kind: "panel",
+      title,
+      icon,
+      sleep: sleep !== false,
+      shown: true,
+      pageAccess: pageAccess === true,
+    };
     writeSites([...sites, panel]);
     return panel;
   },
@@ -471,6 +490,7 @@ export const Sidebar = {
     };
     for (const win of state?.windows ?? []) fromWindow(win);
     for (const win of state?._closedWindows ?? []) fromWindow(win);
-    if (Array.isArray(state?._closedWindows)) state._closedWindows = state._closedWindows.filter((win) => win.tabs?.length);
+    if (Array.isArray(state?._closedWindows))
+      state._closedWindows = state._closedWindows.filter((win) => win.tabs?.length);
   },
 };

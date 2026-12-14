@@ -22,7 +22,10 @@ self.onmessage = ({ data }) => {
     const engine = FiltersEngine.parse(lists.join("\n"), { enableCompression: true, loadExtendedSelectors: true });
     engine.updateResources(resources, String(resources.length));
     const serialized = engine.serialize();
-    const popupsSerialized = FiltersEngine.parse(popups.join("\n"), { enableCompression: true, loadCosmeticFilters: false }).serialize();
+    const popupsSerialized = FiltersEngine.parse(popups.join("\n"), {
+      enableCompression: true,
+      loadCosmeticFilters: false,
+    }).serialize();
     self.postMessage({ serialized, popups: popupsSerialized }, [serialized.buffer, popupsSerialized.buffer]);
   } catch (error) {
     self.postMessage({ error: String(error?.message ?? error) });

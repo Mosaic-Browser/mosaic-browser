@@ -125,7 +125,10 @@ export const part = {
     const model = this.mediaModel();
     if (!model) return;
     const origin = view.getBounds();
-    this.openMenu({ kind: "media" }, model, { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 });
+    this.openMenu({ kind: "media" }, model, {
+      x: endX({ x: origin.x + rect.x, width: rect.width }),
+      y: origin.y + rect.y + rect.height + 4,
+    });
   },
 
   /**
@@ -141,10 +144,16 @@ export const part = {
     if (!isRect(rect) || this.mediaPlace() !== "strip") return;
     const origin = view.getBounds();
     const items = [
-      ...(Mosaic.sidebar.settings().enabled ? [{ id: "sidebar", label: t("shell-media-to-sidebar"), icon: "sidebar" }] : []),
+      ...(Mosaic.sidebar.settings().enabled
+        ? [{ id: "sidebar", label: t("shell-media-to-sidebar"), icon: "sidebar" }]
+        : []),
       { id: "off", label: t("shell-media-remove"), icon: "unpin" },
     ];
-    this.openMenu({ kind: "media-button" }, { items }, { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 });
+    this.openMenu(
+      { kind: "media-button" },
+      { items },
+      { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 },
+    );
   },
 
   /**

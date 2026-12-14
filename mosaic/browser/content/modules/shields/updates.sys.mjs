@@ -6,8 +6,28 @@
  * built into the engines, put to use, and kept in the profile.
  */
 
-import { LISTS, TRUSTED_LISTS, BOT_CHECKS, LIST_HEADER, MIN_LIST, MOST_ADDED_LIST, TRACKING_PROTECTION, CHECKED_AT, store, sha256Hex } from "./common.sys.mjs";
-import { withoutCnameAliases, looksLikeList, notAList, ruleCount, titleOf, versionOf, updatedOf, prepare } from "./list-text.sys.mjs";
+import {
+  LISTS,
+  TRUSTED_LISTS,
+  BOT_CHECKS,
+  LIST_HEADER,
+  MIN_LIST,
+  MOST_ADDED_LIST,
+  TRACKING_PROTECTION,
+  CHECKED_AT,
+  store,
+  sha256Hex,
+} from "./common.sys.mjs";
+import {
+  withoutCnameAliases,
+  looksLikeList,
+  notAList,
+  ruleCount,
+  titleOf,
+  versionOf,
+  updatedOf,
+  prepare,
+} from "./list-text.sys.mjs";
 import { Said, saidOf, anonymousText, withIncludes } from "./fetching.sys.mjs";
 import { buildInWorker, buildHere, popupsFileFor } from "./building.sys.mjs";
 
@@ -88,7 +108,9 @@ export const part = {
    */
   updateEvery() {
     const minutes = store().getSetting(UPDATE_EVERY, null);
-    return typeof minutes === "number" && Number.isFinite(minutes) ? Math.min(EVERY.most, Math.max(EVERY.least, Math.round(minutes))) : EVERY.usual;
+    return typeof minutes === "number" && Number.isFinite(minutes)
+      ? Math.min(EVERY.most, Math.max(EVERY.least, Math.round(minutes)))
+      : EVERY.usual;
   },
 
   /**
@@ -135,7 +157,11 @@ export const part = {
     // (As things are now: how often may have changed meanwhile. Not again
     // until RETRY after one that didn't work; and waited for a day at most
     // at once, then looked at again.)
-    const next = !ok ? RETRY : this.autoUpdate() ? Number(store().getSetting(CHECKED_AT, 0)) + every() - Date.now() : null;
+    const next = !ok
+      ? RETRY
+      : this.autoUpdate()
+        ? Number(store().getSetting(CHECKED_AT, 0)) + every() - Date.now()
+        : null;
     lazy.clearTimeout(this.timer);
     if (next === null) return;
     this.dueAt = Date.now() + Math.max(60 * 1000, next);
@@ -224,7 +250,9 @@ export const part = {
       // (Not the trackers for uncloaking, CNAME_ORIGINALS: without them, Tracking Protection stays whole.)
       const missing = lists.flatMap((list, i) => (!got[i].text && !list.added && !list.companion ? [i] : []));
       const named = missing.length ? `${name} without ${missing.join(",")}` : name;
-      const result = missing.length ? { ok: false, changed: 0, failed, error: lazy.L10n.t("settings-adblock-builtin-missing") } : { ok: true, changed: 0, failed };
+      const result = missing.length
+        ? { ok: false, changed: 0, failed, error: lazy.L10n.t("settings-adblock-builtin-missing") }
+        : { ok: true, changed: 0, failed };
       const changed = got.filter((g) => g.changed).length;
       if (!changed && this.engine && this.popups && this.engineName === named) return result;
       // (A list at a time, the browser let get on between them: there can be
@@ -235,7 +263,11 @@ export const part = {
       const uncloaked = lists.some((list, i) => list.companion && got[i].text);
       for (const [i, g] of got.entries()) {
         if (!g.text) continue;
-        const text = lists[i].companion ? `${g.text}\n${CNAME_TARGETS}` : uncloaked && lists[i].key === TRACKING_PROTECTION ? withoutCnameAliases(g.text) : g.text;
+        const text = lists[i].companion
+          ? `${g.text}\n${CNAME_TARGETS}`
+          : uncloaked && lists[i].key === TRACKING_PROTECTION
+            ? withoutCnameAliases(g.text)
+            : g.text;
         prepared.push(prepare(text, !lists[i].added && TRUSTED_LISTS.test(lists[i].url)));
         await new Promise((resolve) => Services.tm.dispatchToMainThread(resolve));
       }
@@ -280,7 +312,10 @@ export const part = {
    * @returns {string[]}
    */
   notedToLetGo(noted, lists) {
-    const had = (url) => LISTS.some((list) => list.url === url) || this.addedLists().some((list) => list.url === url) || lists.some((list) => list.url === url);
+    const had = (url) =>
+      LISTS.some((list) => list.url === url) ||
+      this.addedLists().some((list) => list.url === url) ||
+      lists.some((list) => list.url === url);
     return Object.keys(noted).filter((url) => !had(url));
   },
 
@@ -302,14 +337,17 @@ export const part = {
   async listText(list, noted, check, auto = false) {
     const path = await this.listPath(list.url);
     const kept = await IOUtils.readUTF8(path).catch(() => null);
-    const was = noted[list.url] && typeof noted[list.url] === "object" ? noted[list.url] : { size: Number(noted[list.url]) || 0 };
+    const was =
+      noted[list.url] && typeof noted[list.url] === "object" ? noted[list.url] : { size: Number(noted[list.url]) || 0 };
     noted[list.url] = was;
     // (One kept from before its version was noted: as it says.)
-    if (kept !== null && was.version === undefined) Object.assign(was, { version: versionOf(kept), updatedAt: updatedOf(kept, was.modified) });
+    if (kept !== null && was.version === undefined)
+      Object.assign(was, { version: versionOf(kept), updatedAt: updatedOf(kept, was.modified) });
     // (One kept from before the lists it brings in were, is fetched again.)
     const unincluded = kept !== null && was.includes === undefined && /^!#include\s/m.test(kept);
     if (kept !== null && !check && !unincluded) return { text: kept, changed: false };
-    if (auto && kept !== null && !unincluded && was.error && Date.now() - (was.failedAt ?? 0) < RETRY) return { text: kept, changed: false, error: was.error };
+    if (auto && kept !== null && !unincluded && was.error && Date.now() - (was.failedAt ?? 0) < RETRY)
+      return { text: kept, changed: false, error: was.error };
     try {
       // (Only if it's changed: unless it brings in others, which change by themselves.)
       const got = await anonymousText(list.url, kept !== null && !unincluded && !was.includes ? was : null);
@@ -317,7 +355,11 @@ export const part = {
       delete was.error;
       delete was.failedAt;
       if (got.unchanged) return { text: kept, changed: false };
-      let why = list.added ? notAList(got.text) : looksLikeList(got.text, was.size) ? null : lazy.L10n.t("settings-adblock-not-as-it-was");
+      let why = list.added
+        ? notAList(got.text)
+        : looksLikeList(got.text, was.size)
+          ? null
+          : lazy.L10n.t("settings-adblock-not-as-it-was");
       // (One of ours come much smaller or bigger, but a list still, every
       // time for RESIZED_AFTER: that's what it is now.)
       if (why && !list.added && LIST_HEADER.test(got.text.slice(0, 200)) && got.text.length <= MOST_ADDED_LIST) {
@@ -329,8 +371,24 @@ export const part = {
       const { text, includes } = await withIncludes(list.url, got.text);
       if (!list.added && text.length < MIN_LIST) throw new Said(lazy.L10n.t("settings-adblock-not-as-it-was"));
       // (Changed if its filters have: not only the date or version in its comments.)
-      const sha = (await sha256Hex(text.split("\n").filter((line) => !/^\s*[![]/.test(line)).join("\n"))).slice(0, 16);
-      Object.assign(was, { size: got.text.length, includes, etag: got.etag, modified: got.modified, rules: ruleCount(text), title: titleOf(got.text), version: versionOf(got.text), updatedAt: updatedOf(got.text, got.modified) });
+      const sha = (
+        await sha256Hex(
+          text
+            .split("\n")
+            .filter((line) => !/^\s*[![]/.test(line))
+            .join("\n"),
+        )
+      ).slice(0, 16);
+      Object.assign(was, {
+        size: got.text.length,
+        includes,
+        etag: got.etag,
+        modified: got.modified,
+        rules: ruleCount(text),
+        title: titleOf(got.text),
+        version: versionOf(got.text),
+        updatedAt: updatedOf(got.text, got.modified),
+      });
       if (sha === was.sha && kept !== null && !unincluded) return { text: kept, changed: false };
       was.sha = sha;
       was.changedAt = Date.now();
@@ -343,7 +401,9 @@ export const part = {
       if (!unincluded) return { text: kept, changed: false, error: was.error };
       // (Kept from before: the lists it brings in as they were kept apart
       // then, if they still are; those kept aren't let go meanwhile.)
-      const spliced = await withIncludes(list.url, kept, async (href) => ({ text: await IOUtils.readUTF8(await this.listPath(href)) })).catch(() => null);
+      const spliced = await withIncludes(list.url, kept, async (href) => ({
+        text: await IOUtils.readUTF8(await this.listPath(href)),
+      })).catch(() => null);
       return { text: spliced?.text ?? kept, changed: false, error: was.error, unincluded: true };
     }
   },

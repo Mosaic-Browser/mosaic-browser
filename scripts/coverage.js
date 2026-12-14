@@ -108,7 +108,12 @@ function readOurs(text) {
       if (key) return word(key);
     }
     if (parent.name === 'AssignmentExpression' && before?.name === 'VariableName') return word(before);
-    if (parent.name === 'AssignmentExpression' && before?.name === 'MemberExpression' && before.lastChild?.name === 'PropertyName') return word(before.lastChild);
+    if (
+      parent.name === 'AssignmentExpression' &&
+      before?.name === 'MemberExpression' &&
+      before.lastChild?.name === 'PropertyName'
+    )
+      return word(before.lastChild);
     return null;
   };
   /**
@@ -137,7 +142,8 @@ function readOurs(text) {
     if (node.name !== 'Script' && node.name !== 'LineComment' && node.name !== 'BlockComment' && node.to > node.from) {
       const last = lineOf(node.to - 1);
       // (Its first and last line; and all of them, if it's one piece: a string.)
-      for (let line = lineOf(node.from); line <= last; line = node.firstChild && line < last ? last : line + 1) code.add(line);
+      for (let line = lineOf(node.from); line <= last; line = node.firstChild && line < last ? last : line + 1)
+        code.add(line);
     }
     if (CLASS_PARTS.has(node.name)) starts.add(lineOf(node.from));
     let from = node.from;
@@ -179,7 +185,8 @@ function readOurs(text) {
  */
 function readAllOurs() {
   const ours = new Map();
-  for (const file of filesUnder(CONTENT, /\.(js|mjs)$/).sort()) ours.set(path.relative(CONTENT, file).split(path.sep).join('/'), readOurs(fs.readFileSync(file, 'utf8')));
+  for (const file of filesUnder(CONTENT, /\.(js|mjs)$/).sort())
+    ours.set(path.relative(CONTENT, file).split(path.sep).join('/'), readOurs(fs.readFileSync(file, 'utf8')));
   return ours;
 }
 
@@ -288,10 +295,13 @@ function readRecorded(ours) {
       const comma = line.indexOf(',');
       if (line.startsWith('SF:')) {
         // (chrome://mosaic/content/ and resource://mosaic/ are both browser/content: the core's browser/jar.mn.)
-        const ourFile = /^(?:chrome:\/\/mosaic\/content|resource:\/\/mosaic)\/([^?#]+)/.exec(line.slice(3).split(' -> ').pop())?.[1];
+        const ourFile = /^(?:chrome:\/\/mosaic\/content|resource:\/\/mosaic)\/([^?#]+)/.exec(
+          line.slice(3).split(' -> ').pop(),
+        )?.[1];
         record = ours.has(ourFile) ? { file: ourFile, fns: [], ran: [], lines: new Map() } : null;
       } else if (!record) continue;
-      else if (line.startsWith('FN:')) record.fns.push({ line: Number(line.slice(3, comma)), name: line.slice(comma + 1) });
+      else if (line.startsWith('FN:'))
+        record.fns.push({ line: Number(line.slice(3, comma)), name: line.slice(comma + 1) });
       else if (line.startsWith('FNDA:')) record.ran.push(line.slice(comma + 1));
       else if (line.startsWith('DA:')) record.lines.set(Number(line.slice(3, comma)), Number(line.slice(comma + 1)));
       else if (line === 'end_of_record') {
@@ -329,7 +339,9 @@ function ranOnLine(functions, listed) {
   };
   // (The engine's name: the function's own, or one it works out from where
   // the function is, save/this.written<.)
-  const named = functions.map(({ name }) => (name ? take((one) => one.name.replace(/<+$/, '').split(/[/.]/).pop() === name) : null));
+  const named = functions.map(({ name }) =>
+    name ? take((one) => one.name.replace(/<+$/, '').split(/[/.]/).pop() === name) : null,
+  );
   return named.map((ran) => ran ?? take() ?? false);
 }
 
@@ -379,11 +391,15 @@ function report() {
   const ours = readAllOurs();
   const { files, recorded, unknown, twice } = readRecorded(ours);
   if (!recorded.size) {
-    console.log(`\nNo coverage recorded in ${path.relative(ROOT, RAW)} (${files} files): npm run coverage, with the test getting as far as its first check.`);
+    console.log(
+      `\nNo coverage recorded in ${path.relative(ROOT, RAW)} (${files} files): npm run coverage, with the test getting as far as its first check.`,
+    );
     return false;
   }
   const measured = measure(ours, recorded);
-  const run = fs.existsSync(path.join(OUT, 'run.json')) ? JSON.parse(fs.readFileSync(path.join(OUT, 'run.json'), 'utf8')) : { args: [] };
+  const run = fs.existsSync(path.join(OUT, 'run.json'))
+    ? JSON.parse(fs.readFileSync(path.join(OUT, 'run.json'), 'utf8'))
+    : { args: [] };
   const what = `npm test${run.args.length ? ` -- ${run.args.join(' ')}` : ''}`;
 
   /**
@@ -417,25 +433,63 @@ function report() {
     '',
     `  Lines: those the engine has code on, in the ${measured.length - unloaded.length} of our ${measured.length} files the run loaded.`,
   ];
-  if (unloaded.length) lines.push(`  Never loaded: ${unloaded.length} files, ${total(unloaded).functions} functions:`, ...unloaded.map((f) => `    ${f.file}`));
-  if (most.length) lines.push('', '  The most functions that never ran:', ...most.slice(0, 15).map((f) => `    ${String(f.never).padStart(4)} of ${String(f.of).padStart(4)}  ${f.file}`));
-  if (twice.size) lines.push('', '  Loaded twice in one process (imported by two addresses? Each is a module of its own; counted together here):', ...[...twice].map((file) => `    ${file}`));
-  if (unknown.size) lines.push('', `  Not counted: ${unknown.size} functions the engine lists that the reading of our code has nothing for:`, ...[...unknown].slice(0, 10).map((one) => `    ${one}`));
-  lines.push('', `  Every function that never ran: ${path.relative(ROOT, path.join(OUT, 'never-ran.txt'))}`, `  Each line's count (LCOV): ${path.relative(ROOT, path.join(OUT, 'lcov.info'))}`);
+  if (unloaded.length)
+    lines.push(
+      `  Never loaded: ${unloaded.length} files, ${total(unloaded).functions} functions:`,
+      ...unloaded.map((f) => `    ${f.file}`),
+    );
+  if (most.length)
+    lines.push(
+      '',
+      '  The most functions that never ran:',
+      ...most.slice(0, 15).map((f) => `    ${String(f.never).padStart(4)} of ${String(f.of).padStart(4)}  ${f.file}`),
+    );
+  if (twice.size)
+    lines.push(
+      '',
+      '  Loaded twice in one process (imported by two addresses? Each is a module of its own; counted together here):',
+      ...[...twice].map((file) => `    ${file}`),
+    );
+  if (unknown.size)
+    lines.push(
+      '',
+      `  Not counted: ${unknown.size} functions the engine lists that the reading of our code has nothing for:`,
+      ...[...unknown].slice(0, 10).map((one) => `    ${one}`),
+    );
+  lines.push(
+    '',
+    `  Every function that never ran: ${path.relative(ROOT, path.join(OUT, 'never-ran.txt'))}`,
+    `  Each line's count (LCOV): ${path.relative(ROOT, path.join(OUT, 'lcov.info'))}`,
+  );
   console.log(lines.join('\n'));
 
-  const never = [`Functions of ours the checks never ran (${what}).`, 'file: how many of its functions; then each, by the line it starts on.', ''];
+  const never = [
+    `Functions of ours the checks never ran (${what}).`,
+    'file: how many of its functions; then each, by the line it starts on.',
+    '',
+  ];
   for (const f of measured) {
     const those = f.functions.filter((one) => !one.ran);
     if (!f.loaded) never.push(`${f.file}: never loaded, all ${f.functions.length}`, '');
-    else if (those.length) never.push(`${f.file}: ${those.length} of ${f.functions.length}`, ...those.map((one) => `  ${String(one.line).padStart(5)}  ${one.label}`), '');
+    else if (those.length)
+      never.push(
+        `${f.file}: ${those.length} of ${f.functions.length}`,
+        ...those.map((one) => `  ${String(one.line).padStart(5)}  ${one.label}`),
+        '',
+      );
   }
   fs.writeFileSync(path.join(OUT, 'never-ran.txt'), never.join('\n'));
 
   const lcov = [];
   for (const f of measured) {
     if (!f.loaded) continue;
-    lcov.push(`SF:${path.relative(ROOT, path.join(CONTENT, f.file)).split(path.sep).join('/')}`, ...f.lines.map(([line, hits]) => `DA:${line},${hits}`), `LF:${f.lines.length}`, `LH:${f.lines.filter(([, hits]) => hits > 0).length}`, 'end_of_record');
+    lcov.push(
+      `SF:${path.relative(ROOT, path.join(CONTENT, f.file)).split(path.sep).join('/')}`,
+      ...f.lines.map(([line, hits]) => `DA:${line},${hits}`),
+      `LF:${f.lines.length}`,
+      `LH:${f.lines.filter(([, hits]) => hits > 0).length}`,
+      'end_of_record',
+    );
   }
   fs.writeFileSync(path.join(OUT, 'lcov.info'), `${lcov.join('\n')}\n`);
   return true;
@@ -452,7 +506,11 @@ function main() {
     fs.rmSync(RAW, { recursive: true, force: true });
     fs.mkdirSync(RAW, { recursive: true });
     fs.writeFileSync(path.join(OUT, 'run.json'), JSON.stringify({ args }));
-    status = spawnSync(process.execPath, [path.join(__dirname, 'test.js'), ...args], { stdio: 'inherit', env: { ...process.env, JS_CODE_COVERAGE_OUTPUT_DIR: RAW } }).status ?? 1;
+    status =
+      spawnSync(process.execPath, [path.join(__dirname, 'test.js'), ...args], {
+        stdio: 'inherit',
+        env: { ...process.env, JS_CODE_COVERAGE_OUTPUT_DIR: RAW },
+      }).status ?? 1;
   }
   if (!report()) status ||= 1;
   process.exitCode = status;

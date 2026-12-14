@@ -3,7 +3,7 @@
  * What the downloads page (pages/downloads.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
 {
-const { contextBridge, ipcRenderer, process } = window.__bridge;
+  const { contextBridge, ipcRenderer, process } = window.__bridge;
   contextBridge.exposeInMainWorld('downloads', {
     /**
      * The downloads, newest first (in a private or Tor tab's sandbox: that
@@ -43,7 +43,13 @@ const { contextBridge, ipcRenderer, process } = window.__bridge;
      * @param {number[]} indexes each file's `index` in its details
      * @param {boolean} wanted
      */
-    files: (id, indexes, wanted) => ipcRenderer.send('downloads:files', String(id), (Array.isArray(indexes) ? indexes : []).map(Number), Boolean(wanted)),
+    files: (id, indexes, wanted) =>
+      ipcRenderer.send(
+        'downloads:files',
+        String(id),
+        (Array.isArray(indexes) ? indexes : []).map(Number),
+        Boolean(wanted),
+      ),
     /**
      * `callback` called whenever anything about the downloads changes.
      *

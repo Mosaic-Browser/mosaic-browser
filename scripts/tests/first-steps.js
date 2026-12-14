@@ -51,8 +51,12 @@ module.exports = [
      wg.getActor('MosaicShields');
      // (Each page and frame of /parts says what it finds of itself to the
      // test's server, a few times a second: read back from there.)
-     const site = '` + SIGN_IN + `';
-     const other = '` + SIGN_IN.replace('127.0.0.1', 'localhost') + `';
+     const site = '` +
+      SIGN_IN +
+      `';
+     const other = '` +
+      SIGN_IN.replace('127.0.0.1', 'localhost') +
+      `';
      const roles = ['page', 'frame', 'boxed'];
      const of = async (key) => {
        const all = await (await fetch(site + '/parts-all', { cache: 'no-store' })).json();

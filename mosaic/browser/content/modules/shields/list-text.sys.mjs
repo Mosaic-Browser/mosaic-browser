@@ -41,7 +41,12 @@ let scriptlets = null; // { known: Set, trusted: Set } of names, lower case, wit
  * @param {string|undefined} name as a list or the resources write it
  * @returns {string}
  */
-const scriptletKey = (name) => String(name ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\.js$/i, "").toLowerCase();
+const scriptletKey = (name) =>
+  String(name ?? "")
+    .trim()
+    .replace(/^(["'])(.*)\1$/, "$2")
+    .replace(/\.js$/i, "")
+    .toLowerCase();
 /**
  * The scriptlets' names noted from the pinned resources (`resourcesText`):
  * every name there is, aliases too, and those that need trust (`scriptlets`).
@@ -104,7 +109,31 @@ const STYLE_ESCAPES = /[{}@\\]|\/\*/;
 const CSP_REPORTS = /\$.*\bcsp=.*report-(?:uri|to)/i; // (read past a comma too: dropping one too many is safe)
 // Request types a network filter's options name (uBlock Origin's names
 // and Ghostery's), and a line that's a cosmetic filter, not a network one.
-const TYPE_OPTIONS = new Set(["all", "image", "media", "object", "object-subrequest", "other", "ping", "beacon", "script", "css", "stylesheet", "frame", "subdocument", "xhr", "xmlhttprequest", "websocket", "font", "doc", "document", "popup", "popunder", "inline-script", "inline-font"]);
+const TYPE_OPTIONS = new Set([
+  "all",
+  "image",
+  "media",
+  "object",
+  "object-subrequest",
+  "other",
+  "ping",
+  "beacon",
+  "script",
+  "css",
+  "stylesheet",
+  "frame",
+  "subdocument",
+  "xhr",
+  "xmlhttprequest",
+  "websocket",
+  "font",
+  "doc",
+  "document",
+  "popup",
+  "popunder",
+  "inline-script",
+  "inline-font",
+]);
 const COSMETIC_FILTER = /#@?[$%?]{0,2}#/;
 const SHRINK_LIMIT = 0.5;
 const GROW_LIMIT = 4; // a list this many times its last size (or more) isn't taken either: not what it was
@@ -149,7 +178,12 @@ export function withoutCnameAliases(text) {
  * @returns {boolean} whether it's a filter list, and about the size it was
  */
 export function looksLikeList(text, before) {
-  if (text.length > MOST_ADDED_LIST || text.length < (/^!#include\s/m.test(text) ? 0 : MIN_LIST) || !LIST_HEADER.test(text.slice(0, 200))) return false;
+  if (
+    text.length > MOST_ADDED_LIST ||
+    text.length < (/^!#include\s/m.test(text) ? 0 : MIN_LIST) ||
+    !LIST_HEADER.test(text.slice(0, 200))
+  )
+    return false;
   return !(Number(before) > 0) || (text.length >= before * SHRINK_LIMIT && text.length < before * GROW_LIMIT);
 }
 
@@ -216,7 +250,9 @@ export function updatedOf(text, header = "") {
   const said = /^\s*!\s*(?:Last modified|TimeUpdated|Updated):\s*(.+)$/im.exec(text.slice(0, 4000))?.[1].trim() ?? "";
   for (const date of [said, String(header ?? "")]) {
     // (2026-11-06 22:25 UTC, and 07 Nov 2026 17:23 UTC+7, as dates can be read.)
-    const form = date.replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d(?::\d\d)?) UTC$/i, "$1T$2Z").replace(/ UTC([+-])(\d{1,2})$/i, (_, sign, hours) => ` GMT${sign}${hours.padStart(2, "0")}00`);
+    const form = date
+      .replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d(?::\d\d)?) UTC$/i, "$1T$2Z")
+      .replace(/ UTC([+-])(\d{1,2})$/i, (_, sign, hours) => ` GMT${sign}${hours.padStart(2, "0")}00`);
     const at = Date.parse(form);
     if (Number.isFinite(at) && at > 0 && at < Date.now() + 24 * 60 * 60 * 1000) return at;
   }
@@ -307,7 +343,7 @@ export function linesAsRead(lines) {
     }
     // (One still ending so, the last line's or one with nothing to go on
     // with: the engine would drop the " \" as it read ours.)
-    for (let was = null; was !== line; ) {
+    for (let was = null; was !== line;) {
       was = line;
       line = line.trimEnd();
       if (line.endsWith(" \\")) line = line.slice(0, -2);
@@ -441,11 +477,22 @@ function popupFilter(line) {
   const at = line.lastIndexOf("$");
   if (at === -1) return null;
   const options = line.slice(at + 1).split(",");
-  if (!options.every((option) => /^~?[\w-]+(=|$)/.test(option)) || !options.some((option) => option === "popup" || option === "~popup")) return null;
+  if (
+    !options.every((option) => /^~?[\w-]+(=|$)/.test(option)) ||
+    !options.some((option) => option === "popup" || option === "~popup")
+  )
+    return null;
   const pattern = line.slice(0, at);
   const rest = options.filter((option) => option !== "popup" && option !== "~popup");
   const forPopups = options.includes("popup");
-  const main = forPopups && !rest.some((option) => TYPE_OPTIONS.has(option)) ? null : rest.length ? `${pattern}$${rest.join(",")}` : pattern;
-  const popup = forPopups ? `${pattern}$${[...rest.filter((option) => !TYPE_OPTIONS.has(option.replace(/^~/, ""))), "other"].join(",")}` : null;
+  const main =
+    forPopups && !rest.some((option) => TYPE_OPTIONS.has(option))
+      ? null
+      : rest.length
+        ? `${pattern}$${rest.join(",")}`
+        : pattern;
+  const popup = forPopups
+    ? `${pattern}$${[...rest.filter((option) => !TYPE_OPTIONS.has(option.replace(/^~/, ""))), "other"].join(",")}`
+    : null;
   return { main, popup };
 }

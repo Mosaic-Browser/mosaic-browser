@@ -15,7 +15,12 @@ import { EncryptedMediaParent } from "resource:///actors/EncryptedMediaParent.sy
 
 const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10n.sys.mjs");
 
-const PREFS = ["media.eme.enabled", "media.gmp-widevinecdm.enabled", "media.gmp-gmpopenh264.enabled", "media.gmp-manager.updateEnabled"];
+const PREFS = [
+  "media.eme.enabled",
+  "media.gmp-widevinecdm.enabled",
+  "media.gmp-gmpopenh264.enabled",
+  "media.gmp-manager.updateEnabled",
+];
 const ASKING = new Set(["api-disabled", "cdm-disabled"]); // (what a page's request says while it's off)
 
 /**
@@ -51,7 +56,9 @@ export const Drm = {
         ({ status } = JSON.parse(message.data));
       } catch {}
       if (!ASKING.has(status)) return receive.call(this, message);
-      return Drm.ask(this.browsingContext).catch((error) => console.error("Mosaic Browser: asking about protected content", error));
+      return Drm.ask(this.browsingContext).catch((error) =>
+        console.error("Mosaic Browser: asking about protected content", error),
+      );
     };
   },
 

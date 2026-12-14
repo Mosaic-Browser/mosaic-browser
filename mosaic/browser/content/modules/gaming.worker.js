@@ -103,7 +103,18 @@ const MEMORY_BASIC = 8 + 8 * SIZE.size; // PROCESS_MEMORY_COUNTERS' size: what e
 const CORE = new Set(["main", "gpu", "rdd", "socket", "utility", "extension", "gmpPlugin", "forkServer"]);
 // Windows' own windows that fill the screen and are no game: the desktop,
 // the taskbar, Start, search, the task switcher, the lock screen.
-const SHELL_CLASSES = new Set(["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame", "TaskSwitcherWnd", "ForegroundStaging", "LockScreenBackstopFrame"]);
+const SHELL_CLASSES = new Set([
+  "Progman",
+  "WorkerW",
+  "Shell_TrayWnd",
+  "Shell_SecondaryTrayWnd",
+  "Windows.UI.Core.CoreWindow",
+  "XamlExplorerHostIslandWindow",
+  "MultitaskingViewFrame",
+  "TaskSwitcherWnd",
+  "ForegroundStaging",
+  "LockScreenBackstopFrame",
+]);
 
 let api = null;
 let jobType = null; // the type number Windows gives job objects, in a handle list
@@ -125,44 +136,152 @@ function lib() {
   const shell32 = ctypes.open("shell32.dll");
   const gdi32 = ctypes.open("gdi32.dll");
   const ntdll = ctypes.open("ntdll.dll");
-  const RECT = new ctypes.StructType("RECT", [{ left: ctypes.int32_t }, { top: ctypes.int32_t }, { right: ctypes.int32_t }, { bottom: ctypes.int32_t }]);
-  const MONITORINFO = new ctypes.StructType("MONITORINFO", [{ cbSize: DWORD }, { rcMonitor: RECT }, { rcWork: RECT }, { dwFlags: DWORD }]);
-  const MEMORY = new ctypes.StructType("PROCESS_MEMORY_COUNTERS_EX2", [
-    { cb: DWORD }, { PageFaultCount: DWORD }, { PeakWorkingSetSize: SIZE }, { WorkingSetSize: SIZE },
-    { QuotaPeakPagedPoolUsage: SIZE }, { QuotaPagedPoolUsage: SIZE }, { QuotaPeakNonPagedPoolUsage: SIZE }, { QuotaNonPagedPoolUsage: SIZE },
-    { PagefileUsage: SIZE }, { PeakPagefileUsage: SIZE }, { PrivateUsage: SIZE }, { PrivateWorkingSetSize: SIZE }, { SharedCommitUsage: ctypes.uint64_t },
+  const RECT = new ctypes.StructType("RECT", [
+    { left: ctypes.int32_t },
+    { top: ctypes.int32_t },
+    { right: ctypes.int32_t },
+    { bottom: ctypes.int32_t },
   ]);
-  const THROTTLING = new ctypes.StructType("PROCESS_POWER_THROTTLING_STATE", [{ Version: DWORD }, { ControlMask: DWORD }, { StateMask: DWORD }]);
-  const RATE = new ctypes.StructType("JOBOBJECT_CPU_RATE_CONTROL_INFORMATION", [{ ControlFlags: DWORD }, { CpuRate: DWORD }]);
+  const MONITORINFO = new ctypes.StructType("MONITORINFO", [
+    { cbSize: DWORD },
+    { rcMonitor: RECT },
+    { rcWork: RECT },
+    { dwFlags: DWORD },
+  ]);
+  const MEMORY = new ctypes.StructType("PROCESS_MEMORY_COUNTERS_EX2", [
+    { cb: DWORD },
+    { PageFaultCount: DWORD },
+    { PeakWorkingSetSize: SIZE },
+    { WorkingSetSize: SIZE },
+    { QuotaPeakPagedPoolUsage: SIZE },
+    { QuotaPagedPoolUsage: SIZE },
+    { QuotaPeakNonPagedPoolUsage: SIZE },
+    { QuotaNonPagedPoolUsage: SIZE },
+    { PagefileUsage: SIZE },
+    { PeakPagefileUsage: SIZE },
+    { PrivateUsage: SIZE },
+    { PrivateWorkingSetSize: SIZE },
+    { SharedCommitUsage: ctypes.uint64_t },
+  ]);
+  const THROTTLING = new ctypes.StructType("PROCESS_POWER_THROTTLING_STATE", [
+    { Version: DWORD },
+    { ControlMask: DWORD },
+    { StateMask: DWORD },
+  ]);
+  const RATE = new ctypes.StructType("JOBOBJECT_CPU_RATE_CONTROL_INFORMATION", [
+    { ControlFlags: DWORD },
+    { CpuRate: DWORD },
+  ]);
   const LIMITS = new ctypes.StructType("JOBOBJECT_EXTENDED_LIMIT_INFORMATION", [
-    { PerProcessUserTimeLimit: ctypes.int64_t }, { PerJobUserTimeLimit: ctypes.int64_t }, { LimitFlags: DWORD }, { MinimumWorkingSetSize: SIZE },
-    { MaximumWorkingSetSize: SIZE }, { ActiveProcessLimit: DWORD }, { Affinity: SIZE }, { PriorityClass: DWORD }, { SchedulingClass: DWORD },
-    { IoInfo: ctypes.ArrayType(ctypes.uint64_t, 6) }, { ProcessMemoryLimit: SIZE }, { JobMemoryLimit: SIZE }, { PeakProcessMemoryUsed: SIZE }, { PeakJobMemoryUsed: SIZE },
+    { PerProcessUserTimeLimit: ctypes.int64_t },
+    { PerJobUserTimeLimit: ctypes.int64_t },
+    { LimitFlags: DWORD },
+    { MinimumWorkingSetSize: SIZE },
+    { MaximumWorkingSetSize: SIZE },
+    { ActiveProcessLimit: DWORD },
+    { Affinity: SIZE },
+    { PriorityClass: DWORD },
+    { SchedulingClass: DWORD },
+    { IoInfo: ctypes.ArrayType(ctypes.uint64_t, 6) },
+    { ProcessMemoryLimit: SIZE },
+    { JobMemoryLimit: SIZE },
+    { PeakProcessMemoryUsed: SIZE },
+    { PeakJobMemoryUsed: SIZE },
   ]);
   const ENTRY = new ctypes.StructType("PROCESS_HANDLE_TABLE_ENTRY_INFO", [
-    { HandleValue: SIZE }, { HandleCount: SIZE }, { PointerCount: SIZE }, { GrantedAccess: DWORD }, { ObjectTypeIndex: DWORD }, { HandleAttributes: DWORD }, { Reserved: DWORD },
+    { HandleValue: SIZE },
+    { HandleCount: SIZE },
+    { PointerCount: SIZE },
+    { GrantedAccess: DWORD },
+    { ObjectTypeIndex: DWORD },
+    { HandleAttributes: DWORD },
+    { Reserved: DWORD },
   ]);
   api = {
-    RECT, MONITORINFO, MEMORY, THROTTLING, RATE, LIMITS, ENTRY,
+    RECT,
+    MONITORINFO,
+    MEMORY,
+    THROTTLING,
+    RATE,
+    LIMITS,
+    ENTRY,
     OpenProcess: kernel32.declare("OpenProcess", WINAPI, HANDLE, DWORD, BOOL, DWORD),
     CloseHandle: kernel32.declare("CloseHandle", WINAPI, BOOL, HANDLE),
     GetCurrentProcess: kernel32.declare("GetCurrentProcess", WINAPI, HANDLE),
     GetPriorityClass: kernel32.declare("GetPriorityClass", WINAPI, DWORD, HANDLE),
     SetPriorityClass: kernel32.declare("SetPriorityClass", WINAPI, BOOL, HANDLE, DWORD),
-    GetProcessInformation: kernel32.declare("GetProcessInformation", WINAPI, BOOL, HANDLE, ctypes.int, ctypes.voidptr_t, DWORD),
-    SetProcessInformation: kernel32.declare("SetProcessInformation", WINAPI, BOOL, HANDLE, ctypes.int, ctypes.voidptr_t, DWORD),
-    GetProcessTimes: kernel32.declare("GetProcessTimes", WINAPI, BOOL, HANDLE, ctypes.uint64_t.ptr, ctypes.uint64_t.ptr, ctypes.uint64_t.ptr, ctypes.uint64_t.ptr),
+    GetProcessInformation: kernel32.declare(
+      "GetProcessInformation",
+      WINAPI,
+      BOOL,
+      HANDLE,
+      ctypes.int,
+      ctypes.voidptr_t,
+      DWORD,
+    ),
+    SetProcessInformation: kernel32.declare(
+      "SetProcessInformation",
+      WINAPI,
+      BOOL,
+      HANDLE,
+      ctypes.int,
+      ctypes.voidptr_t,
+      DWORD,
+    ),
+    GetProcessTimes: kernel32.declare(
+      "GetProcessTimes",
+      WINAPI,
+      BOOL,
+      HANDLE,
+      ctypes.uint64_t.ptr,
+      ctypes.uint64_t.ptr,
+      ctypes.uint64_t.ptr,
+      ctypes.uint64_t.ptr,
+    ),
     GetProcessMemoryInfo: kernel32.declare("K32GetProcessMemoryInfo", WINAPI, BOOL, HANDLE, MEMORY.ptr, DWORD),
-    GetProcessWorkingSetSizeEx: kernel32.declare("GetProcessWorkingSetSizeEx", WINAPI, BOOL, HANDLE, SIZE.ptr, SIZE.ptr, DWORD.ptr),
+    GetProcessWorkingSetSizeEx: kernel32.declare(
+      "GetProcessWorkingSetSizeEx",
+      WINAPI,
+      BOOL,
+      HANDLE,
+      SIZE.ptr,
+      SIZE.ptr,
+      DWORD.ptr,
+    ),
     SetProcessWorkingSetSizeEx: kernel32.declare("SetProcessWorkingSetSizeEx", WINAPI, BOOL, HANDLE, SIZE, SIZE, DWORD),
-    QueryFullProcessImageNameW: kernel32.declare("QueryFullProcessImageNameW", WINAPI, BOOL, HANDLE, DWORD, ctypes.char16_t.ptr, DWORD.ptr),
+    QueryFullProcessImageNameW: kernel32.declare(
+      "QueryFullProcessImageNameW",
+      WINAPI,
+      BOOL,
+      HANDLE,
+      DWORD,
+      ctypes.char16_t.ptr,
+      DWORD.ptr,
+    ),
     GetActiveProcessorCount: kernel32.declare("GetActiveProcessorCount", WINAPI, DWORD, ctypes.uint16_t),
     GetExitCodeProcess: kernel32.declare("GetExitCodeProcess", WINAPI, BOOL, HANDLE, DWORD.ptr),
     CreateJobObjectW: kernel32.declare("CreateJobObjectW", WINAPI, HANDLE, ctypes.voidptr_t, ctypes.char16_t.ptr),
     IsProcessInJob: kernel32.declare("IsProcessInJob", WINAPI, BOOL, HANDLE, HANDLE, BOOL.ptr),
     AssignProcessToJobObject: kernel32.declare("AssignProcessToJobObject", WINAPI, BOOL, HANDLE, HANDLE),
-    SetInformationJobObject: kernel32.declare("SetInformationJobObject", WINAPI, BOOL, HANDLE, ctypes.int, ctypes.voidptr_t, DWORD),
-    NtQueryInformationProcess: ntdll.declare("NtQueryInformationProcess", WINAPI, ctypes.int32_t, HANDLE, ctypes.int, ctypes.voidptr_t, ctypes.uint32_t, ctypes.uint32_t.ptr),
+    SetInformationJobObject: kernel32.declare(
+      "SetInformationJobObject",
+      WINAPI,
+      BOOL,
+      HANDLE,
+      ctypes.int,
+      ctypes.voidptr_t,
+      DWORD,
+    ),
+    NtQueryInformationProcess: ntdll.declare(
+      "NtQueryInformationProcess",
+      WINAPI,
+      ctypes.int32_t,
+      HANDLE,
+      ctypes.int,
+      ctypes.voidptr_t,
+      ctypes.uint32_t,
+      ctypes.uint32_t.ptr,
+    ),
     GetForegroundWindow: user32.declare("GetForegroundWindow", WINAPI, HANDLE),
     GetWindowThreadProcessId: user32.declare("GetWindowThreadProcessId", WINAPI, DWORD, HANDLE, DWORD.ptr),
     GetWindowRect: user32.declare("GetWindowRect", WINAPI, BOOL, HANDLE, RECT.ptr),
@@ -170,12 +289,37 @@ function lib() {
     IsIconic: user32.declare("IsIconic", WINAPI, BOOL, HANDLE),
     GetClassNameW: user32.declare("GetClassNameW", WINAPI, ctypes.int, HANDLE, ctypes.char16_t.ptr, ctypes.int),
     GetWindowLongW: user32.declare("GetWindowLongW", WINAPI, ctypes.int32_t, HANDLE, ctypes.int),
-    FindWindowExW: user32.declare("FindWindowExW", WINAPI, HANDLE, HANDLE, HANDLE, ctypes.char16_t.ptr, ctypes.char16_t.ptr),
+    FindWindowExW: user32.declare(
+      "FindWindowExW",
+      WINAPI,
+      HANDLE,
+      HANDLE,
+      HANDLE,
+      ctypes.char16_t.ptr,
+      ctypes.char16_t.ptr,
+    ),
     MonitorFromWindow: user32.declare("MonitorFromWindow", WINAPI, HANDLE, HANDLE, DWORD),
     GetMonitorInfoW: user32.declare("GetMonitorInfoW", WINAPI, BOOL, HANDLE, MONITORINFO.ptr),
-    SHQueryUserNotificationState: shell32.declare("SHQueryUserNotificationState", WINAPI, ctypes.int32_t, ctypes.int.ptr),
-    GetGpuPriority: gdi32.declare("D3DKMTGetProcessSchedulingPriorityClass", WINAPI, ctypes.int32_t, HANDLE, ctypes.int.ptr),
-    SetGpuPriority: gdi32.declare("D3DKMTSetProcessSchedulingPriorityClass", WINAPI, ctypes.int32_t, HANDLE, ctypes.int),
+    SHQueryUserNotificationState: shell32.declare(
+      "SHQueryUserNotificationState",
+      WINAPI,
+      ctypes.int32_t,
+      ctypes.int.ptr,
+    ),
+    GetGpuPriority: gdi32.declare(
+      "D3DKMTGetProcessSchedulingPriorityClass",
+      WINAPI,
+      ctypes.int32_t,
+      HANDLE,
+      ctypes.int.ptr,
+    ),
+    SetGpuPriority: gdi32.declare(
+      "D3DKMTSetProcessSchedulingPriorityClass",
+      WINAPI,
+      ctypes.int32_t,
+      HANDLE,
+      ctypes.int,
+    ),
   };
   return api;
 }
@@ -285,7 +429,8 @@ function inFront(exe) {
       if (app?.name && app.pid !== pid) ({ pid, path, name } = app);
     } catch {}
   }
-  if (path && exe && path.toLowerCase() === exe.toLowerCase()) return { pid, program: name, ours: true, fullScreen: false };
+  if (path && exe && path.toLowerCase() === exe.toLowerCase())
+    return { pid, program: name, ours: true, fullScreen: false };
   const cls = ctypes.char16_t.array(256)();
   w.GetClassNameW(win, cls, 256);
   let fullScreen = false;
@@ -294,13 +439,19 @@ function inFront(exe) {
     const info = w.MONITORINFO();
     info.cbSize = w.MONITORINFO.size;
     const style = w.GetWindowLongW(win, GWL_STYLE);
-    const maximized = Boolean(style & WS_MAXIMIZE) && ((style & WS_CAPTION) === WS_CAPTION || Boolean(style & WS_THICKFRAME));
-    if (!maximized && w.GetWindowRect(win, rect.address()) && w.GetMonitorInfoW(w.MonitorFromWindow(win, MONITOR_DEFAULTTONEAREST), info.address())) {
+    const maximized =
+      Boolean(style & WS_MAXIMIZE) && ((style & WS_CAPTION) === WS_CAPTION || Boolean(style & WS_THICKFRAME));
+    if (
+      !maximized &&
+      w.GetWindowRect(win, rect.address()) &&
+      w.GetMonitorInfoW(w.MonitorFromWindow(win, MONITOR_DEFAULTTONEAREST), info.address())
+    ) {
       const m = info.rcMonitor;
       fullScreen = rect.left <= m.left && rect.top <= m.top && rect.right >= m.right && rect.bottom >= m.bottom;
     }
     const state = ctypes.int(0);
-    if (!fullScreen && w.SHQueryUserNotificationState(state.address()) === 0) fullScreen = state.value === QUNS_RUNNING_D3D_FULL_SCREEN;
+    if (!fullScreen && w.SHQueryUserNotificationState(state.address()) === 0)
+      fullScreen = state.value === QUNS_RUNNING_D3D_FULL_SCREEN;
   }
   return { pid, program: name, ours: false, fullScreen };
 }
@@ -320,7 +471,11 @@ function proc(pid) {
     if (stillRuns(kept.handle)) return kept;
     forget(pid);
   }
-  let handle = w.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_INFORMATION | PROCESS_SET_QUOTA | PROCESS_TERMINATE, 0, pid);
+  let handle = w.OpenProcess(
+    PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_INFORMATION | PROCESS_SET_QUOTA | PROCESS_TERMINATE,
+    0,
+    pid,
+  );
   if (handle.isNull()) handle = w.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_INFORMATION, 0, pid);
   if (handle.isNull()) return null;
   kept = { handle, priority: null, eco: null, gpu: null, job: null, capped: false, ram: null, set: null };
@@ -398,7 +553,15 @@ function counters() {
   try {
     const lib = ctypes.open("pdh.dll");
     const open = lib.declare("PdhOpenQueryW", WINAPI, ctypes.int32_t, ctypes.char16_t.ptr, SIZE, HANDLE.ptr);
-    const add = lib.declare("PdhAddEnglishCounterW", WINAPI, ctypes.int32_t, HANDLE, ctypes.char16_t.ptr, SIZE, HANDLE.ptr);
+    const add = lib.declare(
+      "PdhAddEnglishCounterW",
+      WINAPI,
+      ctypes.int32_t,
+      HANDLE,
+      ctypes.char16_t.ptr,
+      SIZE,
+      HANDLE.ptr,
+    );
     const query = HANDLE();
     if (open(null, 0, query.address()) !== 0) return null;
     const memory = HANDLE();
@@ -411,9 +574,28 @@ function counters() {
       memory,
       engines,
       collect: lib.declare("PdhCollectQueryData", WINAPI, ctypes.int32_t, HANDLE),
-      array: lib.declare("PdhGetFormattedCounterArrayW", WINAPI, ctypes.int32_t, HANDLE, DWORD, DWORD.ptr, DWORD.ptr, ctypes.voidptr_t),
-      LARGE: new ctypes.StructType("PDH_FMT_COUNTERVALUE_ITEM_W", [{ szName: ctypes.char16_t.ptr }, { CStatus: DWORD }, { pad: DWORD }, { value: ctypes.int64_t }]),
-      DOUBLE: new ctypes.StructType("PDH_FMT_COUNTERVALUE_ITEM_W_D", [{ szName: ctypes.char16_t.ptr }, { CStatus: DWORD }, { pad: DWORD }, { value: ctypes.double }]),
+      array: lib.declare(
+        "PdhGetFormattedCounterArrayW",
+        WINAPI,
+        ctypes.int32_t,
+        HANDLE,
+        DWORD,
+        DWORD.ptr,
+        DWORD.ptr,
+        ctypes.voidptr_t,
+      ),
+      LARGE: new ctypes.StructType("PDH_FMT_COUNTERVALUE_ITEM_W", [
+        { szName: ctypes.char16_t.ptr },
+        { CStatus: DWORD },
+        { pad: DWORD },
+        { value: ctypes.int64_t },
+      ]),
+      DOUBLE: new ctypes.StructType("PDH_FMT_COUNTERVALUE_ITEM_W_D", [
+        { szName: ctypes.char16_t.ptr },
+        { CStatus: DWORD },
+        { pad: DWORD },
+        { value: ctypes.double },
+      ]),
       first: true,
     };
     return pdh;
@@ -433,12 +615,15 @@ function counters() {
 function instances(c, counter, large) {
   const size = DWORD(0);
   const count = DWORD(0);
-  if (c.array(counter, large ? PDH_FMT_LARGE : PDH_FMT_DOUBLE, size.address(), count.address(), null) !== PDH_MORE_DATA) return null;
+  if (c.array(counter, large ? PDH_FMT_LARGE : PDH_FMT_DOUBLE, size.address(), count.address(), null) !== PDH_MORE_DATA)
+    return null;
   const buffer = ctypes.uint8_t.array(size.value)();
-  if (c.array(counter, large ? PDH_FMT_LARGE : PDH_FMT_DOUBLE, size.address(), count.address(), buffer.address()) !== 0) return null;
+  if (c.array(counter, large ? PDH_FMT_LARGE : PDH_FMT_DOUBLE, size.address(), count.address(), buffer.address()) !== 0)
+    return null;
   const items = ctypes.cast(buffer.address(), (large ? c.LARGE : c.DOUBLE).array(count.value).ptr).contents;
   const all = [];
-  for (let i = 0; i < count.value; i++) all.push([items[i].szName.readString(), large ? num(items[i].value) : items[i].value]);
+  for (let i = 0; i < count.value; i++)
+    all.push([items[i].szName.readString(), large ? num(items[i].value) : items[i].value]);
   return all;
 }
 
@@ -524,11 +709,20 @@ function ownHandles() {
   for (let tries = 0; tries < 6; tries++) {
     const buffer = ctypes.uint8_t.array(size)();
     const needed = ctypes.uint32_t(0);
-    if (w.NtQueryInformationProcess(w.GetCurrentProcess(), PROCESS_HANDLE_INFORMATION, buffer.address(), size, needed.address()) === 0) {
+    if (
+      w.NtQueryInformationProcess(
+        w.GetCurrentProcess(),
+        PROCESS_HANDLE_INFORMATION,
+        buffer.address(),
+        size,
+        needed.address(),
+      ) === 0
+    ) {
       const count = num(ctypes.cast(buffer.address(), SIZE.ptr).contents);
       const entries = ctypes.cast(buffer.addressOfElement(2 * SIZE.size), w.ENTRY.array(count).ptr).contents;
       const list = [];
-      for (let i = 0; i < count; i++) list.push({ value: num(entries[i].HandleValue), type: entries[i].ObjectTypeIndex });
+      for (let i = 0; i < count; i++)
+        list.push({ value: num(entries[i].HandleValue), type: entries[i].ObjectTypeIndex });
       return list;
     }
     size = Math.max(size * 2, needed.value + 4096);
@@ -631,12 +825,14 @@ function apply({ procs: list, self, cpu, gpu, caps, whole = 0, ram = null }) {
       // main one was lowered began at that, though: normal, as it would be;
       // unless it's in efficiency mode, which no process begins in: a page
       // Firefox has put out of sight since.)
-      if (now && kept.set.priority !== now) kept.priority = kept.priority === null && now === begun && !on ? NORMAL_PRIORITY_CLASS : now;
+      if (now && kept.set.priority !== now)
+        kept.priority = kept.priority === null && now === begun && !on ? NORMAL_PRIORITY_CLASS : now;
       const loud = !core && (Boolean(heard) || kept.priority === BELOW_NORMAL_PRIORITY_CLASS);
       if (loud) anyLoud = true;
       const lowest = core ? whole === 2 || (whole === 1 && !anyLoud) : !loud;
       let want = lowest ? IDLE_PRIORITY_CLASS : BELOW_NORMAL_PRIORITY_CLASS;
-      if (PRIORITIES.includes(kept.priority) && PRIORITIES.indexOf(want) > PRIORITIES.indexOf(kept.priority)) want = kept.priority;
+      if (PRIORITIES.includes(kept.priority) && PRIORITIES.indexOf(want) > PRIORITIES.indexOf(kept.priority))
+        want = kept.priority;
       if (now && (now === want || w.SetPriorityClass(kept.handle, want))) kept.set.priority = want;
       if (eco) {
         if (!(kept.set.eco && on)) kept.eco = eco; // (how it was; or as Firefox has made it since)
@@ -651,7 +847,8 @@ function apply({ procs: list, self, cpu, gpu, caps, whole = 0, ram = null }) {
         const was = ctypes.int(-1);
         if (w.GetGpuPriority(kept.handle, was.address()) === 0) kept.gpu = was.value; // (a process that's never used the card has none)
       }
-      if (kept.gpu !== null && kept.gpu >= GPU_NORMAL && w.SetGpuPriority(kept.handle, GPU_BELOW_NORMAL) === 0) kept.set.gpu = true;
+      if (kept.gpu !== null && kept.gpu >= GPU_NORMAL && w.SetGpuPriority(kept.handle, GPU_BELOW_NORMAL) === 0)
+        kept.set.gpu = true;
     } else unsetGpu(kept);
     const rate = caps?.[pid] ?? 0;
     if (rate > 0) {
@@ -696,7 +893,14 @@ function holdRam(kept, most) {
   }
   const { set } = kept.ram;
   if (set && most >= set && most - set < Math.max(RAM_STEP, set / 10)) return true;
-  if (!w.SetProcessWorkingSetSizeEx(kept.handle, RAM_LEAST, Math.max(2 * RAM_LEAST, Math.floor(most)), HARD_MAX_ENABLE | HARD_MIN_DISABLE)) {
+  if (
+    !w.SetProcessWorkingSetSizeEx(
+      kept.handle,
+      RAM_LEAST,
+      Math.max(2 * RAM_LEAST, Math.floor(most)),
+      HARD_MAX_ENABLE | HARD_MIN_DISABLE,
+    )
+  ) {
     if (!set) kept.ram = false;
     return Boolean(set);
   }
@@ -708,7 +912,13 @@ function holdRam(kept, most) {
 function unsetRam(kept) {
   if (!kept.ram?.set) return;
   const { least, top, flags } = kept.ram;
-  lib().SetProcessWorkingSetSizeEx(kept.handle, least, top, (flags & HARD_MAX_ENABLE ? HARD_MAX_ENABLE : HARD_MAX_DISABLE) | (flags & HARD_MIN_ENABLE ? HARD_MIN_ENABLE : HARD_MIN_DISABLE));
+  lib().SetProcessWorkingSetSizeEx(
+    kept.handle,
+    least,
+    top,
+    (flags & HARD_MAX_ENABLE ? HARD_MAX_ENABLE : HARD_MAX_DISABLE) |
+      (flags & HARD_MIN_ENABLE ? HARD_MIN_ENABLE : HARD_MIN_DISABLE),
+  );
   kept.ram.set = 0;
 }
 
@@ -720,7 +930,8 @@ function unsetRam(kept) {
  */
 function unsetCpu(kept) {
   const w = lib();
-  if (kept.set?.priority && kept.priority && w.GetPriorityClass(kept.handle) === kept.set.priority) w.SetPriorityClass(kept.handle, kept.priority);
+  if (kept.set?.priority && kept.priority && w.GetPriorityClass(kept.handle) === kept.set.priority)
+    w.SetPriorityClass(kept.handle, kept.priority);
   if (kept.set?.eco && kept.eco) {
     const eco = ecoOf(kept);
     if (eco?.control && eco.state) setEco(kept, kept.eco.control, kept.eco.state);

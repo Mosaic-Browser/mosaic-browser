@@ -19,9 +19,12 @@
   }
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
   overflow: hidden;
@@ -31,7 +34,11 @@ html, body {
 body {
   padding: 0 var(--sides) var(--below);
   color: var(--text);
-  font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.35 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   user-select: none;
 }
 
@@ -54,7 +61,10 @@ body.open #panel {
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  #panel, body.open #panel { transition: none; }
+  #panel,
+  body.open #panel {
+    transition: none;
+  }
 }
 
 svg {
@@ -91,7 +101,9 @@ svg {
   align-items: center;
   gap: 10px;
 }
-.want svg { color: var(--muted); }
+.want svg {
+  color: var(--muted);
+}
 
 /* Which camera, microphone, screen or speakers: one, said under its line;
    more, a list to choose from (scrolling, if it's long: a screen's
@@ -120,7 +132,9 @@ svg {
   font-size: 11.5px;
   font-weight: 600;
 }
-.devices-group:first-child { margin-top: 0; }
+.devices-group:first-child {
+  margin-top: 0;
+}
 .device {
   display: flex;
   align-items: center;
@@ -137,9 +151,15 @@ svg {
   outline: none;
   transition: background-color 120ms ease;
 }
-.device:hover { background: var(--hover); }
-.device:active { background: var(--press); }
-.device:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.device:hover {
+  background: var(--hover);
+}
+.device:active {
+  background: var(--press);
+}
+.device:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 .device .dot {
   flex: none;
   width: 14px;
@@ -148,7 +168,9 @@ svg {
   border-radius: 50%;
   transition: border 120ms ease;
 }
-.device[aria-checked="true"] .dot { border: 4.5px solid var(--accent); }
+.device[aria-checked="true"] .dot {
+  border: 4.5px solid var(--accent);
+}
 .device .name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -158,7 +180,9 @@ svg {
 /* Choosing a screen or window to share: a tab each for windows and
    screens, and their pictures side by side, the chosen one ringed in the
    accent, ticked, and live. */
-.picker { margin-top: 12px; }
+.picker {
+  margin-top: 12px;
+}
 .tabs {
   display: inline-flex;
   gap: 2px;
@@ -180,16 +204,22 @@ svg {
   font: inherit;
   font-weight: 500;
   outline: none;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
   white-space: nowrap;
 }
-.tab:hover { color: var(--text); }
+.tab:hover {
+  color: var(--text);
+}
 .tab[aria-selected="true"] {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
-.tab:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 .tab .count {
   min-width: 18px;
   padding: 0 5px;
@@ -232,19 +262,43 @@ svg {
   background: var(--thumb);
   color: var(--muted);
   box-shadow: inset 0 0 0 1px var(--line);
-  transition: box-shadow 120ms ease, transform 120ms ease;
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
 }
-.tile .thumb svg { width: 28px; height: 28px; stroke-width: 1.3; opacity: 0.6; }
+.tile .thumb svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.3;
+  opacity: 0.6;
+}
 .tile .thumb canvas,
 .tile .thumb .live {
   max-width: 100%;
   max-height: 100%;
   grid-area: 1 / 1;
 }
-.tile .thumb .live { width: 100%; height: 100%; object-fit: contain; background: var(--thumb); }
-.tile:hover .thumb { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 3px var(--hover); }
-.tile:focus-visible .thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-.tile[aria-checked="true"] .thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.tile .thumb .live {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--thumb);
+}
+.tile:hover .thumb {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 3px var(--hover);
+}
+.tile:focus-visible .thumb {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+.tile[aria-checked="true"] .thumb {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
 .tile .name {
   overflow: hidden;
   padding: 0 2px;
@@ -252,7 +306,10 @@ svg {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tile[aria-checked="true"] .name { color: var(--accent); font-weight: 600; }
+.tile[aria-checked="true"] .name {
+  color: var(--accent);
+  font-weight: 600;
+}
 .tile .tick {
   position: absolute;
   top: 6px;
@@ -267,17 +324,28 @@ svg {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   opacity: 0;
   transform: scale(0.6);
-  transition: opacity 120ms ease, transform 120ms ease;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
 }
-.tile .tick svg { width: 12px; height: 12px; stroke-width: 2.2; }
-.tile[aria-checked="true"] .tick { opacity: 1; transform: none; }
+.tile .tick svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}
+.tile[aria-checked="true"] .tick {
+  opacity: 1;
+  transform: none;
+}
 
 .warning {
   margin-top: 10px;
   color: var(--danger);
   font-size: 12.5px;
 }
-.warning[hidden] { display: none; }
+.warning[hidden] {
+  display: none;
+}
 
 .check {
   display: flex;
@@ -287,7 +355,12 @@ svg {
   color: var(--muted);
   font-size: 12.5px;
 }
-.check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
 
 .buttons {
   display: flex;
@@ -310,12 +383,30 @@ svg {
   transition: background-color 120ms ease;
   white-space: nowrap;
 }
-.choice:hover { background: var(--hover); }
-.choice:active { background: var(--press); }
-.choice.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
-.choice.primary:hover { filter: brightness(1.08); background: var(--accent); }
-.choice:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-.choice:disabled { opacity: 0.45; pointer-events: none; }
+.choice:hover {
+  background: var(--hover);
+}
+.choice:active {
+  background: var(--press);
+}
+.choice.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.choice.primary:hover {
+  filter: brightness(1.08);
+  background: var(--accent);
+}
+.choice:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+.choice:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
 
 .close {
   position: absolute;
@@ -330,10 +421,17 @@ svg {
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
-.close:hover { background: var(--hover); color: var(--text); }
-.close:active { background: var(--press); }
+.close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.close:active {
+  background: var(--press);
+}
 
 /* ---- A Windows contrast theme ---- */
 
@@ -353,17 +451,53 @@ svg {
     --thumb: Canvas;
   }
   .choice,
-  .choice:hover { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  .choice:hover {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
   .choice.primary,
-  .choice.primary:hover { border-color: ButtonText; background: SelectedItem; color: SelectedItemText; filter: none; }
-  .choice:disabled { border-color: GrayText; background: ButtonFace; color: GrayText; opacity: 1; }
-  .tab[aria-selected='true'],
-  .device[aria-checked='true'] { background: SelectedItem; color: SelectedItemText; box-shadow: none; }
-  .device[aria-checked='true'] .dot { border-color: SelectedItemText; }
-  .tile[aria-checked='true'] .thumb { box-shadow: none; outline: 2px solid SelectedItem; outline-offset: 2px; }
-  .tile[aria-checked='true'] .name { color: CanvasText; }
-  .tile .tick { background: SelectedItem; color: SelectedItemText; }
-  :is(.choice, .device, .tab, .tile, .close):hover:not(:focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
+  .choice.primary:hover {
+    border-color: ButtonText;
+    background: SelectedItem;
+    color: SelectedItemText;
+    filter: none;
+  }
+  .choice:disabled {
+    border-color: GrayText;
+    background: ButtonFace;
+    color: GrayText;
+    opacity: 1;
+  }
+  .tab[aria-selected="true"],
+  .device[aria-checked="true"] {
+    background: SelectedItem;
+    color: SelectedItemText;
+    box-shadow: none;
+  }
+  .device[aria-checked="true"] .dot {
+    border-color: SelectedItemText;
+  }
+  .tile[aria-checked="true"] .thumb {
+    box-shadow: none;
+    outline: 2px solid SelectedItem;
+    outline-offset: 2px;
+  }
+  .tile[aria-checked="true"] .name {
+    color: CanvasText;
+  }
+  .tile .tick {
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+  :is(.choice, .device, .tab, .tile, .close):hover:not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
   :is(.choice, .device, .tab, .close):focus-visible,
-  .tile:focus-visible .thumb { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 2px; }
+  .tile:focus-visible .thumb {
+    box-shadow: none;
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
 }

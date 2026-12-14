@@ -33,8 +33,13 @@
 function coverageHere() {
   const { utils } = Components;
   // (The debugger lists every global; it has to be in a compartment of its own.)
-  const sandbox = utils.Sandbox(Services.scriptSecurityManager.getSystemPrincipal(), { freshCompartment: true, invisibleToDebugger: true });
-  ChromeUtils.importESModule('moz-src:///devtools/platform/jsdebugger.sys.mjs', { global: 'contextual' }).addDebuggerToGlobal(sandbox);
+  const sandbox = utils.Sandbox(Services.scriptSecurityManager.getSystemPrincipal(), {
+    freshCompartment: true,
+    invisibleToDebugger: true,
+  });
+  ChromeUtils.importESModule('moz-src:///devtools/platform/jsdebugger.sys.mjs', {
+    global: 'contextual',
+  }).addDebuggerToGlobal(sandbox);
   const { getLcovInfo } = utils.getJSTestingFunctions();
   let ours = '';
   for (const global of new sandbox.Debugger().findAllGlobals()) {
@@ -46,7 +51,8 @@ function coverageHere() {
     }
     for (const record of all.split('end_of_record\n')) {
       const at = record.indexOf('SF:');
-      if (at !== -1 && /^SF:(chrome|resource):\/\/mosaic\//.test(record.slice(at, at + 40))) ours += `${record.slice(at)}end_of_record\n`;
+      if (at !== -1 && /^SF:(chrome|resource):\/\/mosaic\//.test(record.slice(at, at + 40)))
+        ours += `${record.slice(at)}end_of_record\n`;
     }
   }
   utils.nukeSandbox(sandbox);
@@ -88,7 +94,9 @@ function keepInBrowser() {
   const writing = new Set();
   Services.ppmm.addMessageListener('MosaicCoverage:Text', ({ data }) => {
     if (!data.text) return;
-    const write = IOUtils.writeUTF8(PathUtils.join(dir, `pages-${data.pid}-${files++}.info`), data.text).finally(() => writing.delete(write));
+    const write = IOUtils.writeUTF8(PathUtils.join(dir, `pages-${data.pid}-${files++}.info`), data.text).finally(() =>
+      writing.delete(write),
+    );
     writing.add(write);
   });
   Services.obs.addObserver((subject) => subject.wrappedJSObject.writing.push(...writing), 'mosaic-coverage-writing');

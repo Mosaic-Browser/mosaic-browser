@@ -11,7 +11,9 @@ module.exports = [
     'workspaces: a second made (named in our dialog), in front with a new tab page, its switcher at the start of the strip; the strip only the one in front’s, Ctrl+Tab and Ctrl+1 within it; back to the first from the switcher’s menu, its tab in front as left; an entry moved from its menu; a workspace’s last tab closed leaves a new tab page; renamed; a saved session of the window opens in a new window with both; that window closed and opened again keeps them; deleted, asked first, its tabs closed',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Sessions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sessions.sys.mjs');
-     const page = (name) => '` + SIGN_IN + `/article?' + name;
+     const page = (name) => '` +
+      SIGN_IN +
+      `/article?' + name;
      const ui = () => s.shellView.frame.contentDocument;
      const switcher = () => ui().getElementById('workspace');
      const answer = async (shell, about, label, name) => {

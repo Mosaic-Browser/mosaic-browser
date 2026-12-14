@@ -92,7 +92,9 @@ module.exports = [
      const list = () => DownloadsList.instance.list();
      const tab = s.newTopTab();
      const wasRunning = Boolean(torrents.process);
-     s.load(tab, '` + SIGN_IN + `/test.torrent');
+     s.load(tab, '` +
+      SIGN_IN +
+      `/test.torrent');
      const file = PathUtils.join(PathUtils.profileDir, 'downloads', 'pb-web-seeded.bin');
      await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-file', 20000).catch(() => expect(false, 'not asked whether to hand it over: ' + s.menu?.about));
      await wait(500);
@@ -206,7 +208,9 @@ module.exports = [
      await torrents.start();
      await torrents.rpc('session_set', { dht_enabled: false, pex_enabled: false });
      const tab = s.newTopTab();
-     s.load(tab, '` + SIGN_IN + `/magnet');
+     s.load(tab, '` +
+      SIGN_IN +
+      `/magnet');
      await until(() => !tab.gtab.hasAttribute('busy') && s.urlOf(tab).endsWith('/magnet'), 15000);
      await wait(500);
      const pane = s.geometry.panes.find((p) => p.id === s.activeGroup().layout.focusedPaneId) ?? s.geometry.panes[0];
@@ -240,7 +244,9 @@ module.exports = [
      const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      const torrents = Torrents.instance;
      const tab = s.newTopTab();
-     s.load(tab, '` + SIGN_IN + `/multi.torrent');
+     s.load(tab, '` +
+      SIGN_IN +
+      `/multi.torrent');
      await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-file', 20000).catch(() => expect(false, 'not asked whether to hand it over: ' + s.menu?.about));
      [...s.menuView.frame.contentDocument.querySelectorAll('.dialog-button')].find((b) => b.textContent === 'Download').click();
      await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-files', 20000).catch(() => expect(false, 'not asked which files: ' + s.menu?.about + ' ' + torrents.problem));
@@ -314,7 +320,9 @@ module.exports = [
        // 4. A torrent downloaded with it on: done as soon as it's all there, never seeding, nothing uploaded; the service closes (none left).
        const tab = s.newTopTab();
        tabs.push(tab);
-       s.load(tab, '` + SIGN_IN + `/multi.torrent');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/multi.torrent');
        await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-file', 20000).catch(() => expect(false, 'not asked whether to hand it over: ' + s.menu?.about));
        [...s.menuView.frame.contentDocument.querySelectorAll('.dialog-button')].find((b) => b.textContent === 'Download').click();
        await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-files', 20000).catch(() => expect(false, 'not asked which files: ' + s.menu?.about + ' ' + torrents.problem));
@@ -344,7 +352,9 @@ module.exports = [
   [
     'torrents: a magnet link clicked in a private tab isn’t added: the page says why',
     `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
-     const url = '` + SIGN_IN + `/magnet?private';
+     const url = '` +
+      SIGN_IN +
+      `/magnet?private';
      const tab = s.openPrivately(url, {});
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
      await until(() => s.focusedTab() === tab, 5000);
@@ -380,13 +390,13 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Torrents open: files that can run code use the downloads\' list',
+    "medium: Torrents open: files that can run code use the downloads' list",
     `const { runsCode } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      for (const name of ['install.pyw', 'run.ahk', 'tool.msc', 'help.chm', 'report.docm', 'link.url', 'conn.rdp', 'addin.xll', 'setup.EXE']) expect(runsCode('C:/Downloads/' + name), name + ' not counted as running code');
      for (const name of ['film.mkv', 'notes.txt', 'photo.jpg', 'noextension']) expect(!runsCode('C:/Downloads/' + name), name + ' counted as running code');`,
   ],
   [
-    'medium: A .torrent from an ended private sandbox or a private window isn\'t handed over',
+    "medium: A .torrent from an ended private sandbox or a private window isn't handed over",
     `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const list = DownloadsList.instance;
@@ -407,16 +417,20 @@ module.exports = [
      }`,
   ],
   [
-    'medium: A magnet link asks first, with the keyboard off its answers; cancelled, nothing\'s added',
+    "medium: A magnet link asks first, with the keyboard off its answers; cancelled, nothing's added",
     `const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const torrents = Torrents.instance;
      expect(torrents.available(), 'no torrent engine in this build');
      const tab = s.newTopTab();
      const hash = 'ab'.repeat(20);
      try {
-     s.load(tab, '' + '` + SIGN_IN + `' + '/magnet');
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/magnet');
      await until(() => !tab.gtab.hasAttribute('busy') && s.urlOf(tab).endsWith('/magnet'), 15000);
-     const asked = s.offerTorrent(tab.gtab.linkedBrowser, { magnet: 'magnet:?xt=urn:btih:' + hash + '&dn=pb-ask-first', from: '' + '` + SIGN_IN + `' + '/magnet' });
+     const asked = s.offerTorrent(tab.gtab.linkedBrowser, { magnet: 'magnet:?xt=urn:btih:' + hash + '&dn=pb-ask-first', from: '' + '` +
+      SIGN_IN +
+      `' + '/magnet' });
      await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrent-magnet', 5000).catch(() => expect(false, 'not asked first: ' + s.menu?.about));
      const doc = s.menuView.frame.contentDocument;
      await until(() => /pb-ask-first/.test(doc.querySelector('.dialog-text')?.textContent ?? ''), 2000).catch(() => expect(false, 'it says: ' + doc.querySelector('.dialog-text')?.textContent));
@@ -471,7 +485,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: torrents: a tracker warning doesn\'t fail a torrent, only a local error does; active torrents can\'t be removed; with the service stopped they\'re listed as failed, with why',
+    "audit: low: torrents: a tracker warning doesn't fail a torrent, only a local error does; active torrents can't be removed; with the service stopped they're listed as failed, with why",
     `const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const torrents = Torrents.instance;
      const was = { map: torrents.torrents, process: torrents.process, problem: torrents.problem };
@@ -523,7 +537,7 @@ module.exports = [
      expect(asked === 1 && !calls.includes('torrent_start'), 'Resume on one whose files are still to be chosen: asked ' + asked + ', called ' + calls.join());`,
   ],
   [
-    'audit: torrents: the finished list is read once, not on every update; whether one\'s files are gone is found off the main thread; a record keeps its files\' names once (root) and deletes only those',
+    "audit: torrents: the finished list is read once, not on every update; whether one's files are gone is found off the main thread; a record keeps its files' names once (root) and deletes only those",
     `const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const torrents = Torrents.instance;
@@ -583,7 +597,7 @@ module.exports = [
      expect(again, 'not looked at again after it failed');`,
   ],
   [
-    'audit: low: torrents: each profile\'s service has its own peer port, kept',
+    "audit: low: torrents: each profile's service has its own peer port, kept",
     `const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const torrents = Torrents.instance;

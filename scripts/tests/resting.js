@@ -78,11 +78,13 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a page showing in a pane isn\'t discarded',
+    "audit: a page showing in a pane isn't discarded",
     `const first = s.newTopTab();
      let group = null;
      try {
-     s.load(first, '' + '` + SIGN_IN + `' + '/done?shown-in-pane');
+     s.load(first, '' + '` +
+      SIGN_IN +
+      `' + '/done?shown-in-pane');
      await until(() => s.urlOf(first).includes('shown-in-pane') && !first.gtab.hasAttribute('busy'), 15000);
      group = s.activeGroup();
      s.split('row');

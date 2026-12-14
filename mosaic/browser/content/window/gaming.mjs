@@ -24,7 +24,9 @@ const PANEL_WATCH_FOR = 5000; // ms the readings are measured after the sidebar'
 function sizeText(bytes) {
   const mb = bytes / (1024 * 1024);
   if (mb >= 1024) return t("shell-preview-gigabytes", { size: mb / 1024 });
-  return mb >= 100 || mb < 0.05 ? t("shell-preview-megabytes", { size: Math.round(mb) }) : t("shell-preview-megabytes-tenths", { size: mb });
+  return mb >= 100 || mb < 0.05
+    ? t("shell-preview-megabytes", { size: Math.round(mb) })
+    : t("shell-preview-megabytes-tenths", { size: mb });
 }
 
 /**
@@ -115,7 +117,8 @@ export const part = {
    */
   gamingWords() {
     const now = Mosaic.gaming.state();
-    if (!now.on) return { status: t("shell-gaming-off"), detail: Mosaic.gaming.settings().auto ? t("shell-gaming-off-auto") : "" };
+    if (!now.on)
+      return { status: t("shell-gaming-off"), detail: Mosaic.gaming.settings().auto ? t("shell-gaming-off-auto") : "" };
     return {
       status: now.why === "auto" ? t("shell-gaming-on-for", { program: now.program }) : t("shell-gaming-on-by-hand"),
       detail: now.active ? t("shell-gaming-active") : t("shell-gaming-paused"),
@@ -134,10 +137,25 @@ export const part = {
     const s = Mosaic.gaming.settings();
     const percent = (value) => t("settings-percent", { value: Math.round(value) });
     const rows = [
-      { id: "cpu", label: t("shell-gaming-processor"), value: r?.cpu == null ? "" : percent(r.cpu), limit: s.cpuLimit ? percent(s.cpuLimit) : "" },
-      { id: "ram", label: t("shell-gaming-memory"), value: r?.ram == null ? "" : sizeText(r.ram), limit: s.ramLimit ? sizeText(s.ramLimit * 1024 ** 3) : "" },
+      {
+        id: "cpu",
+        label: t("shell-gaming-processor"),
+        value: r?.cpu == null ? "" : percent(r.cpu),
+        limit: s.cpuLimit ? percent(s.cpuLimit) : "",
+      },
+      {
+        id: "ram",
+        label: t("shell-gaming-memory"),
+        value: r?.ram == null ? "" : sizeText(r.ram),
+        limit: s.ramLimit ? sizeText(s.ramLimit * 1024 ** 3) : "",
+      },
       { id: "gpu", label: t("shell-gaming-graphics"), value: r?.gpu == null ? "" : percent(r.gpu), limit: "" },
-      { id: "vram", label: t("shell-gaming-graphics-memory"), value: r?.vram == null ? "" : sizeText(r.vram), limit: s.vramLimit ? sizeText(s.vramLimit * 1024 ** 3) : "" },
+      {
+        id: "vram",
+        label: t("shell-gaming-graphics-memory"),
+        value: r?.vram == null ? "" : sizeText(r.vram),
+        limit: s.vramLimit ? sizeText(s.vramLimit * 1024 ** 3) : "",
+      },
     ];
     return rows;
   },
@@ -154,7 +172,13 @@ export const part = {
     if (!isRect(rect) || !this.gamingState()) return;
     const origin = view.getBounds();
     const stop = Mosaic.gaming.watch(() => {});
-    if (!this.openMenu({ kind: "gaming", onClose: stop }, this.gamingModel(), { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 })) stop();
+    if (
+      !this.openMenu({ kind: "gaming", onClose: stop }, this.gamingModel(), {
+        x: endX({ x: origin.x + rect.x, width: rect.width }),
+        y: origin.y + rect.y + rect.height + 4,
+      })
+    )
+      stop();
   },
 
   /**
@@ -169,10 +193,23 @@ export const part = {
     const readings = this.gamingReadings().map((row) => ({
       id: `reading-${row.id}`,
       label: row.label,
-      hint: row.value ? (row.limit ? t("shell-gaming-of-limit", { value: row.value, limit: row.limit }) : row.value) : measuring,
+      hint: row.value
+        ? row.limit
+          ? t("shell-gaming-of-limit", { value: row.value, limit: row.limit })
+          : row.value
+        : measuring,
       disabled: true,
     }));
-    const rested = now.readings?.rested ? [{ id: "reading-rested", label: t("shell-gaming-rested", { count: now.readings.rested }), icon: "sleep", disabled: true }] : [];
+    const rested = now.readings?.rested
+      ? [
+          {
+            id: "reading-rested",
+            label: t("shell-gaming-rested", { count: now.readings.rested }),
+            icon: "sleep",
+            disabled: true,
+          },
+        ]
+      : [];
     return {
       items: [
         { id: "status", label: words.status, icon: "gamepad", strong: true, disabled: true },
@@ -181,8 +218,12 @@ export const part = {
         ...readings,
         ...rested,
         "-",
-        now.on ? { id: "off", label: t("shell-gaming-turn-off"), icon: "stop" } : { id: "on", label: t("shell-gaming-turn-on"), icon: "play" },
-        ...(now.why === "auto" && now.program ? [{ id: "leave-out", label: t("shell-gaming-leave-out", { program: now.program }), icon: "close" }] : []),
+        now.on
+          ? { id: "off", label: t("shell-gaming-turn-off"), icon: "stop" }
+          : { id: "on", label: t("shell-gaming-turn-on"), icon: "play" },
+        ...(now.why === "auto" && now.program
+          ? [{ id: "leave-out", label: t("shell-gaming-leave-out", { program: now.program }), icon: "close" }]
+          : []),
         { id: "settings", label: t("shell-gaming-settings"), icon: "settings" },
       ],
     };
@@ -229,10 +270,16 @@ export const part = {
     if (!isRect(rect) || !this.gamingState()) return;
     const origin = view.getBounds();
     const items = [
-      ...(Mosaic.sidebar.settings().enabled ? [{ id: "sidebar", label: t("shell-media-to-sidebar"), icon: "sidebar" }] : []),
+      ...(Mosaic.sidebar.settings().enabled
+        ? [{ id: "sidebar", label: t("shell-media-to-sidebar"), icon: "sidebar" }]
+        : []),
       { id: "remove", label: t("shell-media-remove"), icon: "unpin" },
     ];
-    this.openMenu({ kind: "gaming-button" }, { items }, { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 });
+    this.openMenu(
+      { kind: "gaming-button" },
+      { items },
+      { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 },
+    );
   },
 
   /**

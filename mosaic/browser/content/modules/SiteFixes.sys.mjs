@@ -69,8 +69,16 @@ export const SiteFixes = {
   askForPicture(subject) {
     try {
       const channel = subject.QueryInterface(Ci.nsIHttpChannel);
-      if (channel.loadInfo.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_DOCUMENT || !this.isPictureHost(channel.URI.host)) return;
-      channel.setRequestHeader("Accept", Services.prefs.getStringPref("image.http.accept", PICTURE_ACCEPT) || PICTURE_ACCEPT, false);
+      if (
+        channel.loadInfo.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_DOCUMENT ||
+        !this.isPictureHost(channel.URI.host)
+      )
+        return;
+      channel.setRequestHeader(
+        "Accept",
+        Services.prefs.getStringPref("image.http.accept", PICTURE_ACCEPT) || PICTURE_ACCEPT,
+        false,
+      );
     } catch {}
   },
 

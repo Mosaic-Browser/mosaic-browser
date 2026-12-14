@@ -38,7 +38,17 @@ export const part = {
    */
   keptOf(tab) {
     const kept = tab && Mosaic.sandboxes.keptOf(tab.gtab.userContextId);
-    return kept ? { id: kept.userContextId, name: kept.name, color: kept.color, number: 0, private: false, tor: false, kept: true } : null;
+    return kept
+      ? {
+          id: kept.userContextId,
+          name: kept.name,
+          color: kept.color,
+          number: 0,
+          private: false,
+          tor: false,
+          kept: true,
+        }
+      : null;
   },
 
   /**
@@ -88,7 +98,14 @@ export const part = {
    */
   async askKeptName(title, value = "", more = true) {
     if (more && !Mosaic.sandboxes.canKeepMore()) {
-      await this.ask({ title: t("prompts-kept-full-title"), text: t("prompts-kept-full-text"), buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }] }, "kept-full");
+      await this.ask(
+        {
+          title: t("prompts-kept-full-title"),
+          text: t("prompts-kept-full-text"),
+          buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }],
+        },
+        "kept-full",
+      );
       return "";
     }
     const answer = await this.ask(
@@ -147,7 +164,10 @@ export const part = {
   async askToDeleteKept(userContextId) {
     const kept = Mosaic.sandboxes.keptOf(userContextId);
     if (!kept) return;
-    const open = [...Mosaic.shells].reduce((n, shell) => n + [...shell.tabs.values()].filter((tab) => tab.gtab.userContextId === kept.userContextId).length, 0);
+    const open = [...Mosaic.shells].reduce(
+      (n, shell) => n + [...shell.tabs.values()].filter((tab) => tab.gtab.userContextId === kept.userContextId).length,
+      0,
+    );
     const answer = await this.ask(
       {
         title: t("prompts-kept-delete-title", { name: kept.name }),

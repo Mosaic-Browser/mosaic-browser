@@ -143,7 +143,12 @@ function wasAsked(download, activatedAt) {
     const request = download.saver?.request;
     if (request instanceof Ci.nsIChannel && request.loadInfo?.hasValidUserGestureActivation) return true;
   } catch {}
-  if (!Services.prefs.getBoolPref("browser.download.useDownloadDir", true) && !download.launchWhenSucceeded && !download.handleInternally) return true;
+  if (
+    !Services.prefs.getBoolPref("browser.download.useDownloadDir", true) &&
+    !download.launchWhenSucceeded &&
+    !download.handleInternally
+  )
+    return true;
   return whenOf(download) - activatedAt <= ACTIVATION_FOR;
 }
 
@@ -262,7 +267,10 @@ class DownloadsListImpl {
     const integration = lazy.DownloadIntegration;
     const firefox = integration.shouldBlockForReputationCheck.bind(integration);
     integration.shouldBlockForReputationCheck = async (download) => {
-      const result = await firefox(download).catch(() => ({ shouldBlock: false, verdict: Ci.nsIApplicationReputationService.VERDICT_SAFE }));
+      const result = await firefox(download).catch(() => ({
+        shouldBlock: false,
+        verdict: Ci.nsIApplicationReputationService.VERDICT_SAFE,
+      }));
       if (result.shouldBlock) return result;
       // (One saved straight under its own name, no ".part" file beside it:
       // the browser's own "Save link as", the user having said where and as
@@ -289,7 +297,9 @@ class DownloadsListImpl {
       return { shouldBlock: true, verdict: Ci.nsIApplicationReputationService.VERDICT_UNCOMMON }; // (HELD_BACK)
     };
     try {
-      lazy.AsyncShutdown.profileBeforeChange.addBlocker("Mosaic Browser: downloads never kept", () => this.discardHeldBack());
+      lazy.AsyncShutdown.profileBeforeChange.addBlocker("Mosaic Browser: downloads never kept", () =>
+        this.discardHeldBack(),
+      );
     } catch (error) {
       console.error("Mosaic Browser: downloads", error);
     }
@@ -304,7 +314,11 @@ class DownloadsListImpl {
    */
   guardQuit() {
     try {
-      Object.defineProperty(lazy.DownloadIntegration, "_testPromptDownloads", { configurable: true, get: () => 1, set() {} });
+      Object.defineProperty(lazy.DownloadIntegration, "_testPromptDownloads", {
+        configurable: true,
+        get: () => 1,
+        set() {},
+      });
     } catch (error) {
       console.error("Mosaic Browser: downloads", error);
     }
@@ -335,7 +349,8 @@ class DownloadsListImpl {
     }, "quit-application-requested");
     // (A sandbox's still coming won't be back: stopped, its partial data gone.)
     Services.obs.addObserver(() => {
-      for (const d of this.downloads) if (!d.succeeded && lazy.Sandboxes.wasSandbox(d.source?.userContextId)) d.finalize(true).catch(() => {});
+      for (const d of this.downloads)
+        if (!d.succeeded && lazy.Sandboxes.wasSandbox(d.source?.userContextId)) d.finalize(true).catch(() => {});
     }, "quit-application-granted");
   }
 
@@ -352,9 +367,16 @@ class DownloadsListImpl {
       .filter((d) => this.stateOf(d) === "progressing")
       .map((d) => {
         const isPrivate = this.scopeOfDownload(d) !== 0;
-        return { name: !isPrivate && d.target?.path ? PathUtils.filename(d.target.path) : "", torrent: false, private: isPrivate };
+        return {
+          name: !isPrivate && d.target?.path ? PathUtils.filename(d.target.path) : "",
+          torrent: false,
+          private: isPrivate,
+        };
       });
-    const torrents = lazy.Torrents.instance.items().filter((t) => ["downloading", "finding", "checking"].includes(t.torrent.phase)).map((t) => ({ name: t.name, torrent: true }));
+    const torrents = lazy.Torrents.instance
+      .items()
+      .filter((t) => ["downloading", "finding", "checking"].includes(t.torrent.phase))
+      .map((t) => ({ name: t.name, torrent: true }));
     return [...files, ...torrents];
   }
 
@@ -375,7 +397,11 @@ class DownloadsListImpl {
     const privately = going.filter((g) => g.private).length;
     const count = going.length;
     const title =
-      count > 1 ? lazy.L10n.t("downloads-quit-title", { count }) : going[0].private ? lazy.L10n.t("downloads-quit-title-private") : lazy.L10n.t("downloads-quit-title-one", { name: going[0].name });
+      count > 1
+        ? lazy.L10n.t("downloads-quit-title", { count })
+        : going[0].private
+          ? lazy.L10n.t("downloads-quit-title-private")
+          : lazy.L10n.t("downloads-quit-title-one", { name: going[0].name });
     let then = !torrents
       ? lazy.L10n.t("downloads-quit-stop", { count })
       : torrents === count
@@ -390,7 +416,10 @@ class DownloadsListImpl {
         text: lazy.L10n.t(data === "restart" ? "downloads-quit-restart-text" : "downloads-quit-text", { then }),
         buttons: [
           { id: "stay", label: lazy.L10n.t("downloads-quit-keep"), primary: true },
-          { id: "quit", label: lazy.L10n.t(data === "restart" ? "downloads-quit-restart-anyway" : "downloads-quit-anyway") },
+          {
+            id: "quit",
+            label: lazy.L10n.t(data === "restart" ? "downloads-quit-restart-anyway" : "downloads-quit-anyway"),
+          },
         ],
       },
       "quit-downloads",
@@ -409,7 +438,8 @@ class DownloadsListImpl {
     for (const d of [...this.downloads]) {
       if (whenOf(d) >= before) continue;
       if (d.hasBlockedData) await d.confirmBlock().catch(() => {});
-      if (d.error?.becauseBlockedByReputationCheck && d.error.reputationCheckVerdict === HELD_BACK) await this.forget(d);
+      if (d.error?.becauseBlockedByReputationCheck && d.error.reputationCheckVerdict === HELD_BACK)
+        await this.forget(d);
     }
   }
 
@@ -456,7 +486,16 @@ class DownloadsListImpl {
             // (Said, as for a magnet link: it stays just a file.)
             console.error("Mosaic Browser: a .torrent file", error);
             const shell = Services.wm.getMostRecentWindow("navigator:browser")?.pbShell;
-            shell?.ask?.({ title: lazy.L10n.t("downloads-torrent-add-failed"), text: String(error?.message ?? error), buttons: [{ id: "ok", label: lazy.L10n.t("downloads-torrent-ok"), primary: true }] }, "torrent")?.catch?.(() => {});
+            shell
+              ?.ask?.(
+                {
+                  title: lazy.L10n.t("downloads-torrent-add-failed"),
+                  text: String(error?.message ?? error),
+                  buttons: [{ id: "ok", label: lazy.L10n.t("downloads-torrent-ok"), primary: true }],
+                },
+                "torrent",
+              )
+              ?.catch?.(() => {});
           });
         }
         this.changed();
@@ -494,12 +533,16 @@ class DownloadsListImpl {
     try {
       site = Services.io.newURI(d.source?.referrerInfo?.originalReferrer?.spec || d.source?.url).host || null;
     } catch {}
-    const name = PathUtils.filename(d.target.path).replace(/\.torrent$/i, "").slice(0, 200);
+    const name = PathUtils.filename(d.target.path)
+      .replace(/\.torrent$/i, "")
+      .slice(0, 200);
     const answer = await shell
       ?.ask?.(
         {
           title: lazy.L10n.t("downloads-torrent-magnet-title"),
-          text: site ? lazy.L10n.t("downloads-torrent-magnet-text", { name, site }) : lazy.L10n.t("downloads-torrent-magnet-text-unknown", { name }),
+          text: site
+            ? lazy.L10n.t("downloads-torrent-magnet-text", { name, site })
+            : lazy.L10n.t("downloads-torrent-magnet-text-unknown", { name }),
           unasked: true,
           buttons: [
             { id: "start", label: lazy.L10n.t("downloads-torrent-download"), primary: true },
@@ -575,7 +618,8 @@ class DownloadsListImpl {
   async forget(d) {
     try {
       const uri = URL.parse(d.source.url)?.URI;
-      if (uri && !d.source.isPrivate && lazy.PlacesUtils.history.canAddURI(uri)) await lazy.PlacesUtils.history.remove(uri);
+      if (uri && !d.source.isPrivate && lazy.PlacesUtils.history.canAddURI(uri))
+        await lazy.PlacesUtils.history.remove(uri);
     } catch {}
     try {
       const list = await lazy.Downloads.getList(lazy.Downloads.ALL);
@@ -661,11 +705,20 @@ class DownloadsListImpl {
     // tab's.)
     const torrents = scope
       ? []
-      : lazy.Torrents.instance.items().filter((t) => t.startedAt >= this.startedAt || t.state === "progressing" || t.state === "paused" || t.torrent.phase === "seeding");
+      : lazy.Torrents.instance
+          .items()
+          .filter(
+            (t) =>
+              t.startedAt >= this.startedAt ||
+              t.state === "progressing" ||
+              t.state === "paused" ||
+              t.torrent.phase === "seeding",
+          );
     const torrentsComing = torrents.filter((t) => t.state === "progressing");
     const torrentsKnown = torrentsComing.filter((t) => t.total > 0);
     const total = known.reduce((sum, d) => sum + d.totalBytes, 0) + torrentsKnown.reduce((sum, t) => sum + t.total, 0);
-    const received = known.reduce((sum, d) => sum + d.currentBytes, 0) + torrentsKnown.reduce((sum, t) => sum + t.received, 0);
+    const received =
+      known.reduce((sum, d) => sum + d.currentBytes, 0) + torrentsKnown.reduce((sum, t) => sum + t.received, 0);
     const active = coming.length + torrentsComing.length;
     return {
       count: recent.length + torrents.length,
@@ -694,12 +747,22 @@ class DownloadsListImpl {
     const nameOf = (d) => (d.target?.path ? PathUtils.filename(d.target.path) : "");
     const theirs = this.downloads.filter((d) => this.scopeOfDownload(d) === scope);
     const matching = words.length
-      ? theirs.filter((d) => words.every((w) => nameOf(d).toLowerCase().includes(w) || String(d.source?.url ?? "").toLowerCase().includes(w)))
+      ? theirs.filter((d) =>
+          words.every(
+            (w) =>
+              nameOf(d).toLowerCase().includes(w) ||
+              String(d.source?.url ?? "")
+                .toLowerCase()
+                .includes(w),
+          ),
+        )
       : theirs;
     // (Those done with that are no longer on the disk: looked for now and
     // then, off the main thread; told once that changes.)
     if (!scope) lazy.Torrents.instance.checkGone().catch(() => {});
-    const torrents = scope ? [] : lazy.Torrents.instance.items().filter((t) => words.every((w) => t.name.toLowerCase().includes(w)));
+    const torrents = scope
+      ? []
+      : lazy.Torrents.instance.items().filter((t) => words.every((w) => t.name.toLowerCase().includes(w)));
     const files = matching.slice(0, limit).map((d) => {
       const state = this.stateOf(d);
       const gone = state === "completed" && !this.dangerous(d) && d.target && d.target.exists === false;
@@ -746,7 +809,8 @@ class DownloadsListImpl {
     if (type === "folder") return this.openFolder();
     if (type === "clear") {
       for (const d of [...this.downloads]) {
-        if (this.scopeOfDownload(d) === scope && this.stateOf(d) !== "progressing" && !this.dangerous(d)) await this.forget(d);
+        if (this.scopeOfDownload(d) === scope && this.stateOf(d) !== "progressing" && !this.dangerous(d))
+          await this.forget(d);
       }
       if (!scope) lazy.Torrents.instance.clearFinished();
       return undefined;
@@ -762,7 +826,13 @@ class DownloadsListImpl {
         return d.showContainingDirectory().catch(() => {});
       case "copy":
         // (A private or Tor tab's: kept out of Windows' clipboard history.)
-        Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(String(d.source?.url ?? ""), null, this.scopeOfDownload(d) !== 0 ? Ci.nsIClipboardHelper.Sensitive : Ci.nsIClipboardHelper.NotSensitive);
+        Cc["@mozilla.org/widget/clipboardhelper;1"]
+          .getService(Ci.nsIClipboardHelper)
+          .copyString(
+            String(d.source?.url ?? ""),
+            null,
+            this.scopeOfDownload(d) !== 0 ? Ci.nsIClipboardHelper.Sensitive : Ci.nsIClipboardHelper.NotSensitive,
+          );
         return undefined;
       case "delete":
         if (this.stateOf(d) === "progressing" || this.dangerous(d)) return undefined;
@@ -772,7 +842,11 @@ class DownloadsListImpl {
         if (!d.succeeded) await lazy.DownloadsCommon.deleteDownloadFiles(d, 2).catch(() => {});
         // (Only ever a file: never a folder its recorded path names now.)
         else if ((await IOUtils.stat(d.target.path).catch(() => null))?.type === "directory") return undefined;
-        else if ((await IOUtils.exists(d.target.path).catch(() => false)) && !lazy.Native.recycle(d.target.path, shell?.window ?? Services.wm.getMostRecentWindow("navigator:browser"))) return undefined;
+        else if (
+          (await IOUtils.exists(d.target.path).catch(() => false)) &&
+          !lazy.Native.recycle(d.target.path, shell?.window ?? Services.wm.getMostRecentWindow("navigator:browser"))
+        )
+          return undefined;
         return this.forget(d);
       case "cancel":
         // (What came of it goes too, as in Firefox's own: its partial file,

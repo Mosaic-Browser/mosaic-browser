@@ -17,10 +17,35 @@ let shortcutFocus = null; // { id, what }: what to focus once the list is drawn 
 
 // KeyboardEvent.code -> the key as shortcuts are written (core/commands.sys.mjs).
 const KEY_NAMES = {
-  ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown',
-  Insert: 'Insert', Delete: 'Delete', Backspace: 'Backspace', Enter: 'Enter', NumpadEnter: 'Enter', Space: 'Space', Tab: 'Tab',
-  Backslash: '\\', Equal: '=', Minus: '-', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", Backquote: '`',
-  BracketLeft: '[', BracketRight: ']', NumpadAdd: 'NumpadAdd', NumpadSubtract: 'NumpadSubtract', Numpad0: 'Numpad0',
+  ArrowLeft: 'Left',
+  ArrowRight: 'Right',
+  ArrowUp: 'Up',
+  ArrowDown: 'Down',
+  Home: 'Home',
+  End: 'End',
+  PageUp: 'PageUp',
+  PageDown: 'PageDown',
+  Insert: 'Insert',
+  Delete: 'Delete',
+  Backspace: 'Backspace',
+  Enter: 'Enter',
+  NumpadEnter: 'Enter',
+  Space: 'Space',
+  Tab: 'Tab',
+  Backslash: '\\',
+  Equal: '=',
+  Minus: '-',
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+  Semicolon: ';',
+  Quote: "'",
+  Backquote: '`',
+  BracketLeft: '[',
+  BracketRight: ']',
+  NumpadAdd: 'NumpadAdd',
+  NumpadSubtract: 'NumpadSubtract',
+  Numpad0: 'Numpad0',
 };
 
 // The signs a shortcut can have (core/commands.sys.mjs: KEYS).
@@ -127,14 +152,17 @@ function renderShortcuts() {
 function shortcutRow(command) {
   const row = el('div', 'row shortcut');
   row.dataset.command = command.id;
-  row.dataset.keywords = `${t('settings-shortcut-keywords')} ${command.keys.join(' ')} ${command.defaults.join(' ')} ${[...command.keys, ...command.defaults].map(keysText).join(' ')}`.toLowerCase();
+  row.dataset.keywords =
+    `${t('settings-shortcut-keywords')} ${command.keys.join(' ')} ${command.defaults.join(' ')} ${[...command.keys, ...command.defaults].map(keysText).join(' ')}`.toLowerCase();
   const text = el('div', 'text');
   text.append(el('div', 'name', command.title));
   const changed = !sameKeys(command.keys, command.defaults);
   const note = shortcutNote?.id === command.id ? shortcutNote : null;
   if (note?.conflicts) {
     const [first] = note.conflicts;
-    const others = new Intl.ListFormat(undefined, { type: 'conjunction' }).format([...new Set(note.conflicts.map((c) => t('settings-shortcut-command', { command: c.title })))]);
+    const others = new Intl.ListFormat(undefined, { type: 'conjunction' }).format([
+      ...new Set(note.conflicts.map((c) => t('settings-shortcut-command', { command: c.title }))),
+    ]);
     text.append(el('div', 'about', t('settings-shortcut-taken', { keys: keysText(first.combo), commands: others })));
     const choice = el('div', 'choice');
     const take = el('button', 'button primary', t('settings-shortcut-take'));
@@ -153,20 +181,35 @@ function shortcutRow(command) {
   } else if (note?.text) {
     text.append(el('div', 'about problem', note.text));
   } else if (changed) {
-    text.append(el('div', 'about', command.defaults.length ? t('settings-shortcut-defaults', { keys: command.defaults.map(keysText).join(', ') }) : t('settings-shortcut-no-defaults')));
+    text.append(
+      el(
+        'div',
+        'about',
+        command.defaults.length
+          ? t('settings-shortcut-defaults', { keys: command.defaults.map(keysText).join(', ') })
+          : t('settings-shortcut-no-defaults'),
+      ),
+    );
   }
   const keys = el('div', 'keys');
   command.keys.forEach((combo, index) => {
     const chip = keyChip(combo);
     chip.dataset.what = `key-${index}`;
     chip.title = t('settings-shortcut-change-title');
-    chip.setAttribute('aria-label', t('settings-shortcut-change-label', { keys: keysText(combo), command: command.title }));
+    chip.setAttribute(
+      'aria-label',
+      t('settings-shortcut-change-label', { keys: keysText(combo), command: command.title }),
+    );
     chip.addEventListener('click', () => startRecording(command.id, index, chip));
     keys.append(chip);
   });
   if (!command.keys.length) keys.append(el('span', 'none', t('settings-shortcut-none')));
   if (command.keys.length < 4) {
-    const add = el('button', 'key add', command.keys.length ? t('settings-shortcut-add') : t('settings-shortcut-add-first'));
+    const add = el(
+      'button',
+      'key add',
+      command.keys.length ? t('settings-shortcut-add') : t('settings-shortcut-add-first'),
+    );
     add.type = 'button';
     add.dataset.what = 'add';
     add.setAttribute('aria-label', t('settings-shortcut-add-label', { command: command.title }));
@@ -179,7 +222,8 @@ function shortcutRow(command) {
     reset.dataset.what = 'reset';
     reset.title = t('settings-shortcut-reset-title');
     reset.setAttribute('aria-label', t('settings-shortcut-reset-label', { command: command.title }));
-    reset.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5"/></svg>';
+    reset.innerHTML =
+      '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5"/></svg>';
     reset.addEventListener('click', async () => {
       shortcutNote = null;
       shortcutFocus = { id: command.id, what: 'add' };

@@ -4,7 +4,19 @@
  * site's question). (Part of a window's Shell: shell.mjs.) Firefox does the searching (its finder,
  * browser.finder) and says how it went.
  */
-import { HANG_OVERLAP, HANG_MOTION, FIND_BAR_WIDTH, FIND_BAR_HEIGHT, FIND_SIDES, FIND_BELOW, FIND_RIGHT, FIND_HIDE_ANIMATION, DOCK_HEIGHT, FRAME, rtl } from "./common.mjs";
+import {
+  HANG_OVERLAP,
+  HANG_MOTION,
+  FIND_BAR_WIDTH,
+  FIND_BAR_HEIGHT,
+  FIND_SIDES,
+  FIND_BELOW,
+  FIND_RIGHT,
+  FIND_HIDE_ANIMATION,
+  DOCK_HEIGHT,
+  FRAME,
+  rtl,
+} from "./common.mjs";
 
 // (Firefox's own: every match highlighted, not only the one picked;
 // remembered.)
@@ -55,13 +67,17 @@ export const part = {
     const finder = tab.gtab.linkedBrowser?.finder;
     if (!finder) return;
     // (A result for what was searched before, come late: not this one's.)
-    const current = (result) => this.find?.tabId === tab.id && Boolean(this.find.text) && (result?.searchString ?? this.find.text) === this.find.text;
+    const current = (result) =>
+      this.find?.tabId === tab.id &&
+      Boolean(this.find.text) &&
+      (result?.searchString ?? this.find.text) === this.find.text;
     const listener = {
       // Found or not, as the search's done: not found, none; found, counted
       // now, which one it is known.
       onFindResult: (result) => {
         if (!current(result)) return;
-        if (result?.result === Ci.nsITypeAheadFind.FIND_NOTFOUND) return void this.findView.webContents.send("find:result", { active: 0, matches: 0, limit: 0 });
+        if (result?.result === Ci.nsITypeAheadFind.FIND_NOTFOUND)
+          return void this.findView.webContents.send("find:result", { active: 0, matches: 0, limit: 0 });
         try {
           finder.requestMatchesCount(this.find.text, { linksOnly: false });
         } catch {}
@@ -76,7 +92,11 @@ export const part = {
         // frames, theirs added up to past it.)
         const total = Number(result?.total) || 0;
         const limit = Number(result?.limit) || 0;
-        this.findView.webContents.send("find:result", { active: Number(result?.current) || 0, matches: total < 0 || (limit && total >= limit) ? -1 : total, limit });
+        this.findView.webContents.send("find:result", {
+          active: Number(result?.current) || 0,
+          matches: total < 0 || (limit && total >= limit) ? -1 : total,
+          limit,
+        });
       },
       onHighlightFinished: () => {},
       onCurrentSelection: () => {},
@@ -109,7 +129,10 @@ export const part = {
     if (instant) this.findView.setVisible(false);
     else {
       this.findView.webContents.send("find:close");
-      this.findHideTimer = this.window.setTimeout(() => !this.find && this.findView.setVisible(false), FIND_HIDE_ANIMATION);
+      this.findHideTimer = this.window.setTimeout(
+        () => !this.find && this.findView.setVisible(false),
+        FIND_HIDE_ANIMATION,
+      );
     }
     if (refocus) this.focusPage();
   },

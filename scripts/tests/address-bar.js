@@ -118,7 +118,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: search: Brave Search as Firefox\'s default searches for the words typed, not %s',
+    "audit: search: Brave Search as Firefox's default searches for the words typed, not %s",
     `const { Engines } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Engines.sys.mjs');
      const { SearchService } = ChromeUtils.importESModule('moz-src:///toolkit/components/search/SearchService.sys.mjs');
      const was = Engines.current().id;
@@ -167,13 +167,17 @@ module.exports = [
      }`,
   ],
   [
-    'audit: address bar: what\'s entered stays while its page loads, not the old page\'s address',
+    "audit: address bar: what's entered stays while its page loads, not the old page's address",
     `const d = s.shellView.frame.contentDocument;
      const address = d.getElementById('address');
      const tab = s.newTopTab();
      try {
-     s.load(tab, '' + '` + SIGN_IN + `' + '/');
-     await until(() => s.urlOf(tab).startsWith('' + '` + SIGN_IN + `' + '') && !tab.gtab.hasAttribute('busy'), 10000);
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/');
+     await until(() => s.urlOf(tab).startsWith('' + '` +
+      SIGN_IN +
+      `' + '') && !tab.gtab.hasAttribute('busy'), 10000);
      await wait(300);
      const old = s.urlOf(tab);
      address.focus();
@@ -192,7 +196,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: the address bar is a combobox (collapsed with no suggestions) and the reload button\'s name follows its hint',
+    "audit: the address bar is a combobox (collapsed with no suggestions) and the reload button's name follows its hint",
     `const doc = s.shellView.frame.contentDocument;
      const address = doc.getElementById('address');
      expect(address.getAttribute('role') === 'combobox' && address.getAttribute('aria-autocomplete') === 'list' && address.getAttribute('aria-haspopup') === 'listbox', 'the address bar isn’t a combobox: ' + address.getAttribute('role'));

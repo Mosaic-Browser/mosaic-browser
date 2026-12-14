@@ -32,7 +32,9 @@ export const part = {
    */
   sandboxOf(tab) {
     const sandbox = tab && Mosaic.sandboxes.of(tab.gtab.userContextId);
-    return sandbox ? { number: sandbox.number, color: sandbox.color, private: Boolean(sandbox.private), tor: Boolean(sandbox.tor) } : null;
+    return sandbox
+      ? { number: sandbox.number, color: sandbox.color, private: Boolean(sandbox.private), tor: Boolean(sandbox.tor) }
+      : null;
   },
 
   /**
@@ -163,7 +165,11 @@ export const part = {
     // (No room for another pane: a tab beside it in this one.)
     const room = this.roomToSplit(group, pane.id, "row");
     let entry = group;
-    this.openTab(url, { userContextId, place: (t) => (room ? group.layout.split(pane.id, "row", t.id) : (entry = this.tabBeside(group, pane, t, tab.id))) });
+    this.openTab(url, {
+      userContextId,
+      place: (t) =>
+        room ? group.layout.split(pane.id, "row", t.id) : (entry = this.tabBeside(group, pane, t, tab.id)),
+    });
     this.activeGroupId = entry.id;
     this.applyLayout();
     if (fresh) this.focusAddress();
@@ -217,7 +223,8 @@ export const part = {
     for (const tab of [...this.tabs.values()]) {
       if (!Mosaic.tor.isTor(tab.gtab.userContextId)) continue;
       if (tab.page && isPage(tab.page.href, NEW_TAB_URL)) tab.page.send("home:tor", info);
-      if (info?.status === "ready" && tab.torWaiting && tab.gtab.isConnected) this.load(tab, tab.torWaiting, tab.torWaitingAs ?? {});
+      if (info?.status === "ready" && tab.torWaiting && tab.gtab.isConnected)
+        this.load(tab, tab.torWaiting, tab.torWaitingAs ?? {});
     }
   },
 
@@ -260,8 +267,13 @@ export const part = {
       // (Its own first tab, and its first page in it, to give way to the
       // link: Firefox loads that page into the tab in front, which would
       // be the link's, put in its place before.)
-      const starting = () => !shell.tabs.size || [...shell.tabs.values()].some((t) => !t.gtab.userContextId && (!shell.urlOf(t) || shell.urlOf(t) === "about:blank"));
-      for (let waited = 0; starting() && waited < FIRST_TAB_WAIT && !shell.window.closed; waited += 20) await new Promise((done) => shell.window.setTimeout(done, 20));
+      const starting = () =>
+        !shell.tabs.size ||
+        [...shell.tabs.values()].some(
+          (t) => !t.gtab.userContextId && (!shell.urlOf(t) || shell.urlOf(t) === "about:blank"),
+        );
+      for (let waited = 0; starting() && waited < FIRST_TAB_WAIT && !shell.window.closed; waited += 20)
+        await new Promise((done) => shell.window.setTimeout(done, 20));
       if (kind !== "sandbox") shell.windowSandbox = userContextId;
       shell.becomeKind(kind, { url, userContextId });
     };
@@ -282,7 +294,9 @@ export const part = {
       if (tab.gtab.userContextId) continue;
       const pane = this.groupForTab(tab.id)?.layout.paneForTab(tab.id);
       if (!pane) continue;
-      const fresh = first ? this.openTab(first.url, { place: () => {}, userContextId: first.userContextId }) : this.openTab(NEW_TAB_URL, { place: () => {} });
+      const fresh = first
+        ? this.openTab(first.url, { place: () => {}, userContextId: first.userContextId })
+        : this.openTab(NEW_TAB_URL, { place: () => {} });
       first = null;
       pane.tabs.splice(pane.tabs.indexOf(tab.id), 1, fresh.id);
       if (pane.active === tab.id) pane.active = fresh.id;
@@ -312,7 +326,16 @@ export const part = {
     if (gBrowser.pbOwnTabs) return;
     const addTab = gBrowser.addTab.bind(gBrowser);
     gBrowser.addTab = (uri, params = {}) => {
-      if (!this.kind || this.window.closed || !params || params.userContextId != null || params.skipLoad || params.eventDetail?.adoptedTab || params.openerBrowser || params.relatedToCurrent) {
+      if (
+        !this.kind ||
+        this.window.closed ||
+        !params ||
+        params.userContextId != null ||
+        params.skipLoad ||
+        params.eventDetail?.adoptedTab ||
+        params.openerBrowser ||
+        params.relatedToCurrent
+      ) {
         return addTab(uri, params);
       }
       const userContextId = this.newTabSandbox();
@@ -320,9 +343,14 @@ export const part = {
       // (An extension that mayn't run in the window's sandbox: its tab's an
       // ordinary one, not one of the sandbox's.)
       const addon = triggeringPrincipal?.addonId;
-      if (addon && !Extensions.allowedIn(addon, userContextId)) return addTab(uri, { ...params, eventDetail: { ...(params.eventDetail ?? {}), pbKeptOrdinary: true } });
+      if (addon && !Extensions.allowedIn(addon, userContextId))
+        return addTab(uri, { ...params, eventDetail: { ...(params.eventDetail ?? {}), pbKeptOrdinary: true } });
       // (What asked for it, as of that sandbox: an extension's page, say.)
-      if (triggeringPrincipal?.isContentPrincipal) triggeringPrincipal = Services.scriptSecurityManager.principalWithOA(triggeringPrincipal, { ...triggeringPrincipal.originAttributes, userContextId });
+      if (triggeringPrincipal?.isContentPrincipal)
+        triggeringPrincipal = Services.scriptSecurityManager.principalWithOA(triggeringPrincipal, {
+          ...triggeringPrincipal.originAttributes,
+          userContextId,
+        });
       return addTab(uri, { ...params, userContextId, triggeringPrincipal });
     };
     gBrowser.pbOwnTabs = true;
@@ -348,13 +376,22 @@ export const part = {
     if (own.pbExternalLinks) return true;
     const openURI = own.openURI.bind(own);
     const W = Ci.nsIBrowserDOMWindow;
-    const newTab = [W.OPEN_DEFAULTWINDOW, W.OPEN_NEWTAB, W.OPEN_NEWTAB_FOREGROUND, W.OPEN_NEWTAB_BACKGROUND, W.OPEN_NEWTAB_AFTER_CURRENT];
+    const newTab = [
+      W.OPEN_DEFAULTWINDOW,
+      W.OPEN_NEWTAB,
+      W.OPEN_NEWTAB_FOREGROUND,
+      W.OPEN_NEWTAB_BACKGROUND,
+      W.OPEN_NEWTAB_AFTER_CURRENT,
+    ];
     own.openURI = (uri, info, where, flags, ...rest) => {
-      if (info || !uri || !(flags & W.OPEN_EXTERNAL) || !newTab.includes(where) || this.window.closed) return openURI(uri, info, where, flags, ...rest);
+      if (info || !uri || !(flags & W.OPEN_EXTERNAL) || !newTab.includes(where) || this.window.closed)
+        return openURI(uri, info, where, flags, ...rest);
       const background = where === W.OPEN_NEWTAB_BACKGROUND;
       if (!this.kind) {
         const opened = this.openExternalLink?.(uri.spec, { background });
-        return opened === undefined ? openURI(uri, info, where, flags, ...rest) : (opened?.gtab.linkedBrowser.browsingContext ?? null);
+        return opened === undefined
+          ? openURI(uri, info, where, flags, ...rest)
+          : (opened?.gtab.linkedBrowser.browsingContext ?? null);
       }
       const tab = this.openTab(uri.spec, { userContextId: this.newTabSandbox(), background });
       if (!background) this.showTab(tab);
@@ -412,7 +449,10 @@ export const part = {
    */
   newTabSandbox() {
     if (this.kind === "private" || this.kind === "tor") {
-      if (!Mosaic.sandboxes.of(this.windowSandbox)) this.windowSandbox = Mosaic.sandboxes.create(this.kind === "tor" ? { tor: true } : { isPrivate: true }).userContextId;
+      if (!Mosaic.sandboxes.of(this.windowSandbox))
+        this.windowSandbox = Mosaic.sandboxes.create(
+          this.kind === "tor" ? { tor: true } : { isPrivate: true },
+        ).userContextId;
       return this.windowSandbox;
     }
     return this.kind === "sandbox" ? Mosaic.sandboxes.create().userContextId : 0;

@@ -16,9 +16,12 @@
   }
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
   overflow: hidden;
@@ -28,7 +31,11 @@ html, body {
 body {
   padding: 0 var(--sides) var(--below);
   color: var(--text);
-  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.3 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   user-select: none;
 }
 
@@ -65,7 +72,9 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.glass { color: var(--muted); }
+.glass {
+  color: var(--muted);
+}
 
 #text {
   flex: 1;
@@ -81,8 +90,12 @@ svg {
   font-size: 14px;
   user-select: text;
 }
-#text::placeholder { color: var(--muted); }
-#text::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+#text::placeholder {
+  color: var(--muted);
+}
+#text::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
 
 #count {
   flex: none;
@@ -92,7 +105,9 @@ svg {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-#bar.none #count { color: var(--danger); }
+#bar.none #count {
+  color: var(--danger);
+}
 
 .divider {
   flex: none;
@@ -113,12 +128,22 @@ button {
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
   white-space: nowrap;
 }
-button:hover { background: var(--hover); color: var(--text); }
-button:active { background: var(--press); }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+button:active {
+  background: var(--press);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 /* Every match highlighted, or only the one picked (window/find.mjs). */
 .check {
@@ -132,16 +157,24 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   color: var(--muted);
   font-size: 12.5px;
   white-space: nowrap;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
-.check:hover { background: var(--hover); color: var(--text); }
+.check:hover {
+  background: var(--hover);
+  color: var(--text);
+}
 .check input {
   width: 14px;
   height: 14px;
   margin: 0;
   accent-color: var(--accent);
 }
-.check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* Windows' high contrast themes: its colours, and hover drawn as a line. */
 @media (forced-colors) {
@@ -156,6 +189,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     --danger: CanvasText;
     --shadow: transparent;
   }
-  #text::selection { background: Highlight; color: HighlightText; }
-  button:hover:not(:focus-visible), .check:hover { outline: 1px solid Highlight; outline-offset: -1px; }
+  #text::selection {
+    background: Highlight;
+    color: HighlightText;
+  }
+  button:hover:not(:focus-visible),
+  .check:hover {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }

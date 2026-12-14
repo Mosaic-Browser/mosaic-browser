@@ -194,7 +194,7 @@ module.exports = [
      await until(() => tor.info().status === 'off' && !tor.process, 10000);`,
   ],
   [
-    'medium: Tor: a Safe Browsing look-up goes through Tor (its own circuit) while there\'s a Tor tab; list updates and look-ups with none don\'t',
+    "medium: Tor: a Safe Browsing look-up goes through Tor (its own circuit) while there's a Tor tab; list updates and look-ups with none don't",
     `const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
      const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
      const make = (url) => { const c = NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true }); c.loadInfo.originAttributes = { firstPartyDomain: 'safebrowsing.86868755-6b82-4842-b301-72671a0db32e.mozilla' }; return c; };
@@ -222,7 +222,7 @@ module.exports = [
      }`,
   ],
   [
-    'Tor: a Tor tab\'s page is translated only with files already here (each step of a pivot, and the translator\'s own), else nothing is downloaded and a notice says why; a normal tab\'s goes on as Firefox\'s',
+    "Tor: a Tor tab's page is translated only with files already here (each step of a pivot, and the translator's own), else nothing is downloaded and a notice says why; a normal tab's goes on as Firefox's",
     `const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
      const { TranslationsParent } = ChromeUtils.importESModule('resource://gre/actors/TranslationsParent.sys.mjs');
@@ -369,7 +369,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Tor tabs: a link to another app opens none, even where Firefox would open it without asking (mailto: with a click); a plain tab\'s still does',
+    "medium: Tor tabs: a link to another app opens none, even where Firefox would open it without asking (mailto: with a click); a plain tab's still does",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { nsContentDispatchChooser } = ChromeUtils.importESModule('resource://gre/modules/ContentDispatchChooser.sys.mjs');
      const tor = Mosaic.tor;
@@ -396,7 +396,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Tor: Safe Browsing\'s look-ups go through Tor only once it\'s connected, never to a dead port before (which would put them off for every tab)',
+    "medium: Tor: Safe Browsing's look-ups go through Tor only once it's connected, never to a dead port before (which would put them off for every tab)",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
      const tor = Mosaic.tor;
@@ -429,7 +429,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: tor: a bootstrap line\'s tag is kept with its phase',
+    "audit: tor: a bootstrap line's tag is kept with its phase",
     `const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
      const was = { ...Tor.state };
      expect(was.status === 'off', 'Tor is running already: ' + was.status);

@@ -35,7 +35,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: history page: Shift+click open-window opens a new window in the tab\'s sandbox, and only for web/file addresses',
+    "medium: history page: Shift+click open-window opens a new window in the tab's sandbox, and only for web/file addresses",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const opened = (part) => [...Services.wm.getEnumerator('navigator:browser')].flatMap((w) => [...(w.gBrowser?.tabs ?? [])]).filter((t) => t.linkedBrowser?.currentURI?.spec.includes(part));
      const windows = () => [...Services.wm.getEnumerator('navigator:browser')].length;
@@ -43,7 +43,9 @@ module.exports = [
      let history = null;
      try {
      const box = Mosaic.sandboxes.create().userContextId;
-     s.historyAct({ gtab: { userContextId: box } }, 'open-window', '' + '` + SIGN_IN + `' + '/done?shift-window-box');
+     s.historyAct({ gtab: { userContextId: box } }, 'open-window', '' + '` +
+      SIGN_IN +
+      `' + '/done?shift-window-box');
      const t = await until(() => opened('/done?shift-window-box')[0], 15000).catch(() => null);
      expect(t, 'no new window with the page');
      expect(t && t.userContextId === box, 'not in the sandbox: ' + (t && t.userContextId) + ' (wanted ' + box + ')');
@@ -57,7 +59,9 @@ module.exports = [
      history = await until(() => [...s.tabs.values()].find((x) => s.urlOf(x).includes('history.html')), 10000);
      const bh = await until(() => history.gtab.linkedBrowser.contentWindow?.wrappedJSObject?.browsingHistory, 10000);
      expect(typeof bh.openWindow === 'function', 'browsingHistory.openWindow missing');
-     bh.openWindow('' + '` + SIGN_IN + `' + '/done?shift-window-page');
+     bh.openWindow('' + '` +
+      SIGN_IN +
+      `' + '/done?shift-window-page');
      const p = await until(() => opened('/done?shift-window-page')[0], 15000).catch(() => null);
      expect(p && p.userContextId === (history.gtab.userContextId || 0), 'from the page: not opened, or in the wrong sandbox');
      } finally {
@@ -98,7 +102,7 @@ module.exports = [
      expect(result && result.cleared === true, 'not said to be cleared: ' + JSON.stringify(result));`,
   ],
   [
-    'audit: history paging: a page visited twice in a day isn\'t listed again after \'Show more\'',
+    "audit: history paging: a page visited twice in a day isn't listed again after 'Show more'",
     `const { History } = ChromeUtils.importESModule('chrome://mosaic/content/modules/History.sys.mjs');
      const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
      const stamp = 'pb-paging-' + Date.now();

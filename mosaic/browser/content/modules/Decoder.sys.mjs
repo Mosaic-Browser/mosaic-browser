@@ -102,7 +102,8 @@ class DecoderImpl {
    *   Uint8ClampedArray }|{ failed: string }|null>}
    */
   async pixels(bytes, type, { box, maxPixels }) {
-    if (Object.prototype.toString.call(bytes) !== "[object Uint8Array]" || !bytes.length || bytes.length > MAX_BYTES) return null;
+    if (Object.prototype.toString.call(bytes) !== "[object Uint8Array]" || !bytes.length || bytes.length > MAX_BYTES)
+      return null;
     this.busy++;
     lazy.clearTimeout(this.idleTimer);
     try {
@@ -203,14 +204,26 @@ class DecoderImpl {
     const flags = Ci.nsIWebBrowserChrome.CHROME_REMOTE_WINDOW | Ci.nsIWebBrowserChrome.CHROME_FISSION_WINDOW;
     const host = Services.appShell.createWindowlessBrowser(true, flags);
     this.host = host;
-    host.loadURI(Services.io.newURI(HOST_URL), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
-    const doc = await until(() => host.document?.documentURI === HOST_URL && host.document.readyState === "complete" && host.document, START_TIMEOUT);
+    host.loadURI(Services.io.newURI(HOST_URL), {
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    });
+    const doc = await until(
+      () => host.document?.documentURI === HOST_URL && host.document.readyState === "complete" && host.document,
+      START_TIMEOUT,
+    );
     if (this.host !== host) throw new Error("closed");
     // (A null principal's own process: no site's, nor any other page's.)
     const principal = Services.scriptSecurityManager.createNullPrincipal({});
     const remoteType = `webIsolated=${principal.originNoSuffix}`;
     const browser = doc.createXULElement("browser");
-    for (const [name, value] of Object.entries({ type: "content", remote: "true", maychangeremoteness: "true", disableglobalhistory: "true", messagemanagergroup: GROUP, manualactiveness: "true" })) {
+    for (const [name, value] of Object.entries({
+      type: "content",
+      remote: "true",
+      maychangeremoteness: "true",
+      disableglobalhistory: "true",
+      messagemanagergroup: GROUP,
+      manualactiveness: "true",
+    })) {
       browser.setAttribute(name, value);
     }
     browser.style.width = browser.style.height = "16px";
@@ -220,7 +233,10 @@ class DecoderImpl {
       if (this.browser === browser) this.stop();
     });
     this.browser = browser;
-    browser.loadURI(Services.io.newURI("about:blank"), { triggeringPrincipal: principal, remoteTypeOverride: remoteType });
+    browser.loadURI(Services.io.newURI("about:blank"), {
+      triggeringPrincipal: principal,
+      remoteTypeOverride: remoteType,
+    });
     await until(() => {
       const global = browser.browsingContext?.currentWindowGlobal;
       return global && !global.isInitialDocument && global.domProcess?.remoteType === remoteType;
@@ -290,7 +306,8 @@ function checked(answer, box) {
   const { width, height, pixels } = answer ?? {};
   const fits = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
   if (!fits(width, box) || !fits(height, box)) return null;
-  if (Object.prototype.toString.call(pixels) !== "[object Uint8ClampedArray]" || pixels.length !== width * height * 4) return null;
+  if (Object.prototype.toString.call(pixels) !== "[object Uint8ClampedArray]" || pixels.length !== width * height * 4)
+    return null;
   return { width, height, pixels };
 }
 

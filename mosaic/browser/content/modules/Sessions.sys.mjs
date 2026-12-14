@@ -89,7 +89,15 @@ function readEntry(raw) {
   const tree = raw?.tree === 0 ? 0 : readTree(raw?.tree);
   const panes = tree !== null && readPanes(raw.panes, tree === 0 ? 1 : zoneCount(tree));
   if (!panes) return null;
-  return { tree, panes, name: text(raw.name, 80) || null, pinned: Boolean(raw.pinned), workspace: text(raw.workspace, 40), firstWorkspace: raw.firstWorkspace === true, tabGroup: readTabGroup(raw.tabGroup) };
+  return {
+    tree,
+    panes,
+    name: text(raw.name, 80) || null,
+    pinned: Boolean(raw.pinned),
+    workspace: text(raw.workspace, 40),
+    firstWorkspace: raw.firstWorkspace === true,
+    tabGroup: readTabGroup(raw.tabGroup),
+  };
 }
 
 /**
@@ -198,7 +206,15 @@ export const Sessions = {
       } catch {}
       for (const tab of tabs) {
         const page = pageOf(tab.state);
-        if (page) items.push({ id: tab.closedId, kind: "tab", title: String(tab.title || page.title || page.url), url: page.url, tabs: 1, closedAt: Number(tab.closedAt) || 0 });
+        if (page)
+          items.push({
+            id: tab.closedId,
+            kind: "tab",
+            title: String(tab.title || page.title || page.url),
+            url: page.url,
+            tabs: 1,
+            closedAt: Number(tab.closedAt) || 0,
+          });
       }
     }
     let windows = [];
@@ -211,7 +227,14 @@ export const Sessions = {
       const pages = tabs.map(pageOf).filter(Boolean);
       if (!pages.length) continue;
       const front = pageOf(tabs[(Number(window.selected) || 1) - 1]) ?? pages[0];
-      items.push({ id: window.closedId, kind: "window", title: front.title || front.url, url: front.url, tabs: pages.length, closedAt: Number(window.closedAt) || 0 });
+      items.push({
+        id: window.closedId,
+        kind: "window",
+        title: front.title || front.url,
+        url: front.url,
+        tabs: pages.length,
+        closedAt: Number(window.closedAt) || 0,
+      });
     }
     return items.sort((a, b) => b.closedAt - a.closedAt).slice(0, CLOSED_SHOWN);
   },
@@ -251,7 +274,13 @@ export const Sessions = {
    *   splits: number }[]} newest first; copies: the caller's to change
    */
   saved() {
-    this.savedKept ??= this.all().map((s) => ({ id: s.id, name: s.name, savedAt: s.savedAt, tabs: tabsIn(s.entries), splits: s.entries.filter((e) => e.tree !== 0).length }));
+    this.savedKept ??= this.all().map((s) => ({
+      id: s.id,
+      name: s.name,
+      savedAt: s.savedAt,
+      tabs: tabsIn(s.entries),
+      splits: s.entries.filter((e) => e.tree !== 0).length,
+    }));
     return this.savedKept.map((s) => ({ ...s }));
   },
 
@@ -302,10 +331,19 @@ export const Sessions = {
    */
   save(name, described) {
     if (this.full()) return null;
-    const entries = (Array.isArray(described?.entries) ? described.entries : []).slice(0, MAX_ENTRIES).map(readEntry).filter(Boolean);
+    const entries = (Array.isArray(described?.entries) ? described.entries : [])
+      .slice(0, MAX_ENTRIES)
+      .map(readEntry)
+      .filter(Boolean);
     if (!entries.length) return null;
     const active = Math.max(0, Math.min(entries.length - 1, Number.parseInt(described.active, 10) || 0));
-    const session = { id: newId(), name: text(name, 80) || lazy.L10n.t("history-session-unnamed"), savedAt: Date.now(), active, entries };
+    const session = {
+      id: newId(),
+      name: text(name, 80) || lazy.L10n.t("history-session-unnamed"),
+      savedAt: Date.now(),
+      active,
+      entries,
+    };
     store().setSetting(SAVED, [session, ...this.all()]);
     this.notify();
     return session;

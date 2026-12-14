@@ -86,7 +86,9 @@ export const part = {
     this.bookmarked?.set(url, true);
     this.sendStateSoon();
     const at = isPoint(point) ? point : { x: this.window.innerWidth / 2, y: 96 };
-    this.editBookmark({ guid: bookmark.guid, title: bookmark.title, parentGuid: bookmark.parentGuid, url }, at, { added: !there });
+    this.editBookmark({ guid: bookmark.guid, title: bookmark.title, parentGuid: bookmark.parentGuid, url }, at, {
+      added: !there,
+    });
   },
 
   /**
@@ -122,7 +124,10 @@ export const part = {
       ],
     };
     const run = (choice, fields, folder) => {
-      if (choice === "remove") return (fromSidebar ? Bookmarks.remove(bookmark.guid) : Bookmarks.removeUrl(bookmark.url)).catch((error) => console.error("Mosaic Browser: removing a bookmark", error));
+      if (choice === "remove")
+        return (fromSidebar ? Bookmarks.remove(bookmark.guid) : Bookmarks.removeUrl(bookmark.url)).catch((error) =>
+          console.error("Mosaic Browser: removing a bookmark", error),
+        );
       if (choice !== "save") return undefined;
       const changes = { title: String(fields.title ?? "").trim() || bookmark.title || bookmark.url };
       // (An address as it's typed in an address bar, "example.com/page"
@@ -133,7 +138,9 @@ export const part = {
         if (typed && !typed.isSearch) changes.url = typed.url;
       }
       if (folder && folder !== bookmark.parentGuid) changes.parentGuid = folder;
-      return Bookmarks.update(bookmark.guid, changes).catch((error) => console.error("Mosaic Browser: changing a bookmark", error));
+      return Bookmarks.update(bookmark.guid, changes).catch((error) =>
+        console.error("Mosaic Browser: changing a bookmark", error),
+      );
     };
     this.openMenu({ kind: "own-dialog", sidebar: fromSidebar, run }, { dialog: model }, point);
   },
@@ -166,7 +173,13 @@ export const part = {
     return folder
       ? [
           { id: "new-folder", label: t("menus-bookmark-new-folder"), icon: "new-folder" },
-          ...(entry.root ? [] : [{ id: "rename", label: t("menus-bookmark-rename"), icon: "file" }, "-", { id: "delete", label: t("menus-bookmark-delete-folder"), icon: "trash", danger: true }]),
+          ...(entry.root
+            ? []
+            : [
+                { id: "rename", label: t("menus-bookmark-rename"), icon: "file" },
+                "-",
+                { id: "delete", label: t("menus-bookmark-delete-folder"), icon: "trash", danger: true },
+              ]),
         ]
       : [
           { id: "open", label: t("menus-bookmark-open"), icon: "globe" },
@@ -174,8 +187,20 @@ export const part = {
           { id: "open-background", label: t("menus-bookmark-open-background"), icon: "new-tab" },
           { id: "open-sandbox", label: t("menus-bookmark-open-sandbox"), icon: "sandbox" },
           { id: "open-private", label: t("menus-bookmark-open-private"), icon: "private" },
-          ...(/^https?:/i.test(entry.url ?? "") ? [{ id: "open-tor", label: t("menus-bookmark-open-tor"), icon: "tor" }] : []),
-          { id: "open-split", label: t("menus-bookmark-open-split"), icon: "split", submenu: SPLIT_SIDES.map((side) => ({ id: "open-split", arg: side, label: t(`menus-page-split-${side}`), icon: `split-${side}` })) },
+          ...(/^https?:/i.test(entry.url ?? "")
+            ? [{ id: "open-tor", label: t("menus-bookmark-open-tor"), icon: "tor" }]
+            : []),
+          {
+            id: "open-split",
+            label: t("menus-bookmark-open-split"),
+            icon: "split",
+            submenu: SPLIT_SIDES.map((side) => ({
+              id: "open-split",
+              arg: side,
+              label: t(`menus-page-split-${side}`),
+              icon: `split-${side}`,
+            })),
+          },
           "-",
           { id: "edit", label: t("menus-bookmark-edit"), icon: "file" },
           { id: "copy", label: t("menus-bookmark-copy"), icon: "copy" },
@@ -233,13 +258,19 @@ export const part = {
       case "copy":
         return copyText(entry.url ?? "");
       case "edit":
-        return this.editBookmark({ guid: entry.guid, title: entry.title, url: entry.url, parentGuid: entry.parent }, point, { fromSidebar: true });
+        return this.editBookmark(
+          { guid: entry.guid, title: entry.title, url: entry.url, parentGuid: entry.parent },
+          point,
+          { fromSidebar: true },
+        );
       case "rename":
         return this.askForBookmarkFolder(null, entry, point);
       case "new-folder":
         return this.askForBookmarkFolder(entry.kind === "folder" ? entry.guid : (entry.parent ?? null), null, point);
       case "delete":
-        return Bookmarks.remove(entry.guid).catch((error) => console.error("Mosaic Browser: deleting a bookmark", error));
+        return Bookmarks.remove(entry.guid).catch((error) =>
+          console.error("Mosaic Browser: deleting a bookmark", error),
+        );
     }
     return undefined;
   },
@@ -254,7 +285,11 @@ export const part = {
    */
   askForBookmarkFolder(parentGuid, folder = null, point = null) {
     const g = this.sidebarGeometry?.();
-    const at = isPoint(point) ? point : g ? { x: g.panel.x + g.panel.width / 2, y: g.panel.y + 60 } : { x: this.window.innerWidth / 2, y: 120 };
+    const at = isPoint(point)
+      ? point
+      : g
+        ? { x: g.panel.x + g.panel.width / 2, y: g.panel.y + 60 }
+        : { x: this.window.innerWidth / 2, y: 120 };
     const model = {
       title: t(folder ? "prompts-folder-rename" : "prompts-folder-new"),
       fields: [{ id: "title", label: t("prompts-field-name"), value: folder?.title ?? "" }],
@@ -267,7 +302,9 @@ export const part = {
       if (choice !== "save") return undefined;
       const title = String(fields.title ?? "").trim();
       if (folder) return Bookmarks.update(folder.guid, { title: title || folder.title }).catch(() => {});
-      return Bookmarks.addFolder({ title, parentGuid }).catch((error) => console.error("Mosaic Browser: a new folder", error));
+      return Bookmarks.addFolder({ title, parentGuid }).catch((error) =>
+        console.error("Mosaic Browser: a new folder", error),
+      );
     };
     this.openMenu({ kind: "own-dialog", sidebar: true, run }, { dialog: model }, at);
   },
@@ -283,6 +320,8 @@ export const part = {
    */
   moveBookmark({ guid, parent, index }) {
     if (typeof guid !== "string" || typeof parent !== "string" || guid === parent) return;
-    Bookmarks.update(guid, { parentGuid: parent, index: Number.isInteger(index) ? index : undefined }).catch((error) => console.error("Mosaic Browser: moving a bookmark", error));
+    Bookmarks.update(guid, { parentGuid: parent, index: Number.isInteger(index) ? index : undefined }).catch((error) =>
+      console.error("Mosaic Browser: moving a bookmark", error),
+    );
   },
 };

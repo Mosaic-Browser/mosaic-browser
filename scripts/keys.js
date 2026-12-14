@@ -89,7 +89,11 @@ async function main() {
   await call(socket, state, 'WebDriver:NewSession', { capabilities: { unhandledPromptBehavior: 'ignore' } });
   await call(socket, state, 'Marionette:SetContext', { value: 'chrome' });
   // (A new session gives the keyboard to the page: it's put back where it was.)
-  await call(socket, state, 'WebDriver:ExecuteScript', { script: 'const s = window.pbShell; if (s?.focusTarget === s?.shellView) s.focusAddress(); else s?.focusTarget?.focus();', args: [] }).catch(() => {});
+  await call(socket, state, 'WebDriver:ExecuteScript', {
+    script:
+      'const s = window.pbShell; if (s?.focusTarget === s?.shellView) s.focusAddress(); else s?.focusTarget?.focus();',
+    args: [],
+  }).catch(() => {});
   // Each argument a shortcut, or --type with text after it; a pause between.
   const actions = [];
   for (let i = 0; i < args.length; i++) {

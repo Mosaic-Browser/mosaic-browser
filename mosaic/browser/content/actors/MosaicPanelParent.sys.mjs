@@ -40,7 +40,10 @@ export class MosaicPanelParent extends JSWindowActorParent {
     if (name !== "MosaicPanel:Ask") return null;
     const id = this.panelId();
     if (!id) throw new Error("Not a panel of this browser’s.");
-    if (lazy.Sidebar.panel(id)?.pageAccess !== true) throw new Error("This panel can’t read pages: turn on “Can read the page you’re on” for it in Settings › Custom panels.");
+    if (lazy.Sidebar.panel(id)?.pageAccess !== true)
+      throw new Error(
+        "This panel can’t read pages: turn on “Can read the page you’re on” for it in Settings › Custom panels.",
+      );
     const embedder = this.browsingContext.top?.embedderElement;
     const shell = (embedder?.documentGlobal ?? embedder?.ownerGlobal)?.pbShell;
     const tab = shell?.focusedTab?.();
@@ -53,10 +56,20 @@ export class MosaicPanelParent extends JSWindowActorParent {
     let read = null;
     const global = browser?.browsingContext?.currentWindowGlobal;
     const principal = global?.documentPrincipal;
-    if (principal?.isContentPrincipal && (principal.schemeIs("https") || principal.schemeIs("http") || principal.schemeIs("file"))) {
-      read = await global.getActor("MosaicPage").sendQuery("MosaicPage:Read").catch(() => null);
+    if (
+      principal?.isContentPrincipal &&
+      (principal.schemeIs("https") || principal.schemeIs("http") || principal.schemeIs("file"))
+    ) {
+      read = await global
+        .getActor("MosaicPage")
+        .sendQuery("MosaicPage:Read")
+        .catch(() => null);
     }
-    return { ...page, text: typeof read?.text === "string" ? read.text : null, selection: typeof read?.selection === "string" ? read.selection : null };
+    return {
+      ...page,
+      text: typeof read?.text === "string" ? read.text : null,
+      selection: typeof read?.selection === "string" ? read.selection : null,
+    };
   }
 
   /**

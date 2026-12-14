@@ -67,7 +67,10 @@ export const part = {
       case "shell:bookmarks-bar":
         return this.handleBookmarksBar?.(String(a), b);
       case "shell:bookmark":
-        return this.bookmarkPage?.(this.focusedTab(), isRect(a) ? { x: a.x + a.width / 2, y: a.y + a.height + 6 } : null);
+        return this.bookmarkPage?.(
+          this.focusedTab(),
+          isRect(a) ? { x: a.x + a.width / 2, y: a.y + a.height + 6 } : null,
+        );
       case "shell:slide-frame":
         return this.slideStep();
       case "shell:navigate":

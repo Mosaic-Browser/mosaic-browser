@@ -18,7 +18,17 @@ onmessage = ({ data: asks }) => {
   let dnsapi = null;
   try {
     dnsapi = ctypes.open("dnsapi.dll");
-    const ask = dnsapi.declare("DnsQuery_W", ctypes.winapi_abi, ctypes.int32_t, ctypes.char16_t.ptr, ctypes.uint16_t, ctypes.uint32_t, ctypes.voidptr_t, ctypes.voidptr_t.ptr, ctypes.voidptr_t);
+    const ask = dnsapi.declare(
+      "DnsQuery_W",
+      ctypes.winapi_abi,
+      ctypes.int32_t,
+      ctypes.char16_t.ptr,
+      ctypes.uint16_t,
+      ctypes.uint32_t,
+      ctypes.voidptr_t,
+      ctypes.voidptr_t.ptr,
+      ctypes.voidptr_t,
+    );
     const free = dnsapi.declare("DnsFree", ctypes.winapi_abi, ctypes.void_t, ctypes.voidptr_t, ctypes.int32_t);
     answers = asks.map(({ name, options = 0 }) => {
       const records = ctypes.voidptr_t(0);

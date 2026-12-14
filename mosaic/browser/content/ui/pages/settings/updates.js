@@ -23,7 +23,8 @@ function renderUpdate(update) {
   const was = lastUpdate;
   lastUpdate = update;
   // (The notes drawn again once a newer release is found signed: marked so now.)
-  if (changelogLoaded && update.version && (update.state !== was?.state || update.version !== was?.version)) loadChangelog();
+  if (changelogLoaded && update.version && (update.state !== was?.state || update.version !== was?.version))
+    loadChangelog();
   const { state: s, version, size, progress, checkedAt, why } = update;
   const checked = checkedAt ? 'settings-update-checked' : '';
   const ids = {
@@ -36,7 +37,10 @@ function renderUpdate(update) {
     ],
     idle: ['settings-update-idle', checked],
     checking: ['settings-update-checking', ''],
-    available: ['settings-update-available', size ? 'settings-update-available-size' : 'settings-update-available-about'],
+    available: [
+      'settings-update-available',
+      size ? 'settings-update-available-size' : 'settings-update-available-about',
+    ],
     downloading: ['settings-update-downloading', progress ? 'settings-percent' : ''],
     ready: ['settings-update-ready', 'settings-update-ready-about'],
     latest: ['settings-update-latest', checked],
@@ -53,7 +57,8 @@ function renderUpdate(update) {
   $('update-about').textContent = aboutText;
   $('update-progress').hidden = s !== 'downloading';
   $('update-progress').firstElementChild.style.width = `${progress ?? 0}%`;
-  $('update-check').hidden = !['idle', 'latest', 'error', 'checking'].includes(s) || (s === 'error' && why === 'download');
+  $('update-check').hidden =
+    !['idle', 'latest', 'error', 'checking'].includes(s) || (s === 'error' && why === 'download');
   $('update-check').disabled = s === 'checking';
   $('update-download').hidden = s !== 'available' && !(s === 'error' && why === 'download');
   // (Only for a release whose signature's been checked: never sending anyone

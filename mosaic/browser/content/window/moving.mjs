@@ -95,7 +95,12 @@ function readPayload(raw) {
  */
 function ownerOf(payload) {
   for (const shell of Mosaic.shells) {
-    if (payload.split || payload.tabGroupId ? shell.groups.some((g) => g.id === payload.groupId) : shell.tabs.has(payload.tabId)) return shell;
+    if (
+      payload.split || payload.tabGroupId
+        ? shell.groups.some((g) => g.id === payload.groupId)
+        : shell.tabs.has(payload.tabId)
+    )
+      return shell;
   }
   return null;
 }
@@ -248,7 +253,9 @@ export const part = {
     const drag = Mosaic.drag;
     if (!drag) return;
     const moving = drag.moving?.window ?? null;
-    const shell = [...Mosaic.shells].filter((s) => s !== drag.moving && !s.popup && s.containsCursor(moving)).sort((a, b) => b.focusedAt - a.focusedAt)[0];
+    const shell = [...Mosaic.shells]
+      .filter((s) => s !== drag.moving && !s.popup && s.containsCursor(moving))
+      .sort((a, b) => b.focusedAt - a.focusedAt)[0];
     const target = shell?.dropTargetAt(drag.payload) ?? null;
     const { over } = drag;
     if (over?.view && over.view !== target?.view) over.view.webContents.send("tabs:drag-leave");
@@ -332,7 +339,10 @@ export const part = {
       // (The grab's in the source window's px: the ghost keeps its size on a
       // screen scaled otherwise.)
       const ratio = (drag.sourceShell.window.devicePixelRatio || 1) / (over.scale || 1);
-      over.view.webContents.send("tabs:drop-here", payload, { x: over.x - payload.grab.x * ratio, y: over.y - payload.grab.y * ratio });
+      over.view.webContents.send("tabs:drop-here", payload, {
+        x: over.x - payload.grab.x * ratio,
+        y: over.y - payload.grab.y * ratio,
+      });
       if (ghost) {
         const turn = ghost.ghostTurn;
         Mosaic.landingGhost = { shell: ghost, turn };
@@ -402,7 +412,9 @@ export const part = {
     const strip = { view: this.shellView, x, y, scale };
     // (A split, or a whole tab group, only goes in the strip.)
     if (y < STRIP_HEIGHT || payload.split || payload.tabGroupId) return strip;
-    const pane = this.geometry.panes.find(({ rect: r }) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+    const pane = this.geometry.panes.find(
+      ({ rect: r }) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height,
+    );
     const zone = pane && this.dropZoneAt(payload, pane, x, y);
     if (zone) return { zone, shell: this, x, y, scale };
     const bar = pane && this.bars.get(pane.id);
@@ -438,7 +450,8 @@ export const part = {
     const page = this.pageBounds(pane, split ? FRAME : 0);
     const top = page.y + (split ? ZONE_BAR : ZONE_START);
     const height = page.y + page.height - top;
-    if (page.width <= 0 || height <= 0 || x < page.x || x >= page.x + page.width || y < top || y >= top + height) return null;
+    if (page.width <= 0 || height <= 0 || x < page.x || x >= page.x + page.width || y < top || y >= top + height)
+      return null;
     const across = (x - page.x) / page.width;
     const down = (y - top) / height;
     const far = { left: across, right: 1 - across, top: down, bottom: 1 - down };
@@ -478,16 +491,21 @@ export const part = {
       zone.side === "middle"
         ? r
         : zone.side === "left"
-        ? { x: r.x, y: r.y, width: half.width, height: r.height }
-        : zone.side === "right"
-          ? { x: r.x + r.width - half.width, y: r.y, width: half.width, height: r.height }
-          : zone.side === "top"
-            ? { x: r.x, y: r.y, width: r.width, height: half.height }
-            : { x: r.x, y: r.y + r.height - half.height, width: r.width, height: half.height };
+          ? { x: r.x, y: r.y, width: half.width, height: r.height }
+          : zone.side === "right"
+            ? { x: r.x + r.width - half.width, y: r.y, width: half.width, height: r.height }
+            : zone.side === "top"
+              ? { x: r.x, y: r.y, width: r.width, height: half.height }
+              : { x: r.x, y: r.y + r.height - half.height, width: r.width, height: half.height };
     // (Showing already: it slides to the new side. Not from wherever it last was.)
     const fresh = this.dropZone.hidden;
     if (fresh) this.dropZone.style.transition = "none";
-    Object.assign(this.dropZone.style, { left: rect.x + "px", top: rect.y + "px", width: rect.width + "px", height: rect.height + "px" });
+    Object.assign(this.dropZone.style, {
+      left: rect.x + "px",
+      top: rect.y + "px",
+      width: rect.width + "px",
+      height: rect.height + "px",
+    });
     if (fresh) {
       this.dropZone.hidden = false;
       void this.dropZone.offsetWidth;
@@ -520,7 +538,8 @@ export const part = {
     if (source === this) {
       const tab = this.tabs.get(payload.tabId);
       const { group, pane } = this.findPane(zone.paneId);
-      if (!tab || (pane.tabs.length === 1 && pane.tabs[0] === tab.id) || !this.roomToSplit(group, pane.id, dir)) return undefined;
+      if (!tab || (pane.tabs.length === 1 && pane.tabs[0] === tab.id) || !this.roomToSplit(group, pane.id, dir))
+        return undefined;
       if (!this.detachFromLayout(tab.id)) return undefined;
       // (No pane to split after all: an entry of its own, at the strip's end.)
       if (!place(tab)) this.placeTab(tab, { kind: "strip", beforeGroupId: null });
@@ -567,14 +586,22 @@ export const part = {
     if (!source) return;
     let where;
     if (rawTarget?.kind === "pane") {
-      where = { kind: "pane", paneId: this.paneIdForBar(view), beforeTabId: String(rawTarget.beforeTabId ?? "") || null };
+      where = {
+        kind: "pane",
+        paneId: this.paneIdForBar(view),
+        beforeTabId: String(rawTarget.beforeTabId ?? "") || null,
+      };
     } else if (rawTarget?.kind === "split") {
       const split = this.groups.find((g) => g.id === String(rawTarget.groupId) && g.layout.isSplit);
       if (!split || payload.split) return;
       where = { kind: "pane", paneId: split.layout.focusedPaneId, beforeTabId: null };
     } else {
       // (`tabGroup`: the tab group it goes into there, or none.)
-      where = { kind: "strip", beforeGroupId: String(rawTarget?.beforeGroupId ?? "") || null, tabGroup: typeof rawTarget?.tabGroup === "string" ? rawTarget.tabGroup : null };
+      where = {
+        kind: "strip",
+        beforeGroupId: String(rawTarget?.beforeGroupId ?? "") || null,
+        tabGroup: typeof rawTarget?.tabGroup === "string" ? rawTarget.tabGroup : null,
+      };
     }
     if (where.kind === "pane" && !where.paneId) return;
     this.moveDragged(source, payload, where);
@@ -592,7 +619,10 @@ export const part = {
   moveDragged(source, payload, where) {
     if (payload.split && where.kind !== "strip") return;
     // (A whole tab group: within its own strip only.)
-    if (payload.tabGroupId) return source === this && where.kind === "strip" ? this.moveTabGroupBefore?.(payload.tabGroupId, where.beforeGroupId) : undefined;
+    if (payload.tabGroupId)
+      return source === this && where.kind === "strip"
+        ? this.moveTabGroupBefore?.(payload.tabGroupId, where.beforeGroupId)
+        : undefined;
     if (source === this) return this.moveWithin(payload, where);
     if (payload.split) {
       const group = source.groups.find((g) => g.id === payload.groupId);
@@ -647,8 +677,15 @@ export const part = {
     const { tree, zones } = group.layout.toTemplate();
     // (Taken down first: the source's panes lose each tab as it goes, and
     // its split comes apart as they empty.)
-    const plan = zones.map((pane) => ({ tabs: [...pane.tabs], active: pane.active, sticky: Boolean(source.bars.get(pane.id)?.sticky ?? pane.barSticky) }));
-    const focusZone = Math.max(0, zones.findIndex((pane) => pane.id === group.layout.focusedPaneId));
+    const plan = zones.map((pane) => ({
+      tabs: [...pane.tabs],
+      active: pane.active,
+      sticky: Boolean(source.bars.get(pane.id)?.sticky ?? pane.barSticky),
+    }));
+    const focusZone = Math.max(
+      0,
+      zones.findIndex((pane) => pane.id === group.layout.focusedPaneId),
+    );
     const { name = null, pinned } = group;
     const moved = new Map(); // old id -> new tab
     const volumes = new Map(); // old id -> its volume
@@ -765,7 +802,11 @@ export const part = {
    */
   moveWithin(payload, where) {
     if (payload.split || (where.kind === "strip" && !this.groupForTab(payload.tabId)?.layout.isSplit)) {
-      return this.moveGroupBefore(payload.groupId ?? this.groupForTab(payload.tabId)?.id, where.beforeGroupId, where.tabGroup);
+      return this.moveGroupBefore(
+        payload.groupId ?? this.groupForTab(payload.tabId)?.id,
+        where.beforeGroupId,
+        where.tabGroup,
+      );
     }
     if (where.kind === "pane") {
       const found = this.findPane(where.paneId);
@@ -872,7 +913,10 @@ export const part = {
    * after the one before it. The session is saved again if any moved.
    */
   syncTabOrder() {
-    const gtabs = this.groups.flatMap((g) => g.layout.tabs()).map((id) => this.tabs.get(id)?.gtab).filter((gtab) => gtab?.isConnected);
+    const gtabs = this.groups
+      .flatMap((g) => g.layout.tabs())
+      .map((id) => this.tabs.get(id)?.gtab)
+      .filter((gtab) => gtab?.isConnected);
     let moved = false;
     this.syncingTabOrder = true;
     try {
@@ -943,10 +987,13 @@ export const part = {
     const cursor = Native.cursor();
     if (!cursor) return;
     const scale = source.window.devicePixelRatio || 1;
-    const wholeWindow = source.groups.length === 1 && (payload.split || !source.groupForTab(payload.tabId)?.layout.isSplit);
+    const wholeWindow =
+      source.groups.length === 1 && (payload.split || !source.groupForTab(payload.tabId)?.layout.isSplit);
     // (Its tab where it was let go: at the window's start, the right in a
     // right-to-left language, where a new window's as wide as this one.)
-    const start = rtl() ? source.window.innerWidth - GUTTER - (wholeWindow ? source.handleWidth || TAB_WIDTH : TAB_WIDTH) : GUTTER;
+    const start = rtl()
+      ? source.window.innerWidth - GUTTER - (wholeWindow ? source.handleWidth || TAB_WIDTH : TAB_WIDTH)
+      : GUTTER;
     const x = Math.round(cursor.x / scale - payload.grab.x - start);
     const y = Math.round(cursor.y / scale - payload.grab.y - GUTTER);
     if (wholeWindow) {
@@ -1022,7 +1069,9 @@ export const part = {
       y: Math.round(Math.max(0, Math.min(STRIP_HEIGHT - GUTTER - 1, cursor.y - GUTTER))),
     };
     const [group] = this.groups;
-    const payload = group.layout.isSplit ? { groupId: group.id, tabId: null, split: true, grab } : { groupId: group.id, tabId: group.layout.tabs()[0], split: false, grab };
+    const payload = group.layout.isSplit
+      ? { groupId: group.id, tabId: null, split: true, grab }
+      : { groupId: group.id, tabId: group.layout.tabs()[0], split: false, grab };
     this.cancelPreviews?.();
     this.beginDrag(this.shellView, payload, { moving: true });
   },
@@ -1045,7 +1094,9 @@ export const part = {
     if (!this.ghostPanel) this.makeGhost();
     this.ghostTurn = (this.ghostTurn ?? 0) + 1;
     const width = Math.max(Number(info.width) || 200, 40) + GHOST_FOOT;
-    const card = picture ? { width: picture.width + GHOST_CARD_INSET * 2, height: picture.height + GHOST_CARD_INSET * 2 } : { width: 0, height: 0 };
+    const card = picture
+      ? { width: picture.width + GHOST_CARD_INSET * 2, height: picture.height + GHOST_CARD_INSET * 2 }
+      : { width: 0, height: 0 };
     const w = Math.max(width, card.width) + GHOST_PAD * 2;
     const h = (Number(info.height) || 32) + card.height + GHOST_PAD * 2;
     this.ghostGrab = { x: Number(info.grab?.x) || 0, y: Number(info.grab?.y) || 0 };
@@ -1073,7 +1124,10 @@ export const part = {
     const cursor = Native.cursor();
     const scale = this.window.devicePixelRatio || 1;
     if (!cursor) return { x: this.window.mozInnerScreenX, y: this.window.mozInnerScreenY };
-    return { x: Math.round(cursor.x / scale - this.ghostGrab.x - GHOST_PAD), y: Math.round(cursor.y / scale - this.ghostGrab.y - GHOST_PAD) };
+    return {
+      x: Math.round(cursor.x / scale - this.ghostGrab.x - GHOST_PAD),
+      y: Math.round(cursor.y / scale - this.ghostGrab.y - GHOST_PAD),
+    };
   },
 
   /** The ghost moved to where the pointer is now, if it's showing. */
@@ -1142,7 +1196,9 @@ export const part = {
     const area = this.pageArea();
     const height = Math.round(Math.min(width * (area.height / Math.max(1, area.width)), width * 0.75));
     const panes = group
-      ? group.layout.compute({ x: 0, y: 0, width, height }, 4, null, rtl()).panes.map((p) => ({ ...p.rect, tabId: p.tabId }))
+      ? group.layout
+          .compute({ x: 0, y: 0, width, height }, 4, null, rtl())
+          .panes.map((p) => ({ ...p.rect, tabId: p.tabId }))
       : [{ x: 0, y: 0, width, height, tabId: tab.id }];
     return { width, height, panes };
   },
@@ -1157,7 +1213,9 @@ export const part = {
    *   where there's none
    */
   keptPictures(picture) {
-    return picture.panes.map((p) => (ownerOf({ tabId: p.tabId, grab: {} }) ?? this).tabs.get(p.tabId)?.thumbnail ?? null);
+    return picture.panes.map(
+      (p) => (ownerOf({ tabId: p.tabId, grab: {} }) ?? this).tabs.get(p.tabId)?.thumbnail ?? null,
+    );
   },
 
   /**

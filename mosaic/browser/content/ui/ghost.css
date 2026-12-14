@@ -14,9 +14,12 @@
   }
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
   overflow: hidden;
@@ -24,7 +27,11 @@ html, body {
 }
 
 body {
-  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.3 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   user-select: none;
 }
 
@@ -42,7 +49,9 @@ body {
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
 }
 /* It appears at full strength as the drag starts, with no fade. */
-#ghost.hidden { opacity: 0; }
+#ghost.hidden {
+  opacity: 0;
+}
 
 .tab {
   position: relative;
@@ -53,9 +62,13 @@ body {
   border-radius: var(--radius) var(--radius) 0 0;
   background: var(--surface);
 }
-:root:dir(rtl) #ghost .tab { direction: rtl; }
+:root:dir(rtl) #ghost .tab {
+  direction: rtl;
+}
 /* Just a tab (no picture): a pill. */
-#ghost:not(.with-card) .tab { border-radius: var(--radius); }
+#ghost:not(.with-card) .tab {
+  border-radius: var(--radius);
+}
 
 /* The curve from the tab's right side out onto the card. */
 .tab::after {
@@ -67,7 +80,9 @@ body {
   height: var(--radius);
   background: radial-gradient(circle at 100% 0, transparent calc(var(--radius) - 0.5px), var(--surface) var(--radius));
 }
-#ghost:not(.with-card) .tab::after { display: none; }
+#ghost:not(.with-card) .tab::after {
+  display: none;
+}
 
 /* From a pane bar, whose tabs are a little smaller. */
 #ghost.compact .tab {
@@ -82,8 +97,13 @@ body {
   width: 16px;
   height: 16px;
 }
-.compact .favicon { width: 14px; height: 14px; }
-#ghost.has-icon .favicon { display: block; }
+.compact .favicon {
+  width: 14px;
+  height: 14px;
+}
+#ghost.has-icon .favicon {
+  display: block;
+}
 
 .map {
   display: none;
@@ -91,9 +111,17 @@ body {
   width: 20px;
   height: 14px;
 }
-#ghost.split .map { display: block; }
-.map rect { fill: currentColor; opacity: 0.4; }
-.map rect.focused { fill: var(--accent); opacity: 1; }
+#ghost.split .map {
+  display: block;
+}
+.map rect {
+  fill: currentColor;
+  opacity: 0.4;
+}
+.map rect.focused {
+  fill: var(--accent);
+  opacity: 1;
+}
 
 .title {
   flex: 1;
@@ -104,7 +132,9 @@ body {
   mask-image: linear-gradient(to right, #000 85%, transparent);
   text-align: match-parent; /* (at the tab's start, whichever way it runs itself: dir="auto") */
 }
-.title:dir(rtl) { mask-image: linear-gradient(to left, #000 85%, transparent); }
+.title:dir(rtl) {
+  mask-image: linear-gradient(to left, #000 85%, transparent);
+}
 
 /* The page: square at the top left, where the tab sits on it. */
 .card {
@@ -113,9 +143,13 @@ body {
   border-radius: 0 var(--radius) var(--radius) var(--radius);
   background: var(--surface);
 }
-#ghost.with-card .card { display: block; }
+#ghost.with-card .card {
+  display: block;
+}
 
-.pages { position: relative; }
+.pages {
+  position: relative;
+}
 .pages > div {
   position: absolute;
   overflow: hidden;
@@ -131,7 +165,9 @@ body {
   opacity: 0;
   transition: opacity 60ms ease; /* a frame or two after the tab: softened, not delayed */
 }
-.pages img.loaded { opacity: 1; }
+.pages img.loaded {
+  opacity: 1;
+}
 
 /* Windows' high contrast themes: its colours, edged in its text colour
    instead of the shadow (tab and card as one). */
@@ -143,7 +179,7 @@ body {
     --accent: Highlight;
   }
   #ghost {
-    filter: drop-shadow(1px 0 0 CanvasText) drop-shadow(-1px 0 0 CanvasText)
-      drop-shadow(0 1px 0 CanvasText) drop-shadow(0 -1px 0 CanvasText);
+    filter: drop-shadow(1px 0 0 CanvasText) drop-shadow(-1px 0 0 CanvasText) drop-shadow(0 1px 0 CanvasText)
+      drop-shadow(0 -1px 0 CanvasText);
   }
 }

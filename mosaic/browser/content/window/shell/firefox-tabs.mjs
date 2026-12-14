@@ -6,7 +6,19 @@
  * its page focused or gone somewhere) made what happens to ours.
  */
 
-import { Mosaic, NEW_TAB_URL, PASSWORDS_URL, BLOCKED_URL, ERROR_URL, CRASHED, isPage, PAGE_INPUTS, MODIFIER_KEYS, baseDomain, webHost } from "../common.mjs";
+import {
+  Mosaic,
+  NEW_TAB_URL,
+  PASSWORDS_URL,
+  BLOCKED_URL,
+  ERROR_URL,
+  CRASHED,
+  isPage,
+  PAGE_INPUTS,
+  MODIFIER_KEYS,
+  baseDomain,
+  webHost,
+} from "../common.mjs";
 
 const { TabCrashHandler } = ChromeUtils.importESModule("resource:///modules/ContentCrashHandlers.sys.mjs");
 const { Sidebar } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Sidebar.sys.mjs");
@@ -50,22 +62,53 @@ export const part = {
     // Nor a link's peek, out of sight with its tab: it's to come back as it
     // was, ../peek.mjs.)
     const discard = gBrowser.discardBrowser.bind(gBrowser);
-    gBrowser.discardBrowser = (gtab, ...rest) => (gtab?.linkedBrowser && (gtab.pbPeek || this.shownBrowsers().includes(gtab.linkedBrowser)) && !this.tabOf(gtab)?.held ? false : discard(gtab, ...rest));
+    gBrowser.discardBrowser = (gtab, ...rest) =>
+      gtab?.linkedBrowser &&
+      (gtab.pbPeek || this.shownBrowsers().includes(gtab.linkedBrowser)) &&
+      !this.tabOf(gtab)?.held
+        ? false
+        : discard(gtab, ...rest);
     // (Nothing more of it, if the window's given back to Firefox: abandon.)
     const live = (fn) => (e) => (this.abandoned ? undefined : fn(e));
     const container = gBrowser.tabContainer;
-    container.addEventListener("TabOpen", live((e) => this.onTabOpen(e.target, e.detail)));
-    container.addEventListener("TabClose", live((e) => this.onTabClose(e.target, e.detail)));
-    container.addEventListener("TabMove", live((e) => this.followTabMove?.(e.target)));
-    container.addEventListener("TabSelect", live((e) => this.onTabSelect(e.target, e.detail?.previousTab ?? null)));
-    container.addEventListener("TabAttrModified", live(() => this.sendStateSoon()));
-    container.addEventListener("TabPinned", live((e) => this.onTabPinned(e.target, true)));
-    container.addEventListener("TabUnpinned", live((e) => this.onTabPinned(e.target, false)));
+    container.addEventListener(
+      "TabOpen",
+      live((e) => this.onTabOpen(e.target, e.detail)),
+    );
+    container.addEventListener(
+      "TabClose",
+      live((e) => this.onTabClose(e.target, e.detail)),
+    );
+    container.addEventListener(
+      "TabMove",
+      live((e) => this.followTabMove?.(e.target)),
+    );
+    container.addEventListener(
+      "TabSelect",
+      live((e) => this.onTabSelect(e.target, e.detail?.previousTab ?? null)),
+    );
+    container.addEventListener(
+      "TabAttrModified",
+      live(() => this.sendStateSoon()),
+    );
+    container.addEventListener(
+      "TabPinned",
+      live((e) => this.onTabPinned(e.target, true)),
+    );
+    container.addEventListener(
+      "TabUnpinned",
+      live((e) => this.onTabPinned(e.target, false)),
+    );
     // (Tabs an extension hides, or shows again, leave the strip or come back: stripGroups.)
-    for (const type of ["TabHide", "TabShow"]) container.addEventListener(type, live(() => this.sendStateSoon()));
+    for (const type of ["TabHide", "TabShow"])
+      container.addEventListener(
+        type,
+        live(() => this.sendStateSoon()),
+      );
     this.tabsListener = {
       onLocationChange: (browser, webProgress, request, location, flags) => {
-        if (webProgress?.isTopLevel) this.onNavigated(browser, !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT));
+        if (webProgress?.isTopLevel)
+          this.onNavigated(browser, !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT));
       },
       onStateChange: (browser, webProgress, request, flags, status) => {
         const { STATE_START, STATE_STOP, STATE_IS_NETWORK } = Ci.nsIWebProgressListener;
@@ -102,7 +145,8 @@ export const part = {
     gBrowser.tabpanels.addEventListener("focus", (e) => this.onPageFocus(e), true);
     // A page's zoom changed, however it was (../zoom.mjs); a sandbox's tabs'
     // zoom their own, none kept for the site.
-    for (const type of ["FullZoomChange", "TextZoomChange"]) this.window.addEventListener(type, (e) => this.onZoomChange?.(e));
+    for (const type of ["FullZoomChange", "TextZoomChange"])
+      this.window.addEventListener(type, (e) => this.onZoomChange?.(e));
     this.isolateZoom?.();
     // (Reader view and translating: the address bar told as they change, ../tools.mjs.)
     this.watchTools?.();
@@ -270,7 +314,9 @@ export const part = {
     // (Nor one left ordinary on purpose: an extension's that mayn't run in
     // the window's sandbox, takeOwnTabs.)
     if (this.kind && !gtab.userContextId && !fromPage && !detail?.adoptedTab && !detail?.pbKeptOrdinary) {
-      this.sandboxTab(tab, { into: this.newTabSandbox() }).catch((error) => console.error("Mosaic Browser: a tab into a private or sandbox window", error));
+      this.sandboxTab(tab, { into: this.newTabSandbox() }).catch((error) =>
+        console.error("Mosaic Browser: a tab into a private or sandbox window", error),
+      );
     }
   },
 
@@ -316,7 +362,16 @@ export const part = {
     const shell = gtab.documentGlobal?.pbShell;
     const to = shell?.tabOf(gtab);
     if (!to || to === from || shell.abandoned) return;
-    for (const key of ["volume", "hibernating", "lastUrl", "failedUrl", "failedThreat", "failedCode", "popupsLetThrough", "homeInSplit"]) {
+    for (const key of [
+      "volume",
+      "hibernating",
+      "lastUrl",
+      "failedUrl",
+      "failedThreat",
+      "failedCode",
+      "popupsLetThrough",
+      "homeInSplit",
+    ]) {
       if (from[key] !== undefined) to[key] = from[key];
     }
     from.hibernating = false;
@@ -355,7 +410,8 @@ export const part = {
     if (this.preview?.groupId === group?.id) this.hidePreview?.();
     // (A menu about it, its page's or its own, goes with it; and whatever it
     // was asking is answered.)
-    if (this.menu && (this.menu.tabId === tab.id || this.menu.subject?.tabId === tab.id)) this.closeMenu({ refocus: false });
+    if (this.menu && (this.menu.tabId === tab.id || this.menu.subject?.tabId === tab.id))
+      this.closeMenu({ refocus: false });
     this.dropDialogs?.(tab);
     if (!group) return;
     const pane = group.layout.removeTab(tab.id);
@@ -442,7 +498,10 @@ export const part = {
     // (A site's page: its tab's browser takes it. One of ours, which runs in
     // the browser's own process: what in it took it, inside the browser.)
     const target = event.target;
-    const browser = target?.localName === "browser" ? target : (target?.documentGlobal ?? target)?.browsingContext?.top?.embedderElement;
+    const browser =
+      target?.localName === "browser"
+        ? target
+        : (target?.documentGlobal ?? target)?.browsingContext?.top?.embedderElement;
     if (browser?.localName !== "browser") return;
     let tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
     // (A link's peek's page, ../peek.mjs: the pane of the page it's over.
@@ -519,7 +578,8 @@ export const part = {
       // Firefox's page for one that couldn't be loaded, or crashed: ours in
       // its place (../pages.mjs).
       const doc = browser.documentURI?.spec ?? "";
-      if (newDocument && /^about:(neterror|certerror|httpsonlyerror|tabcrashed|blocked)/.test(doc)) this.showFailure?.(tab, doc);
+      if (newDocument && /^about:(neterror|certerror|httpsonlyerror|tabcrashed|blocked)/.test(doc))
+        this.showFailure?.(tab, doc);
       // Firefox's own passwords page, come to some other way than typing it
       // (a link from another app, a bookmark, the session brought back):
       // ours in its place. Its page works on the vault while it's unlocked,

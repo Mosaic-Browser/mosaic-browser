@@ -202,7 +202,9 @@ module.exports = [
        step = 'updates';
        const was = { LATEST: Updates.LATEST, LATEST_DOWNLOADS: Updates.LATEST_DOWNLOADS, DOWNLOADS: Updates.DOWNLOADS, SIGNERS: Updates.SIGNERS, fetch: Updates.fetch };
        try {
-         Updates.SIGNERS = ['` + SIGNER_PUBLIC + `'];
+         Updates.SIGNERS = ['` +
+      SIGNER_PUBLIC +
+      `'];
          Updates.LATEST_DOWNLOADS = '${SIGN_IN}/';
          Updates.DOWNLOADS = 'https://github.com/x/y/releases/download/';
          const real = Updates.fetch;
@@ -432,7 +434,7 @@ module.exports = [
      window.XULBrowserWindow.setOverLink('');`,
   ],
   [
-    'Mozilla\'s crash reporter is off in driven runs',
+    "Mozilla's crash reporter is off in driven runs",
     `let enabled = false;
      try {
        enabled = Services.appinfo.QueryInterface(Ci.nsICrashReporter).crashReporterEnabled;
@@ -492,7 +494,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: Nimbus: Mozilla\'s rollouts and studies can\'t apply',
+    "audit: Nimbus: Mozilla's rollouts and studies can't apply",
     `const { ExperimentAPI } = ChromeUtils.importESModule('resource://nimbus/ExperimentAPI.sys.mjs');
      expect(!Services.prefs.getBoolPref('nimbus.rollouts.enabled', true), 'Nimbus rollouts on');
      expect(!ExperimentAPI.rolloutsEnabled && !ExperimentAPI.studiesEnabled, 'Mozilla rollouts or studies can still apply');`,
@@ -503,7 +505,7 @@ module.exports = [
      expect(!key || key.getAttribute('disabled') === 'true', 'Ctrl+Alt+R restarts the browser');`,
   ],
   [
-    'audit: Mozilla\'s crash handler off: no dumps written into the profile (after the Mosaic.sys.mjs change)',
+    "audit: Mozilla's crash handler off: no dumps written into the profile (after the Mosaic.sys.mjs change)",
     `let enabled = false;
      try { enabled = Services.appinfo.QueryInterface(Ci.nsICrashReporter).crashReporterEnabled; } catch {}
      expect(!enabled, 'the crash handler still writes dumps into the profile');
@@ -517,7 +519,7 @@ module.exports = [
      expect(store.file._options.backupFile === store.backupPath, 'mosaic.json written without a backup');`,
   ],
   [
-    'audit: Mozilla\'s crash reporter is off in driven runs',
+    "audit: Mozilla's crash reporter is off in driven runs",
     `let enabled = false;
      try {
      enabled = Services.appinfo.QueryInterface(Ci.nsICrashReporter).crashReporterEnabled;
@@ -528,14 +530,14 @@ module.exports = [
      expect(Services.env.get('MOZ_CRASHREPORTER_DISABLE') === '1', 'MOZ_CRASHREPORTER_DISABLE is not set for the test run');`,
   ],
   [
-    'audit: Firefox\'s developer quick restart (Ctrl+Alt+R) is not registered for windows',
+    "audit: Firefox's developer quick restart (Ctrl+Alt+R) is not registered for windows",
     `let found = false;
      for (const e of Services.catMan.enumerateCategory('browser-window-delayed-startup')) if (e.entry === 'chrome://browser/content/browser-development-helpers.js') found = true;
      expect(!found, 'browser-development-helpers.js is still in browser-window-delayed-startup');
      expect(!document.getElementById('key_quickRestart'), 'the quick restart key is in the window');`,
   ],
   [
-    'audit: Mozilla\'s crash handler is off and no minidumps are kept in the profile',
+    "audit: Mozilla's crash handler is off and no minidumps are kept in the profile",
     `let enabled = false;
      try { enabled = Services.appinfo.QueryInterface(Ci.nsICrashReporter).crashReporterEnabled; } catch {}
      expect(!enabled, 'the crash reporter is still enabled');

@@ -53,7 +53,11 @@ const newId = () => `tg${Date.now().toString(36)}${(nextId++).toString(36)}`;
  * @returns {string}
  */
 export function tabGroupName(name) {
-  return String(name ?? "").replace(/[\0-\x1f\x7f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, TAB_GROUP_NAME_MAX);
+  return String(name ?? "")
+    .replace(/[\0-\x1f\x7f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, TAB_GROUP_NAME_MAX);
 }
 
 /**
@@ -147,7 +151,9 @@ export const part = {
    */
   freeTabGroupColor(workspace = this.activeWorkspace) {
     const used = new Set((this.tabGroups ?? []).filter((g) => g.workspace === workspace).map((g) => g.color));
-    return COLOR_NAMES.slice(1).find((c) => !used.has(c)) ?? COLOR_NAMES[(this.tabGroups?.length ?? 0) % COLOR_NAMES.length];
+    return (
+      COLOR_NAMES.slice(1).find((c) => !used.has(c)) ?? COLOR_NAMES[(this.tabGroups?.length ?? 0) % COLOR_NAMES.length]
+    );
   },
 
   /**
@@ -164,7 +170,13 @@ export const part = {
     const entry = this.groups.find((g) => g.id === groupId);
     if (!this.canGroup(entry)) return null;
     this.tabGroups ??= [];
-    const tabGroup = { id: newId(), name: "", color: this.freeTabGroupColor(entry.workspace), collapsed: false, workspace: entry.workspace };
+    const tabGroup = {
+      id: newId(),
+      name: "",
+      color: this.freeTabGroupColor(entry.workspace),
+      collapsed: false,
+      workspace: entry.workspace,
+    };
     this.tabGroups.push(tabGroup);
     entry.tabGroup = tabGroup.id;
     if (ask) this.freshTabGroup = tabGroup.id;
@@ -193,7 +205,9 @@ export const part = {
       entry.tabGroup = id;
       if (tabGroup.collapsed && this.activeGroupId === entry.id) tabGroup.collapsed = false;
     } else {
-      const last = this.tabGroupEntries(entry.tabGroup).filter((m) => m !== entry).at(-1);
+      const last = this.tabGroupEntries(entry.tabGroup)
+        .filter((m) => m !== entry)
+        .at(-1);
       if (last) {
         this.groups.splice(this.groups.indexOf(entry), 1);
         this.groups.splice(this.groups.indexOf(last) + 1, 0, entry);
@@ -318,11 +332,18 @@ export const part = {
     const tabGroup = this.tabGroupOf(id);
     if (!tabGroup || !isRect(rect)) return;
     const origin = view.getBounds();
-    this.tabGroupLabel = { id, rect: { x: origin.x + rect.x, y: origin.y + rect.y, width: rect.width, height: rect.height } };
+    this.tabGroupLabel = {
+      id,
+      rect: { x: origin.x + rect.x, y: origin.y + rect.y, width: rect.width, height: rect.height },
+    };
     const items = [
       { id: "edit", label: t("menus-tab-group-edit"), icon: "rename" },
       { id: "new-tab", label: t("menus-tab-group-new-tab"), icon: "new-tab" },
-      { id: tabGroup.collapsed ? "expand" : "collapse", label: t(tabGroup.collapsed ? "menus-tab-group-expand" : "menus-tab-group-collapse"), icon: tabGroup.collapsed ? "expand" : "collapse" },
+      {
+        id: tabGroup.collapsed ? "expand" : "collapse",
+        label: t(tabGroup.collapsed ? "menus-tab-group-expand" : "menus-tab-group-collapse"),
+        icon: tabGroup.collapsed ? "expand" : "collapse",
+      },
       "-",
       { id: "ungroup", label: t("menus-tab-group-ungroup"), icon: "ungroup" },
       { id: "close", label: t("menus-tab-group-close"), icon: "close", danger: true },
@@ -385,7 +406,14 @@ export const part = {
       {
         title: t(made ? "prompts-tab-group-new-title" : "prompts-tab-group-edit-title"),
         anchored: true,
-        fields: [{ id: "name", label: t("prompts-field-name"), value: tabGroup.name, placeholder: t("prompts-tab-group-name-placeholder") }],
+        fields: [
+          {
+            id: "name",
+            label: t("prompts-field-name"),
+            value: tabGroup.name,
+            placeholder: t("prompts-tab-group-name-placeholder"),
+          },
+        ],
         look: {
           colors: COLOR_NAMES.map((c) => TAB_GROUP_COLORS[c]),
           names: COLOR_NAMES.map((c) => t(COLOR_LABELS[c])),
@@ -441,7 +469,13 @@ export const part = {
    *   workspace: string }[]}
    */
   tabGroupsSnapshot() {
-    return (this.tabGroups ?? []).map(({ id, name, color, collapsed, workspace }) => ({ id, name, color, collapsed: Boolean(collapsed), workspace }));
+    return (this.tabGroups ?? []).map(({ id, name, color, collapsed, workspace }) => ({
+      id,
+      name,
+      color,
+      collapsed: Boolean(collapsed),
+      workspace,
+    }));
   },
 
   /**
@@ -479,15 +513,22 @@ export const part = {
       case "tab-groups:toggle":
         return this.toggleTabGroup(String(id));
       case "tab-groups:menu":
-        return isPoint(rect) || isRect(rect) ? this.openTabGroupMenu(view, String(id), isRect(rect) ? rect : { ...rect, width: 0, height: 0 }) : undefined;
+        return isPoint(rect) || isRect(rect)
+          ? this.openTabGroupMenu(view, String(id), isRect(rect) ? rect : { ...rect, width: 0, height: 0 })
+          : undefined;
       // (A label's, once it's drawn: the one just made's name asked under it.)
       case "tab-groups:edit": {
         if (!isRect(rect)) return undefined;
         const origin = view.getBounds();
-        this.tabGroupLabel = { id: String(id), rect: { x: origin.x + rect.x, y: origin.y + rect.y, width: rect.width, height: rect.height } };
+        this.tabGroupLabel = {
+          id: String(id),
+          rect: { x: origin.x + rect.x, y: origin.y + rect.y, width: rect.width, height: rect.height },
+        };
         const made = this.freshTabGroup === String(id);
         if (made) this.freshTabGroup = null;
-        return this.askToEditTabGroup(String(id), { made }).catch((error) => console.error("Mosaic Browser: tab groups", error));
+        return this.askToEditTabGroup(String(id), { made }).catch((error) =>
+          console.error("Mosaic Browser: tab groups", error),
+        );
       }
     }
     return undefined;

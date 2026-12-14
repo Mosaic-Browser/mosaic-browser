@@ -136,7 +136,10 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
           try {
             if (request.responseStatus === 304 && kept) unchanged = true;
             else if (!request.requestSucceeded) status = request.responseStatus;
-            for (const [name, set] of [["ETag", (value) => (etag = value)], ["Last-Modified", (value) => (modified = value)]]) {
+            for (const [name, set] of [
+              ["ETag", (value) => (etag = value)],
+              ["Last-Modified", (value) => (modified = value)],
+            ]) {
               try {
                 set(request.getResponseHeader(name));
               } catch {}
@@ -158,7 +161,8 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
         onStopRequest(request, result) {
           if (said) return reject(new Said(lazy.L10n.t(said)));
           if (unchanged) return resolve({ unchanged: true });
-          if (status) return reject(new Said(lazy.L10n.t("settings-adblock-server-answered", { status: String(status) })));
+          if (status)
+            return reject(new Said(lazy.L10n.t("settings-adblock-server-answered", { status: String(status) })));
           // (Said in the interface's language: Firefox's own words for a
           // request that failed are English.)
           if (!Components.isSuccessCode(result)) return reject(new Said(lazy.L10n.t("settings-adblock-unreachable")));
@@ -213,5 +217,11 @@ export async function withIncludes(url, text, get = anonymousText) {
     left -= got.text.length;
     texts.set(href, got.text);
   }
-  return { text: text.split("\n").map((line) => texts.get(where(line)) ?? line).join("\n"), includes: texts.size };
+  return {
+    text: text
+      .split("\n")
+      .map((line) => texts.get(where(line)) ?? line)
+      .join("\n"),
+    includes: texts.size,
+  };
 }

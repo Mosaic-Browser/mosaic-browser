@@ -156,7 +156,8 @@ function showTor(tor) {
   el.dataset.status = tor.status;
   const status = { ready: 'newtab-tor-ready', failed: 'newtab-tor-failed', off: 'newtab-tor-off' }[tor.status];
   $('tor-text').textContent = status ? t(status) : t('newtab-tor-connecting', { progress: tor.progress });
-  $('tor-phase').textContent = tor.status === 'starting' ? torPhase(tor) : tor.status === 'failed' ? t('newtab-tor-failed-about') : '';
+  $('tor-phase').textContent =
+    tor.status === 'starting' ? torPhase(tor) : tor.status === 'failed' ? t('newtab-tor-failed-about') : '';
   torDetails.hidden = tor.status !== 'failed' || !tor.problem;
   torDetails.querySelector('p').textContent = tor.status === 'failed' ? tor.problem : '';
   $('tor-progress').style.width = `${tor.status === 'ready' ? 100 : tor.progress}%`;
@@ -273,11 +274,15 @@ function siteIcon(url) {
   img.addEventListener('error', () => img.replaceWith(letter), { once: true });
   // A large one (a site's touch or app icon) shown larger, sharp; one that's
   // a square picture of its own, edge to edge, filling the tile.
-  img.addEventListener('load', () => {
-    if (img.naturalWidth < LARGE_ICON) return;
-    img.classList.add('large');
-    if (squareIcon(img)) img.classList.add('full');
-  }, { once: true });
+  img.addEventListener(
+    'load',
+    () => {
+      if (img.naturalWidth < LARGE_ICON) return;
+      img.classList.add('large');
+      if (squareIcon(img)) img.classList.add('full');
+    },
+    { once: true },
+  );
   return img;
 }
 
@@ -299,7 +304,12 @@ function squareIcon(img) {
     ctx.drawImage(img, 0, 0, size, size);
     const { data: px } = ctx.getImageData(0, 0, size, size);
     const alphaAt = (x, y) => px[(y * size + x) * 4 + 3];
-    return [[1, 1], [size - 2, 1], [1, size - 2], [size - 2, size - 2]].every(([x, y]) => alphaAt(x, y) > 230);
+    return [
+      [1, 1],
+      [size - 2, 1],
+      [1, size - 2],
+      [size - 2, size - 2],
+    ].every(([x, y]) => alphaAt(x, y) > 230);
   } catch {
     return false;
   }
@@ -390,7 +400,9 @@ function renderShortcuts() {
   addName.className = 'name';
   addName.textContent = t('newtab-shortcut-add');
   add.append(addName);
-  add.addEventListener('click', () => (shortcutsFull() ? notice(t('newtab-shortcuts-full', { count: data.maxShortcuts })) : editShortcut(null)));
+  add.addEventListener('click', () =>
+    shortcutsFull() ? notice(t('newtab-shortcuts-full', { count: data.maxShortcuts })) : editShortcut(null),
+  );
   shortcutsEl.replaceChildren(...tiles, add);
 }
 
@@ -425,7 +437,9 @@ let editing = null; // the shortcut being edited (null: a new one)
  */
 function editShortcut(shortcut) {
   editing = shortcut;
-  shortcutDialog.querySelector('h3').textContent = shortcut ? t('newtab-shortcut-dialog-edit') : t('newtab-shortcut-dialog-add');
+  shortcutDialog.querySelector('h3').textContent = shortcut
+    ? t('newtab-shortcut-dialog-edit')
+    : t('newtab-shortcut-dialog-add');
   shortcutForm.elements.name.value = shortcut?.name ?? '';
   shortcutForm.elements.url.value = shortcut?.url ?? '';
   // Often-visited sites, one click to fill in.
@@ -483,7 +497,7 @@ shortcutsEl.addEventListener('dragover', (e) => {
   if (!tile || tile.dataset.id === draggedId) return;
   const r = tile.getBoundingClientRect();
   // (After it: its right half, or its left half in a right-to-left row.)
-  dropTarget = { tile, after: (e.clientX > r.left + r.width / 2) !== (document.dir === 'rtl') };
+  dropTarget = { tile, after: e.clientX > r.left + r.width / 2 !== (document.dir === 'rtl') };
   tile.classList.add(dropTarget.after ? 'drop-after' : 'drop-before');
 });
 shortcutsEl.addEventListener('dragleave', (e) => {
@@ -573,7 +587,8 @@ const percent = (v) => `${(v * 100).toFixed(3)}%`;
  * @param {{ x: number, y: number, w: number, h: number }} r
  * @returns {CSSStyleDeclaration} `el`'s style
  */
-const place = (el, r) => Object.assign(el.style, { left: percent(r.x), top: percent(r.y), width: percent(r.w), height: percent(r.h) });
+const place = (el, r) =>
+  Object.assign(el.style, { left: percent(r.x), top: percent(r.y), width: percent(r.w), height: percent(r.h) });
 
 /**
  * A private tab's colour, one with Tor's, or a sandbox's (as on tabs:
@@ -602,7 +617,11 @@ function sandboxMark(el, tab) {
   el.classList.add('sandboxed');
   const badge = document.createElement('span');
   badge.className = 'sandbox';
-  SandboxMarks.show(badge, { number: tab.sandbox, color: sandboxColor(tab), private: tab.private, tor: tab.tor }, { colored: el });
+  SandboxMarks.show(
+    badge,
+    { number: tab.sandbox, color: sandboxColor(tab), private: tab.private, tor: tab.tor },
+    { colored: el },
+  );
   return badge;
 }
 
@@ -653,7 +672,9 @@ function renderSplits() {
       privately && t('newtab-split-private', { count: privately }),
       withTor && t('newtab-split-tor', { count: withTor }),
     ].filter(Boolean);
-    count.textContent = kinds.length ? t('newtab-split-count-kinds', { count: pages, kinds: KINDS_LIST.format(kinds) }) : t('newtab-split-count', { count: pages });
+    count.textContent = kinds.length
+      ? t('newtab-split-count-kinds', { count: pages, kinds: KINDS_LIST.format(kinds) })
+      : t('newtab-split-count', { count: pages });
     meta.append(name, count);
 
     const actions = document.createElement('div');
@@ -668,7 +689,12 @@ function renderSplits() {
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'open';
-    open.setAttribute('aria-label', sandboxed ? t('newtab-split-label-sandboxed', { name: split.name, summary: count.textContent }) : t('newtab-split-label', { name: split.name, summary: count.textContent }));
+    open.setAttribute(
+      'aria-label',
+      sandboxed
+        ? t('newtab-split-label-sandboxed', { name: split.name, summary: count.textContent })
+        : t('newtab-split-label', { name: split.name, summary: count.textContent }),
+    );
     if (sandboxed) open.title = t('newtab-split-sandboxed-tip');
     open.addEventListener('click', () => home.openSplit(split.id));
     layout.setAttribute('aria-hidden', 'true');
@@ -775,7 +801,9 @@ function pageRow(url, rows, tab = null) {
   if (sandbox) {
     const badge = sandboxMark(row, tab);
     const which = SandboxMarks.label({ number: sandbox, private: tab.private, tor: tab.tor });
-    badge.title = tab.tor ? t('newtab-split-page-sandboxed-tor', { sandbox: which }) : t('newtab-split-page-sandboxed', { sandbox: which });
+    badge.title = tab.tor
+      ? t('newtab-split-page-sandboxed-tor', { sandbox: which })
+      : t('newtab-split-page-sandboxed', { sandbox: which });
     row.prepend(badge);
   }
   return row;
@@ -794,7 +822,8 @@ function updateRemovable(rows) {
 // The dialogs' Cancel and Delete close them as clicked. (Not submit buttons:
 // Enter in a field is Save, the form's only one.)
 for (const dialog of [shortcutDialog, splitDialog]) {
-  for (const b of dialog.querySelectorAll('.buttons button[type="button"]')) b.addEventListener('click', () => dialog.close(b.value));
+  for (const b of dialog.querySelectorAll('.buttons button[type="button"]'))
+    b.addEventListener('click', () => dialog.close(b.value));
 }
 
 splitDialog.addEventListener('close', () => {
@@ -809,7 +838,13 @@ splitDialog.addEventListener('close', () => {
       const urls = rows.map((row) => row.querySelector('input').value.trim());
       return {
         // Pages left as they were keep their titles; each keeps its sandbox.
-        tabs: urls.map((url, i) => ({ url, title: old.tabs.find((t) => t.url === url)?.title ?? '', sandbox: Number(rows[i].dataset.sandbox) || 0, private: rows[i].dataset.private === 'true', tor: rows[i].dataset.tor === 'true' })),
+        tabs: urls.map((url, i) => ({
+          url,
+          title: old.tabs.find((t) => t.url === url)?.title ?? '',
+          sandbox: Number(rows[i].dataset.sandbox) || 0,
+          private: rows[i].dataset.private === 'true',
+          tor: rows[i].dataset.tor === 'true',
+        })),
         active: Math.min(old.active, urls.length - 1),
         sticky: section.querySelector('.pin').getAttribute('aria-pressed') === 'true',
       };
@@ -882,7 +917,11 @@ function fillCustomize() {
   const preview = customizeDialog.querySelector('.bg-preview img');
   if (bg && wallpaperUrl) preview.src = wallpaperUrl;
   else preview.removeAttribute('src');
-  customizeDialog.querySelector('.bg-name').textContent = !bg ? '' : bg.source === 'link' ? t('newtab-background-from-link', { name: bg.name }) : t('newtab-background-from-pc', { name: bg.name });
+  customizeDialog.querySelector('.bg-name').textContent = !bg
+    ? ''
+    : bg.source === 'link'
+      ? t('newtab-background-from-link', { name: bg.name })
+      : t('newtab-background-from-pc', { name: bg.name });
   $('bg-remove').disabled = !bg;
   $('frosted').checked = data.frosted;
   $('animated').checked = data.animated !== false;
@@ -890,9 +929,11 @@ function fillCustomize() {
   if (document.activeElement !== blurSlider) blurSlider.value = String(data.blur ?? 0);
   showBlurLevel();
   const { align = 'center', perRow = 0 } = data.shortcutsLayout ?? {};
-  for (const b of $('shortcuts-align').querySelectorAll('[data-align]')) b.setAttribute('aria-checked', String(b.dataset.align === align));
+  for (const b of $('shortcuts-align').querySelectorAll('[data-align]'))
+    b.setAttribute('aria-checked', String(b.dataset.align === align));
   // (In the language's own digits: the root's lang is the app's once the page is translated.)
-  for (const o of $('per-row').options) if (o.value !== '0') o.textContent = Number(o.value).toLocaleString(document.documentElement.lang || undefined);
+  for (const o of $('per-row').options)
+    if (o.value !== '0') o.textContent = Number(o.value).toLocaleString(document.documentElement.lang || undefined);
   $('per-row').value = String(perRow);
 }
 
@@ -1086,7 +1127,11 @@ toast.querySelector('.undo').addEventListener('click', () => {
  * @returns {boolean} whether a dialog's open, or a field of the page's own has
  *   the keyboard
  */
-const busy = () => Boolean(document.querySelector('dialog[open]') || document.activeElement?.closest('input, textarea, select, [contenteditable]'));
+const busy = () =>
+  Boolean(
+    document.querySelector('dialog[open]') ||
+    document.activeElement?.closest('input, textarea, select, [contenteditable]'),
+  );
 
 document.addEventListener('keydown', (e) => {
   if (!window.home || e.defaultPrevented || e.isComposing || e.key.length !== 1) return;

@@ -64,7 +64,7 @@ const HELD_PREFS = {
 };
 const RESTARTS_MOST = 3; // times Tor that ended by itself is started again for the Tor tabs open, until it's connected once more
 const PROXY_CHECK_EVERY = 30_000; // ms, while there's a Tor tab: Windows' own proxy settings can't be watched
-const BOOTSTRAPPED =/Bootstrapped (\d+)%(?: \(([^)]*)\))?: (.*)$/;
+const BOOTSTRAPPED = /Bootstrapped (\d+)%(?: \(([^)]*)\))?: (.*)$/;
 const PROBLEM = /\[(?:err|warn)\] (.*)$/;
 // (Its SOCKS port, which it picks itself, "auto", and says as it opens it.)
 const LISTENING = /\[notice\] Opened Socks listener connection \(ready\) on 127\.0\.0\.1:(\d+)\s*$/;
@@ -144,7 +144,8 @@ export const Tor = {
     if (on && !this.prefsWere) {
       this.prefsWere = {};
       for (const [name, value] of Object.entries(HELD_PREFS)) {
-        this.prefsWere[name] = defaults.getPrefType(name) === Ci.nsIPrefBranch.PREF_BOOL ? defaults.getBoolPref(name) : null;
+        this.prefsWere[name] =
+          defaults.getPrefType(name) === Ci.nsIPrefBranch.PREF_BOOL ? defaults.getBoolPref(name) : null;
         defaults.setBoolPref(name, value);
         Services.prefs.lockPref(name);
       }
@@ -232,7 +233,8 @@ export const Tor = {
     if (topic !== "http-on-opening-request" || !this.scripted) return;
     try {
       const channel = subject.QueryInterface(Ci.nsIChannel);
-      if (this.ever.has(Number(channel.loadInfo?.originAttributes?.userContextId) || 0)) channel.cancel(Cr.NS_ERROR_PROXY_CONNECTION_REFUSED);
+      if (this.ever.has(Number(channel.loadInfo?.originAttributes?.userContextId) || 0))
+        channel.cancel(Cr.NS_ERROR_PROXY_CONNECTION_REFUSED);
     } catch {}
   },
 
@@ -256,7 +258,9 @@ export const Tor = {
   guardApps() {
     if (this.appsGuarded) return;
     this.appsGuarded = true;
-    const { nsContentDispatchChooser } = ChromeUtils.importESModule("resource://gre/modules/ContentDispatchChooser.sys.mjs");
+    const { nsContentDispatchChooser } = ChromeUtils.importESModule(
+      "resource://gre/modules/ContentDispatchChooser.sys.mjs",
+    );
     const handleURI = nsContentDispatchChooser.prototype.handleURI;
     const tor = this;
     nsContentDispatchChooser.prototype.handleURI = async function (handler, uri, principal, browsingContext, ...rest) {
@@ -264,10 +268,13 @@ export const Tor = {
       try {
         ids = [browsingContext?.top?.originAttributes?.userContextId, principal?.originAttributes?.userContextId];
       } catch {}
-      if (!ids.some((id) => tor.ever.has(Number(id) || 0))) return handleURI.call(this, handler, uri, principal, browsingContext, ...rest);
+      if (!ids.some((id) => tor.ever.has(Number(id) || 0)))
+        return handleURI.call(this, handler, uri, principal, browsingContext, ...rest);
       try {
         const browser = browsingContext.top.embedderElement;
-        (browser?.documentGlobal ?? browser?.ownerGlobal)?.pbShell?.showNotice?.(lazy.L10n.t("prompts-app-tor", { scheme: uri.scheme }));
+        (browser?.documentGlobal ?? browser?.ownerGlobal)?.pbShell?.showNotice?.(
+          lazy.L10n.t("prompts-app-tor", { scheme: uri.scheme }),
+        );
       } catch {}
       return undefined;
     };
@@ -321,7 +328,9 @@ export const Tor = {
   async translationFilesHere({ sourceLanguage, targetLanguage, sourceVariant, targetVariant } = {}) {
     if (!sourceLanguage || !targetLanguage) return false;
     const { TranslationsParent } = ChromeUtils.importESModule("resource://gre/actors/TranslationsParent.sys.mjs");
-    const { TranslationsUtils } = ChromeUtils.importESModule("chrome://global/content/translations/TranslationsUtils.mjs");
+    const { TranslationsUtils } = ChromeUtils.importESModule(
+      "chrome://global/content/translations/TranslationsUtils.mjs",
+    );
     const { RemoteSettings } = ChromeUtils.importESModule("resource://services-settings/remote-settings.sys.mjs");
     const PIVOT = "en";
     const steps =
@@ -332,15 +341,26 @@ export const Tor = {
             [PIVOT, targetLanguage, targetVariant],
           ];
     const models = RemoteSettings(TranslationsUtils.translationsModelsCollectionName);
-    const records = [...(await TranslationsParent.getRecordsForTranslatingToAndFromPair(sourceLanguage, targetLanguage, true))];
+    const records = [
+      ...(await TranslationsParent.getRecordsForTranslatingToAndFromPair(sourceLanguage, targetLanguage, true)),
+    ];
     for (const [from, to, variant] of steps) {
-      const needed = records.filter((r) => TranslationsUtils.langTagsMatch(r.sourceLanguage, from) && TranslationsUtils.langTagsMatch(r.targetLanguage, to) && r.variant === variant);
+      const needed = records.filter(
+        (r) =>
+          TranslationsUtils.langTagsMatch(r.sourceLanguage, from) &&
+          TranslationsUtils.langTagsMatch(r.targetLanguage, to) &&
+          r.variant === variant,
+      );
       if (!needed.some((r) => r.fileType === "model")) return false;
       for (const record of needed) if (!(await models.attachments.isDownloaded(record))) return false;
     }
     const wasm = RemoteSettings(TranslationsUtils.translationsWasmCollectionName);
     const major = TranslationsParent.BERGAMOT_MAJOR_VERSION;
-    const [engine] = await TranslationsParent.getMaxSupportedVersionRecords(wasm, { filters: { name: "bergamot-translator" }, minSupportedMajorVersion: major, maxSupportedMajorVersion: major });
+    const [engine] = await TranslationsParent.getMaxSupportedVersionRecords(wasm, {
+      filters: { name: "bergamot-translator" },
+      minSupportedMajorVersion: major,
+      maxSupportedMajorVersion: major,
+    });
     return Boolean(engine) && (await wasm.attachments.isDownloaded(engine));
   },
 
@@ -419,7 +439,20 @@ export const Tor = {
     // or more after a couple fail. A slow Tor can still time some out.)
     if (this.contexts.size && this.isSafeBrowsingLookup(channel)) {
       if (this.state.status === "ready" && this.port) {
-        return callback.onProxyFilterResult(proxies.newProxyInfoWithAuth("socks", "127.0.0.1", this.port, `${SAFE_BROWSING_CIRCUIT}-${this.lookupCircuit}`, "tor", "", "", Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST, 0xffffffff, null));
+        return callback.onProxyFilterResult(
+          proxies.newProxyInfoWithAuth(
+            "socks",
+            "127.0.0.1",
+            this.port,
+            `${SAFE_BROWSING_CIRCUIT}-${this.lookupCircuit}`,
+            "tor",
+            "",
+            "",
+            Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST,
+            0xffffffff,
+            null,
+          ),
+        );
       }
     }
     // (A Tor sandbox that's ended: what's still making requests in it (a
@@ -433,7 +466,18 @@ export const Tor = {
     // where Tor holds them till it's connected.)
     if (!this.port) return this.refuse(channel, callback, proxy);
     const name = `mosaic-${userContextId}-${this.circuits.get(userContextId) ?? 0}`;
-    const through = proxies.newProxyInfoWithAuth("socks", "127.0.0.1", this.port, name, "tor", "", "", Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST, 0xffffffff, null);
+    const through = proxies.newProxyInfoWithAuth(
+      "socks",
+      "127.0.0.1",
+      this.port,
+      name,
+      "tor",
+      "",
+      "",
+      Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST,
+      0xffffffff,
+      null,
+    );
     return callback.onProxyFilterResult(through);
   },
 
@@ -452,7 +496,18 @@ export const Tor = {
       channel.cancel(Cr.NS_ERROR_PROXY_CONNECTION_REFUSED);
     } catch {}
     const proxies = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(Ci.nsIProtocolProxyService);
-    return callback.onProxyFilterResult(proxies.newProxyInfo("socks", "127.0.0.1", 9, "", "", Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST, 0xffffffff, null) ?? proxy);
+    return callback.onProxyFilterResult(
+      proxies.newProxyInfo(
+        "socks",
+        "127.0.0.1",
+        9,
+        "",
+        "",
+        Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST,
+        0xffffffff,
+        null,
+      ) ?? proxy,
+    );
   },
 
   /**
@@ -536,16 +591,24 @@ export const Tor = {
       // whole, in Unicode. It still makes the torrc's name whole itself, in
       // the code page, so one it can't open is taken as the empty one it is.)
       const args = [
-        "-f", torrc.leafName,
-        "--defaults-torrc", torrc.leafName,
+        "-f",
+        torrc.leafName,
+        "--defaults-torrc",
+        torrc.leafName,
         "--ignore-missing-torrc",
-        "--SocksPort", "127.0.0.1:auto IsolateSOCKSAuth",
-        "--DataDirectory", ".",
-        "--ClientOnly", "1",
-        "--AvoidDiskWrites", "1",
-        "--Log", "notice stdout",
+        "--SocksPort",
+        "127.0.0.1:auto IsolateSOCKSAuth",
+        "--DataDirectory",
+        ".",
+        "--ClientOnly",
+        "1",
+        "--AvoidDiskWrites",
+        "1",
+        "--Log",
+        "notice stdout",
         // (It ends itself if the browser does, rather than staying behind.)
-        "--__OwningControllerProcess", String(Services.appinfo.processID),
+        "--__OwningControllerProcess",
+        String(Services.appinfo.processID),
       ];
       // (The GeoIP files likewise from where it starts, where that names them in plain letters.)
       const from = (file) => {
@@ -571,7 +634,14 @@ export const Tor = {
       }
       let proc;
       try {
-        proc = await lazy.Subprocess.call({ command: exe.path, arguments: args, stderr: "stdout", workdir: data.path, token: confined?.token, environment: confined?.environment });
+        proc = await lazy.Subprocess.call({
+          command: exe.path,
+          arguments: args,
+          stderr: "stdout",
+          workdir: data.path,
+          token: confined?.token,
+          environment: confined?.environment,
+        });
       } finally {
         confined?.close();
       }
@@ -584,7 +654,14 @@ export const Tor = {
         this.port = 0; // (its port no more: nothing of a Tor tab's is sent there)
         const asked = this.stopping;
         if (asked) this.set({ status: "off", progress: 0, phase: "", tag: "", problem: "" });
-        else this.set({ status: "failed", progress: 0, phase: "", tag: "", problem: this.state.problem || lazy.L10n.t("prompts-tor-stopped", { code: String(exitCode) }) });
+        else
+          this.set({
+            status: "failed",
+            progress: 0,
+            phase: "",
+            tag: "",
+            problem: this.state.problem || lazy.L10n.t("prompts-tor-stopped", { code: String(exitCode) }),
+          });
         // (Tor tabs open still: one opened while it was being stopped, which
         // found it there and didn't start it; or it ended by itself under
         // them. Started again, for them: a few times at most, if it keeps
@@ -642,8 +719,15 @@ export const Tor = {
       if (progress === 100) this.restarts = 0;
       // (Connected, its port never said: not ready, nothing could be sent through it.)
       const ready = progress === 100 && (Boolean(this.port) || !proc);
-      if (progress === 100 && !ready) console.error("Mosaic Browser: Tor is connected, but never said which port it opened");
-      this.set({ status: ready ? "ready" : "starting", progress, phase: boot[3].trim(), tag: boot[2] ?? "", problem: "" });
+      if (progress === 100 && !ready)
+        console.error("Mosaic Browser: Tor is connected, but never said which port it opened");
+      this.set({
+        status: ready ? "ready" : "starting",
+        progress,
+        phase: boot[3].trim(),
+        tag: boot[2] ?? "",
+        problem: "",
+      });
       return;
     }
     const problem = PROBLEM.exec(line);
@@ -700,7 +784,8 @@ export const Tor = {
   set(changes) {
     this.state = { ...this.state, ...changes };
     if (this.state.status === "ready") for (const resolve of this.waiting.splice(0)) resolve(true);
-    if (this.state.status === "failed" || this.state.status === "off") for (const resolve of this.waiting.splice(0)) resolve(false);
+    if (this.state.status === "failed" || this.state.status === "off")
+      for (const resolve of this.waiting.splice(0)) resolve(false);
     for (const listener of this.listeners) {
       try {
         listener(this.info());

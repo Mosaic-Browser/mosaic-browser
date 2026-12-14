@@ -61,7 +61,8 @@ export const part = {
    */
   zoomBy(tab, step) {
     const browser = tab?.gtab.linkedBrowser;
-    if (browser) this.afterZoom(tab, step > 0 ? this.window.FullZoom.enlarge(browser) : this.window.FullZoom.reduce(browser));
+    if (browser)
+      this.afterZoom(tab, step > 0 ? this.window.FullZoom.enlarge(browser) : this.window.FullZoom.reduce(browser));
   },
 
   /**
@@ -103,7 +104,8 @@ export const part = {
     Promise.resolve(done).finally(() =>
       this.window.setTimeout(() => {
         this.sendState();
-        if (this.menu?.kind === "zoom") this.menuView.webContents.send("menu:update", withKeyLabels(this.zoomMenuModel(tab)));
+        if (this.menu?.kind === "zoom")
+          this.menuView.webContents.send("menu:update", withKeyLabels(this.zoomMenuModel(tab)));
       }, 50),
     );
   },

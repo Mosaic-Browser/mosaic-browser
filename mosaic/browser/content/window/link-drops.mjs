@@ -25,7 +25,9 @@
 import { FRAME, STRIP_HEIGHT } from "./common.mjs";
 
 const lazy = {};
-ChromeUtils.defineLazyGetter(lazy, "dragService", () => Cc["@mozilla.org/widget/dragservice;1"].getService(Ci.nsIDragService));
+ChromeUtils.defineLazyGetter(lazy, "dragService", () =>
+  Cc["@mozilla.org/widget/dragservice;1"].getService(Ci.nsIDragService),
+);
 
 // Near which edges of a page a link splits it: within EDGE of the way
 // across (or down), and not within TOP px of its top (in a split, BAR: its
@@ -47,7 +49,11 @@ const LINK_TYPES = ["text/x-moz-url", "text/uri-list"];
  */
 function carriesLink(transfer) {
   const types = transfer ? [...transfer.types] : [];
-  return LINK_TYPES.some((type) => types.includes(type)) && !types.includes("Files") && !types.includes("application/x-moz-tabbrowser-tab");
+  return (
+    LINK_TYPES.some((type) => types.includes(type)) &&
+    !types.includes("Files") &&
+    !types.includes("application/x-moz-tabbrowser-tab")
+  );
 }
 
 export const part = {
@@ -134,8 +140,13 @@ export const part = {
     const catching = Boolean(this.linkDrops.catcher) && event.target === this.linkDrops.catcher;
     const found = this.linkPageAt(event);
     const open = found && !event.defaultPrevented;
-    const edge = open && !this.pageTakesDrag(found.browser, event) ? this.linkZoneAt(found.pane, found.x, found.y) : null;
-    const zone = edge ?? (open && !catching && !this.pageTakesDrag(found.browser, event, { anywhere: true }) ? this.linkMiddleAt(found) : null);
+    const edge =
+      open && !this.pageTakesDrag(found.browser, event) ? this.linkZoneAt(found.pane, found.x, found.y) : null;
+    const zone =
+      edge ??
+      (open && !catching && !this.pageTakesDrag(found.browser, event, { anywhere: true })
+        ? this.linkMiddleAt(found)
+        : null);
     if (!zone) return this.hideLinkZone();
     this.linkDrops.zone = { ...zone, browser: found.browser };
     this.showDropZone(zone);
@@ -191,7 +202,12 @@ export const part = {
       bottom: { x: page.x, y: top + height - down, width: page.width, height: down },
     }[zone.side];
     if (!band) return;
-    Object.assign(this.linkDrops.catcher.style, { left: band.x + "px", top: band.y + "px", width: band.width + "px", height: band.height + "px" });
+    Object.assign(this.linkDrops.catcher.style, {
+      left: band.x + "px",
+      top: band.y + "px",
+      width: band.width + "px",
+      height: band.height + "px",
+    });
     this.linkDrops.catcher.hidden = false;
   },
 
@@ -206,7 +222,12 @@ export const part = {
     this.hideLinkZone();
     if (!zone || !event.isTrusted || event.defaultPrevented || !carriesLink(event.dataTransfer)) return;
     const found = this.linkPageAt(event);
-    if (!found || found.browser !== zone.browser || (!catching && this.pageTakesDrag(found.browser, event, { anywhere: zone.side === "middle" }))) return;
+    if (
+      !found ||
+      found.browser !== zone.browser ||
+      (!catching && this.pageTakesDrag(found.browser, event, { anywhere: zone.side === "middle" }))
+    )
+      return;
     const link = this.readDroppedLink(event);
     if (!link) return;
     // In a split pane's middle, the page's to hand back (dropLinks): which
@@ -233,7 +254,9 @@ export const part = {
     const x = event.screenX - this.window.mozInnerScreenX;
     const y = event.screenY - this.window.mozInnerScreenY;
     if (y < STRIP_HEIGHT) return null;
-    const pane = this.geometry?.panes.find(({ rect: r }) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+    const pane = this.geometry?.panes.find(
+      ({ rect: r }) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height,
+    );
     const tab = pane && this.tabs.get(pane.tabId);
     const browser = tab?.gtab.linkedBrowser;
     if (!browser) return null;
@@ -260,7 +283,9 @@ export const part = {
       return Boolean(el?.closest?.("input, textarea, select") || el?.isContentEditable);
     }
     const said = this.linkDrops.takes;
-    return Boolean(said && said.browser === browser && (anywhere ? said.takes : said.own) && Date.now() - said.at < 1000);
+    return Boolean(
+      said && said.browser === browser && (anywhere ? said.takes : said.own) && Date.now() - said.at < 1000,
+    );
   },
 
   /**
@@ -281,7 +306,8 @@ export const part = {
     const page = this.pageBounds(pane, split ? FRAME : 0);
     const top = page.y + (split ? BAR : TOP);
     const height = page.y + page.height - top;
-    if (page.width <= 0 || height <= 0 || x < page.x || x >= page.x + page.width || y < top || y >= top + height) return null;
+    if (page.width <= 0 || height <= 0 || x < page.x || x >= page.x + page.width || y < top || y >= top + height)
+      return null;
     const across = (x - page.x) / page.width;
     const down = (y - top) / height;
     const far = { left: across, right: 1 - across, top: down, bottom: 1 - down };
@@ -306,8 +332,10 @@ export const part = {
     const there = this.findPane(found.pane.id);
     if (!there?.group.layout.isSplit) return null;
     const page = this.pageBounds(found.pane, FRAME);
-    if (found.x < page.x || found.x >= page.x + page.width || found.y < page.y + BAR || found.y >= page.y + page.height) return null;
-    const source = lazy.dragService.getCurrentSession(this.window)?.sourceWindowContext?.browsingContext?.top?.embedderElement;
+    if (found.x < page.x || found.x >= page.x + page.width || found.y < page.y + BAR || found.y >= page.y + page.height)
+      return null;
+    const source = lazy.dragService.getCurrentSession(this.window)?.sourceWindowContext?.browsingContext?.top
+      ?.embedderElement;
     if (source === found.browser) return null;
     return { paneId: found.pane.id, side: "middle" };
   },
@@ -334,7 +362,10 @@ export const part = {
       if (!pane || !url) return false;
       const from = this.linkDrops?.middle;
       this.linkDrops.middle = null;
-      const userContextId = from && from.browser === browser && Date.now() - from.at < KEPT && from.userContextId !== null ? from.userContextId : Number(tab.gtab.getAttribute("usercontextid")) || 0;
+      const userContextId =
+        from && from.browser === browser && Date.now() - from.at < KEPT && from.userContextId !== null
+          ? from.userContextId
+          : Number(tab.gtab.getAttribute("usercontextid")) || 0;
       const next = pane.tabs[pane.tabs.indexOf(tab.id) + 1] ?? null;
       this.openTab(url, {
         userContextId,
@@ -378,11 +409,13 @@ export const part = {
       const principal = handler.getTriggeringPrincipal(event);
       const policyContainer = handler.getPolicyContainer(event);
       // (The page it came from, if it was one of this browser's: its sandbox.)
-      const source = lazy.dragService.getCurrentSession(this.window)?.sourceWindowContext?.browsingContext?.top?.embedderElement;
+      const source = lazy.dragService.getCurrentSession(this.window)?.sourceWindowContext?.browsingContext?.top
+        ?.embedderElement;
       const userContextId = source?.localName === "browser" ? Number(source.getAttribute("usercontextid")) || 0 : null;
       // (From a page of ours, the new tab page's shortcuts, its principal
       // the browser's own: a web address alone, as a shortcut opens.)
-      if (source?.localName === "browser" && !source.isRemoteBrowser && !/^https?:/i.test(String(link.url))) return null;
+      if (source?.localName === "browser" && !source.isRemoteBrowser && !/^https?:/i.test(String(link.url)))
+        return null;
       return { url: String(link.url), principal, policyContainer, userContextId };
     } catch (error) {
       console.error("Mosaic Browser: a dropped link", error);
@@ -407,10 +440,14 @@ export const part = {
     const room = this.roomToSplit(group, pane.id, dir);
     let entry = group;
     this.openTab(link.url, {
-      userContextId: link.userContextId ?? (beside ? Number(beside.gtab.getAttribute("usercontextid")) || 0 : undefined),
+      userContextId:
+        link.userContextId ?? (beside ? Number(beside.gtab.getAttribute("usercontextid")) || 0 : undefined),
       triggeringPrincipal: link.principal,
       policyContainer: link.policyContainer,
-      place: (t) => (room ? group.layout.split(pane.id, dir, t.id, { before }) : (entry = this.tabBeside(group, pane, t, beside?.id))),
+      place: (t) =>
+        room
+          ? group.layout.split(pane.id, dir, t.id, { before })
+          : (entry = this.tabBeside(group, pane, t, beside?.id)),
     });
     this.activeGroupId = entry.id;
     this.showAfterMove();
@@ -431,18 +468,27 @@ export const part = {
     if (!link || link.view !== view || Date.now() - link.at > KEPT) return;
     let where;
     if (rawTarget?.kind === "pane") {
-      where = { kind: "pane", paneId: this.paneIdForBar(view), beforeTabId: String(rawTarget.beforeTabId ?? "") || null };
+      where = {
+        kind: "pane",
+        paneId: this.paneIdForBar(view),
+        beforeTabId: String(rawTarget.beforeTabId ?? "") || null,
+      };
     } else if (rawTarget?.kind === "split") {
       const split = this.groups.find((g) => g.id === String(rawTarget.groupId) && g.layout.isSplit);
       if (!split) return;
       where = { kind: "pane", paneId: split.layout.focusedPaneId, beforeTabId: null };
     } else {
-      where = { kind: "strip", beforeGroupId: String(rawTarget?.beforeGroupId ?? "") || null, tabGroup: typeof rawTarget?.tabGroup === "string" ? rawTarget.tabGroup : null };
+      where = {
+        kind: "strip",
+        beforeGroupId: String(rawTarget?.beforeGroupId ?? "") || null,
+        tabGroup: typeof rawTarget?.tabGroup === "string" ? rawTarget.tabGroup : null,
+      };
     }
     if (where.kind === "pane" && !this.findPane(where.paneId)) return;
     const paneTab = where.kind === "pane" ? this.tabs.get(this.findPane(where.paneId).pane.active) : null;
     this.openTab(link.url, {
-      userContextId: link.userContextId ?? (paneTab ? Number(paneTab.gtab.getAttribute("usercontextid")) || 0 : undefined),
+      userContextId:
+        link.userContextId ?? (paneTab ? Number(paneTab.gtab.getAttribute("usercontextid")) || 0 : undefined),
       triggeringPrincipal: link.principal,
       policyContainer: link.policyContainer,
       place: (t) => this.placeTab(t, where),

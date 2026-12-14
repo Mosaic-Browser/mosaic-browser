@@ -10,7 +10,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'extensions: listed under their button beside the address bar, with Manage extensions last; pinned to the toolbar and inside the address bar, with their badges; one right-clicked in the list, its own menu over it (Esc putting away only that one; what\'s chosen in it done to that extension)',
+    "extensions: listed under their button beside the address bar, with Manage extensions last; pinned to the toolbar and inside the address bar, with their badges; one right-clicked in the list, its own menu over it (Esc putting away only that one; what's chosen in it done to that extension)",
     `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
      const { FileUtils } = ChromeUtils.importESModule('resource://gre/modules/FileUtils.sys.mjs');
      const { Extensions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Extensions.sys.mjs');
@@ -293,7 +293,7 @@ module.exports = [
      expect(!Object.keys(Extensions.pins()).length, 'still pinned once removed: ' + JSON.stringify(Extensions.pins()));`,
   ],
   [
-    'medium: Extensions: Firefox\'s downloads list is reachable for the guard, and sandbox containers are recognised',
+    "medium: Extensions: Firefox's downloads list is reachable for the guard, and sandbox containers are recognised",
     `const { ExtensionParent } = ChromeUtils.importESModule('resource://gre/modules/ExtensionParent.sys.mjs');
      const { Extensions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Extensions.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
@@ -362,7 +362,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: extensions: custom panels aren\'t listed as extensions',
+    "audit: low: extensions: custom panels aren't listed as extensions",
     `const { Extensions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Extensions.sys.mjs');
      expect(Extensions.list(s.window).every((e) => !String(e.id).endsWith('@panels.mosaic')), 'a custom panel listed as an extension');`,
   ],

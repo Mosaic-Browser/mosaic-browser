@@ -46,7 +46,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: our own questions stay as the window\'s left or resized, menus don\'t',
+    "audit: our own questions stay as the window's left or resized, menus don't",
     `try {
      const opened = s.openMenu({ kind: 'ask', resolve: () => {} }, { dialog: { title: 'Test', text: 'Still here?', buttons: [{ id: 'ok', label: 'OK', primary: true }] } }, { x: 20, y: 20 });
      expect(opened, 'the question didn’t open');
@@ -74,7 +74,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a page\'s menu: a dotted word is searched for (an address is gone to and searched for); links and pictures that can\'t open in a tab aren\'t offered there; Back\'s hint is the command\'s own keys; a quote isn\'t cut through a character; the sidebar\'s site gets no split or Inspect',
+    "audit: a page's menu: a dotted word is searched for (an address is gone to and searched for); links and pictures that can't open in a tab aren't offered there; Back's hint is the command's own keys; a quote isn't cut through a character; the sidebar's site gets no split or Inspect",
     `const { pageMenuItems } = ChromeUtils.importESModule('chrome://mosaic/content/modules/core/context-menu.sys.mjs');
      const params = (o) => Object.assign({ isEditable: false, linkURL: '', srcURL: '', mediaType: 'none', selectionText: '', editFlags: {}, dictionarySuggestions: [], mediaFlags: {} }, o);
      const ids = (items) => items.map((i) => i.id);
@@ -161,7 +161,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: menus: a wide one is wide; an update keeps the items that didn\'t change (the same buttons); kept within the window\'s part on its screen; Esc puts the keyboard back where it was; a question is named by its title',
+    "audit: menus: a wide one is wide; an update keeps the items that didn't change (the same buttons); kept within the window's part on its screen; Esc puts the keyboard back where it was; a question is named by its title",
     `const { stripMenuItems } = ChromeUtils.importESModule('chrome://mosaic/content/modules/core/context-menu.sys.mjs');
      const doc = () => s.menuView.frame.contentDocument;
      const items = stripMenuItems({ maximized: false });

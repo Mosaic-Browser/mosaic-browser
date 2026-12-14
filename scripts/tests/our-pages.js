@@ -54,13 +54,17 @@ module.exports = [
      s.gBrowser.removeTab(tab.gtab, { animate: false, skipPermitUnload: true });`,
   ],
   [
-    'audit: a warning page gone back to says what it\'s about',
+    "audit: a warning page gone back to says what it's about",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const tab = s.newTopTab();
      try {
      const page = (site, threat) => Mosaic.BLOCKED_URL + '?' + new URLSearchParams({ url: site, threat });
-     const a = '' + '` + SIGN_IN + `' + '/done?warned-a';
-     const b = '' + '` + SIGN_IN + `' + '/done?warned-b';
+     const a = '' + '` +
+      SIGN_IN +
+      `' + '/done?warned-a';
+     const b = '' + '` +
+      SIGN_IN +
+      `' + '/done?warned-b';
      s.load(tab, page(a, 'phishing'));
      await until(() => tab.failedUrl === a, 15000);
      expect(tab.failedThreat === 'phishing' && s.securityOfTab(tab) === 'dangerous', 'the warning isn’t about its site: ' + tab.failedThreat + ' ' + s.securityOfTab(tab));
@@ -139,7 +143,7 @@ module.exports = [
      if (s.tabs.size > 1 && s.tabs.has(anchor.id)) s.askToClose([anchor]);`,
   ],
   [
-    'audit: branding: Firefox\'s own text in German names Mosaic Browser, not the language pack\'s Firefox',
+    "audit: branding: Firefox's own text in German names Mosaic Browser, not the language pack's Firefox",
     `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
      await until(async () => (await AddonManager.getAddonByID('langpack-de@firefox.mozilla.org'))?.isActive, 20000).catch(() => expect(false, 'the German language pack is not installed'));
      const de = new Localization(['branding/brand.ftl', 'browser/browser.ftl'], true, L10nRegistry.getInstance(), ['de']);
@@ -147,7 +151,7 @@ module.exports = [
      expect(text === 'Mosaic Browser neu starten', 'Firefox text in German says: ' + text);`,
   ],
   [
-    'audit: error page: a failed load says what\'s wrong in words, the code under it',
+    "audit: error page: a failed load says what's wrong in words, the code under it",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const tab = s.newTopTab();
      try {
@@ -207,7 +211,9 @@ module.exports = [
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Icons } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
      const { Decoder } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Decoder.sys.mjs');
-     const site = '` + SIGN_IN + `';
+     const site = '` +
+      SIGN_IN +
+      `';
      Icons.instance.icons.delete(site);
      Decoder.instance.last = null;
      const icon = await Icons.instance.fetch(site);

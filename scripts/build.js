@@ -59,7 +59,15 @@ function rcedit(exe, strings, { icon = true } = {}) {
 // opens, web pages and PDFs (2, 6). (toolkit/xre/nsNativeAppSupportWin.h;
 // browser/app/splash.rc.) By scripts/icons.ps1, with Windows' own resource
 // updating.
-const ICONS = { 1: 'firefox.ico', 2: 'document.ico', 3: 'newwindow.ico', 4: 'newtab.ico', 5: 'pbmode.ico', 6: 'document_pdf.ico', 32512: 'firefox.ico' };
+const ICONS = {
+  1: 'firefox.ico',
+  2: 'document.ico',
+  3: 'newwindow.ico',
+  4: 'newtab.ico',
+  5: 'pbmode.ico',
+  6: 'document_pdf.ico',
+  32512: 'firefox.ico',
+};
 const ICONS_SCRIPT = path.join(__dirname, 'icons.ps1');
 
 /**
@@ -72,8 +80,13 @@ function iconsAsOurs(exe) {
   const spec = Object.entries(ICONS)
     .map(([id, file]) => `${id}=${path.join(CORE, 'branding', file)}`)
     .join(';');
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ICONS_SCRIPT, '-Exe', exe, '-Icons', spec], { encoding: 'utf8' });
-  if (result.status !== 0) throw new Error(`Couldn't change ${path.basename(exe)}'s icons: ${(result.stderr || result.stdout || '').trim()}`);
+  const result = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ICONS_SCRIPT, '-Exe', exe, '-Icons', spec],
+    { encoding: 'utf8' },
+  );
+  if (result.status !== 0)
+    throw new Error(`Couldn't change ${path.basename(exe)}'s icons: ${(result.stderr || result.stdout || '').trim()}`);
   console.log(`${path.basename(exe)}: ${result.stdout.trim()}`);
 }
 
@@ -94,7 +107,17 @@ function programAsOurs(dist) {
   const making = `${ours}.making`;
   fs.copyFileSync(mozillas, making);
   try {
-    rcedit(making, { FileDescription: DISPLAY_NAME, ProductName: DISPLAY_NAME, CompanyName: DISPLAY_NAME, InternalName: APP, OriginalFilename: `${APP}.exe` }, { icon: false });
+    rcedit(
+      making,
+      {
+        FileDescription: DISPLAY_NAME,
+        ProductName: DISPLAY_NAME,
+        CompanyName: DISPLAY_NAME,
+        InternalName: APP,
+        OriginalFilename: `${APP}.exe`,
+      },
+      { icon: false },
+    );
     iconsAsOurs(making);
     buildIdAsOurs(making);
     fs.renameSync(making, ours);
@@ -111,7 +134,10 @@ function programAsOurs(dist) {
  * @param {string} dist the build's dist folder
  */
 function visualElementsAsOurs(dist) {
-  fs.copyFileSync(path.join(dist, 'bin', 'firefox.VisualElementsManifest.xml'), path.join(dist, 'bin', `${APP}.VisualElementsManifest.xml`));
+  fs.copyFileSync(
+    path.join(dist, 'bin', 'firefox.VisualElementsManifest.xml'),
+    path.join(dist, 'bin', `${APP}.VisualElementsManifest.xml`),
+  );
 }
 
 /**
@@ -127,7 +153,12 @@ function devProgramAsOurs(dist) {
   const mozillas = path.join(dist, 'bin', 'firefox.exe');
   const ours = path.join(dist, 'bin', `${APP}.exe`);
   if (!fs.existsSync(mozillas)) return;
-  const sources = [mozillas, ICONS_SCRIPT, __filename, ...Object.values(ICONS).map((file) => path.join(CORE, 'branding', file))];
+  const sources = [
+    mozillas,
+    ICONS_SCRIPT,
+    __filename,
+    ...Object.values(ICONS).map((file) => path.join(CORE, 'branding', file)),
+  ];
   const newest = Math.max(...sources.map((file) => fs.statSync(file).mtimeMs));
   if (fs.existsSync(ours) && fs.statSync(ours).mtimeMs >= newest) return;
   try {
@@ -193,7 +224,15 @@ const TOR = {
     '(tag tbb-16.0.4-build1)',
     '',
   ].join('\r\n'),
-  files: { 'tor/tor.exe': 'tor.exe', 'data/geoip': 'geoip', 'data/geoip6': 'geoip6', 'docs/tor.txt': 'docs/tor.txt', 'docs/libevent.txt': 'docs/libevent.txt', 'docs/openssl.txt': 'docs/openssl.txt', 'docs/zlib.txt': 'docs/zlib.txt' },
+  files: {
+    'tor/tor.exe': 'tor.exe',
+    'data/geoip': 'geoip',
+    'data/geoip6': 'geoip6',
+    'docs/tor.txt': 'docs/tor.txt',
+    'docs/libevent.txt': 'docs/libevent.txt',
+    'docs/openssl.txt': 'docs/openssl.txt',
+    'docs/zlib.txt': 'docs/zlib.txt',
+  },
 };
 
 /**
@@ -263,10 +302,10 @@ const TRANSMISSION = {
   },
   source: [
     "transmission-daemon.exe here is the Transmission project's own build of",
-    "Transmission 4.1.5 for Windows (x64), from its installer",
+    'Transmission 4.1.5 for Windows (x64), from its installer',
     '(transmission-4.1.5-x64.msi), unchanged, with the libraries it came with:',
     'curl 8.16.0 (curl.txt), OpenSSL 3.5.4 (Apache License 2.0: openssl.txt) and',
-    "zlib 1.3.2 (zlib.txt). Transmission is under the GNU General Public License,",
+    'zlib 1.3.2 (zlib.txt). Transmission is under the GNU General Public License,',
     'version 2 or 3 (gpl-3.0.txt). msvcp140.dll and vcruntime140*.dll are',
     "Microsoft's Visual C++ runtime, as Firefox ships it.",
     '',
@@ -339,12 +378,14 @@ async function langpacksIntoDist(dist) {
       const url = `https://archive.mozilla.org/pub/firefox/releases/${LANGPACKS.firefox}/win64/xpi/${code}.xpi`;
       console.log(`Fetching Firefox's ${code} language pack (${url})...`);
       const response = await fetch(url);
-      if (!response.ok) throw new Error(`Couldn't fetch Firefox's ${code} language pack: ${response.status} ${response.statusText}`);
+      if (!response.ok)
+        throw new Error(`Couldn't fetch Firefox's ${code} language pack: ${response.status} ${response.statusText}`);
       fs.mkdirSync(downloads, { recursive: true });
       fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
     }
     const got = hashOf(file);
-    if (got !== sha256) throw new Error(`Firefox's ${code} language pack isn't the one Mozilla lists (SHA-256 ${got}): ${file}`);
+    if (got !== sha256)
+      throw new Error(`Firefox's ${code} language pack isn't the one Mozilla lists (SHA-256 ${got}): ${file}`);
     fs.copyFileSync(file, target);
   }
   // (One for a language no longer listed, gone.)
@@ -369,8 +410,13 @@ function langpacksInZip(dist) {
   const listed = spawnSync(tar, ['-tf', zip], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (listed.status !== 0) throw new Error(`Couldn't read ${path.basename(zip)} (tar exit ${listed.status})`);
   const names = new Set(listed.stdout.split(/\r?\n/));
-  const missing = Object.keys(LANGPACKS.sha256).filter((code) => !names.has(`${APP}/distribution/extensions/langpack-${code}@firefox.mozilla.org.xpi`));
-  if (missing.length) throw new Error(`${path.basename(zip)} hasn't Firefox's language packs for ${missing.join(', ')} (mosaic/patches/browser-installer-package-manifest.in.patch)`);
+  const missing = Object.keys(LANGPACKS.sha256).filter(
+    (code) => !names.has(`${APP}/distribution/extensions/langpack-${code}@firefox.mozilla.org.xpi`),
+  );
+  if (missing.length)
+    throw new Error(
+      `${path.basename(zip)} hasn't Firefox's language packs for ${missing.join(', ')} (mosaic/patches/browser-installer-package-manifest.in.patch)`,
+    );
 }
 
 /**
@@ -385,7 +431,8 @@ function langpacksInZip(dist) {
 async function transmissionIntoDist(dist) {
   const into = path.join(dist, 'bin', 'transmission');
   const marker = path.join(into, 'version.txt');
-  if (fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim() === `Transmission ${TRANSMISSION.version}`) return;
+  if (fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim() === `Transmission ${TRANSMISSION.version}`)
+    return;
   const downloads = path.join(ROOT, 'vendor', 'downloads', 'transmission');
   const msi = path.join(downloads, path.basename(TRANSMISSION.url));
   if (!fs.existsSync(msi)) {
@@ -396,7 +443,8 @@ async function transmissionIntoDist(dist) {
     fs.writeFileSync(msi, Buffer.from(await response.arrayBuffer()));
   }
   const sha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(msi)).digest('hex');
-  if (sha256 !== TRANSMISSION.sha256) throw new Error(`Transmission's installer isn't the one checked (SHA-256 ${sha256}): ${msi}`);
+  if (sha256 !== TRANSMISSION.sha256)
+    throw new Error(`Transmission's installer isn't the one checked (SHA-256 ${sha256}): ${msi}`);
   // (Its files, as an administrative "install" lays them out: nothing's
   // installed, registered or changed on the computer.)
   const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-transmission-'));
@@ -408,7 +456,8 @@ async function transmissionIntoDist(dist) {
   fs.mkdirSync(path.join(into, 'docs'), { recursive: true });
   for (const file of TRANSMISSION.files) fs.copyFileSync(path.join(from, file), path.join(into, file));
   for (const file of TRANSMISSION.runtime) fs.copyFileSync(path.join(dist, 'bin', file), path.join(into, file));
-  for (const [name, parts] of Object.entries(TRANSMISSION.licences)) fs.copyFileSync(path.join(SRC, ...parts), path.join(into, 'docs', name));
+  for (const [name, parts] of Object.entries(TRANSMISSION.licences))
+    fs.copyFileSync(path.join(SRC, ...parts), path.join(into, 'docs', name));
   fs.writeFileSync(path.join(into, 'docs', 'source.txt'), TRANSMISSION.source);
   fs.writeFileSync(marker, `Transmission ${TRANSMISSION.version}\n`);
   fs.rmSync(unpacked, { recursive: true, force: true });
@@ -424,7 +473,13 @@ async function transmissionIntoDist(dist) {
  * @returns {string} the installer's path
  */
 function installerOf(zip) {
-  return path.join(path.dirname(zip), path.basename(zip).replace(new RegExp(`^${APP}-`), `${DOWNLOAD_NAME}-`).replace(/\.zip$/, '.installer.exe'));
+  return path.join(
+    path.dirname(zip),
+    path
+      .basename(zip)
+      .replace(new RegExp(`^${APP}-`), `${DOWNLOAD_NAME}-`)
+      .replace(/\.zip$/, '.installer.exe'),
+  );
 }
 
 /**
@@ -444,14 +499,28 @@ function installerAsOurs(name, dist) {
   fs.copyFileSync(path.join(SRC, 'other-licenses', '7zstub', 'firefox', '7zSD.Win32.sfx'), stub);
   rcedit(stub, { FileDescription: `${DISPLAY_NAME} Setup`, ProductName: DISPLAY_NAME, CompanyName: DISPLAY_NAME });
   const slashed = (p) => p.replace(/\\/g, '/');
-  mach(['repackage', 'installer',
-    '-o', slashed(installer),
-    '--package-name', APP,
-    '--package', slashed(zip),
-    '--tag', slashed(path.join(SRC, 'browser', 'installer', 'windows', 'app.tag')),
-    '--setupexe', slashed(path.join(obj, 'browser', 'installer', 'windows', 'instgen', 'setup.exe')),
-    '--sfx-stub', slashed(stub)], { mozconfig: name });
-  console.log(`\nThe installer: ${path.relative(ROOT, installer)} (${Math.round(fs.statSync(installer).size / 1e6)} MB)`);
+  mach(
+    [
+      'repackage',
+      'installer',
+      '-o',
+      slashed(installer),
+      '--package-name',
+      APP,
+      '--package',
+      slashed(zip),
+      '--tag',
+      slashed(path.join(SRC, 'browser', 'installer', 'windows', 'app.tag')),
+      '--setupexe',
+      slashed(path.join(obj, 'browser', 'installer', 'windows', 'instgen', 'setup.exe')),
+      '--sfx-stub',
+      slashed(stub),
+    ],
+    { mozconfig: name },
+  );
+  console.log(
+    `\nThe installer: ${path.relative(ROOT, installer)} (${Math.round(fs.statSync(installer).size / 1e6)} MB)`,
+  );
 }
 
 /**
@@ -486,7 +555,10 @@ function setupAsOurs(name, dist, stub) {
   const { version, firefox } = setupVersions();
   const payload = fs.readFileSync(firefoxs);
   const sha256 = require('node:crypto').createHash('sha256').update(payload).digest('hex');
-  const lines = Buffer.from(`name=${path.basename(firefoxs)}\nsha256=${sha256}\nbytes=${bytes}\nversion=${version}\nfirefox=${firefox}\n`, 'utf8');
+  const lines = Buffer.from(
+    `name=${path.basename(firefoxs)}\nsha256=${sha256}\nbytes=${bytes}\nversion=${version}\nfirefox=${firefox}\n`,
+    'utf8',
+  );
   const footer = Buffer.alloc(24);
   footer.writeBigInt64LE(BigInt(payload.length), 0);
   footer.writeBigInt64LE(BigInt(lines.length), 8);
@@ -503,10 +575,13 @@ function setupAsOurs(name, dist, stub) {
   fs.rmSync(report, { force: true });
   const verified = spawnSync(inner, ['--verify', report]);
   const said = fs.existsSync(report) ? fs.readFileSync(report, 'utf8') : `exit ${verified.status}`;
-  if (verified.status !== 0 || !said.startsWith('ok ')) throw new Error(`The installer's payload didn't check out: ${said}`);
+  if (verified.status !== 0 || !said.startsWith('ok '))
+    throw new Error(`The installer's payload didn't check out: ${said}`);
   wrapInStub(name, inner, installer);
   fs.rmSync(wrap, { recursive: true, force: true });
-  console.log(`Our installer: ${path.relative(ROOT, installer)} (${Math.round(fs.statSync(installer).size / 1e6)} MB; Firefox's inside it, checked; in Mozilla's self-extracting stub)`);
+  console.log(
+    `Our installer: ${path.relative(ROOT, installer)} (${Math.round(fs.statSync(installer).size / 1e6)} MB; Firefox's inside it, checked; in Mozilla's self-extracting stub)`,
+  );
 }
 
 /**
@@ -533,9 +608,15 @@ function wrapInStub(name, inner, out) {
   const archive = path.join(path.dirname(inner), '..', 'app.7z');
   fs.rmSync(archive, { force: true });
   // (Stored nearly as it is: what's inside it is compressed already.)
-  const packed = spawnSync(sevenZip, ['a', '-t7z', '-mx=1', '-bd', archive, path.basename(inner)], { cwd: path.dirname(inner), encoding: 'utf8' });
+  const packed = spawnSync(sevenZip, ['a', '-t7z', '-mx=1', '-bd', archive, path.basename(inner)], {
+    cwd: path.dirname(inner),
+    encoding: 'utf8',
+  });
   if (packed.status !== 0) throw new Error(`7-Zip couldn't pack the installer: ${packed.stdout}${packed.stderr}`);
-  const tag = Buffer.from(`;!@Install@!UTF-8!\r\nTitle="${DISPLAY_NAME}"\r\nRunProgram="${path.basename(inner)}"\r\n;!@InstallEnd@!\r\n`, 'utf8');
+  const tag = Buffer.from(
+    `;!@Install@!UTF-8!\r\nTitle="${DISPLAY_NAME}"\r\nRunProgram="${path.basename(inner)}"\r\n;!@InstallEnd@!\r\n`,
+    'utf8',
+  );
   fs.writeFileSync(out, Buffer.concat([fs.readFileSync(sfx), tag, fs.readFileSync(archive)]));
   fs.rmSync(archive, { force: true });
 }
@@ -547,7 +628,10 @@ function wrapInStub(name, inner, out) {
  * @returns {{ version: string, firefox: string }}
  */
 function setupVersions() {
-  const version = /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'))?.[1] ?? '0';
+  const version =
+    /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(
+      fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'),
+    )?.[1] ?? '0';
   const firefox = fs.readFileSync(path.join(SRC, 'browser', 'config', 'version.txt'), 'utf8').trim();
   return { version, firefox };
 }
@@ -564,9 +648,14 @@ function setupVersions() {
  */
 function builtVersionIsSources(name, dist) {
   const built = path.join(dist, 'bin', 'browser', 'defaults', 'preferences', 'firefox-branding.js');
-  const theirs = fs.existsSync(built) ? /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(fs.readFileSync(built, 'utf8'))?.[1] : null;
+  const theirs = fs.existsSync(built)
+    ? /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(fs.readFileSync(built, 'utf8'))?.[1]
+    : null;
   const { version } = setupVersions();
-  if (theirs !== version) throw new Error(`The build is of version ${theirs ?? '(none found)'}, the source's ${version}: npm run build -- ${name} first`);
+  if (theirs !== version)
+    throw new Error(
+      `The build is of version ${theirs ?? '(none found)'}, the source's ${version}: npm run build -- ${name} first`,
+    );
 }
 
 /**
@@ -592,26 +681,47 @@ function compileSetup(name, { check = false } = {}) {
   fs.mkdirSync(work, { recursive: true });
   const { version, firefox } = setupVersions();
   const numeric = [...(version.match(/\d+/g) ?? []), '0', '0', '0', '0'].slice(0, 4).join('.');
-  fs.writeFileSync(path.join(work, 'AssemblyInfo.cs'), [
-    'using System.Reflection;',
-    `[assembly: AssemblyTitle("${DISPLAY_NAME} Setup")]`,
-    `[assembly: AssemblyProduct("${DISPLAY_NAME}")]`,
-    `[assembly: AssemblyCompany("${DISPLAY_NAME}")]`,
-    `[assembly: AssemblyVersion("${numeric}")]`,
-    `[assembly: AssemblyFileVersion("${numeric}")]`,
-    `[assembly: AssemblyInformationalVersion("${version}")]`,
-    `[assembly: AssemblyMetadata("Firefox", "${firefox}")]`,
-    '',
-  ].join('\r\n'));
+  fs.writeFileSync(
+    path.join(work, 'AssemblyInfo.cs'),
+    [
+      'using System.Reflection;',
+      `[assembly: AssemblyTitle("${DISPLAY_NAME} Setup")]`,
+      `[assembly: AssemblyProduct("${DISPLAY_NAME}")]`,
+      `[assembly: AssemblyCompany("${DISPLAY_NAME}")]`,
+      `[assembly: AssemblyVersion("${numeric}")]`,
+      `[assembly: AssemblyFileVersion("${numeric}")]`,
+      `[assembly: AssemblyInformationalVersion("${version}")]`,
+      `[assembly: AssemblyMetadata("Firefox", "${firefox}")]`,
+      '',
+    ].join('\r\n'),
+  );
   const stub = path.join(work, check ? 'UninstallerCheck.exe' : 'MosaicSetup.exe');
-  const wpf = ['WPF\\PresentationFramework.dll', 'WPF\\PresentationCore.dll', 'WPF\\WindowsBase.dll', 'System.Xaml.dll'].map((dll) => `-r:${path.join(framework, dll)}`);
-  const compiled = spawnSync(csc, [
-    '-nologo', check ? '-target:exe' : '-target:winexe', '-platform:x64', '-optimize+', `-out:${stub}`,
-    ...(check ? ['-main:Mosaic.Setup.UninstallerCheck', path.join(__dirname, 'uninstaller-check.cs')] : []),
-    `-win32icon:${ICON}`, `-win32manifest:${path.join(source, 'app.manifest')}`,
-    `-resource:${path.join(source, 'Setup.xaml')},Setup.xaml`, `-resource:${path.join(CORE, 'branding', 'default256.png')},logo.png`,
-    ...wpf, path.join(source, 'Setup.cs'), path.join(source, 'Uninstall.cs'), path.join(work, 'AssemblyInfo.cs'),
-  ], { encoding: 'utf8' });
+  const wpf = [
+    'WPF\\PresentationFramework.dll',
+    'WPF\\PresentationCore.dll',
+    'WPF\\WindowsBase.dll',
+    'System.Xaml.dll',
+  ].map((dll) => `-r:${path.join(framework, dll)}`);
+  const compiled = spawnSync(
+    csc,
+    [
+      '-nologo',
+      check ? '-target:exe' : '-target:winexe',
+      '-platform:x64',
+      '-optimize+',
+      `-out:${stub}`,
+      ...(check ? ['-main:Mosaic.Setup.UninstallerCheck', path.join(__dirname, 'uninstaller-check.cs')] : []),
+      `-win32icon:${ICON}`,
+      `-win32manifest:${path.join(source, 'app.manifest')}`,
+      `-resource:${path.join(source, 'Setup.xaml')},Setup.xaml`,
+      `-resource:${path.join(CORE, 'branding', 'default256.png')},logo.png`,
+      ...wpf,
+      path.join(source, 'Setup.cs'),
+      path.join(source, 'Uninstall.cs'),
+      path.join(work, 'AssemblyInfo.cs'),
+    ],
+    { encoding: 'utf8' },
+  );
   if (compiled.status !== 0) throw new Error(`The installer didn't compile:\n${compiled.stdout}${compiled.stderr}`);
   return stub;
 }
@@ -631,7 +741,10 @@ function uninstallerChecked(name) {
   const program = compileSetup(name, { check: true });
   const ran = spawnSync(program, [path.dirname(program)], { encoding: 'utf8' });
   process.stdout.write(ran.stdout ?? '');
-  if (ran.status !== 0) throw new Error(`The uninstaller's deleting isn't right (${ran.error?.message ?? `${ran.status} not ok`}; scripts/uninstaller-check.cs)${ran.stderr ? `:\n${ran.stderr}` : ''}`);
+  if (ran.status !== 0)
+    throw new Error(
+      `The uninstaller's deleting isn't right (${ran.error?.message ?? `${ran.status} not ok`}; scripts/uninstaller-check.cs)${ran.stderr ? `:\n${ran.stderr}` : ''}`,
+    );
 }
 
 /**
@@ -668,7 +781,8 @@ function helperAsOurs(name, dist) {
   fs.copyFileSync(made, path.join(dist, 'bin', 'uninstall', 'helper.exe'));
   const helper = fs.readFileSync(path.join(dist, 'bin', 'uninstall', 'helper.exe'));
   const names = (exe) => helper.indexOf(Buffer.from(exe, 'utf16le')) >= 0;
-  if (!names(`${APP}.exe`) || names('firefox.exe')) throw new Error(`The uninstaller (dist/bin/uninstall/helper.exe) isn't ours: it doesn't look for ${APP}.exe`);
+  if (!names(`${APP}.exe`) || names('firefox.exe'))
+    throw new Error(`The uninstaller (dist/bin/uninstall/helper.exe) isn't ours: it doesn't look for ${APP}.exe`);
 }
 
 /**
@@ -681,12 +795,16 @@ function helperAsOurs(name, dist) {
  */
 function noMozillaPings() {
   const nsis = path.join(SRC, 'browser', 'installer', 'windows', 'nsis');
-  for (const [file, fn] of [['installer.nsi', 'SendPingIfApplicable'], ['uninstaller.nsi', 'un.SendUninstallPing']]) {
+  for (const [file, fn] of [
+    ['installer.nsi', 'SendPingIfApplicable'],
+    ['uninstaller.nsi', 'un.SendUninstallPing'],
+  ]) {
     const text = fs.readFileSync(path.join(nsis, file), 'utf8');
     const lines = text.split(/\r?\n/);
     const at = lines.findIndex((line) => line.trim() === `Function ${fn}`);
     const first = lines.slice(at + 1).find((line) => line.trim() && !line.trim().startsWith(';'));
-    if (at === -1 || first?.trim() !== 'Return') throw new Error(`Firefox's ${file} would send Mozilla its ping: ${fn} doesn't return at once (mosaic/patches)`);
+    if (at === -1 || first?.trim() !== 'Return')
+      throw new Error(`Firefox's ${file} would send Mozilla its ping: ${fn} doesn't return at once (mosaic/patches)`);
   }
 }
 
@@ -704,13 +822,21 @@ function sumsAsOurs(dist) {
   const zip = path.join(dist, fs.readFileSync(path.join(dist, 'package_name.txt'), 'utf8').trim());
   const installer = installerOf(zip);
   const sha256 = (file) => require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-  const version = /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'))?.[1] ?? '?';
-  const lines = [`version ${version}`, ...[installer, zip].filter((file) => fs.existsSync(file)).map((file) => `${sha256(file)}  ${path.basename(file)}`)];
+  const version =
+    /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(
+      fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'),
+    )?.[1] ?? '?';
+  const lines = [
+    `version ${version}`,
+    ...[installer, zip].filter((file) => fs.existsSync(file)).map((file) => `${sha256(file)}  ${path.basename(file)}`),
+  ];
   const sums = path.join(dist, 'SHA256SUMS');
   fs.writeFileSync(sums, `${lines.join('\n')}\n`);
   fs.rmSync(`${sums}.sig`, { force: true });
   console.log(`Checksums: ${path.relative(ROOT, sums)}`);
-  console.log(`Sign them (npm run sign), then release it as v${version}, with ${path.basename(installer)}, SHA256SUMS and SHA256SUMS.sig attached (BUILDING.md: Releasing)`);
+  console.log(
+    `Sign them (npm run sign), then release it as v${version}, with ${path.basename(installer)}, SHA256SUMS and SHA256SUMS.sig attached (BUILDING.md: Releasing)`,
+  );
 }
 
 /**
@@ -727,7 +853,8 @@ function sumsAsOurs(dist) {
 async function main() {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const name = args[0] ?? 'artifact';
-  if (!fs.existsSync(path.join(CORE, 'build', `mozconfig.${name}`))) throw new Error(`No build called ${name} (mosaic/build/mozconfig.${name})`);
+  if (!fs.existsSync(path.join(CORE, 'build', `mozconfig.${name}`)))
+    throw new Error(`No build called ${name} (mosaic/build/mozconfig.${name})`);
   if (process.argv.includes('--configure')) return mach(['configure'], { mozconfig: name });
   if (process.argv.includes('--clobber')) return mach(['clobber'], { mozconfig: name });
   if (process.argv.includes('--uninstaller-check')) return uninstallerChecked(name);
@@ -775,13 +902,17 @@ async function main() {
       const text = fs.readFileSync(ini, 'utf8');
       const asked = /^InvalidateCaches=/m.test(text)
         ? text.replace(/^InvalidateCaches=.*$/m, 'InvalidateCaches=1')
-        : text.replace(/^\[Compatibility\]\r?$/m, (heading) => `${heading}\nInvalidateCaches=1${heading.endsWith('\r') ? '\r' : ''}`);
+        : text.replace(
+            /^\[Compatibility\]\r?$/m,
+            (heading) => `${heading}\nInvalidateCaches=1${heading.endsWith('\r') ? '\r' : ''}`,
+          );
       if (asked !== text) fs.writeFileSync(ini, asked);
     }
   }
   const minutes = Math.round((Date.now() - started) / 60000);
   if (process.argv.includes('--package')) console.log(`\nPackaged ${name} in ${minutes} min: src\\obj-${name}\\dist`);
-  else console.log(`\nBuilt ${name} in ${minutes} min: src\\obj-${name}\\dist\\bin\\firefox.exe (npm run run -- ${name})`);
+  else
+    console.log(`\nBuilt ${name} in ${minutes} min: src\\obj-${name}\\dist\\bin\\firefox.exe (npm run run -- ${name})`);
 }
 
 main().catch((error) => {

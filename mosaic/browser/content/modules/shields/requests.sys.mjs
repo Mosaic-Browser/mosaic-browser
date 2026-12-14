@@ -38,13 +38,21 @@ export const part = {
    */
   listen() {
     try {
-      lazy.WebRequest.onBeforeRequest.addListener(this.onRequest, { urls: new MatchPatternSet(["http://*/*", "https://*/*", "ws://*/*", "wss://*/*"]) }, ["blocking"]);
+      lazy.WebRequest.onBeforeRequest.addListener(
+        this.onRequest,
+        { urls: new MatchPatternSet(["http://*/*", "https://*/*", "ws://*/*", "wss://*/*"]) },
+        ["blocking"],
+      );
     } catch (error) {
       console.error("Mosaic Browser: shields can't see requests", error);
     }
     // (Answers as they come, for the lists' content rules: addListRules. Not
     // through webRequest, whose header changes are an extension's.)
-    for (const topic of ["http-on-examine-response", "http-on-examine-cached-response", "http-on-examine-merged-response"]) {
+    for (const topic of [
+      "http-on-examine-response",
+      "http-on-examine-cached-response",
+      "http-on-examine-merged-response",
+    ]) {
       Services.obs.addObserver((subject) => this.addListRules(subject), topic);
     }
     // (Each request as it's opened, before HTTPS-Only would upgrade it.)
@@ -80,7 +88,12 @@ export const part = {
       if (!this.engine && !this.mine) return;
       const channel = subject.QueryInterface(Ci.nsIHttpChannel);
       const kind = channel.loadInfo.externalContentPolicyType;
-      const type = kind === Ci.nsIContentPolicy.TYPE_DOCUMENT ? "main_frame" : kind === Ci.nsIContentPolicy.TYPE_SUBDOCUMENT ? "sub_frame" : null;
+      const type =
+        kind === Ci.nsIContentPolicy.TYPE_DOCUMENT
+          ? "main_frame"
+          : kind === Ci.nsIContentPolicy.TYPE_SUBDOCUMENT
+            ? "sub_frame"
+            : null;
       if (!type) return;
       const url = channel.URI.spec;
       const page = type === "main_frame" ? url : (channel.loadInfo.browsingContext?.top?.currentURI?.spec ?? url);
@@ -133,7 +146,8 @@ export const part = {
       // (The browser's own fetches, of no tab and no page: search
       // suggestions, the lists, the update check. The lists aren't for
       // them; Safe Browsing is, a download saved from a page among them.)
-      if (details.tabId === -1 && !details.documentUrl && !details.originUrl && !details.frameAncestors?.length) return undefined;
+      if (details.tabId === -1 && !details.documentUrl && !details.originUrl && !details.frameAncestors?.length)
+        return undefined;
       if (details.type === "main_frame") {
         this.blocked.delete(details.tabId);
         if (this.blockPopup(details)) return { cancel: true };
@@ -161,7 +175,12 @@ export const part = {
       const key = `${scope.key} ${host}`;
       const known = this.knownCname(key);
       if (known !== undefined) return this.cnameVerdict(details, sourceUrl, known) ?? passed;
-      const looking = this.canonicalName(host, key, scope.originAttributes, /^https:\/\/[^/?#:@]+(?::443)?(?:[/?#]|$)/i.test(details.url));
+      const looking = this.canonicalName(
+        host,
+        key,
+        scope.originAttributes,
+        /^https:\/\/[^/?#:@]+(?::443)?(?:[/?#]|$)/i.test(details.url),
+      );
       if (CNAME_UNHELD.has(details.type)) return passed;
       return looking.then(
         (cname) => this.cnameVerdict(details, sourceUrl, cname) ?? passed,
@@ -190,7 +209,11 @@ export const part = {
     if (mine?.exception || this.excepted(request)) return { block: false, rewrite, excepted: true };
     const lists = this.engine?.match(request);
     if (lists?.match) return { block: true, redirect: lists.redirect };
-    return { block: false, rewrite: rewrite ?? withoutRemoved(request.url, lists?.rewrite?.url), excepted: Boolean(lists?.exception) };
+    return {
+      block: false,
+      rewrite: rewrite ?? withoutRemoved(request.url, lists?.rewrite?.url),
+      excepted: Boolean(lists?.exception),
+    };
   },
 
   /**

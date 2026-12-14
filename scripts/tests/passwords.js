@@ -18,8 +18,12 @@ module.exports = [
      const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      expect((await Vault.status()) === 'none', 'a vault already: ' + (await Vault.status()));
      const tab = s.newTopTab();
-     s.load(tab, '` + SIGN_IN + `/login');
-     await until(() => s.urlOf(tab) === '` + SIGN_IN + `/login' && !tab.gtab.hasAttribute('busy'), 15000);
+     s.load(tab, '` +
+      SIGN_IN +
+      `/login');
+     await until(() => s.urlOf(tab) === '` +
+      SIGN_IN +
+      `/login' && !tab.gtab.hasAttribute('busy'), 15000);
      await wait(500);`,
   ],
   [
@@ -29,7 +33,9 @@ module.exports = [
      await until(() => s.menu?.kind === 'login' && s.menu.ask === 'save');
      const dialog = () => s.menuView.frame.contentDocument;
      const press = (label) => [...dialog().querySelectorAll('.dialog-button')].find((b) => b.textContent === label).click();
-     expect(dialog().querySelector('.dialog-title')?.textContent === 'Save your password for 127.0.0.1:` + SIGN_IN_PORT + `?', 'asked: ' + dialog().querySelector('.dialog-title')?.textContent);
+     expect(dialog().querySelector('.dialog-title')?.textContent === 'Save your password for 127.0.0.1:` +
+      SIGN_IN_PORT +
+      `?', 'asked: ' + dialog().querySelector('.dialog-title')?.textContent);
      press('Save');
      await until(() => s.menu?.kind === 'ask' && s.menu.about === 'vault-create');
      const fields = [...dialog().querySelectorAll('.dialog-field input')];
@@ -38,14 +44,19 @@ module.exports = [
      press('Create');
      await until(async () => Vault.unlocked && (await Passwords.list()).some((l) => l.username === 'alice'));
      const [kept] = await Passwords.list();
-     expect(kept.site === '127.0.0.1:` + SIGN_IN_PORT + `' && (await Passwords.reveal(kept.guid)) === 'Tr1cky-Pass-99!', 'kept: ' + JSON.stringify(kept));
+     expect(kept.site === '127.0.0.1:` +
+      SIGN_IN_PORT +
+      `' && (await Passwords.reveal(kept.guid)) === 'Tr1cky-Pass-99!', 'kept: ' + JSON.stringify(kept));
      await wait(800);
      expect(!/alice|Tr1cky|127[.]0[.]0[.]1/.test(await IOUtils.readUTF8(Vault.path)), 'the vault’s file says what it keeps');
      expect(!(await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'logins.json'))), 'Firefox kept it too (logins.json)');
      await Vault.lock();
      expect((await Services.logins.getAllLogins()).length === 0, 'locked, Firefox still has it');
      s.askToClose([s.focusedTab()]);`,
-    { content: "document.getElementById('user').value = 'alice'; document.getElementById('pass').value = 'Tr1cky-Pass-99!'; document.getElementById('f').requestSubmit();" },
+    {
+      content:
+        "document.getElementById('user').value = 'alice'; document.getElementById('pass').value = 'Tr1cky-Pass-99!'; document.getElementById('f').requestSubmit();",
+    },
   ],
   [
     'passwords: not filled in on their own (as it starts): a sign-in field clicked while the vault’s locked gets its own menu under it (Show sign-ins, Manage passwords; Firefox’s list not shown, with nothing in it locked); Show sign-ins unlocks the vault in the menu (a wrong password said so, over the dimmed window) and lists the site’s, the one picked filled; with "always ask", picking one, closing the menu, or Manage passwords locks it again at once; with filling on their own turned on (the Passwords page), the page is filled as it loads',
@@ -61,7 +72,9 @@ module.exports = [
        await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy') && fields().startsWith('fields:'), 15000);
        await wait(800);
      };
-     await load('` + SIGN_IN + `/login?report');
+     await load('` +
+      SIGN_IN +
+      `/login?report');
      expect(fields() === 'fields:|', 'filled as it loads: ' + fields());
      const doc = () => s.menuView.frame.contentDocument;
      const labels = () => [...doc().querySelectorAll('#panel .item')].map((b) => b.textContent.trim());
@@ -87,7 +100,9 @@ module.exports = [
      Passwords.setAlwaysAsk(true);
      try {
        await clickField();
-       expect(labels().join('|') === 'Sign-ins for 127.0.0.1:` + SIGN_IN_PORT + `|Show sign-ins|Manage passwords', 'the menu: ' + labels().join('|'));
+       expect(labels().join('|') === 'Sign-ins for 127.0.0.1:` +
+      SIGN_IN_PORT +
+      `|Show sign-ins|Manage passwords', 'the menu: ' + labels().join('|'));
        const popup = document.getElementById('PopupAutoComplete');
        await wait(500);
        expect(popup.state !== 'open', 'Firefox’s list shown too');
@@ -132,7 +147,9 @@ module.exports = [
      await Vault.unlock('a long primary password for the checks');
      await s.passwordsPageAct(tab, 'filling', true);
      expect(Services.prefs.getBoolPref('signon.autofillForms') && (await Passwords.state()).filling, 'not turned on');
-     await load('` + SIGN_IN + `/login?report&again');
+     await load('` +
+      SIGN_IN +
+      `/login?report&again');
      await until(() => fields() === 'fields:alice|Tr1cky-Pass-99!', 5000).catch(() => expect(false, 'not filled as it loads: ' + fields()));
      await Vault.lock();
      s.askToClose([tab]);`,
@@ -184,7 +201,9 @@ module.exports = [
      await SignInSites.load();
      expect([...(SignInSites.sites ?? [])].join() === sites.join() && [...(SignInSites.accounts ?? [])].join() === accounts.join(), 'the file not read back as it was kept');
      const tab = s.newTopTab();
-     const url = 'http://localhost:` + SIGN_IN_PORT + `/login?report';
+     const url = 'http://localhost:` +
+      SIGN_IN_PORT +
+      `/login?report';
      s.load(tab, url);
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy') && tab.gtab.linkedBrowser.contentTitle.startsWith('fields:'), 15000);
      await wait(500);`,
@@ -194,7 +213,9 @@ module.exports = [
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { SignInSites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/SignInSites.sys.mjs');
-     const here = 'http://localhost:` + SIGN_IN_PORT + `';
+     const here = 'http://localhost:` +
+      SIGN_IN_PORT +
+      `';
      expect(!Vault.unlocked && SignInSites.sites?.size > 0 && SignInSites.accounts?.size > 0, 'no fingerprints of the sites and accounts: ' + SignInSites.sites?.size + ' ' + SignInSites.accounts?.size);
      const file = await IOUtils.readUTF8(PathUtils.join(PathUtils.profileDir, 'sign-in-sites.json'));
      expect(!/127[.]0[.]0[.]1|localhost|alice/.test(file), 'the fingerprints file names a site or an account');
@@ -202,8 +223,14 @@ module.exports = [
      const kept = JSON.parse(file);
      const short = (fp, bits) => Number.isInteger(fp) && fp >= 0 && fp < 2 ** bits;
      expect(kept.version === 2 && kept.sites.length && kept.sites.every((x) => short(x, 16)) && kept.accounts.length && kept.accounts.every((x) => short(x, 16)), 'the fingerprints aren’t short: ' + file.slice(0, 120));
-     expect((await SignInSites.hasAccount('` + SIGN_IN + `', 'alice')) === true && (await SignInSites.hasAccount('` + SIGN_IN + `', ' Alice ')) === true, 'alice not known');
-     expect((await SignInSites.hasAccount('` + SIGN_IN + `', 'bob')) === false && (await SignInSites.hasAccount(here, 'alice')) === false, 'bob, or alice elsewhere, known');
+     expect((await SignInSites.hasAccount('` +
+      SIGN_IN +
+      `', 'alice')) === true && (await SignInSites.hasAccount('` +
+      SIGN_IN +
+      `', ' Alice ')) === true, 'alice not known');
+     expect((await SignInSites.hasAccount('` +
+      SIGN_IN +
+      `', 'bob')) === false && (await SignInSites.hasAccount(here, 'alice')) === false, 'bob, or alice elsewhere, known');
      const asked = () => s.menu?.kind === 'ask' && s.menu.about === 'vault-unlock';
      const offered = () => s.menu?.kind === 'signins';
      // (Its username field: the page's first thing.)
@@ -214,14 +241,18 @@ module.exports = [
      clickField();
      await wait(1500);
      expect(!asked() && !offered(), 'asked to unlock, or offered a menu, for localhost, its field clicked: ' + s.menu?.kind);
-     for (const origin of [here, '` + SIGN_IN + `']) {
+     for (const origin of [here, '` +
+      SIGN_IN +
+      `']) {
        const found = await Services.logins.searchLoginsAsync({ origin, formActionOrigin: origin });
        expect(Array.isArray(found) && !found.length && !asked(), 'a form’s search for ' + origin + ' found or asked');
      }
      const sites = SignInSites.sites;
      try {
        // A site's HTTP sign-in: asked, and turned down here.
-       const searching = Services.logins.searchLoginsAsync({ origin: '` + SIGN_IN + `', httpRealm: 'Test' }).then(() => 'found', () => 'turned down');
+       const searching = Services.logins.searchLoginsAsync({ origin: '` +
+      SIGN_IN +
+      `', httpRealm: 'Test' }).then(() => 'found', () => 'turned down');
        await until(asked, 5000).catch(() => expect(false, 'not asked to unlock for an HTTP sign-in'));
        s.closeMenu({ refocus: false });
        expect((await searching) === 'turned down', 'not turned down');
@@ -234,8 +265,12 @@ module.exports = [
      } finally {
        SignInSites.sites = sites;
        // (Turned down here, not by the user: asked again, as the next checks need.)
-       Passwords.declined.delete('127.0.0.1:` + SIGN_IN_PORT + `');
-       Passwords.declined.delete('localhost:` + SIGN_IN_PORT + `');
+       Passwords.declined.delete('127.0.0.1:` +
+      SIGN_IN_PORT +
+      `');
+       Passwords.declined.delete('localhost:` +
+      SIGN_IN_PORT +
+      `');
        if (s.menu) s.closeMenu({ refocus: false });
      }
      s.askToClose([s.focusedTab()]);`,
@@ -243,8 +278,12 @@ module.exports = [
   [
     'passwords: locked, its sign-in page open again',
     `const tab = s.newTopTab();
-     s.load(tab, '` + SIGN_IN + `/login');
-     await until(() => s.urlOf(tab) === '` + SIGN_IN + `/login' && !tab.gtab.hasAttribute('busy'), 15000);
+     s.load(tab, '` +
+      SIGN_IN +
+      `/login');
+     await until(() => s.urlOf(tab) === '` +
+      SIGN_IN +
+      `/login' && !tab.gtab.hasAttribute('busy'), 15000);
      await wait(500);`,
   ],
   [
@@ -259,11 +298,18 @@ module.exports = [
      } finally {
        // (The sign-in page again, nothing open over it, for the next check's.)
        if (s.menu) s.closeMenu({ refocus: false });
-       s.load(tab, '` + SIGN_IN + `/login');
-       await until(() => s.urlOf(tab) === '` + SIGN_IN + `/login' && !tab.gtab.hasAttribute('busy'), 15000);
+       s.load(tab, '` +
+      SIGN_IN +
+      `/login');
+       await until(() => s.urlOf(tab) === '` +
+      SIGN_IN +
+      `/login' && !tab.gtab.hasAttribute('busy'), 15000);
        await wait(500);
      }`,
-    { content: "document.getElementById('user').value = 'alice'; document.getElementById('pass').value = 'Tr1cky-Pass-99!'; document.getElementById('f').requestSubmit();" },
+    {
+      content:
+        "document.getElementById('user').value = 'alice'; document.getElementById('pass').value = 'Tr1cky-Pass-99!'; document.getElementById('f').requestSubmit();",
+    },
   ],
   [
     'passwords: locked, a sign-in typed and sent for a new account (bob) is offered for saving',
@@ -273,7 +319,10 @@ module.exports = [
      expect(!Vault.unlocked, 'unlocked to ask');
      s.closeMenu({ refocus: false });
      s.askToClose([s.focusedTab()]);`,
-    { content: "document.getElementById('user').value = 'bob'; document.getElementById('pass').value = 'Another-Pass-42!'; document.getElementById('f').requestSubmit();" },
+    {
+      content:
+        "document.getElementById('user').value = 'bob'; document.getElementById('pass').value = 'Another-Pass-42!'; document.getElementById('f').requestSubmit();",
+    },
   ],
   [
     'private tabs fill nothing in: a sign-in page there gets no saved sign-in, though a normal tab’s is filled (the vault unlocked, filling on their own on); Firefox’s list under a field finds nothing there; addresses and cards aren’t handed to it; its sign-in fields don’t ask to unlock the vault; a private tab with Tor is private too; a sandbox that isn’t private fills in',
@@ -289,10 +338,14 @@ module.exports = [
      try {
        const plain = s.newTopTab();
        opened.push(plain);
-       s.load(plain, '` + SIGN_IN + `/login?report&plain');
+       s.load(plain, '` +
+      SIGN_IN +
+      `/login?report&plain');
        await loaded(plain);
        await until(() => fields(plain) === 'fields:alice|Tr1cky-Pass-99!', 5000).catch(() => expect(false, 'a normal tab not filled: ' + fields(plain)));
-       const priv = s.openPrivately('` + SIGN_IN + `/login?report&private', {});
+       const priv = s.openPrivately('` +
+      SIGN_IN +
+      `/login?report&private', {});
        opened.push(priv);
        await loaded(priv);
        await wait(1500);
@@ -300,7 +353,9 @@ module.exports = [
        const id = priv.gtab.userContextId;
        expect(Sandboxes.isPrivate(id), 'not a private tab: ' + id);
        const global = priv.gtab.linkedBrowser.browsingContext.currentWindowGlobal;
-       const data = await global.getActor('LoginManager').sendLoginDataToChild('` + SIGN_IN + `', '', {});
+       const data = await global.getActor('LoginManager').sendLoginDataToChild('` +
+      SIGN_IN +
+      `', '', {});
        expect(!data.logins.length, 'sign-ins handed to a private tab: ' + data.logins.length);
        const list = await global.getActor('AutoComplete').receiveMessage({ name: 'AutoComplete:StartSearch', data: { searchString: '', data: [{ actorName: 'FormHistory', options: {} }] } });
        expect(Array.isArray(list) && !list.length, 'the list under a field found: ' + JSON.stringify(list));
@@ -353,9 +408,13 @@ module.exports = [
      const dialog = () => s.menuView.frame.contentDocument;
      const press = (label) => [...dialog().querySelectorAll('.dialog-button')].find((b) => b.textContent === label).click();
      // (A site asking, for its HTTP sign-in: the question names it.)
-     const searching = Services.logins.searchLoginsAsync({ origin: '` + SIGN_IN + `', httpRealm: 'Test' });
+     const searching = Services.logins.searchLoginsAsync({ origin: '` +
+      SIGN_IN +
+      `', httpRealm: 'Test' });
      await until(() => s.menu?.kind === 'ask' && s.menu.about === 'vault-unlock');
-     expect(dialog().querySelector('.dialog-title').textContent === 'Unlock your passwords for 127.0.0.1:` + SIGN_IN_PORT + `', 'the question does not name the site: ' + dialog().querySelector('.dialog-title').textContent);
+     expect(dialog().querySelector('.dialog-title').textContent === 'Unlock your passwords for 127.0.0.1:` +
+      SIGN_IN_PORT +
+      `', 'the question does not name the site: ' + dialog().querySelector('.dialog-title').textContent);
      press('Cancel');
      await searching.catch(() => {});
      doc.getElementById('unlock').click();
@@ -366,7 +425,9 @@ module.exports = [
      dialog().querySelector('.dialog-field input').value = 'a long primary password for the checks';
      press('Unlock');
      const row = await until(() => doc.querySelector('.login'));
-     expect(row.querySelector('.site').textContent === '127.0.0.1:` + SIGN_IN_PORT + `' && row.querySelector('.user').textContent === 'alice', 'its row: ' + row.textContent);
+     expect(row.querySelector('.site').textContent === '127.0.0.1:` +
+      SIGN_IN_PORT +
+      `' && row.querySelector('.user').textContent === 'alice', 'its row: ' + row.textContent);
      row.querySelector('.opener').click();
      const password = await until(() => doc.querySelector('.login.open [data-part="password"]'));
      expect(password.value === 'Tr1cky-Pass-99!' && password.type === 'password', 'opened: ' + password.type);
@@ -389,7 +450,9 @@ module.exports = [
      if ((await Vault.status()) === 'locked') await Vault.unlock('a long primary password for the checks');
      expect(Vault.unlocked, 'no vault (the checks before)');
      const KEY = 'JBSWY3DPEHPK3PXPJBSWY3DP';
-     const site = '` + SIGN_IN + `';
+     const site = '` +
+      SIGN_IN +
+      `';
      const backup = PathUtils.join(PathUtils.profileDir, 'codes-backup.vault');
      const opened = [];
      let guid = null;
@@ -653,8 +716,12 @@ module.exports = [
     `Services.prefs.setBoolPref('extensions.formautofill.creditCards.enabled', true);
      Services.prefs.setBoolPref('extensions.formautofill.addresses.enabled', true);
      const tab = s.newTopTab();
-     s.load(tab, '` + SIGN_IN + `/card');
-     await until(() => s.urlOf(tab) === '` + SIGN_IN + `/card' && !tab.gtab.hasAttribute('busy'), 15000);
+     s.load(tab, '` +
+      SIGN_IN +
+      `/card');
+     await until(() => s.urlOf(tab) === '` +
+      SIGN_IN +
+      `/card' && !tab.gtab.hasAttribute('busy'), 15000);
      await wait(500);`,
   ],
   [
@@ -712,7 +779,10 @@ module.exports = [
      expect(!(await formAutofillStorage.creditCards.getAll()).length, 'locked, Firefox has it');
      expect((await formAutofillStorage.creditCards.getSavedFieldNames()).has('cc-number'), 'locked, what is saved is forgotten');
      s.askToClose([s.focusedTab()]);`,
-    { content: "return (async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); document.getElementById('ccname').focus(); await wait(1500); const values = { ccname: 'Bob Jones', ccnumber: '5555555555554444', ccmonth: '7', ccyear: '2031' }; for (const [id, value] of Object.entries(values)) { const el = document.getElementById(id); el.focus(); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(100); } await wait(500); document.getElementById('f').requestSubmit(); })();" },
+    {
+      content:
+        "return (async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); document.getElementById('ccname').focus(); await wait(1500); const values = { ccname: 'Bob Jones', ccnumber: '5555555555554444', ccmonth: '7', ccyear: '2031' }; for (const [id, value] of Object.entries(values)) { const el = document.getElementById(id); el.focus(); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(100); } await wait(500); document.getElementById('f').requestSubmit(); })();",
+    },
   ],
   [
     'the vault, hardened: a new primary password must be strong (a weak one refused, with why), and brings a new key (an old copy of the file with the old password opens none of the records now); its file names no record; unlocked, a password is kept encrypted in memory, and a wrong password is refused even then; set to always ask, it unlocks for one use and locks again at once; the storage check finds nothing wrong',
@@ -770,7 +840,9 @@ module.exports = [
   ],
   [
     'private tabs keep nothing typed in them: a sign-in page open in one',
-    `const url = '` + SIGN_IN + `/login?private-save';
+    `const url = '` +
+      SIGN_IN +
+      `/login?private-save';
      const tab = s.openPrivately(url, {});
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
      await until(() => s.focusedTab() === tab, 5000);
@@ -785,11 +857,16 @@ module.exports = [
      expect(Sandboxes.isPrivate(tab.gtab.userContextId), 'not a private tab');
      expect(s.menu?.kind !== 'login', 'offered for saving from a private tab: ' + s.menu?.ask);
      s.askToClose([tab]);`,
-    { content: "document.getElementById('user').value = 'zoe'; document.getElementById('pass').value = 'Private-Only-42!'; document.getElementById('f').requestSubmit();" },
+    {
+      content:
+        "document.getElementById('user').value = 'zoe'; document.getElementById('pass').value = 'Private-Only-42!'; document.getElementById('f').requestSubmit();",
+    },
   ],
   [
     'private tabs keep nothing typed in them: a checkout open in one',
-    `const url = '` + SIGN_IN + `/card?private-save';
+    `const url = '` +
+      SIGN_IN +
+      `/card?private-save';
      const tab = s.openPrivately(url, {});
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
      await until(() => s.focusedTab() === tab, 5000);
@@ -804,7 +881,10 @@ module.exports = [
      expect(Sandboxes.isPrivate(tab.gtab.userContextId), 'not a private tab');
      expect(!(s.menu?.kind === 'ask' && s.menu.about === 'keep-card'), 'offered for saving from a private tab');
      s.askToClose([tab]);`,
-    { content: "return (async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); document.getElementById('ccname').focus(); await wait(1500); const values = { ccname: 'Cara Diaz', ccnumber: '4111111111111111', ccmonth: '9', ccyear: '2032' }; for (const [id, value] of Object.entries(values)) { const el = document.getElementById(id); el.focus(); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(100); } await wait(500); document.getElementById('f').requestSubmit(); })();" },
+    {
+      content:
+        "return (async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); document.getElementById('ccname').focus(); await wait(1500); const values = { ccname: 'Cara Diaz', ccnumber: '4111111111111111', ccmonth: '9', ccyear: '2032' }; for (const [id, value] of Object.entries(values)) { const el = document.getElementById(id); el.focus(); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(100); } await wait(500); document.getElementById('f').requestSubmit(); })();",
+    },
   ],
   [
     'passwords: no Firefox Relay offer (it needs a Firefox account and Mozilla’s servers); a copied username is still on the clipboard',
@@ -1119,7 +1199,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: passwords: a vault file that\'s zeroed, cut short, empty or not UTF-8 is said to be unreadable (a VaultError), not a crash; no file is none',
+    "medium: passwords: a vault file that's zeroed, cut short, empty or not UTF-8 is said to be unreadable (a VaultError), not a crash; no file is none",
     `const { Vault, VaultError } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const tmp = PathUtils.join(PathUtils.profileDir, 'smoke-damaged.vault');
      const own = Object.getOwnPropertyDescriptor(Vault, 'path');
@@ -1148,7 +1228,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: passwords: a vault write that fails keeps the change to write again (and it\'s written once it can be); a new primary password whose write fails leaves the old one the primary password, in memory and on disk',
+    "medium: passwords: a vault write that fails keeps the change to write again (and it's written once it can be); a new primary password whose write fails leaves the old one the primary password, in memory and on disk",
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const PW = 'a long primary password for the checks';
@@ -1187,7 +1267,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: passwords: a sign-in saved while the vault\'s locked, for a site and username already kept, unlocks it first and updates its password',
+    "medium: passwords: a sign-in saved while the vault's locked, for a site and username already kept, unlocks it first and updates its password",
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const PW = 'a long primary password for the checks';
@@ -1196,9 +1276,15 @@ module.exports = [
      if (made) await Passwords.createVault(PW);
      if (!Vault.unlocked) await Vault.unlock(PW);
      const ready = Passwords.ready;
-     const mine = async () => (await Services.logins.searchLoginsAsync({ origin: '' + '` + SIGN_IN + `' + '', httpRealm: null })).filter((l) => l.username === 'smoke-keep');
+     const mine = async () => (await Services.logins.searchLoginsAsync({ origin: '' + '` +
+      SIGN_IN +
+      `' + '', httpRealm: null })).filter((l) => l.username === 'smoke-keep');
      const login = Cc['@mozilla.org/login-manager/loginInfo;1'].createInstance(Ci.nsILoginInfo);
-     login.init('' + '` + SIGN_IN + `' + '', '' + '` + SIGN_IN + `' + '', null, 'smoke-keep', 'Old-Pass-123!', '', '');
+     login.init('' + '` +
+      SIGN_IN +
+      `' + '', '' + '` +
+      SIGN_IN +
+      `' + '', null, 'smoke-keep', 'Old-Pass-123!', '', '');
      let asked = 0;
      try {
      await Services.logins.addLoginAsync(login);
@@ -1231,7 +1317,7 @@ module.exports = [
      expect(!Passwords.isPrivate(null), 'no page taken for private');`,
   ],
   [
-    'medium: vault: only damaged content is unreadable (bad UTF-8, cut short); a file that can\'t be opened is passed on, not called unreadable',
+    "medium: vault: only damaged content is unreadable (bad UTF-8, cut short); a file that can't be opened is passed on, not called unreadable",
     `const { Vault, VaultError } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const path = PathUtils.join(PathUtils.tempDir, 'pb-vault-check.vault');
      const v = Object.create(Vault, { path: { value: path }, file: { value: null, writable: true } });
@@ -1252,7 +1338,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: passwords: one move from Firefox at a time; the Passwords page is told how many couldn\'t be moved',
+    "medium: passwords: one move from Firefox at a time; the Passwords page is told how many couldn't be moved",
     `const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const a = Passwords.moveFromFirefox();
      const b = Passwords.moveFromFirefox();

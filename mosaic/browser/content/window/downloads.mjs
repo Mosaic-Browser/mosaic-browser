@@ -4,7 +4,19 @@
  * the address bar. (Part of a window's Shell: shell.mjs.) The downloads are Firefox's
  * (DownloadsList.sys.mjs), and torrents (Torrents.sys.mjs).
  */
-import { Mosaic, DOWNLOADS_URL, BUTTONS, RECENT_DOWNLOADS, RECENT_FOR, isRect, withKeyLabels, webSite, t, startX, endX } from "./common.mjs";
+import {
+  Mosaic,
+  DOWNLOADS_URL,
+  BUTTONS,
+  RECENT_DOWNLOADS,
+  RECENT_FOR,
+  isRect,
+  withKeyLabels,
+  webSite,
+  t,
+  startX,
+  endX,
+} from "./common.mjs";
 
 const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
 
@@ -15,8 +27,19 @@ const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules
  * @returns {string}
  */
 function sizeText(bytes) {
-  const units = ["downloads-size-b", "downloads-size-kb", "downloads-size-mb", "downloads-size-gb", "downloads-size-tb"];
-  const number = (value, digits) => value.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+  const units = [
+    "downloads-size-b",
+    "downloads-size-kb",
+    "downloads-size-mb",
+    "downloads-size-gb",
+    "downloads-size-tb",
+  ];
+  const number = (value, digits) =>
+    value.toLocaleString(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+      useGrouping: false,
+    });
   if (!(bytes > 0)) return t(units[0], { size: number(0, 0) });
   const at = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
   const value = bytes / 1024 ** at;
@@ -101,12 +124,22 @@ export const part = {
   async offerTorrent(browser, { magnet, from = "", typed = false }) {
     const torrents = Mosaic.torrents;
     const at = this.overPage(browser);
-    const tell = (title, text) => this.ask({ title, text, buttons: [{ id: "ok", label: t("downloads-torrent-ok"), primary: true }] }, "torrent", at);
+    const tell = (title, text) =>
+      this.ask(
+        { title, text, buttons: [{ id: "ok", label: t("downloads-torrent-ok"), primary: true }] },
+        "torrent",
+        at,
+      );
     try {
-      if (this.private || browser?.browsingContext?.usePrivateBrowsing || Mosaic.sandboxes.isPrivate(browser?.browsingContext?.originAttributes?.userContextId)) {
+      if (
+        this.private ||
+        browser?.browsingContext?.usePrivateBrowsing ||
+        Mosaic.sandboxes.isPrivate(browser?.browsingContext?.originAttributes?.userContextId)
+      ) {
         return await tell(t("downloads-torrent-private-title"), t("downloads-torrent-private-text"));
       }
-      if (!torrents.available()) return await tell(t("downloads-torrent-missing-title"), t("downloads-torrent-missing-text"));
+      if (!torrents.available())
+        return await tell(t("downloads-torrent-missing-title"), t("downloads-torrent-missing-text"));
       // (Once it's added, it's announced to the trackers the link names and
       // to everyone sharing it, the user's address with it, before its files
       // are known: a link laid over a page's own button mustn't do that by
@@ -117,7 +150,9 @@ export const part = {
       const answer = await this.ask(
         {
           title: t("downloads-torrent-magnet-title"),
-          text: site ? t("downloads-torrent-magnet-text", { name, site }) : t("downloads-torrent-magnet-text-unknown", { name }),
+          text: site
+            ? t("downloads-torrent-magnet-text", { name, site })
+            : t("downloads-torrent-magnet-text-unknown", { name }),
           unasked: true,
           buttons: [
             { id: "start", label: t("downloads-torrent-download"), primary: true },
@@ -179,7 +214,10 @@ export const part = {
       if (answer.choice === "cancel") return torrents.discard(hash);
       if (answer.choice === "start") {
         try {
-          return await torrents.begin(hash, { wanted: answer.files.map(Number), folder: folder === pending.folder ? "" : folder });
+          return await torrents.begin(hash, {
+            wanted: answer.files.map(Number),
+            folder: folder === pending.folder ? "" : folder,
+          });
         } catch (error) {
           // (A folder the service can't be let into, say: said, and asked again, where it was.)
           console.error("Mosaic Browser: a torrent's files", error);
@@ -226,7 +264,11 @@ export const part = {
       { id: "pin", label: t("downloads-menu-pin"), icon: "pin", checked: this.downloadsPinned() },
       { id: "page", label: t("downloads-menu-all"), icon: "download", hint: "Ctrl+J" },
     ];
-    this.openMenu({ kind: "downloads-button", scope: this.downloadsScope(tab) }, { items }, { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 });
+    this.openMenu(
+      { kind: "downloads-button", scope: this.downloadsScope(tab) },
+      { items },
+      { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 },
+    );
   },
 
   /**

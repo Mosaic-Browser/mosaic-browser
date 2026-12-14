@@ -59,7 +59,8 @@ const ExtensionButtons = {
       el.type = 'button';
       el.className = 'ext-pin';
       el.dataset.id = id;
-      el.innerHTML = '<img class="ext-icon" alt="" draggable="false"><span class="ext-badge" aria-hidden="true" hidden></span>';
+      el.innerHTML =
+        '<img class="ext-icon" alt="" draggable="false"><span class="ext-badge" aria-hidden="true" hidden></span>';
       const img = el.querySelector('img');
       img.addEventListener('error', () => {
         if (img.getAttribute('src') !== GENERIC) img.src = GENERIC;
@@ -85,7 +86,12 @@ const ExtensionButtons = {
     function place(target, list) {
       if (!target) return false;
       const now = [...target.children].filter((el) => el.classList.contains('ext-pin'));
-      if (now.length === list.length && now.every((el, i) => el === list[i]) && (!list.length || list.at(-1) === target.lastElementChild)) return false;
+      if (
+        now.length === list.length &&
+        now.every((el, i) => el === list[i]) &&
+        (!list.length || list.at(-1) === target.lastElementChild)
+      )
+        return false;
       for (const el of list) target.append(el);
       return true;
     }
@@ -122,7 +128,11 @@ const ExtensionButtons = {
         badge.textContent = p.badge ?? '';
         badge.style.backgroundColor = p.badgeColor ?? '';
         badge.style.color = p.badgeTextColor ?? '';
-        const tip = p.keptOut ? t('extensions-button-kept-out', { name: p.title, kind: p.keptOutKind }) : p.badge ? t('extensions-button-badge', { name: p.title, badge: p.badge }) : p.title;
+        const tip = p.keptOut
+          ? t('extensions-button-kept-out', { name: p.title, kind: p.keptOutKind })
+          : p.badge
+            ? t('extensions-button-badge', { name: p.title, badge: p.badge })
+            : p.title;
         el.dataset.tip = tip;
         el.setAttribute('aria-label', tip);
       }

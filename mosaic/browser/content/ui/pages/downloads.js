@@ -22,7 +22,8 @@ const confirmBox = document.getElementById('confirm');
 const ICONS = {
   file: '<path d="M4 1.75h5L12.25 5v8.25a1 1 0 0 1-1 1h-7.25a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M9 1.75V5h3.25"/>',
   warning: '<path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.25v.01"/>',
-  folder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
+  folder:
+    '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
   link: '<path d="M6.75 9.25l2.5-2.5"/><path d="M7.25 4.75l.9-.9a2.6 2.6 0 0 1 3.7 3.7l-.9.9M8.75 11.25l-.9.9a2.6 2.6 0 0 1-3.7-3.7l.9-.9"/>',
   trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.4a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.4"/>',
   close: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
@@ -68,11 +69,14 @@ async function refresh() {
     again = true;
     return fetching;
   }
-  fetching = downloads.list(search.value, limit).then((now) => {
-    // (Not drawn under a button pressed while it was asked for, either.)
-    if (pressed) held = true;
-    else render(now);
-  }, () => {});
+  fetching = downloads.list(search.value, limit).then(
+    (now) => {
+      // (Not drawn under a button pressed while it was asked for, either.)
+      if (pressed) held = true;
+      else render(now);
+    },
+    () => {},
+  );
   await fetching;
   fetching = null;
   if (again) {
@@ -214,7 +218,8 @@ function render({ items, more: hasMore, private: own }) {
   empty.hidden = items.length > 0;
   empty.textContent = search.value.trim() ? t('downloads-empty-search') : t('downloads-empty');
   clear.disabled = !items.some((d) => d.removable);
-  if (focused && document.activeElement?.closest?.('[data-key]')?.dataset.key !== focused) list.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: false });
+  if (focused && document.activeElement?.closest?.('[data-key]')?.dataset.key !== focused)
+    list.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: false });
 }
 
 /**
@@ -291,7 +296,10 @@ function row(d) {
   };
   if (d.torrent) {
     // (A torrent: paused and resumed, its seeding stopped; its details.)
-    action('details', opened.has(d.id) ? t('downloads-action-hide-details') : t('downloads-action-details'), { glyph: 'more', extra: `details${opened.has(d.id) ? ' open' : ''}` });
+    action('details', opened.has(d.id) ? t('downloads-action-hide-details') : t('downloads-action-details'), {
+      glyph: 'more',
+      extra: `details${opened.has(d.id) ? ' open' : ''}`,
+    });
     if (d.torrent.phase === 'choosing') {
       action('choose', t('downloads-action-choose'), { glyph: 'choose' });
       action('cancel', t('downloads-action-cancel'));
@@ -306,7 +314,8 @@ function row(d) {
       if (d.torrent.phase === 'seeding') action('stop-seeding', t('downloads-action-stop-seeding'), { glyph: 'stop' });
       if (d.state === 'interrupted') action('retry', t('downloads-action-retry'), { glyph: 'retry' });
       if (d.url) action('copy', t('downloads-action-copy-magnet'), { glyph: 'link' });
-      if (d.state === 'completed') action('delete', t('downloads-action-delete-files'), { glyph: 'trash', extra: 'delete' });
+      if (d.state === 'completed')
+        action('delete', t('downloads-action-delete-files'), { glyph: 'trash', extra: 'delete' });
       action('remove', t('downloads-action-remove'), { glyph: 'close' });
     }
   } else if (d.dangerous) {
@@ -317,9 +326,11 @@ function row(d) {
   } else {
     if (d.state === 'completed') action('show', t('downloads-action-show'), { glyph: 'folder' });
     if (d.state === 'blocked') action('retry', t('downloads-action-download-anyway'));
-    else if (d.state === 'cancelled' || d.state === 'interrupted') action('retry', t('downloads-action-retry'), { glyph: 'retry' });
+    else if (d.state === 'cancelled' || d.state === 'interrupted')
+      action('retry', t('downloads-action-retry'), { glyph: 'retry' });
     if (d.url) action('copy', t('downloads-action-copy-link'), { glyph: 'link' });
-    if (d.state === 'completed') action('delete', t('downloads-action-delete-file'), { glyph: 'trash', extra: 'delete' });
+    if (d.state === 'completed')
+      action('delete', t('downloads-action-delete-file'), { glyph: 'trash', extra: 'delete' });
     action('remove', t('downloads-action-remove'), { glyph: 'close' });
   }
 
@@ -352,7 +363,8 @@ function withDetails(id, was) {
     was.box = document.createElement('div');
     was.box.className = 'download-with-details';
   }
-  if (was.box.childNodes.length !== 2 || was.box.firstChild !== was.el || was.box.lastChild !== details) was.box.replaceChildren(was.el, details);
+  if (was.box.childNodes.length !== 2 || was.box.firstChild !== was.el || was.box.lastChild !== details)
+    was.box.replaceChildren(was.el, details);
   fillDetails(id, details);
   return was.box;
 }
@@ -370,7 +382,10 @@ function withDetails(id, was) {
  */
 function patch(old, now) {
   const element = old.nodeType === Node.ELEMENT_NODE;
-  const same = old.nodeType === now.nodeType && old.nodeName === now.nodeName && (!element || (old.dataset?.key === now.dataset?.key && old.dataset?.file === now.dataset?.file));
+  const same =
+    old.nodeType === now.nodeType &&
+    old.nodeName === now.nodeName &&
+    (!element || (old.dataset?.key === now.dataset?.key && old.dataset?.file === now.dataset?.file));
   if (!same) {
     old.replaceWith(now);
     return now;
@@ -393,8 +408,10 @@ function patch(old, now) {
  * @param {Element} now
  */
 function sameAttributes(old, now) {
-  for (const { name } of [...old.attributes]) if (name !== 'style' && !now.hasAttribute(name)) old.removeAttribute(name);
-  for (const { name, value } of now.attributes) if (name !== 'style' && old.getAttribute(name) !== value) old.setAttribute(name, value);
+  for (const { name } of [...old.attributes])
+    if (name !== 'style' && !now.hasAttribute(name)) old.removeAttribute(name);
+  for (const { name, value } of now.attributes)
+    if (name !== 'style' && old.getAttribute(name) !== value) old.setAttribute(name, value);
   if (old.style && old.style.cssText !== now.style.cssText) old.style.cssText = now.style.cssText;
 }
 
@@ -473,22 +490,48 @@ function drawDetails(id, info, box) {
   const percentOf = (number) => t('downloads-percent', { percent: number });
   const percent = (part, whole) => (whole > 0 ? percentOf(Math.floor((part / whole) * 1000) / 10) : '');
   const created = date(info.createdAt);
-  const peers = info.peers && [t('downloads-fact-peers-value', { connected: info.peers.connected, sending: info.peers.sending, getting: info.peers.getting }), info.peers.webseeds ? t('downloads-web-seeds', { count: info.peers.webseeds }) : ''];
+  const peers = info.peers && [
+    t('downloads-fact-peers-value', {
+      connected: info.peers.connected,
+      sending: info.peers.sending,
+      getting: info.peers.getting,
+    }),
+    info.peers.webseeds ? t('downloads-web-seeds', { count: info.peers.webseeds }) : '',
+  ];
   const facts = [
-    ['downloads-fact-downloaded', t('downloads-fact-downloaded-value', { got: DownloadText.progress(info.have, info.selected), percent: percent(info.have, info.selected) || percentOf(0) })],
+    [
+      'downloads-fact-downloaded',
+      t('downloads-fact-downloaded-value', {
+        got: DownloadText.progress(info.have, info.selected),
+        percent: percent(info.have, info.selected) || percentOf(0),
+      }),
+    ],
     ['downloads-fact-down-speed', coming ? DownloadText.speed(info.down) : ''],
     ['downloads-fact-up-speed', info.phase === 'done' ? '' : DownloadText.speed(info.up)],
     ['downloads-fact-time-left', coming && info.down > 0 ? DownloadText.time(info.left / info.down) : ''],
-    ['downloads-fact-uploaded', t('downloads-fact-uploaded-value', { size: size(info.uploaded), ratio: DownloadText.number(info.ratio || 0, 2) })],
+    [
+      'downloads-fact-uploaded',
+      t('downloads-fact-uploaded-value', { size: size(info.uploaded), ratio: DownloadText.number(info.ratio || 0, 2) }),
+    ],
     ['downloads-fact-peers', peers ? peers.filter(Boolean).join(' · ') : ''],
     ['downloads-fact-available', coming ? percent(info.available, info.selected) : ''],
-    ['downloads-fact-size', info.selected !== info.size ? t('downloads-fact-size-chosen', { size: size(info.size), chosen: size(info.selected) }) : size(info.size)],
+    [
+      'downloads-fact-size',
+      info.selected !== info.size
+        ? t('downloads-fact-size-chosen', { size: size(info.size), chosen: size(info.selected) })
+        : size(info.size),
+    ],
     ['downloads-fact-pieces', info.pieces ? `${info.pieces.count.toLocaleString()} × ${size(info.pieces.size)}` : ''],
     ['downloads-fact-wasted', info.wasted > 0 ? t('downloads-fact-wasted-value', { size: size(info.wasted) }) : ''],
     ['downloads-fact-location', info.folder],
     ['downloads-fact-added', date(info.addedAt)],
     ['downloads-fact-completed', date(info.doneAt)],
-    ['downloads-fact-created', created && info.creator ? t('downloads-fact-created-by', { date: created, creator: info.creator }) : created || info.creator],
+    [
+      'downloads-fact-created',
+      created && info.creator
+        ? t('downloads-fact-created-by', { date: created, creator: info.creator })
+        : created || info.creator,
+    ],
     ['downloads-fact-comment', info.comment],
     ['downloads-fact-private', info.private ? t('downloads-fact-private-yes') : ''],
     ['downloads-fact-hash', info.hash],
@@ -509,7 +552,8 @@ function drawDetails(id, info, box) {
       open.addEventListener('click', () => downloads.act('show', id));
       dd.append(' ', open);
     }
-    if (label === 'downloads-fact-hash' || label === 'downloads-fact-location' || label === 'downloads-fact-comment') dd.classList.add('selectable');
+    if (label === 'downloads-fact-hash' || label === 'downloads-fact-location' || label === 'downloads-fact-comment')
+      dd.classList.add('selectable');
     grid.append(dt, dd);
   }
   const parts = [grid];
@@ -543,11 +587,19 @@ function drawDetails(id, info, box) {
       bar.append(fill);
       const how = document.createElement('span');
       how.className = 'how';
-      how.textContent = f.wanted ? t('downloads-file-done', { percent: percent(f.done, f.size) || percentOf(100), size: size(f.size) }) : t('downloads-file-skipped', { size: size(f.size) });
+      how.textContent = f.wanted
+        ? t('downloads-file-done', { percent: percent(f.done, f.size) || percentOf(100), size: size(f.size) })
+        : t('downloads-file-skipped', { size: size(f.size) });
       row.append(name, bar, how);
       list.append(row);
     }
-    if (info.files.length > SHOWN) list.append(Object.assign(document.createElement('div'), { className: 'file more', textContent: t('downloads-files-more', { count: info.files.length - SHOWN }) }));
+    if (info.files.length > SHOWN)
+      list.append(
+        Object.assign(document.createElement('div'), {
+          className: 'file more',
+          textContent: t('downloads-files-more', { count: info.files.length - SHOWN }),
+        }),
+      );
     parts.push(heading, list);
   }
 
@@ -559,10 +611,16 @@ function drawDetails(id, info, box) {
     for (const tr of info.trackers) {
       const row = document.createElement('div');
       row.className = 'tracker';
-      const counts = tr.seeders >= 0 || tr.leechers >= 0 ? t('downloads-tracker-peers', { seeding: Math.max(0, tr.seeders), downloading: Math.max(0, tr.leechers) }) : '';
+      const counts =
+        tr.seeders >= 0 || tr.leechers >= 0
+          ? t('downloads-tracker-peers', { seeding: Math.max(0, tr.seeders), downloading: Math.max(0, tr.leechers) })
+          : '';
       row.append(
         Object.assign(document.createElement('span'), { className: 'name', textContent: tr.host }),
-        Object.assign(document.createElement('span'), { className: 'how', textContent: [counts, tr.result].filter(Boolean).join(' · ') }),
+        Object.assign(document.createElement('span'), {
+          className: 'how',
+          textContent: [counts, tr.result].filter(Boolean).join(' · '),
+        }),
       );
       list.append(row);
     }
@@ -580,8 +638,15 @@ function drawDetails(id, info, box) {
  * @returns {string}
  */
 function detailOf(d) {
-  if (d.torrent) return [DownloadText.torrent(d), ['completed', 'gone'].includes(d.state) && d.torrent.phase !== 'seeding' ? timeOf(d.startedAt) : ''].filter(Boolean).join(' · ');
-  if (d.dangerous) return t({ insecure: 'downloads-insecure', flagged: 'downloads-flagged' }[d.risk] ?? 'downloads-harmful');
+  if (d.torrent)
+    return [
+      DownloadText.torrent(d),
+      ['completed', 'gone'].includes(d.state) && d.torrent.phase !== 'seeding' ? timeOf(d.startedAt) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  if (d.dangerous)
+    return t({ insecure: 'downloads-insecure', flagged: 'downloads-flagged' }[d.risk] ?? 'downloads-harmful');
   const at = timeOf(d.startedAt);
   switch (d.state) {
     case 'progressing': {
@@ -631,7 +696,8 @@ function dayOf(time) {
  * @param {number} time ms; 0: none
  * @returns {string}
  */
-const timeOf = (time) => (time ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '');
+const timeOf = (time) =>
+  time ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
 
 renderWhose(null);
 refresh();

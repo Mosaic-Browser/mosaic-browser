@@ -208,7 +208,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: settings page right to left: Back arrows turned round, an open release\'s marker unlike a closed one\'s',
+    "audit: settings page right to left: Back arrows turned round, an open release's marker unlike a closed one's",
     `let tab = null;
      try {
      s.openSettingsPage('about');
@@ -244,7 +244,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: languages: a right-to-left name is kept apart in English text; an English one isn\'t marked; a message choosing by a word still works',
+    "audit: languages: a right-to-left name is kept apart in English text; an English one isn't marked; a message choosing by a word still works",
     `const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
      const FSI = String.fromCharCode(0x2068);
      const PDI = String.fromCharCode(0x2069);
@@ -257,7 +257,7 @@ module.exports = [
      expect(label === 'Tor 1', 'a message choosing by a word broken: ' + JSON.stringify(label));`,
   ],
   [
-    'audit: Firefox\'s language packs: every one installed',
+    "audit: Firefox's language packs: every one installed",
     `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
      const codes = ['ar', 'bn', 'cs', 'de', 'es-ES', 'fa', 'fr', 'he', 'hi-IN', 'id', 'it', 'ja', 'ka', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'th', 'tr', 'uk', 'ur', 'vi', 'zh-CN', 'zh-TW'];
      const missing = async () => {

@@ -20,7 +20,9 @@
   }
 }
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
 body {
   display: grid;
@@ -28,7 +30,11 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    14px/1.4 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 
 svg {
@@ -42,7 +48,10 @@ svg {
   stroke-linejoin: round;
 }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* ---- The sections, down the side ---- */
 
@@ -84,7 +93,9 @@ main {
   color: var(--muted);
   cursor: text;
 }
-.search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.search:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
 .search input {
   flex: 1;
   min-width: 0;
@@ -94,7 +105,9 @@ main {
   background: none;
   color: var(--text);
 }
-.search input::-webkit-search-cancel-button { display: none; }
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
 
 h2 {
   font-size: 18px;
@@ -118,14 +131,23 @@ h2 {
   padding: 12px 18px;
   border-top: 1px solid var(--line);
 }
- .row .text { flex: 1; min-width: 0; }
+.row .text {
+  flex: 1;
+  min-width: 0;
+}
 .row .about {
   margin-top: 2px;
   color: var(--muted);
   font-size: 12.5px;
 }
-.row.actions { justify-content: flex-end; }
-.buttons { display: flex; gap: 8px; flex: none; }
+.row.actions {
+  justify-content: flex-end;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
 
 /* ---- Controls ---- */
 
@@ -139,17 +161,29 @@ h2 {
   cursor: pointer;
   white-space: nowrap;
 }
-.button:hover { background: var(--hover); }
-.button:active { background: var(--press); }
-.button:disabled { opacity: 0.5; cursor: default; background: var(--bg); }
+.button:hover {
+  background: var(--hover);
+}
+.button:active {
+  background: var(--press);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background: var(--bg);
+}
 .button.primary {
   border-color: transparent;
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
 }
-.button.primary:hover { filter: brightness(1.08); }
-.button.danger { color: var(--danger); }
+.button.primary:hover {
+  filter: brightness(1.08);
+}
+.button.danger {
+  color: var(--danger);
+}
 
 /* A switch: a checkbox drawn as one. */
 .toggle {
@@ -166,7 +200,7 @@ h2 {
   white-space: nowrap;
 }
 .toggle::after {
-  content: '';
+  content: "";
   position: absolute;
   inset-inline-start: 3px;
   top: 3px;
@@ -177,9 +211,16 @@ h2 {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform 0.15s;
 }
-.toggle:checked { background: var(--accent); }
-.toggle:checked::after { transform: translateX(calc(16px * var(--dir))); background: #fff; }
-.toggle:disabled { cursor: default; }
+.toggle:checked {
+  background: var(--accent);
+}
+.toggle:checked::after {
+  transform: translateX(calc(16px * var(--dir)));
+  background: #fff;
+}
+.toggle:disabled {
+  cursor: default;
+}
 
 .segmented {
   display: flex;
@@ -196,9 +237,11 @@ h2 {
   cursor: pointer;
   white-space: nowrap;
 }
-.segmented button:hover { background: var(--hover); }
+.segmented button:hover {
+  background: var(--hover);
+}
 
-.segmented button[aria-checked='true'] {
+.segmented button[aria-checked="true"] {
   background: var(--bg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
   font-weight: 600;
@@ -207,9 +250,19 @@ h2 {
 /* ---- Narrow (a split pane): the sections as icons ---- */
 
 @media (max-width: 760px) {
-  body { grid-template-columns: 60px minmax(0, 1fr); }
-  nav { padding: 20px 8px; }
-  nav h1 { display: none; }
-  main { padding: 0 20px 48px; }
-  .top { padding: 20px 0 16px; }
+  body {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+  nav {
+    padding: 20px 8px;
+  }
+  nav h1 {
+    display: none;
+  }
+  main {
+    padding: 0 20px 48px;
+  }
+  .top {
+    padding: 20px 0 16px;
+  }
 }

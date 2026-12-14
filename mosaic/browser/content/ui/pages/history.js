@@ -25,7 +25,8 @@ const visited = document.getElementById('visited');
 
 const ICONS = {
   window: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>',
-  session: '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/>',
+  session:
+    '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/>',
   here: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 6v4.5M5.75 8.25 8 10.5l2.25-2.25"/>',
   rename: '<path d="M10.5 2.75 13.25 5.5 6 12.75H3.25V10z"/>',
   globe: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c-2 2.2-2 9.8 0 12M8 2c2 2.2 2 9.8 0 12"/>',
@@ -76,7 +77,14 @@ document.addEventListener('visibilitychange', () => {
 // What a screen reader's told, politely (a page taken out, say).
 const said = document.createElement('div');
 said.setAttribute('role', 'status');
-Object.assign(said.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' });
+Object.assign(said.style, {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+});
 document.body.append(said);
 /**
  * `text` told to a screen reader, politely (the same words again are said
@@ -101,7 +109,12 @@ function focusAfter(row, container) {
   if (!row.contains(document.activeElement)) return;
   const rows = [...container.querySelectorAll('.visit')].filter((r) => r === row || !r.classList.contains('going'));
   const at = rows.indexOf(row);
-  const next = rows.slice(at + 1).find((r) => r !== row) ?? rows.slice(0, at).reverse().find((r) => r !== row);
+  const next =
+    rows.slice(at + 1).find((r) => r !== row) ??
+    rows
+      .slice(0, at)
+      .reverse()
+      .find((r) => r !== row);
   (next?.querySelector('.title') ?? search).focus();
 }
 
@@ -215,7 +228,10 @@ function render({ items, more: hasMore }) {
   }
   keepingFocus(list, () => {
     for (const day of days.values()) arrange(day.rows, day.wanted);
-    arrange(list, [...days.values()].map((day) => day.el));
+    arrange(
+      list,
+      [...days.values()].map((day) => day.el),
+    );
   });
   shownRows = rows;
   shownDays = days;
@@ -255,7 +271,16 @@ function row(visit) {
   // (Shift: a new window, opened by the browser in this tab's sandbox, if
   // it's in one; Firefox's own would be in none.)
   link.addEventListener('click', (e) => {
-    if (!e.shiftKey || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || !/^(https?|file):/i.test(visit.url) || !browsingHistory.openWindow) return;
+    if (
+      !e.shiftKey ||
+      e.button !== 0 ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      !/^(https?|file):/i.test(visit.url) ||
+      !browsingHistory.openWindow
+    )
+      return;
     e.preventDefault();
     browsingHistory.openWindow(visit.url);
   });
@@ -271,7 +296,9 @@ function row(visit) {
   remove.addEventListener('click', () => {
     // (Gone at once here, every day it's under, the keyboard going on to
     // the next; the list's asked again as history says it's gone.)
-    const going = [...list.querySelectorAll('.visit')].filter((other) => other.querySelector('.title')?.href === link.href);
+    const going = [...list.querySelectorAll('.visit')].filter(
+      (other) => other.querySelector('.title')?.href === link.href,
+    );
     for (const other of going) other.classList.add('going');
     focusAfter(el, list);
     for (const other of going) other.remove();
@@ -411,7 +438,11 @@ function closedRow(item) {
   );
   const host = document.createElement('span');
   host.className = 'host';
-  host.textContent = isWindow ? t('history-tabs', { count: item.tabs }) : /^https?:/.test(item.url) ? hostOf(item.url) : '';
+  host.textContent = isWindow
+    ? t('history-tabs', { count: item.tabs })
+    : /^https?:/.test(item.url)
+      ? hostOf(item.url)
+      : '';
   const remove = iconButton(t('history-closed-forget'), 'close', () => {
     focusAfter(el, closedList);
     el.remove();
@@ -439,10 +470,18 @@ function sessionRow(session) {
   const icon = document.createElement('span');
   icon.className = 'icon';
   icon.innerHTML = svg('session');
-  const name = titleButton(session.name, t('history-session-open'), () => browsingHistory.sessionsAct('open', session.id));
+  const name = titleButton(session.name, t('history-session-open'), () =>
+    browsingHistory.sessionsAct('open', session.id),
+  );
   const about = document.createElement('span');
   about.className = 'host';
-  about.textContent = [t('history-tabs', { count: session.tabs }), session.splits ? t('history-session-splits', { count: session.splits }) : '', savedOn(session.savedAt)].filter(Boolean).join(' · ');
+  about.textContent = [
+    t('history-tabs', { count: session.tabs }),
+    session.splits ? t('history-session-splits', { count: session.splits }) : '',
+    savedOn(session.savedAt),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   el.append(
     icon,
     name,
@@ -463,7 +502,9 @@ function sessionRow(session) {
 function whenOf(time) {
   const days = daysAgo(time);
   if (days === 0) return timeOf(time);
-  return days === 1 ? t('history-yesterday') : new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return days === 1
+    ? t('history-yesterday')
+    : new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 /**
@@ -478,7 +519,13 @@ function savedOn(time) {
   if (days === 0) return t('history-session-saved-today');
   if (days === 1) return t('history-session-saved-yesterday');
   const date = new Date(time);
-  return t('history-session-saved-on', { date: date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) });
+  return t('history-session-saved-on', {
+    date: date.toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+    }),
+  });
 }
 
 /**

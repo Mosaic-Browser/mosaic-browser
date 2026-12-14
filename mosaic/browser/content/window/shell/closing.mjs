@@ -79,7 +79,8 @@ export const part = {
     const place = this.geometry.panes.find((p) => p.id === pane.id);
     const panel = shown?.gtab.linkedPanel && this.document.getElementById(shown.gtab.linkedPanel);
     const bar = this.bars.get(pane.id) ?? null;
-    const leaving = place && panel && { gtab: shown.gtab, paneId: pane.id, rect: place.rect, page: this.panelRect(panel), bar };
+    const leaving = place &&
+      panel && { gtab: shown.gtab, paneId: pane.id, rect: place.rect, page: this.panelRect(panel), bar };
     const keyboard = bar?.view.isFocused() || this.document.activeElement === shown?.gtab.linkedBrowser;
     if (leaving) {
       // (Its bar goes with it, rather than at once; neither takes clicks as
@@ -116,7 +117,12 @@ export const part = {
    */
   panelRect(panel) {
     const s = panel.style;
-    return { x: parseFloat(s.left) || 0, y: parseFloat(s.top) || 0, width: parseFloat(s.width) || 0, height: parseFloat(s.height) || 0 };
+    return {
+      x: parseFloat(s.left) || 0,
+      y: parseFloat(s.top) || 0,
+      width: parseFloat(s.width) || 0,
+      height: parseFloat(s.height) || 0,
+    };
   },
 
   /**
@@ -178,7 +184,9 @@ export const part = {
    */
   canCloseAll() {
     const strip = this.stripGroups();
-    return strip.some((g) => g.pinned) ? strip.some((g) => !g.pinned) : strip.length < this.groups.length || this.tabs.size > 1;
+    return strip.some((g) => g.pinned)
+      ? strip.some((g) => !g.pinned)
+      : strip.length < this.groups.length || this.tabs.size > 1;
   },
 
   /**
@@ -193,7 +201,8 @@ export const part = {
    */
   closableFrom(subject) {
     const none = { all: [], others: [], left: [], right: [] };
-    const tabsOf = (groups) => groups.filter((g) => !g.pinned).flatMap((g) => g.layout.tabs().map((id) => this.tabs.get(id)));
+    const tabsOf = (groups) =>
+      groups.filter((g) => !g.pinned).flatMap((g) => g.layout.tabs().map((id) => this.tabs.get(id)));
     if (subject.groupId) {
       const strip = this.stripGroups();
       const at = strip.findIndex((g) => g.id === subject.groupId);
@@ -231,11 +240,13 @@ export const part = {
     const tabs = this.closableFrom(subject)[which] ?? [];
     if (!tabs.length) return;
     if (subject.groupId) {
-      if (which === "others" || tabs.some((t) => this.groupForTab(t.id)?.id === this.activeGroupId)) this.activateGroup(subject.groupId);
+      if (which === "others" || tabs.some((t) => this.groupForTab(t.id)?.id === this.activeGroupId))
+        this.activateGroup(subject.groupId);
     } else if (which !== "all") {
       const group = this.groupForTab(subject.tabId);
       const pane = group.layout.paneForTab(subject.tabId);
-      if (which === "others" || tabs.some((t) => t.id === pane.active)) this.activateTabInPane(group, pane, subject.tabId);
+      if (which === "others" || tabs.some((t) => t.id === pane.active))
+        this.activateTabInPane(group, pane, subject.tabId);
     }
     this.askToClose(tabs);
   },
@@ -355,7 +366,8 @@ export const part = {
     } catch {}
     // (Not one of new tab pages only: newestClosedWindow.)
     const window = this.newestClosedWindow?.();
-    if (window && window.closedAt > since && !Mosaic.sandboxes.closedSince(window.closedAt)) return this.reopenClosed(window.id);
+    if (window && window.closedAt > since && !Mosaic.sandboxes.closedSince(window.closedAt))
+      return this.reopenClosed(window.id);
     const sandboxed = Mosaic.sandboxes.takeClosed(since);
     if (sandboxed) {
       // (As it was: private, or with Tor, its page then once Tor's connected.)

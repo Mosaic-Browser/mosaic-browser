@@ -14,7 +14,10 @@ const SandboxMarks = (() => {
       outline: false,
       d: 'M8 5C6.7 5 5.7 3.8 3.9 3.8 2.3 3.8 1 5 1 6.8c0 2.8 1.9 5.4 4.2 5.4 1.5 0 1.8-1.8 2.8-1.8s1.3 1.8 2.8 1.8c2.3 0 4.2-2.6 4.2-5.4 0-1.8-1.3-3-2.9-3C10.3 3.8 9.3 5 8 5zM3.1 7.2a1.9 1.4 0 1 0 3.8 0 1.9 1.4 0 1 0-3.8 0zm6 0a1.9 1.4 0 1 0 3.8 0 1.9 1.4 0 1 0-3.8 0z',
     },
-    tor: { outline: true, d: 'M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z' },
+    tor: {
+      outline: true,
+      d: 'M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z',
+    },
   };
 
   /**
@@ -61,7 +64,10 @@ const SandboxMarks = (() => {
    *   name?: string }} sandbox
    * @returns {string}
    */
-  const label = (sandbox) => (sandbox.kept ? String(sandbox.name ?? '') : t('shell-sandbox-label', { kind: kindOf(sandbox), number: sandbox.number }));
+  const label = (sandbox) =>
+    sandbox.kept
+      ? String(sandbox.name ?? '')
+      : t('shell-sandbox-label', { kind: kindOf(sandbox), number: sandbox.number });
 
   /**
    * A tab's name for screen readers (the tab strip's, a pane bar's): its
@@ -76,7 +82,9 @@ const SandboxMarks = (() => {
   function tabLabel(title, url, sandbox) {
     const named = url ? t('shell-tab-label-url', { title, url }) : title;
     if (sandbox?.kept) return t('shell-tab-label-kept', { label: named, name: label(sandbox) });
-    return sandbox ? t('shell-tab-label-sandboxed', { label: named, kind: kindOf(sandbox), number: sandbox.number }) : named;
+    return sandbox
+      ? t('shell-tab-label-sandboxed', { label: named, kind: kindOf(sandbox), number: sandbox.number })
+      : named;
   }
 
   /**
@@ -99,7 +107,11 @@ const SandboxMarks = (() => {
     el.classList.toggle('tor', kind === 'tor');
     // (A kept sandbox has no number: its name's first letter, where there's
     // no room for its name.)
-    const text = named ? label(sandbox) : sandbox.kept ? ([...label(sandbox)][0] ?? '').toUpperCase() : String(sandbox.number);
+    const text = named
+      ? label(sandbox)
+      : sandbox.kept
+        ? ([...label(sandbox)][0] ?? '').toUpperCase()
+        : String(sandbox.number);
     el.classList.toggle('kept', Boolean(sandbox.kept));
     const key = `${kind}:${sandbox.kept ? 'kept' : ''}:${text}`;
     if (el.dataset.mark === key) return;

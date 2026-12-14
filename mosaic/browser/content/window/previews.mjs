@@ -4,7 +4,19 @@
  * (Part of a window's Shell: shell.mjs.) The pictures are Firefox's (PageThumbs, as for its own
  * tab previews); the memory, its processes' (ChromeUtils.requestProcInfo).
  */
-import { GUTTER, PREVIEW_WIDTH, PREVIEW_PAD, PREVIEW_PAD_TOP, PREVIEW_MAP_HEIGHT, PREVIEW_HIDE_ANIMATION, PREVIEW_REFRESH, THUMBNAIL_WIDTH, isRect, t, rtl } from "./common.mjs";
+import {
+  GUTTER,
+  PREVIEW_WIDTH,
+  PREVIEW_PAD,
+  PREVIEW_PAD_TOP,
+  PREVIEW_MAP_HEIGHT,
+  PREVIEW_HIDE_ANIMATION,
+  PREVIEW_REFRESH,
+  THUMBNAIL_WIDTH,
+  isRect,
+  t,
+  rtl,
+} from "./common.mjs";
 
 const { PageThumbs } = ChromeUtils.importESModule("resource://gre/modules/PageThumbs.sys.mjs");
 
@@ -31,7 +43,16 @@ export const part = {
    * @param {object} [view=this.shellView] the strip's view, or a pane bar's
    */
   async showPreview(target, anchor, view = this.shellView) {
-    if (!this.previewSubject(target) || !isRect(anchor) || this.paletteOpen || this.snap || this.menu || this.moving || this.drag) return;
+    if (
+      !this.previewSubject(target) ||
+      !isRect(anchor) ||
+      this.paletteOpen ||
+      this.snap ||
+      this.menu ||
+      this.moving ||
+      this.drag
+    )
+      return;
     if (this.suggestView.getVisible()) return;
     this.warmPreviewed(target);
     const origin = view.getBounds();
@@ -76,7 +97,12 @@ export const part = {
    * @param {string} [target.tabId]
    */
   warmPreviewed({ groupId, tabId }) {
-    const tabs = tabId ? [this.tabs.get(tabId)] : (this.groups.find((g) => g.id === groupId)?.layout.panes().map((p) => this.tabs.get(p.active)) ?? []);
+    const tabs = tabId
+      ? [this.tabs.get(tabId)]
+      : (this.groups
+          .find((g) => g.id === groupId)
+          ?.layout.panes()
+          .map((p) => this.tabs.get(p.active)) ?? []);
     for (const tab of tabs) {
       if (!tab?.gtab.linkedBrowser || tab.gtab.selected || this.asleep(tab) || tab.hibernating) continue;
       try {
@@ -218,7 +244,11 @@ export const part = {
     const subject = this.previewSubject(target);
     if (!subject) return null;
     const memory = await this.memoryByProcess();
-    const memoryOf = (tabIds) => [...new Set(tabIds.map((id) => this.pidOf(this.tabs.get(id))))].reduce((sum, pid) => sum + (memory.get(pid) ?? 0), 0);
+    const memoryOf = (tabIds) =>
+      [...new Set(tabIds.map((id) => this.pidOf(this.tabs.get(id))))].reduce(
+        (sum, pid) => sum + (memory.get(pid) ?? 0),
+        0,
+      );
     const shown = new Set(this.geometry.panes.map((p) => p.tabId));
     const describe = async (tab, withPicture) => ({
       title: this.titleOf(tab) || this.displayUrl(tab) || t("prompts-new-tab-title"),
@@ -279,7 +309,8 @@ export const part = {
       const canvas = this.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
       canvas.width = THUMBNAIL_WIDTH;
       canvas.height = Math.round(THUMBNAIL_WIDTH * Math.min(Math.max(aspect, 0.25), 3));
-      if (await PageThumbs.captureTabPreviewThumbnail(browser, canvas)) tab.thumbnail = canvas.toDataURL("image/jpeg", 0.85);
+      if (await PageThumbs.captureTabPreviewThumbnail(browser, canvas))
+        tab.thumbnail = canvas.toDataURL("image/jpeg", 0.85);
     } catch {
       // (Closed meanwhile, or a page that can't be pictured: the last one stays.)
     }

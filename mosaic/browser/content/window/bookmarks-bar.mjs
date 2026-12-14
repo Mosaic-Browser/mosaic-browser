@@ -36,7 +36,9 @@ const shows = (entry) => entry.kind !== "bookmark" || OPENS.test(entry.url ?? ""
  * @returns {string}
  */
 const label = (text) => {
-  const flat = String(text ?? "").replace(/\s+/g, " ").trim();
+  const flat = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
   return flat.length > LABEL_LENGTH ? `${flat.slice(0, LABEL_LENGTH - 1)}…` : flat;
 };
 
@@ -54,9 +56,22 @@ function folderItems(entries) {
     if (entry.kind === "separator") {
       if (items.length && items.at(-1) !== "-") items.push("-");
     } else if (entry.kind === "folder") {
-      items.push({ id: "folder", guid: entry.guid, label: label(entry.title), icon: "folder", submenu: folderItems(entry.children ?? []) });
+      items.push({
+        id: "folder",
+        guid: entry.guid,
+        label: label(entry.title),
+        icon: "folder",
+        submenu: folderItems(entry.children ?? []),
+      });
     } else {
-      items.push({ id: "open", guid: entry.guid, arg: entry.url, label: label(entry.title) || label(entry.url), image: `page-icon:${entry.url}`, imageFallback: "globe" });
+      items.push({
+        id: "open",
+        guid: entry.guid,
+        arg: entry.url,
+        label: label(entry.title) || label(entry.url),
+        image: `page-icon:${entry.url}`,
+        imageFallback: "globe",
+      });
     }
   }
   if (items.at(-1) === "-") items.pop();
@@ -146,7 +161,9 @@ export const part = {
     if (this.window.closed || turn !== this.bookmarksBarTurn) return;
     this.bookmarksBar = read;
     this.shellView.webContents.send("shell:bookmarks-bar", {
-      items: read.items.filter(shows).map((e) => ({ guid: e.guid, kind: e.kind, title: e.title ?? "", url: e.url ?? "" })),
+      items: read.items
+        .filter(shows)
+        .map((e) => ({ guid: e.guid, kind: e.kind, title: e.title ?? "", url: e.url ?? "" })),
       other: read.other.some(shows),
     });
   },
@@ -186,18 +203,25 @@ export const part = {
     const origin = this.shellView.getBounds();
     const entry = () => bar.items.find((e) => e.guid === String(arg.guid ?? "")) ?? null;
     // (A menu under what was clicked, from its start.)
-    const under = (rect) => (isRect(rect) ? { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 } : null);
+    const under = (rect) =>
+      isRect(rect)
+        ? { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 }
+        : null;
     const point = isPoint(arg.point) ? { x: origin.x + arg.point.x, y: origin.y + arg.point.y } : null;
     switch (type) {
       case "open": {
         const e = entry();
-        return e?.kind === "bookmark" ? this.openBookmark(e.url, WHERE.has(arg.where) ? arg.where : "current") : undefined;
+        return e?.kind === "bookmark"
+          ? this.openBookmark(e.url, WHERE.has(arg.where) ? arg.where : "current")
+          : undefined;
       }
       // A folder clicked: what's in it, a menu under it.
       case "folder": {
         const e = entry();
         const at = under(arg.rect);
-        return e?.kind === "folder" && at ? this.openMenu({ kind: "bookmarks-folder" }, { items: folderItems(e.children ?? []) }, at) : undefined;
+        return e?.kind === "folder" && at
+          ? this.openMenu({ kind: "bookmarks-folder" }, { items: folderItems(e.children ?? []) }, at)
+          : undefined;
       }
       // "Bookmarks", ours, at its end.
       case "other": {
@@ -208,13 +232,23 @@ export const part = {
       case "more": {
         const at = under(arg.rect);
         const hidden = new Set(Array.isArray(arg.guids) ? arg.guids.map(String) : []);
-        return at && hidden.size ? this.openMenu({ kind: "bookmarks-folder" }, { items: folderItems(bar.items.filter((e) => hidden.has(e.guid))) }, at) : undefined;
+        return at && hidden.size
+          ? this.openMenu(
+              { kind: "bookmarks-folder" },
+              { items: folderItems(bar.items.filter((e) => hidden.has(e.guid))) },
+              at,
+            )
+          : undefined;
       }
       // One right-clicked: a bookmark's own menu, or a folder's (bookmarks.mjs).
       case "menu": {
         const e = entry();
         if (!e || !point || e.kind === "separator") return undefined;
-        return this.openBookmarkMenu?.({ guid: e.guid, kind: e.kind, title: e.title, url: e.url, root: false, parent: e.parent ?? null }, point, { sidebar: false });
+        return this.openBookmarkMenu?.(
+          { guid: e.guid, kind: e.kind, title: e.title, url: e.url, root: false, parent: e.parent ?? null },
+          point,
+          { sidebar: false },
+        );
       }
       // The bar itself right-clicked.
       case "bar-menu":
@@ -223,10 +257,15 @@ export const part = {
       // folder of it, or into ours ('other').
       case "move": {
         const guid = String(arg.guid ?? "");
-        const into = arg.into === "other" ? Bookmarks.root : bar.items.find((e) => e.kind === "folder" && e.guid === String(arg.into ?? ""))?.guid;
+        const into =
+          arg.into === "other"
+            ? Bookmarks.root
+            : bar.items.find((e) => e.kind === "folder" && e.guid === String(arg.into ?? ""))?.guid;
         if (!guid || (arg.into && !into)) return undefined;
         const before = !into && arg.before ? String(arg.before) : null;
-        return Bookmarks.moveBefore(guid, into ?? Bookmarks.bar, before).catch((error) => console.error("Mosaic Browser: moving a bookmark", error));
+        return Bookmarks.moveBefore(guid, into ?? Bookmarks.bar, before).catch((error) =>
+          console.error("Mosaic Browser: moving a bookmark", error),
+        );
       }
     }
     return undefined;
@@ -241,7 +280,12 @@ export const part = {
   openBookmarksBarMenu(point) {
     const front = this.focusedTab();
     const items = [
-      { id: "add-page", label: t("menus-bookmarks-bar-add-page"), icon: "star", disabled: !front || !OPENS.test(this.urlOf(front)) },
+      {
+        id: "add-page",
+        label: t("menus-bookmarks-bar-add-page"),
+        icon: "star",
+        disabled: !front || !OPENS.test(this.urlOf(front)),
+      },
       { id: "new-folder", label: t("menus-bookmark-new-folder"), icon: "new-folder" },
       "-",
       { id: "hide", label: t("menus-bookmarks-bar-hide"), icon: "close" },
@@ -267,7 +311,11 @@ export const part = {
         if (!OPENS.test(url)) return undefined;
         // (Bookmarked already, somewhere else: moved here.)
         return Bookmarks.add({ url, title: this.titleOf(front), parentGuid: Bookmarks.bar })
-          .then((made) => (made && made.parentGuid !== Bookmarks.bar ? Bookmarks.update(made.guid, { parentGuid: Bookmarks.bar }) : undefined))
+          .then((made) =>
+            made && made.parentGuid !== Bookmarks.bar
+              ? Bookmarks.update(made.guid, { parentGuid: Bookmarks.bar })
+              : undefined,
+          )
           .catch((error) => console.error("Mosaic Browser: a bookmark for the bar", error));
       }
       case "new-folder":
@@ -323,7 +371,8 @@ export const part = {
       return this.runBookmarkActionOn(entry, point, pick.id, typeof pick.arg === "string" ? pick.arg : null);
     }
     this.closeMenu();
-    if ((type === "open" || type === "open-background") && typeof arg === "string") this.openBookmark(arg, type === "open" ? "current" : "background");
+    if ((type === "open" || type === "open-background") && typeof arg === "string")
+      this.openBookmark(arg, type === "open" ? "current" : "background");
     return undefined;
   },
 };

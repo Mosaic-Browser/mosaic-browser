@@ -44,7 +44,7 @@ module.exports = [
      expect(!pageInfo() || !pageInfo().hasAttribute('disabled'), 'Firefox’s Ctrl+I is still off');`,
   ],
   [
-    'audit: keyboard shortcuts: the page is given each key\'s name in the interface\'s language',
+    "audit: keyboard shortcuts: the page is given each key's name in the interface's language",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
      const names = (await Mosaic.settings.state(s)).keyNames;
@@ -72,7 +72,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: tab keys: Ctrl+Tab, Ctrl+PageUp and Ctrl+Shift+Tab, pressed for real, go through the strip\'s entries in order (ours, not Firefox\'s tab box)',
+    "audit: tab keys: Ctrl+Tab, Ctrl+PageUp and Ctrl+Shift+Tab, pressed for real, go through the strip's entries in order (ours, not Firefox's tab box)",
     `const tip = Cc['@mozilla.org/text-input-processor;1'].createInstance(Ci.nsITextInputProcessor);
      const press = (key, code, keyCode, mods) => {
      tip.beginInputTransactionForTests(window);
@@ -106,7 +106,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: hard reload: Ctrl+F5, Ctrl+Shift+R and Shift+F5 are ours and load the page past the cache; Ctrl+Shift+H no longer opens Firefox\'s Library',
+    "audit: hard reload: Ctrl+F5, Ctrl+Shift+R and Shift+F5 are ours and load the page past the cache; Ctrl+Shift+H no longer opens Firefox's Library",
     `const { COMMANDS } = ChromeUtils.importESModule('chrome://mosaic/content/modules/core/commands.sys.mjs');
      const hard = COMMANDS.find((c) => c.id === 'hard-reload');
      expect(hard && ['Ctrl+F5', 'Ctrl+Shift+R', 'Shift+F5'].every((k) => hard.keys.includes(k)), 'no hard reload command: ' + JSON.stringify(hard && hard.keys));
@@ -117,13 +117,19 @@ module.exports = [
      const watch = {
      observe(subject) {
      const ch = subject.QueryInterface(Ci.nsIHttpChannel);
-     if (ch.URI.spec === '' + '` + SIGN_IN + `' + '/' && ch.loadInfo.externalContentPolicyType === Ci.nsIContentPolicy.TYPE_DOCUMENT) flags = ch.loadFlags;
+     if (ch.URI.spec === '' + '` +
+      SIGN_IN +
+      `' + '/' && ch.loadInfo.externalContentPolicyType === Ci.nsIContentPolicy.TYPE_DOCUMENT) flags = ch.loadFlags;
      },
      };
      let watching = false;
      try {
-     s.load(tab, '' + '` + SIGN_IN + `' + '/');
-     await until(() => s.urlOf(tab).startsWith('' + '` + SIGN_IN + `' + '') && !tab.gtab.hasAttribute('busy'), 15000);
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/');
+     await until(() => s.urlOf(tab).startsWith('' + '` +
+      SIGN_IN +
+      `' + '') && !tab.gtab.hasAttribute('busy'), 15000);
      s.showTab(tab);
      s.applyLayout();
      Services.obs.addObserver(watch, 'http-on-modify-request');
@@ -137,11 +143,15 @@ module.exports = [
      }`,
   ],
   [
-    'audit: the command palette: a combobox pointing at its picked option as the arrows move; Enter on a zoom button doesn\'t run a command; Enter right after typing runs what was found for what\'s typed, not the last list\'s',
+    "audit: the command palette: a combobox pointing at its picked option as the arrows move; Enter on a zoom button doesn't run a command; Enter right after typing runs what was found for what's typed, not the last list's",
     `const tab = s.newTopTab();
      try {
-     s.load(tab, '' + '` + SIGN_IN + `' + '/');
-     await until(() => s.urlOf(tab).startsWith('' + '` + SIGN_IN + `' + '') && !tab.gtab.hasAttribute('busy'), 15000);
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/');
+     await until(() => s.urlOf(tab).startsWith('' + '` +
+      SIGN_IN +
+      `' + '') && !tab.gtab.hasAttribute('busy'), 15000);
      s.showTab(tab);
      s.applyLayout();
      // (Its list from the last time it was open let go of first: the one to wait for is the new.)
@@ -186,7 +196,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: Hard reload is listed with the page\'s shortcuts, right after Reload',
+    "audit: Hard reload is listed with the page's shortcuts, right after Reload",
     `const { Settings } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Settings.sys.mjs');
      const groups = Settings.shortcuts();
      const page = groups.find((g) => g.commands.some((c) => c.id === 'reload'));

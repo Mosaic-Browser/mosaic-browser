@@ -147,7 +147,8 @@ const TabScroll = {
         if (!delta) return;
         e.preventDefault();
         // (Down: on towards the last tabs, leftwards in a right-to-left row.)
-        const pixels = (e.deltaMode === WheelEvent.DOM_DELTA_LINE ? delta * 40 : delta) * (rtl() && delta === e.deltaY ? -1 : 1);
+        const pixels =
+          (e.deltaMode === WheelEvent.DOM_DELTA_LINE ? delta * 40 : delta) * (rtl() && delta === e.deltaY ? -1 : 1);
         to((target ?? pos()) + pixels);
       },
       { passive: false },

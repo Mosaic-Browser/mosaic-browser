@@ -1,30 +1,34 @@
-import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vitepress'
+import { readFileSync } from 'node:fs';
+import { defineConfig } from 'vitepress';
 
 // The documentation site: https://mosaic-browser.github.io/mosaic-browser/
 // (GitHub Pages serves a project's site under its repository's name).
-const BASE = '/mosaic-browser/'
+const BASE = '/mosaic-browser/';
 // The project's repository: the source (these pages too), the releases, and
 // where issues are opened.
-const REPO = 'https://github.com/Mosaic-Browser/mosaic-browser'
+const REPO = 'https://github.com/Mosaic-Browser/mosaic-browser';
 // The most characters a table's first column holds and still stays on one
 // line (a key, a setting's name): past it, the column wraps.
-const FIRST_COLUMN = 30
+const FIRST_COLUMN = 30;
 // The release the front page names (theme/showcase): the browser's version
 // (mosaic.version in its branding prefs) and the Firefox it's built on (the
 // repository's package.json, config.firefox), as they are when the site is
 // built. The site is published with each release, so they're that release's.
-const ROOT = new URL('../../', import.meta.url)
+const ROOT = new URL('../../', import.meta.url);
 const RELEASE = {
-  version: /pref\("mosaic\.version", "([^"]+)"\)/.exec(readFileSync(new URL('mosaic/branding/pref/firefox-branding.js', ROOT), 'utf8'))?.[1] ?? '',
+  version:
+    /pref\("mosaic\.version", "([^"]+)"\)/.exec(
+      readFileSync(new URL('mosaic/branding/pref/firefox-branding.js', ROOT), 'utf8'),
+    )?.[1] ?? '',
   firefox: JSON.parse(readFileSync(new URL('package.json', ROOT), 'utf8')).config?.firefox ?? '',
-}
+};
 
 export default defineConfig({
   lang: 'en-US',
   title: 'Mosaic Browser',
   titleTemplate: ':title · Mosaic Browser',
-  description: 'Documentation for Mosaic Browser: a browser for Windows, built on Firefox for heavy multitasking and for security.',
+  description:
+    'Documentation for Mosaic Browser: a browser for Windows, built on Firefox for heavy multitasking and for security.',
   base: BASE,
   cleanUrls: true,
   head: [['link', { rel: 'icon', type: 'image/png', href: `${BASE}favicon.png` }]],
@@ -36,24 +40,25 @@ export default defineConfig({
     // others (theme/custom.css).
     config(md) {
       md.renderer.rules.table_open = (tokens, idx, options, _env, self) =>
-        '<div class="table-scroll">' + self.renderToken(tokens, idx, options)
+        '<div class="table-scroll">' + self.renderToken(tokens, idx, options);
       md.renderer.rules.table_close = (tokens, idx, options, _env, self) =>
-        self.renderToken(tokens, idx, options) + '</div>\n'
+        self.renderToken(tokens, idx, options) + '</div>\n';
       md.core.ruler.push('table-first-column', (state) => {
-        let table = null
-        let column = 0
+        let table = null;
+        let column = 0;
         for (const token of state.tokens) {
-          if (token.type === 'table_open') table = token
-          else if (token.type === 'table_close') table = null
-          else if (token.type === 'tr_open') column = 0
-          else if (token.type === 'td_open') column++
+          if (token.type === 'table_open') table = token;
+          else if (token.type === 'table_close') table = null;
+          else if (token.type === 'tr_open') column = 0;
+          else if (token.type === 'td_open') column++;
           else if (token.type === 'inline' && table && column === 1) {
             // (As read: a link's text without its address, no markup.)
-            const text = token.content.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>|[*`]/g, '')
-            if (text.length > FIRST_COLUMN && !/\bwrap\b/.test(table.attrGet('class') ?? '')) table.attrJoin('class', 'wrap')
+            const text = token.content.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>|[*`]/g, '');
+            if (text.length > FIRST_COLUMN && !/\bwrap\b/.test(table.attrGet('class') ?? ''))
+              table.attrJoin('class', 'wrap');
           }
         }
-      })
+      });
     },
   },
   themeConfig: {
@@ -189,4 +194,4 @@ export default defineConfig({
       copyright: `Something wrong or unclear? <a href="${REPO}/issues">Open an issue</a>.`,
     },
   },
-})
+});

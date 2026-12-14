@@ -28,18 +28,28 @@ module.exports = [
      const signers = Updates.SIGNERS;
      const from = Updates.FROM;
      // (Security audit 2026-12-04, finding 9.) As built, a release's files come only from https: not from this computer.
-     const local = Updates.read({ tag_name: 'v999.0', assets: [{ name: 'mosaic-browser-999.0.0.en-US.win64.installer.exe', browser_download_url: '` + SIGN_IN + `/installer.exe' }, { name: 'SHA256SUMS', browser_download_url: 'http://127.0.0.1:1/SHA256SUMS' }] });
+     const local = Updates.read({ tag_name: 'v999.0', assets: [{ name: 'mosaic-browser-999.0.0.en-US.win64.installer.exe', browser_download_url: '` +
+      SIGN_IN +
+      `/installer.exe' }, { name: 'SHA256SUMS', browser_download_url: 'http://127.0.0.1:1/SHA256SUMS' }] });
      expect(local && local.installer === null && local.sums === null, 'a release’s files taken from this computer, as built: ' + JSON.stringify(local));
-     Updates.SIGNERS = ['` + SIGNER_PUBLIC + `'];
-     Updates.FROM = { test: (url) => url.startsWith('` + SIGN_IN + `/') };
+     Updates.SIGNERS = ['` +
+      SIGNER_PUBLIC +
+      `'];
+     Updates.FROM = { test: (url) => url.startsWith('` +
+      SIGN_IN +
+      `/') };
      try {
        for (const [kind, what] of [['forged', 'signed by a key it doesn’t take'], ['relabeled', 'tagged newer than the version signed'], ['unsigned', 'not signed']]) {
-         Updates.LATEST = '` + SIGN_IN + `/release-' + kind + '.json';
+         Updates.LATEST = '` +
+      SIGN_IN +
+      `/release-' + kind + '.json';
          await Updates.check();
          expect(Updates.state.state === 'error' && Updates.state.why === 'unsigned' && !Updates.state.release, 'a release ' + what + ' offered: ' + JSON.stringify(Updates.state));
          await Updates.reset();
        }
-       Updates.LATEST = '` + SIGN_IN + `/release.json';
+       Updates.LATEST = '` +
+      SIGN_IN +
+      `/release.json';
        await Updates.check();
        expect(Updates.state.state === 'available' && Updates.state.version === '999.0', 'not offered: ' + JSON.stringify(Updates.state));
        await Updates.download();
@@ -50,7 +60,9 @@ module.exports = [
        await IOUtils.writeUTF8(Updates.state.path + '.config', '<configuration/>');
        expect(!(await Updates.alone(Updates.state.path)), 'a .config beside it not seen');
        await Updates.reset();
-       Updates.LATEST = '` + SIGN_IN + `/release-bad.json';
+       Updates.LATEST = '` +
+      SIGN_IN +
+      `/release-bad.json';
        await Updates.check();
        await Updates.download();
        expect(Updates.state.state === 'error' && Updates.state.why === 'unverified', 'a wrong checksum was taken: ' + JSON.stringify(Updates.state));
@@ -166,9 +178,15 @@ module.exports = [
 
        // Off: nothing looked up, nothing shown.
        await Updates.reset();
-       Updates.SIGNERS = ['` + SIGNER_PUBLIC + `'];
-       Updates.FROM = { test: (url) => url.startsWith('` + SIGN_IN + `/') };
-       Updates.LATEST = '` + SIGN_IN + `/release.json';
+       Updates.SIGNERS = ['` +
+      SIGNER_PUBLIC +
+      `'];
+       Updates.FROM = { test: (url) => url.startsWith('` +
+      SIGN_IN +
+      `/') };
+       Updates.LATEST = '` +
+      SIGN_IN +
+      `/release.json';
        expect((await Updates.checkOnLaunch()) === null && Updates.state.state === 'idle', 'looked up, turned off: ' + JSON.stringify(Updates.state));
        await wait(500);
        expect(!asked(), 'told of, turned off');
@@ -233,14 +251,16 @@ module.exports = [
      }`,
   ],
   [
-    'medium: About: links in release notes go only to the project\'s own release pages',
+    "medium: About: links in release notes go only to the project's own release pages",
     `const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
      const { SETTINGS_URL } = ChromeUtils.importESModule('chrome://mosaic/content/window/common.mjs');
      const was = Updates.CHANGELOG;
      const tab = s.newTopTab();
      const page = () => tab.gtab.linkedBrowser.contentDocument;
      try {
-     Updates.CHANGELOG = '' + '` + SIGN_IN + `' + '/releases-list?mine=' + encodeURIComponent(Updates.version());
+     Updates.CHANGELOG = '' + '` +
+      SIGN_IN +
+      `' + '/releases-list?mine=' + encodeURIComponent(Updates.version());
      Updates.changelogKept = null;
      s.load(tab, SETTINGS_URL + '#about');
      await until(() => page()?.getElementById('changelog'), 10000);
@@ -279,12 +299,18 @@ module.exports = [
     `const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
      const was = Updates.state;
      const latest = Updates.LATEST;
-     const down = '' + '` + SIGN_IN + `' + '/releases-list-down';
-     const release = { tag_name: 'v999.0', html_url: 'https://example.com/', assets: [{ name: 'mosaic.win64.installer.exe', size: 1, browser_download_url: '' + '` + SIGN_IN + `' + '/installer.exe' }, { name: 'SHA256SUMS', browser_download_url: down }, { name: 'SHA256SUMS.sig', browser_download_url: down }] };
+     const down = '' + '` +
+      SIGN_IN +
+      `' + '/releases-list-down';
+     const release = { tag_name: 'v999.0', html_url: 'https://example.com/', assets: [{ name: 'mosaic.win64.installer.exe', size: 1, browser_download_url: '' + '` +
+      SIGN_IN +
+      `' + '/installer.exe' }, { name: 'SHA256SUMS', browser_download_url: down }, { name: 'SHA256SUMS.sig', browser_download_url: down }] };
      const from = Updates.FROM;
      try {
      Updates.state = { state: 'idle', checkedAt: 0 };
-     Updates.FROM = { test: (url) => url.startsWith('` + SIGN_IN + `/') };
+     Updates.FROM = { test: (url) => url.startsWith('` +
+      SIGN_IN +
+      `/') };
      Updates.LATEST = 'data:application/json,' + encodeURIComponent(JSON.stringify(release));
      const made = await Updates.check();
      expect(!made && Updates.state.state === 'error' && Updates.state.why === 'offline', 'a release file that didn’t come wasn’t taken as offline: ' + JSON.stringify(Updates.state));

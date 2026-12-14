@@ -17,7 +17,13 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
-const CHANGES = ["bookmark-added", "bookmark-removed", "bookmark-moved", "bookmark-title-changed", "bookmark-url-changed"];
+const CHANGES = [
+  "bookmark-added",
+  "bookmark-removed",
+  "bookmark-moved",
+  "bookmark-title-changed",
+  "bookmark-url-changed",
+];
 // (A profile gets none of Firefox's own first bookmarks, the "Mozilla
 // Firefox" folder of its bookmarks menu: our default-bookmarks.html is in
 // the place of Firefox's, by jar.mn.)
@@ -62,7 +68,11 @@ const isWeb = (url) => /^(https?|file|ftp):/i.test(String(url ?? ""));
  * @param {string} title null or undefined: ""
  * @returns {string}
  */
-const cleanTitle = (title) => String(title ?? "").replace(/\s+/g, " ").trim().slice(0, TITLE_LENGTH);
+const cleanTitle = (title) =>
+  String(title ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, TITLE_LENGTH);
 
 /**
  * An entry of Firefox's tree (PlacesUtils.promiseBookmarksTree) as ours:
@@ -78,7 +88,12 @@ function entryOf(node, parent, index) {
   const place = { guid: node.guid, parent, index };
   if (node.type === lazy.PlacesUtils.TYPE_X_MOZ_PLACE_SEPARATOR) return { ...place, kind: "separator" };
   if (node.type === lazy.PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER) {
-    return { ...place, kind: "folder", title: node.title || lazy.L10n.t("prompts-bookmarks-untitled-folder"), children: (node.children ?? []).map((child, i) => entryOf(child, node.guid, i)) };
+    return {
+      ...place,
+      kind: "folder",
+      title: node.title || lazy.L10n.t("prompts-bookmarks-untitled-folder"),
+      children: (node.children ?? []).map((child, i) => entryOf(child, node.guid, i)),
+    };
   }
   return { ...place, kind: "bookmark", title: node.title || "", url: node.uri ?? "" };
 }
@@ -91,7 +106,9 @@ function entryOf(node, parent, index) {
  */
 async function read(guid) {
   try {
-    return (await lazy.PlacesUtils.promiseBookmarksTree(guid))?.children?.map((child, i) => entryOf(child, guid, i)) ?? [];
+    return (
+      (await lazy.PlacesUtils.promiseBookmarksTree(guid))?.children?.map((child, i) => entryOf(child, guid, i)) ?? []
+    );
   } catch {
     return [];
   }
@@ -165,7 +182,16 @@ export const Bookmarks = {
     const entries = await read(this.root);
     for (const folder of rootFolders()) {
       const children = await read(folder.guid);
-      if (children.length) entries.push({ guid: folder.guid, kind: "folder", title: folder.title, root: true, parent: null, index: 0, children });
+      if (children.length)
+        entries.push({
+          guid: folder.guid,
+          kind: "folder",
+          title: folder.title,
+          root: true,
+          parent: null,
+          index: 0,
+          children,
+        });
     }
     return entries;
   },
@@ -187,7 +213,8 @@ export const Bookmarks = {
     };
     walk(await this.tree(), 1);
     // (The bookmarks bar's, though there's nothing in it yet: to put one there.)
-    if (!out.some((f) => f.guid === this.bar)) out.push({ guid: this.bar, title: lazy.L10n.t("prompts-bookmarks-toolbar"), depth: 1 });
+    if (!out.some((f) => f.guid === this.bar))
+      out.push({ guid: this.bar, title: lazy.L10n.t("prompts-bookmarks-toolbar"), depth: 1 });
     return out;
   },
 
@@ -228,7 +255,11 @@ export const Bookmarks = {
     if (!isWeb(url)) return null;
     const there = await this.forUrl(url);
     if (there) return there;
-    const made = await bookmarks().insert({ url, title: cleanTitle(title) || url, parentGuid: parentGuid ?? this.root });
+    const made = await bookmarks().insert({
+      url,
+      title: cleanTitle(title) || url,
+      parentGuid: parentGuid ?? this.root,
+    });
     return { guid: made.guid, title: made.title, parentGuid: made.parentGuid };
   },
 
@@ -243,7 +274,11 @@ export const Bookmarks = {
    * @returns {Promise<string>}
    */
   async addFolder({ title, parentGuid = null }) {
-    const made = await bookmarks().insert({ type: bookmarks().TYPE_FOLDER, title: cleanTitle(title) || lazy.L10n.t("prompts-bookmarks-new-folder"), parentGuid: parentGuid ?? this.root });
+    const made = await bookmarks().insert({
+      type: bookmarks().TYPE_FOLDER,
+      title: cleanTitle(title) || lazy.L10n.t("prompts-bookmarks-new-folder"),
+      parentGuid: parentGuid ?? this.root,
+    });
     return made.guid;
   },
 
@@ -293,7 +328,9 @@ export const Bookmarks = {
    */
   async removeUrl(url) {
     const guids = [];
-    await bookmarks().fetch({ url }, (b) => guids.push(b.guid)).catch(() => {});
+    await bookmarks()
+      .fetch({ url }, (b) => guids.push(b.guid))
+      .catch(() => {});
     if (guids.length) await bookmarks().remove(guids.map((guid) => ({ guid })));
   },
 
@@ -305,7 +342,10 @@ export const Bookmarks = {
    * @returns {Promise<{ url: string, title: string }[]>}
    */
   async search(text, limit = 20) {
-    const words = String(text ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    const words = String(text ?? "")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     if (!words.length) return [];
     let found = [];
     try {

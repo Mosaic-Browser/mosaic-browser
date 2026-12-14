@@ -6,7 +6,8 @@
 // Extensions the extension checks install (for the session only, from these
 // folders, written into the profile): one with a popup and a badge, and one
 // that's told when it's clicked (its badge says so).
-const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#2a8"/></svg>';
+const ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#2a8"/></svg>';
 const TEST_EXTENSIONS = {
   button: {
     'manifest.json': JSON.stringify({
@@ -18,7 +19,8 @@ const TEST_EXTENSIONS = {
       background: { scripts: ['background.js'] },
     }),
     'background.js': "browser.browserAction.setBadgeText({ text: '7' });\n",
-    'popup.html': '<!doctype html><meta charset="utf-8"><body style="width: 200px; height: 80px; margin: 0">Smoke</body>\n',
+    'popup.html':
+      '<!doctype html><meta charset="utf-8"><body style="width: 200px; height: 80px; margin: 0">Smoke</body>\n',
     'icon.svg': ICON,
   },
   click: {
@@ -30,7 +32,8 @@ const TEST_EXTENSIONS = {
       browser_action: { default_title: 'Smoke Click', default_icon: 'icon.svg' },
       background: { scripts: ['background.js'] },
     }),
-    'background.js': "let clicks = 0;\nbrowser.browserAction.onClicked.addListener(() => browser.browserAction.setBadgeText({ text: 'C' + ++clicks }));\n",
+    'background.js':
+      "let clicks = 0;\nbrowser.browserAction.onClicked.addListener(() => browser.browserAction.setBadgeText({ text: 'C' + ++clicks }));\n",
     'icon.svg': ICON,
   },
   // Its content script marks example.com's title; its blocking rule stops

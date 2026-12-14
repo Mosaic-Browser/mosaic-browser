@@ -12,8 +12,10 @@
 const BookmarksBar = (() => {
   const DRAG_TYPE = 'application/x-mosaic-bookmark'; // (the sidebar's panel's too: ui/sidebar.js)
   const TIP_ADDRESS = 120; // characters of a bookmark's address in its hint
-  const FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>';
-  const GLOBE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.9 1.7 1.9 10.3 0 12M8 2c-1.9 1.7-1.9 10.3 0 12"/></svg>';
+  const FOLDER =
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>';
+  const GLOBE =
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.9 1.7 1.9 10.3 0 12M8 2c-1.9 1.7-1.9 10.3 0 12"/></svg>';
 
   const bar = document.getElementById('bookmarks-bar');
   const list = document.getElementById('bookmarks-items');
@@ -131,7 +133,10 @@ const BookmarksBar = (() => {
     while (from > 0 && over()) all[--from].hidden = true;
     // (No separator left dangling at the end of what shows.)
     while (from > 0 && all[from - 1].dataset.kind === 'separator') all[--from].hidden = true;
-    hidden = all.slice(from).filter((el) => el.dataset.kind !== 'separator').map((el) => el.dataset.guid);
+    hidden = all
+      .slice(from)
+      .filter((el) => el.dataset.kind !== 'separator')
+      .map((el) => el.dataset.guid);
     if (!hidden.length) more.hidden = true;
   }
   /**
@@ -180,7 +185,8 @@ const BookmarksBar = (() => {
   });
   list.addEventListener('auxclick', (e) => {
     const el = itemAt(e);
-    if (e.button === 1 && el && el.dataset.kind === 'bookmark') send('open', { guid: el.dataset.guid, where: 'background' });
+    if (e.button === 1 && el && el.dataset.kind === 'bookmark')
+      send('open', { guid: el.dataset.guid, where: 'background' });
   });
   // (The middle button doesn't start scrolling here.)
   bar.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault());
@@ -201,7 +207,8 @@ const BookmarksBar = (() => {
 
   /** The marks of where a drop would go, taken off. */
   const clearMarks = () => {
-    for (const el of bar.querySelectorAll('.drop-before, .drop-after, .drop-into')) el.classList.remove('drop-before', 'drop-after', 'drop-into');
+    for (const el of bar.querySelectorAll('.drop-before, .drop-after, .drop-into'))
+      el.classList.remove('drop-before', 'drop-after', 'drop-into');
   };
 
   /**
@@ -220,7 +227,8 @@ const BookmarksBar = (() => {
       if (e.clientX < r.left || e.clientX > r.right) continue;
       const along = (e.clientX - r.left) / Math.max(1, r.width);
       const from = rtl() ? 1 - along : along; // (from its start, the way the bar runs)
-      if (el.dataset.kind === 'folder' && el.dataset.guid !== dragging && from > 0.25 && from < 0.75) return { el, at: 'into' };
+      if (el.dataset.kind === 'folder' && el.dataset.guid !== dragging && from > 0.25 && from < 0.75)
+        return { el, at: 'into' };
       return { el, at: from < 0.5 ? 'before' : 'after' };
     }
     return { end: true };
@@ -250,7 +258,11 @@ const BookmarksBar = (() => {
     const place = dropPlace(e);
     if (place.other) other.classList.add('drop-into');
     else if (place.el && place.el.dataset.guid !== dragging) place.el.classList.add(`drop-${place.at}`);
-    else if (place.end) [...list.querySelectorAll('.bm, .bm-separator')].filter((el) => !el.hidden).at(-1)?.classList.add('drop-after');
+    else if (place.end)
+      [...list.querySelectorAll('.bm, .bm-separator')]
+        .filter((el) => !el.hidden)
+        .at(-1)
+        ?.classList.add('drop-after');
   });
   bar.addEventListener('dragleave', (e) => !bar.contains(e.relatedTarget) && clearMarks());
   bar.addEventListener('drop', (e) => {

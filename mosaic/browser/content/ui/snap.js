@@ -34,7 +34,8 @@ let closeTimer = null;
  * @param {number} [slack=0] px
  * @returns {boolean}
  */
-const within = (r, x, y, slack = 0) => x >= r.x - slack && x < r.x + r.width + slack && y >= r.y - slack && y < r.y + r.height + slack;
+const within = (r, x, y, slack = 0) =>
+  x >= r.x - slack && x < r.x + r.width + slack && y >= r.y - slack && y < r.y + r.height + slack;
 /**
  * Whether the layer's laid out right to left (its language's way).
  *
@@ -71,7 +72,12 @@ snap.onPicker((data) => {
     ...anchors.map(({ rect }) => {
       const el = document.createElement('div');
       el.className = 'anchor';
-      Object.assign(el.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+      Object.assign(el.style, {
+        left: `${rect.x}px`,
+        top: `${rect.y}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+      });
       return el;
     }),
   );
@@ -97,7 +103,10 @@ function renderLayouts(layouts) {
       layout.zones.forEach((r, zone) => {
         const button = document.createElement('button');
         button.className = 'zone';
-        button.setAttribute('aria-label', t('shell-snap-space', { layout: layout.title, number: zone + 1, count: layout.zones.length }));
+        button.setAttribute(
+          'aria-label',
+          t('shell-snap-space', { layout: layout.title, number: zone + 1, count: layout.zones.length }),
+        );
         Object.assign(button.style, {
           left: `${r.x + 4}px`,
           top: `${r.y + 4}px`,
@@ -125,7 +134,9 @@ function renderLayouts(layouts) {
 function placePicker() {
   const top = Math.max(...anchors.map((a) => a.rect.y + a.rect.height)) + 6;
   const width = picker.offsetWidth;
-  const end = rtl() ? Math.min(...anchors.map((a) => a.rect.x)) : Math.max(...anchors.map((a) => a.rect.x + a.rect.width));
+  const end = rtl()
+    ? Math.min(...anchors.map((a) => a.rect.x))
+    : Math.max(...anchors.map((a) => a.rect.x + a.rect.width));
   const left = Math.min(Math.max(8, rtl() ? end : end - width), innerWidth - width - 8);
   picker.style.left = `${left}px`;
   picker.style.top = `${top}px`;

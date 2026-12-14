@@ -108,7 +108,8 @@ export const History = {
     const host = (slash === -1 ? typed : typed.slice(0, slash)).toLowerCase();
     if (!host || /[?#]/.test(host)) return null;
     // (As typed, and the rest of `whole`, which starts with it, case aside in its host.)
-    const filled = (whole, url) => (whole.length > typed.length ? { value: typed + whole.slice(typed.length), url } : null);
+    const filled = (whole, url) =>
+      whole.length > typed.length ? { value: typed + whole.slice(typed.length), url } : null;
     try {
       const db = await lazy.PlacesUtils.promiseDBConnection();
       if (slash === -1) {
@@ -219,7 +220,11 @@ export const History = {
          ORDER BY at DESC LIMIT :limit`,
         params,
       );
-      return rows.map((row) => ({ url: row.getResultByName("url"), title: row.getResultByName("title") ?? "", at: Math.floor(row.getResultByName("at") / 1000) }));
+      return rows.map((row) => ({
+        url: row.getResultByName("url"),
+        title: row.getResultByName("title") ?? "",
+        at: Math.floor(row.getResultByName("at") / 1000),
+      }));
     } catch (error) {
       console.error("Mosaic Browser: the history page's list", error);
       return [];

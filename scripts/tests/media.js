@@ -41,7 +41,9 @@ module.exports = [
   ],
   [
     'video sandboxing: turned on from a tab’s menu (ticked there), not in its split’s; its page going full screen fills only its pane, the window, the strip and the other pane left as they are; out again, by the page and by Esc; turned off',
-    `const url = '` + SIGN_IN + `/fullscreen';
+    `const url = '` +
+      SIGN_IN +
+      `/fullscreen';
      const tab = s.newTopTab();
      const group = s.groupForTab(tab.id);
      const title = () => tab.gtab.linkedBrowser.contentTitle;
@@ -111,7 +113,9 @@ module.exports = [
   [
     'video sandboxing by default in splits: set in Settings, a split’s tab has it (ticked in its menu) and its page’s full screen fills only its pane, where a tab out of a split doesn’t; unticked for one tab, that one doesn’t, and ticked again it goes with the default; set off, none does',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const url = '` + SIGN_IN + `/fullscreen';
+     const url = '` +
+      SIGN_IN +
+      `/fullscreen';
      const tab = s.newTopTab();
      const group = s.groupForTab(tab.id);
      const title = () => tab.gtab.linkedBrowser.contentTitle;
@@ -167,7 +171,9 @@ module.exports = [
   ],
   [
     'picture-in-picture: a video’s menu offers it, and it opens in a window of its own; its tab’s menu offers to take it out of it, and to put it back in',
-    `const url = '` + SIGN_IN + `/pip-video';
+    `const url = '` +
+      SIGN_IN +
+      `/pip-video';
      const tab = s.newTopTab();
      s.load(tab, url);
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
@@ -210,7 +216,9 @@ module.exports = [
      expect(pickArtwork([{ src: 'https://a.example/512.png', sizes: '512x512' }, { src: 'https://a.example/96.png', sizes: '96x96' }, { src: 'https://a.example/48.png', sizes: '48x48' }]) === 'https://a.example/96.png', 'not the smallest at least 96 across');
      expect(pickArtwork([{ src: 'https://a.example/32.png', sizes: '32x32' }, { src: 'https://a.example/64.png', sizes: '64x64' }]) === 'https://a.example/64.png', 'not the largest of those too small');
      expect(pickArtwork([{ src: 'jar:file:///C:/omni.ja!/defaultFavicon.svg', sizes: '' }]) === null, 'Firefox’s own stand-in taken for artwork');
-     const url = '` + SIGN_IN + `/media-session';
+     const url = '` +
+      SIGN_IN +
+      `/media-session';
      const button = s.shellView.frame.contentDocument.getElementById('media');
      const AUTOPLAY = 'media.autoplay.default';
      const hadAutoplay = Services.prefs.prefHasUserValue(AUTOPLAY) ? Services.prefs.getIntPref(AUTOPLAY) : null;
@@ -311,7 +319,9 @@ module.exports = [
     `const { Settings } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Settings.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const media = Mosaic.media;
-     const url = '` + SIGN_IN + `/media-session';
+     const url = '` +
+      SIGN_IN +
+      `/media-session';
      const button = s.shellView.frame.contentDocument.getElementById('media');
      const rail = s.sidebarView.frame.contentDocument;
      const AUTOPLAY = 'media.autoplay.default';
@@ -376,7 +386,9 @@ module.exports = [
     `const { PipPlayer } = ChromeUtils.importESModule('chrome://mosaic/content/modules/PipPlayer.sys.mjs');
      const { PictureInPicture } = ChromeUtils.importESModule('moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs');
      const PLAYER = 'chrome://global/content/pictureinpicture/player.xhtml';
-     const url = '` + SIGN_IN + `/pip-video?free';
+     const url = '` +
+      SIGN_IN +
+      `/pip-video?free';
      const tab = s.newTopTab();
      s.load(tab, url);
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
@@ -473,12 +485,14 @@ module.exports = [
     `const css = await (await fetch('chrome://mosaic/content/ui/tooltip.css')).text();
      const notice = css.slice(css.indexOf('#tip.notice {'), css.indexOf('}', css.indexOf('#tip.notice {')));
      expect(notice.includes('white-space: normal') && notice.includes('overflow-wrap: anywhere') && !notice.includes('nowrap'), 'the notice doesn’t wrap: ' + notice);
-     expect(/#tip\\.notice \\.text, #tip\\.notice \\.after \\{ min-width: 0; \\}/.test(css), 'its text can’t shrink');
+     expect(/#tip\\.notice \\.text,\\s*#tip\\.notice \\.after \\{\\s*min-width: 0;\\s*\\}/.test(css), 'its text can’t shrink');
      expect(/\\.keys \\{[^}]*white-space: nowrap/.test(css), 'its keys can wrap');`,
   ],
   [
     'video sandboxing: a frame of another site’s going full screen fills only its pane, and Esc takes it out, the window as it was',
-    `const url = '` + SIGN_IN + `/fullscreen-frame';
+    `const url = '` +
+      SIGN_IN +
+      `/fullscreen-frame';
      const tab = s.newTopTab();
      const group = s.groupForTab(tab.id);
      const browser = tab.gtab.linkedBrowser;
@@ -519,7 +533,9 @@ module.exports = [
   ],
   [
     'a frame of another site’s going full screen (no video sandboxing) in a split, and out by Esc: the window as it was, the other pane showing again',
-    `const url = '` + SIGN_IN + `/fullscreen-frame';
+    `const url = '` +
+      SIGN_IN +
+      `/fullscreen-frame';
      const tab = s.newTopTab();
      const group = s.groupForTab(tab.id);
      const browser = tab.gtab.linkedBrowser;
@@ -562,8 +578,10 @@ module.exports = [
      }`,
   ],
   [
-    'audit: video sandboxing: a contained page\'s full screen leaves the window\'s request origin to another tab and still gets out; a notice says how; its frames\' later messages stay ours, a request once it\'s off doesn\'t',
-    `const url = '' + '` + SIGN_IN + `' + '/fullscreen';
+    "audit: video sandboxing: a contained page's full screen leaves the window's request origin to another tab and still gets out; a notice says how; its frames' later messages stay ours, a request once it's off doesn't",
+    `const url = '' + '` +
+      SIGN_IN +
+      `' + '/fullscreen';
      const other = s.newTopTab();
      const tab = s.newTopTab();
      const title = () => tab.gtab.linkedBrowser.contentTitle;

@@ -29,7 +29,13 @@ function bencode(v) {
   if (typeof v === 'string') return bencode(Buffer.from(v));
   if (typeof v === 'number') return Buffer.from(`i${v}e`);
   if (Array.isArray(v)) return Buffer.concat([Buffer.from('l'), ...v.map(bencode), Buffer.from('e')]);
-  return Buffer.concat([Buffer.from('d'), ...Object.keys(v).sort().flatMap((k) => [bencode(k), bencode(v[k])]), Buffer.from('e')]);
+  return Buffer.concat([
+    Buffer.from('d'),
+    ...Object.keys(v)
+      .sort()
+      .flatMap((k) => [bencode(k), bencode(v[k])]),
+    Buffer.from('e'),
+  ]);
 }
 /**
  * The .torrent for TORRENT_FILE (TORRENT_BODY its only file): private, its only
@@ -40,11 +46,32 @@ function bencode(v) {
 function testTorrent() {
   const PIECE = 16384;
   const pieces = [];
-  for (let at = 0; at < TORRENT_BODY.length; at += PIECE) pieces.push(require('node:crypto').createHash('sha1').update(TORRENT_BODY.subarray(at, at + PIECE)).digest());
-  return bencode({ info: { length: TORRENT_BODY.length, name: TORRENT_FILE, 'piece length': PIECE, pieces: Buffer.concat(pieces), private: 1 }, 'url-list': [SIGN_IN + '/webseed/'] });
+  for (let at = 0; at < TORRENT_BODY.length; at += PIECE)
+    pieces.push(
+      require('node:crypto')
+        .createHash('sha1')
+        .update(TORRENT_BODY.subarray(at, at + PIECE))
+        .digest(),
+    );
+  return bencode({
+    info: {
+      length: TORRENT_BODY.length,
+      name: TORRENT_FILE,
+      'piece length': PIECE,
+      pieces: Buffer.concat(pieces),
+      private: 1,
+    },
+    'url-list': [SIGN_IN + '/webseed/'],
+  });
 }
 
-const MULTI = { name: 'pb-multi', files: [['first.bin', 32768], ['second.bin', 49152]] };
+const MULTI = {
+  name: 'pb-multi',
+  files: [
+    ['first.bin', 32768],
+    ['second.bin', 49152],
+  ],
+};
 /**
  * What's in MULTI's file number `index`: as long as MULTI says, every byte
  * `index + 1`.
@@ -63,8 +90,23 @@ function testMultiTorrent() {
   const PIECE = 16384;
   const all = Buffer.concat(MULTI.files.map((_, i) => multiBody(i)));
   const pieces = [];
-  for (let at = 0; at < all.length; at += PIECE) pieces.push(require('node:crypto').createHash('sha1').update(all.subarray(at, at + PIECE)).digest());
-  return bencode({ info: { files: MULTI.files.map(([name, length]) => ({ length, path: [name] })), name: MULTI.name, 'piece length': PIECE, pieces: Buffer.concat(pieces), private: 1 }, 'url-list': [SIGN_IN + '/webseed/'] });
+  for (let at = 0; at < all.length; at += PIECE)
+    pieces.push(
+      require('node:crypto')
+        .createHash('sha1')
+        .update(all.subarray(at, at + PIECE))
+        .digest(),
+    );
+  return bencode({
+    info: {
+      files: MULTI.files.map(([name, length]) => ({ length, path: [name] })),
+      name: MULTI.name,
+      'piece length': PIECE,
+      pieces: Buffer.concat(pieces),
+      private: 1,
+    },
+    'url-list': [SIGN_IN + '/webseed/'],
+  });
 }
 
 /**
@@ -194,14 +236,22 @@ const DIALOGS_SCRIPT = [
  *   listening (127.0.0.1:2830)
  */
 function serveSignIn() {
-  const page = (body) => '<!doctype html><meta charset="utf-8"><title>Sign in</title><link rel="apple-touch-icon" sizes="192x192" href="/touch-192.png"><body>' + body + '</body>';
-  const icons = { '/touch-192.png': testPng(192, [40, 120, 220, 255]), '/apple-touch-icon.png': testPng(180, [220, 60, 60, 255]), '/favicon.ico': testPng(16, [20, 160, 80, 255]) };
+  const page = (body) =>
+    '<!doctype html><meta charset="utf-8"><title>Sign in</title><link rel="apple-touch-icon" sizes="192x192" href="/touch-192.png"><body>' +
+    body +
+    '</body>';
+  const icons = {
+    '/touch-192.png': testPng(192, [40, 120, 220, 255]),
+    '/apple-touch-icon.png': testPng(180, [220, 60, 60, 255]),
+    '/favicon.ico': testPng(16, [20, 160, 80, 255]),
+  };
   let listVersion = 1;
   const parts = {}; // (what each /parts page and frame last said, and how often: key:role -> { count, info })
   let insideAsked = 0; // (how many times /pb-list-inside was asked for)
   const server = http.createServer((request, response) => {
     // (Asked as a proxy would be, for a list "on the internet": the redirected list's check.)
-    if (request.url.startsWith('http://pb-list.example/')) request.url = request.url.slice('http://pb-list.example'.length);
+    if (request.url.startsWith('http://pb-list.example/'))
+      request.url = request.url.slice('http://pb-list.example'.length);
     // The redirected list's check: a list that sends on to one on this
     // computer (/pb-list-inside, which counts how often it's asked for:
     // /pb-list-inside-asked says).
@@ -234,16 +284,34 @@ function serveSignIn() {
       const parts = [];
       request.on('data', (part) => parts.push(part));
       request.on('end', () => {
-        if (request.url.startsWith('/pb-dns-none') || request.headers['content-type'] !== 'application/dns-message' || request.headers.cookie) return response.writeHead(400).end();
+        if (
+          request.url.startsWith('/pb-dns-none') ||
+          request.headers['content-type'] !== 'application/dns-message' ||
+          request.headers.cookie
+        )
+          return response.writeHead(400).end();
         const asked = Buffer.concat(parts);
         const head = Buffer.from(asked.subarray(0, 12));
-        const refused = asked.includes('dnssec-failed') && (request.url.startsWith('/pb-dns-fails') || (request.url.startsWith('/pb-dns-sometimes') && dnsAsked++ % 2 === 0) || (request.url.startsWith('/pb-dns-checks') && !(asked[3] & 0x10)));
+        const refused =
+          asked.includes('dnssec-failed') &&
+          (request.url.startsWith('/pb-dns-fails') ||
+            (request.url.startsWith('/pb-dns-sometimes') && dnsAsked++ % 2 === 0) ||
+            (request.url.startsWith('/pb-dns-checks') && !(asked[3] & 0x10)));
         head[2] = 0x81;
         head[3] = refused ? 0x82 : 0x80;
         head[7] = refused ? 0 : 1;
-        if (refused) return response.writeHead(200, { 'content-type': 'application/dns-message' }).end(Buffer.concat([head, asked.subarray(12)]));
+        if (refused)
+          return response
+            .writeHead(200, { 'content-type': 'application/dns-message' })
+            .end(Buffer.concat([head, asked.subarray(12)]));
         response.writeHead(200, { 'content-type': 'application/dns-message' });
-        return response.end(Buffer.concat([head, asked.subarray(12), Buffer.from([0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 1])]));
+        return response.end(
+          Buffer.concat([
+            head,
+            asked.subarray(12),
+            Buffer.from([0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 1]),
+          ]),
+        );
       });
       return;
     }
@@ -253,7 +321,11 @@ function serveSignIn() {
     if (request.url.startsWith('/pb-gaming-file')) {
       const chunk = Buffer.alloc(64 * 1024, 1);
       let left = 128;
-      response.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': chunk.length * left, 'Content-Disposition': 'attachment; filename="pb-gaming.bin"' });
+      response.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': chunk.length * left,
+        'Content-Disposition': 'attachment; filename="pb-gaming.bin"',
+      });
       const timer = setInterval(() => {
         if (response.destroyed || left <= 0) {
           clearInterval(timer);
@@ -277,26 +349,53 @@ function serveSignIn() {
     if (request.url.startsWith('/pb-fp')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const sent = JSON.stringify({ dnt: request.headers.dnt ?? null, gpc: request.headers['sec-gpc'] ?? null });
-      return response.end('<!doctype html><meta charset="utf-8"><title>loading</title><script>const said = ' + sent + ';\n' + FP_SCRIPT + '</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script>const said = ' +
+          sent +
+          ';\n' +
+          FP_SCRIPT +
+          '</script>',
+      );
     }
     // (The embedded player's: a page of frames on another site, each saying
     // in a message to the page the Referer it was sent, gathered in its title.)
     if (request.url.startsWith('/pb-embedder')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const other = 'http://localhost:' + SIGN_IN_PORT;
-      return response.end('<!doctype html><meta charset="utf-8"><title>loading</title><script>const got = {}; addEventListener("message", (e) => { got[e.data.name] = e.data.referer; if (Object.keys(got).length === 3) document.title = "frames:" + JSON.stringify(got); });</script><iframe src="' + other + '/pb-embed/player"></iframe><iframe src="' + other + '/pb-frame/other"></iframe><iframe referrerpolicy="no-referrer" src="' + other + '/pb-embed/asked"></iframe>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script>const got = {}; addEventListener("message", (e) => { got[e.data.name] = e.data.referer; if (Object.keys(got).length === 3) document.title = "frames:" + JSON.stringify(got); });</script><iframe src="' +
+          other +
+          '/pb-embed/player"></iframe><iframe src="' +
+          other +
+          '/pb-frame/other"></iframe><iframe referrerpolicy="no-referrer" src="' +
+          other +
+          '/pb-embed/asked"></iframe>',
+      );
     }
     if (request.url.startsWith('/pb-embed/') || request.url.startsWith('/pb-frame/')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      const said = JSON.stringify({ name: request.url.split('/')[2].split('?')[0], referer: request.headers.referer ?? 'none' });
-      return response.end('<!doctype html><meta charset="utf-8"><script>parent.postMessage(' + said + ', "*");</script>');
+      const said = JSON.stringify({
+        name: request.url.split('/')[2].split('?')[0],
+        referer: request.headers.referer ?? 'none',
+      });
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><script>parent.postMessage(' + said + ', "*");</script>',
+      );
     }
     // (A site's own server under another name: a page that fetches from it,
     // and from another of that name's, each saying the Referer it was sent.)
     if (request.url.startsWith('/pb-own-server-page')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const other = 'http://localhost:' + SIGN_IN_PORT;
-      return response.end('<!doctype html><meta charset="utf-8"><title>loading</title><script>const said = (url, init) => fetch(url, init).then((r) => r.text(), () => "failed"); Promise.all([said("' + other + '/pb-own-server/video"), said("' + other + '/pb-elsewhere/video"), said("' + other + '/pb-own-server/asked", { referrerPolicy: "no-referrer" })]).then(([own, other, asked]) => { document.title = "fetched:" + JSON.stringify({ own, other, asked }); });</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script>const said = (url, init) => fetch(url, init).then((r) => r.text(), () => "failed"); Promise.all([said("' +
+          other +
+          '/pb-own-server/video"), said("' +
+          other +
+          '/pb-elsewhere/video"), said("' +
+          other +
+          '/pb-own-server/asked", { referrerPolicy: "no-referrer" })]).then(([own, other, asked]) => { document.title = "fetched:" + JSON.stringify({ own, other, asked }); });</script>',
+      );
     }
     if (request.url.startsWith('/pb-own-server/') || request.url.startsWith('/pb-elsewhere/')) {
       response.setHeader('Content-Type', 'text/plain');
@@ -306,7 +405,11 @@ function serveSignIn() {
     if (request.url.startsWith('/pb-referrer')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const sent = encodeURIComponent(request.headers.referer ?? 'none');
-      return response.end('<!doctype html><meta charset="utf-8"><title>loading</title><script>document.title = "referrer:" + decodeURIComponent("' + sent + '") + "|" + document.referrer;</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script>document.title = "referrer:" + decodeURIComponent("' +
+          sent +
+          '") + "|" + document.referrer;</script>',
+      );
     }
     // (Scriptlets': a page whose own rules let only its own script run, which
     // says at once what scriptlets changed: in an object it makes, as YouTube
@@ -315,13 +418,21 @@ function serveSignIn() {
     // Max-Age and by Expires, and deleting one; its page setting one itself.)
     if (request.url.startsWith('/pb-session-cookies')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      response.setHeader('Set-Cookie', ['pbAge=1; Max-Age=3600; Path=/', 'pbDate=1; Expires=' + new Date(Date.now() + 86400000).toUTCString() + '; Path=/', 'pbGone=1; Max-Age=0; Path=/']);
-      return response.end('<!doctype html><meta charset="utf-8"><title>loading</title><script>document.cookie = "pbScript=1; max-age=3600; path=/"; document.title = "cookies:" + document.cookie.split("; ").sort().join(",");</script>');
+      response.setHeader('Set-Cookie', [
+        'pbAge=1; Max-Age=3600; Path=/',
+        'pbDate=1; Expires=' + new Date(Date.now() + 86400000).toUTCString() + '; Path=/',
+        'pbGone=1; Max-Age=0; Path=/',
+      ]);
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script>document.cookie = "pbScript=1; max-age=3600; path=/"; document.title = "cookies:" + document.cookie.split("; ").sort().join(",");</script>',
+      );
     }
     if (request.url.startsWith('/pb-scriptlets')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       response.setHeader('Content-Security-Policy', "script-src 'nonce-pbscriptlets'");
-      return response.end('<!doctype html><meta charset="utf-8"><title>loading</title><script nonce="pbscriptlets">window.pbPlayer = { adPlacements: [1], videoDetails: { id: "v" } }; const parsed = JSON.parse(\'{"adSlots":[1],"kept":1}\'); document.title = "scriptlets:ads=" + typeof pbPlayer.adPlacements + ",video=" + typeof pbPlayer.videoDetails + ",slots=" + ("adSlots" in parsed) + ",kept=" + parsed.kept;</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script nonce="pbscriptlets">window.pbPlayer = { adPlacements: [1], videoDetails: { id: "v" } }; const parsed = JSON.parse(\'{"adSlots":[1],"kept":1}\'); document.title = "scriptlets:ads=" + typeof pbPlayer.adPlacements + ",video=" + typeof pbPlayer.videoDetails + ",slots=" + ("adSlots" in parsed) + ",kept=" + parsed.kept;</script>',
+      );
     }
     // (The page's own parts' check: /parts, with a frame of another site's
     // and a sandboxed one in it, each saying what it finds of itself to
@@ -344,20 +455,37 @@ function serveSignIn() {
     if (request.url.startsWith('/parts')) {
       const query = new URL(request.url, SIGN_IN).searchParams;
       const key = encodeURIComponent(query.get('key') ?? '');
-      const frames = query.get('role') ? '' : '<iframe src="' + SIGN_IN.replace('127.0.0.1', 'localhost') + '/parts?key=' + key + '&role=frame"></iframe><iframe sandbox="allow-scripts" src="/parts?key=' + key + '&role=boxed"></iframe>';
+      const frames = query.get('role')
+        ? ''
+        : '<iframe src="' +
+          SIGN_IN.replace('127.0.0.1', 'localhost') +
+          '/parts?key=' +
+          key +
+          '&role=frame"></iframe><iframe sandbox="allow-scripts" src="/parts?key=' +
+          key +
+          '&role=boxed"></iframe>';
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><meta charset="utf-8"><title>parts</title><body><audio id="a" src="/tone.wav"></audio>' + frames + '<script>' + PARTS_SCRIPT + '</script></body>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>parts</title><body><audio id="a" src="/tone.wav"></audio>' +
+          frames +
+          '<script>' +
+          PARTS_SCRIPT +
+          '</script></body>',
+      );
     }
     // (The page dialogs' check: a page asking with alert(), confirm() and
     // prompt(), or asking to be stayed on, as its address's #... says; and
     // a page that needs a username and password, HTTP's own.)
     if (request.url.startsWith('/dialogs')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><meta charset="utf-8"><title>dialogs</title><script>' + DIALOGS_SCRIPT + '</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>dialogs</title><script>' + DIALOGS_SCRIPT + '</script>',
+      );
     }
     if (request.url.startsWith('/auth')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      if (request.headers.authorization === 'Basic ' + Buffer.from('pb:secret-word').toString('base64')) return response.end('<!doctype html><title>auth:ok</title>');
+      if (request.headers.authorization === 'Basic ' + Buffer.from('pb:secret-word').toString('base64'))
+        return response.end('<!doctype html><title>auth:ok</title>');
       response.statusCode = 401;
       response.setHeader('WWW-Authenticate', 'Basic realm="pb"');
       return response.end('<!doctype html><title>auth:no</title>');
@@ -365,7 +493,11 @@ function serveSignIn() {
     // (The contained full screen's check: /fullscreen in a frame of another site's.)
     if (request.url.startsWith('/fullscreen-frame')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><meta charset="utf-8"><title>fs:off</title><style>body { margin: 0; } iframe { border: 0; width: 420px; height: 300px; display: block; }</style><iframe allow="fullscreen" allowfullscreen src="' + SIGN_IN.replace('127.0.0.1', 'localhost') + '/fullscreen"></iframe><script>document.addEventListener("fullscreenchange", () => (document.title = document.fullscreenElement ? "fs:on" : "fs:off"));</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>fs:off</title><style>body { margin: 0; } iframe { border: 0; width: 420px; height: 300px; display: block; }</style><iframe allow="fullscreen" allowfullscreen src="' +
+          SIGN_IN.replace('127.0.0.1', 'localhost') +
+          '/fullscreen"></iframe><script>document.addEventListener("fullscreenchange", () => (document.title = document.fullscreenElement ? "fs:on" : "fs:off"));</script>',
+      );
     }
     // (Ad blocking's: a page whose title says what's shown, loaded and
     // clicked on it (/adblock); its pictures; and a filter list, its second
@@ -377,7 +509,11 @@ function serveSignIn() {
     }
     if (request.url.startsWith('/pb-slow-download.bin')) {
       // (A download that keeps coming, a little at a time, until it's cancelled.)
-      response.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': String(64 * 1024 * 1024), 'Content-Disposition': 'attachment; filename="pb-slow-download.bin"' });
+      response.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': String(64 * 1024 * 1024),
+        'Content-Disposition': 'attachment; filename="pb-slow-download.bin"',
+      });
       response.write(Buffer.alloc(64 * 1024));
       const timer = setInterval(() => response.write(Buffer.alloc(16 * 1024)), 100);
       const stop = () => clearInterval(timer);
@@ -396,7 +532,13 @@ function serveSignIn() {
         response.statusCode = 304;
         return response.end();
       }
-      return response.end('! Title: PB test list\n! Version: ' + listVersion + '\n||127.0.0.1^*/pb-listed.png\n||127.0.0.1^*/pb-v' + listVersion + '.png\n');
+      return response.end(
+        '! Title: PB test list\n! Version: ' +
+          listVersion +
+          '\n||127.0.0.1^*/pb-listed.png\n||127.0.0.1^*/pb-v' +
+          listVersion +
+          '.png\n',
+      );
     }
     if (request.url.startsWith('/pb-list-bump')) {
       listVersion++;
@@ -415,7 +557,14 @@ function serveSignIn() {
     // signed by a key the browser doesn't take; /release-relabeled, tagged
     // newer than the version signed; /release-unsigned, no signature.
     const kind = /^\/(?:release-|SHA256SUMS(?:\.sig)?\?)(\w+)/.exec(request.url)?.[1] ?? '';
-    const sumsText = 'version 999.0\n' + (kind === 'bad' ? '0'.repeat(64) : require('node:crypto').createHash('sha256').update(FAKE_INSTALLER_BODY).digest('hex')) + '  ' + FAKE_INSTALLER + '\n';
+    const sumsText =
+      'version 999.0\n' +
+      (kind === 'bad'
+        ? '0'.repeat(64)
+        : require('node:crypto').createHash('sha256').update(FAKE_INSTALLER_BODY).digest('hex')) +
+      '  ' +
+      FAKE_INSTALLER +
+      '\n';
     // Every release, as GitHub's API lists them (the About section's
     // changelog's test): out of order, with a draft, a pre-release and a tag
     // that isn't a version to leave out, and one whose notes try HTML, a
@@ -426,27 +575,54 @@ function serveSignIn() {
     }
     if (request.url.startsWith('/releases-list')) {
       const mine = new URL(request.url, SIGN_IN).searchParams.get('mine') || '0.7';
-      const notes = (version, extra = '') => 'Mosaic Browser: what every release says first.\n\n> **Experimental** release.\n\n## New in ' + version + '\n\n- **Bold** thing with `code` and a [link](https://github.com/Mosaic-Browser/mosaic-browser/releases) and [another](https://example.org/changelog).\n  - a point under it\n- another\n' + extra + '\n## Installing\n\nRun the installer.\n\n## Known limits\n\n- some limits\n';
+      const notes = (version, extra = '') =>
+        'Mosaic Browser: what every release says first.\n\n> **Experimental** release.\n\n## New in ' +
+        version +
+        '\n\n- **Bold** thing with `code` and a [link](https://github.com/Mosaic-Browser/mosaic-browser/releases) and [another](https://example.org/changelog).\n  - a point under it\n- another\n' +
+        extra +
+        '\n## Installing\n\nRun the installer.\n\n## Known limits\n\n- some limits\n';
       const ours = 'https://github.com/Mosaic-Browser/mosaic-browser/releases/tag/v';
       response.setHeader('Content-Type', 'application/json');
-      return response.end(JSON.stringify([
-        { tag_name: 'v' + mine, published_at: '2026-11-06T16:16:43Z', html_url: ours + mine, body: notes(mine) },
-        { tag_name: 'v999.0', published_at: '2026-12-01T00:00:00Z', html_url: 'https://elsewhere.example/v999.0', body: notes('999.0', '\nTried: <img src=x onerror="document.title=1"> and [run](javascript:document.title=2) and <script>document.title=3</script>\n') },
-        { tag_name: 'v999.1', published_at: '2026-12-02T00:00:00Z', html_url: ours + '999.1', body: notes('999.1') },
-        { tag_name: 'v0.0.1', published_at: '2026-01-01T00:00:00Z', html_url: ours + '0.0.1', body: notes('0.0.1') },
-        { tag_name: 'v999.9', draft: true, body: 'a draft' },
-        { tag_name: 'v999.8b', prerelease: true, body: 'a pre-release' },
-        { tag_name: 'nightly', body: 'not a version' },
-      ]));
+      return response.end(
+        JSON.stringify([
+          { tag_name: 'v' + mine, published_at: '2026-11-06T16:16:43Z', html_url: ours + mine, body: notes(mine) },
+          {
+            tag_name: 'v999.0',
+            published_at: '2026-12-01T00:00:00Z',
+            html_url: 'https://elsewhere.example/v999.0',
+            body: notes(
+              '999.0',
+              '\nTried: <img src=x onerror="document.title=1"> and [run](javascript:document.title=2) and <script>document.title=3</script>\n',
+            ),
+          },
+          { tag_name: 'v999.1', published_at: '2026-12-02T00:00:00Z', html_url: ours + '999.1', body: notes('999.1') },
+          { tag_name: 'v0.0.1', published_at: '2026-01-01T00:00:00Z', html_url: ours + '0.0.1', body: notes('0.0.1') },
+          { tag_name: 'v999.9', draft: true, body: 'a draft' },
+          { tag_name: 'v999.8b', prerelease: true, body: 'a pre-release' },
+          { tag_name: 'nightly', body: 'not a version' },
+        ]),
+      );
     }
     if (request.url.startsWith('/release')) {
       response.setHeader('Content-Type', 'application/json');
-      const assets = [{ name: FAKE_INSTALLER, size: FAKE_INSTALLER_BODY.length, browser_download_url: SIGN_IN + '/installer.exe' }, { name: 'SHA256SUMS', browser_download_url: SIGN_IN + '/SHA256SUMS?' + (kind || 'good') }];
-      if (kind !== 'unsigned') assets.push({ name: 'SHA256SUMS.sig', browser_download_url: SIGN_IN + '/SHA256SUMS.sig?' + (kind || 'good') });
-      return response.end(JSON.stringify({ tag_name: kind === 'relabeled' ? 'v999.1' : 'v999.0', html_url: SIGN_IN + '/releases', assets }));
+      const assets = [
+        { name: FAKE_INSTALLER, size: FAKE_INSTALLER_BODY.length, browser_download_url: SIGN_IN + '/installer.exe' },
+        { name: 'SHA256SUMS', browser_download_url: SIGN_IN + '/SHA256SUMS?' + (kind || 'good') },
+      ];
+      if (kind !== 'unsigned')
+        assets.push({ name: 'SHA256SUMS.sig', browser_download_url: SIGN_IN + '/SHA256SUMS.sig?' + (kind || 'good') });
+      return response.end(
+        JSON.stringify({
+          tag_name: kind === 'relabeled' ? 'v999.1' : 'v999.0',
+          html_url: SIGN_IN + '/releases',
+          assets,
+        }),
+      );
     }
     if (request.url.startsWith('/bomb-list')) {
-      globalThis.bombList ??= require('node:zlib').gzipSync(Buffer.from('! Title: bomb\n' + '||bomb.example^\n'.repeat(2500000)));
+      globalThis.bombList ??= require('node:zlib').gzipSync(
+        Buffer.from('! Title: bomb\n' + '||bomb.example^\n'.repeat(2500000)),
+      );
       response.setHeader('Content-Type', 'text/plain');
       response.setHeader('Content-Encoding', 'gzip');
       return response.end(globalThis.bombList);
@@ -458,7 +634,9 @@ function serveSignIn() {
     if (request.url.startsWith('/SHA256SUMS.sig')) {
       response.setHeader('Content-Type', 'text/plain');
       const by = kind === 'forged' ? NOT_SIGNER : SIGNER;
-      return response.end(require('node:crypto').sign(null, Buffer.from(sumsText), by.privateKey).toString('base64') + '\n');
+      return response.end(
+        require('node:crypto').sign(null, Buffer.from(sumsText), by.privateKey).toString('base64') + '\n',
+      );
     }
     if (request.url.startsWith('/SHA256SUMS')) {
       response.setHeader('Content-Type', 'text/plain');
@@ -499,20 +677,24 @@ function serveSignIn() {
     // count it: its tab's menu).
     if (request.url.startsWith('/pip-video')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><title>Video</title><style>body { margin: 0; } video { position: fixed; left: 0; width: 480px; height: 270px; background: #123; }</style>' +
-        '<video id="drawn" autoplay muted style="top: 0"></video><video src="/tone.wav" controls style="top: 300px"></video><canvas width="160" height="90" hidden></canvas>' +
-        '<script>const c = document.querySelector("canvas"); const g = c.getContext("2d"); let n = 0; setInterval(() => { g.fillStyle = n++ % 2 ? "#3a7" : "#37a"; g.fillRect(0, 0, 160, 90); }, 100); document.getElementById("drawn").srcObject = c.captureStream(10);</script>');
+      return response.end(
+        '<!doctype html><title>Video</title><style>body { margin: 0; } video { position: fixed; left: 0; width: 480px; height: 270px; background: #123; }</style>' +
+          '<video id="drawn" autoplay muted style="top: 0"></video><video src="/tone.wav" controls style="top: 300px"></video><canvas width="160" height="90" hidden></canvas>' +
+          '<script>const c = document.querySelector("canvas"); const g = c.getContext("2d"); let n = 0; setInterval(() => { g.fillStyle = n++ % 2 ? "#3a7" : "#37a"; g.fillRect(0, 0, 160, 90); }, 100); document.getElementById("drawn").srcObject = c.captureStream(10);</script>',
+      );
     }
     // The media controls' check: a page playing a minute of a tone, again
     // and again, its media session naming it (with artwork, and previous
     // and next, each said in its title, as is where a seek lands).
     if (request.url.startsWith('/media-session')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><meta charset="utf-8"><title>Media</title><audio src="/tone.wav" loop autoplay></audio><script>' +
-        'const a = document.querySelector("audio"); a.addEventListener("seeked", () => (document.title = "at:" + Math.round(a.currentTime)));' +
-        'navigator.mediaSession.metadata = new MediaMetadata({ title: "Test track", artist: "Test artist", artwork: [{ src: "/touch-192.png", sizes: "192x192", type: "image/png" }, { src: "/favicon.ico", sizes: "16x16", type: "image/png" }] });' +
-        'navigator.mediaSession.setActionHandler("nexttrack", () => (document.title = "next"));' +
-        'navigator.mediaSession.setActionHandler("previoustrack", () => (document.title = "previous"));</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>Media</title><audio src="/tone.wav" loop autoplay></audio><script>' +
+          'const a = document.querySelector("audio"); a.addEventListener("seeked", () => (document.title = "at:" + Math.round(a.currentTime)));' +
+          'navigator.mediaSession.metadata = new MediaMetadata({ title: "Test track", artist: "Test artist", artwork: [{ src: "/touch-192.png", sizes: "192x192", type: "image/png" }, { src: "/favicon.ico", sizes: "16x16", type: "image/png" }] });' +
+          'navigator.mediaSession.setActionHandler("nexttrack", () => (document.title = "next"));' +
+          'navigator.mediaSession.setActionHandler("previoustrack", () => (document.title = "previous"));</script>',
+      );
     }
     // The pictures-as-pages check: a picture whose host, asked for a page,
     // sends it on to another page (as Reddit's send theirs to their viewer).
@@ -530,9 +712,11 @@ function serveSignIn() {
     // way down.
     if (request.url.startsWith('/drops-anywhere')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><meta charset="utf-8"><title>Drops</title><style>html, body { margin: 0; height: 100%; } #list { position: fixed; left: 0; top: 40%; width: 15%; height: 20%; background: #ddd; }</style><div id="list">Its own</div><script>' +
-        'for (const type of ["dragover", "drop"]) document.addEventListener(type, (e) => e.preventDefault());' +
-        'document.getElementById("list").addEventListener("dragover", (e) => e.preventDefault());</script>');
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>Drops</title><style>html, body { margin: 0; height: 100%; } #list { position: fixed; left: 0; top: 40%; width: 15%; height: 20%; background: #ddd; }</style><div id="list">Its own</div><script>' +
+          'for (const type of ["dragover", "drop"]) document.addEventListener(type, (e) => e.preventDefault());' +
+          'document.getElementById("list").addEventListener("dragover", (e) => e.preventDefault());</script>',
+      );
     }
     if (request.url.startsWith('/tone.wav')) {
       const rate = 8000;
@@ -558,11 +742,15 @@ function serveSignIn() {
     // for), and the pop-up's page, telling its opener it's there.
     if (request.url.startsWith('/popup-opener')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><title>Opener</title><style>button { position: fixed; inset: 0; width: 100%; height: 100%; }</style><button onclick="window.open(\'/popup-page\', \'pb\', \'popup,width=420,height=380\')">Sign in</button><script>addEventListener("message", (e) => { document.title = "got " + e.data; });</script>');
+      return response.end(
+        '<!doctype html><title>Opener</title><style>button { position: fixed; inset: 0; width: 100%; height: 100%; }</style><button onclick="window.open(\'/popup-page\', \'pb\', \'popup,width=420,height=380\')">Sign in</button><script>addEventListener("message", (e) => { document.title = "got " + e.data; });</script>',
+      );
     }
     if (request.url.startsWith('/popup-page')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><title>Sign in</title><p>Choose an account</p><script>if (window.opener) window.opener.postMessage("hello", "*");</script>');
+      return response.end(
+        '<!doctype html><title>Sign in</title><p>Choose an account</p><script>if (window.opener) window.opener.postMessage("hello", "*");</script>',
+      );
     }
     // The sign-in prompt's check: a page that says it's dark (as x.com
     // does), or a light one that says nothing, and in it a frame from another site (localhost) like Google's
@@ -570,24 +758,50 @@ function serveSignIn() {
     if (request.url.startsWith('/gsi-host')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const light = request.url.includes('?light');
-      return response.end('<!doctype html>' + (light ? '' : '<meta name="color-scheme" content="light dark">') + '<style>html, body { margin: 0; background: ' + (light ? '#fff' : '#000') + '; } iframe { border: 0; width: 320px; height: 170px; display: block; }</style><iframe src="' + SIGN_IN.replace('127.0.0.1', 'localhost') + '/gsi/iframe/select"></iframe>');
+      return response.end(
+        '<!doctype html>' +
+          (light ? '' : '<meta name="color-scheme" content="light dark">') +
+          '<style>html, body { margin: 0; background: ' +
+          (light ? '#fff' : '#000') +
+          '; } iframe { border: 0; width: 320px; height: 170px; display: block; }</style><iframe src="' +
+          SIGN_IN.replace('127.0.0.1', 'localhost') +
+          '/gsi/iframe/select"></iframe>',
+      );
     }
     if (request.url.startsWith('/gsi/iframe/select')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return response.end('<!doctype html><style>html, body { margin: 0; background: transparent; } .card { position: absolute; inset: 20px; border-radius: 24px; background: #fff; } @media (prefers-color-scheme: dark) { .card { background: #202124; } }</style><div class="card"></div>');
+      return response.end(
+        '<!doctype html><style>html, body { margin: 0; background: transparent; } .card { position: absolute; inset: 20px; border-radius: 24px; background: #fff; } @media (prefers-color-scheme: dark) { .card { background: #202124; } }</style><div class="card"></div>',
+      );
     }
     if (request.url.startsWith('/test.torrent')) {
       response.setHeader('Content-Type', 'application/x-bittorrent');
       response.setHeader('Content-Disposition', 'attachment; filename="pb-test.torrent"');
       return response.end(testTorrent());
     }
-    if (request.url.startsWith('/magnet')) return response.end(page('<a id="m" href="magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&amp;dn=pb-magnet" style="display: block; width: 200px; height: 40px">a magnet</a>'));
+    if (request.url.startsWith('/magnet'))
+      return response.end(
+        page(
+          '<a id="m" href="magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&amp;dn=pb-magnet" style="display: block; width: 200px; height: 40px">a magnet</a>',
+        ),
+      );
     if (request.url.startsWith('/card')) {
       const field = (id, ac) => '<input id="' + id + '" name="' + id + '" autocomplete="' + ac + '">';
-      return response.end(page('<form id="f" action="/done" method="post">' + field('ccname', 'cc-name') + field('ccnumber', 'cc-number') + field('ccmonth', 'cc-exp-month') + field('ccyear', 'cc-exp-year') + '<button id="go">Pay</button></form>'));
+      return response.end(
+        page(
+          '<form id="f" action="/done" method="post">' +
+            field('ccname', 'cc-name') +
+            field('ccnumber', 'cc-number') +
+            field('ccmonth', 'cc-exp-month') +
+            field('ccyear', 'cc-exp-year') +
+            '<button id="go">Pay</button></form>',
+        ),
+      );
     }
     // (/login?report: what's in its fields, in its title, for the browser to read.)
-    const report = request.url.includes('report') ? "<script>setInterval(() => { document.title = 'fields:' + document.getElementById('user').value + '|' + document.getElementById('pass').value; }, 100);</script>" : '';
+    const report = request.url.includes('report')
+      ? "<script>setInterval(() => { document.title = 'fields:' + document.getElementById('user').value + '|' + document.getElementById('pass').value; }, 100);</script>"
+      : '';
     if (request.url.startsWith('/adblock-doc')) return response.end(page('<p>A page a filter says not to open.</p>'));
     // (Procedural filters': posts, whose title says which show; with
     // ?later, one added and one's text changed as it goes.)
@@ -628,24 +842,42 @@ function serveSignIn() {
     // going to #go), and a click on it out; in its title whether it's full
     // screen, the page's size and the box's.)
     if (request.url.startsWith('/fullscreen')) {
-      return response.end(page('<div id="box" style="width: 200px; height: 100px; background: #345"></div><button id="go" style="display: block; width: 200px; height: 40px">Full screen</button><script>const box = document.getElementById("box"); document.getElementById("go").addEventListener("click", () => box.requestFullscreen()); const go = () => location.hash === "#go" && box.requestFullscreen().catch(() => {}); addEventListener("hashchange", go); go(); box.addEventListener("click", () => document.fullscreenElement && document.exitFullscreen()); document.addEventListener("fullscreenchange", () => (document.title = document.fullscreenElement ? "fs:on:" + innerWidth + "x" + innerHeight + ":" + box.clientWidth + "x" + box.clientHeight : "fs:off"));</script>'));
+      return response.end(
+        page(
+          '<div id="box" style="width: 200px; height: 100px; background: #345"></div><button id="go" style="display: block; width: 200px; height: 40px">Full screen</button><script>const box = document.getElementById("box"); document.getElementById("go").addEventListener("click", () => box.requestFullscreen()); const go = () => location.hash === "#go" && box.requestFullscreen().catch(() => {}); addEventListener("hashchange", go); go(); box.addEventListener("click", () => document.fullscreenElement && document.exitFullscreen()); document.addEventListener("fullscreenchange", () => (document.title = document.fullscreenElement ? "fs:on:" + innerWidth + "x" + innerHeight + ":" + box.clientWidth + "x" + box.clientHeight : "fs:off"));</script>',
+        ),
+      );
     }
     // (/otp: a site's two-factor code field, said to be one, and one only
     // named so; what's in them in the page's title, for the browser to read.)
     if (request.url.startsWith('/otp')) {
-      return response.end(page('<form><input id="said" autocomplete="one-time-code" inputmode="numeric" style="display: block; width: 200px; height: 30px"><input id="named" name="verification_code" style="display: block; width: 200px; height: 30px; margin-top: 20px"></form><script>for (const id of ["said", "named"]) document.getElementById(id).addEventListener("input", () => (document.title = id + ":" + document.getElementById(id).value));</script>'));
+      return response.end(
+        page(
+          '<form><input id="said" autocomplete="one-time-code" inputmode="numeric" style="display: block; width: 200px; height: 30px"><input id="named" name="verification_code" style="display: block; width: 200px; height: 30px; margin-top: 20px"></form><script>for (const id of ["said", "named"]) document.getElementById(id).addEventListener("input", () => (document.title = id + ":" + document.getElementById(id).value));</script>',
+        ),
+      );
     }
     // (/article: a page reader view can read: an article, long enough.)
     if (request.url.startsWith('/article')) {
-      const paragraph = '<p>Mosaic Browser keeps many pages side by side, each in a pane of its own, and rests the ones out of sight so the rest stay quick. This paragraph is here so that the page reads as an article, with enough text in it for reader view to offer itself, as it does for a real one.</p>';
+      const paragraph =
+        '<p>Mosaic Browser keeps many pages side by side, each in a pane of its own, and rests the ones out of sight so the rest stay quick. This paragraph is here so that the page reads as an article, with enough text in it for reader view to offer itself, as it does for a real one.</p>';
       return response.end(page('<article><h1>A page to read</h1>' + paragraph.repeat(12) + '</article>'));
     }
     // (/drm: a page asking for protected content, as a streaming site's does:
     // Widevine. ClearKey, Firefox's own, is had even with DRM off.)
     if (request.url.startsWith('/drm')) {
-      return response.end(page("<p>protected</p><script>navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{ initDataTypes: ['cenc'], videoCapabilities: [{ contentType: 'video/mp4; codecs=\"avc1.42E01E\"' }] }]).then(() => (document.title = 'drm:ok'), (e) => (document.title = 'drm:' + e.name));</script>"));
+      return response.end(
+        page(
+          "<p>protected</p><script>navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{ initDataTypes: ['cenc'], videoCapabilities: [{ contentType: 'video/mp4; codecs=\"avc1.42E01E\"' }] }]).then(() => (document.title = 'drm:ok'), (e) => (document.title = 'drm:' + e.name));</script>",
+        ),
+      );
     }
-    response.end(page('<form id="f" action="/done" method="post"><input id="user" name="user" autocomplete="username"><input id="pass" name="pass" type="password" autocomplete="current-password"><button id="go">Sign in</button></form>' + report));
+    response.end(
+      page(
+        '<form id="f" action="/done" method="post"><input id="user" name="user" autocomplete="username"><input id="pass" name="pass" type="password" autocomplete="current-password"><button id="go">Sign in</button></form>' +
+          report,
+      ),
+    );
   });
   return new Promise((resolve) => server.listen(SIGN_IN_PORT, '127.0.0.1', () => resolve(server)));
 }

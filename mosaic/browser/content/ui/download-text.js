@@ -17,7 +17,13 @@ const DownloadText = {
    * @returns {string}
    */
   size(bytes) {
-    const units = ['downloads-size-b', 'downloads-size-kb', 'downloads-size-mb', 'downloads-size-gb', 'downloads-size-tb'];
+    const units = [
+      'downloads-size-b',
+      'downloads-size-kb',
+      'downloads-size-mb',
+      'downloads-size-gb',
+      'downloads-size-tb',
+    ];
     if (!(bytes > 0)) return t(units[0], { size: DownloadText.number(0) });
     const at = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
     const value = bytes / 1024 ** at;
@@ -32,7 +38,11 @@ const DownloadText = {
    * @returns {string}
    */
   number(value, digits = 0) {
-    return value.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+    return value.toLocaleString(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+      useGrouping: false,
+    });
   },
 
   /**
@@ -76,13 +86,18 @@ const DownloadText = {
         return t('downloads-torrent-paused', { got });
       case 'seeding': {
         const uploaded = DownloadText.size(torrent.uploaded);
-        const seeding = torrent.upSpeed > 0 ? t('downloads-torrent-seeding-at', { uploaded, speed: DownloadText.speed(torrent.upSpeed) }) : t('downloads-torrent-seeding', { uploaded });
+        const seeding =
+          torrent.upSpeed > 0
+            ? t('downloads-torrent-seeding-at', { uploaded, speed: DownloadText.speed(torrent.upSpeed) })
+            : t('downloads-torrent-seeding', { uploaded });
         return `${seeding} · ${peers}`;
       }
       case 'failed':
         return torrent.problem ? t('downloads-failed-why', { problem: torrent.problem }) : t('downloads-failed');
       default:
-        return d.state === 'gone' ? t('downloads-torrent-gone') : t('downloads-torrent-done', { size: DownloadText.size(d.total) });
+        return d.state === 'gone'
+          ? t('downloads-torrent-gone')
+          : t('downloads-torrent-done', { size: DownloadText.size(d.total) });
     }
   },
 

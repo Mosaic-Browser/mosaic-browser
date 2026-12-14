@@ -22,9 +22,12 @@
   }
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body {
+html,
+body {
   margin: 0;
   overflow: hidden;
   background: transparent;
@@ -33,7 +36,11 @@ html, body {
 body {
   padding: var(--pad-top) var(--pad) var(--pad);
   color: var(--text);
-  font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.35 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   user-select: none;
 }
 
@@ -44,7 +51,9 @@ body {
   background: var(--panel);
   box-shadow: var(--shadow);
   overflow: hidden;
-  transition: opacity 140ms ease-out, transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition:
+    opacity 140ms ease-out,
+    transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 /* Out of sight. The main process waits for the fade (PREVIEW_HIDE_ANIMATION)
    before hiding the view. */
@@ -55,7 +64,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #card, #card.hidden { transform: none; }
+  #card,
+  #card.hidden {
+    transform: none;
+  }
 }
 
 /* A single tab: a picture of the page, then its details. */
@@ -152,7 +164,9 @@ body {
   gap: 8px;
   font-weight: 600;
 }
-.heading span:first-child { flex: 1; }
+.heading span:first-child {
+  flex: 1;
+}
 .heading .total {
   color: var(--text);
 }
@@ -202,12 +216,21 @@ body {
    say so where the memory would be. */
 .shot.asleep,
 .cell.asleep .shot,
-.cell.asleep .icon { filter: grayscale(1); opacity: 0.5; }
+.cell.asleep .icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
 .shot.hibernating,
 .cell.hibernating .shot,
-.cell.hibernating .icon { filter: grayscale(0.6); opacity: 0.7; }
+.cell.hibernating .icon {
+  filter: grayscale(0.6);
+  opacity: 0.7;
+}
 .heading .total.asleep,
-.heading .total.hibernating { color: var(--muted); font-weight: 400; }
+.heading .total.hibernating {
+  color: var(--muted);
+  font-weight: 400;
+}
 
 /* Windows' high contrast themes: its colours, and a split's panes edged. */
 @media (forced-colors) {
@@ -220,5 +243,7 @@ body {
     --accent: Highlight;
     --shadow: none;
   }
-  .cell { box-shadow: inset 0 0 0 1px CanvasText; }
+  .cell {
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
 }

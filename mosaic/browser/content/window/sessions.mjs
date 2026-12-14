@@ -19,8 +19,12 @@ const MAX_SANDBOXES = 140; // a session's sandboxes (each tab past them that's i
  * @returns {string}
  */
 function nameFor(title, count) {
-  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(String(title || t("history-session-new-tab")).slice(0, 480));
-  const first = Array.from(graphemes, (s) => s.segment).slice(0, 60).join("");
+  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
+    String(title || t("history-session-new-tab")).slice(0, 480),
+  );
+  const first = Array.from(graphemes, (s) => s.segment)
+    .slice(0, 60)
+    .join("");
   return count > 1 ? t("history-session-name", { title: first, count: count - 1 }) : first;
 }
 
@@ -65,7 +69,9 @@ export const part = {
     if (this.kind === "private" || this.kind === "tor") {
       let closedIn = null;
       try {
-        closedIn = SessionStore.getClosedTabDataForWindow(this.window).find((c) => c.closedId === id)?.state?.userContextId ?? null;
+        closedIn =
+          SessionStore.getClosedTabDataForWindow(this.window).find((c) => c.closedId === id)?.state?.userContextId ??
+          null;
       } catch {}
       if (closedIn !== null && (Number(closedIn) || 0) !== this.windowSandbox) {
         const main = this.mainShell?.({ focus: true });
@@ -123,7 +129,9 @@ export const part = {
         pinned: Boolean(group.pinned),
         workspace,
         firstWorkspace: workspace === first,
-        tabGroup: tabGroup ? { key: tabGroup.id, name: tabGroup.name, color: tabGroup.color, collapsed: Boolean(tabGroup.collapsed) } : null,
+        tabGroup: tabGroup
+          ? { key: tabGroup.id, name: tabGroup.name, color: tabGroup.color, collapsed: Boolean(tabGroup.collapsed) }
+          : null,
         panes,
       });
     }
@@ -156,10 +164,14 @@ export const part = {
     const described = this.describeWindow();
     const { count, title } = this.windowSummary(described);
     const sandboxed = described.entries.some((entry) => entry.panes.some((pane) => pane.tabs.some((t) => t.sandbox)));
-    const privateLeft = this.private || this.groups.some((group) => group.layout.tabs().some((id) => {
-      const sandbox = this.sandboxOf(this.tabs.get(id));
-      return sandbox?.private || sandbox?.tor;
-    }));
+    const privateLeft =
+      this.private ||
+      this.groups.some((group) =>
+        group.layout.tabs().some((id) => {
+          const sandbox = this.sandboxOf(this.tabs.get(id));
+          return sandbox?.private || sandbox?.tor;
+        }),
+      );
     if (!count) {
       await this.ask(
         {
@@ -174,7 +186,14 @@ export const part = {
     // (With no room for another, it says so: none is dropped for it.)
     const full = Sessions.full();
     if (full) {
-      await this.ask({ title: t("history-save-title"), text: full, buttons: [{ id: "ok", label: t("history-save-ok"), primary: true }] }, "session-full");
+      await this.ask(
+        {
+          title: t("history-save-title"),
+          text: full,
+          buttons: [{ id: "ok", label: t("history-save-ok"), primary: true }],
+        },
+        "session-full",
+      );
       return null;
     }
     let text = t("history-save-text", { count });
@@ -220,7 +239,8 @@ export const part = {
       return Promise.resolve(shell.window.delayedStartupPromise).then(() => {
         if (shell.window.closed) return;
         shell.addSession(session);
-        for (const tab of blank) shell.gBrowser.removeTab(tab.gtab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
+        for (const tab of blank)
+          shell.gBrowser.removeTab(tab.gtab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
         shell.dropEmptyWorkspaces?.(); // (its own first, if the session's weren't it)
       });
     };
@@ -248,36 +268,62 @@ export const part = {
     const open = (t, shown) => {
       // (A private tab, or one with Tor, isn't saved: one that was is a new tab.)
       const url = t.private || t.tor ? "" : t.url;
-      const userContextId = ownKind ? this.newTabSandbox() : t.sandbox && url ? sandboxFor(t.sandbox) : this.newTabSandbox();
+      const userContextId = ownKind
+        ? this.newTabSandbox()
+        : t.sandbox && url
+          ? sandboxFor(t.sandbox)
+          : this.newTabSandbox();
       if (this.kind === "tor" && url) {
         const tab = this.openTab(NEW_TAB_URL, { place: () => {}, userContextId });
         this.load(tab, url);
         return tab;
       }
-      return this.openTab(url || NEW_TAB_URL, { place: () => {}, userContextId, lazyTitle: url && !shown ? t.title || url : null });
+      return this.openTab(url || NEW_TAB_URL, {
+        place: () => {},
+        userContextId,
+        lazyTitle: url && !shown ? t.title || url : null,
+      });
     };
     // (A window's first workspace, unrenamed, saved in one language, goes
     // into this one's, named in another.)
     const first = firstWorkspace();
     const firstHere = () => this.workspaces.find((w) => w.name === first);
     const names = [...new Set(session.entries.map((entry) => entry.workspace ?? ""))];
-    const isFirst = new Set(session.entries.filter((entry) => entry.firstWorkspace).map((entry) => entry.workspace ?? ""));
-    const workspaceFor = (name) => (this.workspaces.find((w) => w.name === name) ?? (isFirst.has(name) ? firstHere() : null) ?? this.addWorkspace(name)).id;
-    const workspaces = new Map(names.length < 2 ? [[names[0] ?? "", this.activeWorkspace]] : names.map((name) => [name, workspaceFor(name)]));
+    const isFirst = new Set(
+      session.entries.filter((entry) => entry.firstWorkspace).map((entry) => entry.workspace ?? ""),
+    );
+    const workspaceFor = (name) =>
+      (
+        this.workspaces.find((w) => w.name === name) ??
+        (isFirst.has(name) ? firstHere() : null) ??
+        this.addWorkspace(name)
+      ).id;
+    const workspaces = new Map(
+      names.length < 2 ? [[names[0] ?? "", this.activeWorkspace]] : names.map((name) => [name, workspaceFor(name)]),
+    );
     const added = [];
     const tabGroups = new Map(); // a saved entry's tab group's key -> its new one's id
     for (const [at, entry] of session.entries.entries()) {
-      const created = entry.panes.map((pane) => pane.tabs.map((t, i) => open(t, at === session.active && i === pane.active)));
+      const created = entry.panes.map((pane) =>
+        pane.tabs.map((t, i) => open(t, at === session.active && i === pane.active)),
+      );
       const { layout, zones } = Layout.fromTemplate(entry.tree, (zone) => created[zone][0].id, 0);
       zones.forEach((pane, zone) => {
         pane.tabs = created[zone].map((tab) => tab.id);
         pane.active = pane.tabs[entry.panes[zone].active] ?? pane.tabs[0];
         pane.barSticky = Boolean(entry.panes[zone].sticky);
       });
-      const group = { id: `g${Mosaic.ids.group++}`, layout, workspace: workspaces.get(entry.workspace ?? "") ?? this.activeWorkspace, pinned: entry.pinned, name: layout.isSplit ? entry.name : null };
+      const group = {
+        id: `g${Mosaic.ids.group++}`,
+        layout,
+        workspace: workspaces.get(entry.workspace ?? "") ?? this.activeWorkspace,
+        pinned: entry.pinned,
+        name: layout.isSplit ? entry.name : null,
+      };
       // (Its tab group, made again: one for all its entries.)
       if (entry.tabGroup && !entry.pinned) {
-        if (!tabGroups.has(entry.tabGroup.key)) tabGroups.set(entry.tabGroup.key, this.addSavedTabGroup?.(entry.tabGroup, group.workspace) ?? null);
+        if (!tabGroups.has(entry.tabGroup.key))
+          tabGroups.set(entry.tabGroup.key, this.addSavedTabGroup?.(entry.tabGroup, group.workspace) ?? null);
         group.tabGroup = tabGroups.get(entry.tabGroup.key);
       }
       this.groups.push(group);
@@ -346,11 +392,14 @@ export const part = {
   sessionsAct(type, arg) {
     if (type === "reopen") return this.reopenClosed(arg);
     if (type === "forget") return Sessions.forgetClosed(Number(arg));
-    if (type === "save") return this.askToSaveSession().catch((error) => console.error("Mosaic Browser: saving a session", error));
+    if (type === "save")
+      return this.askToSaveSession().catch((error) => console.error("Mosaic Browser: saving a session", error));
     if (type === "open") return this.openSession(arg);
     if (type === "open-here") return this.openSession(arg, { here: true });
-    if (type === "rename") return this.askToRenameSession(arg).catch((error) => console.error("Mosaic Browser: renaming a session", error));
-    if (type === "remove") return this.askToRemoveSession(arg).catch((error) => console.error("Mosaic Browser: deleting a session", error));
+    if (type === "rename")
+      return this.askToRenameSession(arg).catch((error) => console.error("Mosaic Browser: renaming a session", error));
+    if (type === "remove")
+      return this.askToRemoveSession(arg).catch((error) => console.error("Mosaic Browser: deleting a session", error));
     return undefined;
   },
 

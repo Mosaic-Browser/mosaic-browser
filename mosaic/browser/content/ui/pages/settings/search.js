@@ -141,7 +141,7 @@ function mark(root, words) {
       // can change the length.)
       let folded = '';
       const from = [];
-      for (let i = 0; i < text.length; ) {
+      for (let i = 0; i < text.length;) {
         const char = String.fromCodePoint(text.codePointAt(i));
         const f = fold(char);
         folded += f;
@@ -151,7 +151,8 @@ function mark(root, words) {
       from.push(text.length);
       const found = [];
       for (const w of words) {
-        for (let at = folded.indexOf(w); at !== -1 && w; at = folded.indexOf(w, at + w.length)) found.push([from[at], from[at + w.length]]);
+        for (let at = folded.indexOf(w); at !== -1 && w; at = folded.indexOf(w, at + w.length))
+          found.push([from[at], from[at + w.length]]);
       }
       if (!found.length) continue;
       found.sort((a, b) => a[0] - b[0] || b[1] - a[1]);

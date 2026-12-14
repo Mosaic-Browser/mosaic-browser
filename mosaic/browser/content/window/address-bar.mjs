@@ -62,7 +62,9 @@ export const part = {
     const origin = view.getBounds();
     this.hideSuggestions();
     const current = Mosaic.engines.current().id;
-    const items = Mosaic.engines.list().map((e) => ({ id: "engine", arg: e.id, label: e.name, image: e.icon, checked: e.id === current }));
+    const items = Mosaic.engines
+      .list()
+      .map((e) => ({ id: "engine", arg: e.id, label: e.name, image: e.icon, checked: e.id === current }));
     const point = { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "engine", view, text: String(text ?? "").slice(0, 2000) }, { items }, point);
   },
@@ -113,18 +115,36 @@ export const part = {
     }
     if (!text.trim() || !isRect(rect) || this.paletteOpen || this.menu) return this.hideSuggestions();
     const typed = suggestion(text);
-    typed.hint = typed.kind === "search" ? t("menus-suggest-search", { engine: Mosaic.engines.current().name }) : t("menus-suggest-go");
+    typed.hint =
+      typed.kind === "search"
+        ? t("menus-suggest-search", { engine: Mosaic.engines.current().name })
+        : t("menus-suggest-go");
     const start = text.trim().toLowerCase();
     // (Not in a private or Tor tab: what's typed would go to the engine as
     // it's typed, and from here, not through Tor; as Firefox asks for none
     // in a private window; nor in one of Firefox's own private windows.)
-    const ask = typed.kind === "search" && this.store.getSetting("searchSuggestions", true) && !this.private && !this.sandboxOf(this.addressTab(view))?.private;
+    const ask =
+      typed.kind === "search" &&
+      this.store.getSetting("searchSuggestions", true) &&
+      !this.private &&
+      !this.sandboxOf(this.addressTab(view))?.private;
     const kept =
       ask && before && !before.hidden && before.view === view
         ? before.remote.filter((r) => r.text.toLowerCase().startsWith(start) && r.text.toLowerCase() !== start)
         : [];
     const pagesKept = before && !before.hidden && before.view === view ? before.pages : [];
-    const s = { view, text, rect, origin: view.getBounds(), typed, pages: pagesKept, remote: kept, selected: 0, hidden: false, cancelled: false };
+    const s = {
+      view,
+      text,
+      rect,
+      origin: view.getBounds(),
+      typed,
+      pages: pagesKept,
+      remote: kept,
+      selected: 0,
+      hidden: false,
+      cancelled: false,
+    };
     if (ask) s.debounce = this.window.setTimeout(() => this.fetchSuggestions(s), SUGGEST_DEBOUNCE);
     this.suggestions = s;
     this.showSuggestions();
@@ -172,19 +192,26 @@ export const part = {
     }
     const search = (this.pagesSearch = { next: null });
     const { text } = s;
-    Promise.all([History.search(text, SUGGEST_PAGES + 1), Bookmarks.search(text, SUGGEST_BOOKMARKS).catch(() => [])]).then(([found, marked]) => {
-      if (this.suggestions !== s || s.hidden || s.selected > 0) return;
-      const going = normalizeInput(text)?.url;
-      const item = (kind) => (p) => ({ kind, text: p.url, title: p.title || p.url, hint: p.title ? shortUrl(p.url) : "" });
-      const bookmarks = marked.filter((p) => p.url !== going).map(item("bookmark"));
-      const seen = new Set(bookmarks.map((b) => b.text));
-      const pages = found.filter((p) => p.url !== going && !seen.has(p.url)).map(item("page"));
-      s.pages = [...bookmarks, ...pages].slice(0, SUGGEST_PAGES);
-      this.showSuggestions();
-    }).finally(() => {
-      this.pagesSearch = null;
-      if (search.next) this.findPages(search.next);
-    });
+    Promise.all([History.search(text, SUGGEST_PAGES + 1), Bookmarks.search(text, SUGGEST_BOOKMARKS).catch(() => [])])
+      .then(([found, marked]) => {
+        if (this.suggestions !== s || s.hidden || s.selected > 0) return;
+        const going = normalizeInput(text)?.url;
+        const item = (kind) => (p) => ({
+          kind,
+          text: p.url,
+          title: p.title || p.url,
+          hint: p.title ? shortUrl(p.url) : "",
+        });
+        const bookmarks = marked.filter((p) => p.url !== going).map(item("bookmark"));
+        const seen = new Set(bookmarks.map((b) => b.text));
+        const pages = found.filter((p) => p.url !== going && !seen.has(p.url)).map(item("page"));
+        s.pages = [...bookmarks, ...pages].slice(0, SUGGEST_PAGES);
+        this.showSuggestions();
+      })
+      .finally(() => {
+        this.pagesSearch = null;
+        if (search.next) this.findPages(search.next);
+      });
   },
 
   /**
@@ -238,7 +265,12 @@ export const part = {
     const top = s.origin.y + s.rect.y + s.rect.height - SUGGEST_OVERLAP;
     const x = Math.floor(left) - SUGGEST_SIDE;
     const y = Math.floor(top);
-    const panel = { left: left - x, top: top - y, width: s.rect.width, height: s.items.length * SUGGEST_ROW + SUGGEST_PAD * 2 + 1 + SUGGEST_OVERLAP };
+    const panel = {
+      left: left - x,
+      top: top - y,
+      width: s.rect.width,
+      height: s.items.length * SUGGEST_ROW + SUGGEST_PAD * 2 + 1 + SUGGEST_OVERLAP,
+    };
     const height = Math.ceil(panel.top + panel.height) + SUGGEST_BELOW;
     const shown = this.suggestView.getVisible() ? this.suggestView.getBounds() : null;
     this.window.clearTimeout(this.suggestTrim);

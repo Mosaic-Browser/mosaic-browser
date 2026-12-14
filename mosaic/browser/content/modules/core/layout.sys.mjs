@@ -24,7 +24,7 @@ const MAX_RATIO = 0.9;
  * @param {string} tabId
  * @returns {{ type: string, id: string, tabs: string[], active: string }}
  */
-const newPane = (tabId) => ({ type: 'pane', id: newId('p'), tabs: [tabId], active: tabId });
+const newPane = (tabId) => ({ type: "pane", id: newId("p"), tabs: [tabId], active: tabId });
 
 /**
  * A layout: its tree (`root`) of splits ({ type: 'split', id, dir, ratio, a, b
@@ -55,8 +55,8 @@ class Layout {
   static fromTemplate(tree, tabForZone, focusZone) {
     const zones = [];
     const build = (node) => {
-      if (typeof node === 'number') return (zones[node] = newPane(tabForZone(node)));
-      return { type: 'split', id: newId('s'), dir: node.dir, ratio: node.ratio, a: build(node.a), b: build(node.b) };
+      if (typeof node === "number") return (zones[node] = newPane(tabForZone(node)));
+      return { type: "split", id: newId("s"), dir: node.dir, ratio: node.ratio, a: build(node.a), b: build(node.b) };
     };
     const layout = Object.create(Layout.prototype);
     layout.root = build(tree);
@@ -74,7 +74,7 @@ class Layout {
   toTemplate() {
     const zones = [];
     const walk = (node) => {
-      if (node.type === 'pane') return zones.push(node) - 1;
+      if (node.type === "pane") return zones.push(node) - 1;
       return { dir: node.dir, ratio: node.ratio, a: walk(node.a), b: walk(node.b) };
     };
     return { tree: walk(this.root), zones };
@@ -89,7 +89,7 @@ class Layout {
    * @returns {object[]} `out`
    */
   panes(node = this.root, out = []) {
-    if (node.type === 'pane') out.push(node);
+    if (node.type === "pane") out.push(node);
     else {
       this.panes(node.a, out);
       this.panes(node.b, out);
@@ -103,7 +103,7 @@ class Layout {
    * @type {boolean}
    */
   get isSplit() {
-    return this.root.type === 'split';
+    return this.root.type === "split";
   }
 
   /**
@@ -158,9 +158,16 @@ class Layout {
    */
   split(paneId, dir, tabId, { before = false } = {}) {
     const found = this._find(paneId);
-    if (!found || found.node.type !== 'pane') return null;
+    if (!found || found.node.type !== "pane") return null;
     const fresh = newPane(tabId);
-    const split = { type: 'split', id: newId('s'), dir, ratio: 0.5, a: before ? fresh : found.node, b: before ? found.node : fresh };
+    const split = {
+      type: "split",
+      id: newId("s"),
+      dir,
+      ratio: 0.5,
+      a: before ? fresh : found.node,
+      b: before ? found.node : fresh,
+    };
     this._replace(found.parent, found.node, split);
     this.focusedPaneId = fresh.id;
     return fresh;
@@ -228,12 +235,12 @@ class Layout {
    */
   setRatio(splitId, ratio, { span = null, gap = 0, min = null } = {}) {
     const found = this._find(splitId);
-    if (!found || found.node.type !== 'split') return;
+    if (!found || found.node.type !== "split") return;
     let lo = MIN_RATIO;
     let hi = MAX_RATIO;
     if (span && min) {
       const node = found.node;
-      const along = node.dir === 'row' ? 'width' : 'height';
+      const along = node.dir === "row" ? "width" : "height";
       const avail = Math.max(0, span[along] - gap);
       const need = [this.minSize(node.a, gap, min)[along], this.minSize(node.b, gap, min)[along]];
       if (avail > 0 && need[0] + need[1] <= avail) {
@@ -255,13 +262,15 @@ class Layout {
    * @returns {{ width: number, height: number }}
    */
   minSize(node, gap, min, splitting = null) {
-    if (node.type === 'pane') {
+    if (node.type === "pane") {
       if (splitting?.paneId !== node.id) return { width: min.width, height: min.height };
-      return splitting.dir === 'row' ? { width: 2 * min.width + gap, height: min.height } : { width: min.width, height: 2 * min.height + gap };
+      return splitting.dir === "row"
+        ? { width: 2 * min.width + gap, height: min.height }
+        : { width: min.width, height: 2 * min.height + gap };
     }
     const a = this.minSize(node.a, gap, min, splitting);
     const b = this.minSize(node.b, gap, min, splitting);
-    return node.dir === 'row'
+    return node.dir === "row"
       ? { width: a.width + gap + b.width, height: Math.max(a.height, b.height) }
       : { width: Math.max(a.width, b.width), height: a.height + gap + b.height };
   }
@@ -289,7 +298,7 @@ class Layout {
    * @param {object} [node=this.root] a split or a pane
    */
   equalize(node = this.root) {
-    if (node.type !== 'split') return;
+    if (node.type !== "split") return;
     node.ratio = 0.5;
     this.equalize(node.a);
     this.equalize(node.b);
@@ -324,23 +333,34 @@ class Layout {
     // Each split shares out its rectangle between its two sides (and the gap
     // between, a divider); each pane takes what it's given.
     const walk = (node, r) => {
-      if (node.type === 'pane') {
+      if (node.type === "pane") {
         panes.push({ id: node.id, tabId: node.active, rect: r });
         return;
       }
-      if (node.dir === 'row') {
+      if (node.dir === "row") {
         const avail = Math.max(0, r.width - gap);
-        const first = fit(node, avail, 'width');
+        const first = fit(node, avail, "width");
         const second = avail - first;
         const [ax, dx, bx] = mirror ? [r.x + second + gap, r.x + second, r.x] : [r.x, r.x + first, r.x + first + gap];
         walk(node.a, { x: ax, y: r.y, width: first, height: r.height });
-        dividers.push({ splitId: node.id, dir: 'row', rect: { x: dx, y: r.y, width: gap, height: r.height }, span: r, mirror });
+        dividers.push({
+          splitId: node.id,
+          dir: "row",
+          rect: { x: dx, y: r.y, width: gap, height: r.height },
+          span: r,
+          mirror,
+        });
         walk(node.b, { x: bx, y: r.y, width: second, height: r.height });
       } else {
         const avail = Math.max(0, r.height - gap);
-        const first = fit(node, avail, 'height');
+        const first = fit(node, avail, "height");
         walk(node.a, { x: r.x, y: r.y, width: r.width, height: first });
-        dividers.push({ splitId: node.id, dir: 'column', rect: { x: r.x, y: r.y + first, width: r.width, height: gap }, span: r });
+        dividers.push({
+          splitId: node.id,
+          dir: "column",
+          rect: { x: r.x, y: r.y + first, width: r.width, height: gap },
+          span: r,
+        });
         walk(node.b, { x: r.x, y: r.y + first + gap, width: r.width, height: avail - first });
       }
     };
@@ -370,7 +390,7 @@ class Layout {
       const dy = d.y - c.y;
       const along = { left: -dx, right: dx, up: -dy, down: dy }[direction];
       if (!(along > 0)) continue;
-      const across = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx);
+      const across = direction === "left" || direction === "right" ? Math.abs(dy) : Math.abs(dx);
       const score = along + across * 2;
       if (score < bestScore) {
         best = p.id;
@@ -392,7 +412,7 @@ class Layout {
    */
   _find(id, node = this.root, parent = null) {
     if (node.id === id) return { node, parent };
-    if (node.type !== 'split') return null;
+    if (node.type !== "split") return null;
     return this._find(id, node.a, node) ?? this._find(id, node.b, node);
   }
 
@@ -416,7 +436,7 @@ class Layout {
    * @returns {object}
    */
   _firstPane(node) {
-    return node.type === 'pane' ? node : this._firstPane(node.a);
+    return node.type === "pane" ? node : this._firstPane(node.a);
   }
 }
 

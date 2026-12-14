@@ -30,7 +30,10 @@ function keptOut(id, userContextId) {
       return false;
     }
   };
-  return listed(`extensions.userContextIsolation.${id}.restricted`) || listed("extensions.userContextIsolation.defaults.restricted");
+  return (
+    listed(`extensions.userContextIsolation.${id}.restricted`) ||
+    listed("extensions.userContextIsolation.defaults.restricted")
+  );
 }
 
 if (!ExtensionProcessScript.pbKeptOut) {

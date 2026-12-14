@@ -20,18 +20,22 @@ function renderTracking() {
     input.disabled = !tr.enabled || !kind.on;
   }
   const list = $('tracking-kept');
-  keepingFocus(list, () => list.replaceChildren(
-    ...tr.keptSites.map((site) => {
-      const item = el('li', 'kept-site');
-      const remove = el('button', 'button', t('settings-tracking-kept-remove'));
-      remove.type = 'button';
-      remove.dataset.key = `kept:${site}`;
-      remove.setAttribute('aria-label', t('settings-tracking-kept-remove-label', { site }));
-      remove.addEventListener('click', () => settings.act('tracking-keep-site', { site, keep: false }).catch(() => {}));
-      item.append(el('span', 'path', site), remove);
-      return item;
-    }),
-  ));
+  keepingFocus(list, () =>
+    list.replaceChildren(
+      ...tr.keptSites.map((site) => {
+        const item = el('li', 'kept-site');
+        const remove = el('button', 'button', t('settings-tracking-kept-remove'));
+        remove.type = 'button';
+        remove.dataset.key = `kept:${site}`;
+        remove.setAttribute('aria-label', t('settings-tracking-kept-remove-label', { site }));
+        remove.addEventListener('click', () =>
+          settings.act('tracking-keep-site', { site, keep: false }).catch(() => {}),
+        );
+        item.append(el('span', 'path', site), remove);
+        return item;
+      }),
+    ),
+  );
   list.hidden = !tr.keptSites.length;
 }
 
@@ -41,7 +45,10 @@ for (const input of document.querySelectorAll('input[data-minutes]')) {
     const minutes = Number(input.value);
     if (!input.checkValidity() || !Number.isInteger(minutes)) {
       const tr = state?.tracking;
-      if (tr) input.value = String((input.dataset.minutes === 'thirdPartyMinutes' ? tr.thirdPartyCookies : tr.firstPartyCookies).minutes);
+      if (tr)
+        input.value = String(
+          (input.dataset.minutes === 'thirdPartyMinutes' ? tr.thirdPartyCookies : tr.firstPartyCookies).minutes,
+        );
       return;
     }
     settings.set(`tracking.${input.dataset.minutes}`, minutes);

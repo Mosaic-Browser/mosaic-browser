@@ -23,7 +23,16 @@ const SECURITY_STARTED = "mosaic.securityStarted"; // (a pref: whether SECURITY_
 const SECURITY_SKIPPED = "maximum"; // (the level Skip takes, as the one chosen to start with)
 // What the tour leaves working of the window's own, from its strip: its
 // buttons (minimize, maximize, close), moving it, the tab itself, hints.
-const TOUR_LEAVES = new Set(["shell:window", "shell:move-window", "shell:handle", "shell:slide-frame", "shell:activate-group", "shell:spring", "ui:tip", "ui:tip-hide"]);
+const TOUR_LEAVES = new Set([
+  "shell:window",
+  "shell:move-window",
+  "shell:handle",
+  "shell:slide-frame",
+  "shell:activate-group",
+  "shell:spring",
+  "ui:tip",
+  "ui:tip-hide",
+]);
 
 /**
  * The welcome page's part of a window's Shell: its methods, added to the
@@ -183,7 +192,10 @@ export const part = {
         // page: it reads it, and may delete it.)
         const picked = tab.pickedPasswordsFile;
         const passwordsFile = picked && c?.passwordsFile && String(c.passwordsFile) === picked.token ? picked.path : "";
-        return Import.run(String(a), Array.isArray(b) ? b.map(String) : [], { passwordsFile, deleteFile: Boolean(c?.deleteFile) });
+        return Import.run(String(a), Array.isArray(b) ? b.map(String) : [], {
+          passwordsFile,
+          deleteFile: Boolean(c?.deleteFile),
+        });
       }
       case "welcome:act":
         return this.welcomePageAct(tab, String(a), b ?? null);
@@ -222,7 +234,9 @@ export const part = {
         return true;
       }
       case "pick-passwords-file": {
-        const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("welcome-file-picker"), { filter: [t("welcome-file-picker-filter"), "*.csv"] });
+        const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("welcome-file-picker"), {
+          filter: [t("welcome-file-picker-filter"), "*.csv"],
+        });
         if (!path) return null;
         const token = ChromeUtils.base64URLEncode(crypto.getRandomValues(new Uint8Array(16)), { pad: false });
         tab.pickedPasswordsFile = { token, path };

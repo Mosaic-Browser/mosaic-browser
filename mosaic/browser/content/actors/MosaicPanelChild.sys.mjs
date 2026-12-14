@@ -35,6 +35,11 @@ export class MosaicPanelChild extends JSWindowActorChild {
           (error) => reject(new win.Error(String(error?.message ?? error))),
         );
       });
-    Object.defineProperty(win.wrappedJSObject, "mosaicAsk", { value: Cu.exportFunction(ask, win), enumerable: false, configurable: false, writable: false });
+    Object.defineProperty(win.wrappedJSObject, "mosaicAsk", {
+      value: Cu.exportFunction(ask, win),
+      enumerable: false,
+      configurable: false,
+      writable: false,
+    });
   }
 }

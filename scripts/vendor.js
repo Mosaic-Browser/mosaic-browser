@@ -35,7 +35,10 @@ const PUBLISHED = {
   // hash-wasm's Argon2 (MIT, github.com/Daninet/hash-wasm), for the
   // passwords' vault (modules/Vault.sys.mjs, its worker vault-worker.js).
   argon2: {
-    'argon2.umd.min.js': { from: 'hash-wasm@4.13.0/dist/argon2.umd.min.js', sha256: 'rP4RsBWFL1k6rdxREW9x3HhQ5FUeazTULB+IzzljXwM=' },
+    'argon2.umd.min.js': {
+      from: 'hash-wasm@4.13.0/dist/argon2.umd.min.js',
+      sha256: 'rP4RsBWFL1k6rdxREW9x3HhQ5FUeazTULB+IzzljXwM=',
+    },
     'hash-wasm-LICENSE': { from: 'hash-wasm@4.13.0/LICENSE', sha256: 'wU3qFy9y8nFChKCsKrGwC1NSoBQJ1YJVpGIn/8VB3r0=' },
   },
   // zxcvbn-ts (MIT, github.com/zxcvbn-ts/zxcvbn): how guessable a password
@@ -45,12 +48,30 @@ const PUBLISHED = {
   // project's LICENSE.txt is the same text. The word lists' sources, whose
   // notices are to go with them wherever they're passed on, beside it.)
   zxcvbn: {
-    'zxcvbn-core.js': { from: '@zxcvbn-ts/core@4.3.0/dist/zxcvbn-ts.js', sha256: '1vHSn36bidW4qgGV0Bpd3syetWGAqHSO/ZBCZRSOGao=' },
-    'zxcvbn-common.js': { from: '@zxcvbn-ts/language-common@4.2.0/dist/zxcvbn-ts.js', sha256: 'RUEknKLmZiMLmlynKRYs5/6wiRJV7JKRSn8XPcUHhDo=' },
-    'zxcvbn-en.js': { from: '@zxcvbn-ts/language-en@4.1.2/dist/zxcvbn-ts.js', sha256: 'gJfr707cLs06UBZYuWrT9SuSSD3XM/zuuMmvHH/ycGg=' },
-    'zxcvbn-LICENSE': { from: '@zxcvbn-ts/core@4.2.0/LICENSE.txt', sha256: 'w3b0V7lWmyqIUG94/kIFEaPKO+WBm2ndpAW5iLeEc18=' },
-    'zxcvbn-common-NOTICE.md': { from: '@zxcvbn-ts/language-common@4.2.0/NOTICE.md', sha256: '6iLMMSsHyrG7DhZJWU5KpFW7Vnl20XTfQe+XTUFHAY4=' },
-    'zxcvbn-en-NOTICE.md': { from: '@zxcvbn-ts/language-en@4.1.2/NOTICE.md', sha256: 'fg03y7TONUHMREerP6HINs+HcpVySQ9CG8BZmIWzEfA=' },
+    'zxcvbn-core.js': {
+      from: '@zxcvbn-ts/core@4.3.0/dist/zxcvbn-ts.js',
+      sha256: '1vHSn36bidW4qgGV0Bpd3syetWGAqHSO/ZBCZRSOGao=',
+    },
+    'zxcvbn-common.js': {
+      from: '@zxcvbn-ts/language-common@4.2.0/dist/zxcvbn-ts.js',
+      sha256: 'RUEknKLmZiMLmlynKRYs5/6wiRJV7JKRSn8XPcUHhDo=',
+    },
+    'zxcvbn-en.js': {
+      from: '@zxcvbn-ts/language-en@4.1.2/dist/zxcvbn-ts.js',
+      sha256: 'gJfr707cLs06UBZYuWrT9SuSSD3XM/zuuMmvHH/ycGg=',
+    },
+    'zxcvbn-LICENSE': {
+      from: '@zxcvbn-ts/core@4.2.0/LICENSE.txt',
+      sha256: 'w3b0V7lWmyqIUG94/kIFEaPKO+WBm2ndpAW5iLeEc18=',
+    },
+    'zxcvbn-common-NOTICE.md': {
+      from: '@zxcvbn-ts/language-common@4.2.0/NOTICE.md',
+      sha256: '6iLMMSsHyrG7DhZJWU5KpFW7Vnl20XTfQe+XTUFHAY4=',
+    },
+    'zxcvbn-en-NOTICE.md': {
+      from: '@zxcvbn-ts/language-en@4.1.2/NOTICE.md',
+      sha256: 'fg03y7TONUHMREerP6HINs+HcpVySQ9CG8BZmIWzEfA=',
+    },
   },
 };
 
@@ -68,7 +89,8 @@ async function published(set) {
     if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
     const bytes = Buffer.from(await response.arrayBuffer());
     const got = crypto.createHash('sha256').update(bytes).digest('base64');
-    if (got !== sha256) throw new Error(`${url} isn't what was published (its SHA-256 is ${got}, not ${sha256}): not kept`);
+    if (got !== sha256)
+      throw new Error(`${url} isn't what was published (its SHA-256 is ${got}, not ${sha256}): not kept`);
     fs.writeFileSync(path.join(VENDOR, name), bytes);
     console.log(`${name}: ${from} (${bytes.length} bytes), checked`);
   }
@@ -87,7 +109,17 @@ async function codeEditor() {
   const dir = path.join(CORE, 'browser', 'content', 'ui', 'vendor');
   fs.mkdirSync(dir, { recursive: true });
   const out = path.join(dir, 'codemirror.js');
-  const packages = ['codemirror', '@codemirror/view', '@codemirror/state', '@codemirror/commands', '@codemirror/language', '@codemirror/lang-html', '@codemirror/lang-css', '@codemirror/lang-javascript', '@lezer/highlight'];
+  const packages = [
+    'codemirror',
+    '@codemirror/view',
+    '@codemirror/state',
+    '@codemirror/commands',
+    '@codemirror/language',
+    '@codemirror/lang-html',
+    '@codemirror/lang-css',
+    '@codemirror/lang-javascript',
+    '@lezer/highlight',
+  ];
   await esbuild.build({
     stdin: {
       contents: [
@@ -111,7 +143,9 @@ async function codeEditor() {
     target: 'firefox128',
     minify: true,
     legalComments: 'inline',
-    banner: { js: `// ${packages.map((name) => `${name} ${version(name)}`).join(', ')} (MIT, codemirror.net: codemirror-LICENSE),\n// bundled by scripts/vendor.js. Not to be edited here.` },
+    banner: {
+      js: `// ${packages.map((name) => `${name} ${version(name)}`).join(', ')} (MIT, codemirror.net: codemirror-LICENSE),\n// bundled by scripts/vendor.js. Not to be edited here.`,
+    },
     outfile: out,
     logLevel: 'warning',
   });
@@ -140,7 +174,9 @@ const ENGINE_FIX = {
  */
 function fixedEngine(text) {
   if (text.split(ENGINE_FIX.from).length !== 2) {
-    throw new Error("The engine's line that puts a scriptlet's argument into its script isn't there once: ENGINE_FIX can't be made. Has the engine's getScript changed?");
+    throw new Error(
+      "The engine's line that puts a scriptlet's argument into its script isn't there once: ENGINE_FIX can't be made. Has the engine's getScript changed?",
+    );
   }
   return text.replace(ENGINE_FIX.from, () => ENGINE_FIX.to);
 }
@@ -163,14 +199,15 @@ async function main() {
   const out = path.join(VENDOR, 'ghostery.sys.mjs');
   const banner = [
     `// @ghostery/adblocker ${version('@ghostery/adblocker')} and tldts-experimental ${version('tldts-experimental')}, with what they use,`,
-    '// bundled by scripts/vendor.js (the build folder\'s, from its node_modules). Not to be edited here.',
-    '// One line is ours, changed as it was bundled (vendor.js: ENGINE_FIX): a scriptlet\'s argument, in getScript.',
+    "// bundled by scripts/vendor.js (the build folder's, from its node_modules). Not to be edited here.",
+    "// One line is ours, changed as it was bundled (vendor.js: ENGINE_FIX): a scriptlet's argument, in getScript.",
     '// @ghostery/adblocker is MPL-2.0 (github.com/ghostery/adblocker); tldts is MIT (github.com/remusao/tldts).',
   ].join('\n');
   await esbuild.build({
     stdin: {
       // (parseFilter: how the engine itself reads one line, for the lists' text as it's made ready, list-text.sys.mjs.)
-      contents: "export { FiltersEngine, Request, ENGINE_VERSION, parseFilter } from '@ghostery/adblocker';\nexport { parse as parseDomain } from 'tldts-experimental';\n",
+      contents:
+        "export { FiltersEngine, Request, ENGINE_VERSION, parseFilter } from '@ghostery/adblocker';\nexport { parse as parseDomain } from 'tldts-experimental';\n",
       resolveDir: from,
     },
     nodePaths: [modules],
@@ -229,7 +266,9 @@ async function main() {
       '',
     ].join('\n'),
   );
-  console.log(`Its procedural filters' matcher: ${path.relative(CORE, selectors)} (${Math.round(fs.statSync(selectors).size / 1024)} KB)`);
+  console.log(
+    `Its procedural filters' matcher: ${path.relative(CORE, selectors)} (${Math.round(fs.statSync(selectors).size / 1024)} KB)`,
+  );
 }
 
 main().catch((error) => {

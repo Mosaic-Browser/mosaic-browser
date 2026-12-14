@@ -12,7 +12,9 @@ module.exports = [
     "the new tab page's shortcut icons are the site's large one (its touch icon), shown large and filling the tile; and its shortcuts line up as Customize says, at most so many in a row",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Icons } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
-     const site = '` + SIGN_IN + `';
+     const site = '` +
+      SIGN_IN +
+      `';
      const icon = await Icons.instance.fetch(site);
      expect(typeof icon === 'string' && icon.startsWith('data:image/png;base64,'), 'no icon: ' + String(icon).slice(0, 40));
      const bytes = Uint8Array.from(atob(icon.split(',')[1]), (c) => c.charCodeAt(0));
@@ -151,14 +153,18 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Site icons: LAN and localhost addresses are refused unless they\'re the site itself, only the first manifest is read, and a suggestion isn\'t fetched',
+    "medium: Site icons: LAN and localhost addresses are refused unless they're the site itself, only the first manifest is read, and a suggestion isn't fetched",
     `const { Icons, mayFetch, pageIcons } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
      const site = 'https://pb-site.example';
      for (const url of ['http://192.168.1.1/apply.cgi', 'http://10.0.0.5/', 'http://172.20.1.1/', 'http://169.254.1.1/', 'http://127.0.0.1:8080/', 'http://[::1]/', 'http://[::ffff:7f00:1]/', 'http://[fe80::1]/', 'http://printer.local/', 'http://localhost:3000/', 'http://router/']) {
      expect(!(await mayFetch(url, site)), 'allowed: ' + url);
      }
      expect(await mayFetch('https://pb-site.example/icon.png', site), 'the site itself refused');
-     expect(await mayFetch('' + '` + SIGN_IN + `' + '/x.png', '' + '` + SIGN_IN + `'), 'a local site refused its own icon');
+     expect(await mayFetch('' + '` +
+      SIGN_IN +
+      `' + '/x.png', '' + '` +
+      SIGN_IN +
+      `'), 'a local site refused its own icon');
      expect(await mayFetch('https://93.184.215.14/x.png', site), 'a public address refused');
      expect(!(await mayFetch('file:///C:/x.png', site)), 'a file address allowed');
      let reads = 0;
@@ -215,7 +221,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a private tab\'s new tab page asks for no top sites or icons',
+    "audit: a private tab's new tab page asks for no top sites or icons",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { userContextId } = Mosaic.sandboxes.create({ isPrivate: true });
      const tab = s.newTopTab({ userContextId });
@@ -228,17 +234,19 @@ module.exports = [
      }`,
   ],
   [
-    'audit: home: the new tab page is given the footer\'s keys and the shortcuts\' limit',
+    "audit: home: the new tab page is given the footer's keys and the shortcuts' limit",
     `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
      const view = await Home.instance.view(false);
      expect(typeof view.keys?.palette === 'string' && /K/.test(view.keys.palette) && typeof view.keys.split === 'string', 'the footer’s keys: ' + JSON.stringify(view.keys));
      expect(view.maxShortcuts === 30, 'no shortcuts’ limit: ' + view.maxShortcuts);`,
   ],
   [
-    'audit: icons: an icon looked for before history is cleared isn\'t kept',
+    "audit: icons: an icon looked for before history is cleared isn't kept",
     `const { Icons } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
      const icons = Icons.instance;
-     const site = '' + '` + SIGN_IN + `' + '';
+     const site = '' + '` +
+      SIGN_IN +
+      `' + '';
      icons.icons.delete(site);
      const generation = icons.generation;
      const task = icons.fetch(site);
@@ -249,17 +257,23 @@ module.exports = [
   [
     'audit: icons: fetches read a long page in part, refuse a too-long body, and say an HTTP error',
     `const { fetchBytes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
-     const site = '' + '` + SIGN_IN + `' + '';
-     const page = '' + '` + SIGN_IN + `' + '/article?pb-partial';
+     const site = '' + '` +
+      SIGN_IN +
+      `' + '';
+     const page = '' + '` +
+      SIGN_IN +
+      `' + '/article?pb-partial';
      const part = await fetchBytes(page, 64, site, { partial: true });
      expect(part.bytes?.length === 64, 'a long page not read in part: ' + JSON.stringify(part.failed));
      const whole = await fetchBytes(page, 64, site);
      expect(!whole.bytes && whole.failed === 'big', 'a page too long was taken: ' + JSON.stringify(whole));
-     const down = await fetchBytes('' + '` + SIGN_IN + `' + '/releases-list-down', 1000, site);
+     const down = await fetchBytes('' + '` +
+      SIGN_IN +
+      `' + '/releases-list-down', 1000, site);
      expect(down.failed === 'status' && down.status === 503, 'an HTTP error not said: ' + JSON.stringify(down));`,
   ],
   [
-    'audit: home: a background picture that can\'t be read isn\'t kept',
+    "audit: home: a background picture that can't be read isn't kept",
     `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
      const bg = Home.instance.background;
      const before = Home.instance.store.getSetting('home.background', null);

@@ -14,7 +14,8 @@
 
 /* ---- The sections, down the side; then the ways elsewhere ---- */
 
-nav a, .nav-link {
+nav a,
+.nav-link {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -30,8 +31,14 @@ nav a, .nav-link {
   white-space: nowrap;
   cursor: pointer;
 }
-nav a:hover, .nav-link:hover { background: var(--hover); }
-nav a:active, .nav-link:active { background: var(--press); }
+nav a:hover,
+.nav-link:hover {
+  background: var(--hover);
+}
+nav a:active,
+.nav-link:active {
+  background: var(--press);
+}
 nav a.on {
   background: var(--accent-soft);
   color: var(--accent);
@@ -72,7 +79,9 @@ h3 {
 .lead {
   margin: -4px 0 16px;
 }
-.nothing { padding: 12px 0; }
+.nothing {
+  padding: 12px 0;
+}
 .empty {
   display: flex;
   flex-direction: column;
@@ -81,7 +90,9 @@ h3 {
   padding: 20px 0;
   color: var(--muted);
 }
-.empty p { margin: 0; }
+.empty p {
+  margin: 0;
+}
 
 .card {
   margin-bottom: 14px;
@@ -90,11 +101,15 @@ h3 {
 .row {
   min-height: 52px;
 }
-.row:first-child { border-top: 0; }
+.row:first-child {
+  border-top: 0;
+}
 
 /* ---- Controls ---- */
 
-.toggle:disabled { opacity: 0.45; }
+.toggle:disabled {
+  opacity: 0.45;
+}
 
 .segmented button {
   padding: 0 12px;
@@ -120,13 +135,26 @@ h3 {
   text-align: start;
   cursor: pointer;
 }
-.head:hover { background: var(--hover); }
-.opener .text { flex: 1; min-width: 0; }
-.chevron { color: var(--muted); transition: transform 0.15s; }
+.head:hover {
+  background: var(--hover);
+}
+.opener .text {
+  flex: 1;
+  min-width: 0;
+}
+.chevron {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
 
 /* Opened: its rows, under a line. */
-.body { border-top: 1px solid var(--line); }
-.row.facts { color: var(--muted); font-size: 12.5px; }
+.body {
+  border-top: 1px solid var(--line);
+}
+.row.facts {
+  color: var(--muted);
+  font-size: 12.5px;
+}
 .link {
   padding: 0;
   border: 0;
@@ -134,19 +162,35 @@ h3 {
   color: var(--accent);
   cursor: pointer;
 }
-.link:hover { text-decoration: underline; }
+.link:hover {
+  text-decoration: underline;
+}
 
 /* (what's said of a row, when it's a warning) */
-.row .about.warning { color: var(--warning); }
+.row .about.warning {
+  color: var(--warning);
+}
 
 /* ---- Narrow (a split pane): the sections as icons ---- */
 
 @media (max-width: 760px) {
-  nav a, .nav-link { justify-content: center; padding: 10px 0; }
-  .top { flex-wrap: wrap; }
-  .search { flex-basis: 100%; }
+  nav a,
+  .nav-link {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .top {
+    flex-wrap: wrap;
+  }
+  .search {
+    flex-basis: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toggle, .toggle::after, .chevron { transition: none; }
+  .toggle,
+  .toggle::after,
+  .chevron {
+    transition: none;
+  }
 }

@@ -155,7 +155,13 @@ export const part = {
   async askToKeepAutofill(browser, type, { update, record }) {
     const card = type === "creditCard";
     const model = {
-      title: card ? (update ? t("passwords-keep-card-update-title") : t("passwords-keep-card-title")) : update ? t("passwords-keep-address-update-title") : t("passwords-keep-address-title"),
+      title: card
+        ? update
+          ? t("passwords-keep-card-update-title")
+          : t("passwords-keep-card-title")
+        : update
+          ? t("passwords-keep-address-update-title")
+          : t("passwords-keep-address-title"),
       text: card ? cardSummary(record) : addressSummary(record),
       long: true,
       buttons: [
@@ -182,7 +188,12 @@ export const part = {
    */
   async askToUseCard(last4, why, site = "") {
     const ways = await Vault.ways().catch(() => ({}));
-    const title = why === "show" ? t("passwords-use-card-show-title", { last4 }) : site ? t("passwords-use-card-fill-site-title", { last4, site }) : t("passwords-use-card-fill-title", { last4 });
+    const title =
+      why === "show"
+        ? t("passwords-use-card-show-title", { last4 })
+        : site
+          ? t("passwords-use-card-fill-site-title", { last4, site })
+          : t("passwords-use-card-fill-title", { last4 });
     return this.askUntil(
       {
         title,
@@ -228,7 +239,11 @@ export const part = {
     const passwords = Mosaic.passwords;
     try {
       if (type === "never") passwords.setSavingFor(menu.login.origin, false);
-      else if (type === "save") await passwords.keep(menu.login, { username: answer.fields?.username, password: answer.fields?.password || menu.login.password });
+      else if (type === "save")
+        await passwords.keep(menu.login, {
+          username: answer.fields?.username,
+          password: answer.fields?.password || menu.login.password,
+        });
       else if (type === "update" && menu.ask === "update") await passwords.update(menu.login, menu.typed);
       else if (type === "update" && menu.ask === "which") {
         const login = menu.logins[Number(answer.choice)];
@@ -274,7 +289,8 @@ export const part = {
    *   null for anything else it asks, or while no dialog of ours is open
    */
   answerMenu(channel, [text]) {
-    if (channel === "menu:strength" && this.menu?.kind === "ask") return Strength.check(String(text ?? "").slice(0, 200));
+    if (channel === "menu:strength" && this.menu?.kind === "ask")
+      return Strength.check(String(text ?? "").slice(0, 200));
     return null;
   },
 
@@ -295,7 +311,18 @@ export const part = {
     try {
       answer = JSON.parse(String(arg ?? "{}")) ?? {};
     } catch {}
-    return menu.resolve(type === "close" ? null : { choice: type, quiet: answer.quiet === true, fields: answer.fields ?? {}, files: Array.isArray(answer.files) ? answer.files.map(String) : [], look: typeof answer.look === "string" ? answer.look : null, chosen: typeof answer.choice === "string" ? answer.choice : null });
+    return menu.resolve(
+      type === "close"
+        ? null
+        : {
+            choice: type,
+            quiet: answer.quiet === true,
+            fields: answer.fields ?? {},
+            files: Array.isArray(answer.files) ? answer.files.map(String) : [],
+            look: typeof answer.look === "string" ? answer.look : null,
+            chosen: typeof answer.choice === "string" ? answer.choice : null,
+          },
+    );
   },
 
   /**
@@ -360,7 +387,11 @@ export const part = {
   askToCreateVault({ site = "", why = "" } = {}) {
     const model = {
       title: t("passwords-create-title"),
-      text: why ? t("passwords-create-text-why", { why }) : site ? t("passwords-create-text-site", { site }) : t("passwords-create-text"),
+      text: why
+        ? t("passwords-create-text-why", { why })
+        : site
+          ? t("passwords-create-text-site", { site })
+          : t("passwords-create-text"),
       fields: [
         { id: "password", type: "password", label: t("passwords-primary-password"), strength: true },
         { id: "again", type: "password", label: t("passwords-again") },
@@ -392,7 +423,13 @@ export const part = {
    */
   async askToUnlockVault({ ask = "unlock", site = "", why = "" } = {}) {
     const ways = await Vault.ways().catch(() => ({}));
-    const forWhat = why ? t("passwords-unlock-text-why", { why }) : site ? (ask === "save" ? t("passwords-unlock-text-save", { site }) : t("passwords-unlock-text-fill", { site })) : t("passwords-unlock-text");
+    const forWhat = why
+      ? t("passwords-unlock-text-why", { why })
+      : site
+        ? ask === "save"
+          ? t("passwords-unlock-text-save", { site })
+          : t("passwords-unlock-text-fill", { site })
+        : t("passwords-unlock-text");
     const model = {
       title: site ? t("passwords-unlock-title-site", { site }) : t("passwords-unlock-title"),
       text: Vault.alwaysAsk() ? t("passwords-unlock-text-again", { text: forWhat }) : forWhat,
@@ -446,7 +483,12 @@ export const part = {
         "vault-strengthen",
         // (As a use of the vault: "always ask" locks it again after, where
         // the change, opening it for itself, left it open.)
-        async ({ fields }) => (await newPasswordProblem(fields)) || (await Mosaic.passwords.using(() => Vault.changePassword(current, String(fields.password)).then(() => this.helloAgain(hello, fields.password))), ""),
+        async ({ fields }) =>
+          (await newPasswordProblem(fields)) ||
+          (await Mosaic.passwords.using(() =>
+            Vault.changePassword(current, String(fields.password)).then(() => this.helloAgain(hello, fields.password)),
+          ),
+          ""),
       );
     }, 400);
   },
@@ -522,7 +564,9 @@ export const part = {
         ],
       },
       "vault-reset",
-      async ({ fields }) => (await newPasswordProblem(fields)) || (await Vault.resetPassword(String(fields.password), code), await this.helloAgain(hello, fields.password), ""),
+      async ({ fields }) =>
+        (await newPasswordProblem(fields)) ||
+        (await Vault.resetPassword(String(fields.password), code), await this.helloAgain(hello, fields.password), ""),
     );
     return true;
   },
@@ -570,7 +614,11 @@ export const part = {
    * @param {string} [section=""]
    */
   openPasswordsPage(find = "", section = "") {
-    const url = find ? `${PASSWORDS_URL}#find=${encodeURIComponent(find)}` : section ? `${PASSWORDS_URL}#${section}` : PASSWORDS_URL;
+    const url = find
+      ? `${PASSWORDS_URL}#find=${encodeURIComponent(find)}`
+      : section
+        ? `${PASSWORDS_URL}#${section}`
+        : PASSWORDS_URL;
     this.openOwnPage(url, (shown) => isPage(shown, PASSWORDS_URL), {
       // (A new one goes there itself, from its address; one not loaded yet,
       // restored as the browser started, is told once it's connected:
@@ -598,7 +646,14 @@ export const part = {
     const passwords = Mosaic.passwords;
     return passwords.using(async () => {
       const answer = await this.answerPasswordsPageNow(tab, channel, args);
-      passwords.holdForPage(() => !this.window.closed && Services.focus.activeWindow === this.window && this.focusedTab() === tab && isPage(this.urlOf(tab), PASSWORDS_URL), tab);
+      passwords.holdForPage(
+        () =>
+          !this.window.closed &&
+          Services.focus.activeWindow === this.window &&
+          this.focusedTab() === tab &&
+          isPage(this.urlOf(tab), PASSWORDS_URL),
+        tab,
+      );
       return answer;
     });
   },
@@ -655,7 +710,10 @@ export const part = {
       case "lock":
         return Vault.lock();
       case "copy":
-        return passwords.copy(String(arg?.guid ?? ""), ["password", "code"].includes(arg?.what) ? arg.what : "username");
+        return passwords.copy(
+          String(arg?.guid ?? ""),
+          ["password", "code"].includes(arg?.what) ? arg.what : "username",
+        );
       // A sign-in's two-factor code: now (for the page to show), set from
       // what its site gave, or taken off (asked first).
       case "code":
@@ -740,7 +798,9 @@ export const part = {
     const answer = await this.ask(
       {
         title: t("passwords-remove-login-title", { site: siteOf(login.origin) }),
-        text: login.username ? t("passwords-remove-login-text-for", { username: login.username }) : t("passwords-gone-for-good"),
+        text: login.username
+          ? t("passwords-remove-login-text-for", { username: login.username })
+          : t("passwords-gone-for-good"),
         buttons: [
           { id: "delete", label: t("passwords-delete"), primary: true },
           { id: "cancel", label: t("passwords-cancel") },
@@ -806,7 +866,13 @@ export const part = {
     const items = [
       { id: "about", label: t("passwords-codes-fill"), icon: "", disabled: true, strong: true },
       // (One of another origin of the site's, a subdomain's, say: whose it is, beside it.)
-      ...codes.map((c) => ({ id: "fill", arg: c.guid, label: c.username || t("passwords-no-username"), hint: c.host || "", icon: "key" })),
+      ...codes.map((c) => ({
+        id: "fill",
+        arg: c.guid,
+        label: c.username || t("passwords-no-username"),
+        hint: c.host || "",
+        icon: "key",
+      })),
     ];
     this.openMenu({ kind: "codes", browsingContext, field }, { items, unasked: true }, point);
   },
@@ -837,7 +903,10 @@ export const part = {
   runCodesAction(type, arg) {
     const { browsingContext, field } = this.menu;
     this.closeMenu();
-    if (type === "fill") Mosaic.passwords.fillCode(browsingContext, field, String(arg ?? "")).catch((error) => console.error("Mosaic Browser: filling a two-factor code", error));
+    if (type === "fill")
+      Mosaic.passwords
+        .fillCode(browsingContext, field, String(arg ?? ""))
+        .catch((error) => console.error("Mosaic Browser: filling a two-factor code", error));
   },
 
   // ---- A sign-in field's own menu ----
@@ -864,7 +933,18 @@ export const part = {
     if (!point) return;
     const menu = { kind: "signins", browsingContext, field, site: String(site ?? ""), point, held: false, away: false };
     menu.onClose = () => this.signInsMenuClosed(menu);
-    this.openMenu(menu, { items: [this.signInsHeading(menu), { id: "show", label: t("passwords-field-show"), icon: "key" }, { id: "manage", label: t("passwords-field-manage"), icon: "settings" }], unasked: true }, point);
+    this.openMenu(
+      menu,
+      {
+        items: [
+          this.signInsHeading(menu),
+          { id: "show", label: t("passwords-field-show"), icon: "key" },
+          { id: "manage", label: t("passwords-field-manage"), icon: "settings" },
+        ],
+        unasked: true,
+      },
+      point,
+    );
   },
 
   /**
@@ -875,7 +955,13 @@ export const part = {
    * @returns {object} a menu item
    */
   signInsHeading(menu) {
-    return { id: "about", label: menu.site ? t("passwords-field-for", { site: menu.site }) : t("passwords-field-for-page"), icon: "", disabled: true, strong: true };
+    return {
+      id: "about",
+      label: menu.site ? t("passwords-field-for", { site: menu.site }) : t("passwords-field-for-page"),
+      icon: "",
+      disabled: true,
+      strong: true,
+    };
   },
 
   /**
@@ -907,7 +993,8 @@ export const part = {
         try {
           await Vault.unlock(password);
         } catch (error) {
-          if (!(error instanceof VaultError)) console.error("Mosaic Browser: unlocking in a sign-in field's menu", error);
+          if (!(error instanceof VaultError))
+            console.error("Mosaic Browser: unlocking in a sign-in field's menu", error);
           return this.unlockInSignInsMenu(menu, error instanceof VaultError ? error.message : t("passwords-try-again"));
         }
         return this.listSignIns(menu);
@@ -930,10 +1017,12 @@ export const part = {
         return problem ? this.unlockInSignInsMenu(menu, problem) : this.listSignIns(menu);
       }
       case "fill": {
-        const filled = await Mosaic.passwords.fillSignIn(menu.browsingContext, menu.field, String(arg ?? "")).catch((error) => {
-          console.error("Mosaic Browser: filling a sign-in", error);
-          return false;
-        });
+        const filled = await Mosaic.passwords
+          .fillSignIn(menu.browsingContext, menu.field, String(arg ?? ""))
+          .catch((error) => {
+            console.error("Mosaic Browser: filling a sign-in", error);
+            return false;
+          });
         if (this.menu === menu) this.closeMenu();
         return filled;
       }
@@ -989,7 +1078,15 @@ export const part = {
     if (this.window.closed || (this.menu && this.menu !== menu)) return this.signInsMenuClosed(menu);
     const items = [
       this.signInsHeading(menu),
-      ...(signIns.length ? signIns.map((s) => ({ id: "fill", arg: s.guid, label: s.username || t("passwords-no-username"), hint: s.host || "", icon: "key" })) : [{ id: "none", label: t("passwords-field-none"), icon: "", disabled: true }]),
+      ...(signIns.length
+        ? signIns.map((s) => ({
+            id: "fill",
+            arg: s.guid,
+            label: s.username || t("passwords-no-username"),
+            hint: s.host || "",
+            icon: "key",
+          }))
+        : [{ id: "none", label: t("passwords-field-none"), icon: "", disabled: true }]),
       "-",
       { id: "manage", label: t("passwords-field-manage"), icon: "settings" },
     ];
@@ -1107,7 +1204,11 @@ export const part = {
         text: t(replacing ? "passwords-recovery-replace-text" : "passwords-recovery-new-text"),
         fields: [{ id: "password", type: "password", label: t("passwords-primary-password") }],
         buttons: [
-          { id: "make", label: t(replacing ? "passwords-recovery-make-new" : "passwords-recovery-make"), primary: true },
+          {
+            id: "make",
+            label: t(replacing ? "passwords-recovery-make-new" : "passwords-recovery-make"),
+            primary: true,
+          },
           { id: "cancel", label: t("passwords-cancel") },
         ],
       },
@@ -1157,13 +1258,18 @@ export const part = {
    */
   async backUpPasswords() {
     const date = new Date().toISOString().slice(0, 10);
-    const path = await this.pickFile(Ci.nsIFilePicker.modeSave, t("passwords-back-up-picker"), { name: t("passwords-backup-file-name", { date }), filter: [t("passwords-backup-filter"), "*.vault"] });
+    const path = await this.pickFile(Ci.nsIFilePicker.modeSave, t("passwords-back-up-picker"), {
+      name: t("passwords-backup-file-name", { date }),
+      filter: [t("passwords-backup-filter"), "*.vault"],
+    });
     if (!path) return null;
     try {
       await Mosaic.passwords.backUp(path);
     } catch (error) {
       console.error("Mosaic Browser: backing up the passwords", error);
-      return error instanceof VaultError ? error.message : t("passwords-back-up-failed", { file: PathUtils.filename(path) });
+      return error instanceof VaultError
+        ? error.message
+        : t("passwords-back-up-failed", { file: PathUtils.filename(path) });
     }
     return t("passwords-backed-up", { file: PathUtils.filename(path) });
   },
@@ -1176,7 +1282,9 @@ export const part = {
    */
   async restorePasswords() {
     const passwords = Mosaic.passwords;
-    const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("passwords-restore-picker"), { filter: [t("passwords-backup-filter"), "*.vault"] });
+    const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("passwords-restore-picker"), {
+      filter: [t("passwords-backup-filter"), "*.vault"],
+    });
     if (!path || !(await passwords.ready({ ask: "save" }))) return null;
     let result = null;
     await this.askUntil(
@@ -1207,7 +1315,9 @@ export const part = {
    */
   async importPasswords() {
     const passwords = Mosaic.passwords;
-    const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("passwords-import-picker"), { filter: [t("passwords-csv-filter"), "*.csv;*.tsv"] });
+    const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("passwords-import-picker"), {
+      filter: [t("passwords-csv-filter"), "*.csv;*.tsv"],
+    });
     if (!path || !(await passwords.ready({ ask: "save" }))) return null;
     try {
       return imported(await passwords.importCSV(path));
@@ -1246,14 +1356,19 @@ export const part = {
     );
     if (!asked) return null;
     const date = new Date().toISOString().slice(0, 10);
-    const path = await this.pickFile(Ci.nsIFilePicker.modeSave, t("passwords-export-title"), { name: t("passwords-export-file-name", { date }), filter: [t("passwords-csv-filter"), "*.csv"] });
+    const path = await this.pickFile(Ci.nsIFilePicker.modeSave, t("passwords-export-title"), {
+      name: t("passwords-export-file-name", { date }),
+      filter: [t("passwords-csv-filter"), "*.csv"],
+    });
     if (!path) return null;
     let count;
     try {
       count = await Mosaic.passwords.exportCSV(path);
     } catch (error) {
       console.error("Mosaic Browser: exporting the passwords", error);
-      return error instanceof VaultError ? error.message : t("passwords-export-failed", { file: PathUtils.filename(path) });
+      return error instanceof VaultError
+        ? error.message
+        : t("passwords-export-failed", { file: PathUtils.filename(path) });
     }
     return t("passwords-exported", { count, file: PathUtils.filename(path) });
   },
@@ -1272,7 +1387,10 @@ export const part = {
       {
         title: t("passwords-clear-title"),
         text: readable ? t("passwords-clear-text") : t("passwords-clear-text-unreadable"),
-        fields: [...(readable ? [{ id: "password", type: "password", label: t("passwords-primary-password") }] : []), { id: "confirm", label: t("passwords-clear-type") }],
+        fields: [
+          ...(readable ? [{ id: "password", type: "password", label: t("passwords-primary-password") }] : []),
+          { id: "confirm", label: t("passwords-clear-type") },
+        ],
         buttons: [
           { id: "clear", label: t("passwords-clear-everything"), primary: true },
           { id: "cancel", label: t("passwords-cancel") },
@@ -1284,7 +1402,13 @@ export const part = {
         if (readable && !password) return t("passwords-type-primary");
         // (The word, in the interface's language: CLEAR in English; case and
         // accents aside, as XOA for XÓA.)
-        if (new Intl.Collator("und", { sensitivity: "base" }).compare(String(fields.confirm ?? "").trim(), t("passwords-clear-word")) !== 0) return t("passwords-clear-type-wrong");
+        if (
+          new Intl.Collator("und", { sensitivity: "base" }).compare(
+            String(fields.confirm ?? "").trim(),
+            t("passwords-clear-word"),
+          ) !== 0
+        )
+          return t("passwords-clear-type-wrong");
         if (readable && !(await Vault.checkPassword(password))) return t("passwords-wrong-primary");
         await Mosaic.passwords.clearAll();
         return "";
@@ -1334,9 +1458,12 @@ export const part = {
  * @returns {string}
  */
 function addressSummary(record) {
-  const name = record.name || [record["given-name"], record["additional-name"], record["family-name"]].filter(Boolean).join(" ");
+  const name =
+    record.name || [record["given-name"], record["additional-name"], record["family-name"]].filter(Boolean).join(" ");
   const place = [record["address-level2"], record["address-level1"], record["postal-code"]].filter(Boolean).join(", ");
-  return [name, record.organization, record["street-address"], place, record.country, record.tel, record.email].filter(Boolean).join("\n");
+  return [name, record.organization, record["street-address"], place, record.country, record.tel, record.email]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /**
@@ -1346,8 +1473,15 @@ function addressSummary(record) {
  * @returns {string}
  */
 function cardSummary(record) {
-  const last4 = String(record["cc-number"] ?? "").replace(/\D/g, "").slice(-4);
-  const expires = record["cc-exp-month"] && record["cc-exp-year"] ? t("passwords-card-expires", { date: `${String(record["cc-exp-month"]).padStart(2, "0")}/${record["cc-exp-year"]}` }) : "";
+  const last4 = String(record["cc-number"] ?? "")
+    .replace(/\D/g, "")
+    .slice(-4);
+  const expires =
+    record["cc-exp-month"] && record["cc-exp-year"]
+      ? t("passwords-card-expires", {
+          date: `${String(record["cc-exp-month"]).padStart(2, "0")}/${record["cc-exp-year"]}`,
+        })
+      : "";
   const lines = [t("passwords-keep-card-ending", { last4 }), record["cc-name"], expires].filter(Boolean);
   return `${lines.join("\n")}\n\n${t("passwords-keep-card-note")}`;
 }
@@ -1392,5 +1526,7 @@ function imported({ added, modified, same, errors, addresses = 0, cards = 0 }) {
   if (errors) parts.push(t("passwords-imported-errors", { count: errors }));
   if (addresses) parts.push(t("passwords-imported-addresses", { count: addresses }));
   if (cards) parts.push(t("passwords-imported-cards", { count: cards }));
-  return parts.length ? t("passwords-imported", { list: new Intl.ListFormat(undefined, { type: "unit", style: "long" }).format(parts) }) : t("passwords-imported-none");
+  return parts.length
+    ? t("passwords-imported", { list: new Intl.ListFormat(undefined, { type: "unit", style: "long" }).format(parts) })
+    : t("passwords-imported-none");
 }

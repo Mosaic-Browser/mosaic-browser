@@ -31,15 +31,51 @@ ChromeUtils.defineESModuleGetters(lazy, {
 // navigator.registerProtocolHandler, its bar's "Never allow". Undone, it's
 // asked again.)
 export const KINDS = {
-  camera: { label: "settings-permission-camera", ask: "settings-permission-camera-ask", icon: "camera", type: "camera" },
-  microphone: { label: "settings-permission-microphone", ask: "settings-permission-microphone-ask", icon: "microphone", type: "microphone" },
-  location: { label: "settings-permission-location", ask: "settings-permission-location-ask", icon: "location", type: "geo" },
-  notifications: { label: "settings-permission-notifications", ask: "settings-permission-notifications-ask", icon: "bell", type: "desktop-notification" },
+  camera: {
+    label: "settings-permission-camera",
+    ask: "settings-permission-camera-ask",
+    icon: "camera",
+    type: "camera",
+  },
+  microphone: {
+    label: "settings-permission-microphone",
+    ask: "settings-permission-microphone-ask",
+    icon: "microphone",
+    type: "microphone",
+  },
+  location: {
+    label: "settings-permission-location",
+    ask: "settings-permission-location-ask",
+    icon: "location",
+    type: "geo",
+  },
+  notifications: {
+    label: "settings-permission-notifications",
+    ask: "settings-permission-notifications-ask",
+    icon: "bell",
+    type: "desktop-notification",
+  },
   midi: { label: "settings-permission-midi", ask: "settings-permission-midi-ask", icon: "midi", type: "midi" },
   xr: { label: "settings-permission-xr", ask: "settings-permission-xr-ask", icon: "window", type: "xr" },
-  autoplay: { label: "settings-permission-autoplay", ask: "settings-permission-autoplay-ask", icon: "play", type: "autoplay-media" },
-  storage: { label: "settings-permission-storage", ask: "settings-permission-storage-ask", icon: "download", type: "persistent-storage" },
-  appLinks: { label: "settings-permission-app-links", ask: "settings-permission-app-links-ask", icon: "open-app", type: "register-protocol-handler", blockOnly: true },
+  autoplay: {
+    label: "settings-permission-autoplay",
+    ask: "settings-permission-autoplay-ask",
+    icon: "play",
+    type: "autoplay-media",
+  },
+  storage: {
+    label: "settings-permission-storage",
+    ask: "settings-permission-storage-ask",
+    icon: "download",
+    type: "persistent-storage",
+  },
+  appLinks: {
+    label: "settings-permission-app-links",
+    ask: "settings-permission-app-links-ask",
+    icon: "open-app",
+    type: "register-protocol-handler",
+    blockOnly: true,
+  },
 };
 /**
  * Whether `kind` is one Firefox only ever refuses for good, never allows
@@ -77,7 +113,11 @@ export const isAppKind = (kind) => typeof kind === "string" && kind.startsWith(A
 export function describe(kind) {
   if (isAppKind(kind)) {
     const scheme = kind.slice(APP.length);
-    return { label: lazy.L10n.t("settings-permission-app", { scheme }), ask: lazy.L10n.t("settings-permission-app-ask", { scheme }), icon: "open-app" };
+    return {
+      label: lazy.L10n.t("settings-permission-app", { scheme }),
+      ask: lazy.L10n.t("settings-permission-app-ask", { scheme }),
+      icon: "open-app",
+    };
   }
   const known = KINDS[kind] ?? ASKED[kind];
   return known ? { ...known, label: lazy.L10n.t(known.label), ask: lazy.L10n.t(known.ask) } : null;
@@ -178,7 +218,11 @@ const EXTENSIONS_OFF = "extensionsOffSites"; // our store's: sites no extension 
 // opened: watchExtensionsOff); whatever was on it but ours is kept.
 const QUARANTINED = "extensions.quarantinedDomains.list";
 const COOKIE = "cookie"; // Firefox's permission: allowed, blocked, or kept till the browser closes (ACCESS_SESSION)
-const POLICIES = { allow: Ci.nsICookiePermission.ACCESS_ALLOW, block: Ci.nsICookiePermission.ACCESS_DENY, session: Ci.nsICookiePermission.ACCESS_SESSION };
+const POLICIES = {
+  allow: Ci.nsICookiePermission.ACCESS_ALLOW,
+  block: Ci.nsICookiePermission.ACCESS_DENY,
+  session: Ci.nsICookiePermission.ACCESS_SESSION,
+};
 const NORMAL = JSON.stringify({ userContextId: 0, privateBrowsingId: 0 }); // (cookies outside sandboxes and private tabs)
 const FORGET_AFTER = 1500; // ms after a tab closes or moves on that the sites none's open for are forgotten
 const FORGET_MOST = 5000; // ms, at most, that tabs closing or moving on one after another put that off
@@ -237,7 +281,15 @@ function chooseOwn(attrs, kind, site, value) {
       for (const ended of [...privateChoices.keys()].filter((i) => !lazy.Sandboxes.of(i))) privateChoices.delete(ended);
     });
   }
-  if (!privateChoices.has(id)) privateChoices.set(id, { id, shields: new Map(), leave: new Map(), forget: new Map(), sandbox: new Map(), seen: new Set() });
+  if (!privateChoices.has(id))
+    privateChoices.set(id, {
+      id,
+      shields: new Map(),
+      leave: new Map(),
+      forget: new Map(),
+      sandbox: new Map(),
+      seen: new Set(),
+    });
   const own = privateChoices.get(id);
   own[kind].set(site, value);
   return own;
@@ -270,7 +322,9 @@ const expiry = (attrs) => (privateSandbox(attrs) ? Services.perms.EXPIRE_SESSION
  * @returns {boolean}
  */
 const ofSite = (host, site) => {
-  const h = String(host ?? "").replace(/^\./, "").toLowerCase();
+  const h = String(host ?? "")
+    .replace(/^\./, "")
+    .toLowerCase();
   return h === site || h.endsWith(`.${site}`);
 };
 
@@ -363,7 +417,12 @@ export const Sites = {
     if (!type) return;
     const p = principal(origin, attrs);
     if (decision === "allow" || decision === "block") {
-      Services.perms.addFromPrincipal(p, type, decision === "allow" ? Services.perms.ALLOW_ACTION : Services.perms.DENY_ACTION, expiry(attrs));
+      Services.perms.addFromPrincipal(
+        p,
+        type,
+        decision === "allow" ? Services.perms.ALLOW_ACTION : Services.perms.DENY_ACTION,
+        expiry(attrs),
+      );
     } else {
       Services.perms.removeFromPrincipal(p, type);
     }
@@ -392,7 +451,10 @@ export const Sites = {
   popupsAllowed(site, attrs = null) {
     if (!site) return false;
     try {
-      return Services.perms.testPermissionFromPrincipal(principal(`https://${site}`, attrs), "popup") === Services.perms.ALLOW_ACTION;
+      return (
+        Services.perms.testPermissionFromPrincipal(principal(`https://${site}`, attrs), "popup") ===
+        Services.perms.ALLOW_ACTION
+      );
     } catch {
       return false;
     }
@@ -409,7 +471,13 @@ export const Sites = {
   allowPopups(site, allowed, attrs = null) {
     for (const origin of [`https://${site}`, `http://${site}`, `https://www.${site}`, `http://www.${site}`]) {
       try {
-        if (allowed) Services.perms.addFromPrincipal(principal(origin, attrs), "popup", Services.perms.ALLOW_ACTION, expiry(attrs));
+        if (allowed)
+          Services.perms.addFromPrincipal(
+            principal(origin, attrs),
+            "popup",
+            Services.perms.ALLOW_ACTION,
+            expiry(attrs),
+          );
         else Services.perms.removeFromPrincipal(principal(origin, attrs), "popup");
       } catch {}
     }
@@ -463,7 +531,13 @@ export const Sites = {
       for (const origin of origins) {
         try {
           if (up) Services.perms.removeFromPrincipal(principal(origin, attrs), type);
-          else Services.perms.addFromPrincipal(principal(origin, attrs), type, Services.perms.ALLOW_ACTION, Services.perms.EXPIRE_SESSION);
+          else
+            Services.perms.addFromPrincipal(
+              principal(origin, attrs),
+              type,
+              Services.perms.ALLOW_ACTION,
+              Services.perms.EXPIRE_SESSION,
+            );
         } catch {}
       }
       Services.obs.notifyObservers(null, "mosaic-shields-changed", site);
@@ -480,14 +554,19 @@ export const Sites = {
       try {
         for (const perm of Services.perms.getAllByTypes(["trackingprotection", "trackingprotection-pb"])) {
           // (Not a private tab's sandbox's, where they're down of its own.)
-          if (origins.includes(perm.principal?.originNoSuffix) && ownChoice(perm.principal.originAttributes, "shields", site) !== false) Services.perms.removePermission(perm);
+          if (
+            origins.includes(perm.principal?.originNoSuffix) &&
+            ownChoice(perm.principal.originAttributes, "shields", site) !== false
+          )
+            Services.perms.removePermission(perm);
         }
       } catch {}
     }
     for (const origin of up ? [] : origins) {
       try {
         Services.perms.addFromPrincipal(principal(origin), "trackingprotection", Services.perms.ALLOW_ACTION);
-        if (attrs?.userContextId || attrs?.privateBrowsingId) Services.perms.addFromPrincipal(principal(origin, attrs), type, Services.perms.ALLOW_ACTION);
+        if (attrs?.userContextId || attrs?.privateBrowsingId)
+          Services.perms.addFromPrincipal(principal(origin, attrs), type, Services.perms.ALLOW_ACTION);
       } catch {}
     }
     if (!up) this.trackingFollows([site]);
@@ -518,7 +597,12 @@ export const Sites = {
         if (!id || ownChoice({ userContextId: id }, "shields", site) !== undefined) continue;
         for (const origin of [`https://${site}`, `http://${site}`]) {
           try {
-            Services.perms.addFromPrincipal(principal(origin, { userContextId: id }), "trackingprotection", Services.perms.ALLOW_ACTION, Services.perms.EXPIRE_SESSION);
+            Services.perms.addFromPrincipal(
+              principal(origin, { userContextId: id }),
+              "trackingprotection",
+              Services.perms.ALLOW_ACTION,
+              Services.perms.EXPIRE_SESSION,
+            );
           } catch {}
         }
       }
@@ -536,7 +620,9 @@ export const Sites = {
    * @returns {boolean}
    */
   leavesQuietly(site, attrs = null) {
-    return Boolean(site) && (ownChoice(attrs, "leave", site) ?? store().getSetting("leaveQuietlySites", []).includes(site));
+    return (
+      Boolean(site) && (ownChoice(attrs, "leave", site) ?? store().getSetting("leaveQuietlySites", []).includes(site))
+    );
   },
 
   /**
@@ -589,7 +675,10 @@ export const Sites = {
   resetZoom(domain) {
     return new Promise((resolve) => {
       try {
-        contentPrefs().removeByDomainAndName(domain, ZOOM, loadContext(), { handleCompletion: resolve, handleError: resolve });
+        contentPrefs().removeByDomainAndName(domain, ZOOM, loadContext(), {
+          handleCompletion: resolve,
+          handleError: resolve,
+        });
       } catch {
         resolve();
       }
@@ -612,7 +701,9 @@ export const Sites = {
    */
   cookiesOf(shownSite, attrs = null) {
     const site = baseOf(shownSite);
-    const pattern = attrs ? JSON.stringify({ userContextId: attrs.userContextId ?? 0, privateBrowsingId: attrs.privateBrowsingId ?? 0 }) : NORMAL;
+    const pattern = attrs
+      ? JSON.stringify({ userContextId: attrs.userContextId ?? 0, privateBrowsingId: attrs.privateBrowsingId ?? 0 })
+      : NORMAL;
     let cookies = [];
     try {
       cookies = Services.cookies.getCookiesWithOriginAttributes(pattern, site);
@@ -708,7 +799,8 @@ export const Sites = {
     const site = baseOf(shownSite);
     for (const origin of [`https://${site}`, `http://${site}`]) {
       try {
-        if (POLICIES[policy] && policy !== "allow") Services.perms.addFromPrincipal(principal(origin), COOKIE, POLICIES[policy]);
+        if (POLICIES[policy] && policy !== "allow")
+          Services.perms.addFromPrincipal(principal(origin), COOKIE, POLICIES[policy]);
         else Services.perms.removeFromPrincipal(principal(origin), COOKIE);
       } catch {}
     }
@@ -843,7 +935,9 @@ export const Sites = {
     const theirs = listed.filter((h) => !kept.has(h));
     const ours = new Set();
     const keep = (host) => {
-      const h = String(host ?? "").toLowerCase().replace(/\.$/, "");
+      const h = String(host ?? "")
+        .toLowerCase()
+        .replace(/\.$/, "");
       if (h && sites.has(baseOf(h))) ours.add(h);
     };
     for (const site of sites) {
@@ -894,7 +988,12 @@ export const Sites = {
    *   string[] }>} `id`: its userContextId
    */
   keptSandboxes() {
-    return lazy.Sandboxes.kept().map((k) => ({ id: k.userContextId, name: k.name, color: k.color, sites: this.keptSitesOf(k.userContextId) }));
+    return lazy.Sandboxes.kept().map((k) => ({
+      id: k.userContextId,
+      name: k.name,
+      color: k.color,
+      sites: this.keptSitesOf(k.userContextId),
+    }));
   },
 
   /**
@@ -905,7 +1004,12 @@ export const Sites = {
    */
   keptSites() {
     const all = store().getSetting(KEPT_SITES, {}) ?? {};
-    return Object.fromEntries(Object.entries(all).map(([site, entry]) => [site, { ids: Array.isArray(entry?.ids) ? entry.ids.map(Number).filter(Boolean) : [] }]));
+    return Object.fromEntries(
+      Object.entries(all).map(([site, entry]) => [
+        site,
+        { ids: Array.isArray(entry?.ids) ? entry.ids.map(Number).filter(Boolean) : [] },
+      ]),
+    );
   },
 
   /**
@@ -980,7 +1084,8 @@ export const Sites = {
       const p = principal(`https://${site}`);
       for (const [k, type] of Object.entries(SANDBOX_RULES)) {
         if (k !== kind) Services.perms.removeFromPrincipal(p, type);
-        else if (Services.perms.testExactPermissionFromPrincipal(p, type) !== Services.perms.ALLOW_ACTION) Services.perms.addFromPrincipal(p, type, Services.perms.ALLOW_ACTION);
+        else if (Services.perms.testExactPermissionFromPrincipal(p, type) !== Services.perms.ALLOW_ACTION)
+          Services.perms.addFromPrincipal(p, type, Services.perms.ALLOW_ACTION);
       }
     } catch {}
   },
@@ -1111,7 +1216,11 @@ export const Sites = {
    * forget.
    */
   forgetSoon() {
-    if (!store().getSetting(FORGET, []).length && ![...privateChoices.values()].some((own) => [...own.forget.values()].includes(true))) return;
+    if (
+      !store().getSetting(FORGET, []).length &&
+      ![...privateChoices.values()].some((own) => [...own.forget.values()].includes(true))
+    )
+      return;
     lazy.clearTimeout(this.forgetTimer);
     this.forgetBy ??= Date.now() + FORGET_MOST;
     this.forgetTimer = lazy.setTimeout(
@@ -1139,13 +1248,20 @@ export const Sites = {
     // (Brought back: those seen open this session that no tab brought back
     // is open on, gone now, not left on disk till it starts again.)
     const restored = restoring ? this.restoredSites() : null;
-    const sites = !restoring ? forget : restored ? [...this.seenOpen].filter((site) => forget.includes(site) && !restored.has(site)) : [];
+    const sites = !restoring
+      ? forget
+      : restored
+        ? [...this.seenOpen].filter((site) => forget.includes(site) && !restored.has(site))
+        : [];
     if (!sites.length) return;
     const jars = [...this.jars()];
     try {
-      lazy.AsyncShutdown.profileChangeTeardown.addBlocker("Mosaic Browser: sites forgotten as the browser closes", async () => {
-        for (const site of sites) for (const id of jars) await this.clearData(site, { userContextId: id });
-      });
+      lazy.AsyncShutdown.profileChangeTeardown.addBlocker(
+        "Mosaic Browser: sites forgotten as the browser closes",
+        async () => {
+          for (const site of sites) for (const id of jars) await this.clearData(site, { userContextId: id });
+        },
+      );
     } catch (error) {
       console.error("Mosaic Browser: forgetting sites", error);
     }
@@ -1286,11 +1402,40 @@ export const Sites = {
     };
     // (In this order: shields, pop-ups, leaving, then permissions and
     // zoom.)
-    for (const site of store().getSetting("shieldsDown", [])) add(site, { type: "shields", key: site, label: lazy.L10n.t("settings-site-shields-label"), value: false, rank: -3 });
-    for (const site of store().getSetting("leaveQuietlySites", [])) add(site, { type: "leave", key: site, label: lazy.L10n.t("settings-site-leave-name"), value: false, rank: -1 });
-    for (const site of store().getSetting(FORGET, [])) add(site, { type: "forget", key: site, label: lazy.L10n.t("settings-site-forget-summary"), value: true, rank: -0.5 });
-    for (const [site, kind] of Object.entries(store().getSetting(SANDBOXED, {}) ?? {})) add(site, { type: "sandbox", key: site, label: lazy.L10n.t("settings-site-sandbox-summary"), value: kind, rank: -0.9 });
-    for (const site of store().getSetting(EXTENSIONS_OFF, [])) add(site, { type: "extensions", key: site, label: lazy.L10n.t("settings-site-extensions-summary"), value: true, rank: -0.8 });
+    for (const site of store().getSetting("shieldsDown", []))
+      add(site, {
+        type: "shields",
+        key: site,
+        label: lazy.L10n.t("settings-site-shields-label"),
+        value: false,
+        rank: -3,
+      });
+    for (const site of store().getSetting("leaveQuietlySites", []))
+      add(site, { type: "leave", key: site, label: lazy.L10n.t("settings-site-leave-name"), value: false, rank: -1 });
+    for (const site of store().getSetting(FORGET, []))
+      add(site, {
+        type: "forget",
+        key: site,
+        label: lazy.L10n.t("settings-site-forget-summary"),
+        value: true,
+        rank: -0.5,
+      });
+    for (const [site, kind] of Object.entries(store().getSetting(SANDBOXED, {}) ?? {}))
+      add(site, {
+        type: "sandbox",
+        key: site,
+        label: lazy.L10n.t("settings-site-sandbox-summary"),
+        value: kind,
+        rank: -0.9,
+      });
+    for (const site of store().getSetting(EXTENSIONS_OFF, []))
+      add(site, {
+        type: "extensions",
+        key: site,
+        label: lazy.L10n.t("settings-site-extensions-summary"),
+        value: true,
+        rank: -0.8,
+      });
     const order = Object.keys(KINDS);
     const rank = (kind) => (order.includes(kind) ? order.indexOf(kind) : order.length);
     try {
@@ -1298,17 +1443,31 @@ export const Sites = {
         const origin = perm.principal?.origin;
         if (!originOf(origin)) continue;
         if (perm.type === "popup" && perm.capability === Services.perms.ALLOW_ACTION) {
-          add(origin, { type: "popups", key: shown(origin), label: lazy.L10n.t("settings-site-popups-name"), value: true, rank: -2 });
+          add(origin, {
+            type: "popups",
+            key: shown(origin),
+            label: lazy.L10n.t("settings-site-popups-name"),
+            value: true,
+            rank: -2,
+          });
           continue;
         }
         if (perm.type === COOKIE) {
           const policy = Object.entries(POLICIES).find(([, v]) => v === perm.capability)?.[0];
-          if (policy && policy !== "allow") add(origin, { type: "cookies", key: shown(origin), label: lazy.L10n.t("settings-site-cookies-name"), value: policy, rank: -0.7 });
+          if (policy && policy !== "allow")
+            add(origin, {
+              type: "cookies",
+              key: shown(origin),
+              label: lazy.L10n.t("settings-site-cookies-name"),
+              value: policy,
+              rank: -0.7,
+            });
           continue;
         }
         const kind = kindOfType(perm.type);
         const d = kind && describe(kind);
-        if (!d || (perm.capability !== Services.perms.ALLOW_ACTION && perm.capability !== Services.perms.DENY_ACTION)) continue;
+        if (!d || (perm.capability !== Services.perms.ALLOW_ACTION && perm.capability !== Services.perms.DENY_ACTION))
+          continue;
         add(origin, {
           type: "permission",
           key: origin,
@@ -1323,10 +1482,20 @@ export const Sites = {
       }
     } catch {}
     for (const { domain, value } of await this.zooms()) {
-      if (domain && typeof value === "number") add(domain, { type: "zoom", key: domain, label: lazy.L10n.t("settings-site-zoom-name"), value: Math.round(value * 100), rank: order.length + 1 });
+      if (domain && typeof value === "number")
+        add(domain, {
+          type: "zoom",
+          key: domain,
+          label: lazy.L10n.t("settings-site-zoom-name"),
+          value: Math.round(value * 100),
+          rank: order.length + 1,
+        });
     }
     return [...sites.entries()]
-      .map(([site, items]) => ({ site, items: items.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map(({ rank, ...item }) => item) }))
+      .map(([site, items]) => ({
+        site,
+        items: items.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map(({ rank, ...item }) => item),
+      }))
       .sort((a, b) => a.site.localeCompare(b.site));
   },
 

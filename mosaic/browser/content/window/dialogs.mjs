@@ -16,7 +16,16 @@ const COMMON_DIALOG = "chrome://global/content/commonDialog.xhtml";
 // Firefox asking before a link opens another app, and which app.
 const OPEN_APP_DIALOG = "chrome://mozapps/content/handling/permissionDialog.xhtml";
 const APP_CHOOSER = "chrome://mozapps/content/handling/appChooser.xhtml";
-const OURS = new Set(["alert", "alertCheck", "confirm", "confirmCheck", "confirmEx", "prompt", "promptUserAndPass", "promptPassword"]);
+const OURS = new Set([
+  "alert",
+  "alertCheck",
+  "confirm",
+  "confirmCheck",
+  "confirmEx",
+  "prompt",
+  "promptUserAndPass",
+  "promptPassword",
+]);
 const TEXT_MAX = 4000; // characters of a page's message shown
 const VALUE_MAX = 2000;
 const DIALOG_RETRY = 250; // ms: one kept waiting by a menu (or the palette) looked at again, until it's gone
@@ -67,7 +76,8 @@ export const part = {
       if (!hooked.has(box)) {
         hooked.add(box);
         const open = box.open.bind(box);
-        box.open = (url, options = {}, ...params) => this.openTabDialog(browser, url, params[0], options) ?? open(url, options, ...params);
+        box.open = (url, options = {}, ...params) =>
+          this.openTabDialog(browser, url, params[0], options) ?? open(url, options, ...params);
       }
       return box;
     };
@@ -194,7 +204,10 @@ export const part = {
     // A page asking to be stayed on, as it's left (or its tab or window closed).
     if (get("inPermitUnload")) return this.leaveDialog(tab, done);
     if (type === "promptUserAndPass" || type === "promptPassword") return this.signInDialog(tab, type, get, done);
-    if (get("modalType") === Ci.nsIPrompt.MODAL_TYPE_CONTENT && ["alert", "alertCheck", "confirm", "confirmCheck", "prompt"].includes(type)) {
+    if (
+      get("modalType") === Ci.nsIPrompt.MODAL_TYPE_CONTENT &&
+      ["alert", "alertCheck", "confirm", "confirmCheck", "prompt"].includes(type)
+    ) {
       return this.pageDialog(tab, type, get, done);
     }
     return this.firefoxDialog(type, get, done);
@@ -247,7 +260,12 @@ export const part = {
         // (Firefox's own "no more dialogs", where it offered one: so the page
         // is stopped there too.)
         const checked = Boolean(result?.quiet) && type.endsWith("Check");
-        done({ ok, buttonNumClicked: ok ? 0 : 1, checked, ...(prompt && ok ? { value: String(result?.fields?.value ?? "") } : {}) });
+        done({
+          ok,
+          buttonNumClicked: ok ? 0 : 1,
+          checked,
+          ...(prompt && ok ? { value: String(result?.fields?.value ?? "") } : {}),
+        });
       },
     };
   },
@@ -265,7 +283,9 @@ export const part = {
     const host = hostOf(frame?.currentWindowGlobal?.documentPrincipal ?? principal);
     if (!host) return t("prompts-page-says");
     const top = frame?.top;
-    return !top || top === frame || hostOf(top.currentWindowGlobal?.documentPrincipal) === host ? t("prompts-site-says", { host }) : t("prompts-frame-says", { host });
+    return !top || top === frame || hostOf(top.currentWindowGlobal?.documentPrincipal) === host
+      ? t("prompts-site-says", { host })
+      : t("prompts-frame-says", { host });
   },
 
   /**
@@ -304,15 +324,14 @@ export const part = {
       always: true, // (the page waits on it, shown or not: it's asked when the tab is)
       model: () => ({
         title: t("prompts-sign-in-title"),
-        text: [
-          proxy ? text : t("prompts-sign-in-needs", { host }),
-          insecure ? t("prompts-sign-in-insecure") : "",
-        ]
+        text: [proxy ? text : t("prompts-sign-in-needs", { host }), insecure ? t("prompts-sign-in-insecure") : ""]
           .filter(Boolean)
           .join("\n"),
         long: true,
         fields: [
-          passwordOnly ? null : { id: "username", type: "text", label: t("prompts-sign-in-username"), value: String(get("user") ?? "") },
+          passwordOnly
+            ? null
+            : { id: "username", type: "text", label: t("prompts-sign-in-username"), value: String(get("user") ?? "") },
           { id: "password", type: "password", label: t("prompts-sign-in-password"), value: String(get("pass") ?? "") },
         ].filter(Boolean),
         buttons: [
@@ -323,7 +342,12 @@ export const part = {
       answer: (result) => {
         if (result?.button !== "ok") return done({ ok: false, buttonNumClicked: 1 });
         const fields = result.fields ?? {};
-        done({ ok: true, buttonNumClicked: 0, user: String(fields.username ?? ""), pass: String(fields.password ?? "") });
+        done({
+          ok: true,
+          buttonNumClicked: 0,
+          user: String(fields.username ?? ""),
+          pass: String(fields.password ?? ""),
+        });
       },
     };
   },
@@ -376,9 +400,16 @@ export const part = {
    */
   firefoxDialog(type, get, done) {
     const prompt = type === "prompt";
-    const labels = type === "confirmEx" ? [0, 1, 2, 3].map((n) => get(`button${n}Label`)) : type.startsWith("alert") ? [get("button0Label") || t("prompts-button-ok")] : [get("button0Label") || t("prompts-button-ok"), get("button1Label") || t("prompts-button-cancel")];
+    const labels =
+      type === "confirmEx"
+        ? [0, 1, 2, 3].map((n) => get(`button${n}Label`))
+        : type.startsWith("alert")
+          ? [get("button0Label") || t("prompts-button-ok")]
+          : [get("button0Label") || t("prompts-button-ok"), get("button1Label") || t("prompts-button-cancel")];
     const primary = Number(get("defaultButtonNum") ?? 0);
-    const buttons = labels.map((label, n) => (label ? { id: String(n), label: plainLabel(label), primary: n === primary } : null)).filter(Boolean);
+    const buttons = labels
+      .map((label, n) => (label ? { id: String(n), label: plainLabel(label), primary: n === primary } : null))
+      .filter(Boolean);
     if (!buttons.length) return null; // (Firefox's own, then: it can show one with none)
     const checkLabel = get("checkLabel");
     return {
@@ -443,7 +474,9 @@ export const part = {
   updateDialogs() {
     if (this.window.closed || !this.menuView || !this.shown) return;
     const focused = this.focusedTab();
-    const showing = [focused, ...this.tabs.values(), this.sidebarShownTab?.()].filter((t) => t && !this.asleep(t) && this.tabShowing(t) && t.dialogs?.length);
+    const showing = [focused, ...this.tabs.values(), this.sidebarShownTab?.()].filter(
+      (t) => t && !this.asleep(t) && this.tabShowing(t) && t.dialogs?.length,
+    );
     const tab = showing[0] ?? null;
     const next = tab?.dialogs[0] ?? null;
     if (this.menu?.kind === "dialog") {
@@ -467,7 +500,13 @@ export const part = {
     const keyboard = this.document.hasFocus() ? this.document.activeElement : null;
     const inIt = keyboard === tab.gtab.linkedBrowser || keyboard === this.menuView.frame;
     const field = keyboard?.localName === "iframe" ? keyboard.contentDocument?.activeElement : null;
-    const typingElsewhere = Boolean(keyboard) && !inIt && (keyboard.localName === "browser" || field?.localName === "input" || field?.localName === "textarea" || Boolean(field?.isContentEditable));
+    const typingElsewhere =
+      Boolean(keyboard) &&
+      !inIt &&
+      (keyboard.localName === "browser" ||
+        field?.localName === "input" ||
+        field?.localName === "textarea" ||
+        Boolean(field?.isContentEditable));
     const elsewhere = !inIt && (tab !== focused || typingElsewhere);
     const model = next.model();
     if (elsewhere) model.unasked = true;

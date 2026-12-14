@@ -84,7 +84,10 @@ function winapi() {
   const HANDLE = ctypes.voidptr_t;
   const PVOID = ctypes.voidptr_t;
   const SID_AND_ATTRIBUTES = new ctypes.StructType("SID_AND_ATTRIBUTES", [{ Sid: PVOID }, { Attributes: DWORD }]);
-  const TOKEN_GROUPS_1 = new ctypes.StructType("TOKEN_GROUPS_1", [{ GroupCount: DWORD }, { Group: SID_AND_ATTRIBUTES }]);
+  const TOKEN_GROUPS_1 = new ctypes.StructType("TOKEN_GROUPS_1", [
+    { GroupCount: DWORD },
+    { Group: SID_AND_ATTRIBUTES },
+  ]);
   const TOKEN_DEFAULT_DACL_T = new ctypes.StructType("TOKEN_DEFAULT_DACL", [{ DefaultDacl: PVOID }]);
   const TRUSTEE_W = new ctypes.StructType("TRUSTEE_W", [
     { pMultipleTrustee: PVOID },
@@ -99,7 +102,13 @@ function winapi() {
     { grfInheritance: DWORD },
     { Trustee: TRUSTEE_W },
   ]);
-  const ACL_T = new ctypes.StructType("ACL", [{ AclRevision: ctypes.uint8_t }, { Sbz1: ctypes.uint8_t }, { AclSize: ctypes.uint16_t }, { AceCount: ctypes.uint16_t }, { Sbz2: ctypes.uint16_t }]);
+  const ACL_T = new ctypes.StructType("ACL", [
+    { AclRevision: ctypes.uint8_t },
+    { Sbz1: ctypes.uint8_t },
+    { AclSize: ctypes.uint16_t },
+    { AceCount: ctypes.uint16_t },
+    { Sbz2: ctypes.uint16_t },
+  ]);
   const ACCESS_ALLOWED_ACE = new ctypes.StructType("ACCESS_ALLOWED_ACE", [
     { AceType: ctypes.uint8_t },
     { AceFlags: ctypes.uint8_t },
@@ -122,8 +131,25 @@ function winapi() {
     CloseHandle: kernel32.declare("CloseHandle", ctypes.winapi_abi, BOOL, HANDLE),
     LocalFree: kernel32.declare("LocalFree", ctypes.winapi_abi, PVOID, PVOID),
     OpenProcessToken: advapi32.declare("OpenProcessToken", ctypes.winapi_abi, BOOL, HANDLE, DWORD, HANDLE.ptr),
-    GetTokenInformation: advapi32.declare("GetTokenInformation", ctypes.winapi_abi, BOOL, HANDLE, ctypes.int, PVOID, DWORD, DWORD.ptr),
-    SetTokenInformation: advapi32.declare("SetTokenInformation", ctypes.winapi_abi, BOOL, HANDLE, ctypes.int, PVOID, DWORD),
+    GetTokenInformation: advapi32.declare(
+      "GetTokenInformation",
+      ctypes.winapi_abi,
+      BOOL,
+      HANDLE,
+      ctypes.int,
+      PVOID,
+      DWORD,
+      DWORD.ptr,
+    ),
+    SetTokenInformation: advapi32.declare(
+      "SetTokenInformation",
+      ctypes.winapi_abi,
+      BOOL,
+      HANDLE,
+      ctypes.int,
+      PVOID,
+      DWORD,
+    ),
     CreateRestrictedToken: advapi32.declare(
       "CreateRestrictedToken",
       ctypes.winapi_abi,
@@ -139,8 +165,20 @@ function winapi() {
       HANDLE.ptr,
     ),
     GetLengthSid: advapi32.declare("GetLengthSid", ctypes.winapi_abi, DWORD, PVOID),
-    ConvertStringSidToSidW: advapi32.declare("ConvertStringSidToSidW", ctypes.winapi_abi, BOOL, ctypes.char16_t.ptr, PVOID.ptr),
-    ConvertSidToStringSidW: advapi32.declare("ConvertSidToStringSidW", ctypes.winapi_abi, BOOL, PVOID, ctypes.char16_t.ptr.ptr),
+    ConvertStringSidToSidW: advapi32.declare(
+      "ConvertStringSidToSidW",
+      ctypes.winapi_abi,
+      BOOL,
+      ctypes.char16_t.ptr,
+      PVOID.ptr,
+    ),
+    ConvertSidToStringSidW: advapi32.declare(
+      "ConvertSidToStringSidW",
+      ctypes.winapi_abi,
+      BOOL,
+      PVOID,
+      ctypes.char16_t.ptr.ptr,
+    ),
     ConvertStringSecurityDescriptorToSecurityDescriptorW: advapi32.declare(
       "ConvertStringSecurityDescriptorToSecurityDescriptorW",
       ctypes.winapi_abi,
@@ -150,8 +188,24 @@ function winapi() {
       PVOID.ptr,
       DWORD.ptr,
     ),
-    GetSecurityDescriptorDacl: advapi32.declare("GetSecurityDescriptorDacl", ctypes.winapi_abi, BOOL, PVOID, BOOL.ptr, PVOID.ptr, BOOL.ptr),
-    GetSecurityDescriptorSacl: advapi32.declare("GetSecurityDescriptorSacl", ctypes.winapi_abi, BOOL, PVOID, BOOL.ptr, PVOID.ptr, BOOL.ptr),
+    GetSecurityDescriptorDacl: advapi32.declare(
+      "GetSecurityDescriptorDacl",
+      ctypes.winapi_abi,
+      BOOL,
+      PVOID,
+      BOOL.ptr,
+      PVOID.ptr,
+      BOOL.ptr,
+    ),
+    GetSecurityDescriptorSacl: advapi32.declare(
+      "GetSecurityDescriptorSacl",
+      ctypes.winapi_abi,
+      BOOL,
+      PVOID,
+      BOOL.ptr,
+      PVOID.ptr,
+      BOOL.ptr,
+    ),
     GetNamedSecurityInfoW: advapi32.declare(
       "GetNamedSecurityInfoW",
       ctypes.winapi_abi,
@@ -165,8 +219,27 @@ function winapi() {
       PVOID,
       PVOID.ptr,
     ),
-    SetNamedSecurityInfoW: advapi32.declare("SetNamedSecurityInfoW", ctypes.winapi_abi, DWORD, ctypes.char16_t.ptr, ctypes.int, DWORD, PVOID, PVOID, PVOID, PVOID),
-    SetEntriesInAclW: advapi32.declare("SetEntriesInAclW", ctypes.winapi_abi, DWORD, DWORD, EXPLICIT_ACCESS_W.ptr, PVOID, PVOID.ptr),
+    SetNamedSecurityInfoW: advapi32.declare(
+      "SetNamedSecurityInfoW",
+      ctypes.winapi_abi,
+      DWORD,
+      ctypes.char16_t.ptr,
+      ctypes.int,
+      DWORD,
+      PVOID,
+      PVOID,
+      PVOID,
+      PVOID,
+    ),
+    SetEntriesInAclW: advapi32.declare(
+      "SetEntriesInAclW",
+      ctypes.winapi_abi,
+      DWORD,
+      DWORD,
+      EXPLICIT_ACCESS_W.ptr,
+      PVOID,
+      PVOID.ptr,
+    ),
     GetAce: advapi32.declare("GetAce", ctypes.winapi_abi, BOOL, PVOID, DWORD, PVOID.ptr),
     EqualSid: advapi32.declare("EqualSid", ctypes.winapi_abi, BOOL, PVOID, PVOID),
   };
@@ -213,7 +286,8 @@ function sidText(sid) {
 function withDescriptor(text, use) {
   const w = winapi();
   const sd = w.PVOID();
-  if (!w.ConvertStringSecurityDescriptorToSecurityDescriptorW(text, 1, sd.address(), null)) throw new Error(`No security descriptor: ${lazy.ctypes.winLastError}`);
+  if (!w.ConvertStringSecurityDescriptorToSecurityDescriptorW(text, 1, sd.address(), null))
+    throw new Error(`No security descriptor: ${lazy.ctypes.winLastError}`);
   try {
     return use(sd);
   } finally {
@@ -234,7 +308,8 @@ function tokenInfo(token, cls) {
   w.GetTokenInformation(token, cls, null, 0, needed.address());
   if (!needed.value) throw new Error(`Token information ${cls} unread: ${lazy.ctypes.winLastError}`);
   const buffer = lazy.ctypes.uint8_t.array(needed.value)();
-  if (!w.GetTokenInformation(token, cls, buffer.address(), needed.value, needed.address())) throw new Error(`Token information ${cls} unread: ${lazy.ctypes.winLastError}`);
+  if (!w.GetTokenInformation(token, cls, buffer.address(), needed.value, needed.address()))
+    throw new Error(`Token information ${cls} unread: ${lazy.ctypes.winLastError}`);
   return buffer;
 }
 
@@ -265,7 +340,9 @@ export const Confine = {
   sidFor(name) {
     const hash = Cc["@mozilla.org/security/hash;1"].createInstance(Ci.nsICryptoHash);
     hash.init(Ci.nsICryptoHash.SHA256);
-    const bytes = new TextEncoder().encode(`Mosaic Browser helper\0${name}\0${Services.dirsvc.get("ProfD", Ci.nsIFile).path}`);
+    const bytes = new TextEncoder().encode(
+      `Mosaic Browser helper\0${name}\0${Services.dirsvc.get("ProfD", Ci.nsIFile).path}`,
+    );
     hash.update(bytes, bytes.length);
     const digest = hash.finish(false);
     const parts = [];
@@ -292,17 +369,23 @@ export const Confine = {
     if (!folder.exists()) folder.create(Ci.nsIFile.DIRECTORY_TYPE, 0o700);
     const w = winapi();
     const self = this.userSid();
-    withDescriptor(`D:P(A;OICI;FA;;;${self})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x${MODIFY.toString(16)};;;${sid})S:(ML;OICI;NW;;;${low ? "LW" : "ME"})`, (sd) => {
-      const present = lazy.ctypes.int();
-      const defaulted = lazy.ctypes.int();
-      const dacl = w.PVOID();
-      const sacl = w.PVOID();
-      if (!w.GetSecurityDescriptorDacl(sd, present.address(), dacl.address(), defaulted.address())) throw new Error(`No DACL: ${lazy.ctypes.winLastError}`);
-      if (!w.GetSecurityDescriptorSacl(sd, present.address(), sacl.address(), defaulted.address())) throw new Error(`No SACL: ${lazy.ctypes.winLastError}`);
-      const what = (DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION | LABEL_SECURITY_INFORMATION) >>> 0;
-      const error = w.SetNamedSecurityInfoW(folder.path, SE_FILE_OBJECT, what, null, null, dacl, sacl);
-      if (error) throw new Error(`${folder.path} not made the helper's: ${error}`);
-    });
+    withDescriptor(
+      `D:P(A;OICI;FA;;;${self})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x${MODIFY.toString(16)};;;${sid})S:(ML;OICI;NW;;;${low ? "LW" : "ME"})`,
+      (sd) => {
+        const present = lazy.ctypes.int();
+        const defaulted = lazy.ctypes.int();
+        const dacl = w.PVOID();
+        const sacl = w.PVOID();
+        if (!w.GetSecurityDescriptorDacl(sd, present.address(), dacl.address(), defaulted.address()))
+          throw new Error(`No DACL: ${lazy.ctypes.winLastError}`);
+        if (!w.GetSecurityDescriptorSacl(sd, present.address(), sacl.address(), defaulted.address()))
+          throw new Error(`No SACL: ${lazy.ctypes.winLastError}`);
+        const what =
+          (DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION | LABEL_SECURITY_INFORMATION) >>> 0;
+        const error = w.SetNamedSecurityInfoW(folder.path, SE_FILE_OBJECT, what, null, null, dacl, sacl);
+        if (error) throw new Error(`${folder.path} not made the helper's: ${error}`);
+      },
+    );
   },
 
   /**
@@ -319,7 +402,19 @@ export const Confine = {
     const w = winapi();
     const dacl = w.PVOID();
     const sd = w.PVOID();
-    if (w.GetNamedSecurityInfoW(folder.path, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, null, null, dacl.address(), null, sd.address())) return false;
+    if (
+      w.GetNamedSecurityInfoW(
+        folder.path,
+        SE_FILE_OBJECT,
+        DACL_SECURITY_INFORMATION,
+        null,
+        null,
+        dacl.address(),
+        null,
+        sd.address(),
+      )
+    )
+      return false;
     const users = sidOf("S-1-5-32-545");
     const merged = w.PVOID();
     try {
@@ -347,7 +442,8 @@ export const Confine = {
   userSid() {
     const w = winapi();
     const token = w.HANDLE();
-    if (!w.OpenProcessToken(w.GetCurrentProcess(), 0x0008, token.address())) throw new Error(`No token: ${lazy.ctypes.winLastError}`);
+    if (!w.OpenProcessToken(w.GetCurrentProcess(), 0x0008, token.address()))
+      throw new Error(`No token: ${lazy.ctypes.winLastError}`);
     try {
       const buffer = tokenInfo(token, TOKEN_USER);
       const user = lazy.ctypes.cast(buffer.address(), w.SID_AND_ATTRIBUTES.ptr).contents;
@@ -374,7 +470,8 @@ export const Confine = {
     const w = winapi();
     const { ctypes } = lazy;
     const own = w.HANDLE();
-    if (!w.OpenProcessToken(w.GetCurrentProcess(), TOKEN_ACCESS, own.address())) throw new Error(`No token: ${ctypes.winLastError}`);
+    if (!w.OpenProcessToken(w.GetCurrentProcess(), TOKEN_ACCESS, own.address()))
+      throw new Error(`No token: ${ctypes.winLastError}`);
     const freed = [];
     const made = w.HANDLE();
     try {
@@ -405,7 +502,19 @@ export const Confine = {
       const toDisable = w.SID_AND_ATTRIBUTES.array(1)();
       toDisable[0].Sid = admins;
       toDisable[0].Attributes = 0;
-      if (!w.CreateRestrictedToken(own, DISABLE_MAX_PRIVILEGE, 1, toDisable[0].address(), 0, null, restricting.length, toRestrict[0].address(), made.address())) {
+      if (
+        !w.CreateRestrictedToken(
+          own,
+          DISABLE_MAX_PRIVILEGE,
+          1,
+          toDisable[0].address(),
+          0,
+          null,
+          restricting.length,
+          toRestrict[0].address(),
+          made.address(),
+        )
+      ) {
         throw new Error(`No restricted token: ${ctypes.winLastError}`);
       }
       // (What it makes, its process, threads and events, reachable by it
@@ -415,10 +524,12 @@ export const Confine = {
         const present = ctypes.int();
         const defaulted = ctypes.int();
         const dacl = w.PVOID();
-        if (!w.GetSecurityDescriptorDacl(sd, present.address(), dacl.address(), defaulted.address())) throw new Error(`No DACL: ${ctypes.winLastError}`);
+        if (!w.GetSecurityDescriptorDacl(sd, present.address(), dacl.address(), defaulted.address()))
+          throw new Error(`No DACL: ${ctypes.winLastError}`);
         const value = new w.TOKEN_DEFAULT_DACL_T();
         value.DefaultDacl = dacl;
-        if (!w.SetTokenInformation(made, TOKEN_DEFAULT_DACL, value.address(), w.TOKEN_DEFAULT_DACL_T.size)) throw new Error(`Its default DACL not set: ${ctypes.winLastError}`);
+        if (!w.SetTokenInformation(made, TOKEN_DEFAULT_DACL, value.address(), w.TOKEN_DEFAULT_DACL_T.size))
+          throw new Error(`Its default DACL not set: ${ctypes.winLastError}`);
       });
       if (low) {
         const lowSid = sidOf(LOW_INTEGRITY);
@@ -426,7 +537,14 @@ export const Confine = {
         const label = new w.SID_AND_ATTRIBUTES();
         label.Sid = lowSid;
         label.Attributes = SE_GROUP_INTEGRITY;
-        if (!w.SetTokenInformation(made, TOKEN_INTEGRITY_LEVEL, label.address(), w.SID_AND_ATTRIBUTES.size + w.GetLengthSid(lowSid))) {
+        if (
+          !w.SetTokenInformation(
+            made,
+            TOKEN_INTEGRITY_LEVEL,
+            label.address(),
+            w.SID_AND_ATTRIBUTES.size + w.GetLengthSid(lowSid),
+          )
+        ) {
           throw new Error(`Its integrity not lowered: ${ctypes.winLastError}`);
         }
       }
@@ -457,7 +575,19 @@ export const Confine = {
     const { ctypes } = lazy;
     const dacl = w.PVOID();
     const sd = w.PVOID();
-    if (w.GetNamedSecurityInfoW(path, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, null, null, dacl.address(), null, sd.address())) return false;
+    if (
+      w.GetNamedSecurityInfoW(
+        path,
+        SE_FILE_OBJECT,
+        DACL_SECURITY_INFORMATION,
+        null,
+        null,
+        dacl.address(),
+        null,
+        sd.address(),
+      )
+    )
+      return false;
     const mine = sidOf(sid);
     try {
       if (dacl.isNull()) return false;

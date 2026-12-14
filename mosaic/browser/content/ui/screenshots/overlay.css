@@ -36,7 +36,11 @@
   background-color: var(--mosaic-panel);
   color: var(--mosaic-text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.3 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 
 #buttons-container .screenshots-button {
@@ -82,7 +86,11 @@
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.2);
-  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.3 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   font-weight: 500;
 }
 
@@ -104,8 +112,24 @@
 }
 
 @media (forced-colors) {
-  #selection-size, #buttons-container { border-color: CanvasText; background-color: Canvas; color: CanvasText; box-shadow: none; }
-  #buttons-container .screenshots-button { border-color: ButtonText; color: ButtonText; }
-  #buttons-container .screenshots-button.primary { background: SelectedItem; color: SelectedItemText; }
-  #hover-highlight, .highlight, .mover { border-color: Highlight; }
+  #selection-size,
+  #buttons-container {
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+  #buttons-container .screenshots-button {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+  #buttons-container .screenshots-button.primary {
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+  #hover-highlight,
+  .highlight,
+  .mover {
+    border-color: Highlight;
+  }
 }

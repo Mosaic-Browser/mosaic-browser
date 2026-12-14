@@ -161,7 +161,12 @@ export class UiView {
    * @param {number} bounds.height
    */
   setBounds({ x, y, width, height }) {
-    this.bounds = { x: Math.round(x), y: Math.round(y), width: Math.max(0, Math.round(width)), height: Math.max(0, Math.round(height)) };
+    this.bounds = {
+      x: Math.round(x),
+      y: Math.round(y),
+      width: Math.max(0, Math.round(width)),
+      height: Math.max(0, Math.round(height)),
+    };
     const s = this.frame.style;
     s.left = `${this.bounds.x}px`;
     s.top = `${this.bounds.y}px`;

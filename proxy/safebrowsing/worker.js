@@ -79,16 +79,25 @@ export default {
     const cache = url.pathname === UPDATES && env.SB_CACHE && seconds > 0 ? env.SB_CACHE : null;
     const id = cache && (await sha256(query.join("&")));
     if (cache) {
-      const kept = await cache.getWithMetadata(id, { type: "arrayBuffer", cacheTtl: KV_READ_SECONDS }).catch(() => null);
-      if (kept?.value && Date.now() - kept.metadata?.at < seconds * 1000) return reply(kept.value, kept.metadata.type, 200, "hit");
+      const kept = await cache
+        .getWithMetadata(id, { type: "arrayBuffer", cacheTtl: KV_READ_SECONDS })
+        .catch(() => null);
+      if (kept?.value && Date.now() - kept.metadata?.at < seconds * 1000)
+        return reply(kept.value, kept.metadata.type, 200, "hit");
     }
-    const answer = await fetch(`${GOOGLE}${url.pathname}?${[...query, `key=${encodeURIComponent(env.GOOGLE_API_KEY)}`].join("&")}`);
+    const answer = await fetch(
+      `${GOOGLE}${url.pathname}?${[...query, `key=${encodeURIComponent(env.GOOGLE_API_KEY)}`].join("&")}`,
+    );
     const type = answer.headers.get("Content-Type") ?? "application/octet-stream";
     if (!cache || answer.status !== 200) return reply(answer.body, type, answer.status, cache && "miss");
     const body = await answer.arrayBuffer();
     // (Kept after answering. One that can't be, past KV's writes for the
     // day, say, is just asked of Google again next time.)
-    ctx.waitUntil(cache.put(id, body, { expirationTtl: Math.max(seconds, KV_LEAST_SECONDS), metadata: { at: Date.now(), type } }).catch(() => {}));
+    ctx.waitUntil(
+      cache
+        .put(id, body, { expirationTtl: Math.max(seconds, KV_LEAST_SECONDS), metadata: { at: Date.now(), type } })
+        .catch(() => {}),
+    );
     return reply(body, type, 200, "miss");
   },
 };

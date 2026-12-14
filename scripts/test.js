@@ -40,7 +40,23 @@ const PORT = 2829; // (not the test build's 2828, so one can be running)
 // The profile's prefs: on its own port; its welcome had (a check shows it);
 // and none of the other browsers on this computer to import from, only
 // Firefox's testing one (nothing of theirs is read).
-const REAL_IMPORTERS = ['brave', 'canary', 'chrome', 'chrome-beta', 'chrome-dev', 'chromium', 'chromium-360se', 'chromium-edge', 'chromium-edge-beta', 'edge', 'opera', 'opera-gx', 'vivaldi', 'safari', 'firefox'];
+const REAL_IMPORTERS = [
+  'brave',
+  'canary',
+  'chrome',
+  'chrome-beta',
+  'chrome-dev',
+  'chromium',
+  'chromium-360se',
+  'chromium-edge',
+  'chromium-edge-beta',
+  'edge',
+  'opera',
+  'opera-gx',
+  'vivaldi',
+  'safari',
+  'firefox',
+];
 const USER_PREFS = [
   ['marionette.port', PORT],
   ['mosaic.welcomed', true],
@@ -57,7 +73,13 @@ const START_TIMEOUT = 60 * 1000;
 // the next starts.
 const CHECK_TIMEOUT = 5 * 60 * 1000;
 const SETTLE_TIMEOUT = 2 * 60 * 1000;
-const CAPABILITIES = { alwaysMatch: { 'moz:accessibilityChecks': false, unhandledPromptBehavior: 'ignore', timeouts: { script: CHECK_TIMEOUT } } };
+const CAPABILITIES = {
+  alwaysMatch: {
+    'moz:accessibilityChecks': false,
+    unhandledPromptBehavior: 'ignore',
+    timeouts: { script: CHECK_TIMEOUT },
+  },
+};
 
 /**
  * A pause of `ms`.
@@ -104,7 +126,10 @@ function chosenChecks(feature, only) {
   if (unknown.length) throw new Error(`No such feature: ${unknown.join(', ')} (scripts/tests/index.js has them)`);
   const all = FEATURES.flatMap((f) => f.checks.map((check) => ({ feature: f.name, check })));
   return all
-    .filter(({ feature: f, check: [title] }, i) => i === 0 || ((!names || names.includes(f)) && (!only || only.split('|').some((part) => title.includes(part)))))
+    .filter(
+      ({ feature: f, check: [title] }, i) =>
+        i === 0 || ((!names || names.includes(f)) && (!only || only.split('|').some((part) => title.includes(part)))),
+    )
     .map(({ check }) => check);
 }
 
@@ -118,10 +143,12 @@ function chosenChecks(feature, only) {
  */
 async function settled(client) {
   for (const end = Date.now() + SETTLE_TIMEOUT; Date.now() < end; await sleep(500)) {
-    const done = await client.send('WebDriver:ExecuteScript', { script: 'return !window.pbRun || window.pbRun.settled;', args: [] }).then(
-      (answer) => answer?.value,
-      () => true, // (its window gone)
-    );
+    const done = await client
+      .send('WebDriver:ExecuteScript', { script: 'return !window.pbRun || window.pbRun.settled;', args: [] })
+      .then(
+        (answer) => answer?.value,
+        () => true, // (its window gone)
+      );
     if (done) return true;
   }
   return false;
@@ -137,25 +164,36 @@ async function settled(client) {
 async function main() {
   const args = process.argv.slice(2);
   const given = args.includes('--exe') ? args[args.indexOf('--exe') + 1] : null;
-  const name = args.find((a, i) => !a.startsWith('--') && !['--exe', '--only', '--feature'].includes(args[i - 1])) ?? 'artifact';
+  const name =
+    args.find((a, i) => !a.startsWith('--') && !['--exe', '--only', '--feature'].includes(args[i - 1])) ?? 'artifact';
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
   const feature = args.includes('--feature') ? args[args.indexOf('--feature') + 1] : null;
   const checks = chosenChecks(feature, only);
   const exe = given ? path.resolve(given) : path.join(SRC, `obj-${name}`, 'dist', 'bin', 'firefox.exe');
-  if (!fs.existsSync(exe)) throw new Error(given ? `No program at ${exe}` : `No build at ${exe} (npm run build -- ${name})`);
+  if (!fs.existsSync(exe))
+    throw new Error(given ? `No program at ${exe}` : `No build at ${exe} (npm run build -- ${name})`);
   // A new profile each time, answering on its own port.
   const profile = path.join(ROOT, 'profile-smoke');
   fs.rmSync(profile, { recursive: true, force: true });
   fs.mkdirSync(profile, { recursive: true });
   // (Downloads into the profile, not the computer's Downloads folder.)
-  const prefs = [...USER_PREFS, ['browser.download.folderList', 2], ['browser.download.dir', path.join(profile, 'downloads')]];
+  const prefs = [
+    ...USER_PREFS,
+    ['browser.download.folderList', 2],
+    ['browser.download.dir', path.join(profile, 'downloads')],
+  ];
   // (Coverage being recorded, scripts/coverage.js: the engine writes what a
   // worker ran as the worker ends, and the last of them end as the browser
   // shuts down; so in full, not by Firefox's quick exit, as Mozilla's own
   // coverage builds do.)
-  const recordedTo = process.env.JS_CODE_COVERAGE_OUTPUT_DIR ? path.resolve(process.env.JS_CODE_COVERAGE_OUTPUT_DIR) : null;
+  const recordedTo = process.env.JS_CODE_COVERAGE_OUTPUT_DIR
+    ? path.resolve(process.env.JS_CODE_COVERAGE_OUTPUT_DIR)
+    : null;
   if (recordedTo) prefs.push(['toolkit.shutdown.fastShutdownStage', 0], ['toolkit.shutdown.lateWriteChecksStage', 0]);
-  fs.writeFileSync(path.join(profile, 'user.js'), prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''));
+  fs.writeFileSync(
+    path.join(profile, 'user.js'),
+    prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''),
+  );
   for (const [name, files] of Object.entries(TEST_EXTENSIONS)) {
     const dir = path.join(profile, 'test-extensions', name);
     fs.mkdirSync(dir, { recursive: true });
@@ -166,7 +204,11 @@ async function main() {
   // system access: since Firefox 159, from the environment alone. Mozilla's
   // crash reporter, which the artifact build's program has, off.)
   const env = { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', MOZ_CRASHREPORTER_DISABLE: '1' };
-  const child = spawn(exe, ['-no-remote', '-profile', profile, '--marionette'], { env, stdio: 'ignore', detached: args.includes('--keep') });
+  const child = spawn(exe, ['-no-remote', '-profile', profile, '--marionette'], {
+    env,
+    stdio: 'ignore',
+    detached: args.includes('--keep'),
+  });
   // (The browser gone during a check, crashed or closed: that check not ok,
   // and the run ended there with its summary, rather than waiting on it.)
   let running = null;
@@ -179,7 +221,7 @@ async function main() {
     process.exit(1);
   });
   let client = null;
-  for (const end = Date.now() + START_TIMEOUT; !client && Date.now() < end; ) {
+  for (const end = Date.now() + START_TIMEOUT; !client && Date.now() < end;) {
     client = await Marionette.connect(PORT).catch(() => null);
     if (!client) await sleep(500);
   }
@@ -197,7 +239,8 @@ async function main() {
     await client.send('Marionette:SetContext', { value: 'chrome' });
     // (The window the run began in: every check runs in it.)
     const home = (await client.send('WebDriver:GetWindowHandle'))?.value ?? null;
-    if (recordedTo) await client.send('WebDriver:ExecuteScript', { script: coverage.startScript(recordedTo), args: [] });
+    if (recordedTo)
+      await client.send('WebDriver:ExecuteScript', { script: coverage.startScript(recordedTo), args: [] });
     for (const [title, body, { content } = {}] of checks) {
       running = title;
       let pageFailed = null;
@@ -209,7 +252,9 @@ async function main() {
         await client.send('WebDriver:SetTimeouts', { script: CHECK_TIMEOUT });
         if (home) await client.send('WebDriver:SwitchToWindow', { handle: home, focus: false }).catch(() => {});
         await client.send('Marionette:SetContext', { value: 'content' });
-        await client.send('WebDriver:ExecuteScript', { script: content, args: [] }).catch((error) => (pageFailed = error.message.split('\n')[0]));
+        await client
+          .send('WebDriver:ExecuteScript', { script: content, args: [] })
+          .catch((error) => (pageFailed = error.message.split('\n')[0]));
         await client.send('Marionette:SetContext', { value: 'chrome' });
       }
       const script = `const done = arguments[arguments.length - 1];
@@ -223,9 +268,15 @@ async function main() {
         if (client.closed) await sleep(10000);
         result = { ok: false, error: error.message.split('\n')[0] };
         // (Cut off, it may still be running: not into the next check.)
-        if (/^script timeout/.test(error.message) && !(await settled(client))) console.log(`# ${title}: still running ${SETTLE_TIMEOUT / 1000} s after it was cut off`);
+        if (/^script timeout/.test(error.message) && !(await settled(client)))
+          console.log(`# ${title}: still running ${SETTLE_TIMEOUT / 1000} s after it was cut off`);
       }
-      const why = [pageFailed && `its page's script failed: ${pageFailed}`, result?.ok ? (typeof result.value === 'string' ? result.value : null) : (result?.error ?? 'no answer')].filter(Boolean).join('; ');
+      const why = [
+        pageFailed && `its page's script failed: ${pageFailed}`,
+        result?.ok ? (typeof result.value === 'string' ? result.value : null) : (result?.error ?? 'no answer'),
+      ]
+        .filter(Boolean)
+        .join('; ');
       if (!why) console.log(`ok - ${title}`);
       else {
         failed++;
@@ -242,9 +293,15 @@ async function main() {
     if (recordedTo && !client.closed) {
       // (Coverage: what's still alive in the browser asked for, before it's gone.)
       await client.send('Marionette:SetContext', { value: 'chrome' }).catch(() => {});
-      const asked = await client.send('WebDriver:ExecuteAsyncScript', { script: coverage.finishScript(recordedTo), args: [] }).catch((error) => ({ value: { ok: false, error: error.message.split('\n')[0] } }));
+      const asked = await client
+        .send('WebDriver:ExecuteAsyncScript', { script: coverage.finishScript(recordedTo), args: [] })
+        .catch((error) => ({ value: { ok: false, error: error.message.split('\n')[0] } }));
       const { ok, value, error } = asked?.value ?? {};
-      console.log(ok ? `# coverage recorded (${value.answered} of ${value.asked} processes with pages answered)` : `# coverage: what was still running not recorded (${error})`);
+      console.log(
+        ok
+          ? `# coverage recorded (${value.answered} of ${value.asked} processes with pages answered)`
+          : `# coverage: what was still running not recorded (${error})`,
+      );
     }
     signIn.close();
     if (args.includes('--keep')) {

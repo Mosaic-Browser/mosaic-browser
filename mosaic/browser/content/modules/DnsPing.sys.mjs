@@ -69,7 +69,12 @@ async function ask(url, name, flags = 0) {
     if (response.status >= 500) return { answered: false, refused: true, authentic: false, ms };
     if (!response.ok || bytes.length < 12 || !(bytes[2] & 0x80)) return null;
     const code = bytes[3] & 0x0f;
-    return { answered: code === 0 && bytes[6] * 256 + bytes[7] > 0, refused: code === SERVER_FAILURE, authentic: code === 0 && (bytes[3] & AUTHENTIC) !== 0, ms };
+    return {
+      answered: code === 0 && bytes[6] * 256 + bytes[7] > 0,
+      refused: code === SERVER_FAILURE,
+      authentic: code === 0 && (bytes[3] & AUTHENTIC) !== 0,
+      ms,
+    };
   } catch {
     return null;
   } finally {
@@ -176,9 +181,15 @@ export async function checksDnssec(url) {
  *   answer
  */
 export async function computersChecksDnssec() {
-  const asks = [{ name: ASKED }, ...Array.from({ length: FORGED_TIMES }, () => ({ name: FORGED })), { name: FORGED, options: WINDOWS_CHECKING_DISABLED }];
+  const asks = [
+    { name: ASKED },
+    ...Array.from({ length: FORGED_TIMES }, () => ({ name: FORGED })),
+    { name: FORGED, options: WINDOWS_CHECKING_DISABLED },
+  ];
   const answers = await askComputers(asks);
   if (!answers || answers[0].status) return null;
-  const forged = answers.slice(1, -1).map(({ status }) => ({ answered: status === 0, refused: status === WINDOWS_SERVER_FAILURE }));
+  const forged = answers
+    .slice(1, -1)
+    .map(({ status }) => ({ answered: status === 0, refused: status === WINDOWS_SERVER_FAILURE }));
   return verdict(forged, answers.at(-1).status === 0);
 }

@@ -23,7 +23,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
-const FileInputStream = Components.Constructor("@mozilla.org/network/file-input-stream;1", "nsIFileInputStream", "init");
+const FileInputStream = Components.Constructor(
+  "@mozilla.org/network/file-input-stream;1",
+  "nsIFileInputStream",
+  "init",
+);
 const READ_AGAIN_AFTER = 1000; // ms: a file there that couldn't be opened, read again (twice as long each time, up to READ_AGAIN_MAX)
 const READ_AGAIN_MAX = 60 * 1000;
 
@@ -46,7 +50,12 @@ const tidy = (data) => ({
  * @returns {{ settings: object, state: object }} what it says, tidied (tidy)
  */
 function readJSON(path) {
-  const stream = new FileInputStream(new lazy.FileUtils.File(path), lazy.FileUtils.MODE_RDONLY, lazy.FileUtils.PERMS_FILE, 0);
+  const stream = new FileInputStream(
+    new lazy.FileUtils.File(path),
+    lazy.FileUtils.MODE_RDONLY,
+    lazy.FileUtils.PERMS_FILE,
+    0,
+  );
   try {
     return tidy(JSON.parse(new TextDecoder().decode(lazy.NetUtil.readInputStream(stream, stream.available()))));
   } finally {
@@ -164,7 +173,8 @@ class StoreImpl {
     lazy.setTimeout(() => {
       const data = this.read();
       if (!data) {
-        if (after >= READ_AGAIN_MAX && !this.stuck) console.error("Mosaic Browser: mosaic.json still can't be read: settings changed meanwhile aren't saved");
+        if (after >= READ_AGAIN_MAX && !this.stuck)
+          console.error("Mosaic Browser: mosaic.json still can't be read: settings changed meanwhile aren't saved");
         this.stuck = after >= READ_AGAIN_MAX;
         this.readAgain(Math.min(after * 2, READ_AGAIN_MAX));
         return;

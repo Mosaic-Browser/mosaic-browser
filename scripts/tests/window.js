@@ -11,7 +11,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'the strip: a tab not selected takes clicks down through the gap below it, as the selected one reaches it, looking as it did; its preview card hangs below that gap, not over it (which took the pointer from the tab, and the card went), the selected one\'s where it was',
+    "the strip: a tab not selected takes clicks down through the gap below it, as the selected one reaches it, looking as it did; its preview card hangs below that gap, not over it (which took the pointer from the tab, and the card went), the selected one's where it was",
     `const tab = s.newTopTab();
      const other = s.newTopTab();
      try {
@@ -56,7 +56,7 @@ module.exports = [
      }`,
   ],
   [
-    'the strip: what\'s in the selected tab (its title and close button; pinned, its icon) is level with the other tabs\', while the tab itself still reaches down to the toolbar',
+    "the strip: what's in the selected tab (its title and close button; pinned, its icon) is level with the other tabs', while the tab itself still reaches down to the toolbar",
     `const ui = s.shellView.frame.contentDocument;
      const gutter = parseFloat(ui.defaultView.getComputedStyle(ui.documentElement).getPropertyValue('--gutter'));
      const elOf = (tab) => ui.querySelector('.tab[data-id="' + s.groupForTab(tab.id)?.id + '"]');
@@ -101,7 +101,7 @@ module.exports = [
      }`,
   ],
   [
-    'the taskbar button\'s jump list: after a new tab and window, a private tab, a private window (ours: Firefox\'s private browsing window had Firefox\'s page), a private tab with Tor and a private window with Tor; chosen with the browser running, each happens in the window in front, Firefox opening no window of its own; a Tor window\'s tabs share one Tor sandbox, and it\'s marked so',
+    "the taskbar button's jump list: after a new tab and window, a private tab, a private window (ours: Firefox's private browsing window had Firefox's page), a private tab with Tor and a private window with Tor; chosen with the browser running, each happens in the window in front, Firefox opening no window of its own; a Tor window's tabs share one Tor sandbox, and it's marked so",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { PrivateBrowsingUtils } = ChromeUtils.importESModule('resource://gre/modules/PrivateBrowsingUtils.sys.mjs');
@@ -576,7 +576,9 @@ module.exports = [
   ],
   [
     'windows: a page’s pop-up is one of ours (our title bar, its tab, its page’s address not to be typed in; no new tab, sidebar or buttons), the size its page asked for, still its opener’s; a new tab or a link from it (privately too) opens in the window behind',
-    `const url = '` + SIGN_IN + `/popup-opener';
+    `const url = '` +
+      SIGN_IN +
+      `/popup-opener';
      const tab = s.newTopTab();
      s.load(tab, url);
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
@@ -588,7 +590,9 @@ module.exports = [
      try {
        expect(popup, 'no pop-up of ours');
        const ps = popup.pbShell;
-       const page = '` + SIGN_IN + `/popup-page';
+       const page = '` +
+      SIGN_IN +
+      `/popup-page';
        await until(() => ps.urlOf(ps.focusedTab()) === page && !ps.focusedTab().gtab.hasAttribute('busy'), 15000);
        const ui = ps.shellView.frame.contentDocument;
        const shown = (id) => ui.defaultView.getComputedStyle(ui.getElementById(id)).display !== 'none';
@@ -603,11 +607,15 @@ module.exports = [
        const added = await until(() => [...s.tabs.values()].find((t) => !before.has(t.id)), 5000).catch(() => null);
        expect(added && ps.tabs.size === 1, 'a new tab from it isn’t in the window behind it');
        s.askToClose([added]);
-       ps.openFromPage(ps.focusedTab(), '` + SIGN_IN + `/login?from-popup', 'background');
+       ps.openFromPage(ps.focusedTab(), '` +
+      SIGN_IN +
+      `/login?from-popup', 'background');
        const linked = await until(() => [...s.tabs.values()].find((t) => (s.urlOf(t) ?? '').includes('from-popup')), 10000).catch(() => null);
        expect(linked && ps.tabs.size === 1, 'a link from it isn’t in the window behind it');
        s.askToClose([linked]);
-       ps.openPrivately('` + SIGN_IN + `/login?private-from-popup');
+       ps.openPrivately('` +
+      SIGN_IN +
+      `/login?private-from-popup');
        const privately = await until(() => [...s.tabs.values()].find((t) => (s.urlOf(t) ?? '').includes('private-from-popup')), 10000).catch(() => null);
        expect(privately && s.sandboxOf(privately)?.private && ps.tabs.size === 1, 'a link opened privately from it isn’t in the window behind it');
        s.askToClose([privately]);
@@ -619,10 +627,14 @@ module.exports = [
   [
     'pages: one hidden mid-switch is turned off through Firefox’s tab switcher (which asks it to draw again once it’s back), and the selected page, found not drawing, draws again (else left blank: the switcher’s “waiting to draw” mark hiding it)',
     `const one = s.newTopTab();
-     s.load(one, '` + SIGN_IN + `/login?drawing-one');
+     s.load(one, '` +
+      SIGN_IN +
+      `/login?drawing-one');
      await until(() => !one.gtab.hasAttribute('busy') && s.urlOf(one).includes('drawing-one'), 15000);
      const two = s.newTopTab();
-     s.load(two, '` + SIGN_IN + `/login?drawing-two');
+     s.load(two, '` +
+      SIGN_IN +
+      `/login?drawing-two');
      await until(() => !two.gtab.hasAttribute('busy') && s.urlOf(two).includes('drawing-two'), 15000);
      await wait(500);
      const drawing = (tab) => tab.gtab.linkedBrowser.docShellIsActive && tab.gtab.linkedBrowser.renderLayers;
@@ -861,7 +873,7 @@ module.exports = [
      expect(band.position === 'fixed' && parseFloat(band.height) > 0 && band.backgroundImage.includes('gradient'), 'no stripe: ' + band.height + ' ' + band.backgroundImage);`,
   ],
   [
-    'medium: Closing a window: it stays open, and isn\'t marked to be forgotten, when Firefox says no',
+    "medium: Closing a window: it stays open, and isn't marked to be forgotten, when Firefox says no",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const before = new Set(Mosaic.shells);
      s.window.OpenBrowserWindow();
@@ -887,7 +899,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: A new window\'s arrival goes to the window it was opened for, not the first to start',
+    "medium: A new window's arrival goes to the window it was opened for, not the first to start",
     `const a = s.window.OpenBrowserWindow();
      const b = s.window.OpenBrowserWindow();
      try {
@@ -900,7 +912,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: a private tab asked for from a pop-up, with no browser\'s window, opens in a new window of its own: shown with exactly one tab, private, once Firefox\'s own start is done',
+    "medium: a private tab asked for from a pop-up, with no browser's window, opens in a new window of its own: shown with exactly one tab, private, once Firefox's own start is done",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const before = new Set(Mosaic.shells);
      const fake = Object.create(s);
@@ -927,7 +939,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: \'Close all tabs\' on the last window held up by the quit question: the window stays, and is marked not to come back only if the browser then quits, until the window is used again (a tab opened)',
+    "medium: 'Close all tabs' on the last window held up by the quit question: the window stays, and is marked not to come back only if the browser then quits, until the window is used again (a tab opened)",
     `const windows = [...Services.wm.getEnumerator(null)].filter((w) => !w.closed).length;
      if (windows !== 1) return;
      const granted = () => [...Services.obs.enumerateObservers('quit-application-granted')].length;
@@ -992,7 +1004,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: the motion steps stop once nothing\'s moving',
+    "audit: the motion steps stop once nothing's moving",
     `await until(() => !s.toolbarMotion && !s.paneMotion && !(s.sidebar && s.sidebar.notch.motion) && !s.motionTimer, 5000);
      s.startMotion();
      try {
@@ -1005,7 +1017,9 @@ module.exports = [
   ],
   [
     'audit: tabs an extension hides leave the strip, and come back',
-    `const tab = s.openTab('' + '` + SIGN_IN + `' + '/done?hidden-by-extension');
+    `const tab = s.openTab('' + '` +
+      SIGN_IN +
+      `' + '/done?hidden-by-extension');
      try {
      const inStrip = () => s.stripGroups().some((g) => g.layout.tabs().includes(tab.id));
      expect(inStrip(), 'not in the strip');
@@ -1018,7 +1032,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: Firefox\'s notification bars show, along the top of the pages',
+    "audit: Firefox's notification bars show, along the top of the pages",
     `const box = window.gNotificationBox;
      let note = null;
      try {
@@ -1036,7 +1050,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a press on a toolbar button let go off the row, or moved with no button held, isn\'t picked up for reordering',
+    "audit: a press on a toolbar button let go off the row, or moved with no button held, isn't picked up for reordering",
     `const doc = s.shellView.frame.contentDocument;
      const view = doc.defaultView;
      const row = doc.getElementById('toolbar-end');
@@ -1069,7 +1083,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: Firefox\'s order of the tabs follows the strip\'s; a tab dropped in front of its own group\'s label leaves the group where it is',
+    "audit: Firefox's order of the tabs follows the strip's; a tab dropped in front of its own group's label leaves the group where it is",
     `const opened = [];
      try {
      for (let i = 0; i < 3; i++) opened.push(s.newTopTab());
@@ -1089,7 +1103,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: the tab strip is one stop for the keyboard, its tabs\' buttons aren\'t, and End goes to the last tab',
+    "audit: the tab strip is one stop for the keyboard, its tabs' buttons aren't, and End goes to the last tab",
     `const doc = s.shellView.frame.contentDocument;
      const view = doc.defaultView;
      const opened = [];
@@ -1121,8 +1135,12 @@ module.exports = [
      const tab = s.newTopTab();
      try {
      window.focus();
-     s.load(tab, '' + '` + SIGN_IN + `' + '/');
-     await until(() => s.urlOf(tab).startsWith('' + '` + SIGN_IN + `' + '') && !tab.gtab.hasAttribute('busy'), 15000);
+     s.load(tab, '' + '` +
+      SIGN_IN +
+      `' + '/');
+     await until(() => s.urlOf(tab).startsWith('' + '` +
+      SIGN_IN +
+      `' + '') && !tab.gtab.hasAttribute('busy'), 15000);
      s.showTab(tab);
      s.applyLayout();
      s.focusPage();
@@ -1136,7 +1154,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: orderGroups keeps Firefox\'s tab order with the strip',
+    "audit: orderGroups keeps Firefox's tab order with the strip",
     `const a = s.gBrowser.addTab('about:blank', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
      const b = s.gBrowser.addTab('about:blank', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
      try {

@@ -45,7 +45,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const SETTLED_EVERY = 500; // ms: the tabs in front looked at again, till their pages are there
 const SETTLED_TRIES = 30; // (then sites to forget are forgotten anyway)
-const FAIL_CLOSED = ["signon.rememberSignons", "signon.autofillForms", "extensions.formautofill.addresses.enabled", "extensions.formautofill.creditCards.enabled"];
+const FAIL_CLOSED = [
+  "signon.rememberSignons",
+  "signon.autofillForms",
+  "extensions.formautofill.addresses.enabled",
+  "extensions.formautofill.creditCards.enabled",
+];
 
 /**
  * Whether `win`'s tab in front is still on its way to its page (being
@@ -259,7 +264,11 @@ export const Mosaic = {
     // build isn't MOZILLA_OFFICIAL: never added to a window, where it would
     // restart at once, losing private, Tor and sandbox tabs.)
     try {
-      Services.catMan.deleteCategoryEntry("browser-window-delayed-startup", "chrome://browser/content/browser-development-helpers.js", false);
+      Services.catMan.deleteCategoryEntry(
+        "browser-window-delayed-startup",
+        "chrome://browser/content/browser-development-helpers.js",
+        false,
+      );
     } catch {}
     // (Mozilla's crash handler, compiled into the program an artifact build
     // runs, can't be turned off from here, only by MOZ_CRASHREPORTER_DISABLE
@@ -279,7 +288,9 @@ export const Mosaic = {
       }
     } catch {}
     for (const name of ["minidumps", "crashes"]) {
-      IOUtils.remove(PathUtils.join(PathUtils.profileDir, name), { recursive: true, ignoreAbsent: true }).catch(() => {});
+      IOUtils.remove(PathUtils.join(PathUtils.profileDir, name), { recursive: true, ignoreAbsent: true }).catch(
+        () => {},
+      );
     }
     try {
       lazy.AboutNewTab.newTabURL = this.NEW_TAB_URL;
@@ -297,7 +308,9 @@ export const Mosaic = {
     try {
       lazy.Passwords.init();
       // (The Passwords pages open show what's so, as it changes.)
-      lazy.Passwords.onChanged(() => this.forEachShell((shell) => shell.notifyPages?.(this.PASSWORDS_URL, "passwords:changed")));
+      lazy.Passwords.onChanged(() =>
+        this.forEachShell((shell) => shell.notifyPages?.(this.PASSWORDS_URL, "passwords:changed")),
+      );
     } catch (error) {
       console.error("Mosaic Browser: passwords", error);
       // (Fail closed: without ours, Firefox would keep passwords and cards
@@ -314,9 +327,15 @@ export const Mosaic = {
     // what follows failing leaves them off.)
     this.registerActors();
     this.forgetMozillaHooks();
-    step("safe browsing", () => lazy.SafeBrowsing.instance.start().catch((error) => console.error("Mosaic Browser: safe browsing", error)));
-    step("shields", () => lazy.Shields.instance.start().catch((error) => console.error("Mosaic Browser: shields", error)));
-    step("search engines", () => lazy.Engines.init().catch((error) => console.error("Mosaic Browser: search engines", error)));
+    step("safe browsing", () =>
+      lazy.SafeBrowsing.instance.start().catch((error) => console.error("Mosaic Browser: safe browsing", error)),
+    );
+    step("shields", () =>
+      lazy.Shields.instance.start().catch((error) => console.error("Mosaic Browser: shields", error)),
+    );
+    step("search engines", () =>
+      lazy.Engines.init().catch((error) => console.error("Mosaic Browser: search engines", error)),
+    );
     step("updates", () => lazy.Updates.init()); // (a newer release looked for, soon and daily)
     step("sandboxes", () => lazy.Sandboxes.init()); // (before any page loads: what's left in sandboxes from before goes)
     step("sidebar", () => lazy.Sidebar.init()); // (after: its sites' tabs are left out of the session as sandboxes' are)
@@ -341,15 +360,19 @@ export const Mosaic = {
     Services.obs.addObserver(() => lazy.Shields.instance.changed(), "mosaic-shields-changed");
     // (The history pages open show history as it changes.)
     step("history", () =>
-      lazy.History.onChanged(() => this.forEachShell((shell) => {
-        shell.notifyPages?.(this.HISTORY_URL, "history:changed");
-        shell.sidebarChanged?.("history");
-      })),
+      lazy.History.onChanged(() =>
+        this.forEachShell((shell) => {
+          shell.notifyPages?.(this.HISTORY_URL, "history:changed");
+          shell.sidebarChanged?.("history");
+        }),
+      ),
     );
     // (And what was closed lately, and the sessions saved, as they change.)
     step("sessions", () => {
       lazy.Sessions.init();
-      lazy.Sessions.onChanged(() => this.forEachShell((shell) => shell.notifyPages?.(this.HISTORY_URL, "history:sessions-changed")));
+      lazy.Sessions.onChanged(() =>
+        this.forEachShell((shell) => shell.notifyPages?.(this.HISTORY_URL, "history:sessions-changed")),
+      );
     });
     // (The sidebars, and the stars in the address bars, as bookmarks change.)
     step("bookmarks", () => lazy.Bookmarks.onChanged(() => this.forEachShell((shell) => shell.bookmarksChanged?.())));
@@ -426,12 +449,19 @@ export const Mosaic = {
   forgetMozillaHooks() {
     const taken = [
       ["https://support.mozilla.org", "remote-troubleshooting"],
-      ...["https://www.mozilla.org", "https://support.mozilla.org", "https://www.firefox.com", "about:home", "about:newtab"].map((origin) => [origin, "uitour"]),
+      ...[
+        "https://www.mozilla.org",
+        "https://support.mozilla.org",
+        "https://www.firefox.com",
+        "about:home",
+        "about:newtab",
+      ].map((origin) => [origin, "uitour"]),
     ];
     for (const [origin, type] of taken) {
       try {
         const principal = Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
-        if (Services.perms.testExactPermissionFromPrincipal(principal, type) !== Services.perms.UNKNOWN_ACTION) Services.perms.removeFromPrincipal(principal, type);
+        if (Services.perms.testExactPermissionFromPrincipal(principal, type) !== Services.perms.UNKNOWN_ACTION)
+          Services.perms.removeFromPrincipal(principal, type);
       } catch {}
     }
   },
@@ -451,7 +481,13 @@ export const Mosaic = {
           // locked. click, auxclick: a magnet link, for the browser's own
           // downloads. dragover, after the page's own: whether it takes a
           // link dragged over it, for window/link-drops.mjs.)
-          events: { DOMWindowCreated: {}, focusin: {}, click: { capture: true, mozSystemGroup: true }, auxclick: { capture: true, mozSystemGroup: true }, dragover: { mozSystemGroup: true } },
+          events: {
+            DOMWindowCreated: {},
+            focusin: {},
+            click: { capture: true, mozSystemGroup: true },
+            auxclick: { capture: true, mozSystemGroup: true },
+            dragover: { mozSystemGroup: true },
+          },
         },
         allFrames: true,
         messageManagerGroups: ["browsers"],

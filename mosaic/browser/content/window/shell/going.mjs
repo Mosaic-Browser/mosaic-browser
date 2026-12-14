@@ -5,7 +5,23 @@
  * shown, and how secure its page is.
  */
 
-import { Mosaic, NEW_TAB_URL, DOWNLOADS_URL, EXTENSIONS_URL, PASSWORDS_URL, WELCOME_URL, HISTORY_URL, SETTINGS_URL, BLOCKED_URL, ERROR_URL, isCertificateError, isPage, isOnion, normalizeInput, securityOf } from "../common.mjs";
+import {
+  Mosaic,
+  NEW_TAB_URL,
+  DOWNLOADS_URL,
+  EXTENSIONS_URL,
+  PASSWORDS_URL,
+  WELCOME_URL,
+  HISTORY_URL,
+  SETTINGS_URL,
+  BLOCKED_URL,
+  ERROR_URL,
+  isCertificateError,
+  isPage,
+  isOnion,
+  normalizeInput,
+  securityOf,
+} from "../common.mjs";
 
 /**
  * Going places, a part of a window's Shell: its methods, added to the Shell's
@@ -29,7 +45,8 @@ export const part = {
     this.hideSuggestions?.();
     if (!target || !tab) return;
     // (A magnet link typed: our offer of the torrent, not Firefox's question.)
-    if (/^magnet:\?/i.test(target.url)) return void this.offerTorrent?.(tab.gtab.linkedBrowser, { magnet: target.url, typed: true });
+    if (/^magnet:\?/i.test(target.url))
+      return void this.offerTorrent?.(tab.gtab.linkedBrowser, { magnet: target.url, typed: true });
     // (An onion site, from a tab without Tor: in a new private tab with Tor,
     // as it's to be had only through Tor.)
     if (isOnion(target.url) && !Mosaic.tor.isTor(tab.gtab.userContextId)) {
@@ -37,7 +54,14 @@ export const part = {
       return;
     }
     // (Firefox's add-ons manager, and its passwords page: ours in their place.)
-    this.load(tab, /^about:addons([?#]|$)/i.test(target.url) ? EXTENSIONS_URL : /^about:logins([?#]|$)/i.test(target.url) ? PASSWORDS_URL : target.url);
+    this.load(
+      tab,
+      /^about:addons([?#]|$)/i.test(target.url)
+        ? EXTENSIONS_URL
+        : /^about:logins([?#]|$)/i.test(target.url)
+          ? PASSWORDS_URL
+          : target.url,
+    );
     if (tab === this.focusedTab()) this.focusPage();
   },
 
@@ -89,9 +113,13 @@ export const part = {
     }
     tab.torWaiting = null;
     tab.torWaitingAs = null;
-    const loadFlags = (replace ? Ci.nsIWebNavigation.LOAD_FLAGS_REPLACE_HISTORY : 0) | (pastClassifier ? Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CLASSIFIER : 0);
+    const loadFlags =
+      (replace ? Ci.nsIWebNavigation.LOAD_FLAGS_REPLACE_HISTORY : 0) |
+      (pastClassifier ? Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CLASSIFIER : 0);
     try {
-      const triggeringPrincipal = fromPage ? this.pagePrincipal(tab.gtab.userContextId) : Services.scriptSecurityManager.getSystemPrincipal();
+      const triggeringPrincipal = fromPage
+        ? this.pagePrincipal(tab.gtab.userContextId)
+        : Services.scriptSecurityManager.getSystemPrincipal();
       browser.fixupAndLoadURIString(url, { triggeringPrincipal, ...(loadFlags ? { loadFlags } : {}) });
     } catch (error) {
       console.error("Mosaic Browser: loading", url, error);
@@ -124,8 +152,24 @@ export const part = {
     const url = this.urlOf(tab);
     if (isPage(url, BLOCKED_URL) || isPage(url, ERROR_URL)) return this.failedUrlOf(tab);
     if (url === "about:blank" && !this.blankIsEmpty(tab)) return url;
-    if (!url || url === "about:blank" || url === "about:newtab" || url === "about:home" || url === "about:privatebrowsing") return "";
-    if (isPage(url, NEW_TAB_URL) || isPage(url, DOWNLOADS_URL) || isPage(url, HISTORY_URL) || isPage(url, SETTINGS_URL) || isPage(url, EXTENSIONS_URL) || isPage(url, PASSWORDS_URL) || isPage(url, WELCOME_URL)) return "";
+    if (
+      !url ||
+      url === "about:blank" ||
+      url === "about:newtab" ||
+      url === "about:home" ||
+      url === "about:privatebrowsing"
+    )
+      return "";
+    if (
+      isPage(url, NEW_TAB_URL) ||
+      isPage(url, DOWNLOADS_URL) ||
+      isPage(url, HISTORY_URL) ||
+      isPage(url, SETTINGS_URL) ||
+      isPage(url, EXTENSIONS_URL) ||
+      isPage(url, PASSWORDS_URL) ||
+      isPage(url, WELCOME_URL)
+    )
+      return "";
     return url;
   },
 
@@ -155,7 +199,8 @@ export const part = {
     let security = securityOf(shownUrl);
     // (An onion site's mark only in a Tor tab: anywhere else its name went
     // to a proxy, or nowhere, not through Tor.)
-    if (security === "onion" && !Mosaic.tor.isTor(tab.gtab.userContextId)) security = /^https:/i.test(shownUrl) ? "secure" : "insecure";
+    if (security === "onion" && !Mosaic.tor.isTor(tab.gtab.userContextId))
+      security = /^https:/i.test(shownUrl) ? "secure" : "insecure";
     if (security === "secure") {
       // (Secure only once Firefox says so: not for a tab brought back or
       // asleep, with no connection yet.)

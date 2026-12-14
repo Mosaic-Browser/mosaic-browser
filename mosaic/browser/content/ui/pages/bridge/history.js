@@ -6,7 +6,7 @@
  * the page's own window.history.)
  */
 {
-const { contextBridge, ipcRenderer } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('browsingHistory', {
     /**
      * The pages visited, newest first, a page once a day: those whose address
@@ -20,7 +20,11 @@ const { contextBridge, ipcRenderer } = window.__bridge;
      * @returns {Promise<{ items: { url: string, title: string, at: number }[],
      *   more: boolean }>} `at`: ms; `more`: whether there are more than `limit`
      */
-    list: (query, { limit = 0, before = 0 } = {}) => ipcRenderer.invoke('history:list', String(query ?? ''), { limit: Number(limit) || 0, before: Number(before) || 0 }),
+    list: (query, { limit = 0, before = 0 } = {}) =>
+      ipcRenderer.invoke('history:list', String(query ?? ''), {
+        limit: Number(limit) || 0,
+        before: Number(before) || 0,
+      }),
     /**
      * Pages taken out of history, every visit of each.
      *

@@ -84,7 +84,13 @@ export const part = {
    */
   isNewTabPage(tab) {
     const url = this.urlOf(tab);
-    return isPage(url, NEW_TAB_URL) || url === "about:privatebrowsing" || (url === "about:blank" && this.blankIsEmpty(tab)) || url === "about:newtab" || url === "about:home";
+    return (
+      isPage(url, NEW_TAB_URL) ||
+      url === "about:privatebrowsing" ||
+      (url === "about:blank" && this.blankIsEmpty(tab)) ||
+      url === "about:newtab" ||
+      url === "about:home"
+    );
   },
 
   /**

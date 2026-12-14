@@ -18,8 +18,26 @@ const PAGES_DEBOUNCE = 100; // ms typing pauses before pages that match are look
 // Chrome's order and groups, '-' between them; "zoom" is the zoom row, with
 // its own buttons), and then the rest, as they're listed.
 const MENU = [
-  ["new-tab", "new-private-tab", "new-tor-tab", "new-sandbox-tab", "new-window", "new-private-window", "new-tor-window", "new-sandbox-window"],
-  ["history", "downloads", "bookmark-page", "bookmarks", "toggle-sidebar", "extensions", "passwords", "clear-browsing-data"],
+  [
+    "new-tab",
+    "new-private-tab",
+    "new-tor-tab",
+    "new-sandbox-tab",
+    "new-window",
+    "new-private-window",
+    "new-tor-window",
+    "new-sandbox-window",
+  ],
+  [
+    "history",
+    "downloads",
+    "bookmark-page",
+    "bookmarks",
+    "toggle-sidebar",
+    "extensions",
+    "passwords",
+    "clear-browsing-data",
+  ],
   ["zoom"],
   ["print", "find", "find-in-tabs", "screenshot", "devtools"],
   ["settings", "quit"],
@@ -74,7 +92,11 @@ export const part = {
     this.fitOverlay();
     this.overlay.setVisible(true);
     this.giveFocus(this.overlay);
-    this.overlay.webContents.send("palette:open", { anchor: anchor && { x: anchor.x, y: anchor.y, width: anchor.width, height: anchor.height }, bottom: this.window.innerHeight - GUTTER, find });
+    this.overlay.webContents.send("palette:open", {
+      anchor: anchor && { x: anchor.x, y: anchor.y, width: anchor.width, height: anchor.height },
+      bottom: this.window.innerHeight - GUTTER,
+      find,
+    });
     this.paletteOpen = true;
   },
 
@@ -115,7 +137,8 @@ export const part = {
     if (c.id === "new-tor-circuit" && !this.sandboxOf(this.focusedTab())?.tor) return null; // (a Tor tab's)
     // (Saved sandboxes, kept-sandboxes.mjs: a sandbox's tab's, not a private one's; a saved sandbox's tab's.)
     if (c.id === "keep-sandbox" && (this.sandboxOf(this.focusedTab())?.private ?? true)) return null;
-    if ((c.id === "rename-kept-sandbox" || c.id === "delete-kept-sandbox") && !this.keptOf?.(this.focusedTab())) return null;
+    if ((c.id === "rename-kept-sandbox" || c.id === "delete-kept-sandbox") && !this.keptOf?.(this.focusedTab()))
+      return null;
     if (/^select-(tab-\d|last-tab)$/.test(c.id)) return null; // (keys only: Ctrl+1 to 9)
     if (/^(next|previous|rename|delete)-workspace$/.test(c.id) && this.workspaces.length < 2) return null; // (there's one)
     const tab = this.focusedTab();
@@ -142,7 +165,14 @@ export const part = {
     const items = [];
     if (query) {
       const target = normalizeInput(text);
-      items.push({ kind: "go", title: target.isSearch ? t("menus-palette-search", { text: text.trim() }) : t("menus-palette-go", { url: target.url }), hint: "", value: text });
+      items.push({
+        kind: "go",
+        title: target.isSearch
+          ? t("menus-palette-search", { text: text.trim() })
+          : t("menus-palette-go", { url: target.url }),
+        hint: "",
+        value: text,
+      });
       for (const c of COMMANDS) {
         const item = words.every((w) => c.title.toLowerCase().includes(w)) && this.paletteCommand(c);
         if (item) items.push(item);
@@ -153,18 +183,33 @@ export const part = {
         const title = t("menus-palette-workspace", { name: w.name });
         if (has(title)) items.push({ kind: "workspace", title, hint: "", value: w.id });
       }
-      for (const s of Sessions.saved().filter((s) => has(s.name)).slice(0, FOUND_SESSIONS)) {
-        items.push({ kind: "session", title: t("menus-palette-session", { name: s.name }), hint: t("menus-tab-count", { count: s.tabs }), value: s.id });
+      for (const s of Sessions.saved()
+        .filter((s) => has(s.name))
+        .slice(0, FOUND_SESSIONS)) {
+        items.push({
+          kind: "session",
+          title: t("menus-palette-session", { name: s.name }),
+          hint: t("menus-tab-count", { count: s.tabs }),
+          value: s.id,
+        });
       }
-      for (const c of Sessions.closed().filter((c) => has(`${c.title} ${c.url}`)).slice(0, FOUND_CLOSED)) {
+      for (const c of Sessions.closed()
+        .filter((c) => has(`${c.title} ${c.url}`))
+        .slice(0, FOUND_CLOSED)) {
         const isWindow = c.kind === "window";
-        items.push({ kind: "closed", title: t(isWindow ? "menus-palette-reopen-window" : "menus-palette-reopen", { title: c.title }), hint: isWindow ? t("menus-tab-count", { count: c.tabs }) : c.url, value: String(c.id) });
+        items.push({
+          kind: "closed",
+          title: t(isWindow ? "menus-palette-reopen-window" : "menus-palette-reopen", { title: c.title }),
+          hint: isWindow ? t("menus-tab-count", { count: c.tabs }) : c.url,
+          value: String(c.id),
+        });
       }
     } else {
       for (const id of this.paletteActions?.actions ?? []) {
         const action = PANE_ACTION_ITEMS[id];
         const keys = COMMANDS.find((c) => c.id === action?.command)?.keys[0] ?? "";
-        if (action) items.push({ kind: "pane-action", title: t(action.titleId), hint: keyLabel(keys), value: id, icon: id });
+        if (action)
+          items.push({ kind: "pane-action", title: t(action.titleId), hint: keyLabel(keys), value: id, icon: id });
       }
       const byId = new Map(COMMANDS.map((c) => [c.id, c]));
       for (const group of MENU) {
@@ -191,7 +236,8 @@ export const part = {
     const seen = new Set(marked.map((b) => b.url));
     if (pages.length && !query) items.push({ kind: "separator" });
     for (const b of marked) items.push({ kind: "bookmark", title: b.title || b.url, hint: b.url, value: b.url });
-    for (const p of pages) if (!seen.has(p.url)) items.push({ kind: "page", title: p.title || p.url, hint: p.url, value: p.url });
+    for (const p of pages)
+      if (!seen.has(p.url)) items.push({ kind: "page", title: p.title || p.url, hint: p.url, value: p.url });
     return items;
   },
 
@@ -298,7 +344,8 @@ export const part = {
     else if (item?.kind === "closed") this.reopenClosed?.(value);
     else if (item?.kind === "session") this.openSession?.(value);
     else if (item?.kind === "workspace") this.switchWorkspace?.(value);
-    else if (item?.kind === "match") this.runFound?.(value); // (found in a tab: find-all.mjs)
+    else if (item?.kind === "match")
+      this.runFound?.(value); // (found in a tab: find-all.mjs)
     else if (going) this.navigate(value);
   },
 };

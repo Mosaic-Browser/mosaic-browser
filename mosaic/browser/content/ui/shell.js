@@ -47,7 +47,10 @@ shell.onState((next) => {
   else address.removeAttribute('tabindex');
   // (Its first tab joins the toolbar's corner: not with the workspace switcher before it.)
   // (Not with its tab group's label before it either: as the tab's own `first`.)
-  document.body.classList.toggle('first-tab-active', Boolean(state.groups[0]?.active) && !state.workspace && !state.groups[0]?.tabGroup);
+  document.body.classList.toggle(
+    'first-tab-active',
+    Boolean(state.groups[0]?.active) && !state.workspace && !state.groups[0]?.tabGroup,
+  );
   // (Our own pages, like the new tab page, never count as loading: see
   // showsLoading in window/shell/state.mjs.)
   document.body.classList.toggle('page-loading', Boolean(state.nav?.loading));
@@ -105,7 +108,9 @@ function renderGaming() {
   gamingButton.hidden = !gaming;
   gamingButton.classList.toggle('active', Boolean(gaming?.active));
   if (gaming) {
-    gamingButton.dataset.tip = gaming.program ? t('shell-gaming-on-for', { program: gaming.program }) : t('shell-gaming-on-by-hand');
+    gamingButton.dataset.tip = gaming.program
+      ? t('shell-gaming-on-for', { program: gaming.program })
+      : t('shell-gaming-on-by-hand');
     gamingButton.setAttribute('aria-label', gamingButton.dataset.tip);
   }
   renderStripActions();
@@ -251,7 +256,10 @@ function renderWorkspace() {
   workspaceButton.hidden = !workspace;
   if (!workspace) return;
   workspaceButton.querySelector('.name').textContent = workspace.name;
-  workspaceButton.setAttribute('aria-label', t('shell-workspace-label', { name: workspace.name, count: workspace.count }));
+  workspaceButton.setAttribute(
+    'aria-label',
+    t('shell-workspace-label', { name: workspace.name, count: workspace.count }),
+  );
   workspaceButton.dataset.tip = t('shell-workspace-tip');
 }
 
@@ -405,7 +413,8 @@ function createTabGroupEl(id) {
   el.setAttribute('role', 'button');
   el.tabIndex = -1;
   el.dataset.labelOf = id;
-  el.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="name" dir="auto"></span><span class="count" aria-hidden="true"></span>';
+  el.innerHTML =
+    '<span class="dot" aria-hidden="true"></span><span class="name" dir="auto"></span><span class="count" aria-hidden="true"></span>';
   let pressedAt = null;
   el.addEventListener('pointerdown', (e) => {
     pressedAt = { x: e.clientX, y: e.clientY };
@@ -466,7 +475,9 @@ function renderTabGroups() {
     el.querySelector('.count').textContent = formatCount(g.count); // (in the language's digits, as its label says it)
     el.setAttribute('aria-expanded', String(!g.collapsed));
     el.setAttribute('aria-label', t('shell-tab-group-label', { name: g.name || g.colorLabel, count: g.count }));
-    el.dataset.tip = g.name ? t('shell-tab-group-tip', { name: g.name, count: g.count }) : t('shell-tab-group-unnamed', { count: g.count });
+    el.dataset.tip = g.name
+      ? t('shell-tab-group-tip', { name: g.name, count: g.count })
+      : t('shell-tab-group-unnamed', { count: g.count });
     const first = tabEls.get(members[0].id);
     if (first && el.nextElementSibling !== first) tabsEl.insertBefore(el, first);
     if (g.fresh && !freshAsked.has(g.id)) {
@@ -591,12 +602,15 @@ function renderTabs() {
     state.groups.map((g) => g.id),
     droppedEntryId,
     // (A whole tab group: it's where it was let go if what's after its last tab is.)
-    (payload, id) => (payload.tabGroupId ? (state.groups.findLast((g) => g.tabGroup === payload.tabGroupId)?.id ?? id) : id),
+    (payload, id) =>
+      payload.tabGroupId ? (state.groups.findLast((g) => g.tabGroup === payload.tabGroupId)?.id ?? id) : id,
   );
   if (arriving && tabEls.has(arriving)) TabDrag.leaveBehind(tabEls.get(arriving), TabMotion.exit);
   // If tabs swap places (pinning one sends it to the front), they slide to
   // their new places: note where they are now.
-  const before = reordering(arriving) ? new Map([...tabEls.values()].map((el) => [el, el.getBoundingClientRect().left])) : null;
+  const before = reordering(arriving)
+    ? new Map([...tabEls.values()].map((el) => [el, el.getBoundingClientRect().left]))
+    : null;
   const tabGroups = new Map((state.tabGroups ?? []).map((g) => [g.id, g]));
   const locale = appLocale();
   // (Taken once, and kept up as tabs are put in their places.)
@@ -640,12 +654,25 @@ function renderTabs() {
     // Labels for screen readers only: no `title` attributes, whose plain
     // tooltips would show up on top of the tab preview card. (Worded again
     // only when what they say changes.)
-    const labelKey = JSON.stringify([locale, title, tab.url, tab.muted, tab.sandbox?.number, tab.sandbox?.name, tab.sandbox?.private, tab.sandbox?.tor, tab.split?.titles]);
+    const labelKey = JSON.stringify([
+      locale,
+      title,
+      tab.url,
+      tab.muted,
+      tab.sandbox?.number,
+      tab.sandbox?.name,
+      tab.sandbox?.private,
+      tab.sandbox?.tor,
+      tab.split?.titles,
+    ]);
     if (el.labelKey !== labelKey) {
       el.labelKey = labelKey;
       el.querySelector('.audio').setAttribute('aria-label', t(tab.muted ? 'shell-tab-unmute' : 'shell-tab-mute'));
       if (tab.split) {
-        el.setAttribute('aria-label', t('shell-tab-split-label', { count: tab.split.titles.length, titles: tab.split.titles.join(', ') }));
+        el.setAttribute(
+          'aria-label',
+          t('shell-tab-split-label', { count: tab.split.titles.length, titles: tab.split.titles.join(', ') }),
+        );
         el.querySelector('.close').setAttribute('aria-label', t('shell-tab-close-split'));
       } else {
         el.setAttribute('aria-label', SandboxMarks.tabLabel(title, tab.url, tab.sandbox));
@@ -812,7 +839,8 @@ function drawHighlight(left, width) {
   const cutRight = Math.max(0, left + width - (row.right - s.left));
   const feet = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radius')) || 0;
   const visibility = cutLeft >= width || cutRight >= width ? 'hidden' : '';
-  const clipPath = cutLeft || cutRight ? `inset(0 ${cutRight ? cutRight : -feet}px 0 ${cutLeft ? cutLeft : -feet}px)` : '';
+  const clipPath =
+    cutLeft || cutRight ? `inset(0 ${cutRight ? cutRight : -feet}px 0 ${cutLeft ? cutLeft : -feet}px)` : '';
   const as = `${left} ${width} ${visibility} ${clipPath}`;
   if (as !== drawnAs) {
     drawnAs = as;
@@ -968,7 +996,14 @@ function traceCardRing() {
   d.push(arc(convex, 1, hx + r, ht - o), 'Z'); // tab's top-left corner
   // (Its sides are straight from under the toolbar's top corners to over
   // the page's bottom ones.)
-  drawRing(cardRing, d.join(' '), { left: L - o, top: ht - o, right: R + o, bottom: B + o }, T + r - (ht - o), convex, mirror ? `matrix(-1 0 0 1 ${L + R} 0)` : null);
+  drawRing(
+    cardRing,
+    d.join(' '),
+    { left: L - o, top: ht - o, right: R + o, bottom: B + o },
+    T + r - (ht - o),
+    convex,
+    mirror ? `matrix(-1 0 0 1 ${L + R} 0)` : null,
+  );
 }
 addEventListener('resize', traceCardRing);
 
@@ -1024,7 +1059,10 @@ function stepHighlight(now) {
   if (slide) {
     const p = Math.min(1, (now - slide.start) / slide.duration);
     const e = slide.ease(p);
-    drawHighlight(slide.from.left + (target.left - slide.from.left) * e, slide.from.width + (target.width - slide.from.width) * e);
+    drawHighlight(
+      slide.from.left + (target.left - slide.from.left) * e,
+      slide.from.width + (target.width - slide.from.width) * e,
+    );
     if (p === 1) slide = null;
   } else {
     drawHighlight(target.left, target.width);
@@ -1032,7 +1070,8 @@ function stepHighlight(now) {
   // Keep going while sliding, or while tabs are opening, closing, landing,
   // folding into their group's label or making room for a dragged tab
   // around it.
-  if (slide || tabsEl.querySelector('.entering, .leaving, .landing, .sliding, .folding, .tab-slot')) requestAnimationFrame(stepHighlight);
+  if (slide || tabsEl.querySelector('.entering, .leaving, .landing, .sliding, .folding, .tab-slot'))
+    requestAnimationFrame(stepHighlight);
   else looping = false;
 }
 
@@ -1047,7 +1086,11 @@ new ResizeObserver(startHighlightLoop).observe(tabsEl);
 // (updateFades), all tab-scroll.js's; and the highlight follows and stops at
 // the row's ends (drawHighlight).
 
-const { reveal: revealTab, fades: updateFades, edge: edgeScroll } = TabScroll.setup({ list: tabsEl, onScroll: startHighlightLoop });
+const {
+  reveal: revealTab,
+  fades: updateFades,
+  edge: edgeScroll,
+} = TabScroll.setup({ list: tabsEl, onScroll: startHighlightLoop });
 new ResizeObserver(updateFades).observe(tabsEl);
 
 $('new-tab').addEventListener('click', () => shell.newTopTab());
@@ -1142,7 +1185,11 @@ TabDrag.setup({
    * @returns {{ kind: string, beforeGroupId: string|null, tabGroup: string|null
    *   }} the drop, for the browser (kind 'strip')
    */
-  target: (before, tabGroup) => ({ kind: 'strip', beforeGroupId: (before?.dataset.labelOf ? before.dataset.first : before?.dataset.id) ?? null, tabGroup }),
+  target: (before, tabGroup) => ({
+    kind: 'strip',
+    beforeGroupId: (before?.dataset.labelOf ? before.dataset.first : before?.dataset.id) ?? null,
+    tabGroup,
+  }),
   /**
    * A tab let go among a group's tabs goes into it; just after its last,
    * into it while the pointer's still over that tab; in front of its
@@ -1181,7 +1228,8 @@ TabDrag.setup({
    * @returns {HTMLElement|null} what it really goes in front of: that group's
    *   label, for a whole group over one of another's tabs
    */
-  beforeFor: (before, info) => (info?.tabGroup && before?.dataset.tabGroup ? (tabGroupEls.get(before.dataset.tabGroup) ?? before) : before),
+  beforeFor: (before, info) =>
+    info?.tabGroup && before?.dataset.tabGroup ? (tabGroupEls.get(before.dataset.tabGroup) ?? before) : before,
   onChange: startHighlightLoop, // the selected tab may be sliding along
   onOver: edgeScroll,
   onMoving: traceCardRing, // left as it was for the drag
@@ -1283,7 +1331,12 @@ function droppedEntryId(payload) {
  *   order
  */
 const stripStops = () =>
-  [...tabsEl.children].filter((c) => ((c.classList.contains('tab') && c.dataset.id) || c.classList.contains('tab-group-label')) && !c.classList.contains('leaving') && !c.classList.contains('folded'));
+  [...tabsEl.children].filter(
+    (c) =>
+      ((c.classList.contains('tab') && c.dataset.id) || c.classList.contains('tab-group-label')) &&
+      !c.classList.contains('leaving') &&
+      !c.classList.contains('folded'),
+  );
 
 /**
  * The strip's one stop in the Tab order set: `to`, or else the stop the
@@ -1296,7 +1349,8 @@ const stripStops = () =>
 function roveStrip(to = null) {
   const stops = stripStops();
   const inside = document.activeElement?.closest?.('#tabs .tab, #tabs .tab-group-label');
-  const stop = to ?? (stops.includes(inside) ? inside : (stops.find((c) => c.classList.contains('focused')) ?? stops[0]));
+  const stop =
+    to ?? (stops.includes(inside) ? inside : (stops.find((c) => c.classList.contains('focused')) ?? stops[0]));
   for (const c of tabsEl.querySelectorAll('.tab, .tab-group-label')) {
     const index = c === stop ? 0 : -1;
     if (c.tabIndex !== index) c.tabIndex = index;
@@ -1384,7 +1438,8 @@ function renderToolbar() {
   }
   // (Those for entries gone from the window go: known only while the strip
   // shows them all, with no other workspaces, whose entries keep theirs.)
-  if (!state.workspace) for (const group of drafts.keys()) if (!state.groups?.some((g) => g.id === group)) drafts.delete(group);
+  if (!state.workspace)
+    for (const group of drafts.keys()) if (!state.groups?.some((g) => g.id === group)) drafts.delete(group);
   const draft = !addressBar.editing && drafts.get(now.group);
   drafts.delete(now.group);
   if (draft && draft.url === now.url) {
@@ -1413,7 +1468,9 @@ function editKey() {
 $('back').addEventListener('click', () => shell.command('back'));
 $('forward').addEventListener('click', () => shell.command('forward'));
 // (Shift or Ctrl+click: past what's cached.)
-$('reload').addEventListener('click', (e) => shell.command(state?.nav?.loading ? 'stop' : e.shiftKey || e.ctrlKey ? 'hard-reload' : 'reload'));
+$('reload').addEventListener('click', (e) =>
+  shell.command(state?.nav?.loading ? 'stop' : e.shiftKey || e.ctrlKey ? 'hard-reload' : 'reload'),
+);
 $('reload').dataset.tip = t('shell-reload-tip');
 $('reload').setAttribute('aria-label', $('reload').dataset.tip);
 // The split button: a click splits side by side, and resting on it opens the
@@ -1440,7 +1497,9 @@ shell.onOpenSnap(() => openSnapPicker(true));
 function openSnapPicker(keyboard) {
   if (state?.split) return;
   const r = splitButton.getBoundingClientRect();
-  shell.openSnapPicker([{ command: 'split-right', rect: { x: r.left, y: r.top, width: r.width, height: r.height }, keyboard }]);
+  shell.openSnapPicker([
+    { command: 'split-right', rect: { x: r.left, y: r.top, width: r.width, height: r.height }, keyboard },
+  ]);
 }
 // The sidebar's button: its icons out beside the page, or all of it away;
 // pressed while they're out. And the pointer resting a moment at the
@@ -1607,7 +1666,9 @@ function renderPanes() {
  */
 function placeFrames() {
   const origin = panesEl.getBoundingClientRect();
-  const leaving = (moving ?? []).filter((m) => m.leaving).map((m) => ({ id: m.id, rect: m.rect, focused: false, loading: false, leaving: true }));
+  const leaving = (moving ?? [])
+    .filter((m) => m.leaving)
+    .map((m) => ({ id: m.id, rect: m.rect, focused: false, loading: false, leaving: true }));
   const panes = state.split ? [...state.panes, ...leaving] : [];
   sync(
     frameEls,
@@ -1635,7 +1696,10 @@ function placeFrames() {
       el.hidden = !rect;
       if (!rect) return;
       place(el, rect, origin);
-      const notch = !pane.leaving && state.notch?.paneId === pane.id && rect.x === whole.x && rect.width === whole.width ? state.notch : null;
+      const notch =
+        !pane.leaving && state.notch?.paneId === pane.id && rect.x === whole.x && rect.width === whole.width
+          ? state.notch
+          : null;
       shapeFrame(el, rect, notch);
       el.classList.toggle('focused', pane.focused);
       el.classList.toggle('loading', pane.loading);
@@ -1692,7 +1756,13 @@ function shapeFrame(el, rect, notch) {
   // (Its sides are straight from under its top corners, or the corner cut
   // from it, to over its bottom ones.)
   const radius = pageRadius + 1;
-  drawRing(el.querySelector('.loading-ring'), paneOutline(width, height, 1, radius, notch), { left: 1, top: 1, right: width - 1, bottom: height - 1 }, (notch ? notch.size : 0) + radius, radius);
+  drawRing(
+    el.querySelector('.loading-ring'),
+    paneOutline(width, height, 1, radius, notch),
+    { left: 1, top: 1, right: width - 1, bottom: height - 1 },
+    (notch ? notch.size : 0) + radius,
+    radius,
+  );
 }
 
 /**
@@ -1710,13 +1780,33 @@ function shapeFrame(el, rect, notch) {
  */
 function paneOutline(width, height, inset, radius, notch) {
   const [L, T, R, B] = [inset, inset, width - inset, height - inset];
-  if (!notch) return roundedOutline([[L, T, radius], [R, T, radius], [R, B, radius], [L, B, radius]]);
+  if (!notch)
+    return roundedOutline([
+      [L, T, radius],
+      [R, T, radius],
+      [R, B, radius],
+      [L, B, radius],
+    ]);
   const reach = notch.size + inset;
   const bend = notch.bend + inset;
   return roundedOutline(
     notch.side === 'left'
-      ? [[reach, T, radius], [R, T, radius], [R, B, radius], [L, B, radius], [L, reach, radius], [reach, reach, bend]]
-      : [[L, T, radius], [width - reach, T, radius], [width - reach, reach, bend], [R, reach, radius], [R, B, radius], [L, B, radius]],
+      ? [
+          [reach, T, radius],
+          [R, T, radius],
+          [R, B, radius],
+          [L, B, radius],
+          [L, reach, radius],
+          [reach, reach, bend],
+        ]
+      : [
+          [L, T, radius],
+          [width - reach, T, radius],
+          [width - reach, reach, bend],
+          [R, reach, radius],
+          [R, B, radius],
+          [L, B, radius],
+        ],
   );
 }
 
@@ -1865,7 +1955,8 @@ function startResize(event, splitId) {
     // (The ratio is the first side's share: on the right, in a right-to-left
     // language, Layout.compute.)
     const across = document.dir === 'rtl' ? s.x + s.width - e.clientX : e.clientX - s.x;
-    const ratio = divider.dir === 'row' ? (across - gap / 2) / (s.width - gap) : (e.clientY - s.y - gap / 2) / (s.height - gap);
+    const ratio =
+      divider.dir === 'row' ? (across - gap / 2) / (s.width - gap) : (e.clientY - s.y - gap / 2) / (s.height - gap);
     if (pending === null) {
       requestAnimationFrame(() => {
         shell.setRatio(splitId, pending);

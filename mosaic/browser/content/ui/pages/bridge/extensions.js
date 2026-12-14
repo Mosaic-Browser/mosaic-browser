@@ -7,7 +7,7 @@
  * (an extension's card, or the shortcuts) when it's opened again.
  */
 {
-const { contextBridge, ipcRenderer } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('extensions', {
     /**
      * Every extension installed, running or not, by name, as the page lists

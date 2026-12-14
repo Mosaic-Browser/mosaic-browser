@@ -32,7 +32,10 @@ export class SetupError extends Error {}
  * @returns {Uint8Array|null} null if it's empty or isn't base32
  */
 function base32Bytes(text) {
-  const clean = String(text).toUpperCase().replace(/[\s-]+/g, "").replace(/=+$/, "");
+  const clean = String(text)
+    .toUpperCase()
+    .replace(/[\s-]+/g, "")
+    .replace(/=+$/, "");
   if (!clean || /[^A-Z2-7]/.test(clean)) return null;
   const bytes = [];
   let bits = 0;
@@ -82,7 +85,8 @@ export function readSetup(text) {
     const digits = Number(params.get("digits") ?? 6);
     const period = Number(params.get("period") ?? 30);
     if (![6, 7, 8].includes(digits)) throw new SetupError(lazy.L10n.t("passwords-setup-digits"));
-    if (!Number.isInteger(period) || period < 10 || period > 300) throw new SetupError(lazy.L10n.t("passwords-setup-period"));
+    if (!Number.isInteger(period) || period < 10 || period > 300)
+      throw new SetupError(lazy.L10n.t("passwords-setup-period"));
     let label = url.pathname.replace(/^\/+/, "").replace(/^totp\//i, "");
     try {
       label = decodeURIComponent(label);
@@ -90,13 +94,22 @@ export function readSetup(text) {
       // (A bare % in it, as a link made by hand can have: taken as it is.)
     }
     const [named, account] = label.includes(":") ? label.split(/:(.*)/s) : ["", label];
-    Object.assign(setup, { algorithm, digits, period, issuer: (params.get("issuer") ?? named).trim().slice(0, 100), account: account.trim().slice(0, 200) });
+    Object.assign(setup, {
+      algorithm,
+      digits,
+      period,
+      issuer: (params.get("issuer") ?? named).trim().slice(0, 100),
+      account: account.trim().slice(0, 200),
+    });
   }
   const bytes = base32Bytes(key);
   if (!bytes) throw new SetupError(lazy.L10n.t("passwords-setup-not-key"));
   if (bytes.length < MIN_KEY_BYTES) throw new SetupError(lazy.L10n.t("passwords-setup-short"));
   if (bytes.length > MAX_KEY_BYTES) throw new SetupError(lazy.L10n.t("passwords-setup-long"));
-  setup.key = key.toUpperCase().replace(/[\s-]+/g, "").replace(/=+$/, "");
+  setup.key = key
+    .toUpperCase()
+    .replace(/[\s-]+/g, "")
+    .replace(/=+$/, "");
   return setup;
 }
 
@@ -118,7 +131,13 @@ export async function codeAt(setup, time = Date.now()) {
   const counter = Math.floor(time / period);
   const message = new Uint8Array(8);
   new DataView(message.buffer).setBigUint64(0, BigInt(counter));
-  const key = await crypto.subtle.importKey("raw", bytes, { name: "HMAC", hash: ALGORITHMS[setup.algorithm] ?? "SHA-1" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    bytes,
+    { name: "HMAC", hash: ALGORITHMS[setup.algorithm] ?? "SHA-1" },
+    false,
+    ["sign"],
+  );
   bytes.fill(0);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, message));
   const at = mac[mac.length - 1] & 0x0f;

@@ -122,7 +122,7 @@ module.exports = [
      s.askToClose([front]);`,
   ],
   [
-    'medium: welcome: a passwords file with a row that can\'t be brought over (no password, an address that isn\'t one) isn\'t deleted, even when asked, and isn\'t said done; one that can\'t be deleted isn\'t said deleted',
+    "medium: welcome: a passwords file with a row that can't be brought over (no password, an address that isn't one) isn't deleted, even when asked, and isn't said done; one that can't be deleted isn't said deleted",
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { Import } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Import.sys.mjs');

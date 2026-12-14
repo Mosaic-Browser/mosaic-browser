@@ -5,7 +5,7 @@
  * (window/pages.mjs: openOnionWithTor).
  */
 {
-const { contextBridge, ipcRenderer } = window.__bridge;
+  const { contextBridge, ipcRenderer } = window.__bridge;
   contextBridge.exposeInMainWorld('onion', {
     /**
      * The onion site that couldn't be had in this tab, opened in a new private

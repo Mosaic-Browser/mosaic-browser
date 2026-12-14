@@ -3,7 +3,21 @@
  * Snap layouts: the picker, and filling the new spaces from the other tabs
  * (Part of a window's Shell: shell.mjs.)
  */
-import { Layout, SNAP_LAYOUTS, zoneCount, NEW_TAB_URL, FRAME, SNAP_PREVIEW, SNAP_PREVIEW_GAP, SNAP_ANCHOR_COMMANDS, SNAP_HIDE_ANIMATION, isRect, insetRect, t, rtl } from "./common.mjs";
+import {
+  Layout,
+  SNAP_LAYOUTS,
+  zoneCount,
+  NEW_TAB_URL,
+  FRAME,
+  SNAP_PREVIEW,
+  SNAP_PREVIEW_GAP,
+  SNAP_ANCHOR_COMMANDS,
+  SNAP_HIDE_ANIMATION,
+  isRect,
+  insetRect,
+  t,
+  rtl,
+} from "./common.mjs";
 
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
@@ -22,7 +36,10 @@ export const part = {
     if (!group || group.layout.isSplit || this.paletteOpen || this.snap) return;
     const valid = (Array.isArray(anchors) ? anchors : [])
       .filter((a) => SNAP_ANCHOR_COMMANDS.has(a?.command) && isRect(a.rect))
-      .map((a) => ({ command: a.command, rect: { x: a.rect.x, y: a.rect.y, width: a.rect.width, height: a.rect.height } }));
+      .map((a) => ({
+        command: a.command,
+        rect: { x: a.rect.x, y: a.rect.y, width: a.rect.width, height: a.rect.height },
+      }));
     if (valid.length === 0) return;
     // (Opened from the keyboard, it takes the keyboard; opened by resting the
     // pointer on the button, it leaves it where it is, the address bar say.
@@ -85,13 +102,21 @@ export const part = {
     this.snap = null;
     this.snapView.webContents.send("snap:close");
     this.window.clearTimeout(this.snapHideTimer);
-    this.snapHideTimer = this.window.setTimeout(() => !this.snap && this.snapView.setVisible(false), SNAP_HIDE_ANIMATION);
+    this.snapHideTimer = this.window.setTimeout(
+      () => !this.snap && this.snapView.setVisible(false),
+      SNAP_HIDE_ANIMATION,
+    );
     if (!refocus) return;
     if (snap.mode !== "picker") return this.focusPage();
     // (The picker: the keyboard back where it was, if the picker has it.)
     if (this.document.activeElement !== this.snapView.frame) return;
     const { back } = snap;
-    if (back?.isConnected && back.localName === "iframe" && back !== this.snapView.frame && !back.hasAttribute("data-out")) {
+    if (
+      back?.isConnected &&
+      back.localName === "iframe" &&
+      back !== this.snapView.frame &&
+      !back.hasAttribute("data-out")
+    ) {
       this.focusTarget = snap.backTarget ?? null;
       back.focus();
       back.contentWindow?.focus();
@@ -143,7 +168,9 @@ export const part = {
     const snap = this.snap;
     const group = this.activeGroup();
     if (snap?.mode !== "assist" || group?.id !== snap.groupId) return this.closeSnap();
-    const zones = this.geometry.panes.filter((p) => snap.paneIds.includes(p.id)).map((p) => ({ paneId: p.id, rect: insetRect(p.rect, FRAME) }));
+    const zones = this.geometry.panes
+      .filter((p) => snap.paneIds.includes(p.id))
+      .map((p) => ({ paneId: p.id, rect: insetRect(p.rect, FRAME) }));
     const sources = this.stripGroups().filter((g) => g !== group && !g.layout.isSplit);
     if (zones.length === 0 || sources.length === 0) return this.closeSnap();
     const candidates = await Promise.all(

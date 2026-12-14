@@ -58,7 +58,8 @@ function apply() {
   for (const file of all) {
     if (git(['apply', '--reverse', '--check', file]).status === 0) continue;
     const result = git(['apply', '--3way', file]);
-    if (result.status !== 0) throw new Error(`The patch ${path.basename(file)} no longer fits Firefox:\n${result.stderr}`);
+    if (result.status !== 0)
+      throw new Error(`The patch ${path.basename(file)} no longer fits Firefox:\n${result.stderr}`);
     applied++;
   }
   console.log(`Patches: ${all.length} (${applied} put on now, ${all.length - applied} on already).`);
@@ -75,9 +76,13 @@ function apply() {
 function check() {
   const { COMMIT, TAG } = require('./env');
   const head = git(['rev-parse', 'HEAD']).stdout.trim();
-  if (COMMIT && head !== COMMIT) throw new Error(`Firefox's source is at ${head}, not ${TAG}'s ${COMMIT} as package.json has it (npm run sync)`);
+  if (COMMIT && head !== COMMIT)
+    throw new Error(`Firefox's source is at ${head}, not ${TAG}'s ${COMMIT} as package.json has it (npm run sync)`);
   const off = patches().filter((file) => git(['apply', '--reverse', '--check', file]).status !== 0);
-  if (off.length) throw new Error(`Patches not on Firefox's source: ${off.map((file) => path.basename(file)).join(', ')} (npm run sync)`);
+  if (off.length)
+    throw new Error(
+      `Patches not on Firefox's source: ${off.map((file) => path.basename(file)).join(', ')} (npm run sync)`,
+    );
   const worker = path.join(SRC, 'toolkit', 'modules', 'subprocess', 'subprocess_win.worker.js');
   if (!fs.existsSync(worker) || !fs.readFileSync(worker, 'utf8').includes('CreateProcessAsUserW')) {
     throw new Error("The helpers' confinement isn't in Firefox's subprocess worker (npm run sync)");

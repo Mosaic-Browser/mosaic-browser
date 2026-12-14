@@ -33,8 +33,12 @@ module.exports = [
   ],
   [
     "a page's prompt(), confirm() and alert() come up in ours over its tab, and the page gets the answer; one from a tab out of sight is answered no at once; Leave site? stays or leaves as answered; a site's own sign-in (HTTP's) is asked in ours, and signs in with what's typed",
-    `const url = '` + SIGN_IN + `/dialogs';
-     const done = '` + SIGN_IN + `/done';
+    `const url = '` +
+      SIGN_IN +
+      `/dialogs';
+     const done = '` +
+      SIGN_IN +
+      `/done';
      const tab = s.newTopTab();
      const title = () => tab.gtab.linkedBrowser.contentTitle;
      const doc = () => s.menuView.frame.contentDocument;
@@ -55,7 +59,9 @@ module.exports = [
        await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
        s.load(tab, url + '#prompt');
        await until(asked, 5000).catch(() => expect(false, 'not asked in ours: ' + (s.menu?.kind ?? 'nothing')));
-       expect(doc().querySelector('.dialog-title')?.textContent === '127.0.0.1:` + SIGN_IN_PORT + ` says', 'not said whose: ' + doc().querySelector('.dialog-title')?.textContent);
+       expect(doc().querySelector('.dialog-title')?.textContent === '127.0.0.1:` +
+      SIGN_IN_PORT +
+      ` says', 'not said whose: ' + doc().querySelector('.dialog-title')?.textContent);
        doc().querySelector('.dialog-field input').value = 'typed here';
        await answer('OK');
        await until(() => title() === 'prompt:typed here', 5000).catch(() => expect(false, 'the page didn’t get what was typed: ' + title()));
@@ -86,7 +92,9 @@ module.exports = [
        await answer('Leave');
        await until(() => s.urlOf(tab) === done, 10000).catch(() => expect(false, 'not left, though Leave was chosen: ' + s.urlOf(tab)));
        // A site's own sign-in.
-       s.load(tab, '` + SIGN_IN + `/auth');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/auth');
        await until(asked, 10000).catch(() => expect(false, 'the site’s sign-in not asked in ours: ' + (s.menu?.kind ?? 'nothing') + ', the page says ' + title()));
        const [user, pass] = [...doc().querySelectorAll('.dialog-field input')];
        expect(user && pass, 'no username and password asked for');
@@ -124,10 +132,13 @@ module.exports = [
      for (const name of ['camera', 'microphone']) SitePermissions.removeFromPrincipal(b.contentPrincipal, name, b);
      b.reload();
      await wait(1000);`,
-    { content: "navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then((m) => { document.title = 'got:' + m.getTracks().map((t) => t.kind).join(','); }, (e) => { document.title = 'refused:' + e.name; });" },
+    {
+      content:
+        "navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then((m) => { document.title = 'got:' + m.getTracks().map((t) => t.kind).join(','); }, (e) => { document.title = 'refused:' + e.name; });",
+    },
   ],
   [
-    "sharing a screen: our prompt lists the screens and windows, waits for one, warns about the whole screen, and shares the one chosen",
+    'sharing a screen: our prompt lists the screens and windows, waits for one, warns about the whole screen, and shares the one chosen',
     // (As Firefox asks it, its own lists filled as it does: a page can't ask
     // without a click of its own, and a test has none to give.)
     `const tab = s.focusedTab();
@@ -357,7 +368,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Site question: a delegated frame is named, and Allow without a remember choice isn\'t kept',
+    "medium: Site question: a delegated frame is named, and Allow without a remember choice isn't kept",
     `await until(() => !s.prompt, 5000);
      const tab = s.focusedTab();
      const got = [];
@@ -375,7 +386,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: Prompt: clicks too soon don\'t answer it and put the wait off',
+    "medium: Prompt: clicks too soon don't answer it and put the wait off",
     `await until(() => !s.prompt, 5000);
      const view = s.promptView;
      const doc = view.frame.contentDocument;
@@ -406,7 +417,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: permissions: Block on a question Firefox offered no remember checkbox for (a frame of another site\'s, a private window) blocks this time only; with one, from now on',
+    "medium: permissions: Block on a question Firefox offered no remember checkbox for (a frame of another site's, a private window) blocks this time only; with one, from now on",
     `const tab = s.focusedTab();
      const got = [];
      const ask = (id, once) => ({ id, kinds: ['geo'], site: 'example.com', other: null, once, media: false, choices: null, mainAction: { callback: () => got.push('allow') }, secondaryActions: [{ callback: (st) => got.push(id + ':' + st.checkboxChecked) }], notification: null });
@@ -424,7 +435,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: leaving: a private tab\'s \'Don\'t ask again\' in its \'Leave site?\' is its sandbox\'s alone, not every tab\'s',
+    "medium: leaving: a private tab's 'Don't ask again' in its 'Leave site?' is its sandbox's alone, not every tab's",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
@@ -450,7 +461,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: links to apps: a second question from a tab isn\'t queued, and one waiting in a closed tab is answered no',
+    "audit: low: links to apps: a second question from a tab isn't queued, and one waiting in a closed tab is answered no",
     `const bag = () => {
      const b = Cc['@mozilla.org/hash-property-bag;1'].createInstance(Ci.nsIWritablePropertyBag);
      b.setProperty('granted', true);
@@ -473,7 +484,7 @@ module.exports = [
      expect(one.outArgs.getProperty('granted') === false, 'answered yes as its tab closed');`,
   ],
   [
-    'audit: a page\'s dialog that arrives while a menu is open comes up once the menu is put away',
+    "audit: a page's dialog that arrives while a menu is open comes up once the menu is put away",
     `const tab = s.focusedTab();
      const dialog = { model: () => ({ title: 'Waiting', text: 'Behind a menu.', buttons: [{ id: 'ok', label: 'OK', primary: true }] }), answer: () => {} };
      try {

@@ -66,7 +66,7 @@ const OUR_TASKS = [
   { flag: "mosaic-tor-tab", titleId: "menus-command-new-tor-tab", command: "new-tor-tab" },
   { flag: "mosaic-tor-window", titleId: "menus-command-new-tor-window", command: "new-tor-window" },
 ];
-const FIREFOX_NAME =/^default(-release|-esr|-nightly|-beta)?(-\d+)?$/; // (the names Firefox gives an install's profile)
+const FIREFOX_NAME = /^default(-release|-esr|-nightly|-beta)?(-\d+)?$/; // (the names Firefox gives an install's profile)
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
@@ -77,8 +77,14 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
  * @returns {string}
  */
 export function cleanName(name) {
-  const flat = String(name ?? "").replace(/[\0-\x1f\x7f]+/g, " ").replace(/\s+/g, " ").trim();
-  return [...segmenter.segment(flat)].slice(0, MAX_NAME).map((s) => s.segment).join("");
+  const flat = String(name ?? "")
+    .replace(/[\0-\x1f\x7f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [...segmenter.segment(flat)]
+    .slice(0, MAX_NAME)
+    .map((s) => s.segment)
+    .join("");
 }
 
 /**
@@ -138,7 +144,9 @@ export const Profiles = {
     this.refresh();
     this.nameInstallProfile();
     this.watchOtherWindows();
-    lazy.AsyncShutdown.appShutdownConfirmed.addBlocker("Mosaic: another profile opened by default", () => this.handOverDefault());
+    lazy.AsyncShutdown.appShutdownConfirmed.addBlocker("Mosaic: another profile opened by default", () =>
+      this.handOverDefault(),
+    );
   },
 
   /**
@@ -152,7 +160,12 @@ export const Profiles = {
         "load",
         () => {
           const group = this.taskbarGroup();
-          if (!group || this.service || subject.document.documentElement.getAttribute("windowtype") === "navigator:browser") return;
+          if (
+            !group ||
+            this.service ||
+            subject.document.documentElement.getAttribute("windowtype") === "navigator:browser"
+          )
+            return;
           try {
             this.taskbar?.setGroupIdForWindow(subject, group);
           } catch {}
@@ -170,7 +183,14 @@ export const Profiles = {
    */
   async handOverDefault() {
     const sps = this.sps;
-    if (this.service || !this.available || !sps.currentProfile || sps.currentProfile.id === this.deletedId || typeof sps.setDefaultProfileForGroup !== "function") return;
+    if (
+      this.service ||
+      !this.available ||
+      !sps.currentProfile ||
+      sps.currentProfile.id === this.deletedId ||
+      typeof sps.setDefaultProfileForGroup !== "function"
+    )
+      return;
     try {
       const running = this.runningOthers();
       if (!running.length) return;
@@ -278,7 +298,8 @@ export const Profiles = {
         if (!this.service) {
           this.syncJumpList(summary);
           this.syncJumpListTasks(summary);
-          if (summary.current?.id !== this.deletedId) Services.prefs.setStringPref(LAST_GROUP, this.taskbarGroup(summary) ?? "");
+          if (summary.current?.id !== this.deletedId)
+            Services.prefs.setStringPref(LAST_GROUP, this.taskbarGroup(summary) ?? "");
         }
         for (const fn of this.listeners) {
           try {
@@ -308,11 +329,16 @@ export const Profiles = {
     const meta = await this.readMeta();
     if (!sps.currentProfile) {
       const name = lazy.L10n.t("prompts-profile-first-name");
-      return { available: true, current: { id: null, name, initial: initialOf(name), color: PALETTE[0], picture: null }, others: [] };
+      return {
+        available: true,
+        current: { id: null, name, initial: initialOf(name), color: PALETTE[0], picture: null },
+        others: [],
+      };
     }
     const all = await sps.getAllProfiles();
     const shown = await Promise.all(all.map((p) => this.describe(p, meta)));
-    const current = shown.find((p) => p.id === sps.currentProfile.id) ?? (await this.describe(sps.currentProfile, meta));
+    const current =
+      shown.find((p) => p.id === sps.currentProfile.id) ?? (await this.describe(sps.currentProfile, meta));
     const others = shown.filter((p) => p.id !== current.id).sort((a, b) => a.name.localeCompare(b.name));
     return { available: true, current, others };
   },
@@ -334,7 +360,15 @@ export const Profiles = {
     const name = cleanName(profile.name) || lazy.L10n.t("prompts-profile-unnamed");
     const color = PALETTE.includes(look.color) ? look.color : PALETTE[(Math.max(1, profile.id) - 1) % PALETTE.length];
     const picture = look.picture && profile.hasCustomAvatar ? await this.pictureOf(profile) : null;
-    return { id: profile.id, name, initial: initialOf(name), color, picture, path: profile.path, ownButton: Boolean(look.ownButton) };
+    return {
+      id: profile.id,
+      name,
+      initial: initialOf(name),
+      color,
+      picture,
+      path: profile.path,
+      ownButton: Boolean(look.ownButton),
+    };
   },
 
   /**
@@ -618,7 +652,8 @@ export const Profiles = {
     const meta = await this.readMeta();
     const kept = meta.profiles[String(current.id)] ?? {};
     // (Made again, once, if it was made before its button was kept and noted.)
-    if ((kept.shortcutKey ?? null) === key && (!group || kept.ownButton) && (!name || (await this.shortcutThere(name)))) return;
+    if ((kept.shortcutKey ?? null) === key && (!group || kept.ownButton) && (!name || (await this.shortcutThere(name))))
+      return;
     if (kept.shortcut) {
       await shell.deleteShortcut("Programs", kept.shortcut).catch(() => {});
       await this.noteTaskbarId(kept.shortcut, null);
@@ -681,7 +716,8 @@ export const Profiles = {
     if (!summary?.available || current?.id == null) return;
     const first = summary.others.every((p) => p.id > current.id);
     const ours = Services.prefs.getBoolPref(JUMP_LIST_OFF, false);
-    this.jumpListOff = !first && !ours && !Services.prefs.prefHasUserValue(JUMP_LIST) ? true : first && ours ? false : null;
+    this.jumpListOff =
+      !first && !ours && !Services.prefs.prefHasUserValue(JUMP_LIST) ? true : first && ours ? false : null;
     if (this.jumpListOff == null || this.jumpListWaiting) return;
     this.jumpListWaiting = true;
     // (After Firefox's own profile-before-change, and before the prefs are
@@ -709,7 +745,13 @@ export const Profiles = {
    */
   syncJumpListTasks(summary) {
     const current = summary?.current;
-    const first = summary?.available && current?.id != null && current.id !== this.deletedId && current.path && summary.others.length && summary.others.every((p) => p.id > current.id);
+    const first =
+      summary?.available &&
+      current?.id != null &&
+      current.id !== this.deletedId &&
+      current.path &&
+      summary.others.length &&
+      summary.others.every((p) => p.id > current.id);
     const path = first ? current.path : null;
     let jumpList;
     try {
@@ -753,12 +795,18 @@ export const Profiles = {
    */
   shortcutName(profile, summary) {
     const brand = lazy.L10n.t("settings-about-name");
-    const clean = (text) => String(text ?? "").replace(/[<>:"/\\|?*\x00-\x1f]+/g, "").trim();
-    const base = (p) => `${clean(brand) || "Mosaic Browser"} (${clean(p.name).slice(0, SHORTCUT_NAME_MAX) || lazy.L10n.t("prompts-profile-unnamed")})`;
+    const clean = (text) =>
+      String(text ?? "")
+        .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "")
+        .trim();
+    const base = (p) =>
+      `${clean(brand) || "Mosaic Browser"} (${clean(p.name).slice(0, SHORTCUT_NAME_MAX) || lazy.L10n.t("prompts-profile-unnamed")})`;
     const mine = base(profile).toLowerCase();
     const all = [summary?.current, ...(summary?.others ?? [])].filter((p) => p && p.id != null);
     const lowest = Math.min(...all.map((p) => p.id));
-    const before = all.filter((p) => p.id < profile.id && (p.ownButton || p.id !== lowest) && base(p).toLowerCase() === mine).length;
+    const before = all.filter(
+      (p) => p.id < profile.id && (p.ownButton || p.id !== lowest) && base(p).toLowerCase() === mine,
+    ).length;
     return before ? `${base(profile)} (${before + 1}).lnk` : `${base(profile)}.lnk`;
   },
 
@@ -787,8 +835,18 @@ export const Profiles = {
         }
       },
     };
-    const factory = { QueryInterface: ChromeUtils.generateQI(["nsIFactory"]), createInstance: (iid) => handler.QueryInterface(iid) };
-    Components.manager.QueryInterface(Ci.nsIComponentRegistrar).registerFactory(LINK_HANDLER_CID, "Mosaic: links from other apps, between profiles", LINK_HANDLER_CONTRACT, factory);
+    const factory = {
+      QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),
+      createInstance: (iid) => handler.QueryInterface(iid),
+    };
+    Components.manager
+      .QueryInterface(Ci.nsIComponentRegistrar)
+      .registerFactory(
+        LINK_HANDLER_CID,
+        "Mosaic: links from other apps, between profiles",
+        LINK_HANDLER_CONTRACT,
+        factory,
+      );
     Services.catMan.addCategoryEntry("command-line-handler", LINK_HANDLER_ENTRY, LINK_HANDLER_CONTRACT, false, true);
   },
 
@@ -834,7 +892,8 @@ export const Profiles = {
   ownTasks(tasks) {
     const firefoxPrivate = tasks.find((t) => !t.mosaicTask && (t.mosaicArgs ?? t.args)?.[0] === "-private-window");
     const ours = OUR_TASKS.map((task) => {
-      const made = tasks.find((t) => t.mosaicTask === task.flag) ?? (task.flag === TASK_PRIVATE_WINDOW ? firefoxPrivate : null);
+      const made =
+        tasks.find((t) => t.mosaicTask === task.flag) ?? (task.flag === TASK_PRIVATE_WINDOW ? firefoxPrivate : null);
       if (made) {
         if (made.mosaicTask !== task.flag) {
           made.mosaicTask = task.flag;
@@ -935,7 +994,9 @@ export const Profiles = {
     const started = (win) => {
       Services.obs.removeObserver(started, "browser-delayed-startup-finished");
       const shell = win?.pbShell && !win.pbShell.popup ? win.pbShell : lazy.Mosaic.frontShell();
-      shell?.openFirstLinks?.(urls).catch((error) => console.error("Mosaic Browser: a link from another app, as the browser starts", error));
+      shell
+        ?.openFirstLinks?.(urls)
+        .catch((error) => console.error("Mosaic Browser: a link from another app, as the browser starts", error));
     };
     Services.obs.addObserver(started, "browser-delayed-startup-finished");
   },
@@ -1013,7 +1074,8 @@ export const Profiles = {
       throw error;
     }
     await this.writeMeta({ [current.id]: null }).catch((error) => console.error("Mosaic Browser: profiles", error));
-    if (old && PathUtils.parent(old) === PathUtils.join(this.groupsDir, "avatars")) await IOUtils.remove(old, { ignoreAbsent: true }).catch(() => {});
+    if (old && PathUtils.parent(old) === PathUtils.join(this.groupsDir, "avatars"))
+      await IOUtils.remove(old, { ignoreAbsent: true }).catch(() => {});
     if (heir) sps.launchInstance(heir);
   },
 };

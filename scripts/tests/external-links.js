@@ -17,7 +17,9 @@ module.exports = [
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      // (As Windows hands one over, to the browser running: Firefox's own handler.)
      const fromApp = (url) => Cc['@mozilla.org/browser/final-clh;1'].getService(Ci.nsICommandLineHandler).handle(Cu.createCommandLine(['-url', url], null, Ci.nsICommandLine.STATE_REMOTE_AUTO));
-     const page = '` + SIGN_IN + `/article';
+     const page = '` +
+      SIGN_IN +
+      `/article';
      const before = new Set(s.tabs.keys());
      const fresh = () => [...s.tabs.values()].filter((t) => !before.has(t.id));
      const opened = (mark) => until(() => fresh().find((t) => s.urlOf(t).includes(mark) || String(t.torWaiting ?? '').includes(mark)), 15000).catch(() => expect(false, 'no tab for ' + mark + ': ' + fresh().map((t) => s.urlOf(t)).join(', ')));

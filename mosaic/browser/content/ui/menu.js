@@ -35,7 +35,8 @@ const ICONS = {
   back: '<path d="M13 8H3M7 4 3 8l4 4"/>',
   forward: '<path d="M3 8h10M9 4l4 4-4 4"/>',
   reload: '<path d="M13 8a5 5 0 1 1-1.46-3.54"/><path d="M13.25 2.25V5h-2.75"/>',
-  print: '<path d="M4.5 5.5v-3h7v3"/><rect x="2" y="5.5" width="12" height="5.5" rx="1.5"/><path d="M4.5 9h7v4.5h-7z"/>',
+  print:
+    '<path d="M4.5 5.5v-3h7v3"/><rect x="2" y="5.5" width="12" height="5.5" rx="1.5"/><path d="M4.5 9h7v4.5h-7z"/>',
   inspect: '<path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/>',
   'block-element': '<rect x="2" y="3" width="12" height="10" rx="1.75"/><path d="m5 10.5 6-5"/>',
   'new-tab': '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M8 5.75v4.5M5.75 8h4.5"/>',
@@ -45,18 +46,24 @@ const ICONS = {
   'split-top': '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 8h12M8 4.25v2.5M6.75 5.5h2.5"/>',
   'split-bottom': '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 8h12M8 9.25v2.5M6.75 10.5h2.5"/>',
   sandbox: '<path d="M8 1.75 13.75 5v6L8 14.25 2.25 11V5z"/><path d="M2.25 5 8 8.25 13.75 5M8 8.25v6"/>',
-  private: '<path d="M2 6.5c0-1.4 1.2-2.5 2.6-2.5 1.1 0 2 .6 2.4 1.5h2c.4-.9 1.3-1.5 2.4-1.5C12.8 4 14 5.1 14 6.5S12.8 9 11.4 9c-1.2 0-2.2-.8-2.5-2H7.1C6.8 8.2 5.8 9 4.6 9 3.2 9 2 7.9 2 6.5z"/><path d="M4 12h8"/>',
+  private:
+    '<path d="M2 6.5c0-1.4 1.2-2.5 2.6-2.5 1.1 0 2 .6 2.4 1.5h2c.4-.9 1.3-1.5 2.4-1.5C12.8 4 14 5.1 14 6.5S12.8 9 11.4 9c-1.2 0-2.2-.8-2.5-2H7.1C6.8 8.2 5.8 9 4.6 9 3.2 9 2 7.9 2 6.5z"/><path d="M4 12h8"/>',
   tor: '<path d="M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z"/>',
-  'tor-split': '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M10.25 5.5c.95.6 2.25 1.5 2.25 2.85a2.25 2.25 0 0 1-4.5 0c0-1.35 1.3-2.25 2.25-2.85z"/>',
-  'private-split': '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M8.25 7.5c0-.7.55-1.25 1.25-1.25.5 0 .9.3 1.05.7h.9c.15-.4.55-.7 1.05-.7.7 0 1.25.55 1.25 1.25s-.55 1.25-1.25 1.25c-.6 0-1-.4-1.15-.9h-.75c-.15.5-.55.9-1.15.9-.7 0-1.25-.55-1.25-1.25z"/>',
-  'sandbox-split': '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M10.5 5.5 12.75 6.75v2.5L10.5 10.5 8.25 9.25v-2.5z"/>',
+  'tor-split':
+    '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M10.25 5.5c.95.6 2.25 1.5 2.25 2.85a2.25 2.25 0 0 1-4.5 0c0-1.35 1.3-2.25 2.25-2.85z"/>',
+  'private-split':
+    '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M8.25 7.5c0-.7.55-1.25 1.25-1.25.5 0 .9.3 1.05.7h.9c.15-.4.55-.7 1.05-.7.7 0 1.25.55 1.25 1.25s-.55 1.25-1.25 1.25c-.6 0-1-.4-1.15-.9h-.75c-.15.5-.55.9-1.15.9-.7 0-1.25-.55-1.25-1.25z"/>',
+  'sandbox-split':
+    '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M10.5 5.5 12.75 6.75v2.5L10.5 10.5 8.25 9.25v-2.5z"/>',
   window: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12"/>',
   link: '<path d="M6.75 9.25l2.5-2.5"/><path d="M7.25 4.75l.9-.9a2.6 2.6 0 0 1 3.7 3.7l-.9.9M8.75 11.25l-.9.9a2.6 2.6 0 0 1-3.7-3.7l.9-.9"/>',
   download: '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>',
-  image: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2.5 11.5 6 8l2.5 2.5 2-2 3 3"/><circle cx="10.5" cy="5.75" r="1"/>',
+  image:
+    '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2.5 11.5 6 8l2.5 2.5 2-2 3 3"/><circle cx="10.5" cy="5.75" r="1"/>',
   copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>',
   cut: '<circle cx="4.5" cy="11.5" r="2"/><circle cx="11.5" cy="11.5" r="2"/><path d="M6 10.1 12 2.5M10 10.1 4 2.5"/>',
-  paste: '<path d="M10.5 3H12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h1.5"/><rect x="5.5" y="1.75" width="5" height="2.5" rx="1"/>',
+  paste:
+    '<path d="M10.5 3H12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h1.5"/><rect x="5.5" y="1.75" width="5" height="2.5" rx="1"/>',
   undo: '<path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H7"/>',
   redo: '<path d="M10.5 3.5l3 3-3 3"/><path d="M13.5 6.5h-7a3.5 3.5 0 0 0 0 7H9"/>',
   'select-all':
@@ -64,14 +71,18 @@ const ICONS = {
   rename: '<path d="M10.5 2.75 13.25 5.5 6 12.75H3.25V10z"/>',
   key: '<circle cx="5.5" cy="10.5" r="3"/><path d="M7.6 8.4 13.5 2.5M11.25 4.75l1.75 1.75"/>',
   group: '<rect x="1.75" y="4" width="12.5" height="8" rx="2"/><path d="M5 4v8"/>',
-  'group-add': '<path d="M8.5 12H3.75a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2v2.5"/><path d="M5 4v8M12.5 10.5v4M10.5 12.5h4"/>',
+  'group-add':
+    '<path d="M8.5 12H3.75a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2v2.5"/><path d="M5 4v8M12.5 10.5v4M10.5 12.5h4"/>',
   ungroup: '<rect x="1.75" y="4" width="12.5" height="8" rx="2" stroke-dasharray="2.5 2"/><path d="M5 4v8"/>',
   collapse: '<path d="m10 4.5-3.5 3.5 3.5 3.5"/>',
   expand: '<path d="m6 4.5 3.5 3.5-3.5 3.5"/>',
-  'person-add': '<circle cx="6.5" cy="5" r="2.75"/><path d="M1.75 13.5c0-2.6 2.1-4.5 4.75-4.5 1.1 0 2.1.3 2.9.9M12.5 9.5v4.5M10.25 11.75h4.5"/>',
-  dictionary: '<path d="M3 12.5V3.5A1.5 1.5 0 0 1 4.5 2H13v9.5H4.5A1.5 1.5 0 0 0 3 13a1.5 1.5 0 0 0 1.5 1.5H13"/><path d="M8 4.5v4M6 6.5h4"/>',
+  'person-add':
+    '<circle cx="6.5" cy="5" r="2.75"/><path d="M1.75 13.5c0-2.6 2.1-4.5 4.75-4.5 1.1 0 2.1.3 2.9.9M12.5 9.5v4.5M10.25 11.75h4.5"/>',
+  dictionary:
+    '<path d="M3 12.5V3.5A1.5 1.5 0 0 1 4.5 2H13v9.5H4.5A1.5 1.5 0 0 0 3 13a1.5 1.5 0 0 0 1.5 1.5H13"/><path d="M8 4.5v4M6 6.5h4"/>',
   search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>',
-  translate: '<path d="M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75"/><path d="m8.5 14 2.5-6 2.5 6M9.25 12.25h3.5"/>',
+  translate:
+    '<path d="M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75"/><path d="m8.5 14 2.5-6 2.5 6M9.25 12.25h3.5"/>',
   'zoom-in': '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14M5 7h4M7 5v4"/>',
   'zoom-out': '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14M5 7h4"/>',
   // A page's site and connection (the address bar's site button)
@@ -84,20 +95,26 @@ const ICONS = {
   // Extensions: theirs (a puzzle piece), and pinned inside the address bar
   // (at its end)
   puzzle: '<path d="M2.5 5H6V4a1.5 1.5 0 0 1 3 0v1h2.5v2.5h1a1.5 1.5 0 0 1 0 3h-1v3H2.5z"/>',
-  'pin-address': '<rect x="1.5" y="4" width="13" height="8" rx="2.5"/><rect x="9.5" y="6.5" width="3" height="3" rx="0.75"/>',
+  'pin-address':
+    '<rect x="1.5" y="4" width="13" height="8" rx="2.5"/><rect x="9.5" y="6.5" width="3" height="3" rx="0.75"/>',
   // What a site's been allowed (window/permissions.mjs; also in ui/prompt.js)
   camera: '<rect x="1.75" y="4.25" width="9" height="7.5" rx="1.5"/><path d="M10.75 7 14.25 5v6l-3.5-2"/>',
-  microphone: '<rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25"/>',
-  location: '<path d="M8 14.25s4.5-4.1 4.5-7.75a4.5 4.5 0 0 0-9 0c0 3.65 4.5 7.75 4.5 7.75z"/><circle cx="8" cy="6.5" r="1.6"/>',
+  microphone:
+    '<rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25"/>',
+  location:
+    '<path d="M8 14.25s4.5-4.1 4.5-7.75a4.5 4.5 0 0 0-9 0c0 3.65 4.5 7.75 4.5 7.75z"/><circle cx="8" cy="6.5" r="1.6"/>',
   bell: '<path d="M4 11V7a4 4 0 0 1 8 0v4l1.25 1.5H2.75z"/><path d="M6.5 14a1.6 1.6 0 0 0 3 0"/>',
   midi: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 13V8.5M10 13V8.5M5 3v5.5h2V3M9 3v5.5h2V3"/>',
-  'open-app': '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/>',
+  'open-app':
+    '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/>',
   reset: '<path d="M3 8a5 5 0 1 0 1.46-3.54"/><path d="M2.75 2.25V5h2.75"/>',
-  gamepad: '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
+  gamepad:
+    '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
   settings:
     '<path d="M12.76 6.82 14.33 7.05v1.9l-1.57.23-.56 1.35.95 1.27-1.35 1.35-1.27-.95-1.35.56-.23 1.57h-1.9l-.23-1.57-1.35-.56-1.27.95-1.35-1.35.95-1.27-.56-1.35-1.57-.23v-1.9l1.57-.23.56-1.35-.95-1.27 1.35-1.35 1.27.95 1.35-.56.23-1.57h1.9l.23 1.57 1.35.56 1.27-.95 1.35 1.35-.95 1.27z"/><circle cx="8" cy="8" r="2"/>',
   // Downloads
-  folder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
+  folder:
+    '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
   file: '<path d="M4 1.75h5L12.25 5v8.25a1 1 0 0 1-1 1h-7.25a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M9 1.75V5h3.25"/>',
   clear: '<path d="M3 4h10M3 8h6M3 12h4M10.5 10.5l3 3M13.5 10.5l-3 3"/>',
   trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.4a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.4"/>',
@@ -106,15 +123,18 @@ const ICONS = {
   sidebar: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M10 3v10"/>',
   toolbar: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12"/>',
   star: '<path d="m8 2.25 1.75 3.6 3.95.55-2.86 2.77.68 3.93L8 11.25l-3.52 1.85.68-3.93L2.3 6.4l3.95-.55z"/>',
-  'new-folder': '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M8 7v4M6 9h4"/>',
+  'new-folder':
+    '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M8 7v4M6 9h4"/>',
   play: '<path d="M5 3.25v9.5L12.5 8z"/>',
   pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
   mute: '<path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/>',
   unmute: '<path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6.2a2.5 2.5 0 0 1 0 3.6M12.8 4.4a5 5 0 0 1 0 7.2"/>',
   loop: '<path d="M2.5 7.5V7a2.5 2.5 0 0 1 2.5-2.5h8M11 2.5l2 2-2 2M13.5 8.5V9a2.5 2.5 0 0 1-2.5 2.5H3M5 13.5l-2-2 2-2"/>',
-  controls: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M4.5 10.5h7"/><circle cx="7" cy="10.5" r="0.75"/>',
+  controls:
+    '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M4.5 10.5h7"/><circle cx="7" cy="10.5" r="0.75"/>',
   pip: '<rect x="1.5" y="3" width="13" height="10" rx="1.75"/><rect x="8" y="8" width="4.5" height="3" rx="0.75"/>',
-  contain: '<rect x="1.5" y="3" width="13" height="10" rx="1.75"/><path d="M4.5 7.5V6h1.5M10 6h1.5v1.5M11.5 8.5V10H10M6 10H4.5V8.5"/>',
+  contain:
+    '<rect x="1.5" y="3" width="13" height="10" rx="1.75"/><path d="M4.5 7.5V6h1.5M10 6h1.5v1.5M11.5 8.5V10H10M6 10H4.5V8.5"/>',
   // The window, as on its buttons (shell.html)
   minimize: '<path d="M3.5 8h9"/>',
   maximize: '<rect x="3.5" y="3.5" width="9" height="9" rx="2"/>',
@@ -137,10 +157,12 @@ const TURNS = new Set(['back', 'forward', 'undo', 'redo', 'split-right', 'split-
  * @param {boolean} [turns=false]
  * @returns {string}
  */
-const svg = (paths, turns = false) => `<svg viewBox="0 0 16 16" aria-hidden="true"${turns ? ' class="turns"' : ''}>${paths}</svg>`;
+const svg = (paths, turns = false) =>
+  `<svg viewBox="0 0 16 16" aria-hidden="true"${turns ? ' class="turns"' : ''}>${paths}</svg>`;
 // Where up and down stop in a menu, in order: its items, a volume slider, a
 // download's or an extension's buttons, and a tab's media controls.
-const STOPS = '.item:not(:disabled), .volume input, .download .action, .extension .action, .media .control:not([hidden]), .media input';
+const STOPS =
+  '.item:not(:disabled), .volume input, .download .action, .extension .action, .media .control:not([hidden]), .media input';
 
 let model = null;
 let openedAt = null; // the point it was opened at
@@ -154,7 +176,9 @@ let openedAt = null; // the point it was opened at
  */
 function area() {
   const a = openedAt?.area;
-  return a && [a.x, a.y, a.width, a.height].every(Number.isFinite) ? a : { x: 0, y: 0, width: innerWidth, height: innerHeight };
+  return a && [a.x, a.y, a.width, a.height].every(Number.isFinite)
+    ? a
+    : { x: 0, y: 0, width: innerWidth, height: innerHeight };
 }
 /**
  * Its edges, kept clear of by EDGE.
@@ -239,7 +263,12 @@ menu.onOpen((next, point) => {
     // (One a page can bring up by itself, `unasked`: the keyboard on the
     // question, not on an answer, so keys meant for the page answer nothing.)
     if (model.dialog.unasked) return panel.focus({ focusVisible: false });
-    (panel.querySelector('.dialog-field input') ?? panel.querySelector('.dialog-choice input') ?? panel.querySelector('.dialog-pick') ?? panel.querySelector('.dialog-button.primary'))?.focus();
+    (
+      panel.querySelector('.dialog-field input') ??
+      panel.querySelector('.dialog-choice input') ??
+      panel.querySelector('.dialog-pick') ??
+      panel.querySelector('.dialog-button.primary')
+    )?.focus();
     return;
   }
   if (model.items) renderItems();
@@ -328,10 +357,14 @@ function renderDialog() {
   const list = files ? fileList(files, model.dialog.picked) : null;
   const place = folder ? Object.assign(document.createElement('div'), { className: 'dialog-folder' }) : null;
   if (place) {
-    place.append(Object.assign(document.createElement('span'), { textContent: t('shell-menu-save-in') }), Object.assign(document.createElement('span'), { className: 'path', textContent: folder, title: folder }));
+    place.append(
+      Object.assign(document.createElement('span'), { textContent: t('shell-menu-save-in') }),
+      Object.assign(document.createElement('span'), { className: 'path', textContent: folder, title: folder }),
+    );
   }
   // (A profile's: how it looks, beside its title, as it's chosen.)
-  const preview = look && look.preview !== false ? Avatar.make({ initial: '', color: '' }, 'avatar dialog-avatar') : null;
+  const preview =
+    look && look.preview !== false ? Avatar.make({ initial: '', color: '' }, 'avatar dialog-avatar') : null;
   const head = preview ? Object.assign(document.createElement('div'), { className: 'dialog-head' }) : null;
   if (head) head.append(preview, heading);
   const looks = look ? lookRow(look, inputs[0]?.querySelector('input'), preview) : null;
@@ -339,7 +372,20 @@ function renderDialog() {
   // (Profiles to pick one of, each a click: a link from another app's.)
   const picks = model.dialog.pick ? pickList(model.dialog.pick) : null;
   if (picks) line.classList.add('link');
-  panel.replaceChildren(...[head ?? heading, line, ...inputs, looks, picks, model.dialog.choices ? choices : null, list, place, check, row].filter(Boolean));
+  panel.replaceChildren(
+    ...[
+      head ?? heading,
+      line,
+      ...inputs,
+      looks,
+      picks,
+      model.dialog.choices ? choices : null,
+      list,
+      place,
+      check,
+      row,
+    ].filter(Boolean),
+  );
   renderChoices();
   syncFiles();
 }
@@ -362,9 +408,13 @@ function pickList(picks) {
     button.dataset.id = p.id;
     const name = Object.assign(document.createElement('span'), { className: 'name', textContent: p.label });
     // (One of ours instead of an avatar: where a link from another app opens, say.)
-    const lead = p.icon && ICONS[p.icon] ? Object.assign(document.createElement('span'), { className: 'pick-icon', innerHTML: svg(ICONS[p.icon]) }) : Avatar.make(p, 'avatar');
+    const lead =
+      p.icon && ICONS[p.icon]
+        ? Object.assign(document.createElement('span'), { className: 'pick-icon', innerHTML: svg(ICONS[p.icon]) })
+        : Avatar.make(p, 'avatar');
     button.append(lead, name);
-    if (p.hint) button.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: p.hint }));
+    if (p.hint)
+      button.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: p.hint }));
     button.addEventListener('click', () => {
       dialogChoice = p.id;
       answer('pick');
@@ -393,7 +443,11 @@ function fileList(files, picked = null) {
   all.className = 'all';
   const total = document.createElement('span');
   total.className = 'total';
-  head.append(all, Object.assign(document.createElement('span'), { className: 'name', textContent: t('shell-menu-all-files') }), total);
+  head.append(
+    all,
+    Object.assign(document.createElement('span'), { className: 'name', textContent: t('shell-menu-all-files') }),
+    total,
+  );
   const rows = document.createElement('div');
   rows.className = 'dialog-file-list';
   for (const f of files) {
@@ -405,7 +459,11 @@ function fileList(files, picked = null) {
     input.dataset.size = String(f.size);
     input.checked = picked ? picked.includes(f.id) : true;
     input.addEventListener('change', syncFiles);
-    label.append(input, Object.assign(document.createElement('span'), { className: 'name', textContent: f.name, title: f.name }), Object.assign(document.createElement('span'), { className: 'size', textContent: DownloadText.size(f.size) }));
+    label.append(
+      input,
+      Object.assign(document.createElement('span'), { className: 'name', textContent: f.name, title: f.name }),
+      Object.assign(document.createElement('span'), { className: 'size', textContent: DownloadText.size(f.size) }),
+    );
     rows.append(label);
   }
   all.addEventListener('change', () => {
@@ -428,13 +486,22 @@ function syncFiles() {
   all.checked = ticked.length === inputs.length;
   all.indeterminate = ticked.length > 0 && ticked.length < inputs.length;
   const size = (list) => list.reduce((sum, i) => sum + Number(i.dataset.size || 0), 0);
-  panel.querySelector('.dialog-files-head .total').textContent = t('shell-menu-files-chosen', { chosen: DownloadText.size(size(ticked)), total: DownloadText.size(size(inputs)) });
+  panel.querySelector('.dialog-files-head .total').textContent = t('shell-menu-files-chosen', {
+    chosen: DownloadText.size(size(ticked)),
+    total: DownloadText.size(size(inputs)),
+  });
   for (const button of panel.querySelectorAll('.dialog-button[data-needs-file]')) button.disabled = !ticked.length;
 }
 
 // How strong what's typed into `input` is, shown under it as it's typed:
 // four bars, and what's wrong (Strength.sys.mjs, through the window).
-const STRENGTHS = ['shell-menu-strength-very-weak', 'shell-menu-strength-weak', 'shell-menu-strength-fair', 'shell-menu-strength-good', 'shell-menu-strength-strong'];
+const STRENGTHS = [
+  'shell-menu-strength-very-weak',
+  'shell-menu-strength-weak',
+  'shell-menu-strength-fair',
+  'shell-menu-strength-good',
+  'shell-menu-strength-strong',
+];
 /**
  * How strong what's typed into `input` (a new primary password) is, shown under
  * it as it's typed: four bars, and what's wrong, said to screen readers too.
@@ -473,7 +540,9 @@ function strengthMeter(input) {
       if (ask !== asked || !result) return;
       meter.dataset.score = String(result.score);
       const strength = t(STRENGTHS[result.score]);
-      said.textContent = result.good ? t('shell-menu-strength-enough', { strength }) : t('shell-menu-strength-said', { strength, said: result.said });
+      said.textContent = result.good
+        ? t('shell-menu-strength-enough', { strength })
+        : t('shell-menu-strength-said', { strength, said: result.said });
     }, 120);
   });
   return meter;
@@ -517,7 +586,12 @@ function renderChoices() {
           }
           return label;
         })
-      : [Object.assign(document.createElement('div'), { className: 'dialog-empty', textContent: empty ?? t('shell-menu-nothing-to-choose') })]),
+      : [
+          Object.assign(document.createElement('div'), {
+            className: 'dialog-empty',
+            textContent: empty ?? t('shell-menu-nothing-to-choose'),
+          }),
+        ]),
   );
   if (focused) list.querySelector(`[data-id="${CSS.escape(focused)}"] input`)?.focus();
   syncButtons();
@@ -574,7 +648,13 @@ function lookRow(look, nameInput, preview) {
       s.setAttribute('aria-checked', String(on));
       s.tabIndex = on ? 0 : -1;
     }
-    if (preview) Avatar.paint(preview, dialogLook === 'picture' ? { picture: look.picture } : { initial: Avatar.initialOf(nameInput?.value), color: dialogLook });
+    if (preview)
+      Avatar.paint(
+        preview,
+        dialogLook === 'picture'
+          ? { picture: look.picture }
+          : { initial: Avatar.initialOf(nameInput?.value), color: dialogLook },
+      );
   };
   look.colors.forEach((color, i) => {
     const s = swatch(color, look.names?.[i] ?? t('shell-menu-profile-colour', { number: i + 1 }));
@@ -587,7 +667,8 @@ function lookRow(look, nameInput, preview) {
   // (A picture too, where there can be one.)
   const picture = look.noPicture ? document.createElement('button') : swatch('picture', look.pictureLabel);
   picture.classList.add('picture');
-  if (look.picture) picture.append(Object.assign(document.createElement('img'), { src: look.picture, alt: '', draggable: false }));
+  if (look.picture)
+    picture.append(Object.assign(document.createElement('img'), { src: look.picture, alt: '', draggable: false }));
   else picture.innerHTML = svg(ICONS.image);
   // (The picture there chosen; chosen already, or none yet: another picked.)
   picture.addEventListener('click', () => {
@@ -691,7 +772,8 @@ function update(next) {
   updateItems();
   place(openedAt);
   // (Not from a submenu, or the menu over it, the keyboard still there.)
-  if (focused && !panel.contains(document.activeElement) && !document.activeElement?.closest?.('.submenu')) panel.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: visible });
+  if (focused && !panel.contains(document.activeElement) && !document.activeElement?.closest?.('.submenu'))
+    panel.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: visible });
 }
 
 /**
@@ -746,12 +828,15 @@ function morph(old, next) {
   if (old.isEqualNode(next) || old.localName === 'img') return; // (a picture: as it's loaded, or stood in for)
   // (Its style, a bar's width, as a property: the page's rules allow no
   // style attribute.)
-  for (const { name } of [...old.attributes]) if (name !== 'style' && !next.hasAttribute(name)) old.removeAttribute(name);
-  for (const { name, value } of next.attributes) if (name !== 'style' && old.getAttribute(name) !== value) old.setAttribute(name, value);
+  for (const { name } of [...old.attributes])
+    if (name !== 'style' && !next.hasAttribute(name)) old.removeAttribute(name);
+  for (const { name, value } of next.attributes)
+    if (name !== 'style' && old.getAttribute(name) !== value) old.setAttribute(name, value);
   if (old.style && old.style.cssText !== next.style.cssText) old.style.cssText = next.style.cssText;
   const was = [...old.childNodes];
   const now = [...next.childNodes];
-  if (was.length !== now.length || was.some((n, i) => n.nodeName !== now[i].nodeName)) return old.replaceChildren(...now);
+  if (was.length !== now.length || was.some((n, i) => n.nodeName !== now[i].nodeName))
+    return old.replaceChildren(...now);
   was.forEach((n, i) => {
     if (n.nodeType !== Node.ELEMENT_NODE) {
       if (n.nodeValue !== now[i].nodeValue) n.nodeValue = now[i].nodeValue;
@@ -796,15 +881,42 @@ menu.onClose(() => {
  *   a right-click opens its own menu
  * @returns {HTMLButtonElement}
  */
-function item(id, label, icon, { disabled = false, danger = false, hint = '', checked = null, strong = false, arg = null, image = null, imageFallback = 'search', submenu = null, swatch = null, guid = null } = {}) {
+function item(
+  id,
+  label,
+  icon,
+  {
+    disabled = false,
+    danger = false,
+    hint = '',
+    checked = null,
+    strong = false,
+    arg = null,
+    image = null,
+    imageFallback = 'search',
+    submenu = null,
+    swatch = null,
+    guid = null,
+  } = {},
+) {
   const button = document.createElement('button');
   button.className = `item${danger ? ' danger' : ''}${strong ? ' strong' : ''}`;
   button.setAttribute('role', checked === null ? 'menuitem' : 'menuitemcheckbox');
   if (checked !== null) button.setAttribute('aria-checked', String(checked));
   button.disabled = disabled;
   // Items without an icon (spelling suggestions) keep its space, so the labels line up.
-  const lead = image ? '<img class="image" alt="" draggable="false">' : ICONS[icon] ? svg(ICONS[icon], TURNS.has(icon)) : '<span class="no-icon"></span>';
-  const tail = submenu ? `<span class="chevron">${svg(CHEVRON, true)}</span>` : checked ? `<span class="check">${svg(CHECK)}</span>` : hint ? '<span class="hint"></span>' : '';
+  const lead = image
+    ? '<img class="image" alt="" draggable="false">'
+    : ICONS[icon]
+      ? svg(ICONS[icon], TURNS.has(icon))
+      : '<span class="no-icon"></span>';
+  const tail = submenu
+    ? `<span class="chevron">${svg(CHEVRON, true)}</span>`
+    : checked
+      ? `<span class="check">${svg(CHECK)}</span>`
+      : hint
+        ? '<span class="hint"></span>'
+        : '';
   button.innerHTML = `${lead}<span class="label"></span>${tail}`;
   if (image) {
     const img = button.querySelector('.image');
@@ -905,7 +1017,15 @@ function render() {
   // Into another workspace of the window's (or a new one).
   if (model.workspaces) {
     const others = model.workspaces.map((w) => ({ id: 'to-workspace', arg: w.id, label: w.name, icon: 'window' }));
-    parts.push(item('workspace', t('shell-menu-to-workspace'), 'window', { submenu: [...others, ...(others.length ? ['-'] : []), { id: 'to-new-workspace', label: t('shell-menu-new-workspace'), icon: 'new-tab' }] }));
+    parts.push(
+      item('workspace', t('shell-menu-to-workspace'), 'window', {
+        submenu: [
+          ...others,
+          ...(others.length ? ['-'] : []),
+          { id: 'to-new-workspace', label: t('shell-menu-new-workspace'), icon: 'new-tab' },
+        ],
+      }),
+    );
   }
   // Its tab group: into a new one, or one of the strip's; out of its own.
   if (model.tabGroups) {
@@ -913,7 +1033,16 @@ function render() {
     const choices = others.map((g) => ({ id: 'to-tab-group', arg: g.id, label: g.name, swatch: g.color }));
     if (own) {
       parts.push(item('from-tab-group', t('shell-menu-from-tab-group'), 'ungroup'));
-      if (choices.length) parts.push(item('tab-group', t('shell-menu-move-to-tab-group'), 'group', { submenu: [...choices, '-', { id: 'to-new-tab-group', label: t('shell-menu-new-tab-group'), icon: 'group-add' }] }));
+      if (choices.length)
+        parts.push(
+          item('tab-group', t('shell-menu-move-to-tab-group'), 'group', {
+            submenu: [
+              ...choices,
+              '-',
+              { id: 'to-new-tab-group', label: t('shell-menu-new-tab-group'), icon: 'group-add' },
+            ],
+          }),
+        );
     } else {
       parts.push(item('to-new-tab-group', t('shell-menu-to-new-tab-group'), 'group-add'));
       if (choices.length) parts.push(item('tab-group', t('shell-menu-to-tab-group'), 'group', { submenu: choices }));
@@ -931,35 +1060,58 @@ function render() {
     const kept = model.sandbox.kept;
     if (kept) {
       parts.push(
-        item('sandboxed', t('shell-menu-in-kept', { name: kept.name }), 'sandbox', { disabled: true, hint: t('shell-menu-kept-sign-ins') }),
+        item('sandboxed', t('shell-menu-in-kept', { name: kept.name }), 'sandbox', {
+          disabled: true,
+          hint: t('shell-menu-kept-sign-ins'),
+        }),
         item('to-normal', t('shell-menu-to-normal'), 'new-tab', { hint: t('shell-menu-signs-in') }),
         item('rename-kept-sandbox', t('shell-menu-kept-rename'), 'rename'),
         item('delete-kept-sandbox', t('shell-menu-kept-delete'), 'trash'),
       );
     } else if (box) {
       const kind = box.tor ? 'tor' : box.private ? 'private' : 'sandbox';
-      parts.push(item('sandboxed', t('shell-menu-in-sandbox', { kind, number: box.number }), kind, { disabled: true, hint: t('shell-menu-own-sign-ins') }));
+      parts.push(
+        item('sandboxed', t('shell-menu-in-sandbox', { kind, number: box.number }), kind, {
+          disabled: true,
+          hint: t('shell-menu-own-sign-ins'),
+        }),
+      );
       // (Its page in a normal tab instead, signed in: a link from another app opened signed out, trusted after all.)
       parts.push(item('to-normal', t('shell-menu-to-normal'), 'new-tab', { hint: t('shell-menu-signs-in') }));
       // (A new circuit, for a site that turned away the last one's exit.)
       if (box.tor) parts.push(item('tor-circuit', t('shell-menu-tor-circuit'), 'tor'));
-      if (!box.private && model.sandbox.offered) parts.push(item('keep-sandbox', t('shell-menu-keep-sandbox'), 'sandbox', { hint: t('shell-menu-keeps-sign-ins') }));
+      if (!box.private && model.sandbox.offered)
+        parts.push(
+          item('keep-sandbox', t('shell-menu-keep-sandbox'), 'sandbox', { hint: t('shell-menu-keeps-sign-ins') }),
+        );
     } else {
-      const saved = (model.sandbox.saved ?? []).map((k) => ({ id: 'to-kept-sandbox', arg: String(k.id), label: k.name, swatch: k.color })); // (what goes with a choice is text: bridge/menu.js)
+      const saved = (model.sandbox.saved ?? []).map((k) => ({
+        id: 'to-kept-sandbox',
+        arg: String(k.id),
+        label: k.name,
+        swatch: k.color,
+      })); // (what goes with a choice is text: bridge/menu.js)
       parts.push(
         saved.length
-          ? item('sandbox-in', t('shell-menu-sandbox'), 'sandbox', { submenu: [...saved, '-', { id: 'sandbox', label: t('shell-menu-sandbox-new'), icon: 'sandbox' }] })
+          ? item('sandbox-in', t('shell-menu-sandbox'), 'sandbox', {
+              submenu: [...saved, '-', { id: 'sandbox', label: t('shell-menu-sandbox-new'), icon: 'sandbox' }],
+            })
           : item('sandbox', t('shell-menu-sandbox'), 'sandbox', { hint: t('shell-menu-signs-out') }),
         item('private', t('shell-menu-private'), 'private', { hint: t('shell-menu-signs-out') }),
       );
     }
     // (Where they're renamed and deleted: Settings > Site settings.)
-    if (model.sandbox.offered && model.sandbox.any) parts.push(item('manage-kept-sandboxes', t('shell-menu-manage-kept'), 'settings'));
+    if (model.sandbox.offered && model.sandbox.any)
+      parts.push(item('manage-kept-sandboxes', t('shell-menu-manage-kept'), 'settings'));
     // (A copy beside it: in one of its site's saved sandboxes too, the one it's in aside, or a new one.)
-    const beside = (model.sandbox.saved ?? []).filter((k) => k.id !== kept?.id).map((k) => ({ id: 'kept-beside', arg: String(k.id), label: k.name, swatch: k.color }));
+    const beside = (model.sandbox.saved ?? [])
+      .filter((k) => k.id !== kept?.id)
+      .map((k) => ({ id: 'kept-beside', arg: String(k.id), label: k.name, swatch: k.color }));
     parts.push(
       beside.length
-        ? item('sandbox-beside-in', t('shell-menu-sandbox-beside'), 'sandbox-split', { submenu: [...beside, '-', { id: 'sandbox-beside', label: t('shell-menu-sandbox-new'), icon: 'sandbox' }] })
+        ? item('sandbox-beside-in', t('shell-menu-sandbox-beside'), 'sandbox-split', {
+            submenu: [...beside, '-', { id: 'sandbox-beside', label: t('shell-menu-sandbox-new'), icon: 'sandbox' }],
+          })
         : item('sandbox-beside', t('shell-menu-sandbox-beside'), 'sandbox-split'),
       item('private-beside', t('shell-menu-private-beside'), 'private-split'),
       item('tor-beside', t('shell-menu-tor-beside'), 'tor-split'),
@@ -972,20 +1124,27 @@ function render() {
   const rest = model.rest;
   if (rest.wake) parts.push(item('wake', t('shell-menu-wake'), 'wake'));
   parts.push(
-    item('hibernate', t('shell-menu-hibernate'), 'hibernate', { disabled: !rest.hibernate, hint: t('shell-menu-hibernate-hint') }),
+    item('hibernate', t('shell-menu-hibernate'), 'hibernate', {
+      disabled: !rest.hibernate,
+      hint: t('shell-menu-hibernate-hint'),
+    }),
     item('sleep', t('shell-menu-sleep'), 'sleep', { disabled: !rest.sleep, hint: t('shell-menu-sleep-hint') }),
   );
   parts.push(separator());
   // Its video into a window of its own, on top of the others (or back).
   if (model.pip) parts.push(item('pip', t(model.pip.on ? 'shell-menu-pip-exit' : 'shell-menu-pip'), 'pip'));
   // Video sandboxing: a page's full screen filling only its tab's place (its pane).
-  if (model.videoInPane) parts.push(item('video-in-pane', t('shell-menu-video-in-pane'), 'contain', { checked: model.videoInPane.on }));
+  if (model.videoInPane)
+    parts.push(item('video-in-pane', t('shell-menu-video-in-pane'), 'contain', { checked: model.videoInPane.on }));
   parts.push(volumeRow());
   if (model.split) parts.push(separator(), item('save-split', t('shell-menu-save-split'), 'save'));
   // ('close' is the menu itself going away: menu.close)
   // Closing several: each only where it would close something (main/window/tabs.js).
   const close = model.close ?? {};
-  parts.push(separator(), item('close-tab', t(split ? 'shell-menu-close-split' : 'shell-menu-close-tab'), 'close', { danger: true }));
+  parts.push(
+    separator(),
+    item('close-tab', t(split ? 'shell-menu-close-split' : 'shell-menu-close-tab'), 'close', { danger: true }),
+  );
   if (close.others) parts.push(item('close-others', t('shell-menu-close-others'), 'close', { danger: true }));
   if (close.left) parts.push(item('close-left', t('shell-menu-close-left'), 'close', { danger: true }));
   if (close.right) parts.push(item('close-right', t('shell-menu-close-right'), 'close', { danger: true }));
@@ -1032,7 +1191,10 @@ function entryElementOf(entry) {
   if (entry.kind === 'profile-card') return profileCard(entry);
   if (entry.kind === 'profile') return profileRow(entry);
   // (A tab with sound, in the media button's list: media-rows.js.)
-  if (entry.kind === 'media') return MediaRows.make(entry, (action, value) => menu.choose('media', JSON.stringify({ key: entry.key, action, value: value ?? null })));
+  if (entry.kind === 'media')
+    return MediaRows.make(entry, (action, value) =>
+      menu.choose('media', JSON.stringify({ key: entry.key, action, value: value ?? null })),
+    );
   const button = item(entry.id, entry.label, entry.icon, entry);
   button.dataset.key = entry.id;
   return button;
@@ -1161,7 +1323,9 @@ function openSubmenu(opener, { focus = false } = {}) {
   const b = bounds();
   const toRight = from.right + width <= b.right;
   const toLeft = from.left - width >= b.left;
-  const x = (rtl() ? toLeft || !toRight : !toRight && toLeft) ? Math.max(b.left, from.left - width) : Math.min(from.right, b.right - width);
+  const x = (rtl() ? toLeft || !toRight : !toRight && toLeft)
+    ? Math.max(b.left, from.left - width)
+    : Math.min(from.right, b.right - width);
   const y = Math.max(b.top, Math.min(at.top - 6, b.bottom - height)); // (its padding and border: its first item level with the opener)
   sub.style.left = `${x}px`;
   sub.style.top = `${y}px`;
@@ -1221,7 +1385,11 @@ function downloadRow(d) {
   main.dataset.key = `open:${d.id}`;
   const opens = d.state === 'completed' && !d.dangerous;
   main.disabled = !opens;
-  const icon = d.dangerous ? svg(ICONS.warning) : d.icon ? '<img class="file-icon" alt="" draggable="false">' : svg(ICONS.file);
+  const icon = d.dangerous
+    ? svg(ICONS.warning)
+    : d.icon
+      ? '<img class="file-icon" alt="" draggable="false">'
+      : svg(ICONS.file);
   main.innerHTML = `${icon}<span class="text"><span class="name"></span><span class="detail"></span></span>`;
   if (d.icon && !d.dangerous) main.querySelector('.file-icon').src = d.icon;
   main.querySelector('.name').textContent = d.name;
@@ -1265,7 +1433,8 @@ function downloadRow(d) {
       action('cancel', t('shell-menu-download-cancel'), { icon: 'close' });
     } else if (d.state === 'completed') {
       action('show', t('shell-menu-download-show'), { icon: 'folder' });
-      if (d.torrent.phase === 'seeding') action('stop-seeding', t('shell-menu-download-stop-seeding'), { icon: 'stop' });
+      if (d.torrent.phase === 'seeding')
+        action('stop-seeding', t('shell-menu-download-stop-seeding'), { icon: 'stop' });
       action('remove', t('shell-menu-download-remove'), { icon: 'close' });
     } else {
       if (d.state === 'interrupted') action('retry', t('shell-menu-download-retry'), { icon: 'reload' });
@@ -1321,7 +1490,11 @@ function extensionRow(e) {
   img.src = (matchMedia('(prefers-color-scheme: dark)').matches ? e.iconDark : e.icon) || GENERIC_EXTENSION;
   main.querySelector('.label').textContent = e.name;
   // (Not allowed in the tab in front, or with no button: said at its end.)
-  const hint = e.keptOut ? t('shell-menu-extension-kept-out', { kind: e.keptOut }) : e.hasButton ? '' : t('shell-menu-extension-no-button');
+  const hint = e.keptOut
+    ? t('shell-menu-extension-kept-out', { kind: e.keptOut })
+    : e.hasButton
+      ? ''
+      : t('shell-menu-extension-no-button');
   if (hint) {
     main.insertAdjacentHTML('beforeend', '<span class="hint"></span>');
     main.querySelector('.hint').textContent = hint;
@@ -1342,8 +1515,20 @@ function extensionRow(e) {
     actions.append(button);
   };
   if (e.hasButton) {
-    pin('pin-toolbar', t('shell-menu-extension-pin-toolbar'), t('shell-menu-extension-unpin-toolbar'), 'pin', e.place === 'toolbar');
-    pin('pin-address', t('shell-menu-extension-pin-address'), t('shell-menu-extension-unpin-address'), 'pin-address', e.place === 'address');
+    pin(
+      'pin-toolbar',
+      t('shell-menu-extension-pin-toolbar'),
+      t('shell-menu-extension-unpin-toolbar'),
+      'pin',
+      e.place === 'toolbar',
+    );
+    pin(
+      'pin-address',
+      t('shell-menu-extension-pin-address'),
+      t('shell-menu-extension-unpin-address'),
+      'pin-address',
+      e.place === 'address',
+    );
   }
   // (Its own menu comes over the list, from it: menu.onLayer.)
   row.addEventListener('contextmenu', (ev) => {
@@ -1364,13 +1549,20 @@ function extensionRow(e) {
  */
 function downloadDetail(d) {
   if (d.torrent) return DownloadText.torrent(d);
-  if (d.dangerous) return t({ insecure: 'shell-menu-download-insecure', flagged: 'shell-menu-download-flagged' }[d.risk] ?? 'shell-menu-download-harmful');
+  if (d.dangerous)
+    return t(
+      { insecure: 'shell-menu-download-insecure', flagged: 'shell-menu-download-flagged' }[d.risk] ??
+        'shell-menu-download-harmful',
+    );
   switch (d.state) {
     case 'progressing': {
       if (!(d.total > 0)) return DownloadText.size(d.received);
       const got = { received: DownloadText.size(d.received), total: DownloadText.size(d.total) };
       return d.speed > 0
-        ? t('shell-menu-download-progress-left', { ...got, left: DownloadText.timeLeft((d.total - d.received) / d.speed) })
+        ? t('shell-menu-download-progress-left', {
+            ...got,
+            left: DownloadText.timeLeft((d.total - d.received) / d.speed),
+          })
         : t('shell-menu-download-progress', got);
     }
     case 'completed':
@@ -1504,7 +1696,12 @@ document.addEventListener('keydown', (e) => {
   // wherever in it the keyboard is (a field, a choice); a button takes it
   // as itself.
   // (Not one a page can bring up by itself: there, only a button takes it.)
-  if (model?.dialog && e.key === 'Enter' && !model.dialog.unasked && !e.target.closest('.dialog-button, .dialog-pick, .swatch')) {
+  if (
+    model?.dialog &&
+    e.key === 'Enter' &&
+    !model.dialog.unasked &&
+    !e.target.closest('.dialog-button, .dialog-pick, .swatch')
+  ) {
     e.preventDefault();
     const primary = panel.querySelector('.dialog-button.primary');
     if (primary) answer(primary.dataset.id);

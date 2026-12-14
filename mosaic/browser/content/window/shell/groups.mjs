@@ -34,7 +34,12 @@ export const part = {
    */
   set activeGroupId(id) {
     const group = id ? this.groups.find((g) => g.id === id) : null;
-    if (group?.workspace && group.workspace !== this.activeWorkspace && this.workspaces.some((w) => w.id === group.workspace)) this.activeWorkspace = group.workspace;
+    if (
+      group?.workspace &&
+      group.workspace !== this.activeWorkspace &&
+      this.workspaces.some((w) => w.id === group.workspace)
+    )
+      this.activeWorkspace = group.workspace;
     const workspace = group && this.workspaces.find((w) => w.id === group.workspace);
     if (workspace) workspace.activeGroupId = id;
     // (In a folded tab group: it unfolds.)
@@ -64,7 +69,11 @@ export const part = {
    * @returns {object[]}
    */
   stripGroups(workspace = this.activeWorkspace) {
-    return this.groups.filter((g) => g.workspace === workspace && (g.id === this.activeGroupId || !g.layout.tabs().every((id) => this.tabs.get(id)?.gtab.hidden)));
+    return this.groups.filter(
+      (g) =>
+        g.workspace === workspace &&
+        (g.id === this.activeGroupId || !g.layout.tabs().every((id) => this.tabs.get(id)?.gtab.hidden)),
+    );
   },
 
   /**

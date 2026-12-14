@@ -125,7 +125,11 @@ function createTabEl(id) {
       '<svg class="playing" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6.2a2.5 2.5 0 0 1 0 3.6M12.8 4.4a5 5 0 0 1 0 7.2"/></svg>' +
         '<svg class="silenced" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/></svg>',
     ),
-    iconButton('close', t('shell-tab-close-tab'), '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'),
+    iconButton(
+      'close',
+      t('shell-tab-close-tab'),
+      '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+    ),
   );
   el.querySelector('.favicon').addEventListener('error', () => el.classList.remove('has-icon'));
   el.addEventListener('pointerdown', (e) => TabDrag.press(e, el, () => describeDrag(id, el)));
@@ -356,7 +360,11 @@ const rtl = () => document.dir === 'rtl';
 // The row's scrolling (tab-scroll.js): by the mouse wheel, a tab brought into
 // view (revealTab), a tab dragged near an end (edgeScroll), and its ends
 // faded while there are tabs beyond them (updateFades).
-const { reveal: revealTab, fades: updateFades, edge: edgeScroll } = TabScroll.setup({
+const {
+  reveal: revealTab,
+  fades: updateFades,
+  edge: edgeScroll,
+} = TabScroll.setup({
   list: tabsEl,
   /**
    * Whether the row scrolls now (fitTabs).
@@ -516,7 +524,9 @@ function editKey() {
 $('back').addEventListener('click', () => pane.command('back'));
 $('forward').addEventListener('click', () => pane.command('forward'));
 // (Shift or Ctrl+click: past what's cached.)
-$('reload').addEventListener('click', (e) => pane.command(state?.nav.loading ? 'stop' : e.shiftKey || e.ctrlKey ? 'hard-reload' : 'reload'));
+$('reload').addEventListener('click', (e) =>
+  pane.command(state?.nav.loading ? 'stop' : e.shiftKey || e.ctrlKey ? 'hard-reload' : 'reload'),
+);
 
 // ---- Fitting a narrow pane ---------------------------------------------------
 
@@ -584,7 +594,9 @@ address.addEventListener('blur', () => requestAnimationFrame(fitBar));
  *   out)
  */
 function menuActions() {
-  const ids = overflowed.map((id) => (id === 'pane-extensions' ? 'extensions' : id)).filter((id) => id !== 'address-icons' && id !== 'forward');
+  const ids = overflowed
+    .map((id) => (id === 'pane-extensions' ? 'extensions' : id))
+    .filter((id) => id !== 'address-icons' && id !== 'forward');
   return [...new Set(ids)].map((id) => (id === 'sticky' && state?.sticky ? 'unstick' : id));
 }
 

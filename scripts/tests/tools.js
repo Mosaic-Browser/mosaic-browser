@@ -18,7 +18,9 @@ module.exports = [
      const was = s.store.getSetting('screenshotButton', null);
      const page = s.newTopTab();
      const browser = page.gtab.linkedBrowser;
-     const url = '` + SIGN_IN + `/article';
+     const url = '` +
+      SIGN_IN +
+      `/article';
      const items = () => [...s.menuView.frame.contentDocument.querySelectorAll('#panel .item')];
      const rightClick = async (el, labels) => {
        const r = el.getBoundingClientRect();
@@ -72,7 +74,9 @@ module.exports = [
      }
      const page = s.newTopTab();
      const browser = page.gtab.linkedBrowser;
-     const url = '` + SIGN_IN + `/article';
+     const url = '` +
+      SIGN_IN +
+      `/article';
      try {
        s.load(page, url);
        await until(() => s.urlOf(page) === url && !page.gtab.hasAttribute('busy'), 15000);
@@ -122,7 +126,9 @@ module.exports = [
      const sheets = Cc['@mozilla.org/content/style-sheet-service;1'].getService(Ci.nsIStyleSheetService);
      expect(sheets.sheetRegistered(Services.io.newURI('chrome://mosaic/content/ui/print/page.css'), sheets.AGENT_SHEET), 'the preview’s own sheet isn’t among the browser’s');
      const page = s.newTopTab();
-     const url = '` + SIGN_IN + `/article';
+     const url = '` +
+      SIGN_IN +
+      `/article';
      const settings = () => [...document.querySelectorAll('browser.printSettingsBrowser')].find((b) => b.contentDocument?.body && !b.contentDocument.body.hasAttribute('loading'));
      try {
        s.load(page, url);
@@ -202,7 +208,9 @@ module.exports = [
     `const { ScreenshotsUtils } = ChromeUtils.importESModule('moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs');
      const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
      const opened = [s.newTopTab(), s.newTopTab(), s.newTopTab()];
-     const article = '` + SIGN_IN + `/article';
+     const article = '` +
+      SIGN_IN +
+      `/article';
      const keyOf = (id) => document.querySelector('#pb-keys key[data-command="' + id + '"]');
      const answer = async (about) => {
        await until(() => s.menu?.kind === 'ask' && s.menu.about === about, 10000);

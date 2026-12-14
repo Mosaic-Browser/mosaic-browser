@@ -7,7 +7,9 @@
  */
 {
   try {
-    const { startShell } = ChromeUtils.importESModule("chrome://mosaic/content/window/shell.mjs", { global: "current" });
+    const { startShell } = ChromeUtils.importESModule("chrome://mosaic/content/window/shell.mjs", {
+      global: "current",
+    });
     startShell(window);
   } catch (error) {
     console.error("Mosaic Browser: the window's Shell didn't start", error);

@@ -118,18 +118,24 @@ class Marionette {
     const body = JSON.stringify([0, id, command, params]);
     this.socket.write(`${Buffer.byteLength(body)}:${body}`);
     const answer = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.waiting.delete(id);
-        reject(new Error(`No answer from the browser to ${command}`));
-      }, (params.scriptTimeout ?? this.scriptTimeout) + 120000);
+      const timer = setTimeout(
+        () => {
+          this.waiting.delete(id);
+          reject(new Error(`No answer from the browser to ${command}`));
+        },
+        (params.scriptTimeout ?? this.scriptTimeout) + 120000,
+      );
       timer.unref();
       this.waiting.set(id, { resolve, reject, timer });
     });
     if (command === 'WebDriver:NewSession') {
-      answer.then((result) => {
-        const script = result?.capabilities?.timeouts?.script;
-        if (typeof script === 'number') this.scriptTimeout = script;
-      }, () => {});
+      answer.then(
+        (result) => {
+          const script = result?.capabilities?.timeouts?.script;
+          if (typeof script === 'number') this.scriptTimeout = script;
+        },
+        () => {},
+      );
     }
     return answer;
   }
@@ -145,7 +151,15 @@ async function main() {
   const args = process.argv.slice(2);
   const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
   const client = await Marionette.connect();
-  await client.send('WebDriver:NewSession', { capabilities: { alwaysMatch: { 'moz:accessibilityChecks': false, unhandledPromptBehavior: 'ignore', timeouts: { script: 300000 } } } });
+  await client.send('WebDriver:NewSession', {
+    capabilities: {
+      alwaysMatch: {
+        'moz:accessibilityChecks': false,
+        unhandledPromptBehavior: 'ignore',
+        timeouts: { script: 300000 },
+      },
+    },
+  });
   await client.send('Marionette:SetContext', { value: args.includes('--content') ? 'content' : 'chrome' });
   const script = option('--eval') ?? (option('--file') ? fs.readFileSync(option('--file'), 'utf8') : null);
   if (script) {

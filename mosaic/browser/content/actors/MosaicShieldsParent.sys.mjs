@@ -86,9 +86,14 @@ export class MosaicShieldsParent extends JSWindowActorParent {
       return { up: true, ...shields.cosmetics(site, null, { keep, userContextId, page }) };
     }
     if (message.name === "MosaicShields:Dom") {
-      const list = (value) => (Array.isArray(value) ? value.filter((v) => typeof v === "string" && v.length <= 300).slice(0, 5000) : []);
+      const list = (value) =>
+        Array.isArray(value) ? value.filter((v) => typeof v === "string" && v.length <= 300).slice(0, 5000) : [];
       const dom = message.data?.dom;
-      return shields.cosmetics(site, { classes: list(dom?.classes), ids: list(dom?.ids), hrefs: list(dom?.hrefs) }, { userContextId, page }).styles;
+      return shields.cosmetics(
+        site,
+        { classes: list(dom?.classes), ids: list(dom?.ids), hrefs: list(dom?.hrefs) },
+        { userContextId, page },
+      ).styles;
     }
     return null;
   }
@@ -109,7 +114,11 @@ export class MosaicShieldsParent extends JSWindowActorParent {
     } catch {
       return null;
     }
-    const filter = lazy.Shields.instance.blockElement(url, selector, this.browsingContext.originAttributes?.userContextId ?? 0);
+    const filter = lazy.Shields.instance.blockElement(
+      url,
+      selector,
+      this.browsingContext.originAttributes?.userContextId ?? 0,
+    );
     if (filter) browser?.documentGlobal?.pbShell?.elementBlocked?.(browser, filter);
     return filter;
   }

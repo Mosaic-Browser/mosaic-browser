@@ -24,8 +24,12 @@
 import { Mosaic, t } from "./common.mjs";
 
 const { Native } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Native.sys.mjs");
-const { TabStateFlusher } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/TabStateFlusher.sys.mjs");
-const { restMs, restCheckEvery } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/rest-times.sys.mjs");
+const { TabStateFlusher } = ChromeUtils.importESModule(
+  "moz-src:///browser/components/sessionstore/TabStateFlusher.sys.mjs",
+);
+const { restMs, restCheckEvery } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/core/rest-times.sys.mjs",
+);
 const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
 
 const RETRIM_AFTER = 20_000; // ms after hibernating to move its memory out of RAM again
@@ -111,7 +115,15 @@ export const part = {
    */
   tabsToRestForGaming() {
     const shown = new Set(this.geometry.panes.map((p) => p.tabId));
-    return [...this.tabs.values()].filter((tab) => tab.hiddenAt && !this.asleep(tab) && !tab.gtab.soundPlaying && !shown.has(tab.id) && !this.groupForTab(tab.id)?.pinned && !this.keptAwake(tab));
+    return [...this.tabs.values()].filter(
+      (tab) =>
+        tab.hiddenAt &&
+        !this.asleep(tab) &&
+        !tab.gtab.soundPlaying &&
+        !shown.has(tab.id) &&
+        !this.groupForTab(tab.id)?.pinned &&
+        !this.keptAwake(tab),
+    );
   },
 
   /**
@@ -173,7 +185,12 @@ export const part = {
    * @returns {boolean}
    */
   holdsRest(tab) {
-    return Boolean(tab && !tab.awoken && (this.asleep(tab) || tab.hibernating) && (tab.held || this.store.getSetting("keepAsleep", false)));
+    return Boolean(
+      tab &&
+      !tab.awoken &&
+      (this.asleep(tab) || tab.hibernating) &&
+      (tab.held || this.store.getSetting("keepAsleep", false)),
+    );
   },
 
   /**
@@ -381,7 +398,14 @@ export const part = {
    * @param {boolean} [options.here=false] though it's showing (restHere)
    */
   sleepTab(tab, { here = false } = {}) {
-    if (this.asleep(tab) || (this.isShown(tab) && !here) || tab.fallingAsleep || !this.canSleep(tab) || this.keptAwake(tab)) return;
+    if (
+      this.asleep(tab) ||
+      (this.isShown(tab) && !here) ||
+      tab.fallingAsleep ||
+      !this.canSleep(tab) ||
+      this.keptAwake(tab)
+    )
+      return;
     if (tab.hibernating) {
       tab.hibernating = false;
       this.window.clearTimeout(tab.retrim);
@@ -392,7 +416,13 @@ export const part = {
       .catch(() => {})
       .then(() => {
         tab.fallingAsleep = false;
-        if (!this.tabs.has(tab.id) || this.asleep(tab) || (this.isShown(tab) && !(here && tab.held)) || this.keptAwake(tab)) return;
+        if (
+          !this.tabs.has(tab.id) ||
+          this.asleep(tab) ||
+          (this.isShown(tab) && !(here && tab.held)) ||
+          this.keptAwake(tab)
+        )
+          return;
         // (Firefox's selected tab can't sleep: another stands in meanwhile;
         // it's selected again, without its page, as the layout's applied.)
         const selected = tab.gtab.selected;
@@ -433,7 +463,9 @@ export const part = {
     if (!load || !this.asleep(tab)) return;
     try {
       if (!tab.gtab.linkedPanel) this.gBrowser.insertBrowser(tab.gtab);
-      tab.gtab.dispatchEvent(new this.window.CustomEvent("TabSplitViewActivate", { bubbles: true, detail: { tabs: [tab.gtab] } }));
+      tab.gtab.dispatchEvent(
+        new this.window.CustomEvent("TabSplitViewActivate", { bubbles: true, detail: { tabs: [tab.gtab] } }),
+      );
     } catch {}
   },
 

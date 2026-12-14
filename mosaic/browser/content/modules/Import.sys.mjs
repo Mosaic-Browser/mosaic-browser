@@ -77,7 +77,10 @@ export const Import = {
         const used = (await migrator.getLastUsedDate().catch(() => new Date(0))).getTime();
         for (const profile of Array.isArray(profiles) ? profiles : [profiles]) {
           const has = await migrator.getMigrateData(profile);
-          const kinds = KINDS.filter((kind) => has & MigrationUtils.resourceTypes[kind] || (kind === "PASSWORDS" && migrator.showsManualPasswordImport));
+          const kinds = KINDS.filter(
+            (kind) =>
+              has & MigrationUtils.resourceTypes[kind] || (kind === "PASSWORDS" && migrator.showsManualPasswordImport),
+          );
           if (!kinds.length) continue;
           const id = `${key}/${profile?.id ?? ""}`;
           const name = NAMES[key] ?? migrator.constructor.displayNameL10nID;
@@ -142,10 +145,13 @@ export const Import = {
     if (fromFile) wanted = wanted.filter((kind) => kind !== "PASSWORDS");
     if (wanted.some((kind) => IN_VAULT.includes(kind)) || fromFile) {
       if (!(await lazy.Passwords.ready({ ask: "save", why: lazy.L10n.t("welcome-import-vault-why") }))) {
-        for (const kind of IN_VAULT.filter((k) => kinds.includes(k))) results[kind] = { ok: false, why: lazy.L10n.t("welcome-why-vault") };
+        for (const kind of IN_VAULT.filter((k) => kinds.includes(k)))
+          results[kind] = { ok: false, why: lazy.L10n.t("welcome-why-vault") };
         wanted = wanted.filter((kind) => !IN_VAULT.includes(kind));
       } else if (fromFile) {
-        results.PASSWORDS = passwordsFile ? await this.fromFile(passwordsFile, deleteFile) : { ok: false, why: lazy.L10n.t("welcome-why-no-file") };
+        results.PASSWORDS = passwordsFile
+          ? await this.fromFile(passwordsFile, deleteFile)
+          : { ok: false, why: lazy.L10n.t("welcome-why-no-file") };
       }
     }
     let types = 0;
@@ -156,7 +162,11 @@ export const Import = {
         await source.migrator.migrate(types, false, source.profile, (type, ok) => {
           const kind = wanted.find((k) => MigrationUtils.resourceTypes[k] === type);
           if (kind === "PASSWORDS" && tally) results[kind] = ok ? this.passwordsResult(tally, source) : { ok: false };
-          else if (kind) results[kind] = { ok: Boolean(ok), count: COUNTED[kind] ? MigrationUtils.getImportedCount(COUNTED[kind]) : null };
+          else if (kind)
+            results[kind] = {
+              ok: Boolean(ok),
+              count: COUNTED[kind] ? MigrationUtils.getImportedCount(COUNTED[kind]) : null,
+            };
         });
       } catch (error) {
         console.error("Mosaic Browser: importing from another browser", error);
@@ -222,8 +232,11 @@ export const Import = {
     const count = (result) => tally.results.filter((row) => row.result === result).length;
     const came = count("added") + count("modified");
     const same = count("no_change");
-    const failed = Math.max(0, tally.rows - tally.handed) + tally.results.filter((row) => String(row.result).startsWith("error")).length;
-    if (failed) return { ok: false, why: lazy.L10n.t("welcome-why-some-unread", { failed, count: came, browser: source.name }) };
+    const failed =
+      Math.max(0, tally.rows - tally.handed) +
+      tally.results.filter((row) => String(row.result).startsWith("error")).length;
+    if (failed)
+      return { ok: false, why: lazy.L10n.t("welcome-why-some-unread", { failed, count: came, browser: source.name }) };
     return { ok: true, count: came, same };
   },
 
@@ -240,9 +253,14 @@ export const Import = {
   async fromFile(path, deleteFile) {
     try {
       const { added, modified, same, errors } = await lazy.Passwords.importCSV(path);
-      if (errors) return { ok: false, why: lazy.L10n.t("welcome-why-some-failed", { count: added + modified, failed: errors }) };
+      if (errors)
+        return { ok: false, why: lazy.L10n.t("welcome-why-some-failed", { count: added + modified, failed: errors }) };
       let deleted = false;
-      if (deleteFile) deleted = await IOUtils.remove(path).then(() => true, (error) => (console.error("Mosaic Browser: deleting the passwords' file imported", error), false));
+      if (deleteFile)
+        deleted = await IOUtils.remove(path).then(
+          () => true,
+          (error) => (console.error("Mosaic Browser: deleting the passwords' file imported", error), false),
+        );
       return { ok: true, count: added + modified, same, deleted };
     } catch (error) {
       console.error("Mosaic Browser: importing passwords from a file", error);

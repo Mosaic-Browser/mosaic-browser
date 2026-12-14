@@ -29,7 +29,9 @@
    and sticks out past the bottom; the body clips that, so no scrollbar
    flashes. (`overflow` on html keeps the body's clip from being passed up
    to the window, where it would stop scrolling altogether.) */
-html { overflow-y: auto; }
+html {
+  overflow-y: auto;
+}
 
 body {
   overflow: clip;
@@ -38,7 +40,11 @@ body {
   min-height: 100vh; /* so the footer sits at the bottom */
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    14px/1.4 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 
 main {
@@ -48,7 +54,11 @@ main {
   padding: clamp(32px, 12vh, 120px) 0 32px;
 }
 
-button, input { font: inherit; color: inherit; }
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
 
 svg {
   width: 16px;
@@ -72,7 +82,9 @@ footer,
 #customize {
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 280ms ease, transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity 280ms ease,
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 body.ready .clock,
 body.ready section,
@@ -90,9 +102,15 @@ body.still #customize,
 body.still #wallpaper {
   transition: none;
 }
-body.ready section { transition-delay: 50ms; }
-body.ready section + section { transition-delay: 100ms; }
-body.ready footer { transition-delay: 150ms; }
+body.ready section {
+  transition-delay: 50ms;
+}
+body.ready section + section {
+  transition-delay: 100ms;
+}
+body.ready footer {
+  transition-delay: 150ms;
+}
 
 body.entering .shortcut,
 body.entering .split-card {
@@ -118,7 +136,9 @@ body.entering .split-card {
   opacity: 0;
   transition: opacity 450ms ease;
 }
-#wallpaper.shown { opacity: 1; }
+#wallpaper.shown {
+  opacity: 1;
+}
 /* Blurred (Customize's Blur slider). The blur is a share of the page's
    width, so it looks the same in a narrow pane, or in Customize's preview,
    as across the whole window. The picture reaches past the page's edges by
@@ -136,14 +156,18 @@ body.frosted footer {
   border-radius: 18px;
   background: var(--acrylic);
   backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px -14px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 10px 30px -14px rgba(0, 0, 0, 0.45);
 }
 body.frosted .clock {
   width: fit-content;
   margin-inline: auto;
   padding: 18px 40px 16px;
 }
-body.frosted section { padding: 18px 16px 20px; }
+body.frosted section {
+  padding: 18px 16px 20px;
+}
 body.frosted footer {
   width: fit-content;
   margin: 0 auto 16px;
@@ -155,7 +179,9 @@ body.frosted footer {
    split's name and pages: those are on its card.) */
 body.has-background:not(.frosted) :is(#time, #date, h2, .empty, footer, .shortcut .name) {
   color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 0, 0, 0.35);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.6),
+    0 0 14px rgba(0, 0, 0, 0.35);
 }
 
 /* ---- Customize ---- */
@@ -177,8 +203,14 @@ body.has-background:not(.frosted) :is(#time, #date, h2, .empty, footer, .shortcu
   color: var(--muted);
   font-size: 12px;
 }
-#customize:hover { background: var(--press); color: var(--text); }
-#customize svg { width: 15px; height: 15px; }
+#customize:hover {
+  background: var(--press);
+  color: var(--text);
+}
+#customize svg {
+  width: 15px;
+  height: 15px;
+}
 body.has-background #customize {
   background: var(--acrylic);
   backdrop-filter: blur(20px) saturate(1.5);
@@ -187,8 +219,12 @@ body.has-background #customize {
 }
 /* In a narrow pane, just the icon. */
 @media (max-width: 520px) {
-  #customize { padding: 0 9px; }
-  #customize span { display: none; }
+  #customize {
+    padding: 0 9px;
+  }
+  #customize span {
+    display: none;
+  }
 }
 
 .bg-preview {
@@ -217,9 +253,16 @@ body.blurred .bg-preview img {
   height: calc(100% + var(--blur) * 0.1cqw);
   filter: blur(calc(var(--blur) * 0.025cqw));
 }
-.bg-preview img:not([src]) { display: none; }
-.bg-preview .none { color: var(--muted); font-size: 12px; }
-.bg-preview img[src] + .none { display: none; }
+.bg-preview img:not([src]) {
+  display: none;
+}
+.bg-preview .none {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bg-preview img[src] + .none {
+  display: none;
+}
 .bg-name {
   min-height: 16px;
   margin-bottom: 10px;
@@ -254,16 +297,27 @@ body.blurred .bg-preview img {
   background: var(--icon);
 }
 .bg-actions button:hover:not(:disabled),
-.link-row button:hover:not(:disabled) { background: var(--press); }
-.bg-actions .danger { background: transparent; color: var(--danger); }
-.bg-actions .danger:hover:not(:disabled) { background: var(--hover); }
-#customize-dialog button:disabled { opacity: 0.45; }
+.link-row button:hover:not(:disabled) {
+  background: var(--press);
+}
+.bg-actions .danger {
+  background: transparent;
+  color: var(--danger);
+}
+.bg-actions .danger:hover:not(:disabled) {
+  background: var(--hover);
+}
+#customize-dialog button:disabled {
+  opacity: 0.45;
+}
 .bg-error {
   margin: 8px 0 0;
   color: var(--danger);
   font-size: 12px;
 }
-.bg-error:empty { display: none; }
+.bg-error:empty {
+  display: none;
+}
 
 /* The shortcuts' layout: a heading, then a row each for how they line up
    (three buttons, one chosen) and how many in a row (a list). */
@@ -282,7 +336,11 @@ dialog h4 {
   margin: 10px 0;
   font-size: 13px;
 }
-dialog .setting-row label { margin: 0; color: var(--text); font-size: 13px; }
+dialog .setting-row label {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
 .segmented {
   display: inline-flex;
   gap: 2px;
@@ -292,7 +350,9 @@ dialog .setting-row label { margin: 0; color: var(--text); font-size: 13px; }
 }
 /* Choices of a side (lining up the shortcuts): in the sides' own order, in
    a right-to-left language too. */
-#shortcuts-align { direction: ltr; }
+#shortcuts-align {
+  direction: ltr;
+}
 .segmented button {
   display: grid;
   place-items: center;
@@ -305,7 +365,9 @@ dialog .setting-row label { margin: 0; color: var(--text); font-size: 13px; }
   color: var(--muted);
   white-space: nowrap;
 }
-.segmented button:hover { color: var(--text); }
+.segmented button:hover {
+  color: var(--text);
+}
 .segmented button[aria-checked="true"] {
   background: var(--bg);
   color: var(--text);
@@ -339,7 +401,9 @@ dialog .setting-row label { margin: 0; color: var(--text); font-size: 13px; }
   margin: 16px 0 14px;
   transition: opacity 150ms ease;
 }
-.slider-row:has(input:disabled) { opacity: 0.45; }
+.slider-row:has(input:disabled) {
+  opacity: 0.45;
+}
 dialog .slider-row label {
   margin: 0;
   color: var(--text);
@@ -393,9 +457,13 @@ input[type="range"]::-moz-range-thumb {
   transition: transform 100ms ease;
 }
 input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb,
-input[type="range"]:focus-visible::-webkit-slider-thumb { transform: scale(1.15); }
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
 input[type="range"]:hover:not(:disabled)::-moz-range-thumb,
-input[type="range"]:focus-visible::-moz-range-thumb { transform: scale(1.15); }
+input[type="range"]:focus-visible::-moz-range-thumb {
+  transform: scale(1.15);
+}
 
 /* An on/off switch. */
 dialog label.switch-row {
@@ -412,8 +480,14 @@ dialog label.switch-row {
   opacity: 0;
   pointer-events: none;
 }
-.switch-row strong { display: block; font-weight: 600; }
-.switch-row small { color: var(--muted); font-size: 12px; }
+.switch-row strong {
+  display: block;
+  font-weight: 600;
+}
+.switch-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
 .switch {
   position: relative;
   flex: none;
@@ -436,9 +510,16 @@ dialog label.switch-row {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.switch-row input:checked + .switch { background: var(--accent); }
-.switch-row input:checked + .switch::after { transform: translateX(calc(14px * var(--dir))); }
-.switch-row input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch-row input:checked + .switch {
+  background: var(--accent);
+}
+.switch-row input:checked + .switch::after {
+  transform: translateX(calc(14px * var(--dir)));
+}
+.switch-row input:focus-visible + .switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* ---- Clock ---- */
 
@@ -447,7 +528,11 @@ dialog label.switch-row {
   text-align: center;
 }
 #time {
-  font: 300 64px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font:
+    300 64px/1 "Segoe UI Variable Display",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
 }
@@ -465,7 +550,9 @@ dialog label.switch-row {
 body.private > main:not(#private),
 body.private footer,
 body.private #customize,
-body.private #wallpaper { display: none; }
+body.private #wallpaper {
+  display: none;
+}
 
 .private-page {
   flex: 1;
@@ -478,9 +565,13 @@ body.private #wallpaper { display: none; }
   text-align: center;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 280ms ease, transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity 280ms ease,
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.private-page[hidden] { display: none; }
+.private-page[hidden] {
+  display: none;
+}
 body.ready .private-page {
   opacity: 1;
   transform: none;
@@ -500,7 +591,11 @@ body.ready .private-page {
 }
 .private-page h1 {
   margin: 18px 0 0;
-  font: 600 26px/1.25 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font:
+    600 26px/1.25 "Segoe UI Variable Display",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 .private-points {
   display: grid;
@@ -520,8 +615,12 @@ body.ready .private-page {
   flex: none;
   margin-top: 2px;
 }
-.private-points li.check svg { color: var(--kind); }
-.private-points li.note { color: var(--muted); }
+.private-points li.check svg {
+  color: var(--kind);
+}
+.private-points li.note {
+  color: var(--muted);
+}
 .use-tor {
   display: inline-flex;
   align-items: center;
@@ -532,11 +631,22 @@ body.ready .private-page {
   border-radius: 8px;
   background: var(--card);
 }
-.use-tor[hidden] { display: none; }
-.use-tor:hover { background: color-mix(in srgb, var(--card), var(--text) 6%); }
-.use-tor:active { background: color-mix(in srgb, var(--card), var(--text) 10%); }
-.use-tor:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.use-tor svg { color: #a77bf3; } /* (Tor's colour: COLORS.tor) */
+.use-tor[hidden] {
+  display: none;
+}
+.use-tor:hover {
+  background: color-mix(in srgb, var(--card), var(--text) 6%);
+}
+.use-tor:active {
+  background: color-mix(in srgb, var(--card), var(--text) 10%);
+}
+.use-tor:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.use-tor svg {
+  color: #a77bf3;
+} /* (Tor's colour: COLORS.tor) */
 
 /* How Tor's getting on, in a private tab with Tor's page. */
 .tor {
@@ -547,8 +657,12 @@ body.ready .private-page {
   background: var(--card);
   text-align: start;
 }
-.tor[hidden] { display: none; }
-.tor-state { font-weight: 600; }
+.tor[hidden] {
+  display: none;
+}
+.tor-state {
+  font-weight: 600;
+}
 .tor-bar {
   height: 4px;
   margin: 10px 0 0;
@@ -563,24 +677,36 @@ body.ready .private-page {
   background: var(--kind);
   transition: width 300ms ease;
 }
-.tor[data-status='ready'] .tor-bar { display: none; }
-.tor[data-status='failed'] .tor-state { color: var(--danger); }
-.tor[data-status='failed'] .tor-bar { display: none; }
+.tor[data-status="ready"] .tor-bar {
+  display: none;
+}
+.tor[data-status="failed"] .tor-state {
+  color: var(--danger);
+}
+.tor[data-status="failed"] .tor-bar {
+  display: none;
+}
 .tor-phase {
   min-height: 1em;
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
-.tor-phase:empty { display: none; }
+.tor-phase:empty {
+  display: none;
+}
 /* What went wrong, as Tor said it (in English), if it's wanted. */
 .tor-details {
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
-.tor-details[hidden] { display: none; }
-.tor-details summary { cursor: default; }
+.tor-details[hidden] {
+  display: none;
+}
+.tor-details summary {
+  cursor: default;
+}
 .tor-details p {
   margin: 4px 0 0;
   overflow-wrap: anywhere;
@@ -592,8 +718,12 @@ body.ready .private-page {
   border-radius: 8px;
   background: color-mix(in srgb, var(--card), var(--text) 8%);
 }
-.tor-retry[hidden] { display: none; }
-.tor-retry:hover { background: color-mix(in srgb, var(--card), var(--text) 12%); }
+.tor-retry[hidden] {
+  display: none;
+}
+.tor-retry:hover {
+  background: color-mix(in srgb, var(--card), var(--text) 12%);
+}
 
 h2 {
   margin: 0 0 14px;
@@ -605,7 +735,9 @@ h2 {
   text-transform: uppercase;
 }
 
-section + section { margin-top: 36px; }
+section + section {
+  margin-top: 36px;
+}
 
 /* ---- Shortcuts ---- */
 
@@ -618,13 +750,27 @@ section + section { margin-top: 36px; }
   justify-content: center;
 }
 /* (The side itself, in a right-to-left language too.) */
-.shortcuts[data-align="left"] { justify-content: left; }
-.shortcuts[data-align="right"] { justify-content: right; }
-.shortcuts[data-per-row] { max-width: calc(var(--per-row) * 104px + (var(--per-row) - 1) * 8px); }
-.shortcuts[data-per-row][data-align="center"] { margin-inline: auto; }
-.shortcuts[data-per-row][data-align="left"] { margin-right: auto; }
-.shortcuts[data-per-row][data-align="right"] { margin-left: auto; }
-.shortcuts > .shortcut { flex: none; }
+.shortcuts[data-align="left"] {
+  justify-content: left;
+}
+.shortcuts[data-align="right"] {
+  justify-content: right;
+}
+.shortcuts[data-per-row] {
+  max-width: calc(var(--per-row) * 104px + (var(--per-row) - 1) * 8px);
+}
+.shortcuts[data-per-row][data-align="center"] {
+  margin-inline: auto;
+}
+.shortcuts[data-per-row][data-align="left"] {
+  margin-right: auto;
+}
+.shortcuts[data-per-row][data-align="right"] {
+  margin-left: auto;
+}
+.shortcuts > .shortcut {
+  flex: none;
+}
 
 .shortcut {
   position: relative;
@@ -640,13 +786,25 @@ section + section { margin-top: 36px; }
   color: var(--text);
   text-decoration: none;
   outline: none;
-  transition: background-color 120ms ease, transform 120ms ease;
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease;
 }
 .shortcut:hover,
-.shortcut:focus-visible { background: var(--hover); }
-.shortcut:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.shortcut:active { transform: scale(0.97); }
+.shortcut:focus-visible {
+  background: var(--hover);
+}
+.shortcut:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.shortcut:active {
+  transform: scale(0.97);
+}
 
 .shortcut .icon {
   display: grid;
@@ -657,15 +815,29 @@ section + section { margin-top: 36px; }
   background: var(--icon);
   overflow: hidden;
 }
-.shortcut .icon img { width: 28px; height: 28px; }
+.shortcut .icon img {
+  width: 28px;
+  height: 28px;
+}
 /* A large icon (a site's touch or app icon): larger, still sharp; one
    that's a square picture of its own fills the tile, as on a phone. */
-.shortcut .icon img.large { width: 36px; height: 36px; }
-.shortcut .icon img.full { width: 100%; height: 100%; object-fit: cover; }
+.shortcut .icon img.large {
+  width: 36px;
+  height: 36px;
+}
+.shortcut .icon img.full {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 /* An icon that came after the page was drawn: in where its letter was. */
-img.arrived { animation: icon-in 220ms ease both; }
+img.arrived {
+  animation: icon-in 220ms ease both;
+}
 @keyframes icon-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 .letter {
   display: grid;
@@ -698,7 +870,9 @@ img.arrived { animation: icon-in 220ms ease both; }
 .shortcut:hover .actions,
 .shortcut:focus-within .actions,
 .split-card:hover .actions,
-.split-card:focus-within .actions { opacity: 1; }
+.split-card:focus-within .actions {
+  opacity: 1;
+}
 .actions button {
   display: grid;
   place-items: center;
@@ -712,25 +886,44 @@ img.arrived { animation: icon-in 220ms ease both; }
   box-shadow: 0 0 0 1px var(--line);
   white-space: nowrap;
 }
-.actions button:hover { color: var(--text); background: var(--icon); }
-.actions svg { width: 13px; height: 13px; }
+.actions button:hover {
+  color: var(--text);
+  background: var(--icon);
+}
+.actions svg {
+  width: 13px;
+  height: 13px;
+}
 
 .shortcut.add .icon {
   border: 1.5px dashed var(--line);
   background: transparent;
   color: var(--muted);
 }
-.shortcut.add .icon svg { width: 20px; height: 20px; }
-.shortcut.add .name { color: var(--muted); }
+.shortcut.add .icon svg {
+  width: 20px;
+  height: 20px;
+}
+.shortcut.add .name {
+  color: var(--muted);
+}
 
 /* Reordering by dragging: where it would go. */
-.shortcut.drop-before { box-shadow: inset calc(3px * var(--dir)) 0 0 var(--accent); }
-.shortcut.drop-after { box-shadow: inset calc(-3px * var(--dir)) 0 0 var(--accent); }
-.shortcut.dragging { opacity: 0.4; }
+.shortcut.drop-before {
+  box-shadow: inset calc(3px * var(--dir)) 0 0 var(--accent);
+}
+.shortcut.drop-after {
+  box-shadow: inset calc(-3px * var(--dir)) 0 0 var(--accent);
+}
+.shortcut.dragging {
+  opacity: 0.4;
+}
 
 /* Going away (with a chance to undo). */
 .shortcut.removing,
-.split-card.removing { display: none; }
+.split-card.removing {
+  display: none;
+}
 
 /* ---- Saved splits ---- */
 
@@ -748,7 +941,9 @@ img.arrived { animation: icon-in 220ms ease both; }
   background: var(--card);
   outline: none;
   cursor: default;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 .split-card:hover,
 .split-card:has(.open:focus-visible) {
@@ -765,7 +960,10 @@ img.arrived { animation: icon-in 220ms ease both; }
   background: transparent;
   cursor: default;
 }
-.split-card .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.split-card .open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* The split's layout, each pane showing its site. */
 .layout {
@@ -790,7 +988,9 @@ img.arrived { animation: icon-in 220ms ease both; }
   overflow: hidden;
 }
 /* A pane whose bar is pinned: the bar docked along its top. */
-.layout .zone.sticky > div { padding-top: 12px; }
+.layout .zone.sticky > div {
+  padding-top: 12px;
+}
 .layout .zone.sticky > div::before {
   content: "";
   position: absolute;
@@ -802,7 +1002,9 @@ img.arrived { animation: icon-in 220ms ease both; }
   opacity: 0.35;
 }
 /* A pane saved as sandboxed: in its sandbox's colour, with its number. */
-.layout .zone.sandboxed > div { box-shadow: inset 0 0 0 2px var(--sandbox); }
+.layout .zone.sandboxed > div {
+  box-shadow: inset 0 0 0 2px var(--sandbox);
+}
 .layout .zone .sandbox,
 .page-row .sandbox {
   display: inline-flex;
@@ -818,11 +1020,22 @@ img.arrived { animation: icon-in 220ms ease both; }
   font-weight: 700;
   box-sizing: border-box;
 }
-.layout .zone .sandbox { position: absolute; top: 4px; inset-inline-end: 4px; }
-.layout .zone.sticky .sandbox { top: 12px; }
-.page-row .sandbox { flex: none; }
+.layout .zone .sandbox {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+}
+.layout .zone.sticky .sandbox {
+  top: 12px;
+}
+.page-row .sandbox {
+  flex: none;
+}
 .layout .zone .sandbox .sandbox-icon,
-.page-row .sandbox .sandbox-icon { width: 9px; height: 9px; }
+.page-row .sandbox .sandbox-icon {
+  width: 9px;
+  height: 9px;
+}
 .layout .zone img,
 .layout .zone .letter {
   width: 20px;
@@ -858,7 +1071,10 @@ img.arrived { animation: icon-in 220ms ease both; }
   color: var(--muted);
   font-size: 12px;
 }
-.split-card .actions { top: 12px; inset-inline-end: 12px; }
+.split-card .actions {
+  top: 12px;
+  inset-inline-end: 12px;
+}
 
 .empty {
   max-width: 440px;
@@ -869,9 +1085,15 @@ img.arrived { animation: icon-in 220ms ease both; }
 }
 
 /* In a pane of a split: no saved splits, and a smaller clock. */
-body.in-split #splits-section { display: none; }
-body.in-split main { padding-top: clamp(24px, 8vh, 72px); }
-body.in-split #time { font-size: 48px; }
+body.in-split #splits-section {
+  display: none;
+}
+body.in-split main {
+  padding-top: clamp(24px, 8vh, 72px);
+}
+body.in-split #time {
+  font-size: 48px;
+}
 
 /* ---- Footer ---- */
 
@@ -904,15 +1126,30 @@ dialog {
   color: var(--text);
   box-shadow: var(--shadow);
 }
-dialog[open] { animation: rise 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+dialog[open] {
+  animation: rise 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 dialog::backdrop {
   background: rgba(0, 0, 0, 0.3);
   animation: fade 160ms ease;
 }
-@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
-@keyframes fade { from { opacity: 0; } }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 
-dialog h3 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+dialog h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
 dialog label {
   display: block;
   margin-bottom: 12px;
@@ -931,7 +1168,9 @@ dialog input:not([type="checkbox"], [type="range"]) {
   font-size: 14px;
   outline: none;
 }
-dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--accent); }
+dialog input:not([type="checkbox"], [type="range"]):focus {
+  border-color: var(--accent);
+}
 
 .suggestions {
   display: flex;
@@ -939,7 +1178,9 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   gap: 6px;
   margin: -2px 0 14px;
 }
-.suggestions:empty { display: none; }
+.suggestions:empty {
+  display: none;
+}
 .suggestions button {
   display: flex;
   align-items: center;
@@ -952,9 +1193,16 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   background: var(--icon);
   font-size: 12px;
 }
-.suggestions button:hover { background: var(--press); }
+.suggestions button:hover {
+  background: var(--press);
+}
 .suggestions img,
-.suggestions .letter { width: 16px; height: 16px; border-radius: 4px; font-size: 9px; }
+.suggestions .letter {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 9px;
+}
 
 .buttons {
   display: flex;
@@ -962,21 +1210,38 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   gap: 8px;
   margin-top: 8px;
 }
-.buttons .spacer { flex: 1; }
+.buttons .spacer {
+  flex: 1;
+}
 .buttons button {
   padding: 6px 14px;
   border: 0;
   border-radius: 8px;
   background: var(--icon);
 }
-.buttons button:hover { background: var(--press); }
-.buttons .primary { background: var(--accent); color: var(--on-accent); }
-.buttons .primary:hover { background: var(--accent); filter: brightness(1.08); }
-.buttons .danger { background: transparent; color: var(--danger); }
-.buttons .danger:hover { background: var(--hover); }
+.buttons button:hover {
+  background: var(--press);
+}
+.buttons .primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.buttons .primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+.buttons .danger {
+  background: transparent;
+  color: var(--danger);
+}
+.buttons .danger:hover {
+  background: var(--hover);
+}
 
 /* Editing a split: each pane's pages. */
-.pane-edit { margin-bottom: 12px; }
+.pane-edit {
+  margin-bottom: 12px;
+}
 .pane-edit header {
   display: flex;
   align-items: center;
@@ -997,8 +1262,12 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   background: var(--line);
   outline: 1px solid var(--bg);
 }
-.pane-edit .where div.this { background: var(--accent); }
-.pane-edit .label { flex: 1; }
+.pane-edit .where div.this {
+  background: var(--accent);
+}
+.pane-edit .label {
+  flex: 1;
+}
 /* Whether the pane's bar is pinned (kept visible, the page below it). */
 .pane-edit .pin {
   display: flex;
@@ -1013,17 +1282,29 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   color: var(--muted);
   font-size: 12px;
 }
-.pane-edit .pin svg { width: 14px; height: 14px; }
-.pane-edit .pin:hover { background: var(--hover); color: var(--text); }
-.pane-edit .pin[aria-pressed="true"] { color: var(--accent); }
-.pane-edit .pin[aria-pressed="true"] .pin-head { fill: currentColor; }
+.pane-edit .pin svg {
+  width: 14px;
+  height: 14px;
+}
+.pane-edit .pin:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.pane-edit .pin[aria-pressed="true"] {
+  color: var(--accent);
+}
+.pane-edit .pin[aria-pressed="true"] .pin-head {
+  fill: currentColor;
+}
 .page-row {
   display: flex;
   align-items: center;
   gap: 4px;
   margin-bottom: 4px;
 }
-.page-row input { margin: 0; }
+.page-row input {
+  margin: 0;
+}
 .page-row button,
 .add-page {
   display: grid;
@@ -1039,8 +1320,13 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   white-space: nowrap;
 }
 .page-row button:hover:not(:disabled),
-.add-page:hover { background: var(--hover); color: var(--text); }
-.page-row button:disabled { opacity: 0.3; }
+.add-page:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.page-row button:disabled {
+  opacity: 0.3;
+}
 .add-page {
   display: flex;
   width: auto;
@@ -1068,7 +1354,9 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   transform: translateX(-50%);
   animation: rise 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-#toast[hidden] { display: none; }
+#toast[hidden] {
+  display: none;
+}
 #toast .undo {
   padding: 4px 10px;
   border: 0;
@@ -1078,9 +1366,13 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
   font-weight: 600;
 }
 @media (prefers-color-scheme: light) {
-  #toast .undo { color: #8ab4ff; }
+  #toast .undo {
+    color: #8ab4ff;
+  }
 }
-#toast .undo:hover { background: rgba(127, 127, 127, 0.2); }
+#toast .undo:hover {
+  background: rgba(127, 127, 127, 0.2);
+}
 
 /* In Windows' high contrast (forced colours), where backgrounds and shadows
    go: the switch outlined, its knob and its "on" in the system's colours;
@@ -1098,8 +1390,13 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
     background: CanvasText;
     box-shadow: none;
   }
-  .switch-row input:checked + .switch { border-color: Highlight; background: Highlight; }
-  .switch-row input:checked + .switch::after { background: HighlightText; }
+  .switch-row input:checked + .switch {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  .switch-row input:checked + .switch::after {
+    background: HighlightText;
+  }
   .shortcut.drop-before::before,
   .shortcut.drop-after::before {
     content: "";
@@ -1110,18 +1407,34 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
     forced-color-adjust: none;
     background: Highlight;
   }
-  .shortcut.drop-before::before { inset-inline-start: 0; }
-  .shortcut.drop-after::before { inset-inline-end: 0; }
-  .layout .zone.sandboxed > div { outline: 2px solid; outline-offset: -2px; }
-  dialog input:not([type="checkbox"], [type="range"]) { border-color: CanvasText; }
-  dialog input:not([type="checkbox"], [type="range"]):focus { outline: 2px solid Highlight; outline-offset: 1px; }
-  .segmented { border: 1px solid CanvasText; }
+  .shortcut.drop-before::before {
+    inset-inline-start: 0;
+  }
+  .shortcut.drop-after::before {
+    inset-inline-end: 0;
+  }
+  .layout .zone.sandboxed > div {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+  dialog input:not([type="checkbox"], [type="range"]) {
+    border-color: CanvasText;
+  }
+  dialog input:not([type="checkbox"], [type="range"]):focus {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  .segmented {
+    border: 1px solid CanvasText;
+  }
   .segmented button[aria-checked="true"] {
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
   }
-  input[type="range"] { forced-color-adjust: none; }
+  input[type="range"] {
+    forced-color-adjust: none;
+  }
   input[type="range"]::-moz-range-track {
     border: 1px solid CanvasText;
     background: linear-gradient(to var(--end-side), Highlight var(--fill), Canvas var(--fill));
@@ -1131,9 +1444,17 @@ dialog input:not([type="checkbox"], [type="range"]):focus { border-color: var(--
     background: CanvasText;
     box-shadow: none;
   }
-  input[type="range"]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  input[type="range"]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

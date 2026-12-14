@@ -395,19 +395,26 @@ export const part = {
    * @returns {number} ms
    */
   checkHover() {
-    if (this.window.closed || this.window.windowState === this.window.STATE_MINIMIZED || this.paletteOpen || this.snap) return HOVER_IDLE_POLL;
+    if (this.window.closed || this.window.windowState === this.window.STATE_MINIMIZED || this.paletteOpen || this.snap)
+      return HOVER_IDLE_POLL;
     const cursor = Native.cursorIn(this.window);
     if (!cursor) return HOVER_IDLE_POLL;
     // (Over the sidebar, or its button in the split's corner, it's over none
     // of the panes.)
-    const { x, y } = this.sidebarCovers?.(cursor.x, cursor.y) || this.sidebarNotchCovers?.(cursor.x, cursor.y) ? { x: -1, y: -1 } : cursor;
+    const { x, y } =
+      this.sidebarCovers?.(cursor.x, cursor.y) || this.sidebarNotchCovers?.(cursor.x, cursor.y)
+        ? { x: -1, y: -1 }
+        : cursor;
     const now = Date.now();
     const dragging = Boolean(this.drag?.source);
     const hanging = [
       this.find && this.findView.getVisible() && { tabId: this.find.tabId, rect: this.findView.getBounds() },
       this.prompt?.shown && { tabId: this.prompt.tabId, rect: this.promptView.getBounds() },
     ].filter(Boolean);
-    const overHanging = (tabId) => hanging.some(({ tabId: t, rect: r }) => t === tabId && x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+    const overHanging = (tabId) =>
+      hanging.some(
+        ({ tabId: t, rect: r }) => t === tabId && x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height,
+      );
     const inWindow = x >= 0 && y >= 0 && x < this.window.innerWidth && y < this.window.innerHeight;
     let near = dragging;
     for (const { id, rect, tabId } of this.geometry.panes) {
@@ -422,7 +429,16 @@ export const part = {
       bar.hotSince = inHotZone ? bar.hotSince || now : 0;
       // (Kept out while an extension's popup from it is up: extensions.mjs.)
       const hanger = this.extensionPopup?.paneId === id;
-      if (bar.sticky || bar.typing || hanger || overBar || dragTarget || now < (bar.until ?? 0) || this.keyboardIn(bar) || (inHotZone && now - bar.hotSince >= REVEAL_DELAY)) {
+      if (
+        bar.sticky ||
+        bar.typing ||
+        hanger ||
+        overBar ||
+        dragTarget ||
+        now < (bar.until ?? 0) ||
+        this.keyboardIn(bar) ||
+        (inHotZone && now - bar.hotSince >= REVEAL_DELAY)
+      ) {
         bar.leftAt = 0;
         this.revealBar(id);
       } else if (bar.shown) {
@@ -480,12 +496,25 @@ export const part = {
     this.hoverAt = { x, y };
     if (!this.typingWatched) {
       this.typingWatched = true;
-      this.window.addEventListener("keydown", () => (this.typedAt = Date.now()), { capture: true, mozSystemGroup: true });
+      this.window.addEventListener("keydown", () => (this.typedAt = Date.now()), {
+        capture: true,
+        mozSystemGroup: true,
+      });
     }
     const layout = this.activeGroup()?.layout;
-    const pane = layout?.isSplit ? this.geometry.panes.find(({ rect }) => x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height) : null;
+    const pane = layout?.isSplit
+      ? this.geometry.panes.find(
+          ({ rect }) => x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
+        )
+      : null;
     const typing = Date.now() - (this.typedAt ?? 0) < TYPING_PAUSE;
-    const paused = dragging || typing || Native.buttonHeld() || this.menu || this.extensionPopup || Services.focus.activeWindow !== this.window;
+    const paused =
+      dragging ||
+      typing ||
+      Native.buttonHeld() ||
+      this.menu ||
+      this.extensionPopup ||
+      Services.focus.activeWindow !== this.window;
     if (!pane || pane.id === layout.focusedPaneId || paused) {
       this.hoverFocus = null;
       return false;
@@ -600,7 +629,10 @@ export const part = {
         // (Under the star, in the window.)
         focusThisPane();
         const origin = sender.getBounds();
-        const at = arg && Number.isFinite(arg.x) ? { x: origin.x + arg.x + arg.width / 2, y: origin.y + arg.y + arg.height + 6 } : null;
+        const at =
+          arg && Number.isFinite(arg.x)
+            ? { x: origin.x + arg.x + arg.width / 2, y: origin.y + arg.y + arg.height + 6 }
+            : null;
         return this.bookmarkPage?.(this.tabs.get(pane.active), at);
       }
       case "suggest":
@@ -623,8 +655,13 @@ export const part = {
         focusThisPane();
         const at = bar.view.getBounds();
         const rect = { x: arg.x, y: arg.y, width: arg.width, height: arg.height };
-        const actions = (Array.isArray(arg.overflow) ? arg.overflow : []).map(String).filter((id) => PANE_ACTIONS.includes(id));
-        return this.openPalette?.({ anchor: { ...rect, x: rect.x + at.x, y: rect.y + at.y }, paneActions: actions.length ? { sender, rect, actions } : null });
+        const actions = (Array.isArray(arg.overflow) ? arg.overflow : [])
+          .map(String)
+          .filter((id) => PANE_ACTIONS.includes(id));
+        return this.openPalette?.({
+          anchor: { ...rect, x: rect.x + at.x, y: rect.y + at.y },
+          paneActions: actions.length ? { sender, rect, actions } : null,
+        });
       }
       case "tab-menu": {
         const tabId = String(arg?.tabId);

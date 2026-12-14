@@ -59,9 +59,15 @@ async function anonymousFetch(address, { timeout = 10000, most = ICON_BYTES } = 
   const controller = new AbortController();
   const timer = lazy.setTimeout(() => controller.abort(), timeout);
   try {
-    const response = await fetch(address, { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: controller.signal });
+    const response = await fetch(address, {
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    });
     const type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
-    if (!response.ok || Number(response.headers.get("content-length")) > most) return { ok: false, type, bytes: new Uint8Array() };
+    if (!response.ok || Number(response.headers.get("content-length")) > most)
+      return { ok: false, type, bytes: new Uint8Array() };
     const reader = response.body.getReader();
     const parts = [];
     let size = 0;
@@ -212,11 +218,16 @@ export const Engines = {
    */
   async suggestions(text) {
     try {
-      const { ok, bytes } = await anonymousFetch(url.suggestUrl(text), { timeout: SUGGEST_TIMEOUT, most: SUGGEST_BYTES });
+      const { ok, bytes } = await anonymousFetch(url.suggestUrl(text), {
+        timeout: SUGGEST_TIMEOUT,
+        most: SUGGEST_BYTES,
+      });
       if (!ok) return [];
       const json = JSON.parse(new TextDecoder().decode(bytes));
       const list = Array.isArray(json) ? json[1] : null;
-      return Array.isArray(list) ? list.filter((s) => typeof s === "string" && s.trim()).map((s) => s.slice(0, 200)) : [];
+      return Array.isArray(list)
+        ? list.filter((s) => typeof s === "string" && s.trim()).map((s) => s.slice(0, 200))
+        : [];
     } catch {
       return [];
     }

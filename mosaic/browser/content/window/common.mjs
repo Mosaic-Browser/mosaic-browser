@@ -5,11 +5,14 @@
  */
 
 export const { Layout } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/layout.sys.mjs");
-export const { COMMANDS, keyLabel, MAC } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/commands.sys.mjs");
-export const { ENGINES, normalizeInput, searchUrl, shownHost, webHost, webSite, baseDomain } = ChromeUtils.importESModule(
-  "chrome://mosaic/content/modules/core/url.sys.mjs",
+export const { COMMANDS, keyLabel, MAC } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/core/commands.sys.mjs",
 );
-export const { SNAP_LAYOUTS, zoneCount } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/snap-layouts.sys.mjs");
+export const { ENGINES, normalizeInput, searchUrl, shownHost, webHost, webSite, baseDomain } =
+  ChromeUtils.importESModule("chrome://mosaic/content/modules/core/url.sys.mjs");
+export const { SNAP_LAYOUTS, zoneCount } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/core/snap-layouts.sys.mjs",
+);
 export const { cubicBezier } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/easing.sys.mjs");
 export const { Mosaic } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Mosaic.sys.mjs");
 // Text in the user's language: t(id, args), from our Fluent files (L10n.sys.mjs).
@@ -162,7 +165,18 @@ export const HIDE_ANIMATION = 180; // ms; must outlast the conceal transition in
 // a press, a scroll or a key; not just the pointer passing over.
 export const PAGE_INPUTS = ["mousedown", "wheel", "touchstart", "keydown"];
 // Keys that are only held with others, which do nothing by themselves.
-export const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "AltGraph", "Meta", "OS", "Fn", "CapsLock", "NumLock", "ScrollLock"]);
+export const MODIFIER_KEYS = new Set([
+  "Control",
+  "Shift",
+  "Alt",
+  "AltGraph",
+  "Meta",
+  "OS",
+  "Fn",
+  "CapsLock",
+  "NumLock",
+  "ScrollLock",
+]);
 export const HOVER_POLL = 40; // ms between pointer checks near a pane's top (or a bar's out)
 export const HOVER_AWAY_POLL = 120; // ...while it's elsewhere in the window
 export const HOVER_IDLE_POLL = 250; // ...while it's outside it
@@ -272,7 +286,12 @@ export function insetRect(r, inset) {
 export function intersectRect(a, b) {
   const x = Math.max(a.x, b.x);
   const y = Math.max(a.y, b.y);
-  return { x, y, width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x), height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y) };
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x),
+    height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y),
+  };
 }
 
 /**
@@ -328,9 +347,23 @@ export function notchedClip(box, shown, radius, cut, bend) {
   if (y0 > T || y1 <= T || y1 >= B) return null;
   let points = null;
   if (x0 <= L && x1 > L && x1 < R) {
-    points = [[x1, T, radius], [R, T, radius], [R, B, radius], [L, B, radius], [L, y1, radius], [x1, y1, bend]];
+    points = [
+      [x1, T, radius],
+      [R, T, radius],
+      [R, B, radius],
+      [L, B, radius],
+      [L, y1, radius],
+      [x1, y1, bend],
+    ];
   } else if (x1 >= R && x0 < R && x0 > L) {
-    points = [[L, T, radius], [x0, T, radius], [x0, y1, bend], [R, y1, radius], [R, B, radius], [L, B, radius]];
+    points = [
+      [L, T, radius],
+      [x0, T, radius],
+      [x0, y1, bend],
+      [R, y1, radius],
+      [R, B, radius],
+      [L, B, radius],
+    ];
   }
   return points && `path("${roundedOutline(points)}")`;
 }
@@ -390,7 +423,8 @@ export function securityOf(url) {
   }
   if (isOnion(url)) return "onion";
   if (parsed.protocol === "https:") return "secure";
-  if (parsed.protocol === "http:") return /^(localhost|127(\.\d+){3}|\[::1\])$/i.test(parsed.hostname) ? "local" : "insecure";
+  if (parsed.protocol === "http:")
+    return /^(localhost|127(\.\d+){3}|\[::1\])$/i.test(parsed.hostname) ? "local" : "insecure";
   if (parsed.protocol === "file:") return "file";
   return "other";
 }
@@ -480,7 +514,12 @@ export const withKeyLabels = (value) =>
   Array.isArray(value)
     ? value.map(withKeyLabels)
     : value && typeof value === "object"
-      ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === "hint" && typeof v === "string" ? keyLabel(v) : withKeyLabels(v)]))
+      ? Object.fromEntries(
+          Object.entries(value).map(([k, v]) => [
+            k,
+            k === "hint" && typeof v === "string" ? keyLabel(v) : withKeyLabels(v),
+          ]),
+        )
       : value;
 
 /**

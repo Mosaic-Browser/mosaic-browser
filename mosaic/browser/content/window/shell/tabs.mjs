@@ -40,7 +40,19 @@ export const part = {
    * @param {*} [options.policyContainer=null]
    * @returns {object} the new tab (ours)
    */
-  openTab(url, { place = null, background = true, restoreState = null, userContextId = undefined, lazyTitle = null, fromPage = false, triggeringPrincipal = null, policyContainer = null } = {}) {
+  openTab(
+    url,
+    {
+      place = null,
+      background = true,
+      restoreState = null,
+      userContextId = undefined,
+      lazyTitle = null,
+      fromPage = false,
+      triggeringPrincipal = null,
+      policyContainer = null,
+    } = {},
+  ) {
     userContextId ??= restoreState ? 0 : this.newTabSandbox();
     // (A sandbox that's ended since it was chosen, its last tab closed while
     // this waited (a new window still opening; a page asked whether to
@@ -49,7 +61,9 @@ export const part = {
     // private one.)
     if (userContextId && Mosaic.sandboxes.ended.has(userContextId)) {
       const was = Mosaic.sandboxes.was(userContextId);
-      userContextId = Mosaic.sandboxes.create(was ? { isPrivate: Boolean(was.private) && !was.tor, tor: Boolean(was.tor) } : { isPrivate: true }).userContextId;
+      userContextId = Mosaic.sandboxes.create(
+        was ? { isPrivate: Boolean(was.private) && !was.tor, tor: Boolean(was.tor) } : { isPrivate: true },
+      ).userContextId;
     }
     const gBrowser = this.gBrowser;
     let opened = null;
@@ -63,7 +77,13 @@ export const part = {
       // it to its own address bar, which isn't there.)
       const target = url;
       const lazy = typeof lazyTitle === "string" && !restoreState;
-      const options = { inBackground: background, skipAnimation: true, skipLoad: Boolean(restoreState), userContextId, ...(lazy ? { createLazyBrowser: true, lazyTabTitle: lazyTitle || target } : {}) };
+      const options = {
+        inBackground: background,
+        skipAnimation: true,
+        skipLoad: Boolean(restoreState),
+        userContextId,
+        ...(lazy ? { createLazyBrowser: true, lazyTabTitle: lazyTitle || target } : {}),
+      };
       const gtab = triggeringPrincipal
         ? gBrowser.addTab(target, { ...options, triggeringPrincipal, policyContainer, allowThirdPartyFixup: true })
         : fromPage
@@ -201,7 +221,10 @@ export const part = {
     // (Those opened from it just before: while the same tab's in front as
     // when the last was, and the last is still where it was put.)
     const chain = this.openedChain;
-    const last = where === "after" && chain && chain.opener === openerId && chain.front === this.focusedTab()?.id ? this.tabs.get(chain.last) : null;
+    const last =
+      where === "after" && chain && chain.opener === openerId && chain.front === this.focusedTab()?.id
+        ? this.tabs.get(chain.last)
+        : null;
     let inPane = null;
     if (!group) {
       this.groups.push(this.newGroup(tabId));
@@ -215,7 +238,8 @@ export const part = {
       inPane = pane.id;
     } else {
       const lastGroup = last ? this.groupForTab(last.id) : null;
-      const alike = (g) => g && !g.layout.isSplit && g.workspace === group.workspace && Boolean(g.pinned) === Boolean(group.pinned);
+      const alike = (g) =>
+        g && !g.layout.isSplit && g.workspace === group.workspace && Boolean(g.pinned) === Boolean(group.pinned);
       let added;
       if (where === "end") {
         // (Of its workspace's entries; in none of their tab groups, unless it's the opener's own.)
@@ -258,7 +282,11 @@ export const part = {
       const foreground = where !== "background";
       const main = this.mainShell({ focus: foreground });
       if (!main) {
-        if (fromPage) return void this.window.openLinkIn(url, "window", { userContextId, triggeringPrincipal: this.pagePrincipal(userContextId) });
+        if (fromPage)
+          return void this.window.openLinkIn(url, "window", {
+            userContextId,
+            triggeringPrincipal: this.pagePrincipal(userContextId),
+          });
         return void this.window.openTrustedLinkIn(url, "window", { userContextId });
       }
       const opened = main.openTab(url, {
@@ -320,7 +348,12 @@ export const part = {
     const before = side === "left" || side === "top";
     const room = this.roomToSplit(group, pane.id, dir);
     let entry = group;
-    this.openTab(url, { userContextId, fromPage, place: (t) => (room ? group.layout.split(pane.id, dir, t.id, { before }) : (entry = this.tabBeside(group, pane, t, tab.id))) });
+    this.openTab(url, {
+      userContextId,
+      fromPage,
+      place: (t) =>
+        room ? group.layout.split(pane.id, dir, t.id, { before }) : (entry = this.tabBeside(group, pane, t, tab.id)),
+    });
     this.activeGroupId = entry.id;
     this.applyLayout();
     this.focusPage();

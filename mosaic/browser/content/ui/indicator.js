@@ -18,9 +18,9 @@
  *   for that is on (privacy.webrtc.globalMuteToggles).
  */
 
-const { webrtcUI, showStreamSharingMenu } = ChromeUtils.importESModule("resource:///modules/webrtcUI.sys.mjs");
-const { AppConstants } = ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs");
-const { Native } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Native.sys.mjs");
+const { webrtcUI, showStreamSharingMenu } = ChromeUtils.importESModule('resource:///modules/webrtcUI.sys.mjs');
+const { AppConstants } = ChromeUtils.importESModule('resource://gre/modules/AppConstants.sys.mjs');
+const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
 
 /** Called by webrtcUI: what's shared has changed. */
 function updateIndicatorState() {
@@ -45,17 +45,18 @@ function siteOf(href) {
   try {
     uri = Services.io.newURI(href);
   } catch {
-    return "";
+    return '';
   }
-  if (uri.schemeIs("file")) {
+  if (uri.schemeIs('file')) {
     try {
-      return decodeURIComponent(new URL(href).pathname.split("/").pop() || "") || t("shell-indicator-local-file");
+      return decodeURIComponent(new URL(href).pathname.split('/').pop() || '') || t('shell-indicator-local-file');
     } catch {
-      return t("shell-indicator-local-file");
+      return t('shell-indicator-local-file');
     }
   }
-  if (uri.schemeIs("http") || uri.schemeIs("https") || uri.schemeIs("moz-extension")) return webrtcUI.getHostOrExtensionName(uri);
-  return "";
+  if (uri.schemeIs('http') || uri.schemeIs('https') || uri.schemeIs('moz-extension'))
+    return webrtcUI.getHostOrExtensionName(uri);
+  return '';
 }
 
 /**
@@ -67,8 +68,8 @@ function siteOf(href) {
  * @returns {string}
  */
 function toggleTitle(what, off) {
-  if (what === "camera") return t(off ? "shell-indicator-camera-on" : "shell-indicator-camera-off");
-  return t(off ? "shell-indicator-microphone-unmute" : "shell-indicator-microphone-mute");
+  if (what === 'camera') return t(off ? 'shell-indicator-camera-on' : 'shell-indicator-camera-off');
+  return t(off ? 'shell-indicator-microphone-unmute' : 'shell-indicator-microphone-mute');
 }
 
 /**
@@ -83,8 +84,8 @@ const SharingBar = {
   updating: false,
   statusBar: null,
   statusBarMenus: new Set(),
-  muteToggles: Services.prefs.getBoolPref("privacy.webrtc.globalMuteToggles", false),
-  hidden: Services.prefs.getBoolPref("privacy.webrtc.hideGlobalIndicator", false) || Services.appinfo.isWayland,
+  muteToggles: Services.prefs.getBoolPref('privacy.webrtc.globalMuteToggles', false),
+  hidden: Services.prefs.getBoolPref('privacy.webrtc.hideGlobalIndicator', false) || Services.appinfo.isWayland,
 
   /**
    * As its window opens: the rest waits for it to load (onLoad), and it's out
@@ -92,8 +93,8 @@ const SharingBar = {
    * that, or on Wayland).
    */
   init() {
-    addEventListener("load", () => this.onLoad(), { once: true });
-    addEventListener("unload", () => this.onUnload(), { once: true });
+    addEventListener('load', () => this.onLoad(), { once: true });
+    addEventListener('unload', () => this.onUnload(), { once: true });
     if (this.hidden) this.setVisible(false);
   },
 
@@ -104,7 +105,7 @@ const SharingBar = {
    */
   setVisible(on) {
     window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).visibility = on;
-    document.documentElement.setAttribute("visible", on);
+    document.documentElement.setAttribute('visible', on);
   },
 
   /**
@@ -125,13 +126,17 @@ const SharingBar = {
   update() {
     if (!this.loaded) return; // (it updates itself once it's loaded)
     this.updating = true;
-    const kind = webrtcUI.showScreenSharingIndicator ?? ""; // Screen, Window, Browser, or ...Paused
+    const kind = webrtcUI.showScreenSharingIndicator ?? ''; // Screen, Window, Browser, or ...Paused
     const camera = webrtcUI.showCameraIndicator;
     const microphone = webrtcUI.showMicrophoneIndicator;
 
     // Windows' notification area: an icon for each kind in use, Firefox's.
     if (this.statusBar) {
-      for (const [name, shown] of [["Camera", camera], ["Microphone", microphone], ["Screen", kind]]) {
+      for (const [name, shown] of [
+        ['Camera', camera],
+        ['Microphone', microphone],
+        ['Screen', kind],
+      ]) {
         const menu = document.getElementById(`webRTC-sharing${name}-menu`);
         if (shown && !this.statusBarMenus.has(menu)) {
           this.statusBar.addItem(menu);
@@ -150,23 +155,33 @@ const SharingBar = {
 
     // What's shared, and with whom.
     const streams = this.shared();
-    const browserWindow = kind.startsWith("Window") && streams.some((s) => s.types.window && s.devices?.some((d) => d.scary));
-    let title = "shell-indicator-window";
-    if (kind.startsWith("Screen")) title = "shell-indicator-screen";
-    else if (kind.startsWith("Browser")) title = "shell-indicator-tab";
-    else if (browserWindow) title = "shell-indicator-browser-window";
-    else if (!kind) title = camera ? "shell-indicator-camera" : "shell-indicator-microphone";
-    document.getElementById("title").textContent = kind.endsWith("Paused") ? t("shell-indicator-paused", { what: t(title) }) : t(title);
+    const browserWindow =
+      kind.startsWith('Window') && streams.some((s) => s.types.window && s.devices?.some((d) => d.scary));
+    let title = 'shell-indicator-window';
+    if (kind.startsWith('Screen')) title = 'shell-indicator-screen';
+    else if (kind.startsWith('Browser')) title = 'shell-indicator-tab';
+    else if (browserWindow) title = 'shell-indicator-browser-window';
+    else if (!kind) title = camera ? 'shell-indicator-camera' : 'shell-indicator-microphone';
+    document.getElementById('title').textContent = kind.endsWith('Paused')
+      ? t('shell-indicator-paused', { what: t(title) })
+      : t(title);
     // (With whom: those a screen's shared with, else those using a camera or microphone.)
     const named = streams.length ? streams : webrtcUI.getActiveStreams(true, true, false, false, false);
     const sites = [...new Set(named.map((s) => siteOf(s.uri)).filter(Boolean))];
     const site = sites.at(-1);
-    document.getElementById("site").textContent = !site ? "" : sites.length > 1 ? t("shell-indicator-with-more", { site, more: sites.length - 1 }) : t("shell-indicator-with", { site });
-    document.documentElement.classList.toggle("scary", kind.startsWith("Screen") || kind.startsWith("Browser") || browserWindow);
-    document.getElementById("stop-sharing").hidden = !kind;
+    document.getElementById('site').textContent = !site
+      ? ''
+      : sites.length > 1
+        ? t('shell-indicator-with-more', { site, more: sites.length - 1 })
+        : t('shell-indicator-with', { site });
+    document.documentElement.classList.toggle(
+      'scary',
+      kind.startsWith('Screen') || kind.startsWith('Browser') || browserWindow,
+    );
+    document.getElementById('stop-sharing').hidden = !kind;
 
-    const mic = document.getElementById("microphone-toggle");
-    const cam = document.getElementById("camera-toggle");
+    const mic = document.getElementById('microphone-toggle');
+    const cam = document.getElementById('camera-toggle');
     mic.hidden = !(this.muteToggles && microphone);
     cam.hidden = !(this.muteToggles && camera);
 
@@ -259,41 +274,46 @@ const SharingBar = {
     this.loaded = true;
     // The window is the bar: Windows' frame round it taken off (it would
     // show as a white edge), and on Windows 11 its corners rounded.
-    if (AppConstants.platform == "win") document.documentElement.classList.toggle("rounded", Native.frameless(window));
-    if (AppConstants.platform == "win" || AppConstants.platform == "macosx") {
-      this.statusBar = Cc["@mozilla.org/widget/systemstatusbar;1"].getService(Ci.nsISystemStatusBar);
-      addEventListener("popupshowing", (e) => {
+    if (AppConstants.platform == 'win') document.documentElement.classList.toggle('rounded', Native.frameless(window));
+    if (AppConstants.platform == 'win' || AppConstants.platform == 'macosx') {
+      this.statusBar = Cc['@mozilla.org/widget/systemstatusbar;1'].getService(Ci.nsISystemStatusBar);
+      addEventListener('popupshowing', (e) => {
         if (!this.isDeviceMenu(e)) return;
         // (Opened from the notification area while the bar's hidden: still hidden.)
-        if (document.documentElement.getAttribute("visible") != "true") window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).visibility = false;
+        if (document.documentElement.getAttribute('visible') != 'true')
+          window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).visibility = false;
         showStreamSharingMenu(window, e, true);
       });
-      addEventListener("popuphiding", (e) => {
+      addEventListener('popuphiding', (e) => {
         if (this.isDeviceMenu(e)) e.target.replaceChildren();
       });
       // (A tab chosen from those menus: back to it.)
-      addEventListener("command", (e) => this.goTo(e.target.stream));
+      addEventListener('command', (e) => this.goTo(e.target.stream));
     }
     this.update();
 
-    document.getElementById("what").addEventListener("click", () => this.goTo(this.newest()));
-    document.getElementById("stop-sharing").addEventListener("click", () => this.stopSharing());
-    document.getElementById("minimize").addEventListener("click", () => window.minimize());
-    document.getElementById("microphone-toggle").addEventListener("click", (e) => this.toggle(e.currentTarget, "WebRTC:GlobalMicrophoneMute", "microphone"));
-    document.getElementById("camera-toggle").addEventListener("click", (e) => this.toggle(e.currentTarget, "WebRTC:GlobalCameraMute", "camera"));
-    document.getElementById("microphone-toggle").title = toggleTitle("microphone", false);
-    document.getElementById("camera-toggle").title = toggleTitle("camera", false);
-    addEventListener("sizemodechange", () => {
+    document.getElementById('what').addEventListener('click', () => this.goTo(this.newest()));
+    document.getElementById('stop-sharing').addEventListener('click', () => this.stopSharing());
+    document.getElementById('minimize').addEventListener('click', () => window.minimize());
+    document
+      .getElementById('microphone-toggle')
+      .addEventListener('click', (e) => this.toggle(e.currentTarget, 'WebRTC:GlobalMicrophoneMute', 'microphone'));
+    document
+      .getElementById('camera-toggle')
+      .addEventListener('click', (e) => this.toggle(e.currentTarget, 'WebRTC:GlobalCameraMute', 'camera'));
+    document.getElementById('microphone-toggle').title = toggleTitle('microphone', false);
+    document.getElementById('camera-toggle').title = toggleTitle('camera', false);
+    addEventListener('sizemodechange', () => {
       if (window.windowState != window.STATE_MINIMIZED) this.update();
     });
     // (Closed by Windows, or by Firefox: see onClose.)
-    addEventListener("DOMWindowClose", (e) => this.onClose(e));
-    addEventListener("close", (e) => this.onClose(e));
-    window.windowRoot.addEventListener("MozUpdateWindowPos", () => {
+    addEventListener('DOMWindowClose', (e) => this.onClose(e));
+    addEventListener('close', (e) => this.onClose(e));
+    window.windowRoot.addEventListener('MozUpdateWindowPos', () => {
       if (!this.updating) this.moved = true;
     });
     // (Said by screen readers, once.)
-    document.documentElement.dispatchEvent(new CustomEvent("AlertActive", { bubbles: true, cancelable: true }));
+    document.documentElement.dispatchEvent(new CustomEvent('AlertActive', { bubbles: true, cancelable: true }));
   },
 
   /**
@@ -304,7 +324,7 @@ const SharingBar = {
    * @returns {boolean}
    */
   isDeviceMenu(event) {
-    return ["Camera", "Microphone", "Screen"].includes(event.target.getAttribute?.("type"));
+    return ['Camera', 'Microphone', 'Screen'].includes(event.target.getAttribute?.('type'));
   },
 
   /**
@@ -329,8 +349,8 @@ const SharingBar = {
    * icons out of the notification area.
    */
   onUnload() {
-    Services.ppmm.sharedData.set("WebRTC:GlobalCameraMute", false);
-    Services.ppmm.sharedData.set("WebRTC:GlobalMicrophoneMute", false);
+    Services.ppmm.sharedData.set('WebRTC:GlobalCameraMute', false);
+    Services.ppmm.sharedData.set('WebRTC:GlobalMicrophoneMute', false);
     Services.ppmm.sharedData.flush();
     for (const menu of this.statusBarMenus) this.statusBar?.removeItem(menu);
   },
@@ -344,8 +364,8 @@ const SharingBar = {
    * @param {string} what 'microphone' or 'camera'
    */
   toggle(button, key, what) {
-    const off = button.getAttribute("aria-pressed") !== "true";
-    button.setAttribute("aria-pressed", String(off));
+    const off = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(off));
     button.title = toggleTitle(what, off);
     Services.ppmm.sharedData.set(key, off);
     Services.ppmm.sharedData.flush();

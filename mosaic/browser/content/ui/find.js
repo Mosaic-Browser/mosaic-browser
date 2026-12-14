@@ -71,7 +71,8 @@ text.addEventListener('keydown', (e) => {
 bar.addEventListener('submit', (e) => e.preventDefault());
 
 // The buttons (and the checkbox) don't take the keyboard from the text.
-for (const button of bar.querySelectorAll('button, .check')) button.addEventListener('mousedown', (e) => e.preventDefault());
+for (const button of bar.querySelectorAll('button, .check'))
+  button.addEventListener('mousedown', (e) => e.preventDefault());
 highlight.addEventListener('change', () => findBar.highlight(highlight.checked));
 document.getElementById('previous').addEventListener('click', () => search(false, true));
 document.getElementById('next').addEventListener('click', () => search(true, true));

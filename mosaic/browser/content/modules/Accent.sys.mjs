@@ -65,7 +65,14 @@ const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)
  * @param {string} hex #rrggbb
  * @returns {string}
  */
-const lighterHex = (hex) => `#${channels(hex).map((c) => Math.round(c * 0.7 + 255 * 0.3).toString(16).padStart(2, "0")).join("")}`;
+const lighterHex = (hex) =>
+  `#${channels(hex)
+    .map((c) =>
+      Math.round(c * 0.7 + 255 * 0.3)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 /**
  * How light a colour is, as contrast is reckoned from it (WCAG's relative
  * luminance): 0, black, to 1, white.
@@ -74,7 +81,9 @@ const lighterHex = (hex) => `#${channels(hex).map((c) => Math.round(c * 0.7 + 25
  * @returns {number}
  */
 const luminance = (hex) => {
-  const [r, g, b] = channels(hex).map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+  const [r, g, b] = channels(hex).map((c) =>
+    c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4,
+  );
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 /**
@@ -93,7 +102,8 @@ const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
  * @param {string} hex #rrggbb
  * @returns {string}
  */
-const onColor = (hex) => (contrast(luminance(hex), luminance(ON_LIGHT)) >= contrast(luminance(hex), luminance(ON_DARK)) ? ON_LIGHT : ON_DARK);
+const onColor = (hex) =>
+  contrast(luminance(hex), luminance(ON_LIGHT)) >= contrast(luminance(hex), luminance(ON_DARK)) ? ON_LIGHT : ON_DARK;
 
 /**
  * Windows' accent colour (#rrggbb), as a chrome window has it; null if none can tell.
@@ -101,7 +111,10 @@ const onColor = (hex) => (contrast(luminance(hex), luminance(ON_LIGHT)) >= contr
  * @returns {string|null}
  */
 function windowsAccent() {
-  for (const get of [() => Services.wm.getMostRecentWindow("navigator:browser"), () => Services.appShell.hiddenDOMWindow]) {
+  for (const get of [
+    () => Services.wm.getMostRecentWindow("navigator:browser"),
+    () => Services.appShell.hiddenDOMWindow,
+  ]) {
     try {
       const win = get();
       const probe = win?.document?.createElementNS("http://www.w3.org/1999/xhtml", "div");
@@ -111,7 +124,11 @@ function windowsAccent() {
       win.document.documentElement.append(probe);
       const rgb = win.getComputedStyle(probe).color.match(/\d+/g);
       probe.remove();
-      if (rgb?.length >= 3) return `#${rgb.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+      if (rgb?.length >= 3)
+        return `#${rgb
+          .slice(0, 3)
+          .map((n) => Number(n).toString(16).padStart(2, "0"))
+          .join("")}`;
     } catch {}
   }
   return null;
@@ -179,8 +196,11 @@ export const Accent = {
     }
     const choice = this.choice();
     if (choice === DEFAULT) return;
-    const [light, dark] =
-      Object.hasOwn(PRESETS, choice) ? [PRESETS[choice].light, PRESETS[choice].dark] : choice === "windows" ? ["AccentColor", lighter("AccentColor")] : [choice, lighter(choice)];
+    const [light, dark] = Object.hasOwn(PRESETS, choice)
+      ? [PRESETS[choice].light, PRESETS[choice].dark]
+      : choice === "windows"
+        ? ["AccentColor", lighter("AccentColor")]
+        : [choice, lighter(choice)];
     const picked = Object.hasOwn(PRESETS, choice) ? null : choice === "windows" ? windowsAccent() : choice;
     const [onLight, onDark] = picked ? [onColor(picked), onColor(lighterHex(picked))] : [ON_LIGHT, ON_DARK];
     // (Not under a Windows contrast theme: its colours, there. The print

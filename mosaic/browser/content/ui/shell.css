@@ -47,9 +47,13 @@
    noTitleBarColor). Firefox takes acrylic off its menus then:
    -moz-windows-mica-popups is off. */
 @media (not (-moz-windows-mica)) or (not (-moz-windows-mica-popups)) or (prefers-reduced-transparency: reduce) {
-  :root { --backdrop: #eceef0; }
+  :root {
+    --backdrop: #eceef0;
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --backdrop: #202023; }
+    :root {
+      --backdrop: #202023;
+    }
   }
 }
 
@@ -58,7 +62,12 @@ body {
   flex-direction: column;
   background: var(--backdrop);
   color: var(--text);
-  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font:
+    13px/1.3 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
   user-select: none;
 }
 
@@ -78,7 +87,8 @@ body {
   height: var(--strip-height);
   padding-block: 0;
   padding-inline: var(--gutter) var(--window-controls);
-  -webkit-app-region: drag; -moz-window-dragging: drag;
+  -webkit-app-region: drag;
+  -moz-window-dragging: drag;
 }
 
 /* The workspace in front, before the tabs: a pill as they are, its name
@@ -101,17 +111,47 @@ body {
   color: var(--text);
   font: inherit;
   font-weight: 600;
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag;
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
   transition: background-color 120ms ease;
 }
-#workspace[hidden] { display: none; }
-#workspace:hover { background: var(--tab-tint-hover); }
-#workspace:active { background: var(--press); }
-#workspace:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-#workspace svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#workspace .mark { color: var(--accent); }
-#workspace .chevron { width: 14px; height: 14px; color: var(--muted); }
-#workspace .name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#workspace[hidden] {
+  display: none;
+}
+#workspace:hover {
+  background: var(--tab-tint-hover);
+}
+#workspace:active {
+  background: var(--press);
+}
+#workspace:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#workspace svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#workspace .mark {
+  color: var(--accent);
+}
+#workspace .chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+#workspace .name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 #tabs {
   position: relative;
@@ -124,7 +164,8 @@ body {
   /* Not part of the window's drag-to-move area, so dragged tabs can be
      dropped in the gaps between tabs too. The strip beyond the tabs still
      moves the window. */
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag;
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
   /* More tabs than fit at their narrowest: the row scrolls sideways (the
      mouse wheel too, shell.js) rather than running under the new tab and
      window buttons, fading out at an edge with tabs beyond it (the fades'
@@ -139,9 +180,13 @@ body {
     #000 calc(100% - var(--fade-right)),
     transparent 100%
   );
-  transition: --fade-left 160ms ease, --fade-right 160ms ease;
+  transition:
+    --fade-left 160ms ease,
+    --fade-right 160ms ease;
 }
-#tabs::-webkit-scrollbar { display: none; }
+#tabs::-webkit-scrollbar {
+  display: none;
+}
 
 /* A split's entry a dragged tab is held on: it opens in a moment (shell.js). */
 .tab.held {
@@ -151,10 +196,15 @@ body {
 /* While a right-click menu is open, none of the strip moves the window: a
    press there goes to Windows (to move it) instead of to the view covering
    the window to catch clicks outside the menu, and the menu stayed open. */
-body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no-drag; }
+body.menu-open #tabstrip {
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
+}
 /* Flying in from the pointer: solid like the ghost it replaces, so it isn't
    bare text before the selection's highlight catches up with it. */
-.tab.landing { background: var(--surface); }
+.tab.landing {
+  background: var(--surface);
+}
 
 .tab-slot {
   width: 220px;
@@ -167,13 +217,25 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
 .tab-slot.open {
   max-width: 220px;
 }
-.tab-slot.pinned { flex: none; width: 40px; }
-.tab-slot.pinned.open { max-width: 40px; }
+.tab-slot.pinned {
+  flex: none;
+  width: 40px;
+}
+.tab-slot.pinned.open {
+  max-width: 40px;
+}
 /* (One in a sandbox: about as wide as its mark makes it.) */
-.tab-slot.pinned.sandboxed { width: 64px; }
-.tab-slot.pinned.sandboxed.open { max-width: 64px; }
+.tab-slot.pinned.sandboxed {
+  width: 64px;
+}
+.tab-slot.pinned.sandboxed.open {
+  max-width: 64px;
+}
 /* (Among a tab group's tabs: tinted as they are.) */
-.tab-slot.grouped { background: color-mix(in srgb, var(--group) 18%, var(--tab-tint)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--group) 45%, transparent); }
+.tab-slot.grouped {
+  background: color-mix(in srgb, var(--group) 18%, var(--tab-tint));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--group) 45%, transparent);
+}
 
 /* A tab group: its label, a pill at its start in its colour (a dot, and its
    name), and its tabs tinted with that colour. Folded, its tabs close up
@@ -194,12 +256,23 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag;
-  transition: background-color 150ms ease, padding 300ms cubic-bezier(0.3, 0.8, 0.2, 1), opacity 150ms ease;
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
+  transition:
+    background-color 150ms ease,
+    padding 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
+    opacity 150ms ease;
 }
-.tab-group-label:hover { background: color-mix(in srgb, var(--group) 36%, var(--tab-tint-hover)); }
-.tab-group-label:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.tab-group-label.dragging { opacity: 0.4; }
+.tab-group-label:hover {
+  background: color-mix(in srgb, var(--group) 36%, var(--tab-tint-hover));
+}
+.tab-group-label:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tab-group-label.dragging {
+  opacity: 0.4;
+}
 .tab-group-label .dot {
   flex: none;
   width: 10px;
@@ -208,9 +281,17 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   background: var(--group);
   transition: transform 300ms cubic-bezier(0.3, 0.8, 0.2, 1);
 }
-.tab-group-label .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.tab-group-label.unnamed { padding-inline: 11px; }
-.tab-group-label.unnamed .name { display: none; }
+.tab-group-label .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-group-label.unnamed {
+  padding-inline: 11px;
+}
+.tab-group-label.unnamed .name {
+  display: none;
+}
 .tab-group-label .count {
   display: none;
   min-width: 18px;
@@ -225,14 +306,32 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   text-align: center;
   white-space: nowrap;
 }
-.tab-group-label.collapsed .count { display: inline-block; }
-.tab-group-label.collapsed .dot { display: none; }
-.tab-group-label.entering { overflow: hidden; animation: tab-enter 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.tab-group-label.leaving { overflow: hidden; pointer-events: none; }
-.tab-group-label.leaving-shrink { animation: tab-shrink 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-.tab-group-label.leaving-slide { animation: tab-slide-out 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-.tab.grouped:not(.focused) { background: color-mix(in srgb, var(--group) 15%, var(--tab-tint)); }
-.tab.grouped:hover:not(.focused) { background: color-mix(in srgb, var(--group) 24%, var(--tab-tint-hover)); }
+.tab-group-label.collapsed .count {
+  display: inline-block;
+}
+.tab-group-label.collapsed .dot {
+  display: none;
+}
+.tab-group-label.entering {
+  overflow: hidden;
+  animation: tab-enter 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tab-group-label.leaving {
+  overflow: hidden;
+  pointer-events: none;
+}
+.tab-group-label.leaving-shrink {
+  animation: tab-shrink 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.tab-group-label.leaving-slide {
+  animation: tab-slide-out 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.tab.grouped:not(.focused) {
+  background: color-mix(in srgb, var(--group) 15%, var(--tab-tint));
+}
+.tab.grouped:hover:not(.focused) {
+  background: color-mix(in srgb, var(--group) 24%, var(--tab-tint-hover));
+}
 /* (The selected one: its group's colour as a thin bar along its top.) */
 .tab.grouped.focused::before {
   content: "";
@@ -255,14 +354,17 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tab-slot { transition: none; }
+  .tab-slot {
+    transition: none;
+  }
 }
 
 #tabstrip .icon-button {
   width: 28px;
   height: 28px;
   margin-bottom: calc(var(--gutter) + 2px); /* centred on the tabs */
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag;
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
   white-space: nowrap;
 }
 
@@ -276,7 +378,8 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   inset-inline-end: var(--gutter);
   display: flex;
   gap: 2px;
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag;
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
 }
 .window-button {
   display: grid;
@@ -288,47 +391,109 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
-  transition: background-color 120ms ease, color 120ms ease, opacity 150ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    opacity 150ms ease;
 }
-.window-button svg { width: 16px; height: 16px; }
-.window-button:hover { background: var(--tab-tint-hover); }
-.window-button:active { background: var(--press); }
-.window-button.close:hover { background: var(--close-red); color: #fff; }
-.window-button.close:active { background: var(--close-red-press); color: #fff; }
-.window-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.window-button svg {
+  width: 16px;
+  height: 16px;
+}
+.window-button:hover {
+  background: var(--tab-tint-hover);
+}
+.window-button:active {
+  background: var(--press);
+}
+.window-button.close:hover {
+  background: var(--close-red);
+  color: #fff;
+}
+.window-button.close:active {
+  background: var(--close-red-press);
+  color: #fff;
+}
+.window-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 /* Buttons that join the window's own when there's something to show (a new
    version to restart into): in the accent, and the tabs make room for each
    (--window-controls). */
-.strip-action[hidden] { display: none; }
-.window-button.strip-action { color: var(--accent); }
+.strip-action[hidden] {
+  display: none;
+}
+.window-button.strip-action {
+  color: var(--accent);
+}
 /* A private or sandbox window's mark: in its colour, not a button. */
-#window-kind { color: var(--sandbox, var(--accent)); }
-#window-kind:hover { background: transparent; }
-#window-kind svg { width: 18px; height: 18px; }
+#window-kind {
+  color: var(--sandbox, var(--accent));
+}
+#window-kind:hover {
+  background: transparent;
+}
+#window-kind svg {
+  width: 18px;
+  height: 18px;
+}
 /* (shell.js widens --window-controls for each one showing.) */
 /* Media controls: three bars, moving up and down while something plays. */
-#media svg { stroke-width: 2; }
-#media .bar { transform-box: fill-box; transform-origin: bottom; }
-#media.playing .bar { animation: media-bar 900ms ease-in-out infinite alternate; }
-#media.playing .bar:nth-child(2) { animation-delay: -300ms; animation-duration: 700ms; }
-#media.playing .bar:nth-child(3) { animation-delay: -600ms; animation-duration: 800ms; }
-@keyframes media-bar { from { transform: scaleY(1); } to { transform: scaleY(0.35); } }
+#media svg {
+  stroke-width: 2;
+}
+#media .bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+#media.playing .bar {
+  animation: media-bar 900ms ease-in-out infinite alternate;
+}
+#media.playing .bar:nth-child(2) {
+  animation-delay: -300ms;
+  animation-duration: 700ms;
+}
+#media.playing .bar:nth-child(3) {
+  animation-delay: -600ms;
+  animation-duration: 800ms;
+}
+@keyframes media-bar {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.35);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  #media.playing .bar { animation: none; }
+  #media.playing .bar {
+    animation: none;
+  }
 }
 /* This profile's avatar: round, a ring round it as it's pointed at. */
 #profile:hover,
-#profile:active { background: transparent; }
+#profile:active {
+  background: transparent;
+}
 #profile .avatar {
   width: 24px;
   height: 24px;
   font-size: 12px;
   transition: box-shadow 120ms ease;
 }
-#profile:hover .avatar { box-shadow: 0 0 0 3px var(--tab-tint-hover); }
-#profile:active .avatar { box-shadow: 0 0 0 3px var(--press); }
-#profile:focus-visible { outline: none; }
-#profile:focus-visible .avatar { box-shadow: 0 0 0 2px var(--accent); }
+#profile:hover .avatar {
+  box-shadow: 0 0 0 3px var(--tab-tint-hover);
+}
+#profile:active .avatar {
+  box-shadow: 0 0 0 3px var(--press);
+}
+#profile:focus-visible {
+  outline: none;
+}
+#profile:focus-visible .avatar {
+  box-shadow: 0 0 0 2px var(--accent);
+}
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -341,11 +506,19 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   line-height: 1;
   user-select: none;
 }
-.avatar.picture { background: transparent; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.picture {
+  background: transparent;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 /* Downloads (bar.css): its ring's line, and its dot in the close button's red. */
-#downloads .ring circle { stroke-width: 2; }
+#downloads .ring circle {
+  stroke-width: 2;
+}
 #downloads .badge {
   background: var(--close-red);
 }
@@ -359,8 +532,12 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   align-items: center;
   gap: 2px;
 }
-.reorderable > button { touch-action: none; }
-.reorderable.reordering > button { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reorderable > button {
+  touch-action: none;
+}
+.reorderable.reordering > button {
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 .reorderable.reordering > button.lifted {
   position: relative;
   z-index: 1;
@@ -368,8 +545,12 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   background: var(--hover);
   box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
 }
-.reorderable.settling > button { transition: none; }
-.reorderable > button:not(.lifted) { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reorderable.settling > button {
+  transition: none;
+}
+.reorderable > button:not(.lifted) {
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
 /* Extensions' buttons pinned to the toolbar, before the buttons beside the
    address bar (the buttons themselves: .ext-pin in bar.css). */
@@ -379,12 +560,20 @@ body.menu-open #tabstrip { -webkit-app-region: no-drag; -moz-window-dragging: no
   align-items: center;
   gap: 2px;
 }
-#toolbar-extensions[hidden] { display: none; }
+#toolbar-extensions[hidden] {
+  display: none;
+}
 
 #win-maximize .restore,
-body.maximized #win-maximize .maximize { display: none; }
-body.maximized #win-maximize .restore { display: block; }
-body.inactive .window-button:not(:hover) { opacity: 0.45; }
+body.maximized #win-maximize .maximize {
+  display: none;
+}
+body.maximized #win-maximize .restore {
+  display: block;
+}
+body.inactive .window-button:not(:hover) {
+  opacity: 0.45;
+}
 
 /* Tabs sit --gutter below the top of the window and --gutter above the
    toolbar. Unselected ones are rounded pills tinted over the blurred window
@@ -404,7 +593,8 @@ body.inactive .window-button:not(:hover) { opacity: 0.45; }
   border-radius: var(--radius);
   background: var(--tab-tint);
   color: var(--muted);
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag;
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag;
   /* 300ms with the same curve as the highlight's slide (MOTION.select in
      shell.js), so the tab reaches down as the highlight arrives (the three
      in step: what's in the tab stays where it is meanwhile). */
@@ -412,11 +602,11 @@ body.inactive .window-button:not(:hover) { opacity: 0.45; }
     height 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
     margin-bottom 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
     padding-bottom 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
-    width 300ms cubic-bezier(0.3, 0.8, 0.2, 1), /* pinning and unpinning */
-    min-width 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
+    width 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
+    /* pinning and unpinning */ min-width 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
     margin-inline-end 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
-    margin-inline-start 300ms cubic-bezier(0.3, 0.8, 0.2, 1), /* folding into its group's label, and back */
-    padding-inline 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
+    margin-inline-start 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
+    /* folding into its group's label, and back */ padding-inline 300ms cubic-bezier(0.3, 0.8, 0.2, 1),
     background-color 150ms ease,
     opacity 150ms ease; /* dimming while it's dragged */
 }
@@ -424,13 +614,16 @@ body.inactive .window-button:not(:hover) { opacity: 0.45; }
    one, which reaches the toolbar, does; unseen. The selected one's own is
    cut off by #tabs.) */
 .tab::after {
-  content: '';
+  content: "";
   position: absolute;
   inset-inline: 0;
   top: 100%;
   height: var(--gutter);
 }
-.tab:hover:not(.focused) { background: var(--tab-tint-hover); color: var(--text); }
+.tab:hover:not(.focused) {
+  background: var(--tab-tint-hover);
+  color: var(--text);
+}
 
 /* The selected tab is drawn by #tab-highlight behind it (below), so the tab
    itself is clear. It also grows down into the gap with the highlight, to
@@ -496,7 +689,9 @@ body.split .tab.focused {
    its right in a right-to-left language), so that side runs straight down
    (and the toolbar's corner there is square). */
 #tab-highlight.first:dir(ltr)::before,
-#tab-highlight.first:dir(rtl)::after { opacity: 0; }
+#tab-highlight.first:dir(rtl)::after {
+  opacity: 0;
+}
 
 /* In a split there's no toolbar to join onto, so it's a pill like the tabs. */
 body.split #tab-highlight {
@@ -509,11 +704,15 @@ body.split #tab-highlight {
     border-radius 420ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 body.split #tab-highlight::before,
-body.split #tab-highlight::after { opacity: 0; }
+body.split #tab-highlight::after {
+  opacity: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
   #tab-highlight,
-  body.split #tab-highlight { transition: none; }
+  body.split #tab-highlight {
+    transition: none;
+  }
 }
 
 /* A tab opening, and the last one closing (.tab.entering, .tab.leaving-slide
@@ -532,7 +731,9 @@ body.split #tab-highlight::after { opacity: 0; }
   }
 }
 @keyframes tab-slide-out {
-  from { max-width: var(--from-width); }
+  from {
+    max-width: var(--from-width);
+  }
   to {
     opacity: 0;
     transform: translateX(calc(-28px * var(--dir)));
@@ -548,12 +749,16 @@ body.split #tab-highlight::after { opacity: 0; }
   width: 16px;
   height: 16px;
 }
-.tab.has-icon:not(.loading):not(.split) .favicon { display: block; }
+.tab.has-icon:not(.loading):not(.split) .favicon {
+  display: block;
+}
 
 /* A split is one entry; its icon is a miniature of the layout with the
    focused pane highlighted. It stays put while its pages load (each pane's
    bar has its own spinner), so it only changes when the layout does. */
-.tab .map { display: none; }
+.tab .map {
+  display: none;
+}
 .tab.split .map {
   display: block;
   flex: none;
@@ -562,10 +767,21 @@ body.split #tab-highlight::after { opacity: 0; }
   stroke: none;
   white-space: nowrap;
 }
-.tab .map rect { fill: currentColor; opacity: 0.4; }
-.tab .map rect.focused { fill: var(--accent); opacity: 1; }
-.tab .map rect.sandboxed { fill: var(--sandbox); opacity: 0.85; }
-.tab .map rect.sandboxed.focused { opacity: 1; }
+.tab .map rect {
+  fill: currentColor;
+  opacity: 0.4;
+}
+.tab .map rect.focused {
+  fill: var(--accent);
+  opacity: 1;
+}
+.tab .map rect.sandboxed {
+  fill: var(--sandbox);
+  opacity: 0.85;
+}
+.tab .map rect.sandboxed.focused {
+  opacity: 1;
+}
 
 /* A tab in a sandbox (sign-ins of its own): its mark before the title, a
    box (or a private tab's mask) and its number, in its colour
@@ -599,33 +815,54 @@ body.split #tab-highlight::after { opacity: 0; }
 .tab .title {
   mask-image: linear-gradient(to right, #000 85%, transparent);
 }
-.tab .title:dir(rtl) { mask-image: linear-gradient(to left, #000 85%, transparent); }
+.tab .title:dir(rtl) {
+  mask-image: linear-gradient(to left, #000 85%, transparent);
+}
 
 .tab .close {
   width: 20px;
   height: 20px;
 }
-.tab .close svg { width: 12px; height: 12px; stroke-width: 2; }
-.tab:hover .close, .tab.focused .close, .tab:focus-visible .close { opacity: 0.8; }
-.tab .close:hover { background: var(--press); opacity: 1; }
+.tab .close svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.tab:hover .close,
+.tab.focused .close,
+.tab:focus-visible .close {
+  opacity: 0.8;
+}
+.tab .close:hover {
+  background: var(--press);
+  opacity: 1;
+}
 
 .tab .audio {
   width: 20px;
   height: 20px;
-  -webkit-app-region: no-drag; -moz-window-dragging: no-drag; /* clickable on the lone tab too */
+  -webkit-app-region: no-drag;
+  -moz-window-dragging: no-drag; /* clickable on the lone tab too */
 }
-.tab .audio svg { width: 14px; height: 14px; }
+.tab .audio svg {
+  width: 14px;
+  height: 14px;
+}
 
 /* A sleeping tab (its page closed to save memory) is faded. */
 .tab.asleep .favicon,
 .tab.asleep .globe,
 .tab.asleep .map,
-.tab.asleep .title { opacity: 0.5; }
+.tab.asleep .title {
+  opacity: 0.5;
+}
 /* Hibernating (frozen, its memory on disk) is a lighter rest. */
 .tab.hibernating .favicon,
 .tab.hibernating .globe,
 .tab.hibernating .map,
-.tab.hibernating .title { opacity: 0.7; }
+.tab.hibernating .title {
+  opacity: 0.7;
+}
 
 /* Pinned entries come first and show just their icon. A page without an
    icon of its own gets a globe. */
@@ -636,7 +873,9 @@ body.split #tab-highlight::after { opacity: 0; }
   height: 16px;
   white-space: nowrap;
 }
-.tab.pinned:not(.has-icon):not(.split):not(.loading) .globe { display: block; }
+.tab.pinned:not(.has-icon):not(.split):not(.loading) .globe {
+  display: block;
+}
 .tab.pinned {
   flex: none;
   justify-content: center;
@@ -652,7 +891,9 @@ body.split #tab-highlight::after { opacity: 0; }
   padding-inline: 8px;
 }
 .tab.pinned .title,
-.tab.pinned .close { display: none; }
+.tab.pinned .close {
+  display: none;
+}
 /* Its sound icon becomes a small badge in the corner. */
 .tab.pinned .audio {
   position: absolute;
@@ -664,9 +905,14 @@ body.split #tab-highlight::after { opacity: 0; }
   background: var(--surface);
   white-space: nowrap;
 }
-.tab.pinned .audio svg { width: 11px; height: 11px; }
+.tab.pinned .audio svg {
+  width: 11px;
+  height: 11px;
+}
 /* A little more room between the pinned ones and the rest. */
-.tab.last-pinned { margin-inline-end: 6px; }
+.tab.last-pinned {
+  margin-inline-end: 6px;
+}
 
 /* ---- A pop-up ---- */
 
@@ -685,11 +931,19 @@ body.popup #bookmark,
 body.popup #clear-address,
 body.popup #reader,
 body.popup #translate,
-body.popup #address-end .ext-pin { display: none !important; }
+body.popup #address-end .ext-pin {
+  display: none !important;
+}
 /* (No engine to choose for an address not to be typed in: only its site's button.) */
-body.popup #address-form:not(.site) #engine { visibility: hidden; }
-body.popup #address { pointer-events: none; }
-body.popup #address-form { cursor: default; }
+body.popup #address-form:not(.site) #engine {
+  visibility: hidden;
+}
+body.popup #address {
+  pointer-events: none;
+}
+body.popup #address-form {
+  cursor: default;
+}
 
 /* ---- The welcome tour ---- */
 
@@ -700,20 +954,31 @@ body.popup #address-form { cursor: default; }
 body.touring #new-tab,
 body.touring #toolbar > *,
 body.touring #bookmarks-bar > *,
-body.touring .tab .close { visibility: hidden; }
+body.touring .tab .close {
+  visibility: hidden;
+}
 body.toured #new-tab,
 body.toured #toolbar > *,
 body.toured #bookmarks-bar > *,
-body.toured .tab .close { animation: toured 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-body.toured #toolbar > :nth-child(n + 4) { animation-delay: 80ms; }
+body.toured .tab .close {
+  animation: toured 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+body.toured #toolbar > :nth-child(n + 4) {
+  animation-delay: 80ms;
+}
 @keyframes toured {
-  from { opacity: 0; transform: translateY(-4px); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   body.toured #new-tab,
   body.toured #toolbar > *,
   body.toured #bookmarks-bar > *,
-  body.toured .tab .close { animation: none; }
+  body.toured .tab .close {
+    animation: none;
+  }
 }
 
 /* ---- Toolbar ---- */
@@ -730,7 +995,9 @@ body.toured #toolbar > :nth-child(n + 4) { animation-delay: 80ms; }
   background: var(--surface);
 }
 /* The first tab joins the toolbar's corner, so that corner stays square. */
-body.first-tab-active #toolbar { border-start-start-radius: 0; }
+body.first-tab-active #toolbar {
+  border-start-start-radius: 0;
+}
 
 /* In a split each pane has its own bar, so the toolbar isn't needed. It
    doesn't move: the pages slide up over it (the main process moves them,
@@ -740,15 +1007,15 @@ body.first-tab-active #toolbar { border-start-start-radius: 0; }
    in. */
 #toolbar {
   transition:
-    border-start-start-radius 300ms ease, /* keeps pace with the sliding tab highlight */
-    opacity 280ms ease-out; /* as long as the page takes to uncover it */
+    border-start-start-radius 300ms ease,
+    /* keeps pace with the sliding tab highlight */ opacity 280ms ease-out; /* as long as the page takes to uncover it */
 }
 body.split #toolbar {
   visibility: hidden;
   opacity: 0;
   transition:
-    opacity 300ms ease-out, /* gone a little before the pages have covered it */
-    visibility 0s linear 420ms; /* once they have */
+    opacity 300ms ease-out,
+    /* gone a little before the pages have covered it */ visibility 0s linear 420ms; /* once they have */
 }
 
 /* ---- Bookmarks bar ---- */
@@ -767,7 +1034,9 @@ body.split #toolbar {
   background: var(--surface);
   transition: opacity 280ms ease-out;
 }
-#bookmarks-bar[hidden] { display: none; }
+#bookmarks-bar[hidden] {
+  display: none;
+}
 body.split #bookmarks-bar {
   visibility: hidden;
   opacity: 0;
@@ -798,19 +1067,49 @@ body.split #bookmarks-bar {
   font: inherit;
   font-size: 12.5px;
   white-space: nowrap;
-  transition: background-color 120ms ease, opacity 150ms ease;
+  transition:
+    background-color 120ms ease,
+    opacity 150ms ease;
 }
-.bm[hidden], .bm-separator[hidden] { display: none; }
-.bm:hover { background: var(--hover); }
-.bm:active { background: var(--press); }
-.bm:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.bm img, .bm svg { flex: none; width: 16px; height: 16px; }
-.bm svg { color: var(--muted); stroke-width: 1.4; }
-.bm-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bm[hidden],
+.bm-separator[hidden] {
+  display: none;
+}
+.bm:hover {
+  background: var(--hover);
+}
+.bm:active {
+  background: var(--press);
+}
+.bm:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.bm img,
+.bm svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.bm svg {
+  color: var(--muted);
+  stroke-width: 1.4;
+}
+.bm-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* (One with no name: its site's icon alone.) */
-.bm.unnamed { padding: 0 5px; }
-.bm.unnamed .bm-label { display: none; }
-#bookmarks-more { padding: 0 5px; }
+.bm.unnamed {
+  padding: 0 5px;
+}
+.bm.unnamed .bm-label {
+  display: none;
+}
+#bookmarks-more {
+  padding: 0 5px;
+}
 .bm-separator {
   flex: none;
   width: 1px;
@@ -830,10 +1129,22 @@ body.split #bookmarks-bar {
 }
 /* Dragged along it: where it would go, a line at that side of the one
    there (the way the bar runs), or the folder it would go into, ringed. */
-.bm.dragging { opacity: 0.4; }
-.bm.drop-before, .bm-separator.drop-before { box-shadow: calc(-2px * var(--dir)) 0 0 var(--accent); }
-.bm.drop-after, .bm-separator.drop-after { box-shadow: calc(2px * var(--dir)) 0 0 var(--accent); }
-.bm.drop-into { background: var(--hover); outline: 2px solid var(--accent); outline-offset: -2px; }
+.bm.dragging {
+  opacity: 0.4;
+}
+.bm.drop-before,
+.bm-separator.drop-before {
+  box-shadow: calc(-2px * var(--dir)) 0 0 var(--accent);
+}
+.bm.drop-after,
+.bm-separator.drop-after {
+  box-shadow: calc(2px * var(--dir)) 0 0 var(--accent);
+}
+.bm.drop-into {
+  background: var(--hover);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 #address-form {
   margin: 0 6px;
@@ -863,7 +1174,10 @@ body.split #bookmarks-bar {
    "https://" or "www.". The field's own text is still there, unseen, for
    clicking into. Its padding makes room for what's at either end (--lead,
    measured in shell.js; --trail). */
-#address { padding-inline-start: var(--lead, 44px); padding-inline-end: var(--trail, 34px); }
+#address {
+  padding-inline-start: var(--lead, 44px);
+  padding-inline-end: var(--trail, 34px);
+}
 
 #address-display {
   padding-inline: var(--lead, 44px) var(--trail, 34px);
@@ -871,8 +1185,13 @@ body.split #bookmarks-bar {
   line-height: 32px;
 }
 
-#address-form.site #engine { gap: 5px; padding: 0 6px; }
-#engine .site-label { font-size: 12px; }
+#address-form.site #engine {
+  gap: 5px;
+  padding: 0 6px;
+}
+#engine .site-label {
+  font-size: 12px;
+}
 
 #address-end {
   inset-inline-end: 30px;
@@ -883,21 +1202,39 @@ body.split #bookmarks-bar {
 /* The sidebar's button, while it's open; its icon's bar on the sidebar's
    side. (And the same in a split's corner: #split-sidebar.) */
 #sidebar.on,
-#split-sidebar.on { color: var(--accent); }
-#sidebar[hidden] { display: none; }
+#split-sidebar.on {
+  color: var(--accent);
+}
+#sidebar[hidden] {
+  display: none;
+}
 #sidebar .toward-left,
 #sidebar.left .toward-right,
 #split-sidebar .toward-left,
-#split-sidebar.left .toward-right { display: none; }
+#split-sidebar.left .toward-right {
+  display: none;
+}
 #sidebar.left .toward-left,
-#split-sidebar.left .toward-left { display: block; }
-#popups-blocked { width: 24px; }
+#split-sidebar.left .toward-left {
+  display: block;
+}
+#popups-blocked {
+  width: 24px;
+}
 #reader,
-#translate { width: 24px; }
+#translate {
+  width: 24px;
+}
 #reader svg,
-#translate svg { width: 15px; height: 15px; }
+#translate svg {
+  width: 15px;
+  height: 15px;
+}
 /* The tab's sandbox, while it's in one. */
-.tab .sandbox .sandbox-icon { width: 10px; height: 10px; }
+.tab .sandbox .sandbox-icon {
+  width: 10px;
+  height: 10px;
+}
 
 /* ---- Panes: the pages themselves are native views drawn on top of this ---- */
 
@@ -914,7 +1251,9 @@ body.split #bookmarks-bar {
   border-radius: 0 0 var(--radius) var(--radius);
   background: var(--surface);
 }
-#panes.split { background: transparent; }
+#panes.split {
+  background: transparent;
+}
 
 /* Behind each pane of a split: its rounded card and outline (the accent for
    the focused pane, faint for the others). The card colour fills the page's
@@ -924,7 +1263,9 @@ body.split #bookmarks-bar {
    move with them. */
 .pane-frame,
 .divider,
-#split-sidebar { translate: 0 var(--slide, 0px); }
+#split-sidebar {
+  translate: 0 var(--slide, 0px);
+}
 
 .pane-frame {
   --edge: var(--pane-edge); /* its outline's colour */
@@ -935,13 +1276,23 @@ body.split #bookmarks-bar {
   background-clip: padding-box;
   transition: border-color 300ms ease;
 }
-.pane-frame.focused { --edge: var(--accent); }
-.pane-frame[hidden] { display: none; } /* (all under the sidebar) */
-.pane-frame.leaving { pointer-events: none; } /* (its pane's closed: only its outline fading out) */
+.pane-frame.focused {
+  --edge: var(--accent);
+}
+.pane-frame[hidden] {
+  display: none;
+} /* (all under the sidebar) */
+.pane-frame.leaving {
+  pointer-events: none;
+} /* (its pane's closed: only its outline fading out) */
 /* A pane showing a sandboxed tab: its outline in the sandbox's colour,
    fainter while another pane's focused. */
-.pane-frame.sandboxed { --edge: color-mix(in srgb, var(--sandbox) 55%, transparent); }
-.pane-frame.sandboxed.focused { --edge: var(--sandbox); }
+.pane-frame.sandboxed {
+  --edge: color-mix(in srgb, var(--sandbox) 55%, transparent);
+}
+.pane-frame.sandboxed.focused {
+  --edge: var(--sandbox);
+}
 
 /* The pane at the split's top corner on the sidebar's side bends round the
    sidebar's button there (#split-sidebar): its card and outline drawn
@@ -960,8 +1311,12 @@ body.split #bookmarks-bar {
   pointer-events: none;
   display: none;
 }
-.pane-frame.notched .pane-outline { display: block; }
-.pane-outline .card { fill: var(--surface); }
+.pane-frame.notched .pane-outline {
+  display: block;
+}
+.pane-outline .card {
+  fill: var(--surface);
+}
 .pane-outline .edge {
   fill: none;
   stroke: var(--edge);
@@ -972,7 +1327,9 @@ body.split #bookmarks-bar {
   position: absolute;
   z-index: 1;
 }
-#split-sidebar[hidden] { display: none; }
+#split-sidebar[hidden] {
+  display: none;
+}
 
 /* Loading: two streaks of light travel round the pane's 2px border, tracing
    its rounded shape at a steady speed, over a faint track. Drawn as an SVG
@@ -995,16 +1352,23 @@ body.split #bookmarks-bar {
   opacity: 0;
   transition: opacity 300ms ease;
 }
-.pane-frame.loading .ring-strip { opacity: 1; }
+.pane-frame.loading .ring-strip {
+  opacity: 1;
+}
 /* A focused pane's outline dims while loading so the streaks stand out. */
-.pane-frame.loading.focused { --edge: var(--accent-soft); }
+.pane-frame.loading.focused {
+  --edge: var(--accent-soft);
+}
 
 /* (Its path traced by ui/shell.js, round the pane's shape: placeFrames.) */
 .ring-strip path {
   fill: none;
   stroke-width: 2px;
 }
-.ring-track { stroke: var(--accent-soft); opacity: 0.5; }
+.ring-track {
+  stroke: var(--accent-soft);
+  opacity: 0.5;
+}
 /* The streaks, and their glow: the same streaks wider and fainter, twice,
    under them (no filter: see above). */
 .ring-flow,
@@ -1014,10 +1378,22 @@ body.split #bookmarks-bar {
   stroke-dasharray: 18 32; /* two streaks, half the border apart (pathLength 100) */
   animation: ring-flow 1.6s linear infinite paused;
 }
-:is(.ring-strip, .tab-ring) .ring-glow { stroke-width: 6px; stroke-opacity: 0.22; }
-:is(.ring-strip, .tab-ring) .ring-glow.wide { stroke-width: 10px; stroke-opacity: 0.1; }
-.pane-frame.loading :is(.ring-flow, .ring-glow) { animation-play-state: running; }
-@keyframes ring-flow { to { stroke-dashoffset: -50; } }
+:is(.ring-strip, .tab-ring) .ring-glow {
+  stroke-width: 6px;
+  stroke-opacity: 0.22;
+}
+:is(.ring-strip, .tab-ring) .ring-glow.wide {
+  stroke-width: 10px;
+  stroke-opacity: 0.1;
+}
+.pane-frame.loading :is(.ring-flow, .ring-glow) {
+  animation-play-state: running;
+}
+@keyframes ring-flow {
+  to {
+    stroke-dashoffset: -50;
+  }
+}
 
 /* The same for a single tab, round the outline of the selected tab, toolbar
    and page as one shape. The path runs just outside that shape (the page
@@ -1028,15 +1404,21 @@ body.split #bookmarks-bar {
   pointer-events: none;
   z-index: 2;
 }
-body.page-loading:not(.split) #card-ring .ring-strip { opacity: 1; }
+body.page-loading:not(.split) #card-ring .ring-strip {
+  opacity: 1;
+}
 /* A much longer outline than a pane's: shorter streaks, a slower lap. */
 #card-ring :is(.ring-flow, .ring-glow) {
   stroke-dasharray: 9 41;
   animation-duration: 2.6s;
 }
-body.page-loading:not(.split) #card-ring :is(.ring-flow, .ring-glow) { animation-play-state: running; }
+body.page-loading:not(.split) #card-ring :is(.ring-flow, .ring-glow) {
+  animation-play-state: running;
+}
 @media (prefers-reduced-motion: reduce) {
-  #card-ring :is(.ring-flow, .ring-glow) { animation-duration: 10s; }
+  #card-ring :is(.ring-flow, .ring-glow) {
+    animation-duration: 10s;
+  }
 }
 
 /* And round a tab in the strip that's loading in the background (the
@@ -1052,7 +1434,9 @@ body.page-loading:not(.split) #card-ring :is(.ring-flow, .ring-glow) { animation
   transition: opacity 300ms ease;
   white-space: nowrap;
 }
-.tab.loading:not(.focused) .tab-ring { opacity: 1; }
+.tab.loading:not(.focused) .tab-ring {
+  opacity: 1;
+}
 .tab-ring rect {
   x: 1px;
   y: 1px;
@@ -1062,19 +1446,27 @@ body.page-loading:not(.split) #card-ring :is(.ring-flow, .ring-glow) { animation
   fill: none;
   stroke-width: 2px;
 }
-.tab.loading:not(.focused) :is(.ring-flow, .ring-glow) { animation-play-state: running; }
+.tab.loading:not(.focused) :is(.ring-flow, .ring-glow) {
+  animation-play-state: running;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ring-flow,
-  .ring-glow { animation-duration: 6s; }
+  .ring-glow {
+    animation-duration: 6s;
+  }
 }
 
 .divider {
   position: absolute;
   z-index: 1;
 }
-.divider.row { cursor: col-resize; }
-.divider.column { cursor: row-resize; }
+.divider.row {
+  cursor: col-resize;
+}
+.divider.column {
+  cursor: row-resize;
+}
 .divider::after {
   content: "";
   position: absolute;
@@ -1084,23 +1476,41 @@ body.page-loading:not(.split) #card-ring :is(.ring-flow, .ring-glow) { animation
   background: transparent;
   transition: background 0.12s;
 }
-.divider.row::after { width: 2px; }
-.divider.column::after { height: 2px; }
+.divider.row::after {
+  width: 2px;
+}
+.divider.column::after {
+  height: 2px;
+}
 .divider:hover::after,
-.divider.dragging::after { background: var(--accent); }
+.divider.dragging::after {
+  background: var(--accent);
+}
 
-body.resizing-row { cursor: col-resize; }
-body.resizing-column { cursor: row-resize; }
+body.resizing-row {
+  cursor: col-resize;
+}
+body.resizing-column {
+  cursor: row-resize;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .tab.loading .spinner { animation-duration: 3s; }
+  .tab.loading .spinner {
+    animation-duration: 3s;
+  }
 }
 
 /* macOS: the system's window buttons (traffic lights) sit at the start of the
    strip, so ours go and the tabs start after theirs. */
-html.mac #tabstrip { padding-inline-start: 80px; }
-html.mac .window-button:not(.strip-action) { display: none; }
-html.mac:has(body.fullscreen) #tabstrip { padding-inline-start: var(--gutter); }
+html.mac #tabstrip {
+  padding-inline-start: 80px;
+}
+html.mac .window-button:not(.strip-action) {
+  display: none;
+}
+html.mac:has(body.fullscreen) #tabstrip {
+  padding-inline-start: var(--gutter);
+}
 
 /* ---- A Windows contrast theme ---- */
 
@@ -1113,10 +1523,20 @@ html.mac:has(body.fullscreen) #tabstrip { padding-inline-start: var(--gutter); }
     --close-red: Highlight;
     --close-red-press: Highlight;
   }
-  .tab, .tab-group-label { box-shadow: inset 0 0 0 1px CanvasText; }
-  .tab.focused { box-shadow: inset 0 0 0 2px Highlight; }
-  :is(button, .tab, .tab-group-label):hover:not(:disabled, :focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
-  .window-button.close:is(:hover, :active) { color: HighlightText; }
+  .tab,
+  .tab-group-label {
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+  .tab.focused {
+    box-shadow: inset 0 0 0 2px Highlight;
+  }
+  :is(button, .tab, .tab-group-label):hover:not(:disabled, :focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .window-button.close:is(:hover, :active) {
+    color: HighlightText;
+  }
 }
 
 /* While a tab's dragged here (ui/tab-drag.js: tab-moving), the loading rings
@@ -1124,5 +1544,9 @@ html.mac:has(body.fullscreen) #tabstrip { padding-inline-start: var(--gutter); }
    drag needs. The one round the selected tab and its page is hidden: its path
    goes with the tab, and would be drawn again on each of them (shell.js:
    traceCardRing). */
-:root.tab-moving :is(.ring-flow, .ring-glow) { animation-play-state: paused !important; }
-:root.tab-moving #card-ring { visibility: hidden; }
+:root.tab-moving :is(.ring-flow, .ring-glow) {
+  animation-play-state: paused !important;
+}
+:root.tab-moving #card-ring {
+  visibility: hidden;
+}

@@ -39,19 +39,25 @@ const RUN = {
   "reopen-closed-tab": (shell) => shell.reopenClosedTab(),
   // What was closed lately, and saved sessions (sessions.mjs): on the history page.
   "recently-closed": (shell) => shell.openHistoryPage?.("closed"),
-  "save-session": (shell) => shell.askToSaveSession().catch((error) => console.error("Mosaic Browser: saving a session", error)),
+  "save-session": (shell) =>
+    shell.askToSaveSession().catch((error) => console.error("Mosaic Browser: saving a session", error)),
   sessions: (shell) => shell.openHistoryPage?.("sessions"),
   // Workspaces (workspaces.mjs)
-  "new-workspace": (shell) => shell.askForNewWorkspace().catch((error) => console.error("Mosaic Browser: a new workspace", error)),
+  "new-workspace": (shell) =>
+    shell.askForNewWorkspace().catch((error) => console.error("Mosaic Browser: a new workspace", error)),
   "next-workspace": (shell) => shell.cycleWorkspace(1),
   "previous-workspace": (shell) => shell.cycleWorkspace(-1),
-  "rename-workspace": (shell) => shell.askToRenameWorkspace().catch((error) => console.error("Mosaic Browser: renaming a workspace", error)),
-  "delete-workspace": (shell) => shell.askToDeleteWorkspace().catch((error) => console.error("Mosaic Browser: deleting a workspace", error)),
+  "rename-workspace": (shell) =>
+    shell.askToRenameWorkspace().catch((error) => console.error("Mosaic Browser: renaming a workspace", error)),
+  "delete-workspace": (shell) =>
+    shell.askToDeleteWorkspace().catch((error) => console.error("Mosaic Browser: deleting a workspace", error)),
   "next-tab": (shell) => shell.cycleGroup(1),
   "previous-tab": (shell) => shell.cycleGroup(-1),
   // Ctrl+1 to 8: the strip's first eight entries (a tab, or a split); Ctrl+9
   // its last, as in Chrome.
-  ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`select-tab-${i + 1}`, (shell) => shell.selectStripEntry(i)])),
+  ...Object.fromEntries(
+    Array.from({ length: 8 }, (_, i) => [`select-tab-${i + 1}`, (shell) => shell.selectStripEntry(i)]),
+  ),
   "select-last-tab": (shell) => shell.selectStripEntry(-1),
   // Tools (tools.mjs): a screenshot, reader view, translating, the page's
   // source, the task manager; and bookmarks to and from a file.
@@ -73,7 +79,9 @@ const RUN = {
     if (!browser) return undefined;
     const url = shell.urlOf(tab);
     if (isPage(url, ERROR_URL) || isPage(url, BLOCKED_URL)) return shell.reloadTab(tab);
-    return browser.reloadWithFlags(Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_PROXY | Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE);
+    return browser.reloadWithFlags(
+      Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_PROXY | Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE,
+    );
   },
   stop: (_shell, { browser }) => browser?.stop(),
   find: (shell) => shell.openFind?.(),
@@ -123,8 +131,16 @@ const RUN = {
   "close-pane": (shell) => shell.askToClosePane(),
   // Sandboxes (modules/Sandboxes.sys.mjs), for the tab in front, as its menu
   // has them.
-  "sandbox-tab": (shell, { tab }) => tab && !shell.sandboxOf(tab) && shell.sandboxTab(tab).catch((error) => console.error("Mosaic Browser: sandboxing a tab", error)),
-  "private-tab": (shell, { tab }) => tab && !shell.sandboxOf(tab) && shell.sandboxTab(tab, { isPrivate: true }).catch((error) => console.error("Mosaic Browser: making a tab private", error)),
+  "sandbox-tab": (shell, { tab }) =>
+    tab &&
+    !shell.sandboxOf(tab) &&
+    shell.sandboxTab(tab).catch((error) => console.error("Mosaic Browser: sandboxing a tab", error)),
+  "private-tab": (shell, { tab }) =>
+    tab &&
+    !shell.sandboxOf(tab) &&
+    shell
+      .sandboxTab(tab, { isPrivate: true })
+      .catch((error) => console.error("Mosaic Browser: making a tab private", error)),
   "sandbox-beside": (shell, { tab }) => tab && shell.sandboxBeside(tab),
   "private-beside": (shell, { tab }) => tab && shell.sandboxBeside(tab, { isPrivate: true }),
   "tor-beside": (shell, { tab }) => tab && shell.sandboxBeside(tab, { tor: true }),
@@ -136,7 +152,8 @@ const RUN = {
   "delete-kept-sandbox": (shell, { tab }) => tab && shell.askToDeleteKept?.(tab.gtab.userContextId),
   // A new tab (at the end of the strip) in a sandbox of its own: private,
   // private with Tor (modules/Tor.sys.mjs), or not.
-  "new-private-tab": (shell) => shell.newTopTab({ userContextId: Mosaic.sandboxes.create({ isPrivate: true }).userContextId }),
+  "new-private-tab": (shell) =>
+    shell.newTopTab({ userContextId: Mosaic.sandboxes.create({ isPrivate: true }).userContextId }),
   "new-tor-tab": (shell) => shell.newTopTab({ userContextId: Mosaic.sandboxes.create({ tor: true }).userContextId }),
   "new-sandbox-tab": (shell) => shell.newTopTab({ userContextId: Mosaic.sandboxes.create().userContextId }),
   "new-window": (shell) => shell.window.OpenBrowserWindow?.(),
@@ -158,7 +175,8 @@ const RUN = {
     return group?.layout.isSplit && shell.toggleSticky?.(group.layout.focusedPaneId);
   },
   // (The strip knows where the split button is, so it opens the picker.)
-  "snap-layouts": (shell) => shell.activeGroup() && !shell.activeGroup().layout.isSplit && shell.shellView.webContents.send("shell:open-snap"),
+  "snap-layouts": (shell) =>
+    shell.activeGroup() && !shell.activeGroup().layout.isSplit && shell.shellView.webContents.send("shell:open-snap"),
   // Settings, from the palette
   "toggle-scrollable-tabs": (shell) => {
     toggle(shell, "scrollableTabs", false);
@@ -332,12 +350,38 @@ const RESERVED = new Set([
 // frames with before any key of ours is looked at, unless it's reserved.
 const RESERVED_KEYS = new Set(["Ctrl+Shift+P", "F6"]);
 // What a page in the sidebar has done to it, with the keyboard in it.
-const SIDEBAR_PAGE_COMMANDS = new Set(["back", "forward", "reload", "hard-reload", "stop", "zoom-in", "zoom-out", "zoom-reset", "print", "bookmark-page"]);
+const SIDEBAR_PAGE_COMMANDS = new Set([
+  "back",
+  "forward",
+  "reload",
+  "hard-reload",
+  "stop",
+  "zoom-in",
+  "zoom-out",
+  "zoom-reset",
+  "print",
+  "bookmark-page",
+]);
 // Those for the page a link's peek is over, or for its tab as it is
 // (peek.mjs): done with the card up they'd be done unseen under it, so it's
 // put away first. Any other (another tab or window, one of our pages, a
 // setting) leaves the card with its tab.
-const UNDER_PEEK_COMMANDS = new Set(["focus-address", "find", "find-next", "find-previous", "devtools", "screenshot", "reader-view", "translate-page", "block-element", "video-in-pane", "focus-prompt", "new-tor-circuit", "sandbox-tab", "private-tab"]);
+const UNDER_PEEK_COMMANDS = new Set([
+  "focus-address",
+  "find",
+  "find-next",
+  "find-previous",
+  "devtools",
+  "screenshot",
+  "reader-view",
+  "translate-page",
+  "block-element",
+  "video-in-pane",
+  "focus-prompt",
+  "new-tor-circuit",
+  "sandbox-tab",
+  "private-tab",
+]);
 // How core/commands.js names keys that aren't letters or digits, as XUL keys name them.
 const KEYCODES = {
   ArrowLeft: "VK_LEFT",
@@ -506,7 +550,12 @@ export const part = {
     const keydown = gBrowser.on_keydown;
     gBrowser.on_keydown = function (event) {
       const action = ShortcutUtils.getSystemActionForEvent(event);
-      if (action === ShortcutUtils.MOVE_TAB_BACKWARD || action === ShortcutUtils.MOVE_TAB_FORWARD || action === ShortcutUtils.CLOSE_TAB) return;
+      if (
+        action === ShortcutUtils.MOVE_TAB_BACKWARD ||
+        action === ShortcutUtils.MOVE_TAB_FORWARD ||
+        action === ShortcutUtils.CLOSE_TAB
+      )
+        return;
       keydown.call(this, event);
     };
     // (Nor does Firefox's tab box take Ctrl+Tab and Ctrl+PageUp/Down first,
@@ -517,7 +566,12 @@ export const part = {
       const handle = tabbox.handleEvent;
       tabbox.handleEvent = function (event) {
         const action = ShortcutUtils.getSystemActionForEvent(event);
-        if (action === ShortcutUtils.CYCLE_TABS || action === ShortcutUtils.NEXT_TAB || action === ShortcutUtils.PREVIOUS_TAB) return;
+        if (
+          action === ShortcutUtils.CYCLE_TABS ||
+          action === ShortcutUtils.NEXT_TAB ||
+          action === ShortcutUtils.PREVIOUS_TAB
+        )
+          return;
         handle.call(this, event);
       };
     }
@@ -646,7 +700,8 @@ export const part = {
     // F6 (a key with no Ctrl or Alt) in an address bar: back to the page, as
     // in other browsers and apps, so pressed again and again it goes between
     // the two. (Ctrl+L there selects the address again.)
-    if (command.id === "focus-address" && !/(^|\+)(Ctrl|Alt|Cmd)\+/.test(combo) && this.addressHasKeyboard()) return this.focusPage();
+    if (command.id === "focus-address" && !/(^|\+)(Ctrl|Alt|Cmd)\+/.test(combo) && this.addressHasKeyboard())
+      return this.focusPage();
     // Esc first cancels a tab drag (moving.mjs) and the like.
     this.runCommand(command.id);
   },

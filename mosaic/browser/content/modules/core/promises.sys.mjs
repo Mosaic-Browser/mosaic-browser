@@ -4,7 +4,7 @@
  * the browser fetches for itself. Nothing imports it at present.
  */
 
-import { setTimeout, clearTimeout } from 'resource://gre/modules/Timer.sys.mjs';
+import { setTimeout, clearTimeout } from "resource://gre/modules/Timer.sys.mjs";
 /**
  * What a promise gives, or (after `ms`) an error saying it took too long: for
  * what the browser fetches for itself (lists, signatures), which mustn't
@@ -19,7 +19,7 @@ function withTimeout(promise, ms) {
   return Promise.race([
     promise,
     new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('timed out')), ms);
+      timer = setTimeout(() => reject(new Error("timed out")), ms);
     }),
   ]).finally(() => clearTimeout(timer));
 }

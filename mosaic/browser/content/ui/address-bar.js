@@ -109,7 +109,8 @@ const AddressBar = {
     // Reader view's button, while the page can be read so (or is); and
     // translating's, while it's in another language than the user's (or
     // translated): its menu.
-    for (const button of [readerButton, translateButton]) button?.addEventListener('mousedown', (e) => e.preventDefault());
+    for (const button of [readerButton, translateButton])
+      button?.addEventListener('mousedown', (e) => e.preventDefault());
     readerButton?.addEventListener('click', () => api.toggleReader());
     translateButton?.addEventListener('click', () => api.openTranslateMenu(box(translateButton)));
     starButton?.addEventListener('mousedown', (e) => e.preventDefault());
@@ -139,14 +140,21 @@ const AddressBar = {
       form.classList.toggle('site', Boolean(security));
       if (security) {
         form.dataset.security = security;
-        engineButton.querySelector('.site-label').textContent = t(security === 'dangerous' ? 'shell-address-dangerous' : 'shell-address-not-secure');
+        engineButton.querySelector('.site-label').textContent = t(
+          security === 'dangerous' ? 'shell-address-dangerous' : 'shell-address-not-secure',
+        );
         const { host, rest } = splitAddress(nav.url);
         display.dataset.host = host;
         display.dataset.site = nav.site ?? '';
         display.dataset.rest = rest;
         engineButton.dataset.tip = t('shell-address-site-info');
         // (Its name says what it shows, too: "Not secure", "Dangerous".)
-        const named = { secure: 'shell-address-site-secure', onion: 'shell-address-site-onion', insecure: 'shell-address-site-not-secure', dangerous: 'shell-address-site-dangerous' };
+        const named = {
+          secure: 'shell-address-site-secure',
+          onion: 'shell-address-site-onion',
+          insecure: 'shell-address-site-not-secure',
+          dangerous: 'shell-address-site-dangerous',
+        };
         engineButton.setAttribute('aria-label', t(named[security] ?? 'shell-address-site-info'));
       } else if (state()?.engine) {
         engineButton.dataset.tip = t('shell-address-search-with', { engine: state().engine.name });
@@ -162,7 +170,14 @@ const AddressBar = {
       if (sandbox) {
         const name = SandboxMarks.label(sandbox);
         SandboxMarks.show(sandboxChip, sandbox, { named: true });
-        sandboxChip.dataset.tip = t(sandbox.kept ? 'shell-address-kept-tip' : sandbox.tor ? 'shell-address-sandbox-tor-tip' : 'shell-address-sandbox-tip', { sandbox: name });
+        sandboxChip.dataset.tip = t(
+          sandbox.kept
+            ? 'shell-address-kept-tip'
+            : sandbox.tor
+              ? 'shell-address-sandbox-tor-tip'
+              : 'shell-address-sandbox-tip',
+          { sandbox: name },
+        );
       }
       const zoom = nav?.zoom ?? 100;
       zoomButton.hidden = zoom === 100;
@@ -180,7 +195,11 @@ const AddressBar = {
         const translate = bar.editing || bar.pending ? null : (nav?.translate ?? null);
         translateButton.hidden = !translate;
         translateButton.classList.toggle('on', Boolean(translate?.translated));
-        translateButton.dataset.tip = translate ? t(translate.translated ? 'shell-address-translated' : 'shell-address-translate-from', { language: translate.fromName }) : '';
+        translateButton.dataset.tip = translate
+          ? t(translate.translated ? 'shell-address-translated' : 'shell-address-translate-from', {
+              language: translate.fromName,
+            })
+          : '';
         translateButton.setAttribute('aria-label', translateButton.dataset.tip || t('shell-address-translate'));
       }
       // The star: for a page that can be bookmarked, filled once it is; not
@@ -202,7 +221,10 @@ const AddressBar = {
       // engine (or site) button (at the field's right end, in a
       // right-to-left language).
       form.style.setProperty('--trail', end.offsetWidth ? `${trail + end.offsetWidth + 4}px` : '');
-      const lead = document.dir === 'rtl' ? form.clientWidth - engineButton.offsetLeft : engineButton.offsetLeft + engineButton.offsetWidth;
+      const lead =
+        document.dir === 'rtl'
+          ? form.clientWidth - engineButton.offsetLeft
+          : engineButton.offsetLeft + engineButton.offsetWidth;
       form.style.setProperty('--lead', `${lead + 2}px`);
       fitHost(); // (with the room that leaves)
     }
@@ -258,7 +280,10 @@ const AddressBar = {
       try {
         const u = new URL(url);
         if (u.protocol === 'https:' || u.protocol === 'http:') {
-          return { host: u.host.replace(/^www\./, ''), rest: `${u.pathname === '/' ? '' : u.pathname}${u.search}${u.hash}`.slice(0, MAX_SHOWN) };
+          return {
+            host: u.host.replace(/^www\./, ''),
+            rest: `${u.pathname === '/' ? '' : u.pathname}${u.search}${u.hash}`.slice(0, MAX_SHOWN),
+          };
         }
       } catch {}
       return { host: '', rest: String(url ?? '').slice(0, MAX_SHOWN) };
@@ -434,14 +459,18 @@ const AddressBar = {
       (e.inputType === 'insertText' || e.inputType === undefined) &&
       address.selectionStart === address.value.length &&
       address.selectionEnd === address.value.length;
-    const fits = (completion, typed) => Boolean(completion?.value) && completion.value.length > typed.length && completion.value.toLowerCase().startsWith(typed.toLowerCase());
+    const fits = (completion, typed) =>
+      Boolean(completion?.value) &&
+      completion.value.length > typed.length &&
+      completion.value.toLowerCase().startsWith(typed.toLowerCase());
     function fillIn(typed, completion) {
       address.value = typed + completion.value.slice(typed.length);
       address.setSelectionRange(typed.length, address.value.length);
     }
     api.onCompletion?.((completion) => {
       // (For what's typed now, still at the field's end, or it's come too late.)
-      if (!completion || completion.typed !== bar.typed || document.activeElement !== address || !bar.completing) return;
+      if (!completion || completion.typed !== bar.typed || document.activeElement !== address || !bar.completing)
+        return;
       const filled = bar.completion && address.value !== bar.typed;
       if (!fits(completion, bar.typed)) {
         // (Nothing, where one from before was filled in meanwhile: taken out.)
@@ -515,10 +544,15 @@ const AddressBar = {
       if (!address.value.trim()) return;
       bar.editing = false;
       // (Not a magnet link: it only asks about the torrent, the page stays.)
-      bar.pending = /^\s*magnet:\?/i.test(address.value) ? null : { key: JSON.stringify(editKey()), text: address.value, loading: false }; // (renderSite)
+      bar.pending = /^\s*magnet:\?/i.test(address.value)
+        ? null
+        : { key: JSON.stringify(editKey()), text: address.value, loading: false }; // (renderSite)
       // (What was typed, completed, and left so: where the completion goes,
       // its own address ("https://www." and all), not the field's text read again.)
-      const completed = fits(bar.completion, bar.typed) && address.value === bar.typed + bar.completion.value.slice(bar.typed.length) ? bar.completion.url : null;
+      const completed =
+        fits(bar.completion, bar.typed) && address.value === bar.typed + bar.completion.value.slice(bar.typed.length)
+          ? bar.completion.url
+          : null;
       bar.completion = null;
       api.navigate(completed || address.value);
     });

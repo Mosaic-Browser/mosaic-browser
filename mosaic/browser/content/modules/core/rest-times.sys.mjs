@@ -7,8 +7,8 @@
  */
 const REST_UNITS = { seconds: 1000, minutes: 60 * 1000, hours: 60 * 60 * 1000 };
 const REST_DEFAULTS = {
-  hibernateAfter: { value: 10, unit: 'minutes' },
-  sleepAfter: { value: 2, unit: 'hours' },
+  hibernateAfter: { value: 10, unit: "minutes" },
+  sleepAfter: { value: 2, unit: "hours" },
 };
 const MAX_VALUE = 9999;
 // How often tabs are looked at to rest: often enough for the shorter time
@@ -27,7 +27,7 @@ const CHECK_MAX = 30 * 1000; // ms
 function readRestTime(raw) {
   const value = raw?.value;
   if (!Number.isInteger(value) || value < 1 || value > MAX_VALUE) return null;
-  if (typeof raw.unit !== 'string' || !Object.hasOwn(REST_UNITS, raw.unit)) return null;
+  if (typeof raw.unit !== "string" || !Object.hasOwn(REST_UNITS, raw.unit)) return null;
   return { value, unit: raw.unit };
 }
 
@@ -62,7 +62,7 @@ function restMs(store, key) {
  * @returns {number}
  */
 function restCheckEvery(store) {
-  const shorter = Math.min(restMs(store, 'hibernateAfter'), restMs(store, 'sleepAfter'));
+  const shorter = Math.min(restMs(store, "hibernateAfter"), restMs(store, "sleepAfter"));
   return Math.min(CHECK_MAX, Math.max(CHECK_MIN, Math.floor(shorter / 4)));
 }
 

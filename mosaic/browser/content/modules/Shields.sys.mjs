@@ -60,7 +60,20 @@
  * common.sys.mjs (what they share).
  */
 
-import { LISTS, SAFE_BROWSING_HAS, BOT_CHECKS, BLOCKED_TABS, UNCLOAK, SHARED_KEY, BASE_KEY, CHECKED_AT, store, siteOf, webHost, secureList } from "./shields/common.sys.mjs";
+import {
+  LISTS,
+  SAFE_BROWSING_HAS,
+  BOT_CHECKS,
+  BLOCKED_TABS,
+  UNCLOAK,
+  SHARED_KEY,
+  BASE_KEY,
+  CHECKED_AT,
+  store,
+  siteOf,
+  webHost,
+  secureList,
+} from "./shields/common.sys.mjs";
 import { withoutCnameAliases, ruleCount, prepare } from "./shields/list-text.sys.mjs";
 import { popupsFileFor } from "./shields/building.sys.mjs";
 import { part as lists } from "./shields/lists.sys.mjs";
@@ -82,7 +95,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
 });
 
-const { FiltersEngine, ENGINE_VERSION } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
+const { FiltersEngine, ENGINE_VERSION } = ChromeUtils.importESModule(
+  "chrome://mosaic/content/modules/vendor/ghostery.sys.mjs",
+);
 const { CATEGORIES } = ChromeUtils.importESModule("chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs");
 
 const PROXY_TYPE = "network.proxy.type"; // (1, 2, 4: through a proxy, which looks names up itself)
@@ -142,7 +157,9 @@ class ShieldsImpl {
     // The session's key for what pages measure, varied per site, where
     // Firefox has no key of its own for the site
     // (actors/MosaicPageChild.sys.mjs).
-    this.farblingKey = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    this.farblingKey = [...crypto.getRandomValues(new Uint8Array(32))]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
     this.shareFarbling();
     // (A private tab's own choices go with its sandbox.)
     lazy.Sandboxes.onChanged(() => {
@@ -157,7 +174,9 @@ class ShieldsImpl {
       this.forgetCnames((key) => key.startsWith("1 "));
     }, "last-pb-context-exited");
     // (Uncloaking turned on or off: Tracking Protection whole again, or not.)
-    Services.prefs.addObserver(UNCLOAK, () => this.update({ check: false }).catch((error) => console.error("Mosaic Browser: shields", error)));
+    Services.prefs.addObserver(UNCLOAK, () =>
+      this.update({ check: false }).catch((error) => console.error("Mosaic Browser: shields", error)),
+    );
   }
 
   /**
@@ -264,7 +283,8 @@ class ShieldsImpl {
     const on = this.listsOn();
     const t = (id) => lazy.L10n.t(id);
     const tagNames = new Map();
-    const tag = (id) => (tagNames.has(id) ? tagNames.get(id) : tagNames.set(id, { id, name: t(`settings-adblock-tag-${id}`) }).get(id));
+    const tag = (id) =>
+      tagNames.has(id) ? tagNames.get(id) : tagNames.set(id, { id, name: t(`settings-adblock-tag-${id}`) }).get(id);
     const about = (list, n) => ({
       url: list.url,
       rules: n.rules ?? 0,
@@ -275,7 +295,10 @@ class ShieldsImpl {
       error: n.error ?? "",
     });
     // (One Safe Browsing has: as it has it.)
-    const ofList = (list) => (Object.hasOwn(SAFE_BROWSING_HAS, list.key) ? lazy.SafeBrowsing.instance.listInfo(SAFE_BROWSING_HAS[list.key]) : of(list.url));
+    const ofList = (list) =>
+      Object.hasOwn(SAFE_BROWSING_HAS, list.key)
+        ? lazy.SafeBrowsing.instance.listInfo(SAFE_BROWSING_HAS[list.key])
+        : of(list.url);
     const lists = [
       ...LISTS.map((list) => ({
         key: list.key,
@@ -297,7 +320,20 @@ class ShieldsImpl {
           homepage = new URL(list.url).origin;
         } catch {}
         const insecure = !secureList(list.url);
-        return { key: list.url, name: n.title || webHost(list.url) || list.url, category: "custom", about: "", homepage, tags: [], languages: [], includedIn: "", on: list.on !== false && !insecure, custom: true, insecure, ...about(list, n) };
+        return {
+          key: list.url,
+          name: n.title || webHost(list.url) || list.url,
+          category: "custom",
+          about: "",
+          homepage,
+          tags: [],
+          languages: [],
+          includedIn: "",
+          on: list.on !== false && !insecure,
+          custom: true,
+          insecure,
+          ...about(list, n),
+        };
       }),
     ];
     const filters = this.myFilters();
@@ -311,11 +347,34 @@ class ShieldsImpl {
       rules: lists.reduce((sum, list) => sum + (list.on ? list.rules : 0), 0) + this.mineCount,
       categories: CATEGORIES.map((id) => {
         const its = lists.filter((list) => list.category === id);
-        return { id, name: t(`settings-adblock-category-${id}`), about: t(`settings-adblock-category-${id}-about`), on: its.filter((list) => list.on).length, total: its.length };
+        return {
+          id,
+          name: t(`settings-adblock-category-${id}`),
+          about: t(`settings-adblock-category-${id}-about`),
+          on: its.filter((list) => list.on).length,
+          total: its.length,
+        };
       }),
       lists,
-      builtin: lists.filter((list) => !list.custom && list.on).map((list) => ({ name: list.name, lists: 1, rules: list.rules, changedAt: list.changedAt, error: list.error })),
-      added: lists.filter((list) => list.custom).map((list) => ({ url: list.url, on: list.on, title: of(list.url).title ?? "", rules: list.rules, changedAt: list.changedAt, error: list.error })),
+      builtin: lists
+        .filter((list) => !list.custom && list.on)
+        .map((list) => ({
+          name: list.name,
+          lists: 1,
+          rules: list.rules,
+          changedAt: list.changedAt,
+          error: list.error,
+        })),
+      added: lists
+        .filter((list) => list.custom)
+        .map((list) => ({
+          url: list.url,
+          on: list.on,
+          title: of(list.url).title ?? "",
+          rules: list.rules,
+          changedAt: list.changedAt,
+          error: list.error,
+        })),
       filters,
       filterCount: this.mineCount,
       filterLines: ruleCount(filters),
@@ -362,7 +421,8 @@ class ShieldsImpl {
 }
 
 // The rest of it (shields/): each part's methods added to its own.
-for (const part of [lists, updates, addedLists, scriptlets, myFilters, requests, uncloaking, pages, cosmetics]) Object.defineProperties(ShieldsImpl.prototype, Object.getOwnPropertyDescriptors(part));
+for (const part of [lists, updates, addedLists, scriptlets, myFilters, requests, uncloaking, pages, cosmetics])
+  Object.defineProperties(ShieldsImpl.prototype, Object.getOwnPropertyDescriptors(part));
 
 let instance = null;
 

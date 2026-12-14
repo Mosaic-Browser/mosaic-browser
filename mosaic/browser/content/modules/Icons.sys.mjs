@@ -94,7 +94,9 @@ export function rank(size) {
  */
 export function sizeOf(sizes) {
   let largest = 0;
-  for (const word of String(sizes ?? "").slice(0, 200).split(/\s+/)) {
+  for (const word of String(sizes ?? "")
+    .slice(0, 200)
+    .split(/\s+/)) {
     const m = /^(\d{1,5})x\d{1,5}$/i.exec(word);
     if (m) largest = Math.max(largest, Number(m[1]));
   }
@@ -194,7 +196,9 @@ function absolute(href, base) {
  * @returns {boolean}
  */
 function localAddress(ip) {
-  let address = String(ip).toLowerCase().replace(/^\[|\]$/g, "");
+  let address = String(ip)
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
   // (An IPv4 address in IPv6: ::ffff:127.0.0.1, or ::ffff:7f00:1.)
   const mapped = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(address);
   if (mapped) {
@@ -204,7 +208,15 @@ function localAddress(ip) {
   const v4 = /^(?:::ffff:)?(\d+)\.(\d+)\.\d+\.\d+$/.exec(address);
   if (v4) {
     const [a, b] = [Number(v4[1]), Number(v4[2])];
-    return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b < 128) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b < 128) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b < 32) ||
+      (a === 192 && b === 168)
+    );
   }
   return address === "::" || address === "::1" || /^f[cd]/.test(address) || /^fe[89ab]/.test(address);
 }
@@ -229,7 +241,15 @@ function addressesOf(host) {
       },
     };
     try {
-      Services.dns.asyncResolve(host, Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT, 0, null, listener, Services.tm.mainThread, {});
+      Services.dns.asyncResolve(
+        host,
+        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        0,
+        null,
+        listener,
+        Services.tm.mainThread,
+        {},
+      );
     } catch {
       resolve([]);
     }
@@ -312,10 +332,19 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
   // before anything's sent. No one's principal asks for it: the browser's
   // own would be let through.)
   const marked = (request) => {
-    request.loadInfo.parentIpAddressSpace = URL.parse(request.URI.spec)?.hostname === URL.parse(site)?.hostname ? Ci.nsILoadInfo.Unknown : Ci.nsILoadInfo.Public;
+    request.loadInfo.parentIpAddressSpace =
+      URL.parse(request.URI.spec)?.hostname === URL.parse(site)?.hostname
+        ? Ci.nsILoadInfo.Unknown
+        : Ci.nsILoadInfo.Public;
     return request;
   };
-  let channel = marked(lazy.NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true, triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}) }));
+  let channel = marked(
+    lazy.NetUtil.newChannel({
+      uri: url,
+      loadUsingSystemPrincipal: true,
+      triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}),
+    }),
+  );
   channel.loadFlags |= Ci.nsIRequest.LOAD_ANONYMOUS;
   if (!store) channel.loadFlags |= Ci.nsIRequest.INHIBIT_CACHING | Ci.nsIRequest.LOAD_BYPASS_CACHE;
   channel.notificationCallbacks = {
@@ -376,14 +405,19 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
           request.cancel(Cr.NS_BINDING_ABORTED);
         },
         onStopRequest(request, status) {
-          if (!cut && (failed || !Components.isSuccessCode(status) || !size)) return resolve({ failed: failed ?? "failed", status: answered });
+          if (!cut && (failed || !Components.isSuccessCode(status) || !size))
+            return resolve({ failed: failed ?? "failed", status: answered });
           const bytes = new Uint8Array(size);
           let at = 0;
           for (const chunk of chunks) {
             bytes.set(chunk, at);
             at += chunk.length;
           }
-          return resolve({ bytes, url: request.QueryInterface(Ci.nsIChannel).URI.spec, type: type.split(";")[0].trim().toLowerCase() });
+          return resolve({
+            bytes,
+            url: request.QueryInterface(Ci.nsIChannel).URI.spec,
+            type: type.split(";")[0].trim().toLowerCase(),
+          });
         },
       });
     });
@@ -605,7 +639,8 @@ class IconsImpl {
   async favicon(site) {
     try {
       const favicon = await lazy.PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(`${site}/`), WANTED);
-      if (favicon?.rawData?.length) return { type: favicon.mimeType, bytes: new Uint8Array(favicon.rawData), width: favicon.width };
+      if (favicon?.rawData?.length)
+        return { type: favicon.mimeType, bytes: new Uint8Array(favicon.rawData), width: favicon.width };
     } catch {}
     return null;
   }

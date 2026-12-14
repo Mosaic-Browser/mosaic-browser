@@ -311,7 +311,7 @@ export const Vault = {
       },
       async () => {
         if (!(await this.checkPassword(password))) throw new VaultError(lazy.L10n.t("passwords-wrong-primary"));
-      }
+      },
     );
   },
 
@@ -337,7 +337,7 @@ export const Vault = {
     }
     return this.opening(
       async () => this.opened(await open()),
-      async () => (await open()).fill(0)
+      async () => (await open()).fill(0),
     );
   },
 
@@ -406,7 +406,8 @@ export const Vault = {
     }
     // (A key none of its records open with isn't its key, whatever opened
     // it: never taken for an empty vault, to save under.)
-    if (Object.keys(this.file.records).length && !records.size) throw new VaultError(lazy.L10n.t("passwords-vault-not-unlocked"));
+    if (Object.keys(this.file.records).length && !records.size)
+      throw new VaultError(lazy.L10n.t("passwords-vault-not-unlocked"));
     this.key = keys.key;
     this.fieldKey = keys.fieldKey;
     this.idsKey = keys.idsKey;
@@ -577,7 +578,8 @@ export const Vault = {
         if (value === undefined) {
           delete this.file.records[name];
           this.names.delete(id);
-        } else this.file.records[name] = await this.seal(this.key, padded(JSON.stringify([id, value])), `record ${name}`);
+        } else
+          this.file.records[name] = await this.seal(this.key, padded(JSON.stringify([id, value])), `record ${name}`);
       }
       await this.write();
       if (this.notWritten) {
@@ -671,7 +673,13 @@ export const Vault = {
     if (!(signature?.length >= 128)) throw new VaultError(lazy.L10n.t("passwords-hello-not-unlocked"));
     const base = await crypto.subtle.importKey("raw", signature, "HKDF", false, ["deriveKey"]);
     signature.fill(0);
-    return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: unb64(salt), info: bound("hello") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    return crypto.subtle.deriveKey(
+      { name: "HKDF", hash: "SHA-256", salt: unb64(salt), info: bound("hello") },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"],
+    );
   },
 
   /**
@@ -832,7 +840,10 @@ export const Vault = {
       let undone = false;
       if (recoveryCode) {
         const salt = b64(random(SALT_BYTES));
-        keys.recovery = { ...(await this.wrap(newRaw, await this.recoveryKey(recoveryCode, salt), "key recovery")), salt };
+        keys.recovery = {
+          ...(await this.wrap(newRaw, await this.recoveryKey(recoveryCode, salt), "key recovery")),
+          salt,
+        };
       } else if (file.keys.recovery && !removingRecovery) dropped = true;
       // (Windows Hello's unlock never goes on through it: its key in
       // Windows would open an old copy of the file too, put back in this
@@ -918,7 +929,10 @@ export const Vault = {
       return v;
     };
     let out = fields(value);
-    const tools = { openText: (sealed, what) => openTextWith(old.key, sealed, what), sealText: (text, what) => sealTextWith(next.key, text, what) };
+    const tools = {
+      openText: (sealed, what) => openTextWith(old.key, sealed, what),
+      sealText: (text, what) => sealTextWith(next.key, text, what),
+    };
     for (const reseal of this.resealers) out = await reseal(out, tools);
     return out;
   },
@@ -1088,7 +1102,8 @@ export const Vault = {
       if (file.version === 1) records.set(name, parsed);
       else records.set(String(parsed[0]), parsed[1]);
     }
-    const field = (text) => (typeof text === "string" && text.startsWith(FIELD) ? openField(keys.fieldKey, text) : text);
+    const field = (text) =>
+      typeof text === "string" && text.startsWith(FIELD) ? openField(keys.fieldKey, text) : text;
     const text = (sealed, what) => openTextWith(keys.key, sealed, what);
     return { records, field, text, generation: file.generation ?? 1 };
   },
@@ -1173,7 +1188,13 @@ export const Vault = {
     if (secret?.length !== RECOVERY_BYTES) throw new VaultError(lazy.L10n.t("passwords-not-recovery"));
     const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
     secret.fill(0);
-    return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: unb64(salt), info: bound("recovery") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    return crypto.subtle.deriveKey(
+      { name: "HKDF", hash: "SHA-256", salt: unb64(salt), info: bound("recovery") },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"],
+    );
   },
 
   /**
@@ -1225,7 +1246,11 @@ export const Vault = {
    */
   async open(key, sealed, what) {
     try {
-      return await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(sealed.iv), additionalData: bound(what) }, key, unb64(sealed.data));
+      return await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: unb64(sealed.iv), additionalData: bound(what) },
+        key,
+        unb64(sealed.data),
+      );
     } catch {
       return null;
     }
@@ -1332,7 +1357,13 @@ export const Vault = {
  * @returns {boolean}
  */
 function isVaultFile(file) {
-  return file?.format === FORMAT && file.version === VERSION &&Boolean(file.keys?.password) && typeof file.records === "object" && file.records !== null;
+  return (
+    file?.format === FORMAT &&
+    file.version === VERSION &&
+    Boolean(file.keys?.password) &&
+    typeof file.records === "object" &&
+    file.records !== null
+  );
 }
 
 /**
@@ -1351,7 +1382,12 @@ function kdfAllowed(kdf) {
   } catch {
     return false;
   }
-  return within(kdf.memory, KDF_BOUNDS.memory) && within(kdf.passes, KDF_BOUNDS.passes) && within(kdf.lanes, KDF_BOUNDS.lanes) && within(salt.length, KDF_BOUNDS.salt);
+  return (
+    within(kdf.memory, KDF_BOUNDS.memory) &&
+    within(kdf.passes, KDF_BOUNDS.passes) &&
+    within(kdf.lanes, KDF_BOUNDS.lanes) &&
+    within(salt.length, KDF_BOUNDS.salt)
+  );
 }
 
 // Windows Hello's key's work, in its worker (hello-worker.js): what it
@@ -1382,7 +1418,8 @@ function helloCall(op, args = {}) {
       return ask?.reject(new VaultError(lazy.L10n.t("passwords-hello-unavailable")));
     };
     helloWorker.onerror = (event) => {
-      for (const ask of helloAsked.values()) ask.reject(new VaultError(lazy.L10n.t("passwords-hello-failed", { error: String(event.message) })));
+      for (const ask of helloAsked.values())
+        ask.reject(new VaultError(lazy.L10n.t("passwords-hello-failed", { error: String(event.message) })));
       helloAsked.clear();
       helloWorker = null;
     };
@@ -1467,11 +1504,13 @@ function stretch(password, salt, { memory, passes, lanes }) {
     worker.onmessage = ({ data }) => {
       const ask = asked.get(data.id);
       asked.delete(data.id);
-      if (data.error) ask?.reject(new VaultError(lazy.L10n.t("passwords-vault-key-failed", { error: String(data.error) })));
+      if (data.error)
+        ask?.reject(new VaultError(lazy.L10n.t("passwords-vault-key-failed", { error: String(data.error) })));
       else ask?.resolve(data.key);
     };
     worker.onerror = (event) => {
-      for (const ask of asked.values()) ask.reject(new VaultError(lazy.L10n.t("passwords-vault-key-failed", { error: String(event.message) })));
+      for (const ask of asked.values())
+        ask.reject(new VaultError(lazy.L10n.t("passwords-vault-key-failed", { error: String(event.message) })));
       asked.clear();
     };
   }
@@ -1493,7 +1532,14 @@ function stretch(password, salt, { memory, passes, lanes }) {
 async function keysOf(raw) {
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", true, ["encrypt", "decrypt"]);
   const base = await crypto.subtle.importKey("raw", raw, "HKDF", false, ["deriveBits"]);
-  const derive = async (info) => new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: bound(info) }, base, 256));
+  const derive = async (info) =>
+    new Uint8Array(
+      await crypto.subtle.deriveBits(
+        { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: bound(info) },
+        base,
+        256,
+      ),
+    );
   const fieldKey = await derive("fields");
   const idsRaw = await derive("ids");
   const idsKey = await crypto.subtle.importKey("raw", idsRaw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

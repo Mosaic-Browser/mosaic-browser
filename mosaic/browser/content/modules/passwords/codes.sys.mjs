@@ -148,7 +148,13 @@ export const part = {
     if (!Vault.unlocked || !site) return [];
     const insecure = String(origin).startsWith("http:");
     return (this.store?._store?.data?.logins ?? [])
-      .filter((record) => !record.deleted && record[CODE] && baseOf(record.hostname) === site && (!insecure || String(record.hostname).startsWith("http:")))
+      .filter(
+        (record) =>
+          !record.deleted &&
+          record[CODE] &&
+          baseOf(record.hostname) === site &&
+          (!insecure || String(record.hostname).startsWith("http:")),
+      )
       .map((record) => {
         let username = "";
         try {
@@ -196,11 +202,16 @@ export const part = {
   async offerCodes(browsingContext, field, rect) {
     const origin = this.codeOrigin(browsingContext);
     if (!origin || !field || !this.vaultExists) return;
-    if (!Vault.unlocked && (!lazy.Store.instance.getSetting(HAS_CODES, true) || !(await this.mayHaveSignInsFor(origin)))) return;
+    if (
+      !Vault.unlocked &&
+      (!lazy.Store.instance.getSetting(HAS_CODES, true) || !(await this.mayHaveSignInsFor(origin)))
+    )
+      return;
     await this.using(async () => {
       if (!(await this.unlockFor(siteOf(origin)))) return;
       const codes = this.codesFor(origin);
-      if (codes.length) shellOf(browsingContext.top?.embedderElement)?.offerCodes?.(browsingContext, field, rect, codes);
+      if (codes.length)
+        shellOf(browsingContext.top?.embedderElement)?.offerCodes?.(browsingContext, field, rect, codes);
     });
   },
 

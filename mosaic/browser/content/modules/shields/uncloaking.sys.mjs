@@ -97,7 +97,9 @@ export const part = {
     const privateBrowsingId = details.incognito ? 1 : 0;
     const userContextId = context || 0;
     const partitionKey = this.partitionNetwork ? this.pageFacts(pageUrl).partitionKey : "";
-    const originAttributes = partitionKey ? { userContextId, privateBrowsingId, partitionKey } : { userContextId, privateBrowsingId };
+    const originAttributes = partitionKey
+      ? { userContextId, privateBrowsingId, partitionKey }
+      : { userContextId, privateBrowsingId };
     return { key: `${privateBrowsingId} ${userContextId} ${partitionKey}`, originAttributes };
   },
 
@@ -168,7 +170,15 @@ export const part = {
     if (httpsRecord) {
       try {
         const ignored = { QueryInterface: ChromeUtils.generateQI(["nsIDNSListener"]), onLookupComplete() {} };
-        Services.dns.asyncResolve(host, Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC, 0, null, ignored, Services.tm.mainThread, originAttributes);
+        Services.dns.asyncResolve(
+          host,
+          Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+          0,
+          null,
+          ignored,
+          Services.tm.mainThread,
+          originAttributes,
+        );
       } catch {}
     }
     const pending = new Promise((resolve) => {
@@ -186,7 +196,15 @@ export const part = {
         },
       };
       try {
-        Services.dns.asyncResolve(host, Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT, Ci.nsIDNSService.RESOLVE_CANONICAL_NAME, null, listener, Services.tm.mainThread, originAttributes);
+        Services.dns.asyncResolve(
+          host,
+          Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+          Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
+          null,
+          listener,
+          Services.tm.mainThread,
+          originAttributes,
+        );
       } catch {
         lazy.clearTimeout(timer);
         resolve(null);
@@ -220,9 +238,12 @@ export const part = {
     if (!cname) return null;
     try {
       const url = new URL(details.url);
-      if (cname === url.hostname || parseDomain(`https://${cname}/`).domain === parseDomain(url.href).domain) return null;
+      if (cname === url.hostname || parseDomain(`https://${cname}/`).domain === parseDomain(url.href).domain)
+        return null;
       url.hostname = cname;
-      const { block, redirect } = this.verdict(Request.fromRawDetails({ url: url.href, sourceUrl, type: details.type }));
+      const { block, redirect } = this.verdict(
+        Request.fromRawDetails({ url: url.href, sourceUrl, type: details.type }),
+      );
       if (!block) return null;
       if (details.tabId !== -1) this.countBlocked(details.tabId);
       return redirect ? { redirectUrl: redirect.dataUrl } : { cancel: true };

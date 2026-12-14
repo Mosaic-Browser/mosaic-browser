@@ -13,11 +13,20 @@
  * text: welcome.ftl. ($, element and svg: elements.js.)
  */
 
-const KIND_NAMES = { BOOKMARKS: 'welcome-kind-bookmarks', HISTORY: 'welcome-kind-history', PASSWORDS: 'welcome-kind-passwords', PAYMENT_METHODS: 'welcome-kind-cards', FORMDATA: 'welcome-kind-forms' };
+const KIND_NAMES = {
+  BOOKMARKS: 'welcome-kind-bookmarks',
+  HISTORY: 'welcome-kind-history',
+  PASSWORDS: 'welcome-kind-passwords',
+  PAYMENT_METHODS: 'welcome-kind-cards',
+  FORMDATA: 'welcome-kind-forms',
+};
 const CHOSEN_FIRST = ['BOOKMARKS', 'HISTORY', 'PASSWORDS']; // (what's ticked as a browser's chosen)
 const ICONS = {
   key: ['M7.6 8.4 13.5 2.5M11.25 4.75l1.75 1.75', 'M5.5 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
-  settings: ['M8 10.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5z', 'M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05'],
+  settings: [
+    'M8 10.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5z',
+    'M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05',
+  ],
   palette: ['M4 5l3 3-3 3M8.5 11H12'],
 };
 
@@ -30,7 +39,10 @@ const ICONS = {
  * @param {string} [tabs] SVG markup; two plain tabs if left out
  * @returns {string} the picture's SVG markup
  */
-const windowArt = (inner, tabs = '<rect class="tab on" x="30" y="25" width="92" height="20" rx="6"/><rect class="tab" x="128" y="25" width="78" height="20" rx="6"/>') => `
+const windowArt = (
+  inner,
+  tabs = '<rect class="tab on" x="30" y="25" width="92" height="20" rx="6"/><rect class="tab" x="128" y="25" width="78" height="20" rx="6"/>',
+) => `
 <svg viewBox="0 0 400 280" aria-hidden="true">
   <g class="shadow"><rect class="window" x="16" y="16" width="368" height="248" rx="14"/></g>
   <path class="bar" d="M30 16h340a14 14 0 0 1 14 14v24H16V30a14 14 0 0 1 14-14z"/>
@@ -49,12 +61,22 @@ const windowArt = (inner, tabs = '<rect class="tab on" x="30" y="25" width="92" 
  * @param {number} [gap=16]
  * @returns {string} SVG markup
  */
-const lines = (x, y, widths, gap = 16) => widths.map((w, i) => `<rect class="line" x="${x}" y="${y + i * gap}" width="${w}" height="8" rx="4"/>`).join('');
+const lines = (x, y, widths, gap = 16) =>
+  widths.map((w, i) => `<rect class="line" x="${x}" y="${y + i * gap}" width="${w}" height="8" rx="4"/>`).join('');
 
 const ART = {
   security: `
 <svg viewBox="0 0 400 280" aria-hidden="true">
-  ${[[70, 70, 6], [334, 64, 5], [90, 214, 5], [318, 210, 7], [52, 142, 4], [352, 140, 4]].map(([x, y, r]) => `<circle class="accent-soft" cx="${x}" cy="${y}" r="${r * 2}"/>`).join('')}
+  ${[
+    [70, 70, 6],
+    [334, 64, 5],
+    [90, 214, 5],
+    [318, 210, 7],
+    [52, 142, 4],
+    [352, 140, 4],
+  ]
+    .map(([x, y, r]) => `<circle class="accent-soft" cx="${x}" cy="${y}" r="${r * 2}"/>`)
+    .join('')}
   <g class="shadow"><path class="accent" d="M200 32l88 33v58c0 55-37 93-88 113-51-20-88-58-88-113V65z"/></g>
   <path class="tick big" d="m166 139 23 23 46-49"/>
 </svg>`,
@@ -94,7 +116,8 @@ const ART = {
   ${lines(298, 178, [58, 44, 52])}`),
 
   // (The strip: a pinned tab, a group under its label, a tab apart; a tab's card under the strip.)
-  tabs: windowArt(`
+  tabs: windowArt(
+    `
   <rect class="pane" x="28" y="64" width="344" height="188" rx="9"/>
   ${lines(44, 168, [170, 210, 140, 190])}
   <g class="shadow"><rect class="window" x="104" y="58" width="156" height="94" rx="10"/></g>
@@ -104,9 +127,11 @@ const ART = {
   <rect class="accent" x="60" y="27" width="46" height="16" rx="8"/><rect class="white" x="69" y="32" width="28" height="6" rx="3"/>
   <rect class="tab on" x="110" y="25" width="78" height="20" rx="6"/><rect class="tab" x="192" y="25" width="62" height="20" rx="6"/>
   <rect class="accent" x="110" y="47" width="144" height="3" rx="1.5"/>
-  <rect class="tab" x="262" y="25" width="52" height="20" rx="6"/>`),
+  <rect class="tab" x="262" y="25" width="52" height="20" rx="6"/>`,
+  ),
 
-  workspaces: windowArt(`
+  workspaces: windowArt(
+    `
   <rect class="pane" x="28" y="64" width="344" height="188" rx="9"/>
   ${lines(204, 86, [140, 116, 150, 96])}
   <rect class="line" x="204" y="158" width="152" height="74" rx="8"/>
@@ -117,7 +142,8 @@ const ART = {
   <circle class="line" cx="54" cy="134" r="5"/>${lines(66, 130, [84])}
   <path class="stroke" d="M50 162h8M54 158v8"/>${lines(66, 158, [48])}`,
     `<rect class="accent-soft" x="30" y="25" width="66" height="20" rx="10"/><circle class="accent" cx="42" cy="35" r="4"/><rect class="accent" x="50" y="32" width="36" height="6" rx="3"/>
-  <rect class="tab on" x="102" y="25" width="92" height="20" rx="6"/><rect class="tab" x="200" y="25" width="78" height="20" rx="6"/>`),
+  <rect class="tab on" x="102" y="25" width="92" height="20" rx="6"/><rect class="tab" x="200" y="25" width="78" height="20" rx="6"/>`,
+  ),
 
   // (What's found in the tabs: the word typed, then each tab's title over its matches, the word marked in each.)
   find: windowArt(`
@@ -134,7 +160,8 @@ const ART = {
   <rect class="line" x="82" y="196" width="76" height="8" rx="4"/>
   <rect class="line" x="94" y="214" width="52" height="8" rx="4"/><rect class="accent" x="150" y="212" width="34" height="12" rx="4"/><rect class="line" x="188" y="214" width="80" height="8" rx="4"/>`),
 
-  sandboxes: windowArt(`
+  sandboxes: windowArt(
+    `
   <rect class="pane" x="28" y="64" width="168" height="188" rx="9"/>
   <rect class="pane" x="204" y="64" width="168" height="188" rx="9"/>
   <rect class="sandbox-line" x="204" y="64" width="168" height="188" rx="9"/>
@@ -146,7 +173,8 @@ const ART = {
   ${lines(218, 178, [120, 96, 132])}`,
     `<rect class="tab" x="30" y="25" width="92" height="20" rx="6"/>
   <rect class="tab on" x="128" y="25" width="92" height="20" rx="6"/><rect class="sandbox-line" x="138" y="30" width="10" height="10" rx="2.5" stroke-width="2"/>
-  <rect class="tab" x="226" y="25" width="92" height="20" rx="6"/><path class="private" d="M234 31.5c3-1.4 7-1.4 9 0 2-1.4 6-1.4 9 0 0 4-2.2 6.5-4.5 6.5-1.6 0-2.6-1.4-4.5-1.4s-2.9 1.4-4.5 1.4c-2.3 0-4.5-2.5-4.5-6.5z"/><circle class="tor" cx="300" cy="35" r="5"/>`),
+  <rect class="tab" x="226" y="25" width="92" height="20" rx="6"/><path class="private" d="M234 31.5c3-1.4 7-1.4 9 0 2-1.4 6-1.4 9 0 0 4-2.2 6.5-4.5 6.5-1.6 0-2.6-1.4-4.5-1.4s-2.9 1.4-4.5 1.4c-2.3 0-4.5-2.5-4.5-6.5z"/><circle class="tor" cx="300" cy="35" r="5"/>`,
+  ),
 
   shields: windowArt(`
   <rect class="pane" x="28" y="64" width="344" height="188" rx="9"/>
@@ -208,7 +236,8 @@ const ART = {
   <g class="shadow"><rect class="window" x="190" y="58" width="174" height="152" rx="11"/></g>
   ${[0, 1, 2].map((i) => `<rect class="${i === 0 ? 'accent-soft' : 'pane'}" x="200" y="${70 + i * 44}" width="154" height="36" rx="8"/><path class="accent-stroke" stroke-width="2.5" d="M218 ${79 + i * 44}v12M213 ${86 + i * 44}l5 5 5-5"/><rect class="line" x="234" y="${79 + i * 44}" width="${[92, 70, 84][i]}" height="7" rx="3.5"/><rect class="line" x="234" y="${93 + i * 44}" width="108" height="4" rx="2"/><rect class="accent" x="234" y="${93 + i * 44}" width="${[108, 64, 30][i]}" height="4" rx="2"/>`).join('')}`),
 
-  sound: windowArt(`
+  sound: windowArt(
+    `
   <rect class="pane" x="28" y="64" width="344" height="188" rx="9"/>
   <rect class="line" x="44" y="150" width="312" height="78" rx="8"/>
   <circle class="pane" cx="200" cy="189" r="18"/><path class="accent" d="M195 181v16l13-8z"/>
@@ -219,9 +248,11 @@ const ART = {
     `<rect class="tab on" x="30" y="25" width="104" height="20" rx="6"/><rect class="line" x="38" y="32" width="48" height="6" rx="3"/>
   <circle class="accent-soft" cx="116" cy="35" r="11"/><path class="accent" d="M110 32h2.5l4-3.5v13l-4-3.5H110z"/><path class="accent-stroke" stroke-width="1.8" d="M119.5 31.5a5 5 0 0 1 0 7"/>
   <path class="accent-stroke" stroke-width="2" d="M128 16l4-4 4 4M128 54l4 4 4-4"/>
-  <rect class="tab" x="140" y="25" width="78" height="20" rx="6"/>`),
+  <rect class="tab" x="140" y="25" width="78" height="20" rx="6"/>`,
+  ),
 
-  menus: windowArt(`
+  menus: windowArt(
+    `
   <rect class="pane" x="28" y="64" width="344" height="188" rx="9"/>
   ${lines(44, 84, [120, 150, 96])}
   <rect class="line" x="44" y="146" width="138" height="88" rx="8"/>
@@ -232,7 +263,8 @@ const ART = {
   <circle class="tor" cx="215" cy="135" r="6"/><circle class="white" cx="215" cy="135" r="2.5"/>${lines(232, 131, [108])}
   <rect class="sandbox-line" x="209" y="157" width="12" height="12" rx="3" stroke-width="2"/>${lines(232, 159, [74])}`,
     `<rect class="tab on" x="30" y="25" width="104" height="20" rx="6"/><rect class="tab" x="140" y="25" width="60" height="20" rx="6"/>
-  <circle class="accent-soft" cx="218" cy="35" r="12"/><path class="accent-stroke" stroke-width="2.5" d="M212 35h12M218 29v12"/>`),
+  <circle class="accent-soft" cx="218" cy="35" r="12"/><path class="accent-stroke" stroke-width="2.5" d="M212 35h12M218 29v12"/>`,
+  ),
 
   yours: `
 <svg viewBox="0 0 400 280" aria-hidden="true">
@@ -252,7 +284,18 @@ const ART = {
 
   done: `
 <svg viewBox="0 0 400 280" aria-hidden="true">
-  ${[[72, 64, 7], [328, 58, 5], [96, 214, 5], [314, 206, 8], [54, 140, 4], [350, 136, 4], [140, 40, 4], [262, 236, 4]].map(([x, y, r]) => `<circle class="accent-soft" cx="${x}" cy="${y}" r="${r * 2}"/>`).join('')}
+  ${[
+    [72, 64, 7],
+    [328, 58, 5],
+    [96, 214, 5],
+    [314, 206, 8],
+    [54, 140, 4],
+    [350, 136, 4],
+    [140, 40, 4],
+    [262, 236, 4],
+  ]
+    .map(([x, y, r]) => `<circle class="accent-soft" cx="${x}" cy="${y}" r="${r * 2}"/>`)
+    .join('')}
   <g class="shadow"><circle class="accent" cx="200" cy="140" r="70"/></g>
   <path class="tick big" d="m166 141 23 23 46-49"/>
 </svg>`,
@@ -493,7 +536,15 @@ let security = null;
 let direction = 'forward';
 // The import step's own: the browsers found (null while looking), the one
 // chosen, what of it, a file of its passwords, and how it went.
-const imp = { sources: null, chosen: null, kinds: new Set(), file: null, deleteFile: true, running: false, results: null };
+const imp = {
+  sources: null,
+  chosen: null,
+  kinds: new Set(),
+  file: null,
+  deleteFile: true,
+  running: false,
+  results: null,
+};
 
 // ---- Pieces --------------------------------------------------------------------------
 
@@ -599,7 +650,15 @@ function render() {
   }
   if (step.actions) {
     const actions = element('div', 'actions');
-    for (const [what, label, iconName] of step.actions) actions.append(button(t(label), () => (what === 'settings' ? welcome.act('settings') : welcome.act('open', what)), 'button small', iconName));
+    for (const [what, label, iconName] of step.actions)
+      actions.append(
+        button(
+          t(label),
+          () => (what === 'settings' ? welcome.act('settings') : welcome.act('open', what)),
+          'button small',
+          iconName,
+        ),
+      );
     words.append(actions);
   }
   if (step.id === 'import') words.append(element('div', 'import-body'));
@@ -699,7 +758,13 @@ function renderControls() {
   $('skip').style.visibility = at === STEPS.length - 1 ? 'hidden' : '';
   $('skip').disabled = busy;
   $('next').disabled = busy;
-  $('next').textContent = alone ? t('welcome-button-done') : at === STEPS.length - 1 ? t('welcome-button-start-browsing') : at === 0 ? t('welcome-button-get-started') : t('welcome-button-next');
+  $('next').textContent = alone
+    ? t('welcome-button-done')
+    : at === STEPS.length - 1
+      ? t('welcome-button-start-browsing')
+      : at === 0
+        ? t('welcome-button-get-started')
+        : t('welcome-button-next');
 }
 
 /**
@@ -792,7 +857,9 @@ function renderImport() {
     const note = element('p', 'note');
     note.append(element('strong', '', `${t('welcome-import-none')} `), t('welcome-import-none-csv'));
     const row = element('div', 'row');
-    row.append(button(t('welcome-import-open-passwords'), () => welcome.act('open', 'passwords'), 'button small', 'key'));
+    row.append(
+      button(t('welcome-import-open-passwords'), () => welcome.act('open', 'passwords'), 'button small', 'key'),
+    );
     note.append(row);
     body.replaceChildren(note);
     return;
@@ -864,10 +931,7 @@ function renderImport() {
  */
 function passwordsFileView() {
   const note = element('div', 'note');
-  note.append(
-    element('strong', '', `${t('welcome-file-why', { browser: imp.chosen.name })} `),
-    t('welcome-file-how'),
-  );
+  note.append(element('strong', '', `${t('welcome-file-why', { browser: imp.chosen.name })} `), t('welcome-file-how'));
   const row = element('div', 'row');
   row.append(
     button(imp.file ? t('welcome-file-choose-another') : t('welcome-file-choose'), async () => {
@@ -905,7 +969,10 @@ async function startImport() {
   const kinds = source.kinds.filter((kind) => imp.kinds.has(kind));
   let results = null;
   try {
-    results = await welcome.import(source.id, kinds, { passwordsFile: imp.file?.token ?? '', deleteFile: imp.deleteFile });
+    results = await welcome.import(source.id, kinds, {
+      passwordsFile: imp.file?.token ?? '',
+      deleteFile: imp.deleteFile,
+    });
   } catch {}
   imp.results = results ?? Object.fromEntries(kinds.map((kind) => [kind, { ok: false, why: t('welcome-why-failed') }]));
   imp.running = false;
@@ -925,19 +992,33 @@ function resultsView() {
   const kinds = source.kinds.filter((kind) => imp.kinds.has(kind));
   for (const kind of kinds) {
     const r = imp.results?.[kind];
-    const li = element('li', !r ? 'doing' : r.ok && !(kind === 'PASSWORDS' && r.count === 0 && !r.same && !source.passwordsFromFile) ? 'ok' : 'not');
-    li.append(element('span', 'mark', !r ? '…' : li.className === 'ok' ? '✓' : '✕'), element('span', '', said(kind, r, source)));
+    const li = element(
+      'li',
+      !r
+        ? 'doing'
+        : r.ok && !(kind === 'PASSWORDS' && r.count === 0 && !r.same && !source.passwordsFromFile)
+          ? 'ok'
+          : 'not',
+    );
+    li.append(
+      element('span', 'mark', !r ? '…' : li.className === 'ok' ? '✓' : '✕'),
+      element('span', '', said(kind, r, source)),
+    );
     list.append(li);
   }
   wrap.append(list);
   if (!imp.running) {
     const row = element('div', 'actions');
     row.append(
-      button(t('welcome-import-again'), () => {
-        imp.results = null;
-        imp.file = null;
-        renderImport();
-      }, 'link'),
+      button(
+        t('welcome-import-again'),
+        () => {
+          imp.results = null;
+          imp.file = null;
+          renderImport();
+        },
+        'link',
+      ),
     );
     wrap.append(row);
   }
@@ -965,9 +1046,13 @@ function said(kind, r, source) {
     case 'HISTORY':
       return r.count ? t('welcome-result-history', { count: r.count }) : t('welcome-result-history-none');
     case 'PASSWORDS': {
-      if (r.count === 0 && !r.same && !source.passwordsFromFile) return t('welcome-result-passwords-unread', { browser: source.name });
+      if (r.count === 0 && !r.same && !source.passwordsFromFile)
+        return t('welcome-result-passwords-unread', { browser: source.name });
       const count = r.count ?? 0;
-      if (r.same) return r.deleted ? t('welcome-result-passwords-same-deleted', { count, same: r.same }) : t('welcome-result-passwords-same', { count, same: r.same });
+      if (r.same)
+        return r.deleted
+          ? t('welcome-result-passwords-same-deleted', { count, same: r.same })
+          : t('welcome-result-passwords-same', { count, same: r.same });
       return r.deleted ? t('welcome-result-passwords-deleted', { count }) : t('welcome-result-passwords', { count });
     }
     case 'PAYMENT_METHODS':
@@ -996,7 +1081,8 @@ async function start() {
   const step = decodeURIComponent(location.hash.slice(1));
   if (step !== 'import') {
     const asked = await welcome.security().catch(() => null);
-    if (asked?.ask && Array.isArray(asked.levels)) security = { levels: asked.levels, chosen: asked.chosen, busy: false };
+    if (asked?.ask && Array.isArray(asked.levels))
+      security = { levels: asked.levels, chosen: asked.chosen, busy: false };
   }
   goTo(step);
 }

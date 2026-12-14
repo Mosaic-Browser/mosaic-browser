@@ -65,7 +65,10 @@ export function buildInWorker(lists, popups, resources) {
 export function buildHere(lists, popups, resources) {
   const engine = FiltersEngine.parse(lists.join("\n"), ENGINE_OPTIONS);
   engine.updateResources(resources, String(resources.length));
-  return { serialized: engine.serialize(), popups: FiltersEngine.parse(popups.join("\n"), POPUP_ENGINE_OPTIONS).serialize() };
+  return {
+    serialized: engine.serialize(),
+    popups: FiltersEngine.parse(popups.join("\n"), POPUP_ENGINE_OPTIONS).serialize(),
+  };
 }
 
 /**

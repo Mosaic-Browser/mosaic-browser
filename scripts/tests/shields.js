@@ -131,9 +131,15 @@ module.exports = [
      const shields = Mosaic.shields;
      const act = (type, arg) => Mosaic.settings.act(s, type, arg);
      const state = () => Mosaic.settings.state(s).then((st) => st.adblock);
-     const list = '` + SIGN_IN + `/pb-list.txt';
-     const page = '` + SIGN_IN + `/adblock';
-     const doc = '` + SIGN_IN + `/adblock-doc';
+     const list = '` +
+      SIGN_IN +
+      `/pb-list.txt';
+     const page = '` +
+      SIGN_IN +
+      `/adblock';
+     const doc = '` +
+      SIGN_IN +
+      `/adblock-doc';
      const tab = s.newTopTab();
      const browser = tab.gtab.linkedBrowser;
      const title = () => browser.contentTitle;
@@ -159,12 +165,16 @@ module.exports = [
        let checked = await act('adblock-update');
        st = await state();
        expect(checked.ok && st.checkedAt > 0 && ours().changedAt === before, 'taken again, unchanged: ' + JSON.stringify(checked));
-       await fetch('` + SIGN_IN + `/pb-list-bump');
+       await fetch('` +
+      SIGN_IN +
+      `/pb-list-bump');
        checked = await act('adblock-update');
        st = await state();
        expect(checked.ok && checked.changed >= 1 && ours().changedAt > before, 'its new version not taken: ' + JSON.stringify(checked));
        // The user's own.
-       const set = await act('adblock-filters', { text: '||127.0.0.1^*/pb-mine.png\\n127.0.0.1##.pb-target\\n@@||127.0.0.1^*/pb-listed.png\\n$removeparam=pbtrack\\n||127.0.0.1:` + SIGN_IN_PORT + `/adblock-doc^$document' });
+       const set = await act('adblock-filters', { text: '||127.0.0.1^*/pb-mine.png\\n127.0.0.1##.pb-target\\n@@||127.0.0.1^*/pb-listed.png\\n$removeparam=pbtrack\\n||127.0.0.1:` +
+      SIGN_IN_PORT +
+      `/adblock-doc^$document' });
        expect(set?.count === 5, 'not all understood: ' + JSON.stringify(set));
        await open(page);
        expect(title().includes('target:hidden') && title().includes('mine:no') && title().includes('listed:ok'), 'not as the user’s filters say: ' + title());
@@ -206,7 +216,9 @@ module.exports = [
        expect(shields.popups.getFilters().networkFilters.length > 100, 'the lists’ pop-up filters left out: ' + shields.popups.getFilters().networkFilters.length);
        const set = await act('adblock-filters', { text: '127.0.0.1##.post:has-text(Sponsored)\\n127.0.0.1##.pb-badge:upward(.card)' });
        expect(set?.count === 2, 'not understood: ' + JSON.stringify(set));
-       s.load(tab, '` + SIGN_IN + `/procedural?later');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/procedural?later');
        await until(() => title().includes('p1:shown p2:hidden') && title().includes('card:hidden'), 10000).catch(() => expect(false, 'not hidden: ' + title()));
        await until(() => title().includes('p2:shown p3:hidden'), 10000).catch(() => expect(false, 'not kept to as it changed: ' + title()));
        expect(title().includes('p1:shown'), 'more hidden: ' + title());
@@ -228,13 +240,17 @@ module.exports = [
      try {
        const set = await act('adblock-filters', { text: '/pb-popup-ad$popup' });
        expect(set?.count === 1, 'not understood: ' + JSON.stringify(set));
-       s.load(tab, '` + SIGN_IN + `/popups');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/popups');
        await until(() => opened('/pb-popup-fine').length, 10000).catch(() => expect(false, 'the other pop-up didn’t open'));
        await until(() => shields.blockedOn(tab.gtab) >= 2, 5000).catch(() => expect(false, 'not counted: ' + shields.blockedOn(tab.gtab)));
        await wait(500);
        expect(!opened('/pb-popup-ad').length && windows() === before, 'not closed: ' + opened('/pb-popup-ad').length + ' tabs, ' + (windows() - before) + ' windows more');
        for (const t of opened('/pb-popup-fine')) t.documentGlobal.gBrowser.removeTab(t);
-       s.load(tab, '` + SIGN_IN + `/pb-popup-ad');
+       s.load(tab, '` +
+      SIGN_IN +
+      `/pb-popup-ad');
        await until(() => tab.gtab.linkedBrowser.currentURI.spec.endsWith('/pb-popup-ad') && tab.gtab.linkedBrowser.contentTitle === 'Sign in', 10000).catch(() => expect(false, 'stopped, opened by the user: ' + tab.gtab.linkedBrowser.currentURI.spec));
      } finally {
        Services.prefs.clearUserPref('dom.disable_open_during_load');
@@ -247,7 +263,9 @@ module.exports = [
     'block element: the picker over a page, from the site menu (a click on the page choosing what to hide, which the page doesn’t hear of; Enter blocking it), hides it at once and from then on (a filter of the user’s, a notice saying so); from a page’s right-click menu, what was right-clicked; Esc leaves all as it was',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
-     const page = '` + SIGN_IN + `/adblock';
+     const page = '` +
+      SIGN_IN +
+      `/adblock';
      const tab = s.newTopTab();
      const browser = tab.gtab.linkedBrowser;
      const title = () => browser.contentTitle;
@@ -329,24 +347,32 @@ module.exports = [
      expect(/#cookie-banner/.test(found.styles ?? ''), 'a cookie notice isn’t hidden: ' + (found.styles ?? '').slice(0, 120));`,
   ],
   [
-    'medium: Shields: a private tab\'s site isn\'t kept or shared with pages\' processes (a normal tab\'s still is)',
+    "medium: Shields: a private tab's site isn't kept or shared with pages' processes (a normal tab's still is)",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
-     const host = new URL('' + '` + SIGN_IN + `' + '/done').hostname;
+     const host = new URL('' + '` +
+      SIGN_IN +
+      `' + '/done').hostname;
      const before = shields.myFilters();
      const shared = () => Services.ppmm.sharedData.has('mosaic:cosmetics:' + host);
-     const loaded = (tab) => until(() => { const b = tab.gtab.linkedBrowser; return b.currentURI.spec.startsWith('' + '` + SIGN_IN + `' + '/done') && !b.webProgress.isLoadingDocument; }, 10000);
+     const loaded = (tab) => until(() => { const b = tab.gtab.linkedBrowser; return b.currentURI.spec.startsWith('' + '` +
+      SIGN_IN +
+      `' + '/done') && !b.webProgress.isLoadingDocument; }, 10000);
      let box = null;
      let plain = null;
      try {
      shields.setFilters(host + '##.pb-kept-check');
      expect(!shields.cosmeticsKept.has(host), 'kept before any page');
-     box = s.openTab('' + '` + SIGN_IN + `' + '/done?private', { userContextId: Mosaic.sandboxes.create({ isPrivate: true }).userContextId });
+     box = s.openTab('' + '` +
+      SIGN_IN +
+      `' + '/done?private', { userContextId: Mosaic.sandboxes.create({ isPrivate: true }).userContextId });
      await loaded(box);
      await wait(1000);
      expect(!shields.cosmeticsKept.has(host) && !shared(), 'a private tab site was kept and shared with every page process');
      plain = s.newTopTab();
-     s.load(plain, '' + '` + SIGN_IN + `' + '/done?plain');
+     s.load(plain, '' + '` +
+      SIGN_IN +
+      `' + '/done?plain');
      await until(() => shields.cosmeticsKept.has(host) && shared(), 10000).catch(() => expect(false, 'not kept for a normal tab either, so this check proves nothing'));
      } finally {
      shields.setFilters(before);
@@ -357,7 +383,9 @@ module.exports = [
     'medium: Shields: filters that could leak (url() in :style, a rule broken out of, a CSS-escaped url, @import, $csp report-uri) are left out; a plain one stays',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
-     const host = new URL('' + '` + SIGN_IN + `' + '/done').hostname;
+     const host = new URL('' + '` +
+      SIGN_IN +
+      `' + '/done').hostname;
      const before = shields.myFilters();
      const backslash = String.fromCharCode(92);
      const lines = [
@@ -375,7 +403,9 @@ module.exports = [
      try {
      const set = shields.setFilters(lines.join(String.fromCharCode(10)));
      expect(set?.count === 1, 'leaky filters understood: ' + JSON.stringify(set));
-     const styles = shields.cosmetics('' + '` + SIGN_IN + `' + '/done', null, { keep: false }).styles;
+     const styles = shields.cosmetics('' + '` +
+      SIGN_IN +
+      `' + '/done', null, { keep: false }).styles;
      expect(styles.includes('.pb-fine-ad'), 'the plain filter is missing: ' + styles.slice(0, 300));
      expect(!styles.includes('evil') && !styles.includes('pb-out') && !styles.includes('pb-at') && !styles.includes('pb-leak') && !styles.includes('pb-escaped'), 'a leaky filter got into the styles: ' + styles.slice(0, 300));
      } finally {
@@ -584,7 +614,7 @@ module.exports = [
      }`,
   ],
   [
-    'medium: shields: in a private tab, shields down and up are its sandbox\'s alone (our blocking, cosmetics, farbling and Firefox\'s tracker blocking there), never the profile-wide list; a plain sandbox and normal tabs are as before; a private window uses Firefox\'s -pb exception',
+    "medium: shields: in a private tab, shields down and up are its sandbox's alone (our blocking, cosmetics, farbling and Firefox's tracker blocking there), never the profile-wide list; a plain sandbox and normal tabs are as before; a private window uses Firefox's -pb exception",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
@@ -641,7 +671,9 @@ module.exports = [
     'shields: a list’s broken hiding rule (".a##.b") among a site’s doesn’t keep the others from hiding: each selector is a rule of its own in the page (adblock-tester.com’s ad boxes stayed)',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
-     const page = '` + SIGN_IN + `/adblock';
+     const page = '` +
+      SIGN_IN +
+      `/adblock';
      const tab = s.newTopTab();
      const browser = tab.gtab.linkedBrowser;
      try {
@@ -663,7 +695,9 @@ module.exports = [
      const shields = Mosaic.shields;
      await until(() => shields.resourcesText, 90000).catch(() => expect(false, 'the scriptlets never came (the network?)'));
      const before = shields.myFilters();
-     const page = '` + SIGN_IN + `/pb-scriptlets';
+     const page = '` +
+      SIGN_IN +
+      `/pb-scriptlets';
      const box = Mosaic.sandboxes.create({ isPrivate: true });
      const tabs = [];
      const open = async (tab, query) => {
@@ -695,10 +729,12 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: Shields: uBlock Origin\'s !#if lines are kept to: desktop Firefox\'s branches used, other browsers\' left out',
+    "audit: low: Shields: uBlock Origin's !#if lines are kept to: desktop Firefox's branches used, other browsers' left out",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
-     const url = '' + '` + SIGN_IN + `' + '/done';
+     const url = '' + '` +
+      SIGN_IN +
+      `' + '/done';
      const host = new URL(url).hostname;
      const before = shields.myFilters();
      const nl = String.fromCharCode(10);
@@ -712,7 +748,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: Shields: the user\'s $generichide, #@# and $csp exceptions count against the lists, and go again once removed',
+    "audit: low: Shields: the user's $generichide, #@# and $csp exceptions count against the lists, and go again once removed",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
      await until(() => shields.engine, 90000).catch(() => expect(false, 'the shields lists never came (the network?)'));
@@ -738,11 +774,13 @@ module.exports = [
      }`,
   ],
   [
-    'audit: Shields: each site\'s cosmetics shared under its own key, the generic styles once; a site with a path-specific $generichide isn\'t kept by its name',
+    "audit: Shields: each site's cosmetics shared under its own key, the generic styles once; a site with a path-specific $generichide isn't kept by its name",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
      await until(() => shields.engine, 90000).catch(() => expect(false, 'the shields lists never came (the network?)'));
-     const url = '' + '` + SIGN_IN + `' + '/done';
+     const url = '' + '` +
+      SIGN_IN +
+      `' + '/done';
      const host = new URL(url).hostname;
      const before = shields.myFilters();
      const nl = String.fromCharCode(10);
@@ -776,7 +814,7 @@ module.exports = [
      expect(answer?.redirectUrl === 'https://pb-strip.example/?q=%82%A0&a=b%20c&flag&z=+', 'the rest of the query rewritten: ' + JSON.stringify(answer));`,
   ],
   [
-    'audit: low: Shields: closed tabs\' blocked counts are let go',
+    "audit: low: Shields: closed tabs' blocked counts are let go",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { ExtensionParent } = ChromeUtils.importESModule('resource://gre/modules/ExtensionParent.sys.mjs');
      const shields = Mosaic.shields;
@@ -797,7 +835,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: low: Shields: a list that can\'t be reached says so in the interface\'s words, not Firefox\'s English',
+    "audit: low: Shields: a list that can't be reached says so in the interface's words, not Firefox's English",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
      const shields = Mosaic.shields;
@@ -811,7 +849,9 @@ module.exports = [
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const shields = Mosaic.shields;
      const act = (type, arg) => Mosaic.settings.act(s, type, arg);
-     const list = '` + SIGN_IN + `/pb-list.txt';
+     const list = '` +
+      SIGN_IN +
+      `/pb-list.txt';
      const kept = Store.instance.getSetting('shieldsUpdateEvery', null);
      let tab = null;
      try {
@@ -836,7 +876,9 @@ module.exports = [
        let engine = shields.engine;
        let checked = await act('adblock-update');
        expect(checked.ok && (checked.changed > 0 || shields.engine === engine), 'built again, nothing changed: ' + JSON.stringify(checked));
-       await fetch('` + SIGN_IN + `/pb-list-bump');
+       await fetch('` +
+      SIGN_IN +
+      `/pb-list-bump');
        engine = shields.engine;
        checked = await act('adblock-update');
        expect(checked.ok && checked.changed >= 1 && shields.engine !== engine, 'not built again, the list changed: ' + JSON.stringify(checked));
@@ -982,7 +1024,9 @@ module.exports = [
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
      const act = (type, arg) => Mosaic.settings.act(s, type, arg);
-     const list = '` + SIGN_IN + `/pb-list.txt';
+     const list = '` +
+      SIGN_IN +
+      `/pb-list.txt';
      let st = null;
      const read = async () => (st = (await Mosaic.settings.state(s)).adblock);
      const custom = () => st.categories.find((c) => c.id === 'custom');
@@ -1079,7 +1123,9 @@ module.exports = [
      const kept = Object.fromEntries(PREFS.map((p) => [p, read(p)]));
      const set = (name, value) => Mosaic.settings.set(s, 'tracking.' + name, value);
      const bool = (p) => P.getBoolPref(p);
-     const page = '` + SIGN_IN + `/pb-referrer';
+     const page = '` +
+      SIGN_IN +
+      `/pb-referrer';
      const tab = s.newTopTab();
      const browser = tab.gtab.linkedBrowser;
      const referrer = (url) => {
@@ -1151,21 +1197,31 @@ module.exports = [
      const browser = tab.gtab.linkedBrowser;
      const frames = async () => {
        const n = String(Math.random()).slice(2);
-       browser.loadURI(Services.io.newURI('` + SIGN_IN + `/pb-embedder?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       browser.loadURI(Services.io.newURI('` +
+      SIGN_IN +
+      `/pb-embedder?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
        await until(() => browser.currentURI.spec.includes(n) && browser.contentTitle.startsWith('frames:'), 15000);
        return JSON.parse(browser.contentTitle.slice('frames:'.length));
      };
      try {
        expect(players.test('https://www.youtube.com/embed/72QAAOaYW2M') && players.test('https://www.youtube-nocookie.com/embed/x') && !players.test('https://www.youtube.com/watch?v=x') && !players.test('https://youtube.com.example/embed/x'), 'YouTube’s players not known by their addresses, or others taken for them');
-       tp.embeddedPlayers = new RegExp('^http://localhost:` + SIGN_IN_PORT + `/pb-embed/');
+       tp.embeddedPlayers = new RegExp('^http://localhost:` +
+      SIGN_IN_PORT +
+      `/pb-embed/');
        set(true);
        let got = await frames();
-       expect(got.player === '` + SIGN_IN + `/', 'the player not sent the page’s origin: ' + JSON.stringify(got));
+       expect(got.player === '` +
+      SIGN_IN +
+      `/', 'the player not sent the page’s origin: ' + JSON.stringify(got));
        expect(got.other === 'none', 'another frame sent where it’s from: ' + JSON.stringify(got));
        expect(got.asked === 'none', 'a player sent the page’s origin though the page asked for none: ' + JSON.stringify(got));
        set(false);
        got = await frames();
-       expect(got.player === '` + SIGN_IN + `/' && got.other === '` + SIGN_IN + `/' && got.asked === 'none', 'not as Firefox sends it, Referer not hidden: ' + JSON.stringify(got));
+       expect(got.player === '` +
+      SIGN_IN +
+      `/' && got.other === '` +
+      SIGN_IN +
+      `/' && got.asked === 'none', 'not as Firefox sends it, Referer not hidden: ' + JSON.stringify(got));
      } finally {
        tp.embeddedPlayers = players;
        set(wasHidden);
@@ -1184,22 +1240,32 @@ module.exports = [
      const browser = tab.gtab.linkedBrowser;
      const fetched = async () => {
        const n = String(Math.random()).slice(2);
-       browser.loadURI(Services.io.newURI('` + SIGN_IN + `/pb-own-server-page?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       browser.loadURI(Services.io.newURI('` +
+      SIGN_IN +
+      `/pb-own-server-page?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
        await until(() => browser.currentURI.spec.includes(n) && browser.contentTitle.startsWith('fetched:'), 15000);
        return JSON.parse(browser.contentTitle.slice('fetched:'.length));
      };
      try {
        const meta = own.find((o) => o.sites.includes('facebook.com'));
        expect(meta && meta.sites.includes('instagram.com') && meta.servers.test('https://video.ftbs10-1.fna.fbcdn.net/o1/v/t2/f2/m366/x.mp4?_nc_cat=1') && meta.servers.test('https://scontent.cdninstagram.com/v/x.jpg') && !meta.servers.test('https://fbcdn.net.example/x') && !meta.servers.test('https://example.com/?u=https://x.fbcdn.net/'), 'Meta’s servers not known by their addresses, or others taken for them');
-       tp.ownServers = [{ sites: ['127.0.0.1'], servers: new RegExp('^http://localhost:` + SIGN_IN_PORT + `/pb-own-server/') }];
+       tp.ownServers = [{ sites: ['127.0.0.1'], servers: new RegExp('^http://localhost:` +
+      SIGN_IN_PORT +
+      `/pb-own-server/') }];
        set(true);
        let got = await fetched();
-       expect(got.own === '` + SIGN_IN + `/', 'its own server not sent the page’s origin: ' + JSON.stringify(got));
+       expect(got.own === '` +
+      SIGN_IN +
+      `/', 'its own server not sent the page’s origin: ' + JSON.stringify(got));
        expect(got.other === 'none', 'another server sent where it’s from: ' + JSON.stringify(got));
        expect(got.asked === 'none', 'its own server sent the page’s origin though the page asked for none: ' + JSON.stringify(got));
        set(false);
        got = await fetched();
-       expect(got.own === '` + SIGN_IN + `/' && got.other === '` + SIGN_IN + `/' && got.asked === 'none', 'not as Firefox sends it, Referer not hidden: ' + JSON.stringify(got));
+       expect(got.own === '` +
+      SIGN_IN +
+      `/' && got.other === '` +
+      SIGN_IN +
+      `/' && got.asked === 'none', 'not as Firefox sends it, Referer not hidden: ' + JSON.stringify(got));
      } finally {
        tp.ownServers = own;
        set(wasHidden);
@@ -1346,7 +1412,9 @@ module.exports = [
     'settings, ad blocking page: Custom: an address that isn’t one refused there, before anything’s fetched; a list added by its address listed (named as it names itself, counted), turned off from its switch, removed; the user’s own filters there',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
-     const list = '` + SIGN_IN + `/pb-list.txt';
+     const list = '` +
+      SIGN_IN +
+      `/pb-list.txt';
      let tab = null;
      try {
        await until(() => shields.engine, 120000).catch(() => expect(false, 'the lists never came'));
@@ -1711,7 +1779,7 @@ module.exports = [
      expect(blocked('https://tracker.example.net/abc/xhr/api/v2/collector', 'xmlhttprequest'), 'another site’s /xhr/api/v2/collector let through');`,
   ],
   [
-    'shields3: filter lists: one added by an http:// address is refused, Settings > Ad blocking > Custom saying why; https:// tried as before; one added over http before moves to its https:// address when that answers as a list (one of ours, here), otherwise stays off, Settings saying why, and can\'t be turned on',
+    "shields3: filter lists: one added by an http:// address is refused, Settings > Ad blocking > Custom saying why; https:// tried as before; one added over http before moves to its https:// address when that answers as a list (one of ours, here), otherwise stays off, Settings saying why, and can't be turned on",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
@@ -1762,7 +1830,7 @@ module.exports = [
      }`,
   ],
   [
-    'shields3: sandbox: a plain sandbox inheriting shields down for a site has Firefox\'s tracking-protection exception there too (and one made later, while it stands), a private tab\'s own choice kept; shields back up, it\'s gone in all; and it goes as the sandbox ends',
+    "shields3: sandbox: a plain sandbox inheriting shields down for a site has Firefox's tracking-protection exception there too (and one made later, while it stands), a private tab's own choice kept; shields back up, it's gone in all; and it goes as the sandbox ends",
     `const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { Shields } = ChromeUtils.importESModule('resource://mosaic/modules/Shields.sys.mjs');
@@ -1797,11 +1865,13 @@ module.exports = [
      }`,
   ],
   [
-    'shields3: block element: in a private tab, what\'s blocked is hidden there (its notice saying so), not one of the user\'s filters, shown again from the site menu\'s undo, and gone as its sandbox ends; in a normal tab, it still goes to the user\'s filters',
+    "shields3: block element: in a private tab, what's blocked is hidden there (its notice saying so), not one of the user's filters, shown again from the site menu's undo, and gone as its sandbox ends; in a normal tab, it still goes to the user's filters",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
      const shields = Mosaic.shields;
-     const page = '` + SIGN_IN + `/adblock';
+     const page = '` +
+      SIGN_IN +
+      `/adblock';
      const was = shields.myFilters();
      let tab = null;
      let box = 0;

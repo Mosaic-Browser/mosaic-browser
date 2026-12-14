@@ -7,7 +7,19 @@
  * however many changes. And the new tab pages told what changed for them.
  * (Part of a window's Shell: ../shell.mjs.)
  */
-import { Mosaic, NEW_TAB_URL, isPage, isOwnPage, GAP, STATE_EVERY, MAP_AREA, MAP_GAP, t, rtl, baseDomain } from "../common.mjs";
+import {
+  Mosaic,
+  NEW_TAB_URL,
+  isPage,
+  isOwnPage,
+  GAP,
+  STATE_EVERY,
+  MAP_AREA,
+  MAP_GAP,
+  t,
+  rtl,
+  baseDomain,
+} from "../common.mjs";
 
 const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
 
@@ -49,7 +61,8 @@ export const part = {
   titleOf(tab) {
     const url = this.urlOf(tab);
     const label = tab.gtab.label;
-    if (this.isNewTabPage(tab) && (!label || /^(about:|chrome:)/.test(label) || label === this.emptyTabTitle())) return t("prompts-new-tab-title");
+    if (this.isNewTabPage(tab) && (!label || /^(about:|chrome:)/.test(label) || label === this.emptyTabTitle()))
+      return t("prompts-new-tab-title");
     return label || url;
   },
 
@@ -110,7 +123,11 @@ export const part = {
       if (contentParentId === undefined) return null;
       const { FaviconUtils } = ChromeUtils.importESModule("moz-src:///toolkit/modules/FaviconUtils.sys.mjs");
       const colorScheme = this.window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      return FaviconUtils.getMozRemoteImageURL(icon, { size: Math.floor(16 * this.window.devicePixelRatio), colorScheme, contentParentId });
+      return FaviconUtils.getMozRemoteImageURL(icon, {
+        size: Math.floor(16 * this.window.devicePixelRatio),
+        colorScheme,
+        contentParentId,
+      });
     }
     return icon;
   },
@@ -183,7 +200,11 @@ export const part = {
       const panes = layout.panes();
       summary.loading = panes.some((p) => this.showsLoading(this.tabs.get(p.active)));
       summary.split = {
-        map: layout.compute(MAP_AREA, MAP_GAP, null, rtl()).panes.map((p) => ({ ...p.rect, focused: p.id === layout.focusedPaneId, sandbox: this.markOf(this.tabs.get(p.tabId))?.color ?? null })),
+        map: layout.compute(MAP_AREA, MAP_GAP, null, rtl()).panes.map((p) => ({
+          ...p.rect,
+          focused: p.id === layout.focusedPaneId,
+          sandbox: this.markOf(this.tabs.get(p.tabId))?.color ?? null,
+        })),
         titles: panes.map((p) => this.titleOf(this.tabs.get(p.active)) || t("prompts-new-tab-title")),
       };
     }
@@ -295,7 +316,14 @@ export const part = {
       extensions: this.extensionsState?.(focused) ?? null,
       buttonOrder: this.buttonOrder?.("toolbar") ?? null,
       screenshotButton: this.screenshotPlace?.() ?? "off", // (../tools.mjs: in the toolbar, at the address bar's end, or off)
-      sidebar: this.sidebarOn?.() ? { side: Mosaic.sidebar.settings().side, peek: this.sidebarPeeks(), shown: Boolean(this.sidebar.shown), out: this.sidebarOut() } : null, // (null: none here, nor its button)
+      sidebar: this.sidebarOn?.()
+        ? {
+            side: Mosaic.sidebar.settings().side,
+            peek: this.sidebarPeeks(),
+            shown: Boolean(this.sidebar.shown),
+            out: this.sidebarOut(),
+          }
+        : null, // (null: none here, nor its button)
       notch: this.sidebarNotch?.() ?? null, // (its button in a split, the pane there bending round it)
       uncovered: this.sidebarUncovered?.() ?? null, // (what of the window the sidebar isn't over: the panes' outlines cut to it)
       touring: this.touringNow?.() ?? false, // (the welcome tour in front: the window's own controls put away)
@@ -342,6 +370,7 @@ export const part = {
    * ('home:changed'), to read it again.
    */
   notifyHomePages() {
-    for (const tab of this.tabs.values()) if (tab.page && isPage(tab.page.href, NEW_TAB_URL)) tab.page.send("home:changed");
+    for (const tab of this.tabs.values())
+      if (tab.page && isPage(tab.page.href, NEW_TAB_URL)) tab.page.send("home:changed");
   },
 };

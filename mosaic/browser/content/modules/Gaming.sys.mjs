@@ -90,7 +90,16 @@ const CHOICES = {
 const LIST_MAX = 50; // programs in each list
 // Windows' own programs whose windows fill the screen (the desktop, Start,
 // search, the lock screen): never a game.
-const SHELL_PROGRAMS = new Set(["explorer.exe", "shellexperiencehost.exe", "startmenuexperiencehost.exe", "searchhost.exe", "searchapp.exe", "textinputhost.exe", "lockapp.exe", "logonui.exe"]);
+const SHELL_PROGRAMS = new Set([
+  "explorer.exe",
+  "shellexperiencehost.exe",
+  "startmenuexperiencehost.exe",
+  "searchhost.exe",
+  "searchapp.exe",
+  "textinputhost.exe",
+  "lockapp.exe",
+  "logonui.exe",
+]);
 const POLL = 2000; // ms: the window in front looked at
 const LOOK_AGAIN = 250; // ms after a window of ours comes to the front: looked at once more
 const ON_AFTER = 3000; // ms a program fills the screen in front before it's on
@@ -136,7 +145,17 @@ let askedToSleep = new WeakSet(); // tabs asked to sleep, this time it's making 
 let frameRateWas; // Firefox's default for layout.frame_rate, while ours is set
 let torrentsKey = "";
 const listeners = new Set();
-const downloads = { on: false, timer: null, list: null, last: new Map(), budget: 0, at: 0, paused: new Set(), channels: new Set(), observer: null };
+const downloads = {
+  on: false,
+  timer: null,
+  list: null,
+  last: new Map(),
+  budget: 0,
+  at: 0,
+  paused: new Set(),
+  channels: new Set(),
+  observer: null,
+};
 let uploads = null; // { queue, observer, kb }
 
 /**
@@ -185,7 +204,9 @@ const exe = () => Services.dirsvc.get("XREExeF", Ci.nsIFile).path;
  * @returns {string}
  */
 function programName(program) {
-  const typed = String(program ?? "").trim().replace(/^"+|"+$/g, "");
+  const typed = String(program ?? "")
+    .trim()
+    .replace(/^"+|"+$/g, "");
   let name = typed.split(/[\\/]/).pop().trim().toLowerCase();
   if (!name || name === ".exe" || /[<>:"|?*\u0000-\u001f]/.test(name)) return "";
   if (!name.includes(".")) name += ".exe";
@@ -385,7 +406,8 @@ async function enforce() {
     // measure began at the main one's lowered priority, the worker's
     // header has why, and is put right with the rest.)
     const info = await ChromeUtils.requestProcInfo().catch(() => null);
-    if (state.active) applied = true; // (making way again meanwhile: left as they are, for the next time)
+    if (state.active)
+      applied = true; // (making way again meanwhile: left as they are, for the next time)
     else await ask("restore", { self: info?.pid ?? 0, pids: info?.children.map((c) => c.pid) ?? [] });
   }
 }
@@ -422,14 +444,19 @@ async function measure(s) {
   lazy.Mosaic.forEachShell((shell) => {
     for (const pid of shell.gamingHeardPids?.() ?? []) heard.add(pid);
   });
-  const procs = [{ pid: info.pid, type: "main", heard: false }, ...info.children.map((c) => ({ pid: c.pid, type: c.type, heard: heard.has(c.pid) }))];
+  const procs = [
+    { pid: info.pid, type: "main", heard: false },
+    ...info.children.map((c) => ({ pid: c.pid, type: c.type, heard: heard.has(c.pid) })),
+  ];
   const pids = procs.map((p) => p.pid);
   const m = await ask("measure", { pids, gpu: watchers > 0 || (state.active && s.vramLimit > 0) });
   const now = Date.now();
   const use = {};
   if (last) {
     const wall = Math.max(1, now - last.at) * m.cores;
-    for (const pid of pids) if (m.cpu[pid] !== undefined && last.cpu[pid] !== undefined) use[pid] = Math.max(0, (100 * (m.cpu[pid] - last.cpu[pid])) / wall);
+    for (const pid of pids)
+      if (m.cpu[pid] !== undefined && last.cpu[pid] !== undefined)
+        use[pid] = Math.max(0, (100 * (m.cpu[pid] - last.cpu[pid])) / wall);
   }
   last = { at: now, cpu: m.cpu };
   const ram = Object.values(m.ram).reduce((a, b) => a + b, 0);
@@ -440,7 +467,15 @@ async function measure(s) {
     applied = true; // (before it's asked: turned off meanwhile, they're put back after)
     // (A hard memory limit: each its share of it, by what it holds.)
     const holds = s.ramLimit && s.ramHard ? ramShares(s.ramLimit * GB, procs, m.held ?? m.ram) : null;
-    ({ capped } = await ask("apply", { procs, self: info.pid, cpu: s.yieldCpu, whole: s.efficiency, gpu: s.yieldGpu, caps: s.cpuLimit ? caps : null, ram: holds }));
+    ({ capped } = await ask("apply", {
+      procs,
+      self: info.pid,
+      cpu: s.yieldCpu,
+      whole: s.efficiency,
+      gpu: s.yieldGpu,
+      caps: s.cpuLimit ? caps : null,
+      ram: holds,
+    }));
     if (state.active) {
       // (Held to it by Windows, no tab need rest for it.)
       if (s.ramLimit && !s.ramHard && ram > s.ramLimit * GB) relieve("ram");
@@ -476,7 +511,10 @@ async function measure(s) {
 export function ramShares(limit, procs, held) {
   const each = Math.min(RAM_FLOOR, limit / (2 * procs.length));
   const sound = procs.some((p) => p.heard);
-  const weights = procs.map(({ pid, type, heard }) => Math.max(1, held[pid] ?? 0) * (heard || (sound && SOUND_PATH.has(type)) ? HEARD_FIRST : 1));
+  const weights = procs.map(
+    ({ pid, type, heard }) =>
+      Math.max(1, held[pid] ?? 0) * (heard || (sound && SOUND_PATH.has(type)) ? HEARD_FIRST : 1),
+  );
   const sum = weights.reduce((a, b) => a + b, 0);
   const left = limit - each * procs.length;
   return Object.fromEntries(procs.map(({ pid }, i) => [pid, Math.floor(each + (left * weights[i]) / sum)]));
@@ -502,7 +540,9 @@ function shares(percent, procs, use) {
   const weights = procs.map(({ pid, type, heard }) => {
     const u = use[pid] ?? 0;
     const had = (caps[pid] ?? 0) / 100;
-    return Math.max(0.05, had && u >= had * 0.85 ? u * 2 : u) * (heard || (sound && SOUND_PATH.has(type)) ? HEARD_FIRST : 1);
+    return (
+      Math.max(0.05, had && u >= had * 0.85 ? u * 2 : u) * (heard || (sound && SOUND_PATH.has(type)) ? HEARD_FIRST : 1)
+    );
   });
   const sum = weights.reduce((a, b) => a + b, 0);
   const left = percent - floor * procs.length;
@@ -574,7 +614,8 @@ function startDownloadLimit() {
   downloads.on = true;
   downloads.observer = (subject) => {
     try {
-      if (subject.QueryInterface(Ci.nsIHttpChannelInternal).channelIsForDownload) downloads.channels.add(subject.QueryInterface(Ci.nsIRequest));
+      if (subject.QueryInterface(Ci.nsIHttpChannelInternal).channelIsForDownload)
+        downloads.channels.add(subject.QueryInterface(Ci.nsIRequest));
     } catch {}
   };
   Services.obs.addObserver(downloads.observer, REQUEST_TOPIC);
@@ -736,7 +777,9 @@ export const Gaming = {
       const value = choice(key, kept[key]);
       if (value !== null) s[key] = value;
     }
-    for (const list of LISTS) if (Array.isArray(kept[list])) s[list] = kept[list].filter((p) => typeof p === "string" && p.length > 0 && p.length < 260).slice(0, LIST_MAX);
+    for (const list of LISTS)
+      if (Array.isArray(kept[list]))
+        s[list] = kept[list].filter((p) => typeof p === "string" && p.length > 0 && p.length < 260).slice(0, LIST_MAX);
     return s;
   },
 
@@ -766,7 +809,11 @@ export const Gaming = {
     // (On for a program it no longer turns on for: off. One taken out of
     // its games too: if it fills the screen, it's on for it again in a
     // moment, as for any other.)
-    if (state.why === "auto" && (s.left.includes(program) || !(s.auto || s.games.includes(program)) || (listed && !s.games.includes(program)))) stop();
+    if (
+      state.why === "auto" &&
+      (s.left.includes(program) || !(s.auto || s.games.includes(program)) || (listed && !s.games.includes(program)))
+    )
+      stop();
     if (key === "cpuLimit") caps = {};
     enforce().catch((error) => console.error("Mosaic Browser: gaming mode", error));
     schedule();
@@ -839,7 +886,10 @@ export const Gaming = {
    */
   removeProgram(list, program) {
     if (!LISTS.includes(list)) return;
-    this.set(list, this.settings()[list].filter((p) => p !== String(program ?? "")));
+    this.set(
+      list,
+      this.settings()[list].filter((p) => p !== String(program ?? "")),
+    );
   },
 
   /**

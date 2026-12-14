@@ -82,7 +82,8 @@ function renderAccent() {
     own.append(input);
     accentEl.append(windows, own);
   }
-  for (const b of accentEl.querySelectorAll('button[data-value]')) b.setAttribute('aria-checked', String(b.dataset.value === accent));
+  for (const b of accentEl.querySelectorAll('button[data-value]'))
+    b.setAttribute('aria-checked', String(b.dataset.value === accent));
   const own = accentEl.querySelector('.own');
   const picked = HEX.test(accent ?? '');
   own.classList.toggle('picked', picked);
@@ -105,7 +106,11 @@ function accentHex(accent) {
   const preset = (state.general.accents ?? []).find((p) => p.id === accent) ?? (state.general.accents ?? [])[0];
   if (accent === 'windows') {
     const rgb = getComputedStyle(accentEl.querySelector('.windows')).backgroundColor.match(/\d+/g);
-    if (rgb?.length >= 3) return `#${rgb.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+    if (rgb?.length >= 3)
+      return `#${rgb
+        .slice(0, 3)
+        .map((n) => Number(n).toString(16).padStart(2, '0'))
+        .join('')}`;
   }
   return (preset ? (dark ? preset.dark : preset.light) : '#2f6fde').toLowerCase();
 }

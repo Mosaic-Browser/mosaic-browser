@@ -27,49 +27,64 @@ const ICONS = {
   zoom: '<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25M5.25 7h3.5M7 5.25v3.5"/>',
   closed: '<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.8"/><path d="M2.5 2.75v2.5H5"/>',
   workspace: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>',
-  session: '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/>',
+  session:
+    '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/>',
 };
 // The commands a browser's menu has, each with its own icon (the rest have
 // the command's). A private window's and a sandbox window's are their marks
 // (sandbox-marks.js).
 const COMMAND_ICONS = {
   'new-tab': '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M8 6.25v4.5M5.75 8.5h4.5"/>',
-  'new-window': '<path d="M13 8.5V12a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 2 12V4.5A1.5 1.5 0 0 1 3.5 3H8"/><path d="M12 1.5v4.5M9.75 3.75h4.5"/>',
+  'new-window':
+    '<path d="M13 8.5V12a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 2 12V4.5A1.5 1.5 0 0 1 3.5 3H8"/><path d="M12 1.5v4.5M9.75 3.75h4.5"/>',
   history: '<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.8"/><path d="M2.5 2.75v2.5H5M8 5.25V8l2 1.5"/>',
   'reopen-closed-tab': '<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.8"/><path d="M2.5 2.75v2.5H5"/>',
   'recently-closed': '<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.8"/><path d="M2.5 2.75v2.5H5"/>',
-  'save-session': '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1M6.75 6.75v3.5M5 8.5h3.5"/>',
+  'save-session':
+    '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1M6.75 6.75v3.5M5 8.5h3.5"/>',
   'new-workspace': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12M8 7.75v3.5M6.25 9.5h3.5"/>',
   'next-workspace': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12M7 8l2 1.5L7 11"/>',
   'previous-workspace': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12M9 8 7 9.5 9 11"/>',
-  sessions: '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/>',
+  sessions:
+    '<rect x="2" y="4.5" width="9.5" height="8" rx="1.5"/><path d="M4.5 4.5V3.75c0-.7.55-1.25 1.25-1.25h7c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-1"/>',
   downloads: '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1"/>',
-  'bookmark-page': '<path d="m8 2.25 1.75 3.6 3.95.55-2.86 2.77.68 3.93L8 11.25l-3.52 1.85.68-3.93L2.3 6.4l3.95-.55z"/>',
+  'bookmark-page':
+    '<path d="m8 2.25 1.75 3.6 3.95.55-2.86 2.77.68 3.93L8 11.25l-3.52 1.85.68-3.93L2.3 6.4l3.95-.55z"/>',
   bookmarks: '<path d="M4.5 2.5h7a1 1 0 0 1 1 1v10l-4.5-3-4.5 3v-10a1 1 0 0 1 1-1z"/>',
   'toggle-sidebar': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M10 3v10"/>',
-  'toggle-gaming-mode': '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
+  'toggle-gaming-mode':
+    '<path d="M5.25 4.75h5.5a3.75 3.75 0 0 1 3.66 4.56l-.43 1.93a1.75 1.75 0 0 1-2.93.86L9.5 10.5h-3l-1.55 1.6a1.75 1.75 0 0 1-2.93-.86l-.43-1.93A3.75 3.75 0 0 1 5.25 4.75z"/><path d="M5.25 6.75v2.5M4 8h2.5M10.5 7.25v.01M11.75 8.5v.01"/>',
   passwords: '<circle cx="5.5" cy="10.5" r="3"/><path d="M7.6 8.4 13.5 2.5M11.25 4.75l1.75 1.75"/>',
-  addresses: '<path d="M8 14s4.75-4.2 4.75-7.75a4.75 4.75 0 0 0-9.5 0C3.25 9.8 8 14 8 14z"/><circle cx="8" cy="6.25" r="1.75"/>',
+  addresses:
+    '<path d="M8 14s4.75-4.2 4.75-7.75a4.75 4.75 0 0 0-9.5 0C3.25 9.8 8 14 8 14z"/><circle cx="8" cy="6.25" r="1.75"/>',
   'payment-methods': '<rect x="1.75" y="3.5" width="12.5" height="9" rx="1.5"/><path d="M1.75 6.5h12.5M4.5 10h2.5"/>',
-  import: '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M2.5 10.5v1.75c0 .7.55 1.25 1.25 1.25h8.5c.7 0 1.25-.55 1.25-1.25V10.5"/><path d="M2.5 10.5h3l.75 1.25h3.5l.75-1.25h3"/>',
-  'clear-browsing-data': '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.1A1.5 1.5 0 0 0 6.6 14h2.8a1.5 1.5 0 0 0 1.5-1.4l.6-8.1"/>',
+  import:
+    '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M2.5 10.5v1.75c0 .7.55 1.25 1.25 1.25h8.5c.7 0 1.25-.55 1.25-1.25V10.5"/><path d="M2.5 10.5h3l.75 1.25h3.5l.75-1.25h3"/>',
+  'clear-browsing-data':
+    '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.1A1.5 1.5 0 0 0 6.6 14h2.8a1.5 1.5 0 0 0 1.5-1.4l.6-8.1"/>',
   print: '<path d="M4.5 6V2.5h7V6"/><rect x="2" y="6" width="12" height="5.5" rx="1.5"/><path d="M4.5 9.5h7V14h-7z"/>',
   find: '<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/>',
-  'find-in-tabs': '<path d="M2.5 5V3.75c0-.7.55-1.25 1.25-1.25h8.5c.7 0 1.25.55 1.25 1.25V5"/><circle cx="7.25" cy="9" r="3.25"/><path d="m9.75 11.5 3 3"/>',
+  'find-in-tabs':
+    '<path d="M2.5 5V3.75c0-.7.55-1.25 1.25-1.25h8.5c.7 0 1.25.55 1.25 1.25V5"/><circle cx="7.25" cy="9" r="3.25"/><path d="m9.75 11.5 3 3"/>',
   devtools: '<path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/>',
-  screenshot: '<path d="M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2"/><rect x="5.25" y="5.25" width="5.5" height="5.5" rx="1"/>',
-  'reader-view': '<path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
-  'translate-page': '<path d="M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75"/><path d="m8.5 14 2.5-6 2.5 6M9.25 12.25h3.5"/>',
+  screenshot:
+    '<path d="M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2"/><rect x="5.25" y="5.25" width="5.5" height="5.5" rx="1"/>',
+  'reader-view':
+    '<path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
+  'translate-page':
+    '<path d="M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75"/><path d="m8.5 14 2.5-6 2.5 6M9.25 12.25h3.5"/>',
   'view-source': '<path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3 7 13"/>',
   'task-manager': '<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M4.5 9.5 6.5 7l2 2.5L11.5 6"/>',
   'export-bookmarks': '<path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"/><path d="M8 5v3.5M6.5 6.5 8 5l1.5 1.5"/>',
   'import-bookmarks-file': '<path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"/><path d="M8 5v3.5M6.5 7 8 8.5 9.5 7"/>',
-  settings: '<circle cx="8" cy="8" r="2.25"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05"/>',
+  settings:
+    '<circle cx="8" cy="8" r="2.25"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05"/>',
   quit: '<path d="M9.5 3H12a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H9.5"/><path d="M6.5 5 3.5 8l3 3M3.5 8H10"/>',
 };
 // A pane bar's buttons that didn't fit, at the top of its menu: their own icons.
 const PANE_ACTION_ICONS = {
-  extensions: '<path d="M6.5 2.5h3v2a1 1 0 0 0 2 0v-.5h2v3h-.5a1 1 0 0 0 0 2h.5v4h-4v-.5a1 1 0 0 0-2 0v.5h-5v-5h.5a1 1 0 0 0 0-2h-.5v-3.5h4z"/>',
+  extensions:
+    '<path d="M6.5 2.5h3v2a1 1 0 0 0 2 0v-.5h2v3h-.5a1 1 0 0 0 0 2h.5v4h-4v-.5a1 1 0 0 0-2 0v.5h-5v-5h.5a1 1 0 0 0 0-2h-.5v-3.5h4z"/>',
   'split-right': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 3v10"/>',
   'split-down': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 8h12"/>',
   sticky: '<path d="M9.5 2.5 13.5 6.5 11 7.5 8.5 10l.5 3-6.5-6.5 3 .5L8 4.5z"/><path d="m2.5 13.5 3-3"/>',
@@ -77,8 +92,16 @@ const PANE_ACTION_ICONS = {
   'close-pane': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="m6 6.5 4 3M10 6.5l-4 3"/>',
   downloads: '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1"/>',
 };
-const MARKS = { 'new-private-tab': 'private', 'new-tor-tab': 'tor', 'new-sandbox-tab': 'sandbox', 'new-private-window': 'private', 'new-tor-window': 'tor', 'new-sandbox-window': 'sandbox' };
-const FULL_SCREEN = '<path d="M2.5 6V3.5a1 1 0 0 1 1-1H6M10 2.5h2.5a1 1 0 0 1 1 1V6M13.5 10v2.5a1 1 0 0 1-1 1H10M6 13.5H3.5a1 1 0 0 1-1-1V10"/>';
+const MARKS = {
+  'new-private-tab': 'private',
+  'new-tor-tab': 'tor',
+  'new-sandbox-tab': 'sandbox',
+  'new-private-window': 'private',
+  'new-tor-window': 'tor',
+  'new-sandbox-window': 'sandbox',
+};
+const FULL_SCREEN =
+  '<path d="M2.5 6V3.5a1 1 0 0 1 1-1H6M10 2.5h2.5a1 1 0 0 1 1 1V6M13.5 10v2.5a1 1 0 0 1-1 1H10M6 13.5H3.5a1 1 0 0 1-1-1V10"/>';
 
 let items = [];
 let selected = 0;
@@ -97,8 +120,16 @@ const foundCount = document.getElementById('found-count');
  * saying so.
  */
 function showScope() {
-  for (const button of scopes.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.scope === finding?.scope));
-  document.l10n?.setAttributes(query, !finding ? 'shell-palette-query' : finding.scope === 'page' ? 'shell-findall-query-page' : 'shell-findall-query-tabs');
+  for (const button of scopes.querySelectorAll('button'))
+    button.setAttribute('aria-pressed', String(button.dataset.scope === finding?.scope));
+  document.l10n?.setAttributes(
+    query,
+    !finding
+      ? 'shell-palette-query'
+      : finding.scope === 'page'
+        ? 'shell-findall-query-page'
+        : 'shell-findall-query-tabs',
+  );
 }
 for (const button of scopes.querySelectorAll('button')) {
   // (The keyboard stays in the field.)
@@ -133,11 +164,20 @@ palette.onOpen(({ anchor, bottom, find }) => {
   // (The keys that go through the matches once it's closed, as the user has
   // them; none said if they have none.)
   const key = (text) => Object.assign(document.createElement('kbd'), { textContent: text });
-  document.getElementById('step-keys').replaceChildren(...(find?.keys?.next && find.keys.previous ? tNodes('shell-findall-step', { next: key(find.keys.next), previous: key(find.keys.previous) }) : []));
+  document
+    .getElementById('step-keys')
+    .replaceChildren(
+      ...(find?.keys?.next && find.keys.previous
+        ? tNodes('shell-findall-step', { next: key(find.keys.next), previous: key(find.keys.previous) })
+        : []),
+    );
   document.body.classList.toggle('anchored', Boolean(anchor));
   if (anchor) {
     panel.style.setProperty('--top', `${Math.round(anchor.y + anchor.height + MENU_GAP)}px`);
-    panel.style.setProperty('--bottom', `${Math.round((Number.isFinite(bottom) ? bottom : window.innerHeight) - MENU_GAP)}px`);
+    panel.style.setProperty(
+      '--bottom',
+      `${Math.round((Number.isFinite(bottom) ? bottom : window.innerHeight) - MENU_GAP)}px`,
+    );
     // (Its end edge at the button's, its right edge in a left-to-right
     // window, its left in a right-to-left one; moved in as far as it takes
     // for its other edge to stay in the window, its width as overlay.css has
@@ -170,7 +210,9 @@ function update() {
   const text = query.value;
   const scope = finding?.scope;
   const asked = finding
-    ? new Promise((resolve) => setTimeout(resolve, text ? FIND_PAUSE : 0)).then(() => (mine === requestId ? palette.find(text, scope) : null))
+    ? new Promise((resolve) => setTimeout(resolve, text ? FIND_PAUSE : 0)).then(() =>
+        mine === requestId ? palette.find(text, scope) : null,
+      )
     : palette.query(text);
   latest = asked
     .catch(() => (scope ? { items: [], summary: '' } : []))
@@ -213,7 +255,8 @@ function pointAtPicked() {
  * @param {object|undefined} item one of the list
  * @returns {boolean|undefined} undefined for no item
  */
-const choosable = (item) => item && item.kind !== 'separator' && item.kind !== 'zoom' && item.kind !== 'found-tab' && item.kind !== 'note';
+const choosable = (item) =>
+  item && item.kind !== 'separator' && item.kind !== 'zoom' && item.kind !== 'found-tab' && item.kind !== 'note';
 
 /**
  * The icon for one of the list: a command's own (a private, Tor or sandbox
@@ -228,7 +271,11 @@ function iconFor(item) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = (item.kind === 'command' && COMMAND_ICONS[item.icon]) || (item.kind === 'pane-action' && PANE_ACTION_ICONS[item.icon]) || ICONS[item.kind] || ICONS.command;
+  svg.innerHTML =
+    (item.kind === 'command' && COMMAND_ICONS[item.icon]) ||
+    (item.kind === 'pane-action' && PANE_ACTION_ICONS[item.icon]) ||
+    ICONS[item.kind] ||
+    ICONS.command;
   // (One pointing the way the interface runs, turned round right to left:
   // overlay.css.)
   if (item.kind === 'go' || item.icon === 'split-right') svg.classList.add('turns');
@@ -244,7 +291,11 @@ function render() {
   if (items.length === 0) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.textContent = !finding ? t('shell-palette-nothing') : query.value.trim() ? t('shell-find-none') : t('shell-findall-empty');
+    li.textContent = !finding
+      ? t('shell-palette-nothing')
+      : query.value.trim()
+        ? t('shell-find-none')
+        : t('shell-findall-empty');
     results.append(li);
     pointAtPicked();
     return;
@@ -336,9 +387,20 @@ function zoomRow(item) {
     return b;
   };
   level.addEventListener('click', () => step(0));
-  const full = button(`<svg viewBox="0 0 16 16" aria-hidden="true">${FULL_SCREEN}</svg>`, t('shell-palette-full-screen'), () => palette.fullScreen());
+  const full = button(
+    `<svg viewBox="0 0 16 16" aria-hidden="true">${FULL_SCREEN}</svg>`,
+    t('shell-palette-full-screen'),
+    () => palette.fullScreen(),
+  );
   full.classList.add('full');
-  row.append(icon, label, button('−', t('shell-palette-zoom-out'), () => step(-1)), level, button('+', t('shell-palette-zoom-in'), () => step(1)), full);
+  row.append(
+    icon,
+    label,
+    button('−', t('shell-palette-zoom-out'), () => step(-1)),
+    level,
+    button('+', t('shell-palette-zoom-in'), () => step(1)),
+    full,
+  );
   return row;
 }
 
@@ -364,7 +426,9 @@ function move(step) {
 function select(i) {
   if (i === selected || !choosable(items[i])) return;
   selected = i;
-  [...results.children].forEach((li, n) => li.getAttribute('role') === 'option' && li.setAttribute('aria-selected', String(n === selected)));
+  [...results.children].forEach(
+    (li, n) => li.getAttribute('role') === 'option' && li.setAttribute('aria-selected', String(n === selected)),
+  );
   results.children[selected].scrollIntoView({ block: 'nearest' });
   pointAtPicked();
 }

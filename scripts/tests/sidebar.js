@@ -419,8 +419,10 @@ module.exports = [
      }`,
   ],
   [
-    'audit: a tab with a sidebar site\'s mark isn\'t kept as a strip tab',
-    `const tab = s.openTab('' + '` + SIGN_IN + `' + '/done?site-mark');
+    "audit: a tab with a sidebar site's mark isn't kept as a strip tab",
+    `const tab = s.openTab('' + '` +
+      SIGN_IN +
+      `' + '/done?site-mark');
      try {
      await until(() => s.urlOf(tab).includes('site-mark'), 15000);
      expect(!s.isSiteTab(tab.gtab), 'an ordinary tab taken for a site’s');
@@ -458,7 +460,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: notes: a site\'s note is kept for hosts with \'_\' or an IPv6 address, and odd keys are refused',
+    "audit: notes: a site's note is kept for hosts with '_' or an IPv6 address, and odd keys are refused",
     `const { Notes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Notes.sys.mjs');
      const notes = Notes.instance;
      const keys = ['build_server', '[::1]', 'example.com'];
@@ -474,7 +476,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: sidebar: the History panel\'s list keeps its length as it\'s asked for again, a page longer for Show more, back to a page for a new search',
+    "audit: sidebar: the History panel's list keeps its length as it's asked for again, a page longer for Show more, back to a page for a new search",
     `const saved = s.sidebar.history;
      try {
      await s.answerSidebar('sidebar:history', [{ text: 'zz-check', before: null }]);
@@ -490,7 +492,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: sidebar: pinned sites don\'t go to sleep while tabs are set not to rest',
+    "audit: sidebar: pinned sites don't go to sleep while tabs are set not to rest",
     `const { Sidebar } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sidebar.sys.mjs');
      const was = s.store.getSetting('restTabs', true);
      let site = null;

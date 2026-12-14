@@ -32,16 +32,33 @@ const AUTO_LOCK = [
   [0, () => t('passwords-lock-never')],
 ];
 const ICONS = {
-  copyUser: ['M8 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM3.75 13.25c.5-2.25 2.2-3.5 4.25-3.5s3.75 1.25 4.25 3.5'],
-  copy: ['M5.5 5.5V3.75A1.25 1.25 0 0 1 6.75 2.5h5.5a1.25 1.25 0 0 1 1.25 1.25v5.5a1.25 1.25 0 0 1-1.25 1.25H10.5', 'M3.75 5.5h5.5a1.25 1.25 0 0 1 1.25 1.25v5.5a1.25 1.25 0 0 1-1.25 1.25h-5.5A1.25 1.25 0 0 1 2.5 12.25v-5.5A1.25 1.25 0 0 1 3.75 5.5z'],
+  copyUser: [
+    'M8 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM3.75 13.25c.5-2.25 2.2-3.5 4.25-3.5s3.75 1.25 4.25 3.5',
+  ],
+  copy: [
+    'M5.5 5.5V3.75A1.25 1.25 0 0 1 6.75 2.5h5.5a1.25 1.25 0 0 1 1.25 1.25v5.5a1.25 1.25 0 0 1-1.25 1.25H10.5',
+    'M3.75 5.5h5.5a1.25 1.25 0 0 1 1.25 1.25v5.5a1.25 1.25 0 0 1-1.25 1.25h-5.5A1.25 1.25 0 0 1 2.5 12.25v-5.5A1.25 1.25 0 0 1 3.75 5.5z',
+  ],
   key: ['M7.6 8.4 13.5 2.5M11.25 4.75l1.75 1.75', 'M5.5 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
   show: ['M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z', 'M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
-  hide: ['M1.75 8S4 3.75 8 3.75c1.3 0 2.4.45 3.3 1.05M14.25 8S12 12.25 8 12.25c-1.3 0-2.4-.45-3.3-1.05', 'M2.5 13.5l11-11'],
-  generate: ['M2.75 8a5.25 5.25 0 0 1 9.2-3.45M13.25 8a5.25 5.25 0 0 1-9.2 3.45', 'M12.25 2.25v2.5h-2.5M3.75 13.75v-2.5h2.5'],
+  hide: [
+    'M1.75 8S4 3.75 8 3.75c1.3 0 2.4.45 3.3 1.05M14.25 8S12 12.25 8 12.25c-1.3 0-2.4-.45-3.3-1.05',
+    'M2.5 13.5l11-11',
+  ],
+  generate: [
+    'M2.75 8a5.25 5.25 0 0 1 9.2-3.45M13.25 8a5.25 5.25 0 0 1-9.2 3.45',
+    'M12.25 2.25v2.5h-2.5M3.75 13.75v-2.5h2.5',
+  ],
   chevron: ['m4.5 6.25 3.5 3.5 3.5-3.5'],
-  open: ['M9.5 2.5h4v4M13.5 2.5 7.75 8.25', 'M12 9.5v2.75A1.25 1.25 0 0 1 10.75 13.5h-7A1.25 1.25 0 0 1 2.5 12.25v-7A1.25 1.25 0 0 1 3.75 4H6.5'],
+  open: [
+    'M9.5 2.5h4v4M13.5 2.5 7.75 8.25',
+    'M12 9.5v2.75A1.25 1.25 0 0 1 10.75 13.5h-7A1.25 1.25 0 0 1 2.5 12.25v-7A1.25 1.25 0 0 1 3.75 4H6.5',
+  ],
   code: ['M2.5 4.5h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z', 'M4.75 7v2M8 7v2M11.25 7v2'],
-  card: ['M3.25 3.5h9.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1.5-1.5z', 'M1.75 6.5h12.5M4.5 10h2.5'],
+  card: [
+    'M3.25 3.5h9.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1.5-1.5z',
+    'M1.75 6.5h12.5M4.5 10h2.5',
+  ],
 };
 
 let route = 'list';
@@ -108,11 +125,15 @@ async function refresh() {
   const run = ++refreshing;
   const next = await passwords.state();
   const list = next?.status === 'unlocked' ? ((await passwords.list()) ?? []) : [];
-  const kept = next?.status === 'unlocked' ? ((await passwords.autofill()) ?? { addresses: [], cards: [] }) : { addresses: [], cards: [] };
+  const kept =
+    next?.status === 'unlocked'
+      ? ((await passwords.autofill()) ?? { addresses: [], cards: [] })
+      : { addresses: [], cards: [] };
   if (run !== refreshing) return;
   state = next;
   autofill = kept;
-  if (record?.guid && !(record.kind === 'card' ? kept.cards : kept.addresses).some((item) => item.guid === record.guid)) record = null;
+  if (record?.guid && !(record.kind === 'card' ? kept.cards : kept.addresses).some((item) => item.guid === record.guid))
+    record = null;
   logins = list.sort((a, b) => a.site.localeCompare(b.site) || a.username.localeCompare(b.username));
   if (state?.status !== 'unlocked') {
     openGuid = null;
@@ -169,8 +190,16 @@ function status(text) {
 function keepFocus(container, draw) {
   const was = document.activeElement;
   const inside = was && was !== document.body && container.contains(was);
-  const keyOf = (el) => [el.tagName, el.closest('[data-guid]')?.dataset.guid ?? '', el.dataset.part ?? '', el.getAttribute('aria-label') ?? '', el.textContent].join('\n');
-  const alike = (key) => [...container.querySelectorAll('button, input, select, a, [tabindex]')].filter((el) => keyOf(el) === key);
+  const keyOf = (el) =>
+    [
+      el.tagName,
+      el.closest('[data-guid]')?.dataset.guid ?? '',
+      el.dataset.part ?? '',
+      el.getAttribute('aria-label') ?? '',
+      el.textContent,
+    ].join('\n');
+  const alike = (key) =>
+    [...container.querySelectorAll('button, input, select, a, [tabindex]')].filter((el) => keyOf(el) === key);
   const key = inside ? keyOf(was) : null;
   const index = key ? alike(key).indexOf(was) : -1;
   const caret = inside && typeof was.selectionStart === 'number' ? [was.selectionStart, was.selectionEnd] : null;
@@ -273,7 +302,9 @@ function toggle(on, label, onChange, disabled = false) {
  * @returns {string}
  */
 function date(ms, id, never) {
-  return ms ? t(id, { date: new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) }) : t(never);
+  return ms
+    ? t(id, { date: new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) })
+    : t(never);
 }
 
 /**
@@ -285,7 +316,8 @@ function date(ms, id, never) {
  * @returns {string} '' if nothing is
  */
 function weakness(login, long = false) {
-  if (login.weak && login.reused) return long ? t('passwords-weak-reused', { count: login.reused }) : t('passwords-flag-weak-reused');
+  if (login.weak && login.reused)
+    return long ? t('passwords-weak-reused', { count: login.reused }) : t('passwords-flag-weak-reused');
   if (login.weak) return long ? t('passwords-weak') : t('passwords-flag-weak');
   if (login.reused) return long ? t('passwords-reused', { count: login.reused }) : t('passwords-flag-reused');
   return '';
@@ -301,7 +333,11 @@ function weakness(login, long = false) {
 function matches(login) {
   if (!query) return true;
   const q = query.toLowerCase();
-  return login.site.toLowerCase().includes(q) || login.origin.toLowerCase().includes(q) || login.username.toLowerCase().includes(q);
+  return (
+    login.site.toLowerCase().includes(q) ||
+    login.origin.toLowerCase().includes(q) ||
+    login.username.toLowerCase().includes(q)
+  );
 }
 
 // ---- Drawing ----------------------------------------------------------------------
@@ -332,21 +368,32 @@ function render() {
   $('broken').hidden = !state?.broken;
   if (state?.broken) $('broken').textContent = t('passwords-broken', { problems: state.broken });
   // (Firefox's sign-ins the vault couldn't take in: Passwords.moveFromFirefox.)
-  if (!$('not-moved')) $('broken').after(Object.assign(document.createElement('p'), { id: 'not-moved', className: 'broken', hidden: true }));
+  if (!$('not-moved'))
+    $('broken').after(
+      Object.assign(document.createElement('p'), { id: 'not-moved', className: 'broken', hidden: true }),
+    );
   $('not-moved').hidden = !(state?.notMoved > 0);
   if (state?.notMoved > 0) $('not-moved').textContent = t('passwords-not-moved', { count: state.notMoved });
   // (The vault's file not written, what's changed still only in memory: Vault.save.)
-  if (!$('not-written')) $('not-moved').after(Object.assign(document.createElement('p'), { id: 'not-written', className: 'broken', hidden: true }));
+  if (!$('not-written'))
+    $('not-moved').after(
+      Object.assign(document.createElement('p'), { id: 'not-written', className: 'broken', hidden: true }),
+    );
   $('not-written').hidden = !state?.notWritten;
   if (state?.notWritten) $('not-written').textContent = t('passwords-not-written');
   $('add').hidden = !(unlocked && ['list', 'addresses', 'cards'].includes(route));
-  $('add').textContent = t({ addresses: 'passwords-add-address', cards: 'passwords-add-card' }[route] ?? 'passwords-add-login');
-  const searching = t({ addresses: 'passwords-search-addresses', cards: 'passwords-search-cards' }[route] ?? 'passwords-search-list');
+  $('add').textContent = t(
+    { addresses: 'passwords-add-address', cards: 'passwords-add-card' }[route] ?? 'passwords-add-login',
+  );
+  const searching = t(
+    { addresses: 'passwords-search-addresses', cards: 'passwords-search-cards' }[route] ?? 'passwords-search-list',
+  );
   $('search').placeholder = searching;
   $('search').setAttribute('aria-label', searching);
   $('search').closest('.search').hidden = !(unlocked && route !== 'settings');
   // (Locked: nothing of them left in the page, not even hidden.)
-  if (!unlocked) for (const id of ['logins', 'adding', 'checkup-cards', 'addresses-body', 'cards-body']) $(id).replaceChildren();
+  if (!unlocked)
+    for (const id of ['logins', 'adding', 'checkup-cards', 'addresses-body', 'cards-body']) $(id).replaceChildren();
   if (unlocked && route === 'list') renderList();
   if (unlocked && route === 'addresses') renderAutofill('address');
   if (unlocked && route === 'cards') renderAutofill('card');
@@ -357,7 +404,9 @@ function render() {
 /** Every sign-in found, a row each; the one being added over them. */
 function renderList() {
   const found = logins.filter(matches);
-  $('list-title').textContent = logins.length ? t('passwords-list-title-count', { count: logins.length }) : t('passwords-list-title');
+  $('list-title').textContent = logins.length
+    ? t('passwords-list-title-count', { count: logins.length })
+    : t('passwords-list-title');
   keepFocus($('list'), () => {
     $('logins').replaceChildren(...found.map(loginRow));
     $('logins').hidden = !found.length;
@@ -391,14 +440,18 @@ function loginRow(login) {
   opener.dataset.part = 'opener';
   opener.setAttribute('aria-expanded', String(open));
   const text = element('span', 'text');
-  text.append(element('span', 'site', login.site), element('span', 'user', login.username || t('passwords-no-username')));
+  text.append(
+    element('span', 'site', login.site),
+    element('span', 'user', login.username || t('passwords-no-username')),
+  );
   opener.append(element('span', 'letter', login.site.replace(/[^a-z0-9]/gi, '').charAt(0) || '?'), text);
   const flag = weakness(login);
   if (flag) opener.append(element('span', 'flag', flag));
   opener.addEventListener('click', () => toggleOpen(login.guid));
   head.append(opener);
   if (login.code) head.append(iconButton('code', t('passwords-copy-code'), () => copy(login.guid, 'code')));
-  if (login.username) head.append(iconButton('copyUser', t('passwords-copy-username'), () => copy(login.guid, 'username')));
+  if (login.username)
+    head.append(iconButton('copyUser', t('passwords-copy-username'), () => copy(login.guid, 'username')));
   head.append(iconButton('copy', t('passwords-copy-password'), () => copy(login.guid, 'password')));
   const chevron = svg(ICONS.chevron);
   chevron.classList.add('chevron');
@@ -418,7 +471,9 @@ function loginRow(login) {
 function loginBody(login) {
   const body = element('div', 'body');
   body.append(row(t('passwords-username'), null, field(draft, 'username', { label: t('passwords-username') })));
-  body.append(row(t('passwords-password'), null, field(draft, 'password', { label: t('passwords-password'), secret: true })));
+  body.append(
+    row(t('passwords-password'), null, field(draft, 'password', { label: t('passwords-password'), secret: true })),
+  );
   body.append(codeRow(login));
   const facts = element('div', 'row facts');
   const site = button(login.origin.replace(/^https:\/\//, ''), () => passwords.act('open', login.origin), 'link');
@@ -433,13 +488,20 @@ function loginBody(login) {
   const wrong = weakness(login, true);
   if (wrong) {
     const warn = element('div', 'row warn');
-    warn.append(element('span', 'text', wrong), button(t('passwords-change-on-site'), () => passwords.act('open', login.origin), 'link'));
+    warn.append(
+      element('span', 'text', wrong),
+      button(t('passwords-change-on-site'), () => passwords.act('open', login.origin), 'link'),
+    );
     body.append(warn);
   }
   const actions = element('div', 'row actions');
-  const remove = button(t('passwords-delete'), async () => {
-    if (await passwords.act('remove', login.guid)) status(t('passwords-deleted-login', { site: login.site }));
-  }, 'button danger');
+  const remove = button(
+    t('passwords-delete'),
+    async () => {
+      if (await passwords.act('remove', login.guid)) status(t('passwords-deleted-login', { site: login.site }));
+    },
+    'button danger',
+  );
   actions.append(remove, element('span', 'spacer'));
   if (draft.problem) actions.append(element('span', 'problem', draft.problem));
   const changed = draft.username !== draft.was.username || draft.password !== draft.was.password;
@@ -466,18 +528,32 @@ function codeRow(login) {
     digits.dataset.part = 'code';
     const left = element('span', 'code-left');
     left.dataset.part = 'code-left';
-    box.append(digits, left, iconButton('copy', t('passwords-copy-code'), () => copy(login.guid, 'code')), button(t('passwords-remove'), async () => {
-      if (await passwords.act('remove-code', login.guid)) forgetCode();
-    }, 'link'));
+    box.append(
+      digits,
+      left,
+      iconButton('copy', t('passwords-copy-code'), () => copy(login.guid, 'code')),
+      button(
+        t('passwords-remove'),
+        async () => {
+          if (await passwords.act('remove-code', login.guid)) forgetCode();
+        },
+        'link',
+      ),
+    );
     if (live?.guid !== login.guid) fetchCode(login.guid);
     else tick();
     return row(t('passwords-code'), null, box);
   }
-  if (draft.setup === undefined) return row(t('passwords-code'), t('passwords-code-none'), button(t('passwords-code-add'), () => {
-    draft.setup = '';
-    render();
-    document.querySelector('[data-part="setup"]')?.focus();
-  }));
+  if (draft.setup === undefined)
+    return row(
+      t('passwords-code'),
+      t('passwords-code-none'),
+      button(t('passwords-code-add'), () => {
+        draft.setup = '';
+        render();
+        document.querySelector('[data-part="setup"]')?.focus();
+      }),
+    );
   const box = element('div', 'code-add');
   const input = element('input');
   input.type = 'text';
@@ -487,18 +563,22 @@ function codeRow(login) {
   input.autocomplete = 'off';
   input.dataset.part = 'setup';
   input.setAttribute('aria-label', t('passwords-code-setup-label'));
-  const add = button(t('passwords-add'), async () => {
-    const problem = await passwords.act('set-code', { guid: login.guid, text: input.value });
-    if (problem) {
-      draft.setup = input.value;
-      draft.setupProblem = problem;
-      return render();
-    }
-    delete draft.setup;
-    delete draft.setupProblem;
-    forgetCode();
-    status(t('passwords-code-kept', { site: login.site }));
-  }, 'button primary');
+  const add = button(
+    t('passwords-add'),
+    async () => {
+      const problem = await passwords.act('set-code', { guid: login.guid, text: input.value });
+      if (problem) {
+        draft.setup = input.value;
+        draft.setupProblem = problem;
+        return render();
+      }
+      delete draft.setup;
+      delete draft.setupProblem;
+      forgetCode();
+      status(t('passwords-code-kept', { site: login.site }));
+    },
+    'button primary',
+  );
   add.disabled = !draft.setup.trim();
   input.addEventListener('input', () => {
     draft.setup = input.value;
@@ -534,7 +614,12 @@ function forgetCode() {
  * @param {string} code six or eight digits; any other is left as it is
  * @returns {string}
  */
-const spaced = (code) => (code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code.length === 8 ? `${code.slice(0, 4)} ${code.slice(4)}` : code);
+const spaced = (code) =>
+  code.length === 6
+    ? `${code.slice(0, 3)} ${code.slice(3)}`
+    : code.length === 8
+      ? `${code.slice(0, 4)} ${code.slice(4)}`
+      : code;
 
 /**
  * The opened row's code, asked for now (and again as each runs out).
@@ -606,17 +691,30 @@ function field(target, key, { label, secret = false, placeholder = '' }) {
   input.addEventListener('keydown', (event) => {
     // (Its own Save, in its row of actions: not another button of the same
     // look in between, a two-factor code's Add.)
-    if (event.key === 'Enter') box.closest('.body, .card')?.querySelector('.row.actions .button.primary:not(:disabled)')?.click();
-    if (event.key === 'Escape') box.closest('.body, .card')?.querySelector('[data-cancel], .row.actions .button:not(.primary):not(.danger)')?.click();
+    if (event.key === 'Enter')
+      box.closest('.body, .card')?.querySelector('.row.actions .button.primary:not(:disabled)')?.click();
+    if (event.key === 'Escape')
+      box
+        .closest('.body, .card')
+        ?.querySelector('[data-cancel], .row.actions .button:not(.primary):not(.danger)')
+        ?.click();
   });
   box.append(input);
   if (secret) {
     box.append(
-      iconButton(target.shown ? 'hide' : 'show', target.shown ? t('passwords-hide-password') : t('passwords-show-password'), () => {
-        target.shown = !target.shown;
-        render();
-        document.querySelector(`${target.guid ? `[data-guid="${CSS.escape(target.guid)}"]` : '#adding'} [data-part="${key}"]`)?.focus();
-      }),
+      iconButton(
+        target.shown ? 'hide' : 'show',
+        target.shown ? t('passwords-hide-password') : t('passwords-show-password'),
+        () => {
+          target.shown = !target.shown;
+          render();
+          document
+            .querySelector(
+              `${target.guid ? `[data-guid="${CSS.escape(target.guid)}"]` : '#adding'} [data-part="${key}"]`,
+            )
+            ?.focus();
+        },
+      ),
       iconButton('generate', t('passwords-generate'), async () => {
         target[key] = await passwords.generate();
         target.shown = true;
@@ -637,7 +735,9 @@ function field(target, key, { label, secret = false, placeholder = '' }) {
 function syncSave(box, target) {
   const save = box.closest('.body, .card')?.querySelector('.row.actions .button.primary');
   if (!save || !target) return;
-  save.disabled = target.guid ? target.username === target.was.username && target.password === target.was.password : !target.password;
+  save.disabled = target.guid
+    ? target.username === target.was.username && target.password === target.was.password
+    : !target.password;
 }
 
 /**
@@ -658,7 +758,14 @@ async function toggleOpen(guid) {
   const login = logins.find((l) => l.guid === guid);
   if (password === null || !login) return refresh();
   openGuid = guid;
-  draft = { guid, username: login.username, password, shown: false, problem: '', was: { username: login.username, password } };
+  draft = {
+    guid,
+    username: login.username,
+    password,
+    shown: false,
+    problem: '',
+    was: { username: login.username, password },
+  };
   render();
 }
 
@@ -699,7 +806,13 @@ function actSaying(type, arg = null) {
  */
 async function copy(guid, what) {
   if (!(await passwords.act('copy', { guid, what }))) return;
-  status(what === 'password' ? t('passwords-copied-password') : what === 'code' ? t('passwords-copied-code') : t('passwords-copied-username'));
+  status(
+    what === 'password'
+      ? t('passwords-copied-password')
+      : what === 'code'
+        ? t('passwords-copied-code')
+        : t('passwords-copied-username'),
+  );
 }
 
 /**
@@ -712,9 +825,13 @@ function addCard() {
   const draft = adding;
   const card = element('div', 'card');
   card.append(element('div', 'row title-row', t('passwords-add-login-title')));
-  card.append(row(t('passwords-site'), null, field(draft, 'origin', { label: t('passwords-site'), placeholder: 'example.com' })));
+  card.append(
+    row(t('passwords-site'), null, field(draft, 'origin', { label: t('passwords-site'), placeholder: 'example.com' })),
+  );
   card.append(row(t('passwords-username'), null, field(draft, 'username', { label: t('passwords-username') })));
-  card.append(row(t('passwords-password'), null, field(draft, 'password', { label: t('passwords-password'), secret: true })));
+  card.append(
+    row(t('passwords-password'), null, field(draft, 'password', { label: t('passwords-password'), secret: true })),
+  );
   const actions = element('div', 'row actions');
   actions.append(element('span', 'spacer'));
   if (draft.problem) actions.append(element('span', 'problem', draft.problem));
@@ -723,16 +840,24 @@ function addCard() {
     render();
   });
   cancel.dataset.cancel = '';
-  const save = button(t('passwords-save'), async () => {
-    const problem = await passwords.act('add', { origin: draft.origin, username: draft.username, password: draft.password });
-    if (problem) {
-      draft.problem = problem;
-      return render();
-    }
-    status(t('passwords-added-login'));
-    if (adding === draft) adding = null;
-    refresh();
-  }, 'button primary');
+  const save = button(
+    t('passwords-save'),
+    async () => {
+      const problem = await passwords.act('add', {
+        origin: draft.origin,
+        username: draft.username,
+        password: draft.password,
+      });
+      if (problem) {
+        draft.problem = problem;
+        return render();
+      }
+      status(t('passwords-added-login'));
+      if (adding === draft) adding = null;
+      refresh();
+    },
+    'button primary',
+  );
   save.disabled = !draft.password;
   actions.append(cancel, save);
   card.append(actions);
@@ -783,7 +908,17 @@ const CARD_FIELDS = [
   ['month', 'passwords-card-month', 'numeric'],
   ['year', 'passwords-card-year', 'numeric'],
 ];
-const NETWORKS = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', diners: 'Diners Club', jcb: 'JCB', mir: 'Mir', unionpay: 'UnionPay', cartebancaire: 'Carte Bancaire' };
+const NETWORKS = {
+  visa: 'Visa',
+  mastercard: 'Mastercard',
+  amex: 'American Express',
+  discover: 'Discover',
+  diners: 'Diners Club',
+  jcb: 'JCB',
+  mir: 'Mir',
+  unionpay: 'UnionPay',
+  cartebancaire: 'Carte Bancaire',
+};
 
 /**
  * A card's expiry as "MM/YY"; '' without both its month and its year.
@@ -791,7 +926,8 @@ const NETWORKS = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Expre
  * @param {object} card a card, as `passwords.autofill` gives it
  * @returns {string}
  */
-const expiry = (card) => (card.month && card.year ? `${String(card.month).padStart(2, '0')}/${String(card.year).slice(-2)}` : '');
+const expiry = (card) =>
+  card.month && card.year ? `${String(card.month).padStart(2, '0')}/${String(card.year).slice(-2)}` : '';
 /**
  * An address in a line: its street's first line, city, postal code and country,
  * those it has.
@@ -807,7 +943,10 @@ const addressLine = (a) => [a.street.split('\n')[0], a.city, a.postal, a.country
  * @param {object} c a card, as `passwords.autofill` gives it
  * @returns {string}
  */
-const cardTitle = (c) => (NETWORKS[c.network] ? t('passwords-card-title', { network: NETWORKS[c.network], last4: c.last4 }) : t('passwords-card-title-plain', { last4: c.last4 }));
+const cardTitle = (c) =>
+  NETWORKS[c.network]
+    ? t('passwords-card-title', { network: NETWORKS[c.network], last4: c.last4 })
+    : t('passwords-card-title-plain', { last4: c.last4 });
 
 /**
  * Whether any of an address's or a card's fields has what's searched for (in
@@ -819,7 +958,9 @@ const cardTitle = (c) => (NETWORKS[c.network] ? t('passwords-card-title', { netw
 function matchesRecord(item) {
   if (!query) return true;
   const q = query.toLowerCase();
-  return Object.entries(item).some(([key, value]) => key !== 'guid' && typeof value === 'string' && value.toLowerCase().includes(q));
+  return Object.entries(item).some(
+    ([key, value]) => key !== 'guid' && typeof value === 'string' && value.toLowerCase().includes(q),
+  );
 }
 
 /**
@@ -833,7 +974,13 @@ function renderAutofill(kind) {
   const card = kind === 'card';
   const all = card ? autofill.cards : autofill.addresses;
   const found = all.filter(matchesRecord);
-  const title = card ? (all.length ? 'passwords-cards-title-count' : 'passwords-cards-title') : all.length ? 'passwords-addresses-title-count' : 'passwords-addresses-title';
+  const title = card
+    ? all.length
+      ? 'passwords-cards-title-count'
+      : 'passwords-cards-title'
+    : all.length
+      ? 'passwords-addresses-title-count'
+      : 'passwords-addresses-title';
   $(card ? 'cards-title' : 'addresses-title').textContent = t(title, { count: all.length });
   const parts = [];
   const adding = record?.kind === kind && !record.guid;
@@ -843,7 +990,17 @@ function renderAutofill(kind) {
     list.append(...found.map((item) => recordRow(kind, item)));
     parts.push(list);
   } else if (!adding) {
-    parts.push(element('p', 'nothing', all.length ? t('passwords-records-none-match', { query }) : card ? t('passwords-cards-empty') : t('passwords-addresses-empty')));
+    parts.push(
+      element(
+        'p',
+        'nothing',
+        all.length
+          ? t('passwords-records-none-match', { query })
+          : card
+            ? t('passwords-cards-empty')
+            : t('passwords-addresses-empty'),
+      ),
+    );
   }
   const body = $(card ? 'cards-body' : 'addresses-body');
   keepFocus(body, () => body.replaceChildren(...parts));
@@ -873,14 +1030,37 @@ function recordRow(kind, item) {
   const mark = element('span', 'letter');
   if (kind === 'card') {
     mark.append(svg(ICONS.card));
-    text.append(element('span', 'site', cardTitle(item)), element('span', 'user', [item.name, expiry(item) && t('passwords-card-expires', { date: expiry(item) })].filter(Boolean).join(' · ') || ' '));
+    text.append(
+      element('span', 'site', cardTitle(item)),
+      element(
+        'span',
+        'user',
+        [item.name, expiry(item) && t('passwords-card-expires', { date: expiry(item) })].filter(Boolean).join(' · ') ||
+          ' ',
+      ),
+    );
   } else {
     mark.textContent = (item.name || item.street || '?').charAt(0);
-    text.append(element('span', 'site', item.name || item.organization || item.street || item.email || t('passwords-address-untitled')), element('span', 'user', addressLine(item) || item.email || item.tel || ' '));
+    text.append(
+      element(
+        'span',
+        'site',
+        item.name || item.organization || item.street || item.email || t('passwords-address-untitled'),
+      ),
+      element('span', 'user', addressLine(item) || item.email || item.tel || ' '),
+    );
   }
   opener.append(mark, text);
   opener.addEventListener('click', () => {
-    record = open ? null : { kind, guid: item.guid, item, fields: kind === 'card' ? { name: item.name, number: '', month: item.month, year: item.year } : { ...item }, problem: '' };
+    record = open
+      ? null
+      : {
+          kind,
+          guid: item.guid,
+          item,
+          fields: kind === 'card' ? { name: item.name, number: '', month: item.month, year: item.year } : { ...item },
+          problem: '',
+        };
     render();
   });
   head.append(opener);
@@ -904,7 +1084,10 @@ function recordRow(kind, item) {
 function recordEditor(draft, adding) {
   const card = draft.kind === 'card';
   const box = element('div', adding ? 'card adding-record' : 'body');
-  if (adding) box.append(element('div', 'row title-row', card ? t('passwords-add-card-title') : t('passwords-add-address-title')));
+  if (adding)
+    box.append(
+      element('div', 'row title-row', card ? t('passwords-add-card-title') : t('passwords-add-address-title')),
+    );
   for (const [key, labelId, how] of card ? CARD_FIELDS : ADDRESS_FIELDS) {
     const label = t(labelId);
     const field = element('div', 'field');
@@ -916,7 +1099,8 @@ function recordEditor(draft, adding) {
     input.setAttribute('aria-label', label);
     if (how === 'numeric' || how === 'number') input.inputMode = 'numeric';
     if (how === 'tel' || how === 'email') input.type = how;
-    if (key === 'number' && draft.guid) input.placeholder = t('passwords-card-number-kept', { last4: draft.item.last4 });
+    if (key === 'number' && draft.guid)
+      input.placeholder = t('passwords-card-number-kept', { last4: draft.item.last4 });
     if (key === 'month') input.placeholder = t('passwords-card-month-placeholder');
     if (key === 'year') input.placeholder = t('passwords-card-year-placeholder');
     if (key === 'country') input.placeholder = t('passwords-address-country-placeholder');
@@ -945,18 +1129,25 @@ function recordEditor(draft, adding) {
   const actions = element('div', 'row actions');
   if (!adding) {
     actions.append(
-      button(t('passwords-delete'), async () => {
-        const label = card ? draft.item.last4 : draft.item.name || '';
-        if (await passwords.act(card ? 'remove-card' : 'remove-address', { guid: draft.guid, label })) {
-          record = null;
-          status(card ? t('passwords-card-deleted') : t('passwords-address-deleted'));
-        }
-      }, 'button danger'),
+      button(
+        t('passwords-delete'),
+        async () => {
+          const label = card ? draft.item.last4 : draft.item.name || '';
+          if (await passwords.act(card ? 'remove-card' : 'remove-address', { guid: draft.guid, label })) {
+            record = null;
+            status(card ? t('passwords-card-deleted') : t('passwords-address-deleted'));
+          }
+        },
+        'button danger',
+      ),
     );
   }
   actions.append(element('span', 'spacer'));
   if (draft.problem) actions.append(element('span', 'problem', draft.problem));
-  actions.append(button(t('passwords-cancel'), cancelRecord), button(t('passwords-save'), () => saveRecord(draft), 'button primary'));
+  actions.append(
+    button(t('passwords-cancel'), cancelRecord),
+    button(t('passwords-save'), () => saveRecord(draft), 'button primary'),
+  );
   box.append(actions);
   return box;
 }
@@ -996,7 +1187,10 @@ function renderCheckup() {
   const found = logins.filter(matches);
   const weak = found.filter((l) => l.weak);
   const reused = found.filter((l) => l.reused);
-  const cards = [summaryCard(weak, 'weak', t('passwords-checkup-weak-title'), t('passwords-checkup-weak-about')), summaryCard(reused, 'reused', t('passwords-checkup-reused-title'), t('passwords-checkup-reused-about'))];
+  const cards = [
+    summaryCard(weak, 'weak', t('passwords-checkup-weak-title'), t('passwords-checkup-weak-about')),
+    summaryCard(reused, 'reused', t('passwords-checkup-reused-title'), t('passwords-checkup-reused-about')),
+  ];
   keepFocus($('checkup-cards'), () => $('checkup-cards').replaceChildren(...cards));
 }
 
@@ -1016,14 +1210,28 @@ function summaryCard(list, kind, title, about) {
   const head = element('div', 'row summary');
   const count = element('span', `count${list.length ? '' : ' good'}`, String(list.length));
   const text = element('div', 'text');
-  text.append(element('div', 'label', title), element('div', 'about', list.length ? about : kind === 'weak' ? t('passwords-checkup-weak-none') : t('passwords-checkup-reused-none')));
+  text.append(
+    element('div', 'label', title),
+    element(
+      'div',
+      'about',
+      list.length ? about : kind === 'weak' ? t('passwords-checkup-weak-none') : t('passwords-checkup-reused-none'),
+    ),
+  );
   head.append(count, text);
   card.append(head);
   for (const login of list) {
     const r = element('div', 'row checked');
     const said = element('div', 'text');
-    said.append(element('span', 'site', login.site), element('span', 'user', `${login.username || t('passwords-no-username')} · ${weakness(login, true)}`));
-    r.append(said, button(t('passwords-checkup-change'), () => passwords.act('open', login.origin)), button(t('passwords-checkup-edit'), () => goTo(login.guid)));
+    said.append(
+      element('span', 'site', login.site),
+      element('span', 'user', `${login.username || t('passwords-no-username')} · ${weakness(login, true)}`),
+    );
+    r.append(
+      said,
+      button(t('passwords-checkup-change'), () => passwords.act('open', login.origin)),
+      button(t('passwords-checkup-edit'), () => goTo(login.guid)),
+    );
     card.append(r);
   }
   return card;
@@ -1063,12 +1271,52 @@ function renderSettings() {
   const saving = element('div', 'card');
   // (Switched off by the guard: not back on till it's put right.)
   const held = (on) => Boolean(state?.broken) && !on;
-  saving.append(row(t('passwords-settings-offer-save'), t('passwords-settings-offer-save-about'), toggle(Boolean(state?.saving), t('passwords-settings-offer-save'), (on) => passwords.act('saving', on), held(state?.saving))));
-  saving.append(row(t('passwords-settings-fill'), t('passwords-settings-fill-about'), toggle(Boolean(state?.filling), t('passwords-settings-fill'), (on) => passwords.act('filling', on), held(state?.filling))));
+  saving.append(
+    row(
+      t('passwords-settings-offer-save'),
+      t('passwords-settings-offer-save-about'),
+      toggle(
+        Boolean(state?.saving),
+        t('passwords-settings-offer-save'),
+        (on) => passwords.act('saving', on),
+        held(state?.saving),
+      ),
+    ),
+  );
+  saving.append(
+    row(
+      t('passwords-settings-fill'),
+      t('passwords-settings-fill-about'),
+      toggle(
+        Boolean(state?.filling),
+        t('passwords-settings-fill'),
+        (on) => passwords.act('filling', on),
+        held(state?.filling),
+      ),
+    ),
+  );
   const auto = state?.autofill ?? {};
-  const autofillToggle = (setting, label, about) => row(label, about, toggle(Boolean(auto[setting]), label, (on) => passwords.act('autofill-setting', { setting, on }), setting !== 'addressCapture' && held(auto[setting])));
-  saving.append(autofillToggle('addresses', t('passwords-settings-fill-addresses'), t('passwords-settings-fill-addresses-about')));
-  saving.append(autofillToggle('addressCapture', t('passwords-settings-save-addresses'), t('passwords-settings-save-addresses-about')));
+  const autofillToggle = (setting, label, about) =>
+    row(
+      label,
+      about,
+      toggle(
+        Boolean(auto[setting]),
+        label,
+        (on) => passwords.act('autofill-setting', { setting, on }),
+        setting !== 'addressCapture' && held(auto[setting]),
+      ),
+    );
+  saving.append(
+    autofillToggle('addresses', t('passwords-settings-fill-addresses'), t('passwords-settings-fill-addresses-about')),
+  );
+  saving.append(
+    autofillToggle(
+      'addressCapture',
+      t('passwords-settings-save-addresses'),
+      t('passwords-settings-save-addresses-about'),
+    ),
+  );
   saving.append(autofillToggle('cards', t('passwords-settings-cards'), t('passwords-settings-cards-about')));
   const never = state?.neverFor ?? [];
   if (never.length) {
@@ -1076,7 +1324,10 @@ function renderSettings() {
     for (const site of never) {
       const r = element('div', 'row');
       r.style.paddingInlineStart = '34px';
-      r.append(element('div', 'text', site.site), button(t('passwords-settings-offer-again'), () => passwords.act('allow-saving', site.origin)));
+      r.append(
+        element('div', 'text', site.site),
+        button(t('passwords-settings-offer-again'), () => passwords.act('allow-saving', site.origin)),
+      );
       saving.append(r);
     }
   }
@@ -1085,42 +1336,85 @@ function renderSettings() {
   if (vault === 'locked' || vault === 'unreadable') {
     cards.push(element('h3', 'card-title', t('passwords-settings-security')));
     const locked = element('div', 'card');
-    locked.append(row(vault === 'locked' ? t('passwords-locked-title') : t('passwords-unreadable-title'), vault === 'locked' ? t('passwords-settings-locked-about') : null, ...(vault === 'locked' ? [button(t('passwords-unlock'), unlock, 'button primary')] : [])));
+    locked.append(
+      row(
+        vault === 'locked' ? t('passwords-locked-title') : t('passwords-unreadable-title'),
+        vault === 'locked' ? t('passwords-settings-locked-about') : null,
+        ...(vault === 'locked' ? [button(t('passwords-unlock'), unlock, 'button primary')] : []),
+      ),
+    );
     cards.push(locked);
   }
 
   if (unlocked) {
     cards.push(element('h3', 'card-title', t('passwords-settings-security')));
     const security = element('div', 'card');
-    security.append(row(t('passwords-settings-always-ask'), t('passwords-settings-always-ask-about'), toggle(Boolean(state.alwaysAsk), t('passwords-settings-always-ask'), (on) => passwords.act('always-ask', on))));
-    if (!state.alwaysAsk) security.append(row(t('passwords-settings-idle-lock'), t('passwords-settings-idle-lock-about'), minutesSelect(state.autoLock, t('passwords-settings-idle-lock'), 'auto-lock')));
-    if (!state.alwaysAsk) security.append(row(t('passwords-settings-browser-lock'), t('passwords-settings-browser-lock-about'), minutesSelect(state.browserLock, t('passwords-settings-browser-lock'), 'browser-lock')));
+    security.append(
+      row(
+        t('passwords-settings-always-ask'),
+        t('passwords-settings-always-ask-about'),
+        toggle(Boolean(state.alwaysAsk), t('passwords-settings-always-ask'), (on) => passwords.act('always-ask', on)),
+      ),
+    );
+    if (!state.alwaysAsk)
+      security.append(
+        row(
+          t('passwords-settings-idle-lock'),
+          t('passwords-settings-idle-lock-about'),
+          minutesSelect(state.autoLock, t('passwords-settings-idle-lock'), 'auto-lock'),
+        ),
+      );
+    if (!state.alwaysAsk)
+      security.append(
+        row(
+          t('passwords-settings-browser-lock'),
+          t('passwords-settings-browser-lock-about'),
+          minutesSelect(state.browserLock, t('passwords-settings-browser-lock'), 'browser-lock'),
+        ),
+      );
     security.append(
       row(
         t('passwords-settings-hello'),
-        !state.hello ? t('passwords-settings-hello-missing') : state.windowsRotated && !state.ways?.windows ? t('passwords-settings-hello-rotated') : t('passwords-settings-hello-about'),
-        toggle(Boolean(state.ways?.windows), t('passwords-settings-hello'), async (on, input) => {
-          input.disabled = true;
-          const problem = await actSaying('windows', on);
-          if (problem) status(problem);
-          refresh();
-        }, !state.hello && !state.ways?.windows),
+        !state.hello
+          ? t('passwords-settings-hello-missing')
+          : state.windowsRotated && !state.ways?.windows
+            ? t('passwords-settings-hello-rotated')
+            : t('passwords-settings-hello-about'),
+        toggle(
+          Boolean(state.ways?.windows),
+          t('passwords-settings-hello'),
+          async (on, input) => {
+            input.disabled = true;
+            const problem = await actSaying('windows', on);
+            if (problem) status(problem);
+            refresh();
+          },
+          !state.hello && !state.ways?.windows,
+        ),
       ),
     );
     if (recoveryCode) {
       const shown = element('div', 'row shown-once');
       const text = element('div', 'text');
-      text.append(element('div', 'label', t('passwords-recovery-shown')), element('div', 'code', recoveryCode), element('div', 'about', t('passwords-recovery-shown-about')));
+      text.append(
+        element('div', 'label', t('passwords-recovery-shown')),
+        element('div', 'code', recoveryCode),
+        element('div', 'about', t('passwords-recovery-shown-about')),
+      );
       const buttons = element('div', 'buttons');
       buttons.append(
         button(t('passwords-copy'), async () => {
           await passwords.act('copy-secret', recoveryCode);
           status(t('passwords-copied-recovery'));
         }),
-        button(t('passwords-done'), () => {
-          recoveryCode = null;
-          render();
-        }, 'button primary'),
+        button(
+          t('passwords-done'),
+          () => {
+            recoveryCode = null;
+            render();
+          },
+          'button primary',
+        ),
       );
       shown.append(text, buttons);
       security.append(shown);
@@ -1134,18 +1428,28 @@ function renderSettings() {
           refresh();
         }
       });
-      const controls = has ? [make, button(t('passwords-remove'), () => passwords.act('recovery-remove'), 'button danger')] : [make];
+      const controls = has
+        ? [make, button(t('passwords-remove'), () => passwords.act('recovery-remove'), 'button danger')]
+        : [make];
       const buttons = element('div', 'buttons');
       buttons.append(...controls);
-      const recoveryRow = row(t('passwords-recovery'), dropped ? t('passwords-recovery-dropped') : has ? t('passwords-recovery-has') : t('passwords-recovery-none'), buttons);
+      const recoveryRow = row(
+        t('passwords-recovery'),
+        dropped ? t('passwords-recovery-dropped') : has ? t('passwords-recovery-has') : t('passwords-recovery-none'),
+        buttons,
+      );
       if (dropped) recoveryRow.querySelector('.about').classList.add('warning');
       security.append(recoveryRow);
     }
     security.append(
-      row(t('passwords-primary-password'), t('passwords-settings-primary-about'), button(t('passwords-change'), async () => {
-        const said = await actSaying('change-password');
-        if (said) status(said);
-      })),
+      row(
+        t('passwords-primary-password'),
+        t('passwords-settings-primary-about'),
+        button(t('passwords-change'), async () => {
+          const said = await actSaying('change-password');
+          if (said) status(said);
+        }),
+      ),
     );
     cards.push(security);
   }
@@ -1157,11 +1461,27 @@ function renderSettings() {
       const said = await actSaying(type);
       if (said) status(said);
     };
-    if (vault !== 'none') files.append(row(t('passwords-back-up'), t('passwords-back-up-about'), button(t('passwords-back-up'), act('back-up'))));
-    files.append(row(t('passwords-restore-backup'), t('passwords-restore-about'), button(t('passwords-restore'), act('restore'))));
-    files.append(row(t('passwords-import-browser'), t('passwords-import-browser-about'), button(t('passwords-import'), act('import-browser'))));
-    files.append(row(t('passwords-import-csv'), t('passwords-import-csv-about'), button(t('passwords-import'), act('import'))));
-    if (vault !== 'none') files.append(row(t('passwords-export-csv'), t('passwords-export-csv-about'), button(t('passwords-export'), act('export'))));
+    if (vault !== 'none')
+      files.append(
+        row(t('passwords-back-up'), t('passwords-back-up-about'), button(t('passwords-back-up'), act('back-up'))),
+      );
+    files.append(
+      row(t('passwords-restore-backup'), t('passwords-restore-about'), button(t('passwords-restore'), act('restore'))),
+    );
+    files.append(
+      row(
+        t('passwords-import-browser'),
+        t('passwords-import-browser-about'),
+        button(t('passwords-import'), act('import-browser')),
+      ),
+    );
+    files.append(
+      row(t('passwords-import-csv'), t('passwords-import-csv-about'), button(t('passwords-import'), act('import'))),
+    );
+    if (vault !== 'none')
+      files.append(
+        row(t('passwords-export-csv'), t('passwords-export-csv-about'), button(t('passwords-export'), act('export'))),
+      );
     cards.push(files);
   }
 
@@ -1169,10 +1489,18 @@ function renderSettings() {
     cards.push(element('h3', 'card-title', t('passwords-settings-clearing')));
     const clearing = element('div', 'card');
     clearing.append(
-      row(t('passwords-clear-data'), t('passwords-clear-data-about'), button(t('passwords-clear'), async () => {
-        const said = await actSaying('clear');
-        if (said) status(said);
-      }, 'button danger')),
+      row(
+        t('passwords-clear-data'),
+        t('passwords-clear-data-about'),
+        button(
+          t('passwords-clear'),
+          async () => {
+            const said = await actSaying('clear');
+            if (said) status(said);
+          },
+          'button danger',
+        ),
+      ),
     );
     cards.push(clearing);
   }
@@ -1191,7 +1519,9 @@ function renderSettings() {
 function minutesSelect(minutes, label, act) {
   const select = element('select', 'select');
   select.setAttribute('aria-label', label);
-  const options = AUTO_LOCK.some(([m]) => m === minutes) ? AUTO_LOCK : [...AUTO_LOCK, [minutes, () => t('passwords-lock-minutes', { count: minutes })]];
+  const options = AUTO_LOCK.some(([m]) => m === minutes)
+    ? AUTO_LOCK
+    : [...AUTO_LOCK, [minutes, () => t('passwords-lock-minutes', { count: minutes })]];
   for (const [m, said] of options) {
     const option = element('option', '', said());
     option.value = String(m);
@@ -1219,7 +1549,10 @@ $('use-recovery').addEventListener('click', async () => {
   await passwords.act('recovery');
   refresh();
 });
-for (const [id, type] of [['welcome-import', 'import'], ['welcome-restore', 'restore']]) {
+for (const [id, type] of [
+  ['welcome-import', 'import'],
+  ['welcome-restore', 'restore'],
+]) {
   $(id).addEventListener('click', async () => {
     const said = await actSaying(type);
     if (said) status(said);

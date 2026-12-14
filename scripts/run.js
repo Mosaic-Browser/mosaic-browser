@@ -38,8 +38,16 @@ function main() {
   // (Driven, drive.js works in the window's chrome: Marionette needs system
   // access for it, which since Firefox 159 comes from the environment alone.)
   const driven = args.includes('--marionette');
-  const env = { ...process.env, MOZ_CRASHREPORTER_DISABLE: '1', ...(driven ? { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } : {}) };
-  const child = spawn(exe, ['-no-remote', '-profile', profile, ...(driven ? ['--marionette'] : [])], { env, detached: true, stdio: 'ignore' });
+  const env = {
+    ...process.env,
+    MOZ_CRASHREPORTER_DISABLE: '1',
+    ...(driven ? { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } : {}),
+  };
+  const child = spawn(exe, ['-no-remote', '-profile', profile, ...(driven ? ['--marionette'] : [])], {
+    env,
+    detached: true,
+    stdio: 'ignore',
+  });
   child.unref();
   console.log(`Mosaic Browser (${name}, ${path.basename(exe)}) with ${path.relative(ROOT, profile)}: pid ${child.pid}`);
 }

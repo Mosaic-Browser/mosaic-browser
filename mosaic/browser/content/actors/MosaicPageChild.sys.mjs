@@ -364,7 +364,9 @@ function keepFullscreenInPlace() {
  */
 function insetScreenshotButtons() {
   try {
-    const { ScreenshotsOverlay } = ChromeUtils.importESModule("moz-src:///browser/components/screenshots/ScreenshotsOverlayChild.sys.mjs");
+    const { ScreenshotsOverlay } = ChromeUtils.importESModule(
+      "moz-src:///browser/components/screenshots/ScreenshotsOverlayChild.sys.mjs",
+    );
     const draw = ScreenshotsOverlay.prototype.drawButtonsContainer;
     if (typeof draw !== "function" || draw.pbInset) return;
     const inset = function () {
@@ -394,7 +396,8 @@ const CODE_OFFERED_EVERY = 1000; // ms: a code field gone to and clicked at once
 const codeOffered = new WeakMap(); // a code field -> when its codes were last offered
 // What a two-factor code field's name, id, placeholder, label or
 // description says (not a card's security code, which is never one).
-const CODE_WORDS = /(^|[^a-z])(otp|totp|2fa|mfa|one[-_ ]?time|onetime|verification[-_ ]?code|verify[-_ ]?code|auth(entication|enticator)?[-_ ]?code|two[-_ ]?factor|2[-_ ]?step|passcode)([^a-z]|$)/i;
+const CODE_WORDS =
+  /(^|[^a-z])(otp|totp|2fa|mfa|one[-_ ]?time|onetime|verification[-_ ]?code|verify[-_ ]?code|auth(entication|enticator)?[-_ ]?code|two[-_ ]?factor|2[-_ ]?step|passcode)([^a-z]|$)/i;
 const NOT_CODE_WORDS = /cvc|cvv|csc|card|postal|zip|phone/i;
 
 /**
@@ -407,7 +410,11 @@ const NOT_CODE_WORDS = /cvc|cvv|csc|card|postal|zip|phone/i;
  */
 function aSite(input) {
   const principal = input.nodePrincipal;
-  return Boolean(principal?.isContentPrincipal) && !principal.isNullPrincipal && (principal.schemeIs("https") || principal.schemeIs("http"));
+  return (
+    Boolean(principal?.isContentPrincipal) &&
+    !principal.isNullPrincipal &&
+    (principal.schemeIs("https") || principal.schemeIs("http"))
+  );
 }
 
 const MIN_FIELD = 4; // px a code field must be, at least, each way, for its codes to be offered under it
@@ -422,14 +429,29 @@ const MIN_FIELD = 4; // px a code field must be, at least, each way, for its cod
  * @returns {boolean}
  */
 function isCodeField(input) {
-  if (input.hasBeenTypePassword || !["text", "tel", "number", ""].includes(input.type) || input.readOnly || input.disabled) return false;
+  if (
+    input.hasBeenTypePassword ||
+    !["text", "tel", "number", ""].includes(input.type) ||
+    input.readOnly ||
+    input.disabled
+  )
+    return false;
   // (As written: Firefox's own reading of it doesn't know "one-time-code".)
   const autocomplete = String(input.getAttribute("autocomplete") ?? "").toLowerCase();
   if (/\bone-time-code\b/.test(autocomplete)) return true;
   if (/\b(cc-|postal-code|tel|email|username)/.test(autocomplete)) return false;
   const max = input.maxLength;
   if (max > 0 && (max < 6 || max > 10)) return false;
-  const said = [input.name, input.id, input.placeholder, input.getAttribute("aria-label"), input.title, ...Array.from(input.labels ?? [], (label) => label.textContent)].join(" ").slice(0, 1000);
+  const said = [
+    input.name,
+    input.id,
+    input.placeholder,
+    input.getAttribute("aria-label"),
+    input.title,
+    ...Array.from(input.labels ?? [], (label) => label.textContent),
+  ]
+    .join(" ")
+    .slice(0, 1000);
   return CODE_WORDS.test(said) && !NOT_CODE_WORDS.test(said);
 }
 
@@ -482,7 +504,8 @@ export class MosaicPageChild extends JSWindowActorChild {
       "pageshow",
       (shown) => {
         try {
-          if (shown.persisted && shown.target === win.document) win.windowGlobalChild?.getActor("MosaicPage").askState();
+          if (shown.persisted && shown.target === win.document)
+            win.windowGlobalChild?.getActor("MosaicPage").askState();
         } catch {}
       },
       { mozSystemGroup: true },
@@ -509,7 +532,9 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (!types.includes("text/x-moz-url") && !types.includes("text/uri-list")) return;
       let el = event.composedTarget ?? event.originalTarget;
       if (el?.nodeType === 3) el = el.parentElement;
-      const field = Boolean(el?.closest?.("input, textarea, select") || el?.isContentEditable || this.document?.designMode === "on");
+      const field = Boolean(
+        el?.closest?.("input, textarea, select") || el?.isContentEditable || this.document?.designMode === "on",
+      );
       const takes = field || Boolean(event.defaultPreventedByContent);
       const own = field || (takes && this.dropTargetUnder(event));
       const now = Date.now();
@@ -531,8 +556,16 @@ export class MosaicPageChild extends JSWindowActorChild {
    * @returns {boolean}
    */
   dropTargetUnder(event) {
-    const below = (node) => (node.nodeType === 1 ? node !== node.ownerDocument.documentElement && node !== node.ownerDocument.body : node.nodeType === 11);
-    return event.composedPath().some((node) => below(node) && (Services.els.hasListenersFor(node, "dragover") || Services.els.hasListenersFor(node, "drop")));
+    const below = (node) =>
+      node.nodeType === 1
+        ? node !== node.ownerDocument.documentElement && node !== node.ownerDocument.body
+        : node.nodeType === 11;
+    return event
+      .composedPath()
+      .some(
+        (node) =>
+          below(node) && (Services.els.hasListenersFor(node, "dragover") || Services.els.hasListenersFor(node, "drop")),
+      );
   }
 
   /**
@@ -567,7 +600,10 @@ export class MosaicPageChild extends JSWindowActorChild {
       signInOffered.set(input, Date.now());
       const box = input.getBoundingClientRect();
       const rect = this.contentWindow.windowUtils.toScreenRect(box.left, box.top, box.width, box.height);
-      this.sendAsyncMessage("MosaicPage:SignInField", { field: lazy.ContentDOMReference.get(input), rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } });
+      this.sendAsyncMessage("MosaicPage:SignInField", {
+        field: lazy.ContentDOMReference.get(input),
+        rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      });
     } catch {}
   }
 
@@ -589,10 +625,18 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (Date.now() - (codeOffered.get(input) ?? 0) < CODE_OFFERED_EVERY) return;
       const box = input.getBoundingClientRect();
       // (One the user can see: not one a page hides to have a code typed into.)
-      if (box.width < MIN_FIELD || box.height < MIN_FIELD || !input.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+      if (
+        box.width < MIN_FIELD ||
+        box.height < MIN_FIELD ||
+        !input.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      )
+        return;
       codeOffered.set(input, Date.now());
       const rect = this.contentWindow.windowUtils.toScreenRect(box.left, box.top, box.width, box.height);
-      this.sendAsyncMessage("MosaicPage:CodeField", { field: lazy.ContentDOMReference.get(input), rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } });
+      this.sendAsyncMessage("MosaicPage:CodeField", {
+        field: lazy.ContentDOMReference.get(input),
+        rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      });
     } catch {}
   }
 
@@ -606,7 +650,14 @@ export class MosaicPageChild extends JSWindowActorChild {
   fillCode(field, code) {
     try {
       const input = lazy.ContentDOMReference.resolve(field);
-      if (!HTMLInputElement.isInstance(input) || !input.isConnected || input.value || !aSite(input) || !/^\d{6,8}$/.test(String(code))) return;
+      if (
+        !HTMLInputElement.isInstance(input) ||
+        !input.isConnected ||
+        input.value ||
+        !aSite(input) ||
+        !/^\d{6,8}$/.test(String(code))
+      )
+        return;
       input.focus();
       input.setUserInput(String(code));
     } catch {}
@@ -685,7 +736,9 @@ export class MosaicPageChild extends JSWindowActorChild {
         // When the user last clicked or typed in this page, or a frame in it
         // (ms since 1970; 0 for never), as a download from it asks.
         const doc = this.document;
-        return doc?.hasBeenUserGestureActivated ? this.contentWindow.performance.timeOrigin + doc.lastUserGestureTimeStamp : 0;
+        return doc?.hasBeenUserGestureActivated
+          ? this.contentWindow.performance.timeOrigin + doc.lastUserGestureTimeStamp
+          : 0;
       }
     }
     return undefined;
@@ -728,7 +781,7 @@ export class MosaicPageChild extends JSWindowActorChild {
       const started = Date.now();
       let total = 0;
       let more = false;
-      for (let range; (range = finder.Find(text, all, from, to)); ) {
+      for (let range; (range = finder.Find(text, all, from, to));) {
         if (total >= FOUND_MOST || Date.now() - started > FOUND_FOR) {
           more = true;
           break;
@@ -769,7 +822,12 @@ export class MosaicPageChild extends JSWindowActorChild {
       // part of a line.)
       const win = this.contentWindow;
       let block = start.nodeType === 1 ? start : start.parentElement;
-      for (let up = 0; block?.parentElement && up < 8 && /^(inline|contents|ruby)/.test(win.getComputedStyle(block).display); up++) block = block.parentElement;
+      for (
+        let up = 0;
+        block?.parentElement && up < 8 && /^(inline|contents|ruby)/.test(win.getComputedStyle(block).display);
+        up++
+      )
+        block = block.parentElement;
       if (block?.contains(start) && block.contains(end)) {
         const walker = this.document.createTreeWalker(block, 4 /* text */);
         walker.currentNode = start;
@@ -786,7 +844,11 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (space >= 0 && space < 12) before = before.slice(space + 1);
       before = "\u2026" + before;
     }
-    return { before, text: flat(range.toString()).slice(0, FOUND_TEXT), after: flat(after).trimEnd().slice(0, FOUND_AFTER) };
+    return {
+      before,
+      text: flat(range.toString()).slice(0, FOUND_TEXT),
+      after: flat(after).trimEnd().slice(0, FOUND_AFTER),
+    };
   }
 
   /**
@@ -811,7 +873,12 @@ export class MosaicPageChild extends JSWindowActorChild {
         if (node.nodeType === 1 && node.editor && /^(input|textarea)$/i.test(node.localName)) field = node;
       }
       const SC = Ci.nsISelectionController;
-      const controller = field ? field.editor.selectionController : this.docShell.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsISelectionDisplay).QueryInterface(SC);
+      const controller = field
+        ? field.editor.selectionController
+        : this.docShell
+            .QueryInterface(Ci.nsIInterfaceRequestor)
+            .getInterface(Ci.nsISelectionDisplay)
+            .QueryInterface(SC);
       const selection = field ? field.editor.selection : win.getSelection();
       if (!controller || !selection) return false;
       if (field) field.scrollIntoView({ block: "center", inline: "nearest" });
@@ -823,7 +890,8 @@ export class MosaicPageChild extends JSWindowActorChild {
       controller.repaintSelection(SC.SELECTION_NORMAL);
       const plain = () => this.plainSelection();
       this.foundShown = { controller, win, plain };
-      for (const type of ["mousedown", "keydown"]) win.addEventListener(type, plain, { capture: true, mozSystemGroup: true });
+      for (const type of ["mousedown", "keydown"])
+        win.addEventListener(type, plain, { capture: true, mozSystemGroup: true });
       return true;
     } catch (error) {
       console.error("Mosaic Browser: showing what was found", error);
@@ -840,7 +908,8 @@ export class MosaicPageChild extends JSWindowActorChild {
     if (!shown) return;
     this.foundShown = null;
     try {
-      for (const type of ["mousedown", "keydown"]) shown.win.removeEventListener(type, shown.plain, { capture: true, mozSystemGroup: true });
+      for (const type of ["mousedown", "keydown"])
+        shown.win.removeEventListener(type, shown.plain, { capture: true, mozSystemGroup: true });
       shown.controller.setDisplaySelection(Ci.nsISelectionController.SELECTION_ON);
       shown.controller.repaintSelection(Ci.nsISelectionController.SELECTION_NORMAL);
     } catch {}
@@ -877,7 +946,9 @@ export class MosaicPageChild extends JSWindowActorChild {
       const box = principal.originAttributes.userContextId || 0;
       const own = shared.own?.[box] ?? {};
       const isDown = (site) => (Object.hasOwn(own, site) ? !own[site] : shared.down.includes(site));
-      const down = top.host ? isDown(top.host.replace(/^www\./, "")) : [...shared.down, ...Object.keys(own)].some((site) => baseDomain(site) === top.site && isDown(site));
+      const down = top.host
+        ? isDown(top.host.replace(/^www\./, ""))
+        : [...shared.down, ...Object.keys(own)].some((site) => baseDomain(site) === top.site && isDown(site));
       if (down) return;
       // (In a sandbox, another browser again: its own variation for the site,
       // as Firefox's canvas variation is its own there too.)
@@ -889,12 +960,25 @@ export class MosaicPageChild extends JSWindowActorChild {
         ? keyedHex(firefoxKey.map((b) => b.toString(16).padStart(2, "0")).join(""), "audio")
         : keyedHex(shared.key, box ? `${top.site}#${box}` : top.site);
       const win = this.contentWindow;
-      const sandbox = Cu.Sandbox([principal], { sandboxPrototype: win, wantXrays: true, wantExportHelpers: true, sameZoneAs: win, sandboxName: "Mosaic Browser fingerprinting" });
+      const sandbox = Cu.Sandbox([principal], {
+        sandboxPrototype: win,
+        wantXrays: true,
+        wantExportHelpers: true,
+        sameZoneAs: win,
+        sandboxName: "Mosaic Browser fingerprinting",
+      });
       // (SCALE's world made the first time it's needed: most frames never are.)
       let scale = null;
       const scaleSamples = (data, by) => {
         try {
-          scale ??= Cu.evalInSandbox(SCALE, Cu.Sandbox(principal, { wantXrays: false, sameZoneAs: win, sandboxName: "Mosaic Browser fingerprinting (samples)" }));
+          scale ??= Cu.evalInSandbox(
+            SCALE,
+            Cu.Sandbox(principal, {
+              wantXrays: false,
+              sameZoneAs: win,
+              sandboxName: "Mosaic Browser fingerprinting (samples)",
+            }),
+          );
           scale(data, by);
         } catch {}
       };
@@ -914,7 +998,12 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (this.docShell) this.docShell.allowDNSPrefetch = false;
       const win = this.contentWindow;
       if (!win) return;
-      const sandbox = Cu.Sandbox(win, { sandboxPrototype: win, wantXrays: false, sameZoneAs: win, sandboxName: "Mosaic Browser Tor" });
+      const sandbox = Cu.Sandbox(win, {
+        sandboxPrototype: win,
+        wantXrays: false,
+        sameZoneAs: win,
+        sandboxName: "Mosaic Browser Tor",
+      });
       Cu.evalInSandbox(NO_WEBRTC, sandbox);
     } catch {}
   }
@@ -928,7 +1017,10 @@ export class MosaicPageChild extends JSWindowActorChild {
    */
   read() {
     const doc = this.document;
-    return { text: doc?.body ? doc.body.innerText.slice(0, 200000) : "", selection: String(this.contentWindow?.getSelection() ?? "") };
+    return {
+      text: doc?.body ? doc.body.innerText.slice(0, 200000) : "",
+      selection: String(this.contentWindow?.getSelection() ?? ""),
+    };
   }
 
   /** A frame of a private or Tor tab's: no service workers (NO_SERVICE_WORKERS). */
@@ -938,7 +1030,12 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (!userContextId || !Services.cpmm.sharedData.get(PRIVATE_KEY)?.contexts?.includes(userContextId)) return;
       const win = this.contentWindow;
       if (!win) return;
-      const sandbox = Cu.Sandbox(win, { sandboxPrototype: win, wantXrays: false, sameZoneAs: win, sandboxName: "Mosaic Browser private" });
+      const sandbox = Cu.Sandbox(win, {
+        sandboxPrototype: win,
+        wantXrays: false,
+        sameZoneAs: win,
+        sandboxName: "Mosaic Browser private",
+      });
       Cu.evalInSandbox(NO_SERVICE_WORKERS, sandbox);
     } catch {}
   }
@@ -1010,7 +1107,12 @@ export class MosaicPageChild extends JSWindowActorChild {
   makeVolumeControl() {
     const win = this.contentWindow;
     if (!win || this.document?.nodePrincipal?.isSystemPrincipal) return null;
-    const sandbox = Cu.Sandbox(win, { sandboxPrototype: win, wantXrays: false, sameZoneAs: win, sandboxName: "Mosaic Browser volume" });
+    const sandbox = Cu.Sandbox(win, {
+      sandboxPrototype: win,
+      wantXrays: false,
+      sameZoneAs: win,
+      sandboxName: "Mosaic Browser volume",
+    });
     const control = Cu.evalInSandbox(VOLUME_CONTROL, sandbox);
     // (A player starting without the page's play(): autoplay.)
     win.addEventListener(

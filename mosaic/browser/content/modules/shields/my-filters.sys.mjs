@@ -46,10 +46,12 @@ export const part = {
     const { main, popups } = prepare(this.myFilters(), false);
     try {
       this.mine = ruleCount(main) ? FiltersEngine.parse(main, { loadExtendedSelectors: true }) : null;
-      if (this.mine && this.resourcesText) this.mine.updateResources(this.resourcesText, String(this.resourcesText.length));
+      if (this.mine && this.resourcesText)
+        this.mine.updateResources(this.resourcesText, String(this.resourcesText.length));
       this.minePopups = ruleCount(popups) ? FiltersEngine.parse(popups, { loadCosmeticFilters: false }) : null;
       const { networkFilters = [], cosmeticFilters = [] } = this.mine?.getFilters() ?? {};
-      this.mineCount = networkFilters.length + cosmeticFilters.length + (this.minePopups?.getFilters().networkFilters.length ?? 0);
+      this.mineCount =
+        networkFilters.length + cosmeticFilters.length + (this.minePopups?.getFilters().networkFilters.length ?? 0);
     } catch (error) {
       console.error("Mosaic Browser: the user's filters", error);
       this.mine = null;
@@ -122,7 +124,14 @@ export const part = {
   blockElement(url, selector, userContextId = 0) {
     const host = webHost(url);
     const css = String(selector ?? "").trim();
-    if (!host || !css || css.length > MOST_SELECTOR || /[\n\r]/.test(css) || /^\+js\(|#[@?$%]*#|:(style|remove|remove-attr|remove-class|matches-path|watch-attr)\(/i.test(css)) return null;
+    if (
+      !host ||
+      !css ||
+      css.length > MOST_SELECTOR ||
+      /[\n\r]/.test(css) ||
+      /^\+js\(|#[@?$%]*#|:(style|remove|remove-attr|remove-class|matches-path|watch-attr)\(/i.test(css)
+    )
+      return null;
     const filter = `${siteOf(host)}##${css}`;
     const id = Number(userContextId) || 0;
     if (lazy.Sandboxes.isPrivate(id)) {
@@ -130,7 +139,8 @@ export const part = {
       return filters.includes(filter) || this.setSandboxElements(id, [...filters, filter]) ? filter : null;
     }
     const filters = this.myFilters();
-    if (!filters.split("\n").some((line) => line.trim() === filter)) this.setFilters(`${filters.trimEnd()}${filters.trim() ? "\n" : ""}${filter}\n`);
+    if (!filters.split("\n").some((line) => line.trim() === filter))
+      this.setFilters(`${filters.trimEnd()}${filters.trim() ? "\n" : ""}${filter}\n`);
     return filter;
   },
 
@@ -142,7 +152,9 @@ export const part = {
    * @returns {string[]}
    */
   sandboxBlocked(site, userContextId) {
-    return (this.sandboxElements.get(Number(userContextId) || 0)?.filters ?? []).filter((filter) => filter.startsWith(`${siteOf(site)}##`));
+    return (this.sandboxElements.get(Number(userContextId) || 0)?.filters ?? []).filter((filter) =>
+      filter.startsWith(`${siteOf(site)}##`),
+    );
   },
 
   /**
@@ -154,7 +166,11 @@ export const part = {
   unblockSandboxElements(site, userContextId) {
     const id = Number(userContextId) || 0;
     const gone = this.sandboxBlocked(site, id);
-    if (gone.length) this.setSandboxElements(id, this.sandboxElements.get(id).filters.filter((filter) => !gone.includes(filter)));
+    if (gone.length)
+      this.setSandboxElements(
+        id,
+        this.sandboxElements.get(id).filters.filter((filter) => !gone.includes(filter)),
+      );
   },
 
   /**
@@ -167,7 +183,10 @@ export const part = {
   setSandboxElements(id, filters) {
     if (!filters.length) return this.sandboxElements.delete(id) || true;
     try {
-      this.sandboxElements.set(id, { filters, engine: FiltersEngine.parse(filters.join("\n"), { loadExtendedSelectors: true }) });
+      this.sandboxElements.set(id, {
+        filters,
+        engine: FiltersEngine.parse(filters.join("\n"), { loadExtendedSelectors: true }),
+      });
       return true;
     } catch (error) {
       console.error("Mosaic Browser: a private tab's blocked elements", error);

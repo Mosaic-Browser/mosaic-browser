@@ -14,12 +14,16 @@
 // settings are searched, every list is (so "EasyList" finds it).
 const CATEGORY_ICONS = {
   ads: 'M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM2.75 13.25l10.5-10.5',
-  privacy: 'M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM2.75 13.25l10.5-10.5',
-  social: 'M6 8a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 6 8zM13.5 4a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0zM13.5 12a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0zM5.8 7.1l4.4-2.2M5.8 8.9l4.4 2.2',
-  annoyances: 'M3 2.75h10c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25H7.25L4.5 14v-2.25H3c-.7 0-1.25-.55-1.25-1.25V4c0-.7.55-1.25 1.25-1.25zM8 5v2.75M8 9.75v.01',
+  privacy:
+    'M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM2.75 13.25l10.5-10.5',
+  social:
+    'M6 8a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 6 8zM13.5 4a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0zM13.5 12a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0zM5.8 7.1l4.4-2.2M5.8 8.9l4.4 2.2',
+  annoyances:
+    'M3 2.75h10c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25H7.25L4.5 14v-2.25H3c-.7 0-1.25-.55-1.25-1.25V4c0-.7.55-1.25 1.25-1.25zM8 5v2.75M8 9.75v.01',
   security: 'M8 1.75 13 3.5v4.25c0 3-2.1 5.4-5 6.5-2.9-1.1-5-3.5-5-6.5V3.5zM5.75 8l1.5 1.5 3-3',
   other: 'M3 4h10M3 8h10M3 12h6',
-  language: 'M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75M8.5 14l2.5-6 2.5 6M9.25 12.25h3.5',
+  language:
+    'M2 3.5h6M5 2v1.5M3.25 3.5c.5 2.25 2.25 4 4.25 4.75M6.75 3.5c-.5 2.25-2.25 4-4.25 4.75M8.5 14l2.5-6 2.5 6M9.25 12.25h3.5',
   custom: 'M10.75 2.75l2.5 2.5L6 12.5l-3.25.75.75-3.25zM9.25 4.25l2.5 2.5',
 };
 // What's typed in each search over the lists, and which it shows: all, on or off.
@@ -45,7 +49,13 @@ function renderAdblock() {
           : t('settings-adblock-up-to-date')
         : '';
   const failed = last?.ok && last.failed ? t('settings-adblock-lists-failed', { count: last.failed }) : '';
-  $('adblock-checked').textContent = [how, a.checkedAt ? t('settings-adblock-checked', { when: ago(a.checkedAt) }) : t('settings-adblock-not-checked'), failed].filter(Boolean).join(' · ');
+  $('adblock-checked').textContent = [
+    how,
+    a.checkedAt ? t('settings-adblock-checked', { when: ago(a.checkedAt) }) : t('settings-adblock-not-checked'),
+    failed,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   $('adblock-every-row').hidden = !a.autoUpdate;
   $('adblock-update').disabled = a.updating;
   $('adblock-update').textContent = a.updating ? t('settings-adblock-updating') : t('settings-adblock-update');
@@ -80,7 +90,11 @@ function categoryRow(category) {
   link.href = `#adblock/${category.id}`;
   link.dataset.key = `open:${category.id}`;
   const text = el('div', 'text');
-  text.append(el('div', 'name', category.name), el('div', 'about', category.about), el('div', 'about count', countText(category)));
+  text.append(
+    el('div', 'name', category.name),
+    el('div', 'about', category.about),
+    el('div', 'about count', countText(category)),
+  );
   link.append(categoryIcon(category), text, chevron());
   row.append(link, el('span', 'divider'), categorySwitch(category, `on:${category.id}`));
   return row;
@@ -94,7 +108,10 @@ function categoryRow(category) {
  *   state.adblock.categories
  * @returns {string}
  */
-const countText = (category) => (category.total ? t('settings-adblock-category-count', { on: category.on, total: category.total }) : t('settings-adblock-category-empty'));
+const countText = (category) =>
+  category.total
+    ? t('settings-adblock-category-count', { on: category.on, total: category.total })
+    : t('settings-adblock-category-empty');
 
 /**
  * A category's switch: on while all its lists are, mixed while some are,
@@ -114,7 +131,8 @@ function categorySwitch(category, key, toggle = el('input', 'toggle')) {
   toggle.disabled = !category.total;
   toggle.dataset.key = key;
   toggle.setAttribute('aria-label', t('settings-adblock-category-label', { category: category.name }));
-  toggle.onchange = () => settings.act('adblock-category-on', { category: category.id, on: toggle.checked }).catch(() => {});
+  toggle.onchange = () =>
+    settings.act('adblock-category-on', { category: category.id, on: toggle.checked }).catch(() => {});
   return toggle;
 }
 
@@ -152,7 +170,9 @@ function renderAdblockLists() {
   const shown = query ? a.lists : filtering ? a.lists.filter((list) => listMatches(list, main)) : [];
   results.hidden = !query && !filtering;
   $('adblock-categories').hidden = filtering && !query;
-  keepingFocus(results, () => results.replaceChildren(...(shown.length || !filtering ? shown.map((list) => listRow(list, true)) : [noLists()])));
+  keepingFocus(results, () =>
+    results.replaceChildren(...(shown.length || !filtering ? shown.map((list) => listRow(list, true)) : [noLists()])),
+  );
   const category = a.categories.find((c) => c.id === pageCategory);
   if (!category) return;
   const page = listViews.page;
@@ -167,10 +187,15 @@ function renderAdblockLists() {
   const card = $('adblock-page-lists');
   const empty = () => {
     const row = noLists();
-    if (!its.length) row.firstChild.textContent = t(category.id === 'custom' ? 'settings-adblock-custom-none' : 'settings-adblock-none');
+    if (!its.length)
+      row.firstChild.textContent = t(
+        category.id === 'custom' ? 'settings-adblock-custom-none' : 'settings-adblock-none',
+      );
     return row;
   };
-  keepingFocus(card, () => card.replaceChildren(...(found.length ? found.map((list) => listRow(list, false)) : [empty()])));
+  keepingFocus(card, () =>
+    card.replaceChildren(...(found.length ? found.map((list) => listRow(list, false)) : [empty()])),
+  );
 }
 
 /**
@@ -198,7 +223,15 @@ function listMatches(list, view) {
   if ((view.show === 'on' && !list.on) || (view.show === 'off' && list.on)) return false;
   const words = fold(view.text.trim()).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const text = fold([list.name, list.about, list.custom ? list.url : '', ...list.tags.map((tag) => `#${tag.name}`), languagesText(list.languages)].join(' '));
+  const text = fold(
+    [
+      list.name,
+      list.about,
+      list.custom ? list.url : '',
+      ...list.tags.map((tag) => `#${tag.name}`),
+      languagesText(list.languages),
+    ].join(' '),
+  );
   return words.every((w) => text.includes(w));
 }
 
@@ -215,7 +248,9 @@ function languagesText(codes) {
   if (!codes?.length) return '';
   try {
     languageNames ??= new Intl.DisplayNames([document.documentElement.lang || 'en-US'], { type: 'language' });
-    return new Intl.ListFormat(document.documentElement.lang || 'en-US', { type: 'conjunction' }).format(codes.map((code) => languageNames.of(code) ?? code));
+    return new Intl.ListFormat(document.documentElement.lang || 'en-US', { type: 'conjunction' }).format(
+      codes.map((code) => languageNames.of(code) ?? code),
+    );
   } catch {
     return codes.join(', ');
   }
@@ -229,7 +264,10 @@ function languagesText(codes) {
  */
 function dateTime(time) {
   try {
-    return new Date(time).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    return new Date(time).toLocaleString(document.documentElement.lang || undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
   } catch {
     return new Date(time).toLocaleString();
   }
@@ -249,7 +287,12 @@ function listRow(list, withCategory) {
   const a = state.adblock;
   const row = el('li', 'row list');
   const category = a.categories.find((c) => c.id === list.category);
-  row.dataset.keywords = [t('settings-adblock-list-keywords'), category?.name ?? '', ...list.tags.map((tag) => tag.name), languagesText(list.languages)].join(' ');
+  row.dataset.keywords = [
+    t('settings-adblock-list-keywords'),
+    category?.name ?? '',
+    ...list.tags.map((tag) => tag.name),
+    languagesText(list.languages),
+  ].join(' ');
   const text = el('div', 'text');
   // (Its name, and its tags while they're in English, read in their own direction: "#ads", not "ads#".)
   const name = el('div', 'name');
@@ -257,7 +300,8 @@ function listRow(list, withCategory) {
   text.append(name);
   if (list.about) text.append(el('div', 'about', list.about));
   if (list.custom) text.append(el('div', 'about path', list.url));
-  if (list.languages.length) text.append(el('div', 'about', t('settings-adblock-for-languages', { languages: languagesText(list.languages) })));
+  if (list.languages.length)
+    text.append(el('div', 'about', t('settings-adblock-for-languages', { languages: languagesText(list.languages) })));
   const container = list.includedIn && a.lists.find((other) => other.key === list.includedIn);
   if (container) text.append(el('div', 'about', t('settings-adblock-included-in', { list: container.name })));
   const facts = [];
@@ -305,7 +349,9 @@ function listRow(list, withCategory) {
   toggle.disabled = Boolean(list.insecure);
   toggle.dataset.key = `on:${list.key}`;
   toggle.setAttribute('aria-label', t('settings-adblock-use-label', { list: list.name }));
-  toggle.addEventListener('change', () => settings.act('adblock-list-on', { key: list.key, on: toggle.checked }).catch(() => {}));
+  toggle.addEventListener('change', () =>
+    settings.act('adblock-list-on', { key: list.key, on: toggle.checked }).catch(() => {}),
+  );
   row.append(toggle);
   return row;
 }
@@ -333,11 +379,15 @@ function showAdblockPage(previous) {
     $('adblock-add-note').textContent = '';
   }
   if (!open && !query) pageCategory = ''; // (kept while the settings are searched, to come back to)
-  $('adblock-page-find').setAttribute('data-l10n-args', JSON.stringify({ category: state?.adblock.categories.find((c) => c.id === id)?.name ?? '' }));
+  $('adblock-page-find').setAttribute(
+    'data-l10n-args',
+    JSON.stringify({ category: state?.adblock.categories.find((c) => c.id === id)?.name ?? '' }),
+  );
   if (state) renderAdblockLists();
   if (route.section !== 'adblock' || previous?.section !== 'adblock' || previous.sub === route.sub) return;
   if (open) $('adblock-page-name').focus({ preventScroll: true });
-  else if (previous.sub) document.querySelector(`#adblock-categories a[href="#adblock/${CSS.escape(previous.sub)}"]`)?.focus();
+  else if (previous.sub)
+    document.querySelector(`#adblock-categories a[href="#adblock/${CSS.escape(previous.sub)}"]`)?.focus();
 }
 
 /**
@@ -348,11 +398,15 @@ function showAdblockPage(previous) {
  * @param {string} value a button's data-value
  */
 function showChoice(segmented, value) {
-  for (const b of segmented.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.value === value));
+  for (const b of segmented.querySelectorAll('button'))
+    b.setAttribute('aria-checked', String(b.dataset.value === value));
 }
 
 // Each search over the lists: as typed (Esc empties it), and All, On or Off.
-for (const [view, find, show] of [['main', 'adblock-find', 'adblock-show'], ['page', 'adblock-page-find', 'adblock-page-show']]) {
+for (const [view, find, show] of [
+  ['main', 'adblock-find', 'adblock-show'],
+  ['page', 'adblock-page-find', 'adblock-page-show'],
+]) {
   const input = $(find);
   input.addEventListener('input', () => {
     listViews[view].text = input.value;
@@ -410,7 +464,9 @@ $('adblock-filters').addEventListener('input', () => {
 $('adblock-filters-save').addEventListener('click', async () => {
   const button = $('adblock-filters-save');
   button.disabled = true;
-  const result = await settings.act('adblock-filters', { text: $('adblock-filters').value }).catch((error) => ({ error: String(error) }));
+  const result = await settings
+    .act('adblock-filters', { text: $('adblock-filters').value })
+    .catch((error) => ({ error: String(error) }));
   if (result?.error) {
     $('adblock-filters-note').textContent = result.error;
     button.disabled = false;
@@ -443,7 +499,9 @@ $('adblock-add-form').addEventListener('submit', async (event) => {
   }
   button.disabled = true;
   note.textContent = t('settings-adblock-adding');
-  const result = await settings.act('adblock-add-list', { url: input.value.trim() }).catch((error) => ({ error: String(error) }));
+  const result = await settings
+    .act('adblock-add-list', { url: input.value.trim() })
+    .catch((error) => ({ error: String(error) }));
   button.disabled = false;
   if (result?.error) {
     note.textContent = result.error;

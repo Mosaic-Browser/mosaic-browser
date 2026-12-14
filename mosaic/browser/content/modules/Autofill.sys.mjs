@@ -196,7 +196,8 @@ const savedFieldsOf = (collection) => (Base) =>
       if (!Vault.unlocked) return new Set(lazy.Store.instance.getSetting(SAVED_FIELDS, {})?.[collection] ?? []);
       const names = await super.getSavedFieldNames();
       const kept = lazy.Store.instance.getSetting(SAVED_FIELDS, {}) ?? {};
-      if (JSON.stringify(kept[collection] ?? []) !== JSON.stringify([...names])) lazy.Store.instance.setSetting(SAVED_FIELDS, { ...kept, [collection]: [...names] });
+      if (JSON.stringify(kept[collection] ?? []) !== JSON.stringify([...names]))
+        lazy.Store.instance.setSetting(SAVED_FIELDS, { ...kept, [collection]: [...names] });
       return names;
     }
   };
@@ -225,7 +226,9 @@ class VaultCreditCards extends savedFieldsOf("creditCards")(CreditCardsBase) {
       return;
     }
     const number = String(card["cc-number"]);
-    card["cc-number"] = lazy.CreditCard.isValidNumber(number) ? lazy.CreditCard.getLongMaskedNumber(number) : "*".repeat(number.length);
+    card["cc-number"] = lazy.CreditCard.isValidNumber(number)
+      ? lazy.CreditCard.getLongMaskedNumber(number)
+      : "*".repeat(number.length);
     card["cc-number-encrypted"] = NUMBER + (await Vault.sealText(number, NUMBER_BOUND));
   }
 }
@@ -393,7 +396,10 @@ export const Autofill = {
       this.checkedAt = 0;
       this.cardChecks.clear();
       this.notify();
-      if (Vault.unlocked && !lazy.Passwords.movedIn("autofill")) lazy.Passwords.using(() => this.moveFromFirefox()).catch((error) => console.error("Mosaic Browser: moving Firefox's addresses and cards in", error));
+      if (Vault.unlocked && !lazy.Passwords.movedIn("autofill"))
+        lazy.Passwords.using(() => this.moveFromFirefox()).catch((error) =>
+          console.error("Mosaic Browser: moving Firefox's addresses and cards in", error),
+        );
     });
   },
 
@@ -408,12 +414,23 @@ export const Autofill = {
     const problems = [];
     try {
       await formAutofillStorage.initialize();
-      if (formAutofillStorage._store !== this.store || formAutofillStorage.addresses !== this.addresses || formAutofillStorage.creditCards !== this.cards) problems.push(lazy.L10n.t("passwords-guard-autofill-storage"));
+      if (
+        formAutofillStorage._store !== this.store ||
+        formAutofillStorage.addresses !== this.addresses ||
+        formAutofillStorage.creditCards !== this.cards
+      )
+        problems.push(lazy.L10n.t("passwords-guard-autofill-storage"));
     } catch (error) {
       console.error("Mosaic Browser: checking the addresses' and cards' storage", error);
       problems.push(lazy.L10n.t("passwords-guard-autofill-not-checked"));
     }
-    if (lazy.OSKeyStore.decrypt !== this.patched.decrypt || FormAutofillCreditCardSection.prototype.getDecryptedFields !== this.patched.getDecryptedFields || FormAutofillParent.prototype.autofillFields !== this.patched.autofillFields || FormAutofillParent.prototype.getRecords !== this.patched.getRecords || FormAutofillPrompter.promptToSave !== this.patched.promptToSave) {
+    if (
+      lazy.OSKeyStore.decrypt !== this.patched.decrypt ||
+      FormAutofillCreditCardSection.prototype.getDecryptedFields !== this.patched.getDecryptedFields ||
+      FormAutofillParent.prototype.autofillFields !== this.patched.autofillFields ||
+      FormAutofillParent.prototype.getRecords !== this.patched.getRecords ||
+      FormAutofillPrompter.promptToSave !== this.patched.promptToSave
+    ) {
       problems.push(lazy.L10n.t("passwords-guard-autofill"));
     }
     return problems;
@@ -425,7 +442,11 @@ export const Autofill = {
    */
   notify() {
     for (const collectionName of Object.keys(COLLECTIONS)) {
-      Services.obs.notifyObservers({ wrappedJSObject: { sourceSync: false, collectionName, guid: null } }, "formautofill-storage-changed", "reload");
+      Services.obs.notifyObservers(
+        { wrappedJSObject: { sourceSync: false, collectionName, guid: null } },
+        "formautofill-storage-changed",
+        "reload",
+      );
     }
   },
 
@@ -461,7 +482,10 @@ export const Autofill = {
     // then the card's own question follows.)
     const asked = wasLocked && Boolean(site) && !lazy.Passwords.asking;
     if (!(await lazy.Passwords.ready({ ask: "unlock", site }))) return "";
-    const card = typeof guid === "string" && guid ? (this.cards._findByGUID?.(guid) ?? (await this.cards.get(guid, { rawData: true }).catch(() => null))) : null;
+    const card =
+      typeof guid === "string" && guid
+        ? (this.cards._findByGUID?.(guid) ?? (await this.cards.get(guid, { rawData: true }).catch(() => null)))
+        : null;
     const cipher = card?.["cc-number-encrypted"];
     if (!isOurs(cipher)) return "";
     const number = await Vault.openText(cipher.slice(NUMBER.length), NUMBER_BOUND);
@@ -524,10 +548,19 @@ export const Autofill = {
     const wasLocked = !Vault.unlocked;
     const answer = await shell.askToKeepAutofill(browser, type, { update: Boolean(oldRecord.guid), record: newRecord });
     if (answer === "never") {
-      Services.prefs.setBoolPref(type === "address" ? "extensions.formautofill.addresses.capture.enabled" : "extensions.formautofill.creditCards.enabled", false);
+      Services.prefs.setBoolPref(
+        type === "address"
+          ? "extensions.formautofill.addresses.capture.enabled"
+          : "extensions.formautofill.creditCards.enabled",
+        false,
+      );
       return undefined;
     }
-    if (answer !== "save" || !(await lazy.Passwords.ready({ ask: "save", site: siteOf(browser?.currentURI?.spec ?? "") }))) return undefined;
+    if (
+      answer !== "save" ||
+      !(await lazy.Passwords.ready({ ask: "save", site: siteOf(browser?.currentURI?.spec ?? "") }))
+    )
+      return undefined;
     if (!wasLocked) return this.keep(storage, oldRecord, newRecord);
     if (type === "creditCard") {
       const match = (await storage.getMatchRecords(newRecord).next()).value;
@@ -645,7 +678,11 @@ export const Autofill = {
     const number = String(fields.number ?? "").replace(/[\s-]/g, "");
     if (!guid && !number) return lazy.L10n.t("passwords-card-needs-number");
     if (number && !lazy.CreditCard.isValidNumber(number)) return lazy.L10n.t("passwords-card-not-number");
-    const record = { "cc-name": String(fields.name ?? "").trim(), "cc-exp-month": Number(fields.month) || "", "cc-exp-year": Number(fields.year) || "" };
+    const record = {
+      "cc-name": String(fields.name ?? "").trim(),
+      "cc-exp-month": Number(fields.month) || "",
+      "cc-exp-year": Number(fields.year) || "",
+    };
     if (number) record["cc-number"] = number;
     return this.save(this.cards, guid, record);
   },
@@ -705,7 +742,11 @@ export const Autofill = {
    * @param {boolean} on
    */
   set(setting, on) {
-    const pref = { addressCapture: "extensions.formautofill.addresses.capture.enabled", addresses: "extensions.formautofill.addresses.enabled", cards: "extensions.formautofill.creditCards.enabled" }[setting];
+    const pref = {
+      addressCapture: "extensions.formautofill.addresses.capture.enabled",
+      addresses: "extensions.formautofill.addresses.enabled",
+      cards: "extensions.formautofill.creditCards.enabled",
+    }[setting];
     // (Filling not back on while the passwords' guard has it off.)
     if (on && lazy.Passwords.broken && setting !== "addressCapture") return;
     if (pref) Services.prefs.setBoolPref(pref, Boolean(on));
@@ -724,7 +765,17 @@ export const Autofill = {
   async restore(records, text) {
     const counts = { addresses: 0, cards: 0 };
     if (!Vault.unlocked) return counts;
-    const fieldsOf = (collection, record, leaveOut = []) => Object.fromEntries(Object.entries(record).filter(([key, value]) => collection.VALID_FIELDS.includes(key) && !leaveOut.includes(key) && value !== undefined && value !== null && value !== ""));
+    const fieldsOf = (collection, record, leaveOut = []) =>
+      Object.fromEntries(
+        Object.entries(record).filter(
+          ([key, value]) =>
+            collection.VALID_FIELDS.includes(key) &&
+            !leaveOut.includes(key) &&
+            value !== undefined &&
+            value !== null &&
+            value !== "",
+        ),
+      );
     const kept = (await this.addresses.getAll()).map((a) => JSON.stringify(fieldsOf(this.addresses, a)));
     for (const [id, record] of records) {
       if (!id.startsWith(ADDRESS) || !record || record.deleted) continue;
@@ -779,7 +830,9 @@ export const Autofill = {
     let failed = data && typeof data === "object" ? 0 : 1;
     for (const address of data?.addresses ?? []) {
       if (address.deleted) continue;
-      const record = Object.fromEntries(Object.entries(address).filter(([key]) => this.addresses.VALID_FIELDS.includes(key)));
+      const record = Object.fromEntries(
+        Object.entries(address).filter(([key]) => this.addresses.VALID_FIELDS.includes(key)),
+      );
       try {
         await this.addresses.add(record);
         moved++;
@@ -790,9 +843,12 @@ export const Autofill = {
     }
     for (const card of data?.creditCards ?? []) {
       if (card.deleted) continue;
-      const record = Object.fromEntries(Object.entries(card).filter(([key]) => this.cards.VALID_FIELDS.includes(key) && key !== "cc-number"));
+      const record = Object.fromEntries(
+        Object.entries(card).filter(([key]) => this.cards.VALID_FIELDS.includes(key) && key !== "cc-number"),
+      );
       try {
-        if (card["cc-number-encrypted"]) record["cc-number"] = await lazy.OSKeyStore.decrypt(card["cc-number-encrypted"], "formautofill_cc");
+        if (card["cc-number-encrypted"])
+          record["cc-number"] = await lazy.OSKeyStore.decrypt(card["cc-number-encrypted"], "formautofill_cc");
         await this.cards.add(record);
         moved++;
       } catch (error) {
@@ -803,9 +859,16 @@ export const Autofill = {
     // (Moved: the file's deleted. Some not: it's set aside, as it is, and
     // not tried again, so the rest aren't moved in twice.)
     if (failed) {
-      console.error(`Mosaic Browser: of Firefox's addresses and cards, ${failed} couldn't be moved into the vault: its file is set aside as autofill-profiles.unmoved.json`);
-      await IOUtils.move(path, path.replace(/\.json$/, ".unmoved.json")).catch((error) => console.error("Mosaic Browser: setting Firefox's addresses and cards aside", error));
-    } else await IOUtils.remove(path).catch((error) => console.error("Mosaic Browser: deleting Firefox's addresses and cards", error));
+      console.error(
+        `Mosaic Browser: of Firefox's addresses and cards, ${failed} couldn't be moved into the vault: its file is set aside as autofill-profiles.unmoved.json`,
+      );
+      await IOUtils.move(path, path.replace(/\.json$/, ".unmoved.json")).catch((error) =>
+        console.error("Mosaic Browser: setting Firefox's addresses and cards aside", error),
+      );
+    } else
+      await IOUtils.remove(path).catch((error) =>
+        console.error("Mosaic Browser: deleting Firefox's addresses and cards", error),
+      );
     // (Moved once: a file of Firefox's that turns up after isn't taken in
     // at an unlock, only said (Passwords.guard).)
     Services.prefs.setBoolPref("mosaic.autofill.movedFromFirefox", true);

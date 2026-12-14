@@ -43,8 +43,13 @@ const Avatar = {
    * @returns {string} '?' if it has none
    */
   initialOf(name) {
-    const flat = String(name ?? '').replace(/[\0-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim();
-    const first = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(flat)[Symbol.iterator]().next().value?.segment ?? '';
+    const flat = String(name ?? '')
+      .replace(/[\0-\x1f\x7f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const first =
+      new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(flat)[Symbol.iterator]().next().value
+        ?.segment ?? '';
     return first ? first.toLocaleUpperCase() : '?';
   },
 

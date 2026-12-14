@@ -12,35 +12,40 @@ function renderLanguages() {
   const card = $('spell-languages');
   const { languages, enabled } = state.languages;
   const on = languages.filter((l) => l.inUse).length;
-  keepingFocus(card, () => card.replaceChildren(
-    ...languages.map((language) => {
-      const row = el('div', 'row');
-      row.dataset.keywords = t('settings-spell-keywords');
-      const text = el('div', 'text');
-      text.append(el('div', 'name', language.name), el('div', 'about', language.removable ? t('settings-spell-downloaded') : t('settings-spell-built-in')));
-      row.append(text);
-      if (language.removable) {
-        const remove = el('button', 'button', t('settings-spell-remove'));
-        remove.type = 'button';
-        remove.dataset.key = `remove:${language.code}`;
-        remove.setAttribute('aria-label', t('settings-spell-remove-label', { language: language.name }));
-        remove.addEventListener('click', async () => {
-          remove.disabled = true;
-          await settings.act('spell-remove', { code: language.code }).catch(() => {});
-        });
-        row.append(remove);
-      }
-      const toggle = el('input', 'toggle');
-      toggle.type = 'checkbox';
-      toggle.checked = language.inUse;
-      toggle.disabled = !enabled || (language.inUse && on === 1);
-      toggle.dataset.key = `use:${language.code}`;
-      toggle.setAttribute('aria-label', t('settings-spell-use-label', { language: language.name }));
-      toggle.addEventListener('change', () => settings.act('spell-use', { code: language.code, on: toggle.checked }));
-      row.append(toggle);
-      return row;
-    }),
-  ));
+  keepingFocus(card, () =>
+    card.replaceChildren(
+      ...languages.map((language) => {
+        const row = el('div', 'row');
+        row.dataset.keywords = t('settings-spell-keywords');
+        const text = el('div', 'text');
+        text.append(
+          el('div', 'name', language.name),
+          el('div', 'about', language.removable ? t('settings-spell-downloaded') : t('settings-spell-built-in')),
+        );
+        row.append(text);
+        if (language.removable) {
+          const remove = el('button', 'button', t('settings-spell-remove'));
+          remove.type = 'button';
+          remove.dataset.key = `remove:${language.code}`;
+          remove.setAttribute('aria-label', t('settings-spell-remove-label', { language: language.name }));
+          remove.addEventListener('click', async () => {
+            remove.disabled = true;
+            await settings.act('spell-remove', { code: language.code }).catch(() => {});
+          });
+          row.append(remove);
+        }
+        const toggle = el('input', 'toggle');
+        toggle.type = 'checkbox';
+        toggle.checked = language.inUse;
+        toggle.disabled = !enabled || (language.inUse && on === 1);
+        toggle.dataset.key = `use:${language.code}`;
+        toggle.setAttribute('aria-label', t('settings-spell-use-label', { language: language.name }));
+        toggle.addEventListener('change', () => settings.act('spell-use', { code: language.code, on: toggle.checked }));
+        row.append(toggle);
+        return row;
+      }),
+    ),
+  );
 }
 
 /**
@@ -55,7 +60,10 @@ function keepingFocus(box, draw) {
   const had = box.contains(document.activeElement) ? document.activeElement.dataset?.key : null;
   draw();
   if (!had) return;
-  (box.querySelector(`[data-key="${CSS.escape(had)}"]:not(:disabled)`) ?? box.querySelector('[data-key]:not(:disabled)'))?.focus();
+  (
+    box.querySelector(`[data-key="${CSS.escape(had)}"]:not(:disabled)`) ??
+    box.querySelector('[data-key]:not(:disabled)')
+  )?.focus();
 }
 
 // Mozilla's dictionaries, as "Add languages…" lists them: found as typed,
@@ -93,7 +101,9 @@ function renderOffered() {
   const shown = (offered ?? []).filter((d) => words.every((w) => fold(`${d.name} ${d.code}`).includes(w)));
   if (message || !shown.length) {
     const row = el('div', 'row empty');
-    row.append(el('div', 'text', message || (offered?.length ? t('settings-spell-no-match') : t('settings-spell-has-all'))));
+    row.append(
+      el('div', 'text', message || (offered?.length ? t('settings-spell-no-match') : t('settings-spell-has-all'))),
+    );
     return card.replaceChildren(row);
   }
   card.replaceChildren(
@@ -108,7 +118,9 @@ function renderOffered() {
       add.addEventListener('click', async () => {
         add.disabled = true;
         add.textContent = t('settings-spell-adding');
-        const result = await settings.act('spell-add', { guid: dictionary.guid }).catch((error) => ({ error: String(error) }));
+        const result = await settings
+          .act('spell-add', { guid: dictionary.guid })
+          .catch((error) => ({ error: String(error) }));
         if (result?.error) {
           add.disabled = false;
           add.textContent = t('settings-spell-offer-add');

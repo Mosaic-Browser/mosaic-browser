@@ -85,7 +85,9 @@ export function debounce(u) {
 export function stripTracking(u) {
   if (!u.search) return false;
   const site = u.hostname.toLowerCase().replace(/^www\./, "");
-  const extra = SITE_TRACKING_PARAMS.filter((r) => r.sites.some((s) => site === s || site.endsWith(`.${s}`))).flatMap((r) => r.params);
+  const extra = SITE_TRACKING_PARAMS.filter((r) => r.sites.some((s) => site === s || site.endsWith(`.${s}`))).flatMap(
+    (r) => r.params,
+  );
   const names = [...new Set(u.searchParams.keys())].filter((name) => TRACKING_PARAMS.has(name) || extra.includes(name));
   if (!names.length) return false;
   // (Taken out of the query as it's written, the rest left as it is:

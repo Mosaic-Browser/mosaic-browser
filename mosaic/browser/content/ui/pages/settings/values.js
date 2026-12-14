@@ -18,7 +18,8 @@ const VALUES = {
   bookmarksBar: (s) => s.general.bookmarksBar,
   // (Put in the sidebar while it's turned off, they're beside the profile button: window/media.mjs.)
   screenshotButton: (s) => s.general.screenshotButton,
-  mediaControls: (s) => (s.general.mediaControls === 'sidebar' && !s.sidebar.enabled ? 'strip' : s.general.mediaControls),
+  mediaControls: (s) =>
+    s.general.mediaControls === 'sidebar' && !s.sidebar.enabled ? 'strip' : s.general.mediaControls,
   externalLinks: (s) => s.general.externalLinks,
   restTabs: (s) => s.tabs.restTabs,
   keepAsleep: (s) => s.tabs.keepAsleep,

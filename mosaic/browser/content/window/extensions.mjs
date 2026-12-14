@@ -30,7 +30,10 @@ const BELOW = 4; // px between a button and the list under it
  * @param {string} id
  * @returns {string}
  */
-const widgetIdOf = (id) => String(id).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+const widgetIdOf = (id) =>
+  String(id)
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "_");
 
 /**
  * A menu's items without a divider at either end, or two together.
@@ -86,7 +89,14 @@ export const part = {
       const button = extension && Extensions.button(extension, tab?.gtab);
       if (!button) continue;
       const allowed = Extensions.allowedIn(id, userContextId);
-      pinned.push({ id, place, name: extension.name, ...button, keptOut: allowed ? null : Extensions.kindOf(userContextId), keptOutKind: allowed ? null : Extensions.sandboxKind(userContextId) });
+      pinned.push({
+        id,
+        place,
+        name: extension.name,
+        ...button,
+        keptOut: allowed ? null : Extensions.kindOf(userContextId),
+        keptOutKind: allowed ? null : Extensions.sandboxKind(userContextId),
+      });
     }
     return { pinned };
   },
@@ -107,10 +117,13 @@ export const part = {
     const group = this.activeGroup();
     if (group?.layout.isSplit) {
       for (const pane of group.layout.panes()) {
-        this.bars.get(pane.id)?.view.webContents.send("pane:extensions", this.extensionsState(this.tabs.get(pane.active)));
+        this.bars
+          .get(pane.id)
+          ?.view.webContents.send("pane:extensions", this.extensionsState(this.tabs.get(pane.active)));
       }
     }
-    if (this.menu?.kind === "extensions") this.menuView.webContents.send("menu:update", withKeyLabels(this.extensionsModel()));
+    if (this.menu?.kind === "extensions")
+      this.menuView.webContents.send("menu:update", withKeyLabels(this.extensionsModel()));
   },
 
   // ---- The extensions button and its list ----
@@ -257,7 +270,8 @@ export const part = {
     const { action } = browserAction;
     // (Its popup open, or closed by this very press: it stays closed.)
     if (this.extensionPopup?.id === id) return this.closeExtensionPopup();
-    if (this.extensionPopupClosed?.id === id && Date.now() - this.extensionPopupClosed.at < REOPEN_AFTER) return undefined;
+    if (this.extensionPopupClosed?.id === id && Date.now() - this.extensionPopupClosed.at < REOPEN_AFTER)
+      return undefined;
     if (button === 1) {
       if (!action.getProperty(gtab, "enabled")) return undefined;
       action.setActiveTabForPreload(null);
@@ -278,7 +292,11 @@ export const part = {
    * @param {number} [button=0] 1: the middle button
    */
   runExtensionIn(view, id, rect, button = 0) {
-    if (isRect(rect)) this.runExtension(String(id), inWindow(view, rect), { button: button === 1 ? 1 : 0, paneId: this.paneOfBar(view) });
+    if (isRect(rect))
+      this.runExtension(String(id), inWindow(view, rect), {
+        button: button === 1 ? 1 : 0,
+        paneId: this.paneOfBar(view),
+      });
   },
 
   /**
@@ -313,8 +331,14 @@ export const part = {
     // extension asked for, unasked by the user, doesn't take the keyboard
     // from what has it.)
     const group = this.activeGroup();
-    const paneId = group?.layout.isSplit && this.bars.get(group.layout.focusedPaneId)?.view.visible ? group.layout.focusedPaneId : null;
-    return this.showExtensionPopup(extension, url, this.extensionButtonRect(extension.id), { focus: !withoutUserInteraction, paneId });
+    const paneId =
+      group?.layout.isSplit && this.bars.get(group.layout.focusedPaneId)?.view.visible
+        ? group.layout.focusedPaneId
+        : null;
+    return this.showExtensionPopup(extension, url, this.extensionButtonRect(extension.id), {
+      focus: !withoutUserInteraction,
+      paneId,
+    });
   },
 
   /**
@@ -447,7 +471,10 @@ export const part = {
         if (PanelUI?._getPanelAnchor && !PanelUI.pbHooked) {
           PanelUI.pbHooked = true;
           const getPanelAnchor = PanelUI._getPanelAnchor.bind(PanelUI);
-          PanelUI._getPanelAnchor = (node) => (node && node === PanelUI.menuButton ? this.extensionAnchor(this.extensionButtonRect(null), "pb-notice-anchor") : getPanelAnchor(node));
+          PanelUI._getPanelAnchor = (node) =>
+            node && node === PanelUI.menuButton
+              ? this.extensionAnchor(this.extensionButtonRect(null), "pb-notice-anchor")
+              : getPanelAnchor(node);
         }
         const { BrowserAddonUI } = this.window;
         if (BrowserAddonUI?.openAddonsMgr && !BrowserAddonUI.pbHooked) {
@@ -489,7 +516,12 @@ export const part = {
   async openExtensionMenu(id, rect) {
     if (!isRect(rect)) return;
     const own = await this.extensionOwnMenu(id);
-    if (own) this.openMenu({ kind: "extension", id, name: own.name }, { items: own.items }, { x: startX(rect), y: rect.y + rect.height + BELOW });
+    if (own)
+      this.openMenu(
+        { kind: "extension", id, name: own.name },
+        { items: own.items },
+        { x: startX(rect), y: rect.y + rect.height + BELOW },
+      );
   },
 
   /**
@@ -510,15 +542,39 @@ export const part = {
     const never = extension.manifest?.incognito === "not_allowed";
     const canPrivate = Boolean(addon && addon.permissions & AddonManager.PERM_CAN_CHANGE_PRIVATEBROWSING_ACCESS);
     const items = [
-      { id: "pin-toolbar", label: t("extensions-menu-pin-toolbar"), icon: "pin", checked: place === "toolbar", disabled: !hasButton },
-      { id: "pin-address", label: t("extensions-menu-pin-address"), icon: "pin-address", checked: place === "address", disabled: !hasButton },
+      {
+        id: "pin-toolbar",
+        label: t("extensions-menu-pin-toolbar"),
+        icon: "pin",
+        checked: place === "toolbar",
+        disabled: !hasButton,
+      },
+      {
+        id: "pin-address",
+        label: t("extensions-menu-pin-address"),
+        icon: "pin-address",
+        checked: place === "address",
+        disabled: !hasButton,
+      },
       "-",
-      { id: "access-private", label: t("extensions-allow-private"), icon: "private", checked: access.private, disabled: never || !canPrivate },
+      {
+        id: "access-private",
+        label: t("extensions-allow-private"),
+        icon: "private",
+        checked: access.private,
+        disabled: never || !canPrivate,
+      },
       { id: "access-tor", label: t("extensions-allow-tor"), icon: "tor", checked: access.tor, disabled: never },
       { id: "access-sandbox", label: t("extensions-allow-sandbox"), icon: "sandbox", checked: access.sandbox },
       "-",
       { id: "manage", label: t("extensions-menu-manage-one"), icon: "settings" },
-      { id: "remove", label: t("extensions-menu-remove"), icon: "trash", danger: true, disabled: !(addon && addon.permissions & AddonManager.PERM_CAN_UNINSTALL) },
+      {
+        id: "remove",
+        label: t("extensions-menu-remove"),
+        icon: "trash",
+        danger: true,
+        disabled: !(addon && addon.permissions & AddonManager.PERM_CAN_UNINSTALL),
+      },
     ];
     return { name: extension.name, items };
   },
@@ -621,12 +677,17 @@ export const part = {
         checked: type === "checkbox" || type === "radio" ? el.getAttribute("checked") === "true" : null,
       };
       if (el.localName === "menu") {
-        const children = [...(el.menupopup ?? el.querySelector("menupopup"))?.children ?? []];
+        const children = [...((el.menupopup ?? el.querySelector("menupopup"))?.children ?? [])];
         entry.submenu = tidy(children.filter((child) => !child.hidden).map(entryOf));
       }
       return entry;
     };
-    const top = [...popup.children].filter((el) => el.classList.contains("webextension-menuitem") && !el.hidden && allowed.some((prefix) => el.id.startsWith(prefix)));
+    const top = [...popup.children].filter(
+      (el) =>
+        el.classList.contains("webextension-menuitem") &&
+        !el.hidden &&
+        allowed.some((prefix) => el.id.startsWith(prefix)),
+    );
     return tidy(top.map(entryOf));
   },
 
@@ -716,7 +777,10 @@ export const part = {
     if (!tab) return;
     page.extensionElements = [];
     const extensionItems = this.extensionMenuItems(page.popup, tab, page.extensionElements);
-    this.menuView.webContents.send("menu:update", withKeyLabels({ items: this.pageMenuWithExtensions(menu.items, extensionItems) }));
+    this.menuView.webContents.send(
+      "menu:update",
+      withKeyLabels({ items: this.pageMenuWithExtensions(menu.items, extensionItems) }),
+    );
   },
 
   // ---- Where an extension may run, asked as it's added ----
@@ -740,7 +804,11 @@ export const part = {
     const asked = Extensions.askedAbout(browser, options.name ?? ui.strings?.addonName);
     if (!asked) return show(...args);
     const stored = Extensions.allAccess()[asked.id];
-    const choice = { private: Boolean(ui.grantPrivateBrowsingAllowed), tor: stored?.tor ?? false, sandbox: stored?.sandbox ?? true };
+    const choice = {
+      private: Boolean(ui.grantPrivateBrowsingAllowed),
+      tor: stored?.tor ?? false,
+      sandbox: stored?.sandbox ?? true,
+    };
     const shell = this;
     const eventCallback = options.eventCallback;
     const ourOptions = {
@@ -833,7 +901,15 @@ export const part = {
       if (addon && addon.permissions & AddonManager.PERM_CAN_UNINSTALL) await addon.uninstall();
     };
     const at = { x: this.window.innerWidth / 2, y: 120 };
-    this.openMenu({ kind: "own-dialog", dialog, run: (choice) => run(choice).catch((error) => console.error("Mosaic Browser: removing an extension", error)) }, { dialog: dialog.model() }, at);
+    this.openMenu(
+      {
+        kind: "own-dialog",
+        dialog,
+        run: (choice) => run(choice).catch((error) => console.error("Mosaic Browser: removing an extension", error)),
+      },
+      { dialog: dialog.model() },
+      at,
+    );
   },
 
   // ---- The extensions page (ours, in place of Firefox's add-ons manager) ----
@@ -870,7 +946,8 @@ export const part = {
   async extensionsPageReady(tab) {
     for (let tries = 0; tab && tries < EXTENSIONS_PAGE_READY_TRIES && !this.window.closed; tries++) {
       const page = tab.page;
-      if (page && isPage(page.href, EXTENSIONS_URL) && page.window.document?.readyState === "complete") return page.window;
+      if (page && isPage(page.href, EXTENSIONS_URL) && page.window.document?.readyState === "complete")
+        return page.window;
       await new Promise((resolve) => this.window.setTimeout(resolve, EXTENSIONS_PAGE_READY_EVERY));
     }
     return null;
@@ -1000,21 +1077,38 @@ export const part = {
       case "check-updates":
         return Extensions.checkUpdates(id || null);
       case "shortcut":
-        return Extensions.setShortcut(this.window, id, String(arg?.name ?? ""), arg?.shortcut === null ? null : String(arg?.shortcut ?? ""));
+        return Extensions.setShortcut(
+          this.window,
+          id,
+          String(arg?.name ?? ""),
+          arg?.shortcut === null ? null : String(arg?.shortcut ?? ""),
+        );
       case "homepage": {
         const details = await Extensions.details(id);
         return details?.homepage ? this.openFromPage(tab, details.homepage, "foreground") : undefined;
       }
       case "find": {
-        const query = String(arg ?? "").trim().slice(0, 200);
-        return this.openFromPage(tab, query ? AddonRepository.getSearchURL(query) : Services.urlFormatter.formatURLPref("extensions.getAddons.link.url"), "foreground");
+        const query = String(arg ?? "")
+          .trim()
+          .slice(0, 200);
+        return this.openFromPage(
+          tab,
+          query
+            ? AddonRepository.getSearchURL(query)
+            : Services.urlFormatter.formatURLPref("extensions.getAddons.link.url"),
+          "foreground",
+        );
       }
       case "install-file":
         return this.installExtensionsFromFile(tab);
       case "settings":
         return this.openSettingsPage();
       case "support":
-        return this.openFromPage(tab, `${Services.urlFormatter.formatURLPref("app.support.baseURL")}addons-help`, "foreground");
+        return this.openFromPage(
+          tab,
+          `${Services.urlFormatter.formatURLPref("app.support.baseURL")}addons-help`,
+          "foreground",
+        );
     }
     return undefined;
   },
@@ -1033,7 +1127,8 @@ export const part = {
     if (!addon) return undefined;
     if (!on) return addon.disable();
     const permissions = addon.installPermissions;
-    if (!addon.isWebExtension || addon.seen || !(permissions?.origins.length || permissions?.permissions.length)) return addon.enable();
+    if (!addon.isWebExtension || addon.seen || !(permissions?.origins.length || permissions?.permissions.length))
+      return addon.enable();
     const icon = await Extensions.decodedIcon(addon.iconURL);
     return new Promise((resolve) => {
       const info = {
@@ -1047,7 +1142,10 @@ export const part = {
         },
         reject: () => resolve(),
       };
-      Services.obs.notifyObservers({ wrappedJSObject: { target: tab.gtab.linkedBrowser, info } }, "webextension-permission-prompt");
+      Services.obs.notifyObservers(
+        { wrappedJSObject: { target: tab.gtab.linkedBrowser, info } },
+        "webextension-permission-prompt",
+      );
     });
   },
 
@@ -1069,7 +1167,10 @@ export const part = {
       const browser = tab.gtab.linkedBrowser;
       for (const file of picker.files) {
         try {
-          const install = await AddonManager.getInstallForFile(file, null, { source: "about:addons", method: "install-from-file" });
+          const install = await AddonManager.getInstallForFile(file, null, {
+            source: "about:addons",
+            method: "install-from-file",
+          });
           AddonManager.installAddonFromAOM(browser, browser.documentURI ?? Services.io.newURI(EXTENSIONS_URL), install);
         } catch (error) {
           console.error("Mosaic Browser: installing an extension from a file", error);

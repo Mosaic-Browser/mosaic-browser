@@ -7,7 +7,25 @@
  * Splitting a pane, focusing one, moving a divider. (Part of a window's
  * Shell: ../shell.mjs.)
  */
-import { NEW_TAB_URL, STRIP_HEIGHT, TOOLBAR_HEIGHT, GUTTER, TOOLBAR_MOTION, SLIDE_FRAMES_LATE, PANE_MOTION, GAP, FRAME, RADIUS, insetRect, notchedClip, intersectRect, lerpRect, MIN_PANE, t, rtl } from "../common.mjs";
+import {
+  NEW_TAB_URL,
+  STRIP_HEIGHT,
+  TOOLBAR_HEIGHT,
+  GUTTER,
+  TOOLBAR_MOTION,
+  SLIDE_FRAMES_LATE,
+  PANE_MOTION,
+  GAP,
+  FRAME,
+  RADIUS,
+  insetRect,
+  notchedClip,
+  intersectRect,
+  lerpRect,
+  MIN_PANE,
+  t,
+  rtl,
+} from "../common.mjs";
 
 /**
  * How far, and which way, a pane at `rect` slides as it comes into sight or
@@ -21,7 +39,9 @@ import { NEW_TAB_URL, STRIP_HEIGHT, TOOLBAR_HEIGHT, GUTTER, TOOLBAR_MOTION, SLID
 function slideBetween(point, rect) {
   const x = rect.x + rect.width / 2 - point.x;
   const y = rect.y + rect.height / 2 - point.y;
-  return Math.abs(x) >= Math.abs(y) ? { x: Math.sign(x || 1) * rect.width, y: 0 } : { x: 0, y: Math.sign(y || 1) * rect.height };
+  return Math.abs(x) >= Math.abs(y)
+    ? { x: Math.sign(x || 1) * rect.width, y: 0 }
+    : { x: 0, y: Math.sign(y || 1) * rect.height };
 }
 
 /**
@@ -44,10 +64,19 @@ export const part = {
     const width = this.window.innerWidth;
     const height = this.window.innerHeight;
     const top = STRIP_HEIGHT + this.toolbarHeight() * this.toolbarTarget;
-    const area = { x: GUTTER, y: top, width: Math.max(0, width - GUTTER * 2), height: Math.max(0, height - top - GUTTER) };
+    const area = {
+      x: GUTTER,
+      y: top,
+      width: Math.max(0, width - GUTTER * 2),
+      height: Math.max(0, height - top - GUTTER),
+    };
     const dock = this.sidebarDock?.();
     if (!dock) return area;
-    return { ...area, x: dock.side === "left" ? area.x + dock.width : area.x, width: Math.max(0, area.width - dock.width) };
+    return {
+      ...area,
+      x: dock.side === "left" ? area.x + dock.width : area.x,
+      width: Math.max(0, area.width - dock.width),
+    };
   },
 
   /**
@@ -200,7 +229,8 @@ export const part = {
     // (The sidebar just put away beside the split: each pane grows into
     // its room, uncovered to its new size from where it was.)
     const gave = this.sidebarGaveRoom?.() ?? false;
-    if (!before || before.groupId !== group.id || full || !this.shown || !before.area.width || !before.area.height) return null;
+    if (!before || before.groupId !== group.id || full || !this.shown || !before.area.width || !before.area.height)
+      return null;
     const ids = [...this.placed.rects.keys()];
     if (!gave && ids.length === before.rects.size && ids.every((id) => before.rects.has(id))) return this.paneMotion;
     // Where each pane was, as if it had been in this area (the toolbar folds
@@ -249,7 +279,8 @@ export const part = {
         if (overlap.width * overlap.height > most) [heir, most] = [p, overlap.width * overlap.height];
       }
       const heirWas = heir && before.rects.get(heir.id);
-      if (heirWas) leaving.push({ ...going, slide: slideBetween(centre(from(heirWas)), going.rect), base: this.slideOffset() });
+      if (heirWas)
+        leaving.push({ ...going, slide: slideBetween(centre(from(heirWas)), going.rect), base: this.slideOffset() });
     }
     if (!moving.size && !leaving.length) return null;
     const { duration, ease } = PANE_MOTION;
@@ -289,7 +320,14 @@ export const part = {
     const e = this.paneMotion?.progress ?? 1;
     const at = { ...leaving.rect, x: leaving.rect.x + leaving.slide.x * e, y: leaving.rect.y + leaving.slide.y * e };
     const dy = this.slideOffset() - leaving.base;
-    return { at, shown: intersectRect(at, leaving.rect), dx: at.x - leaving.rect.x, dy: at.y - leaving.rect.y + dy, slid: dy, opacity: 1 - e };
+    return {
+      at,
+      shown: intersectRect(at, leaving.rect),
+      dx: at.x - leaving.rect.x,
+      dy: at.y - leaving.rect.y + dy,
+      slid: dy,
+      opacity: 1 - e,
+    };
   },
 
   /**
@@ -303,7 +341,9 @@ export const part = {
     const { dx, dy, slid, opacity } = this.leavingShape(leaving);
     const page = leaving.page;
     const rect = { ...page, x: page.x + dx, y: page.y + dy };
-    const clip = this.clipBySidebar?.(rect, intersectRect(rect, { ...page, y: page.y + slid })) ?? intersectRect(rect, { ...page, y: page.y + slid });
+    const clip =
+      this.clipBySidebar?.(rect, intersectRect(rect, { ...page, y: page.y + slid })) ??
+      intersectRect(rect, { ...page, y: page.y + slid });
     const panel = leaving.gtab.linkedPanel && this.document.getElementById(leaving.gtab.linkedPanel);
     if (panel) this.placePanel(panel, rect, this.pageRadius(), clip, opacity);
     const bar = leaving.bar?.view;
@@ -535,7 +575,9 @@ export const part = {
     // (Firefox loads a tab whose session hasn't been, once it's shown.)
     const waking = restoring.filter((g) => !held(g));
     if (waking.some((g) => g.hasAttribute("pending"))) {
-      waking[0].dispatchEvent(new this.window.CustomEvent("TabSplitViewActivate", { bubbles: true, detail: { tabs: waking } }));
+      waking[0].dispatchEvent(
+        new this.window.CustomEvent("TabSplitViewActivate", { bubbles: true, detail: { tabs: waking } }),
+      );
     }
   },
 

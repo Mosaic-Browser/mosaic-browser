@@ -103,7 +103,11 @@ export const part = {
       }
     };
     return (await this.loginsFor(browsingContext))
-      .map((login) => ({ guid: login.guid, username: login.username, host: login.origin === origin ? "" : hostOf(login.origin) }))
+      .map((login) => ({
+        guid: login.guid,
+        username: login.username,
+        host: login.origin === origin ? "" : hostOf(login.origin),
+      }))
       .sort((a, b) => Number(Boolean(a.host)) - Number(Boolean(b.host)));
   },
 

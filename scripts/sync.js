@@ -39,7 +39,8 @@ function link() {
     // (Nothing there yet.)
   }
   if (!there) return fs.symlinkSync(CORE, CORE_IN_FIREFOX, 'junction');
-  const same = there.isSymbolicLink() && fs.realpathSync(CORE_IN_FIREFOX).toLowerCase() === fs.realpathSync(CORE).toLowerCase();
+  const same =
+    there.isSymbolicLink() && fs.realpathSync(CORE_IN_FIREFOX).toLowerCase() === fs.realpathSync(CORE).toLowerCase();
   if (!same) throw new Error("src/mosaic is there, and isn't the link to mosaic/: move it away, and run this again");
 }
 
@@ -58,7 +59,9 @@ function main() {
     run('git', ['checkout', '--force', `refs/tags/${TAG}`], SRC);
   }
   // (The tag where it was: Firefox's commit as package.json names it.)
-  const head = require('node:child_process').spawnSync('git', ['rev-parse', 'HEAD'], { cwd: SRC, encoding: 'utf8' }).stdout.trim();
+  const head = require('node:child_process')
+    .spawnSync('git', ['rev-parse', 'HEAD'], { cwd: SRC, encoding: 'utf8' })
+    .stdout.trim();
   if (COMMIT && head !== COMMIT) throw new Error(`${TAG} is ${head}, not ${COMMIT} as package.json has it: not taken`);
   const exclude = path.join(SRC, '.git', 'info', 'exclude');
   const listed = fs.existsSync(exclude) ? fs.readFileSync(exclude, 'utf8').split(/\r?\n/) : [];

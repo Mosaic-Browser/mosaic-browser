@@ -46,7 +46,22 @@ const LOCALES = [
 ];
 // Our files (locales/<locale>/mosaic/<name>.ftl): the brand's name, then
 // each part of the interface's.
-const FILES = ["brand", "shell", "menus", "prompts", "sidebar", "settings", "newtab", "welcome", "passwords", "downloads", "history", "extensions", "warnings", "browser"];
+const FILES = [
+  "brand",
+  "shell",
+  "menus",
+  "prompts",
+  "sidebar",
+  "settings",
+  "newtab",
+  "welcome",
+  "passwords",
+  "downloads",
+  "history",
+  "extensions",
+  "warnings",
+  "browser",
+];
 const SOURCE = "mosaic";
 const PRE_PATH = "resource://mosaic/locales/{locale}/";
 // Our name, in Firefox's own text in every language. A language pack brings
@@ -79,7 +94,10 @@ function isolated(args) {
   const rtl = Services.locale.isAppLocaleRTL;
   const out = {};
   for (const [name, value] of Object.entries(args)) {
-    out[name] = typeof value === "string" && !ONE_WORD.test(value) && (rtl || RIGHT_TO_LEFT.test(value)) ? `\u2068${value}\u2069` : value;
+    out[name] =
+      typeof value === "string" && !ONE_WORD.test(value) && (rtl || RIGHT_TO_LEFT.test(value))
+        ? `\u2068${value}\u2069`
+        : value;
   }
   return out;
 }
@@ -134,7 +152,8 @@ export const L10n = {
         const { langpackId, languages } = subject.wrappedJSObject.langpack.startupData;
         const registry = L10nRegistry.getInstance();
         if (topic === "webextension-langpack-startup") brandLangpack(langpackId, languages);
-        else if (registry.hasSource(`mosaic-brand-${langpackId}`)) registry.removeSources([`mosaic-brand-${langpackId}`]);
+        else if (registry.hasSource(`mosaic-brand-${langpackId}`))
+          registry.removeSources([`mosaic-brand-${langpackId}`]);
       } catch (error) {
         console.error("Mosaic Browser: our name in a language pack", error);
       }
@@ -211,7 +230,12 @@ export const L10n = {
    */
   windows() {
     const os = Cc["@mozilla.org/intl/ospreferences;1"].getService(Ci.mozIOSPreferences).systemLocales;
-    const [code] = Services.locale.negotiateLanguages(os, LOCALES.map((l) => l.code), "en-US", Services.locale.langNegStrategyLookup);
+    const [code] = Services.locale.negotiateLanguages(
+      os,
+      LOCALES.map((l) => l.code),
+      "en-US",
+      Services.locale.langNegStrategyLookup,
+    );
     return code ?? "en-US";
   },
 };

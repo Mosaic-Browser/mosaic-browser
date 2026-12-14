@@ -31,7 +31,8 @@ const b64 = (bytes) => ChromeUtils.base64URLEncode(bytes, { pad: false });
  * @param {string} text
  * @returns {Promise<string>}
  */
-export const sha256 = async (text) => b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)))));
+export const sha256 = async (text) =>
+  b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)))));
 
 /**
  * The error Firefox takes for "the user didn't unlock it" (VAULT_ERROR), to
@@ -65,7 +66,10 @@ export function loginOriginOf(browsingContext) {
  */
 export function isPrivate(browsingContext) {
   const attributes = browsingContext?.originAttributes;
-  return Boolean(browsingContext?.usePrivateBrowsing || attributes?.privateBrowsingId) || lazy.Sandboxes.isPrivate(attributes?.userContextId);
+  return (
+    Boolean(browsingContext?.usePrivateBrowsing || attributes?.privateBrowsingId) ||
+    lazy.Sandboxes.isPrivate(attributes?.userContextId)
+  );
 }
 
 /**

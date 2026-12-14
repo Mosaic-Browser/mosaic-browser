@@ -14,9 +14,15 @@ xul|menu {
   appearance: none !important;
   padding: 0 !important;
 }
-#webRTC-sharingCamera-menu { --menuitem-icon: url("chrome://browser/skin/notification-icons/camera.png"); }
-#webRTC-sharingMicrophone-menu { --menuitem-icon: url("chrome://browser/skin/notification-icons/microphone.png"); }
-#webRTC-sharingScreen-menu { --menuitem-icon: url("chrome://browser/skin/notification-icons/screen.png"); }
+#webRTC-sharingCamera-menu {
+  --menuitem-icon: url("chrome://browser/skin/notification-icons/camera.png");
+}
+#webRTC-sharingMicrophone-menu {
+  --menuitem-icon: url("chrome://browser/skin/notification-icons/microphone.png");
+}
+#webRTC-sharingScreen-menu {
+  --menuitem-icon: url("chrome://browser/skin/notification-icons/screen.png");
+}
 
 :root {
   --surface: #ffffff;
@@ -58,7 +64,11 @@ xul|menu {
 body {
   margin: 0;
   color: var(--text);
-  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    13px/1.3 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   user-select: none;
 }
 
@@ -75,7 +85,9 @@ body {
   white-space: nowrap;
 }
 /* (Rounded by Windows 11: its edge rounded with it.) */
-:root.rounded #bar { border-radius: 8px; }
+:root.rounded #bar {
+  border-radius: 8px;
+}
 
 svg {
   flex: none;
@@ -95,7 +107,12 @@ svg {
   color: var(--muted);
   opacity: 0.7;
 }
-.grip svg { width: 6px; height: 14px; fill: currentColor; stroke: none; }
+.grip svg {
+  width: 6px;
+  height: 14px;
+  fill: currentColor;
+  stroke: none;
+}
 
 /* What's shared: in the accent; the whole screen, or the browser itself,
    in red, as the prompt warned. */
@@ -109,7 +126,10 @@ svg {
   background: var(--accent-soft);
   color: var(--accent);
 }
-:root.scary #icon { background: var(--danger-soft); color: var(--danger); }
+:root.scary #icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
 
 button {
   font: inherit;
@@ -120,7 +140,9 @@ button {
   -moz-window-dragging: no-drag;
   transition: background-color 120ms ease;
 }
-button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+button:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
 
 /* What, and with whom: back to the tab sharing it. */
 .what {
@@ -133,9 +155,16 @@ button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
   border-radius: 7px;
   text-align: start;
 }
-.what:hover { background: var(--hover); }
-.what:active { background: var(--press); }
-#title { flex: none; font-weight: 600; }
+.what:hover {
+  background: var(--hover);
+}
+.what:active {
+  background: var(--press);
+}
+#title {
+  flex: none;
+  font-weight: 600;
+}
 #site {
   overflow: hidden;
   color: var(--muted);
@@ -151,8 +180,12 @@ button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
   color: var(--on-danger);
   font-weight: 600;
 }
-.stop:hover { filter: brightness(1.08); }
-.stop:active { filter: brightness(0.94); }
+.stop:hover {
+  filter: brightness(1.08);
+}
+.stop:active {
+  filter: brightness(0.94);
+}
 
 .icon {
   display: grid;
@@ -163,14 +196,27 @@ button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
   border-radius: 7px;
   color: var(--muted);
 }
-.icon:hover { background: var(--hover); color: var(--text); }
-.icon:active { background: var(--press); }
-.icon[hidden] { display: none; }
+.icon:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.icon:active {
+  background: var(--press);
+}
+.icon[hidden] {
+  display: none;
+}
 
 /* Turned off: crossed out, in red. */
-.toggle .slash { display: none; }
-.toggle[aria-pressed="true"] { color: var(--danger); }
-.toggle[aria-pressed="true"] .slash { display: inline; }
+.toggle .slash {
+  display: none;
+}
+.toggle[aria-pressed="true"] {
+  color: var(--danger);
+}
+.toggle[aria-pressed="true"] .slash {
+  display: inline;
+}
 
 /* Windows' high contrast themes: its colours, Stop as a button, and hover
    drawn as a line. */
@@ -187,9 +233,21 @@ button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
     --danger: CanvasText;
     --danger-soft: transparent;
   }
-  #icon { box-shadow: inset 0 0 0 1px CanvasText; }
+  #icon {
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
   .stop,
-  .stop:is(:hover, :active) { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; filter: none; }
-  button:hover:not(:focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
-  button:focus-visible { box-shadow: 0 0 0 2px CanvasText; }
+  .stop:is(:hover, :active) {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    filter: none;
+  }
+  button:hover:not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  button:focus-visible {
+    box-shadow: 0 0 0 2px CanvasText;
+  }
 }

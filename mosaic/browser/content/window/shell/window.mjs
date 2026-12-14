@@ -32,44 +32,62 @@ export const part = {
       });
     this.sendWindowState = sendWindowState;
     // (Our frames' own events come up to the window too: only the window's are its.)
-    const own = (handler) => (event) => (event.target === window || event.target === this.document ? handler(event) : undefined);
-    for (const event of ["sizemodechange", "activate", "deactivate", "fullscreen"]) window.addEventListener(event, own(sendWindowState));
-    window.addEventListener("activate", own(() => {
-      this.focusedAt = Date.now();
-      this.updateDialogs?.(); // (one put away as the window was left comes back)
-      this.profilesActivated?.();
-      this.fullscreenNoticeAgain?.();
-    }));
+    const own = (handler) => (event) =>
+      event.target === window || event.target === this.document ? handler(event) : undefined;
+    for (const event of ["sizemodechange", "activate", "deactivate", "fullscreen"])
+      window.addEventListener(event, own(sendWindowState));
+    window.addEventListener(
+      "activate",
+      own(() => {
+        this.focusedAt = Date.now();
+        this.updateDialogs?.(); // (one put away as the window was left comes back)
+        this.profilesActivated?.();
+        this.fullscreenNoticeAgain?.();
+      }),
+    );
     // (Our own questions wait for their answer as the user goes to another
     // app, to look up a code or a password, say: menus go. Those in the
     // middle of the window stay as it's resized too.)
     const waits = () => ["ask", "login", "own-dialog"].includes(this.menu?.kind);
-    window.addEventListener("deactivate", own(() => {
-      this.hidePreview?.();
-      this.hideTip?.();
-      this.hideSuggestions?.();
-      if (!waits()) this.closeMenu?.({ refocus: false });
-    }));
-    window.addEventListener("resize", own(() => {
-      this.closeSnap?.();
-      this.hidePreview?.();
-      if (this.tip?.notice) this.placeTip?.(this.tip.size); // (going full screen: it stays, in the middle)
-      else this.hideTip?.();
-      if (this.menu && (this.menu.kind === "ask" || this.menu.kind === "login")) this.menuView.setBounds({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
-      else this.closeMenu?.();
-      this.fitOverlay?.();
-      this.applyLayout();
-    }));
+    window.addEventListener(
+      "deactivate",
+      own(() => {
+        this.hidePreview?.();
+        this.hideTip?.();
+        this.hideSuggestions?.();
+        if (!waits()) this.closeMenu?.({ refocus: false });
+      }),
+    );
+    window.addEventListener(
+      "resize",
+      own(() => {
+        this.closeSnap?.();
+        this.hidePreview?.();
+        if (this.tip?.notice)
+          this.placeTip?.(this.tip.size); // (going full screen: it stays, in the middle)
+        else this.hideTip?.();
+        if (this.menu && (this.menu.kind === "ask" || this.menu.kind === "login"))
+          this.menuView.setBounds({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
+        else this.closeMenu?.();
+        this.fitOverlay?.();
+        this.applyLayout();
+      }),
+    );
     // (As Firefox marks the window, which is what fullscreenBrowser reads, not
     // as its events say: for a frame of another site's, a video player's say,
     // the mark is set or taken off only once the page's frames have answered,
     // after the event, and a layout applied between would keep the page over
     // the whole window, and a split's other panes hidden, once it's out.)
-    new window.MutationObserver(() => this.applyLayout()).observe(this.document.documentElement, { attributeFilter: ["inDOMFullscreen"] });
+    new window.MutationObserver(() => this.applyLayout()).observe(this.document.documentElement, {
+      attributeFilter: ["inDOMFullscreen"],
+    });
     this.hookFullscreenNotices();
     // Firefox about to keep the window as it closes, or every window as the
     // browser quits: ours goes with it as it is now.
-    window.addEventListener("SSWindowClosing", own(() => this.saveSessionNow({ closing: true })));
+    window.addEventListener(
+      "SSWindowClosing",
+      own(() => this.saveSessionNow({ closing: true })),
+    );
     this.quitObserver = { observe: () => this.saveSessionNow() };
     Services.obs.addObserver(this.quitObserver, "quit-application-requested");
     // Another language chosen: one written the other way lays the window out
@@ -91,7 +109,10 @@ export const part = {
     Services.obs.addObserver(this.localeObserver, "intl:app-locales-changed");
     // How Tor's getting on (Tor.sys.mjs), on its tabs' new tab pages.
     this.stopTorWatch = Mosaic.tor.onChange((info) => this.torChanged(info));
-    window.addEventListener("unload", own(() => this.stop()));
+    window.addEventListener(
+      "unload",
+      own(() => this.stop()),
+    );
   },
 
   /**
@@ -104,8 +125,12 @@ export const part = {
     void this.window.FullScreen;
     const warning = this.window.PointerlockFsWarning;
     if (!warning) return;
-    this.firefoxWarning = { showFullScreen: warning.showFullScreen, showPointerLock: warning.showPointerLock, close: warning.close }; // (back: abandon)
-    warning.showFullScreen =(browsingContext, keyboardLockEnabled) => {
+    this.firefoxWarning = {
+      showFullScreen: warning.showFullScreen,
+      showPointerLock: warning.showPointerLock,
+      close: warning.close,
+    }; // (back: abandon)
+    warning.showFullScreen = (browsingContext, keyboardLockEnabled) => {
       const browser = browsingContext?.top?.embedderElement;
       const tab = (browser && this.tabOf(this.gBrowser.getTabForBrowser(browser))) ?? this.focusedTab();
       this.fullscreenKeyboardLock = Boolean(keyboardLockEnabled);
@@ -123,10 +148,13 @@ export const part = {
           showTimer = null;
           return;
         }
-        showTimer ??= this.window.setTimeout(() => {
-          showTimer = null;
-          this.fullscreenNoticeAgain();
-        }, Math.max(0, Services.prefs.getIntPref("full-screen-api.warning.delay", 500)));
+        showTimer ??= this.window.setTimeout(
+          () => {
+            showTimer = null;
+            this.fullscreenNoticeAgain();
+          },
+          Math.max(0, Services.prefs.getIntPref("full-screen-api.warning.delay", 500)),
+        );
       },
       true,
     );
@@ -139,7 +167,8 @@ export const part = {
     // keeps its time while the page is full screen.)
     warning.close = (id) => {
       if (id === "pointerlock-warning") return this.hideFullscreenNotice?.({ kind: "pointer" });
-      if (id === "fullscreen-warning") return this.fullscreenBrowser() ? undefined : this.hideFullscreenNotice?.({ kind: "fullscreen", ended: true });
+      if (id === "fullscreen-warning")
+        return this.fullscreenBrowser() ? undefined : this.hideFullscreenNotice?.({ kind: "fullscreen", ended: true });
       return this.fullscreenBrowser() ? undefined : this.hideFullscreenNotice?.({ ended: true });
     };
   },
@@ -208,7 +237,8 @@ export const part = {
     if (this.firefoxWarning) Object.assign(this.window.PointerlockFsWarning, this.firefoxWarning);
     for (const panel of gBrowser.tabpanels?.children ?? []) {
       panel.classList.remove("pb-shown");
-      for (const property of ["left", "top", "width", "height", "opacity", "clip-path", "--pb-radius"]) panel.style.removeProperty(property);
+      for (const property of ["left", "top", "width", "height", "opacity", "clip-path", "--pb-radius"])
+        panel.style.removeProperty(property);
     }
     this.viewHost?.remove();
     this.styleLink?.remove();

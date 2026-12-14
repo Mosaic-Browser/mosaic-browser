@@ -86,8 +86,12 @@ export const part = {
    */
   async openFirstLinks(urls) {
     const front = this.gBrowser.selectedTab;
-    const starting = () => this.gBrowser.selectedTab === front && !front.hasAttribute("pending") && (front.linkedBrowser?.currentURI?.spec ?? "about:blank") === "about:blank";
-    for (let waited = 0; starting() && waited < FIRST_PAGE_WAIT && !this.window.closed; waited += 50) await new Promise((done) => this.window.setTimeout(done, 50));
+    const starting = () =>
+      this.gBrowser.selectedTab === front &&
+      !front.hasAttribute("pending") &&
+      (front.linkedBrowser?.currentURI?.spec ?? "about:blank") === "about:blank";
+    for (let waited = 0; starting() && waited < FIRST_PAGE_WAIT && !this.window.closed; waited += 50)
+      await new Promise((done) => this.window.setTimeout(done, 50));
     const web = urls.filter((url) => /^https?:/i.test(url));
     for (const url of urls.filter((u) => !web.includes(u) && OTHER_LINKS.test(u))) this.openLinkIn(url, "normal");
     if (!web.length) return;
@@ -109,7 +113,8 @@ export const part = {
   openLinkIn(url, place, { background = false } = {}) {
     if (this.window.closed) return undefined;
     this.window.focus();
-    if (place === "sandbox" || place === "private" || place === "tor") return this.openPrivately(url, { kept: place === "sandbox", tor: place === "tor" });
+    if (place === "sandbox" || place === "private" || place === "tor")
+      return this.openPrivately(url, { kept: place === "sandbox", tor: place === "tor" });
     const tab = this.openTab(url, { background });
     if (!background) this.showTab(tab);
     this.applyLayout();
@@ -153,12 +158,20 @@ export const part = {
       text: shown.join("\n"),
       middle: true,
       stays: true,
-      pick: ["normal", "sandbox", "private", "tor"].map((place) => ({ id: place, label: t(`prompts-external-link-${place}`), hint: t(`prompts-external-link-${place}-hint`), icon: ICONS[place] })),
+      pick: ["normal", "sandbox", "private", "tor"].map((place) => ({
+        id: place,
+        label: t(`prompts-external-link-${place}`),
+        hint: t(`prompts-external-link-${place}-hint`),
+        icon: ICONS[place],
+      })),
       checkbox: t("prompts-external-link-always"),
       buttons: [{ id: "cancel", label: t("prompts-button-cancel") }],
     };
     const answer = await this.askTillAnswered(model, "external-link");
-    const place = answer?.choice === "pick" && ["normal", "sandbox", "private", "tor"].includes(answer.chosen) ? answer.chosen : null;
+    const place =
+      answer?.choice === "pick" && ["normal", "sandbox", "private", "tor"].includes(answer.chosen)
+        ? answer.chosen
+        : null;
     if (!place) return null;
     if (answer.quiet) this.setExternalLinksPlace(place);
     for (const url of urls) this.openLinkIn(url, place);
@@ -186,7 +199,8 @@ export const part = {
       const answered = await new Promise((resolve) => {
         const menu = { kind: "ask", about, stays: true, answered: false, resolve: (answer) => resolve({ answer }) };
         menu.onClose = () => menu.answered || resolve(null);
-        if (!this.openMenu(menu, { dialog: model }, { x: this.window.innerWidth / 2, y: this.window.innerHeight / 2 })) resolve(null);
+        if (!this.openMenu(menu, { dialog: model }, { x: this.window.innerWidth / 2, y: this.window.innerHeight / 2 }))
+          resolve(null);
       });
       if (answered) return answered.answer;
       await new Promise((resolve) => this.window.setTimeout(resolve, ASK_RETRY));

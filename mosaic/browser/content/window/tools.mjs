@@ -51,7 +51,10 @@ function languageName(tag) {
  * @param {string} tag
  * @returns {string}
  */
-const primary = (tag) => String(tag ?? "").split("-")[0].toLowerCase();
+const primary = (tag) =>
+  String(tag ?? "")
+    .split("-")[0]
+    .toLowerCase();
 
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
@@ -84,7 +87,8 @@ export const part = {
     // window.css can draw it flowing out of the toolbar.)
     this.window.addEventListener("dialogopen", (e) => {
       const dialog = e.detail?.dialog;
-      if (String(dialog?._openedURL ?? "").startsWith("chrome://browser/content/screenshots/screenshots-preview.html")) dialog._box?.setAttribute("pb-screenshot-preview", "");
+      if (String(dialog?._openedURL ?? "").startsWith("chrome://browser/content/screenshots/screenshots-preview.html"))
+        dialog._box?.setAttribute("pb-screenshot-preview", "");
     });
     // (A video-sandboxed tab's page going full screen: within its place.)
     const FullscreenParent = lazy.DOMFullscreenParent;
@@ -96,7 +100,8 @@ export const part = {
         try {
           const browser = this.browsingContext?.top?.embedderElement;
           shell = browser?.documentGlobal?.pbShell;
-          if (shell?.fullscreenInPlace?.(this, message, browser) && shell.containFullscreen(this, message, browser)) return undefined;
+          if (shell?.fullscreenInPlace?.(this, message, browser) && shell.containFullscreen(this, message, browser))
+            return undefined;
         } catch (error) {
           console.error("Mosaic Browser: a page's full screen in its pane", error);
         }
@@ -196,7 +201,9 @@ export const part = {
     if (!browser) return false;
     if (message.name !== "DOMFullscreen:Request") return Boolean(actor.pbInPlace && browser.pbFullscreenRun);
     if (browser.pbFullscreenInPlace) return true;
-    const inPlace = this.document.fullscreenElement !== browser && this.videoInPane(this.tabOf(this.gBrowser.getTabForBrowser(browser)));
+    const inPlace =
+      this.document.fullscreenElement !== browser &&
+      this.videoInPane(this.tabOf(this.gBrowser.getTabForBrowser(browser)));
     if (!inPlace) {
       delete browser.pbFullscreenRun;
       delete actor.pbInPlace;
@@ -220,7 +227,9 @@ export const part = {
   containFullscreen(actor, message, browser) {
     let run = browser.pbFullscreenRun;
     const on = Boolean(browser.pbFullscreenInPlace);
-    const keyboardLock = () => Services.prefs.getBoolPref("dom.fullscreen.keyboard_lock.enabled", false) && message.data?.fullscreenKeyboardLock === "browser";
+    const keyboardLock = () =>
+      Services.prefs.getBoolPref("dom.fullscreen.keyboard_lock.enabled", false) &&
+      message.data?.fullscreenKeyboardLock === "browser";
     switch (message.name) {
       case "DOMFullscreen:Request":
         if (!on || !run) run = browser.pbFullscreenRun = {};
@@ -419,7 +428,11 @@ export const part = {
             { id: "toolbar", label: t("sidebar-menu-to-toolbar"), icon: "toolbar" },
             { id: "off", label: t("shell-screenshot-remove-address"), icon: "unpin" },
           ];
-    this.openMenu({ kind: "screenshot-button" }, { items }, { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 });
+    this.openMenu(
+      { kind: "screenshot-button" },
+      { items },
+      { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 },
+    );
   },
 
   /**
@@ -517,11 +530,29 @@ export const part = {
     if (!state) return null;
     const pair = state.requestedLanguagePair;
     if (pair?.sourceLanguage && pair?.targetLanguage) {
-      return { from: pair.sourceLanguage, to: pair.targetLanguage, fromName: languageName(pair.sourceLanguage), toName: languageName(pair.targetLanguage), translated: true };
+      return {
+        from: pair.sourceLanguage,
+        to: pair.targetLanguage,
+        fromName: languageName(pair.sourceLanguage),
+        toName: languageName(pair.targetLanguage),
+        translated: true,
+      };
     }
     const found = state.detectedLanguages;
-    if (!found?.docLangTag || !found.isDocLangTagSupported || !found.userLangTag || primary(found.docLangTag) === primary(found.userLangTag)) return null;
-    return { from: found.docLangTag, to: found.userLangTag, fromName: languageName(found.docLangTag), toName: languageName(found.userLangTag), translated: false };
+    if (
+      !found?.docLangTag ||
+      !found.isDocLangTagSupported ||
+      !found.userLangTag ||
+      primary(found.docLangTag) === primary(found.userLangTag)
+    )
+      return null;
+    return {
+      from: found.docLangTag,
+      to: found.userLangTag,
+      fromName: languageName(found.docLangTag),
+      toName: languageName(found.userLangTag),
+      translated: false,
+    };
   },
 
   /**
@@ -534,7 +565,10 @@ export const part = {
     const actor = this.translationsOf(tab);
     if (!state || !actor) return;
     if (state.translated) actor.restorePage();
-    else actor.translate({ sourceLanguage: state.from, targetLanguage: state.to }, false)?.catch?.((error) => console.error("Mosaic Browser: translating a page", error));
+    else
+      actor
+        .translate({ sourceLanguage: state.from, targetLanguage: state.to }, false)
+        ?.catch?.((error) => console.error("Mosaic Browser: translating a page", error));
   },
 
   /**
@@ -551,8 +585,28 @@ export const part = {
     const origin = view.getBounds();
     const point = { x: origin.x + rect.x, y: origin.y + rect.y + rect.height + 4 };
     const items = state.translated
-      ? [{ id: "about", label: t("menus-translate-done", { from: state.fromName, to: state.toName }), icon: "translate", disabled: true, strong: true }, "-", { id: "original", label: t("menus-translate-original"), icon: "reset" }]
-      : [{ id: "about", label: t("menus-translate-language", { language: state.fromName }), icon: "translate", disabled: true, strong: true }, "-", { id: "translate", label: t("menus-translate-to", { language: state.toName }), icon: "translate" }];
+      ? [
+          {
+            id: "about",
+            label: t("menus-translate-done", { from: state.fromName, to: state.toName }),
+            icon: "translate",
+            disabled: true,
+            strong: true,
+          },
+          "-",
+          { id: "original", label: t("menus-translate-original"), icon: "reset" },
+        ]
+      : [
+          {
+            id: "about",
+            label: t("menus-translate-language", { language: state.fromName }),
+            icon: "translate",
+            disabled: true,
+            strong: true,
+          },
+          "-",
+          { id: "translate", label: t("menus-translate-to", { language: state.toName }), icon: "translate" },
+        ];
     this.openMenu({ kind: "translate", tabId: tab.id }, { items }, point);
   },
 
@@ -573,29 +627,54 @@ export const part = {
    * where the user picks.
    */
   async exportBookmarks() {
-    const path = await this.pickFile(Ci.nsIFilePicker.modeSave, t("prompts-bookmarks-export-pick"), { name: "bookmarks.html", filter: [t("prompts-bookmarks-export-kind"), "*.html; *.htm"] });
+    const path = await this.pickFile(Ci.nsIFilePicker.modeSave, t("prompts-bookmarks-export-pick"), {
+      name: "bookmarks.html",
+      filter: [t("prompts-bookmarks-export-kind"), "*.html; *.htm"],
+    });
     if (!path) return;
     const ok = [{ id: "ok", label: t("prompts-button-ok"), primary: true }];
     try {
       await lazy.BookmarkHTMLUtils.exportToFile(path);
-      await this.ask({ title: t("prompts-bookmarks-exported"), text: t("prompts-bookmarks-exported-text", { file: PathUtils.filename(path) }), buttons: ok }, "bookmarks-exported");
+      await this.ask(
+        {
+          title: t("prompts-bookmarks-exported"),
+          text: t("prompts-bookmarks-exported-text", { file: PathUtils.filename(path) }),
+          buttons: ok,
+        },
+        "bookmarks-exported",
+      );
     } catch (error) {
       console.error("Mosaic Browser: exporting bookmarks", error);
-      await this.ask({ title: t("prompts-bookmarks-export-failed"), text: t("prompts-bookmarks-export-failed-text", { file: PathUtils.filename(path) }), buttons: ok }, "bookmarks-exported");
+      await this.ask(
+        {
+          title: t("prompts-bookmarks-export-failed"),
+          text: t("prompts-bookmarks-export-failed-text", { file: PathUtils.filename(path) }),
+          buttons: ok,
+        },
+        "bookmarks-exported",
+      );
     }
   },
 
   /** Bookmarks from an HTML file (another browser's export), added to these. */
   async importBookmarksFile() {
-    const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("prompts-bookmarks-import-pick"), { filter: [t("prompts-bookmarks-import-kind"), "*.html; *.htm"] });
+    const path = await this.pickFile(Ci.nsIFilePicker.modeOpen, t("prompts-bookmarks-import-pick"), {
+      filter: [t("prompts-bookmarks-import-kind"), "*.html; *.htm"],
+    });
     if (!path) return;
     const ok = [{ id: "ok", label: t("prompts-button-ok"), primary: true }];
     try {
       const count = await lazy.BookmarkHTMLUtils.importFromFile(path, { replace: false });
-      await this.ask({ title: t("prompts-bookmarks-imported"), text: t("prompts-bookmarks-imported-text", { count }), buttons: ok }, "bookmarks-imported");
+      await this.ask(
+        { title: t("prompts-bookmarks-imported"), text: t("prompts-bookmarks-imported-text", { count }), buttons: ok },
+        "bookmarks-imported",
+      );
     } catch (error) {
       console.error("Mosaic Browser: importing bookmarks", error);
-      await this.ask({ title: t("prompts-bookmarks-import-failed"), text: t("prompts-bookmarks-import-failed-text"), buttons: ok }, "bookmarks-imported");
+      await this.ask(
+        { title: t("prompts-bookmarks-import-failed"), text: t("prompts-bookmarks-import-failed-text"), buttons: ok },
+        "bookmarks-imported",
+      );
     }
   },
 };

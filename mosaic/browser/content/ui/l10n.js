@@ -31,7 +31,10 @@
     const rtl = window.Services?.locale.isAppLocaleRTL ?? document.dir === 'rtl';
     const out = {};
     for (const [name, value] of Object.entries(args)) {
-      out[name] = typeof value === 'string' && !ONE_WORD.test(value) && (rtl || RIGHT_TO_LEFT.test(value)) ? `\u2068${value}\u2069` : value;
+      out[name] =
+        typeof value === 'string' && !ONE_WORD.test(value) && (rtl || RIGHT_TO_LEFT.test(value))
+          ? `\u2068${value}\u2069`
+          : value;
     }
     return out;
   };

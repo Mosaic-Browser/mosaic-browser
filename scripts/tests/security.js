@@ -153,7 +153,9 @@ module.exports = [
     `const { Drm } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Drm.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const prefs = ['media.eme.enabled', 'media.gmp-widevinecdm.enabled', 'media.gmp-gmpopenh264.enabled', 'media.gmp-manager.updateEnabled'];
-     const url = '` + SIGN_IN + `/drm';
+     const url = '` +
+      SIGN_IN +
+      `/drm';
      const asked = () => s.menu?.kind === 'ask' && s.menu.about === 'drm';
      const press = (label) => [...s.menuView.frame.contentDocument.querySelectorAll('.dialog-button')].find((b) => b.textContent === label).click();
      expect(!Drm.enabled(), 'on as it starts');
@@ -390,7 +392,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: secure DNS: strict can\'t be set while it\'s off (its switch disabled); a provider chosen in about:preferences shown as another, with its address',
+    "audit: secure DNS: strict can't be set while it's off (its switch disabled); a provider chosen in about:preferences shown as another, with its address",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const names = ['network.trr.mode', 'network.trr.uri', 'network.trr.custom_uri', 'network.trr.bootstrapAddr'];
      const saved = names.map((n) => [n, Services.prefs.prefHasUserValue(n) ? (Services.prefs.getPrefType(n) === Services.prefs.PREF_INT ? Services.prefs.getIntPref(n) : Services.prefs.getStringPref(n)) : null]);

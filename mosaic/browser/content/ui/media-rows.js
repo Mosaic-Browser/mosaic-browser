@@ -24,7 +24,8 @@ const MediaRows = (() => {
     play: '<path d="M5 3.25v9.5L12.5 8z"/>',
     // (A turn back, or on, round the seconds it goes: SEEK.)
     back: '<path d="M3.2 6.2A5.25 5.25 0 1 1 3.4 10.6"/><path d="M2.75 2.75v3.75H6.5"/><text x="8.1" y="10.15" text-anchor="middle" font-size="5.2" font-weight="700" fill="currentColor" stroke="none">10</text>',
-    forward: '<path d="M12.8 6.2A5.25 5.25 0 1 0 12.6 10.6"/><path d="M13.25 2.75v3.75H9.5"/><text x="7.9" y="10.15" text-anchor="middle" font-size="5.2" font-weight="700" fill="currentColor" stroke="none">10</text>',
+    forward:
+      '<path d="M12.8 6.2A5.25 5.25 0 1 0 12.6 10.6"/><path d="M13.25 2.75v3.75H9.5"/><text x="7.9" y="10.15" text-anchor="middle" font-size="5.2" font-weight="700" fill="currentColor" stroke="none">10</text>',
     pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
     note: '<path d="M6 12V3.75l7-1.5v8.25"/><circle cx="4.25" cy="12" r="1.75"/><circle cx="11.25" cy="10.5" r="1.75"/>',
     muted: '<path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/>',
@@ -138,7 +139,11 @@ const MediaRows = (() => {
         const img = document.createElement('img');
         img.alt = '';
         img.draggable = false;
-        img.addEventListener('error', () => img.replaceWith(Object.assign(document.createElement('span'), { innerHTML: svg(GLYPHS.note) })), { once: true });
+        img.addEventListener(
+          'error',
+          () => img.replaceWith(Object.assign(document.createElement('span'), { innerHTML: svg(GLYPHS.note) })),
+          { once: true },
+        );
         img.src = picture;
         art.replaceChildren(img);
       } else art.innerHTML = svg(GLYPHS.note);

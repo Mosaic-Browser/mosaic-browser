@@ -109,7 +109,9 @@ export const part = {
    * dragged wider.
    */
   watchSidebarPointer() {
-    const watching = () => this.sidebarOut() && (this.sidebar.peeking || (this.sidebar.open && !this.sidebarDocked() && Sidebar.settings().autoHide));
+    const watching = () =>
+      this.sidebarOut() &&
+      (this.sidebar.peeking || (this.sidebar.open && !this.sidebarDocked() && Sidebar.settings().autoHide));
     if (this.sidebar.watch || !watching()) return;
     this.sidebar.awayFrom = 0;
     this.sidebar.reached = false;
@@ -118,7 +120,13 @@ export const part = {
       const b = this.sidebarBounds();
       const at = Native.cursorIn(this.window);
       const busy = this.sidebar.resizing || this.menu || this.paletteOpen || this.sidebar.motion;
-      const near = !b || !at || (at.x >= b.x - MARGIN && at.x <= b.x + b.width + MARGIN && at.y >= b.y - MARGIN && at.y <= b.y + b.height + MARGIN);
+      const near =
+        !b ||
+        !at ||
+        (at.x >= b.x - MARGIN &&
+          at.x <= b.x + b.width + MARGIN &&
+          at.y >= b.y - MARGIN &&
+          at.y <= b.y + b.height + MARGIN);
       if (near && !busy) this.sidebar.reached = true;
       if (busy || near || !this.sidebar.reached) {
         this.sidebar.awayFrom = 0;
@@ -276,7 +284,10 @@ export const part = {
         const text = String(a?.text ?? "");
         const shown = this.sidebar.history;
         const limit = shown.text === text ? shown.limit : HISTORY_PAGE;
-        this.sidebar.history = { text, limit: shown.text === text && Number.isFinite(a?.before) ? limit + HISTORY_PAGE : limit };
+        this.sidebar.history = {
+          text,
+          limit: shown.text === text && Number.isFinite(a?.before) ? limit + HISTORY_PAGE : limit,
+        };
         return History.visits({ text, before: null, limit: this.sidebar.history.limit });
       }
       case "sidebar:downloads":
@@ -318,7 +329,13 @@ export const part = {
           asleep: shell.asleep(tab) || Boolean(tab.hibernating),
           playing: Boolean(tab.gtab.soundPlaying) && !tab.gtab.muted,
           // (Its mark: a private one's mask, or a sandbox's box, in their colours.)
-          sandbox: shell.markOf(tab) ? { color: shell.markOf(tab).color, private: Boolean(shell.markOf(tab).private), tor: Boolean(shell.markOf(tab).tor) } : null,
+          sandbox: shell.markOf(tab)
+            ? {
+                color: shell.markOf(tab).color,
+                private: Boolean(shell.markOf(tab).private),
+                tor: Boolean(shell.markOf(tab).tor),
+              }
+            : null,
         };
       };
       return {
@@ -338,7 +355,11 @@ export const part = {
             tree,
             panes: zones.map((pane, zone) => {
               const focused = pane.id === group.layout.focusedPaneId;
-              return { zone, focused, tabs: pane.tabs.map((id) => tabOf(id, id === pane.active, front && focused && id === pane.active)) };
+              return {
+                zone,
+                focused,
+                tabs: pane.tabs.map((id) => tabOf(id, id === pane.active, front && focused && id === pane.active)),
+              };
             }),
           };
         }),

@@ -13,7 +13,19 @@
  * The rest (saving a password...) stay in Firefox's own panels, hung from
  * the same spot. (Part of a window's Shell: shell.mjs.)
  */
-import { PROMPT_LEFT, PROMPT_WIDTH, PROMPT_WIDE, PROMPT_SIDES, PROMPT_BELOW, PROMPT_HIDE_ANIMATION, FRAME, Mosaic, keyLabel, t, rtl } from "./common.mjs";
+import {
+  PROMPT_LEFT,
+  PROMPT_WIDTH,
+  PROMPT_WIDE,
+  PROMPT_SIDES,
+  PROMPT_BELOW,
+  PROMPT_HIDE_ANIMATION,
+  FRAME,
+  Mosaic,
+  keyLabel,
+  t,
+  rtl,
+} from "./common.mjs";
 
 const { describe } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Sites.sys.mjs");
 
@@ -26,7 +38,9 @@ const { describe } = ChromeUtils.importESModule("chrome://mosaic/content/modules
  */
 function askingSite(principal) {
   try {
-    return principal?.isContentPrincipal && (principal.schemeIs("https") || principal.schemeIs("http")) ? principal.URI : null;
+    return principal?.isContentPrincipal && (principal.schemeIs("https") || principal.schemeIs("http"))
+      ? principal.URI
+      : null;
   } catch {
     return null;
   }
@@ -89,7 +103,17 @@ function mediaKinds(id, anchorId, message, origin) {
 // Which of Firefox's questions (webrtcIndicator.ftl, as it words them for
 // `origin`) `message` is: what it asks for ("camera-and-microphone"...), or
 // null (one we don't know, or for a frame of another site's).
-const MEDIA_QUESTIONS = ["camera", "microphone", "screen", "speaker", "audio-capture", "camera-and-microphone", "camera-and-audio-capture", "screen-and-microphone", "screen-and-audio-capture"];
+const MEDIA_QUESTIONS = [
+  "camera",
+  "microphone",
+  "screen",
+  "speaker",
+  "audio-capture",
+  "camera-and-microphone",
+  "camera-and-audio-capture",
+  "screen-and-microphone",
+  "screen-and-audio-capture",
+];
 let firefoxQuestions = null;
 /**
  * Which of Firefox's questions for a camera, microphone, screen or speakers
@@ -106,7 +130,10 @@ function askedFor(message) {
     firefoxQuestions ??= new Localization(["browser/webrtcIndicator.ftl", "branding/brand.ftl"], true);
     for (const what of MEDIA_QUESTIONS) {
       // (As Firefox words it: the site's name put in after, where "<>" is.)
-      if (firefoxQuestions.formatValueSync(`webrtc-allow-share-${what}`, { origin: "<>", thirdParty: "{}" }) === message) return what;
+      if (
+        firefoxQuestions.formatValueSync(`webrtc-allow-share-${what}`, { origin: "<>", thirdParty: "{}" }) === message
+      )
+        return what;
     }
   } catch {}
   return null;
@@ -132,16 +159,26 @@ const MEDIA_LISTS = {
  */
 function listItems(kind, list) {
   if (!list) return [];
-  const items = kind === "speaker" ? [...(list.itemChildren ?? [])] : [...(list.menupopup?.children ?? [])].filter((i) => i.localName === "menuitem");
+  const items =
+    kind === "speaker"
+      ? [...(list.itemChildren ?? [])]
+      : [...(list.menupopup?.children ?? [])].filter((i) => i.localName === "menuitem");
   return items
     .filter((i) => !i.hasAttribute("disabled") && i.getAttribute("value") !== "-1")
     .map((i) => ({
       value: String(i.getAttribute("value") ?? ""),
-      label: String(i.getAttribute("tooltiptext") || i.getAttribute("label") || i.querySelector?.("label")?.getAttribute("value") || ""),
+      label: String(
+        i.getAttribute("tooltiptext") ||
+          i.getAttribute("label") ||
+          i.querySelector?.("label")?.getAttribute("value") ||
+          "",
+      ),
       type: i.getAttribute("devicetype") || kind,
       scary: Boolean(i.scary),
       // (A screen's or window's: what it's captured as, for its picture.)
-      ...(kind === "screen" && i.deviceId != null ? { deviceId: String(i.deviceId), source: String(i.mediaSource ?? "") } : {}),
+      ...(kind === "screen" && i.deviceId != null
+        ? { deviceId: String(i.deviceId), source: String(i.mediaSource ?? "") }
+        : {}),
     }));
 }
 
@@ -220,7 +257,8 @@ export const part = {
   takeQuestion(show, args) {
     const [browser, id, message, anchorId, mainAction, secondaryActions, options] = args;
     // (Adding an extension: where it may run asked too, extensions.mjs.)
-    if (id === "addon-webext-permissions" && options?.customElementOptions && this.askExtensionAccess) return this.askExtensionAccess(show, args);
+    if (id === "addon-webext-permissions" && options?.customElementOptions && this.askExtensionAccess)
+      return this.askExtensionAccess(show, args);
     const kinds = OURS[id] ? [OURS[id]] : mediaKinds(id, anchorId, message, options?.name);
     const tab = kinds && mainAction && !options?.dismissed ? this.tabOf(this.gBrowser.getTabForBrowser(browser)) : null;
     if (!tab) return show(...args);
@@ -259,7 +297,12 @@ export const part = {
     // panel would have offered to remember it: not for a screen, or over
     // plain http. Its checkbox, sharing a screen, is another: whether to
     // silence notifications meanwhile, left off.)
-    const remembers = media && Boolean(options.checkbox) && !options.checkbox.checkedState?.disableMainAction && !kinds.includes("screen") && !kinds.includes("speaker");
+    const remembers =
+      media &&
+      Boolean(options.checkbox) &&
+      !options.checkbox.checkedState?.disableMainAction &&
+      !kinds.includes("screen") &&
+      !kinds.includes("speaker");
     const ask = {
       id: Mosaic.ids.ask++, // (a number: the prompt's bridge says so)
       kinds,
@@ -394,14 +437,23 @@ export const part = {
         const list = doc.getElementById(listId);
         const items = listItems(kind, list);
         const value = kind === "screen" ? "" : String(list?.value ?? items[0]?.value ?? "");
-        choices[kind] = { items, value: items.some((i) => i.value === value) ? value : (kind === "screen" ? "" : items[0]?.value ?? "") };
+        choices[kind] = {
+          items,
+          value: items.some((i) => i.value === value) ? value : kind === "screen" ? "" : (items[0]?.value ?? ""),
+        };
       }
       ask.choices = choices;
       if (Object.keys(choices).length) ask.kinds = MEDIA_ORDER.filter((kind) => choices[kind]);
       // (Pictures of each screen and window to choose from, captured by our
       // prompt, a page of the browser's own: allowed for the browser itself,
       // this session, as Firefox's panel allows it for its preview.)
-      if (choices.screen) Services.perms.addFromPrincipal(Services.scriptSecurityManager.getSystemPrincipal(), "MediaManagerVideo", Services.perms.ALLOW_ACTION, Services.perms.EXPIRE_SESSION);
+      if (choices.screen)
+        Services.perms.addFromPrincipal(
+          Services.scriptSecurityManager.getSystemPrincipal(),
+          "MediaManagerVideo",
+          Services.perms.ALLOW_ACTION,
+          Services.perms.EXPIRE_SESSION,
+        );
       // (A screen or speakers among them: nothing to remember from now on.)
       if (choices.screen || choices.speaker) ask.once = false;
     } catch (error) {
@@ -428,7 +480,9 @@ export const part = {
       const wanted = items.some((i) => i.value === picks?.[kind]) ? picks[kind] : value;
       if (!wanted) continue;
       const list = doc.getElementById(MEDIA_LISTS[kind].list);
-      const item = (kind === "speaker" ? [...(list?.itemChildren ?? [])] : [...(list?.menupopup?.children ?? [])]).find((i) => i.getAttribute("value") === wanted);
+      const item = (kind === "speaker" ? [...(list?.itemChildren ?? [])] : [...(list?.menupopup?.children ?? [])]).find(
+        (i) => i.getAttribute("value") === wanted,
+      );
       if (item) list.selectedItem = item;
       // (A screen or window shared only if it's the one chosen: Firefox's
       // answer, with none set, takes its first, the whole screen, maybe.)
@@ -478,7 +532,13 @@ export const part = {
     }
     const model = this.promptModel(ask);
     // (Wider for a screen's or window's pictures side by side.)
-    this.prompt = { tabId: tab.id, askId: ask.id, height: 0, shown: false, width: model.wide ? PROMPT_WIDE : PROMPT_WIDTH };
+    this.prompt = {
+      tabId: tab.id,
+      askId: ask.id,
+      height: 0,
+      shown: false,
+      width: model.wide ? PROMPT_WIDE : PROMPT_WIDTH,
+    };
     // (Said for screen readers, with how to answer it: it never takes the keyboard by itself.)
     const asks = new Intl.ListFormat(undefined, { type: "unit" }).format((model.lines ?? []).map((l) => l.text));
     this.announce(t("prompts-permission-announce", { question: model.title, asks, keys: keyLabel("Alt+Shift+A") }));
@@ -514,11 +574,19 @@ export const part = {
     }
     // (A screen: shared this time, once one's chosen.)
     const screen = Boolean(ask.choices?.screen) || ask.kinds.includes("screen");
-    const buttons = [{ id: "allow", label: t(screen ? "prompts-permission-share" : "prompts-permission-allow"), primary: true, needs: screen ? ["screen"] : [] }];
+    const buttons = [
+      {
+        id: "allow",
+        label: t(screen ? "prompts-permission-share" : "prompts-permission-allow"),
+        primary: true,
+        needs: screen ? ["screen"] : [],
+      },
+    ];
     // (A camera, microphone, location or VR device: this time first, and
     // the one Enter chooses, as Firefox's own lasts the visit; from now on
     // only chosen as such.)
-    const thisTimeFirst = ask.once && ask.kinds.some((kind) => ["camera", "microphone", "location", "xr"].includes(kind));
+    const thisTimeFirst =
+      ask.once && ask.kinds.some((kind) => ["camera", "microphone", "location", "xr"].includes(kind));
     if (thisTimeFirst) {
       buttons[0].primary = false;
       buttons.unshift({ id: "once", label: t("prompts-permission-once"), primary: true });
@@ -533,7 +601,11 @@ export const part = {
         : ask.site
           ? t("prompts-permission-title", { site: ask.site })
           : t("prompts-permission-title-unknown"),
-      lines: ask.kinds.map((kind) => ({ kind, icon: describe(kind)?.icon ?? "window", text: describe(kind)?.ask ?? kind })),
+      lines: ask.kinds.map((kind) => ({
+        kind,
+        icon: describe(kind)?.icon ?? "window",
+        text: describe(kind)?.ask ?? kind,
+      })),
       // Which camera, microphone, screen or window, or speakers.
       choices: Object.entries(ask.choices ?? {}).map(([kind, { items, value }]) => ({ kind, items, value })),
       wide: Boolean(ask.choices?.screen),
@@ -550,7 +622,12 @@ export const part = {
     const content = tab?.sidebarSite && this.sidebarGeometry?.()?.content;
     if (content) {
       const width = Math.max(0, Math.min(this.prompt.width, content.width - 24));
-      this.setPromptBounds({ x: Math.round(content.x + (content.width - width) / 2 - PROMPT_SIDES), y: Math.round(content.y), width: width + PROMPT_SIDES * 2, height: this.prompt.height + PROMPT_BELOW });
+      this.setPromptBounds({
+        x: Math.round(content.x + (content.width - width) / 2 - PROMPT_SIDES),
+        y: Math.round(content.y),
+        width: width + PROMPT_SIDES * 2,
+        height: this.prompt.height + PROMPT_BELOW,
+      });
       return;
     }
     const pane = tab && this.geometry?.panes.find((p) => p.tabId === tab.id);
@@ -652,17 +729,23 @@ export const part = {
    * @param {Record<string, string>} [picks={}]
    */
   answerPrompt(askId, choice, always = false, picks = {}) {
-    const tab = this.prompt?.askId === askId ? (this.anyTab?.(this.prompt.tabId) ?? this.tabs.get(this.prompt.tabId)) : null;
+    const tab =
+      this.prompt?.askId === askId ? (this.anyTab?.(this.prompt.tabId) ?? this.tabs.get(this.prompt.tabId)) : null;
     const ask = tab?.asks.find((a) => a.id === askId);
     if (!ask) return;
     // (A screen has to be chosen to be shared: one of those listed. Its
     // list unread, none can be.)
     const allowing = choice === "allow" || choice === "once";
     const screenAsked = ask.kinds.includes("screen") || Boolean(ask.choices?.screen);
-    if (ask.media && allowing && screenAsked && !ask.choices?.screen?.items.some((i) => i.value === picks?.screen)) return;
+    if (ask.media && allowing && screenAsked && !ask.choices?.screen?.items.some((i) => i.value === picks?.screen))
+      return;
     tab.asks = tab.asks.filter((a) => a !== ask);
     // (Another page in the tab since it was asked: nothing's allowed it.)
-    if (allowing && ask.pageId != null && ask.browser?.browsingContext?.currentWindowGlobal?.innerWindowId !== ask.pageId) {
+    if (
+      allowing &&
+      ask.pageId != null &&
+      ask.browser?.browsingContext?.currentWindowGlobal?.innerWindowId !== ask.pageId
+    ) {
       this.hidePrompt();
       try {
         ask.notification?.remove();

@@ -83,7 +83,11 @@ export const part = {
         if (Array.isArray(written)) unread += Math.max(0, written.length - logins.length);
         moving.push(...logins);
         if (!logins.length) continue;
-        const datas = logins.map((login) => ({ ...lazy.LoginHelper.loginToVanillaObject(login), usernameElement: login.usernameField, passwordElement: login.passwordField }));
+        const datas = logins.map((login) => ({
+          ...lazy.LoginHelper.loginToVanillaObject(login),
+          usernameElement: login.usernameField,
+          passwordElement: login.passwordField,
+        }));
         await lazy.LoginHelper.maybeImportLogins(datas);
       }
       // (Moved: in the vault now with its site, realm and username, and its
@@ -91,7 +95,10 @@ export const part = {
       // it took them in (the same username on another form, or in the
       // browser's own box, say) added as they are: the vault takes them
       // unless they're the same sign-in.)
-      const same = (l, login) => l.origin === login.origin && (l.httpRealm ?? null) === (login.httpRealm ?? null) && l.username === login.username;
+      const same = (l, login) =>
+        l.origin === login.origin &&
+        (l.httpRealm ?? null) === (login.httpRealm ?? null) &&
+        l.username === login.username;
       let vault = await Services.logins.getAllLogins();
       const guids = new Set(vault.map((l) => l.guid));
       for (const login of moving) {
@@ -103,7 +110,12 @@ export const part = {
       }
       vault = await Services.logins.getAllLogins();
       found = moving.length + unread;
-      kept = moving.filter((login) => vault.some((l) => same(l, login) && (l.password === login.password || l.timePasswordChanged >= login.timePasswordChanged))).length;
+      kept = moving.filter((login) =>
+        vault.some(
+          (l) =>
+            same(l, login) && (l.password === login.password || l.timePasswordChanged >= login.timePasswordChanged),
+        ),
+      ).length;
       if (kept === found) {
         for (const { store } of stores) await store.removeAllLoginsAsync();
       }
@@ -115,7 +127,9 @@ export const part = {
       }
     }
     if (kept < found) {
-      console.error(`Mosaic Browser: of Firefox's ${found} saved passwords, ${found - kept} couldn't be moved into the vault: its stores are left as they are`);
+      console.error(
+        `Mosaic Browser: of Firefox's ${found} saved passwords, ${found - kept} couldn't be moved into the vault: its stores are left as they are`,
+      );
       Services.prefs.setIntPref(NOT_MOVED, found - kept);
       const files = { "logins.json": await this.stampOf("logins.json"), "logins.db": await this.stampOf("logins.db") };
       Services.prefs.setStringPref(NOT_MOVED_FILES, JSON.stringify(files));
@@ -123,7 +137,9 @@ export const part = {
       return kept;
     }
     for (const name of FIREFOX_FILES) {
-      await IOUtils.remove(file(name), { ignoreAbsent: true }).catch((error) => console.error(`Mosaic Browser: Firefox's ${name}, emptied, couldn't be deleted`, error));
+      await IOUtils.remove(file(name), { ignoreAbsent: true }).catch((error) =>
+        console.error(`Mosaic Browser: Firefox's ${name}, emptied, couldn't be deleted`, error),
+      );
     }
     Services.prefs.clearUserPref(NOT_MOVED);
     Services.prefs.clearUserPref(NOT_MOVED_FILES);
@@ -148,7 +164,11 @@ export const part = {
     if (!Vault.unlocked) return true;
     let note = Vault.get(MOVED_IN);
     if (!note) {
-      note = { logins: Services.prefs.getBoolPref(MOVED, false) && !(Services.prefs.getIntPref(NOT_MOVED, 0) > 0), autofill: Services.prefs.getBoolPref("mosaic.autofill.movedFromFirefox", false), left: null };
+      note = {
+        logins: Services.prefs.getBoolPref(MOVED, false) && !(Services.prefs.getIntPref(NOT_MOVED, 0) > 0),
+        autofill: Services.prefs.getBoolPref("mosaic.autofill.movedFromFirefox", false),
+        left: null,
+      };
       Vault.put(MOVED_IN, note);
     }
     return Boolean(note[what]);
@@ -211,6 +231,11 @@ export const part = {
     const { LoginCSVImport } = ChromeUtils.importESModule("resource://gre/modules/LoginCSVImport.sys.mjs");
     const rows = await LoginCSVImport.importFromCSV(path);
     const count = (result) => rows.filter((row) => row.result === result).length;
-    return { added: count("added"), modified: count("modified"), same: count("no_change"), errors: rows.filter((row) => String(row.result).startsWith("error")).length };
+    return {
+      added: count("added"),
+      modified: count("modified"),
+      same: count("no_change"),
+      errors: rows.filter((row) => String(row.result).startsWith("error")).length,
+    };
   },
 };

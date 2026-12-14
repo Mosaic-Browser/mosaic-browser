@@ -157,7 +157,10 @@ function compiledScript(code) {
     scriptsCompiled.delete(code);
   } else {
     compiled = { script: undefined };
-    compiled.ready = ChromeUtils.compileScript(`data:text/javascript,${encodeURIComponent(`(function () {\n${code}\n})();`)}`, { filename: "<anonymous code>" }).then(
+    compiled.ready = ChromeUtils.compileScript(
+      `data:text/javascript,${encodeURIComponent(`(function () {\n${code}\n})();`)}`,
+      { filename: "<anonymous code>" },
+    ).then(
       (script) => {
         compiled.script = script;
       },
@@ -190,7 +193,26 @@ const ACCENT = "#3b82f6";
 const FRAMES = "iframe, frame, embed, object";
 const FRAMES_STYLE = `data:text/css;charset=utf-8,${encodeURIComponent(`${FRAMES} { pointer-events: none !important; }`)}`;
 // (Events the page doesn't hear of while the picker's over it.)
-const PICKER_EVENTS = ["click", "dblclick", "auxclick", "contextmenu", "mousedown", "mouseup", "mousemove", "mouseover", "mouseout", "pointerdown", "pointerup", "pointermove", "pointerover", "pointerout", "wheel", "keydown", "keypress", "keyup"];
+const PICKER_EVENTS = [
+  "click",
+  "dblclick",
+  "auxclick",
+  "contextmenu",
+  "mousedown",
+  "mouseup",
+  "mousemove",
+  "mouseover",
+  "mouseout",
+  "pointerdown",
+  "pointerup",
+  "pointermove",
+  "pointerover",
+  "pointerout",
+  "wheel",
+  "keydown",
+  "keypress",
+  "keyup",
+];
 const PICKER_STYLE = `
   .box { position: fixed; pointer-events: none; box-sizing: border-box; border: 2px solid ${ACCENT}; background: color-mix(in srgb, ${ACCENT} 18%, transparent); border-radius: 2px; }
   .box.other { border-style: dashed; background: color-mix(in srgb, ${ACCENT} 8%, transparent); }
@@ -231,7 +253,11 @@ function selectorFor(el) {
   };
   const lasting = (name) => /^[A-Za-z_-][\w-]*$/.test(name) && name.length <= 40 && !/\d{4,}/.test(name);
   const parts = [];
-  for (let node = el; node?.nodeType === 1 && node.localName !== "body" && node.localName !== "html"; node = node.parentElement) {
+  for (
+    let node = el;
+    node?.nodeType === 1 && node.localName !== "body" && node.localName !== "html";
+    node = node.parentElement
+  ) {
     if (node.id && lasting(node.id) && count(`#${escape(node.id)}`) === 1) {
       parts.unshift(`#${escape(node.id)}`);
       return parts.join(" > ");
@@ -335,8 +361,20 @@ class Picker {
     this.broaderButton = button("broader", L10n.t("prompts-picker-broader"));
     this.narrowerButton = button("narrower", L10n.t("prompts-picker-narrower"));
     this.blockButton = button("block", L10n.t("prompts-picker-block"), "primary");
-    buttons.append(this.broaderButton, this.narrowerButton, make("span", "gap"), button("cancel", L10n.t("prompts-button-cancel")), this.blockButton);
-    this.panel.append(make("div", "title", L10n.t("prompts-picker-title")), this.selectorText, this.countText, make("div", "hint", L10n.t("prompts-picker-hint")), buttons);
+    buttons.append(
+      this.broaderButton,
+      this.narrowerButton,
+      make("span", "gap"),
+      button("cancel", L10n.t("prompts-button-cancel")),
+      this.blockButton,
+    );
+    this.panel.append(
+      make("div", "title", L10n.t("prompts-picker-title")),
+      this.selectorText,
+      this.countText,
+      make("div", "hint", L10n.t("prompts-picker-hint")),
+      buttons,
+    );
     this.content.root.append(style, this.boxes, this.panel);
   }
 
@@ -384,7 +422,8 @@ class Picker {
     if (own) {
       prevent();
       const act = own.closest?.("[data-act]");
-      if (event.type === "click" && event.button === 0 && act && !act.classList.contains("off")) this.act(act.dataset.act);
+      if (event.type === "click" && event.button === 0 && act && !act.classList.contains("off"))
+        this.act(act.dataset.act);
       return undefined;
     }
     if (event.type === "wheel") return undefined; // (scrolling the page, still)
@@ -425,7 +464,8 @@ class Picker {
   choose(el) {
     if (!el?.isConnected) return;
     this.chain = [];
-    for (let node = el; node && node !== this.doc.body && node !== this.doc.documentElement; node = node.parentElement) this.chain.push(node);
+    for (let node = el; node && node !== this.doc.body && node !== this.doc.documentElement; node = node.parentElement)
+      this.chain.push(node);
     this.at = 0;
     this.render();
   }
@@ -501,7 +541,10 @@ class Picker {
     let shown = [];
     if (this.chosen) {
       try {
-        shown = [this.chosen, ...[...this.doc.querySelectorAll(this.selector)].filter((el) => el !== this.chosen)].slice(0, MOST_OUTLINED);
+        shown = [
+          this.chosen,
+          ...[...this.doc.querySelectorAll(this.selector)].filter((el) => el !== this.chosen),
+        ].slice(0, MOST_OUTLINED);
       } catch {
         shown = [this.chosen];
       }
@@ -514,7 +557,12 @@ class Picker {
         if (!r.width && !r.height) return null;
         const box = this.doc.createElement("div");
         box.className = i ? "box other" : "box";
-        Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        Object.assign(box.style, {
+          left: `${r.left}px`,
+          top: `${r.top}px`,
+          width: `${r.width}px`,
+          height: `${r.height}px`,
+        });
         return box;
       })
       .filter(Boolean);
@@ -523,7 +571,8 @@ class Picker {
     // corner, the bottom right, or bottom left right to left.)
     const first = shown[0]?.getBoundingClientRect();
     const bottom = this.win.innerHeight - 16 - this.panel.getBoundingClientRect().height;
-    const over = first && (this.panel.dir === "rtl" ? first.left < 16 + 340 : first.right > this.win.innerWidth - 16 - 340);
+    const over =
+      first && (this.panel.dir === "rtl" ? first.left < 16 + 340 : first.right > this.win.innerWidth - 16 - 340);
     this.panel.classList.toggle("moved", Boolean(over && first.bottom > bottom));
   }
 
@@ -598,7 +647,8 @@ export class MosaicShieldsChild extends JSWindowActorChild {
       return this.watchDom();
     }
     // (What the page's right-click menu is for, should it be to block it.)
-    if (event.type === "contextmenu") this.rightClicked = event.target?.nodeType === 1 ? Cu.getWeakReference(event.target) : null;
+    if (event.type === "contextmenu")
+      this.rightClicked = event.target?.nodeType === 1 ? Cu.getWeakReference(event.target) : null;
     return undefined;
   }
 
@@ -626,7 +676,11 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     if (!this.document?.documentElement) return;
     this.picker?.stop();
     let chosen = null;
-    if (frameId !== null) chosen = [...this.document.querySelectorAll("iframe, frame, embed, object")].find((f) => f.browsingContext?.id === frameId) ?? null;
+    if (frameId !== null)
+      chosen =
+        [...this.document.querySelectorAll("iframe, frame, embed, object")].find(
+          (f) => f.browsingContext?.id === frameId,
+        ) ?? null;
     else if (fromMenu) chosen = this.rightClicked?.get() ?? null;
     if (chosen && (chosen.ownerDocument !== this.document || !chosen.isConnected)) chosen = null;
     try {
@@ -666,7 +720,8 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     // (Not for a private window's page or a sandbox's: getting them at once
     // would show it the site was visited outside, this session. Nor for a
     // frame in a page whose site may have shields down: they're its page's.)
-    const apart = this.browsingContext.usePrivateBrowsing || Boolean(this.browsingContext.originAttributes?.userContextId);
+    const apart =
+      this.browsingContext.usePrivateBrowsing || Boolean(this.browsingContext.originAttributes?.userContextId);
     const shared = apart || this.pageMayBeDown() ? null : Services.cpmm.sharedData.get(`${SHARED_KEY}:${hostname}`);
     const base = shared?.base ? Services.cpmm.sharedData.get(BASE_KEY) : "";
     let ran = null;
@@ -687,7 +742,9 @@ export class MosaicShieldsChild extends JSWindowActorChild {
           this.removeStyles(base);
           this.procedural = null;
           // (Its scriptlets ran already: the page's own others only.)
-          return ask(false).then((own) => own && { ...own, scripts: own.scripts?.filter((script) => !shared.scripts?.includes(script)) });
+          return ask(false).then(
+            (own) => own && { ...own, scripts: own.scripts?.filter((script) => !shared.scripts?.includes(script)) },
+          );
         }
         if (shared && answer?.up && answer.base && !base) this.addStyles(Services.cpmm.sharedData.get(BASE_KEY));
         return shared ? null : answer;
@@ -722,7 +779,9 @@ export class MosaicShieldsChild extends JSWindowActorChild {
       const doc = this.document;
       if (!doc || doc.readyState === "complete") return;
       let timer;
-      const held = Promise.race([promise, new Promise((resolve) => (timer = setTimeout(resolve, HOLD_MOST)))]).finally(() => clearTimeout(timer));
+      const held = Promise.race([promise, new Promise((resolve) => (timer = setTimeout(resolve, HOLD_MOST)))]).finally(
+        () => clearTimeout(timer),
+      );
       doc.blockParsing(held, { blockScriptCreated: false });
     } catch {}
   }
@@ -789,7 +848,9 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     this.proceduralWatching = true;
     let selectors;
     try {
-      selectors = ChromeUtils.importESModule("resource://mosaic/modules/vendor/ghostery-selectors.sys.mjs").extendedSelectors(win);
+      selectors = ChromeUtils.importESModule(
+        "resource://mosaic/modules/vendor/ghostery-selectors.sys.mjs",
+      ).extendedSelectors(win);
     } catch (error) {
       console.error("Mosaic Browser: procedural filters", error);
       return;
@@ -822,7 +883,8 @@ export class MosaicShieldsChild extends JSWindowActorChild {
           }
         }
       }
-      for (const [el, attributes] of marked) for (const attribute of attributes) if (!now.get(el)?.has(attribute)) el.removeAttribute(attribute);
+      for (const [el, attributes] of marked)
+        for (const attribute of attributes) if (!now.get(el)?.has(attribute)) el.removeAttribute(attribute);
       marked = now;
       every = Math.min(PROCEDURAL_MOST, Math.max(PROCEDURAL_EVERY, (Date.now() - started) * 10));
     };
@@ -895,7 +957,8 @@ export class MosaicShieldsChild extends JSWindowActorChild {
         } catch {}
       }
     };
-    if (compiled.some(({ script }) => script === undefined)) return Promise.all(compiled.map(({ ready }) => ready)).then(run);
+    if (compiled.some(({ script }) => script === undefined))
+      return Promise.all(compiled.map(({ ready }) => ready)).then(run);
     run();
     return undefined;
   }
@@ -963,6 +1026,11 @@ export class MosaicShieldsChild extends JSWindowActorChild {
       }
       timer ??= win.setTimeout(flush, idle >= DOM_IDLE ? DOM_SLOW : DOM_EVERY);
     });
-    observer.observe(this.document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "id"] });
+    observer.observe(this.document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "id"],
+    });
   }
 }

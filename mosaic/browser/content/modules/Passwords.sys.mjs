@@ -69,11 +69,20 @@ const VAULT_KEY = "mosaic:vault"; // what pages' processes know of the vault (Mo
 const SAVING = "signon.rememberSignons"; // Firefox's: offering to keep sign-ins typed into sites
 const FILLING = "signon.autofillForms"; // Firefox's: filling them in as a page loads (not only when asked)
 const FOOTER = "signon.showAutoCompleteFooter"; // (Firefox's list under a field ending in "Manage passwords": footerFor)
-const AUTOFILL_PREFS = ["extensions.formautofill.addresses.capture.enabled", "extensions.formautofill.addresses.enabled", "extensions.formautofill.creditCards.enabled"];
+const AUTOFILL_PREFS = [
+  "extensions.formautofill.addresses.capture.enabled",
+  "extensions.formautofill.addresses.enabled",
+  "extensions.formautofill.creditCards.enabled",
+];
 
 // What's switched off if Firefox's own storage is found in our place
 // (guard): saving and filling, of passwords and of addresses and cards.
-const FAIL_CLOSED_PREFS = [SAVING, FILLING, "extensions.formautofill.addresses.enabled", "extensions.formautofill.creditCards.enabled"];
+const FAIL_CLOSED_PREFS = [
+  SAVING,
+  FILLING,
+  "extensions.formautofill.addresses.enabled",
+  "extensions.formautofill.creditCards.enabled",
+];
 const GUARD_AFTER = 5000; // ms after the browser starts
 const GUARD_EVERY = 10 * 60 * 1000;
 
@@ -107,7 +116,11 @@ export const Passwords = {
     LoginManagerStorage.create = () => Promise.resolve(this.store);
     LoginManagerStorage.getActiveStore = () => this.store;
     LoginManagerParent.prototype._getPrompter = () => Prompter;
-    this.patched = { create: LoginManagerStorage.create, getActiveStore: LoginManagerStorage.getActiveStore, prompter: LoginManagerParent.prototype._getPrompter };
+    this.patched = {
+      create: LoginManagerStorage.create,
+      getActiveStore: LoginManagerStorage.getActiveStore,
+      prompter: LoginManagerParent.prototype._getPrompter,
+    };
     // (Firefox asks for its own primary password as soon as a page with a
     // sign-in form loads; ours is asked only once a sign-in field's clicked,
     // for its suggestions. A page loading while the vault's locked gets
@@ -116,7 +129,12 @@ export const Passwords = {
     const sendLoginData = LoginManagerParent.prototype.sendLoginDataToChild;
     LoginManagerParent.prototype.sendLoginDataToChild = function (formOrigin, actionOrigin, options = {}) {
       if (isPrivate(this.browsingContext)) return Promise.resolve({ logins: [], recipes: [] });
-      return sendLoginData.call(this, formOrigin, actionOrigin, Vault.unlocked ? options : { ...options, showPrimaryPassword: false });
+      return sendLoginData.call(
+        this,
+        formOrigin,
+        actionOrigin,
+        Vault.unlocked ? options : { ...options, showPrimaryPassword: false },
+      );
     };
     this.patched.sendLoginData = LoginManagerParent.prototype.sendLoginDataToChild;
     // (Nor the other ways a private or Tor tab's page could be handed sign-ins,
@@ -155,7 +173,10 @@ export const Passwords = {
     Vault.init();
     // (A password copied, still on the clipboard as the browser quits: taken off.)
     IOUtils.profileBeforeChange.addBlocker("Mosaic Browser: a copied password off the clipboard", async () => {
-      if (this.copied && (await sha256(readClipboard())) === this.copied) Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString("", null, Ci.nsIClipboardHelper.Sensitive);
+      if (this.copied && (await sha256(readClipboard())) === this.copied)
+        Cc["@mozilla.org/widget/clipboardhelper;1"]
+          .getService(Ci.nsIClipboardHelper)
+          .copyString("", null, Ci.nsIClipboardHelper.Sensitive);
     });
     // (Unlocked, Firefox is told as when its own primary password's given:
     // forms waiting for it go on.)
@@ -224,7 +245,11 @@ export const Passwords = {
   async guard() {
     const problems = [];
     try {
-      if (LoginManagerStorage.create !== this.patched.create || LoginManagerStorage.getActiveStore !== this.patched.getActiveStore) problems.push(lazy.L10n.t("passwords-guard-storage"));
+      if (
+        LoginManagerStorage.create !== this.patched.create ||
+        LoginManagerStorage.getActiveStore !== this.patched.getActiveStore
+      )
+        problems.push(lazy.L10n.t("passwords-guard-storage"));
       if (
         LoginManagerParent.prototype._getPrompter !== this.patched.prompter ||
         LoginManagerParent.prototype.sendLoginDataToChild !== this.patched.sendLoginData ||
@@ -234,23 +259,30 @@ export const Passwords = {
         LoginManagerAuthPrompter.prototype.promptAuthInternal !== this.patched.auth
       )
         problems.push(lazy.L10n.t("passwords-guard-prompts"));
-      if (this.vaultExists && !Vault.unlocked && Services.logins.isLoggedIn) problems.push(lazy.L10n.t("passwords-guard-manager"));
+      if (this.vaultExists && !Vault.unlocked && Services.logins.isLoggedIn)
+        problems.push(lazy.L10n.t("passwords-guard-manager"));
       problems.push(...(await lazy.Autofill.guard()));
       if (this.vaultExists) {
         // (Not Firefox's sign-ins we couldn't move in, left in its stores,
         // while their files are as the move left them: the Passwords page
         // says so, and they're tried again as it's unlocked.)
-        const left = Services.prefs.getIntPref(NOT_MOVED, 0) > 0 ? JSON.parse(Services.prefs.getStringPref(NOT_MOVED_FILES, "{}")) : {};
+        const left =
+          Services.prefs.getIntPref(NOT_MOVED, 0) > 0
+            ? JSON.parse(Services.prefs.getStringPref(NOT_MOVED_FILES, "{}"))
+            : {};
         for (const name of ["logins.json", "logins.db", "autofill-profiles.json"]) {
           if (name in left && JSON.stringify(left[name]) === JSON.stringify(await this.stampOf(name))) continue;
-          if (await IOUtils.exists(PathUtils.join(PathUtils.profileDir, name))) problems.push(lazy.L10n.t("passwords-guard-file", { file: name }));
+          if (await IOUtils.exists(PathUtils.join(PathUtils.profileDir, name)))
+            problems.push(lazy.L10n.t("passwords-guard-file", { file: name }));
         }
       }
     } catch (error) {
       console.error("Mosaic Browser: checking the passwords' storage", error);
       problems.push(lazy.L10n.t("passwords-guard-check-failed"));
     }
-    const broken = problems.length ? new Intl.ListFormat(Services.locale.appLocaleAsBCP47, { type: "unit", style: "long" }).format(problems) : null;
+    const broken = problems.length
+      ? new Intl.ListFormat(Services.locale.appLocaleAsBCP47, { type: "unit", style: "long" }).format(problems)
+      : null;
     if (broken) {
       console.error(`Mosaic Browser: passwords' storage: ${broken}: saving and filling switched off`);
       // (For as long as it's so: locked off, as Mosaic.init does, the
@@ -339,7 +371,9 @@ export const Passwords = {
     await Vault.create(password);
     this.vaultExists = true;
     this.tellPages();
-    await this.moveFromFirefox().catch((error) => console.error("Mosaic Browser: moving Firefox's saved passwords in", error));
+    await this.moveFromFirefox().catch((error) =>
+      console.error("Mosaic Browser: moving Firefox's saved passwords in", error),
+    );
     this.changed();
   },
 
@@ -353,7 +387,9 @@ export const Passwords = {
    *   "unreadable"
    */
   async state() {
-    const status = await Vault.status().catch((error) => (error instanceof VaultError ? "unreadable" : Promise.reject(error)));
+    const status = await Vault.status().catch((error) =>
+      error instanceof VaultError ? "unreadable" : Promise.reject(error),
+    );
     const ways = status === "unreadable" ? { recovery: false, windows: false } : await Vault.ways();
     const hello = await Vault.helloAbout();
     return {
@@ -399,4 +435,5 @@ export const Passwords = {
 };
 
 // The rest of it (passwords/): each part's methods added to its own.
-for (const part of [fields, alwaysAsk, signIns, codes, backup, movingIn]) Object.defineProperties(Passwords, Object.getOwnPropertyDescriptors(part));
+for (const part of [fields, alwaysAsk, signIns, codes, backup, movingIn])
+  Object.defineProperties(Passwords, Object.getOwnPropertyDescriptors(part));

@@ -115,7 +115,9 @@ export const part = {
     const notesOut = () => this.sidebar.panel === "notes" && this.sidebarOut();
     this.gBrowser.tabContainer.addEventListener("TabSelect", () => notesOut() && this.sendSidebarStateSoon());
     this.gBrowser.addTabsProgressListener({
-      onLocationChange: (browser) => (ofSite(browser) || (notesOut() && this.focusedTab()?.gtab.linkedBrowser === browser)) && this.sendSidebarStateSoon(),
+      onLocationChange: (browser) =>
+        (ofSite(browser) || (notesOut() && this.focusedTab()?.gtab.linkedBrowser === browser)) &&
+        this.sendSidebarStateSoon(),
       onStateChange: (browser) => ofSite(browser) && this.sendSidebarStateSoon(),
     });
     const sleeper = this.window.setInterval(() => this.restSidebarSites(), SLEEP_CHECK);
@@ -163,7 +165,8 @@ export const part = {
       Services.obs.removeObserver(onPanelSaved, "mosaic-panel-saved");
       Services.obs.removeObserver(onPanelSaved, "mosaic-panel-restarting");
       // (Its panels kept running go on in another window.)
-      if (!Services.startup.shuttingDown) Mosaic.forEachShell((shell) => shell.window.setTimeout(() => shell.keepPanelsRunning?.(), 0));
+      if (!Services.startup.shuttingDown)
+        Mosaic.forEachShell((shell) => shell.window.setTimeout(() => shell.keepPanelsRunning?.(), 0));
       this.window.clearInterval(sleeper);
       this.window.clearInterval(this.sidebar.motionTimer);
       this.stopWatchingSidebarPointer();
@@ -251,7 +254,16 @@ export const part = {
    */
   peekSidebar() {
     const { side } = Sidebar.settings();
-    if (!this.sidebarOn() || this.sidebar.shown || this.sidebar.peeking || !this.sidebarPeeks() || this.menu || this.paletteOpen || this.fullscreenBrowser()) return;
+    if (
+      !this.sidebarOn() ||
+      this.sidebar.shown ||
+      this.sidebar.peeking ||
+      !this.sidebarPeeks() ||
+      this.menu ||
+      this.paletteOpen ||
+      this.fullscreenBrowser()
+    )
+      return;
     // (Only if it's still there: it may have moved on to the page.)
     const at = Native.cursorIn(this.window);
     if (at && (side === "left" ? at.x > GUTTER : at.x < this.window.innerWidth - GUTTER)) return;

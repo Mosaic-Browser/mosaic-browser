@@ -28,7 +28,11 @@
   --button-text-color-primary: var(--on-accent);
   --button-text-color-primary-hover: var(--on-accent);
   --button-text-color-primary-active: var(--on-accent);
-  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    12px/1.35 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 
 /* ---- Buttons ---- */
@@ -44,13 +48,19 @@
   border-radius: 6px;
   background-size: 50%;
 }
-.control-button:hover:enabled { background-color: var(--pip-hover); }
-.control-button:hover:active:enabled { background-color: var(--pip-press); }
+.control-button:hover:enabled {
+  background-color: var(--pip-hover);
+}
+.control-button:hover:active:enabled {
+  background-color: var(--pip-press);
+}
 
 #controls-bottom .control-button {
   position: relative; /* (its hint, above it) */
 }
-#controls .control-button:is(:hover, :focus-visible) { z-index: 2; }
+#controls .control-button:is(:hover, :focus-visible) {
+  z-index: 2;
+}
 
 #controls button:focus-visible {
   outline: 2px solid var(--accent);
@@ -73,15 +83,32 @@
   background-color: var(--pip-chip);
   fill: var(--player-control-icon-fill);
 }
-#close { right: 8px; background-image: url("chrome://mosaic/content/ui/pip/close.svg"); }
-#unpip { left: 8px; background-image: url("chrome://mosaic/content/ui/pip/unpip.svg"); }
+#close {
+  right: 8px;
+  background-image: url("chrome://mosaic/content/ui/pip/close.svg");
+}
+#unpip {
+  left: 8px;
+  background-image: url("chrome://mosaic/content/ui/pip/unpip.svg");
+}
 #close:is(:hover, :focus-visible),
-#unpip:is(:hover, :focus-visible) { background-color: var(--pip-chip-hover); }
-#unpip:hover:active { background-color: var(--pip-press); }
-#close:hover { background-color: var(--close-red); }
-#close:hover:active { background-color: var(--close-red-press); }
+#unpip:is(:hover, :focus-visible) {
+  background-color: var(--pip-chip-hover);
+}
+#unpip:hover:active {
+  background-color: var(--pip-press);
+}
+#close:hover {
+  background-color: var(--close-red);
+}
+#close:hover:active {
+  background-color: var(--close-red-press);
+}
 
-:root:dir(rtl) #close { right: auto; left: 8px; }
+:root:dir(rtl) #close {
+  right: auto;
+  left: 8px;
+}
 :root:dir(rtl) #unpip {
   left: auto;
   right: 8px;
@@ -89,16 +116,40 @@
   background-image: url("chrome://mosaic/content/ui/pip/unpip-rtl.svg");
 }
 
-#controls.playing #playpause { background-image: url("chrome://mosaic/content/ui/pip/pause.svg"); }
-#controls:not(.playing) #playpause { background-image: url("chrome://mosaic/content/ui/pip/play.svg"); }
-#controls.muted #audio { background-image: url("chrome://mosaic/content/ui/pip/muted.svg"); }
-#controls:not(.muted) #audio { background-image: url("chrome://mosaic/content/ui/pip/sound.svg"); }
-#seekBackward { background-image: url("chrome://mosaic/content/ui/pip/seek-back.svg"); background-size: 50%; }
-#seekForward { background-image: url("chrome://mosaic/content/ui/pip/seek-forward.svg"); background-size: 50%; }
-#closed-caption { background-image: url("chrome://mosaic/content/ui/pip/captions.svg"); }
-#playbackRate { background-image: url("chrome://mosaic/content/ui/pip/speed.svg"); }
-body:not(:fullscreen) #fullscreen { background-image: url("chrome://mosaic/content/ui/pip/fullscreen.svg"); background-size: 50%; }
-body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/pip/fullscreen-exit.svg"); background-size: 50%; }
+#controls.playing #playpause {
+  background-image: url("chrome://mosaic/content/ui/pip/pause.svg");
+}
+#controls:not(.playing) #playpause {
+  background-image: url("chrome://mosaic/content/ui/pip/play.svg");
+}
+#controls.muted #audio {
+  background-image: url("chrome://mosaic/content/ui/pip/muted.svg");
+}
+#controls:not(.muted) #audio {
+  background-image: url("chrome://mosaic/content/ui/pip/sound.svg");
+}
+#seekBackward {
+  background-image: url("chrome://mosaic/content/ui/pip/seek-back.svg");
+  background-size: 50%;
+}
+#seekForward {
+  background-image: url("chrome://mosaic/content/ui/pip/seek-forward.svg");
+  background-size: 50%;
+}
+#closed-caption {
+  background-image: url("chrome://mosaic/content/ui/pip/captions.svg");
+}
+#playbackRate {
+  background-image: url("chrome://mosaic/content/ui/pip/speed.svg");
+}
+body:not(:fullscreen) #fullscreen {
+  background-image: url("chrome://mosaic/content/ui/pip/fullscreen.svg");
+  background-size: 50%;
+}
+body:fullscreen #fullscreen {
+  background-image: url("chrome://mosaic/content/ui/pip/fullscreen-exit.svg");
+  background-size: 50%;
+}
 
 /* ---- Hints: a pill, as ui/tooltip.css's, beside the button ---- */
 
@@ -114,7 +165,11 @@ body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/
   border-radius: 7px;
   background: var(--pip-panel);
   color: var(--pip-text);
-  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    12px/1.35 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.3);
   white-space: nowrap;
 }
@@ -128,11 +183,24 @@ body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/
   right: 0;
   translate: none;
 }
-#controls .tooltip-under-controls:is(:hover, :focus-visible)::after { top: calc(100% + 6px); }
-#controls #close:is(:hover, :focus-visible)::after { right: 0; }
-#controls #unpip:is(:hover, :focus-visible)::after { left: 0; }
-:root:dir(rtl) #controls #close:is(:hover, :focus-visible)::after { right: auto; left: 0; }
-:root:dir(rtl) #controls #unpip:is(:hover, :focus-visible)::after { left: auto; right: 0; scale: none; }
+#controls .tooltip-under-controls:is(:hover, :focus-visible)::after {
+  top: calc(100% + 6px);
+}
+#controls #close:is(:hover, :focus-visible)::after {
+  right: 0;
+}
+#controls #unpip:is(:hover, :focus-visible)::after {
+  left: 0;
+}
+:root:dir(rtl) #controls #close:is(:hover, :focus-visible)::after {
+  right: auto;
+  left: 0;
+}
+:root:dir(rtl) #controls #unpip:is(:hover, :focus-visible)::after {
+  left: auto;
+  right: 0;
+  scale: none;
+}
 
 /* ---- What's played: the accent, as our volume slider (ui/menu.css) ---- */
 
@@ -141,15 +209,21 @@ body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/
 }
 #controls[keying] #controls-bottom-gradient,
 #controls[showing] #controls-bottom-gradient,
-#controls-bottom-gradient:hover { opacity: 1; }
+#controls-bottom-gradient:hover {
+  opacity: 1;
+}
 
 #scrubber,
 #audio-scrubber,
 #playback-rate-slider {
   appearance: none;
 
-  &::-moz-range-track { background-color: var(--pip-track); }
-  &::-moz-range-progress { background-color: var(--accent); }
+  &::-moz-range-track {
+    background-color: var(--pip-track);
+  }
+  &::-moz-range-progress {
+    background-color: var(--accent);
+  }
   &,
   &::-moz-range-track,
   &::-moz-range-progress {
@@ -166,12 +240,18 @@ body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     transition: transform 100ms ease;
   }
-  &:is(:hover, :focus-visible)::-moz-range-thumb { transform: scale(1.15); }
+  &:is(:hover, :focus-visible)::-moz-range-thumb {
+    transform: scale(1.15);
+  }
 }
 
 #timestamp {
   color: var(--pip-text);
-  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    12px/1.35 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
@@ -181,25 +261,44 @@ body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/
 .panel {
   --settings-panel-text-color: var(--pip-text);
   --settings-panel-background-color: var(--pip-panel);
-  font: 12px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font:
+    12px/1.35 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 .panel-controls-box {
   border: 1px solid var(--pip-line);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
-#playback-rate-value { color: var(--accent); }
-.playback-rate-preset { border-radius: 6px; font: inherit; }
+#playback-rate-value {
+  color: var(--accent);
+}
+.playback-rate-preset {
+  border-radius: 6px;
+  font: inherit;
+}
 /* (Not chosen: as our buttons, not Firefox's grey.) */
-.playback-rate-preset:not([aria-pressed="true"]) { background-color: var(--pip-hover); color: var(--pip-text); }
-.playback-rate-preset:not([aria-pressed="true"]):hover { background-color: var(--pip-press); }
-.playback-rate-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.playback-rate-preset:not([aria-pressed="true"]) {
+  background-color: var(--pip-hover);
+  color: var(--pip-text);
+}
+.playback-rate-preset:not([aria-pressed="true"]):hover {
+  background-color: var(--pip-press);
+}
+.playback-rate-preset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .control-item,
   #scrubber::-moz-range-thumb,
   #audio-scrubber::-moz-range-thumb,
-  #playback-rate-slider::-moz-range-thumb { transition: none; }
+  #playback-rate-slider::-moz-range-thumb {
+    transition: none;
+  }
 }
 
 /* Windows' high contrast themes: its colours, the controls on a band of
@@ -221,22 +320,49 @@ body:fullscreen #fullscreen { background-image: url("chrome://mosaic/content/ui/
     --close-red-press: Canvas;
     --player-control-icon-fill: ButtonText;
   }
-  .control-button { fill: ButtonText; }
+  .control-button {
+    fill: ButtonText;
+  }
   #close,
-  #unpip { outline: 1px solid ButtonText; outline-offset: -1px; }
+  #unpip {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
   .control-button:hover:enabled,
   #close:hover,
-  #unpip:hover { outline: 2px solid Highlight; outline-offset: -2px; }
+  #unpip:hover {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
   #controls button:focus-visible,
-  #controls input:focus-visible { outline-color: CanvasText; }
-  #controls-bottom-gradient { background: Canvas; }
-  #timestamp { text-shadow: none; }
+  #controls input:focus-visible {
+    outline-color: CanvasText;
+  }
+  #controls-bottom-gradient {
+    background: Canvas;
+  }
+  #timestamp {
+    text-shadow: none;
+  }
   #scrubber,
   #audio-scrubber,
   #playback-rate-slider {
-    &::-moz-range-thumb { border-color: Canvas; background-color: CanvasText; box-shadow: none; }
+    &::-moz-range-thumb {
+      border-color: Canvas;
+      background-color: CanvasText;
+      box-shadow: none;
+    }
   }
-  #controls .control-item:is(:hover, :focus-visible)::after { box-shadow: none; }
-  .panel-controls-box { box-shadow: none; }
-  .playback-rate-preset:not([aria-pressed="true"]) { background-color: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; outline-offset: -1px; }
+  #controls .control-item:is(:hover, :focus-visible)::after {
+    box-shadow: none;
+  }
+  .panel-controls-box {
+    box-shadow: none;
+  }
+  .playback-rate-preset:not([aria-pressed="true"]) {
+    background-color: ButtonFace;
+    color: ButtonText;
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
 }
