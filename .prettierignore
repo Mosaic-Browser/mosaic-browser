@@ -1,0 +1,26 @@
+# What npm run format leaves as it is. (Prettier also leaves out what
+# .gitignore lists: Firefox in src/, node_modules/, the builds.)
+
+# Other people's code, bundled into ours by npm run vendor.
+mosaic/browser/content/modules/vendor/
+mosaic/browser/content/ui/vendor/
+
+# npm's own files.
+package-lock.json
+
+# Firefox's preference files: named .js, but read by Firefox's own parser, not
+# as JavaScript. Prettier wraps a long pref(...) over lines with a comma after
+# the last value, which that parser stops at, and the pref is silently left
+# at Firefox's default (Safe Browsing's proxy and the fingerprinting overrides
+# were, once).
+mosaic/branding/pref/
+
+# Formatted by hand: the pages and views (where white space can be part of
+# what's shown), the documentation and its tables, and the rest.
+*.html
+*.xhtml
+*.vue
+*.md
+*.yml
+*.svg
+*.xml

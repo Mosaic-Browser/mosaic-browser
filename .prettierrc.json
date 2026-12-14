@@ -1,0 +1,9 @@
+{
+  "printWidth": 120,
+  "overrides": [
+    {
+      "files": ["scripts/**/*.js", "mosaic/browser/content/ui/**/*.js", "docs/.vitepress/**/*.{ts,mts}"],
+      "options": { "singleQuote": true }
+    }
+  ]
+}

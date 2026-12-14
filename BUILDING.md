@@ -292,7 +292,8 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
 
 2. The scripts' packages, into `node_modules/` (esbuild; rcedit, for the
    program's and installer's names and icons; `@fluent/syntax`, for
-   `npm run l10n`; and the libraries `npm run vendor` bundles):
+   `npm run l10n`; Prettier, for `npm run format`; and the libraries
+   `npm run vendor` bundles):
 
    ```powershell
    npm.cmd install
@@ -384,10 +385,10 @@ The usual round:
 3. Close every window of the build, and start it again (`npm run run`, or
    the desktop shortcut, which starts the same build with the same
    profile). A running browser keeps the code it started with.
-4. `npm run check`, then `npm test` (headless), before committing. The
-   check reads the code without running it (seconds); the test starts a
-   build of its own, on a profile of its own, so it's fine to leave yours
-   open.
+4. `npm run format`, `npm run check`, then `npm test` (headless), before
+   committing. The format lays the code out one way (seconds); the check
+   reads it without running it (seconds); the test starts a build of its
+   own, on a profile of its own, so it's fine to leave yours open.
 5. `npm run l10n` if you changed any text.
 6. Commit, and push:
 
@@ -427,7 +428,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 
 | Command | What it does |
 |---|---|
-| `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
+| `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
 | `npm run sync` | Firefox at the release in `package.json`, in `src/`: cloned, or moved to that release if it's at another (`git fetch --depth 1 origin tag <tag>`, then `git checkout --force`). Then our code: `src/mosaic` made a link to `mosaic/` if it isn't one. Then our patches. Run again after changing the release. |
 | `npm run patches` | Our patches (`mosaic/patches/*.patch`: five: four the installer's, one the launcher of programs we start) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
 | `npm run bootstrap` | mach's own setup, without questions: clang, Rust, the Windows SDK and the rest, into `%USERPROFILE%\.mozbuild`. Only needed for a `dev` build, or when mach asks for it. |
@@ -440,6 +441,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run run -- <name> --profile <p>` | Build `<name>` with `profile-<p>/`, made if it isn't there. |
 | `npm run run -- artifact --profile test --marionette` | Drivable from outside by `scripts/drive.js` and `scripts/keys.js` (on port 2828). |
 | `npm run check` | Our code read, not run (`scripts/check.js`): every script and module parses; in our code's modules and in each view, no name is used that isn't defined, and nothing imported, or defined at a module's top and not exported, goes unused; and what a module takes from another of ours by name is something that one exports. Seconds; nothing is built or started. |
+| `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand. Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
 | `npm test` | The smoke test, on the artifact build. Always with `MOZ_HEADLESS=1` ([The smoke test](#the-smoke-test)). `-- dev`: another build, if it has a `firefox.exe` (a dev build makes only `mosaic.exe`: give that with `--exe`); `-- --keep`: left running afterwards; `-- --exe <path>`: another program (a package's `mosaic.exe`, unpacked); `-- --feature <name>`: one feature's checks (its file in `scripts/tests/`); `-- --only <text>`: the checks whose names have it. |
 | `npm run coverage` | The smoke test with the engine counting what it runs, then how much of our code the checks ran, and which functions never did ([What the checks run of our code](#what-the-checks-run-of-our-code)). `npm test`'s options, and headless as it is; `-- --report`: the report again, of the last run. |
 | `npm run drive -- <options>` | `scripts/drive.js`: a script run in a driven build, or a screenshot ([Driving a running build](#driving-a-running-build)). |
