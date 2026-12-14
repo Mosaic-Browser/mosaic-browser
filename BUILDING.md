@@ -105,6 +105,7 @@ branch holds the built site.
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check` ([Working on it](#working-on-it)). | yes |
+| `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
@@ -400,14 +401,31 @@ The usual round:
    nothing, `npm run lint` and `npm run check`), and marks the commit with
    how they went; the test it doesn't run, so that one is always yours.
 5. `npm run l10n` if you changed any text.
-6. Commit, and push:
+6. Commit on a branch, push it, and open a pull request: `main` takes a
+   change only through one ([How a change gets into
+   `main`](#how-a-change-gets-into-main), below).
 
    ```powershell
+   git switch -c <branch>
    git status
    git add <files>
    git commit -m "<what changed>"
-   git push origin main
+   git push -u origin <branch>
+   gh pr create --base main --fill
    ```
+
+   Then, once GitHub's checks have passed on it:
+
+   ```powershell
+   gh pr checks --watch
+   gh pr merge --rebase --admin
+   git switch main
+   git pull --ff-only
+   git branch -D <branch>
+   ```
+
+   (`gh pr checks --watch` waits for the checks and says how they went.
+   Asked in the first seconds, it can say there are none yet: once more.)
 
 Firefox keeps a compiled copy of our scripts in each profile, and a faster
 build doesn't change the version it checks that copy against. So that the
@@ -431,6 +449,33 @@ npm.cmd run run -- dev                                  # the dev build
 `npm run run` starts the browser detached and prints its process id; it
 always passes `-no-remote` and `-profile <folder>`, and turns Mozilla's crash
 reporter off.
+
+### How a change gets into `main`
+
+`main` is protected on GitHub (Settings > Branches), so a `git push origin
+main` of a new commit is refused. A change is a branch and a pull request:
+
+- **The checks must have passed** on the pull request's last commit: the
+  `checks` job of `.github/workflows/checks.yml` (`npm run format:check`,
+  `npm run lint`, `npm run check`). The smoke test isn't one of them: it's
+  run here, before the pull request (step 4).
+- **A review by a code owner is asked for** (`.github/CODEOWNERS`: every
+  file, the maintainer). Nobody can approve their own pull request, and the
+  repository has one maintainer, so that account is allowed to merge without
+  the review: `--admin` in `gh pr merge`, or on GitHub the box "Merge
+  without waiting for requirements to be met". Only once the checks are
+  green: `gh pr checks` says.
+- **Merged by rebase** (`--rebase`; on GitHub, "Rebase and merge"): the
+  commits go onto `main` with their messages as written, and no merge commit.
+  GitHub makes them again as it does, so they have new ids on `main`: the
+  same changes, not the same commits as the branch's.
+- **The branch is deleted on GitHub by itself** once it's merged (Settings >
+  General). The one here stays, and git doesn't count it merged (the new
+  ids): `git branch -D <branch>`.
+- **No force pushes to `main`**, and it can't be deleted.
+
+A pull request that changes `docs/` also has the documentation site built
+(`.github/workflows/docs.yml`), and merging it publishes the site.
 
 ## Commands
 
@@ -1668,14 +1713,17 @@ Firefox version in the installer's name.
    pref("mosaic.version", "X.Y.Z");
    ```
 
-   and commit it alone:
+   and commit it alone, on a branch of its own:
 
    ```powershell
+   git switch -c release-X.Y.Z
    git add mosaic/branding/pref/firefox-branding.js
    git commit -m "Mosaic Browser X.Y.Z"
    ```
 
-   Commit anything else waiting first, so the tag goes on what was built.
+   Anything else waiting goes into `main` first (a pull request of its
+   own), and the branch is made from `main` as it is then, so the release
+   is built from what the tag will be on.
 2. **A whole build** (packaging checks that the build is of the source's
    version, and stops if it isn't):
 
@@ -1783,13 +1831,27 @@ Firefox version in the installer's name.
    ```
 
    It must say `Signature Verified Successfully`.
-7. **Push, and tag** `vX.Y.Z`:
+7. **Into `main`, and tag** `vX.Y.Z`. The version's commit goes in as
+   any change does ([How a change gets into
+   `main`](#how-a-change-gets-into-main)), and the tag goes on `main`
+   after it:
 
    ```powershell
-   git push origin main
+   git push -u origin release-X.Y.Z
+   gh pr create --base main --fill
+   gh pr checks --watch
+   gh pr merge --rebase --admin
+   git switch main
+   git pull --ff-only
+   git diff release-X.Y.Z main
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
+
+   `git diff` must show nothing: `main` is then exactly what was built
+   and signed (the commit has a new id there, its files are the same). If
+   it shows something, another change got into `main` meanwhile: don't
+   tag, and build again from `main`.
 
    (A plain tag, not an annotated one. The release in the next step is
    made of this tag.)
