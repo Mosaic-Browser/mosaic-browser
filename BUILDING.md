@@ -400,7 +400,10 @@ The usual round:
    every push to `main` and every pull request
    (`.github/workflows/checks.yml`: `npm run format:check`, which changes
    nothing, `npm run lint` and `npm run check`), and marks the commit with
-   how they went; the test it doesn't run, so that one is always yours.
+   how they went. The test it runs too, for a pull request that changes
+   the browser ([On GitHub](#on-github)), but a quarter of an hour after
+   the push and with no merge waiting for it: run it here first all the
+   same.
 5. `npm run l10n` if you changed any text.
 6. Commit on a branch, push it, and open a pull request: `main` takes a
    change only through one ([How a change gets into
