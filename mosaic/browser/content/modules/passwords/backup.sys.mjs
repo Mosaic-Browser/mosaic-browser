@@ -14,6 +14,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Autofill: "chrome://mosaic/content/modules/Autofill.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   SignInSites: "chrome://mosaic/content/modules/SignInSites.sys.mjs",
+  Sync: "chrome://mosaic/content/modules/Sync.sys.mjs",
 });
 
 /**
@@ -48,6 +49,9 @@ export const part = {
    */
   async clearAll() {
     try {
+      // (Sync off first, while the vault can still say which file in the
+      // folder is this computer's: the other computers keep what they have.)
+      await lazy.Sync.stop().catch((error) => console.error("Mosaic Browser: sync, turned off", error));
       await Vault.destroy();
       for (const origin of Services.logins.getAllDisabledHosts()) Services.logins.setLoginSavingEnabled(origin, true);
       lazy.Autofill.forget();

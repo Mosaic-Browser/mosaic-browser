@@ -193,6 +193,53 @@ passwords-recovery-dropped = Ihr Hauptpasswort wurde geändert, daher funktionie
 passwords-recovery-has = Sie haben einen: Er entsperrt Ihre Passwörter, wenn Sie Ihr Hauptpasswort vergessen. Einen neuen zu erstellen oder ihn zu entfernen, erfordert Ihr Hauptpasswort und versiegelt Ihre Passwörter mit einem neuen Schlüssel, sodass der alte überall aufhört zu funktionieren.
 passwords-recovery-none = Ohne Wiederherstellungsschlüssel verlieren Sie Ihre Passwörter, wenn Sie Ihr Hauptpasswort vergessen.
 passwords-settings-primary-about = Damit werden Ihre Passwörter verschlüsselt. Wenn Sie es ändern, werden sie mit einem neuen Schlüssel versiegelt: Das alte Passwort öffnet sie nicht mehr, nur noch eine alte Kopie ihrer Datei, so wie sie damals war.
+passwords-sync = Synchronisierung
+passwords-sync-off-label = Mit Ihren anderen Computern synchronisieren
+passwords-sync-off-about = Hält Ihre Passwörter, Zwei-Faktor-Codes, Adressen und Karten auf jedem Computer auf demselben Stand, über einen Ordner, den Sie auswählen (etwa einen, den Ihr Cloud-Speicher auf beiden bereithält). Darin sind sie verschlüsselt. Es gibt kein Konto, und nichts läuft über uns.
+passwords-sync-choose-folder = Ordner auswählen
+passwords-sync-on-label = Synchronisierung eingeschaltet
+passwords-sync-last =
+    { $count ->
+        [0] Zuletzt um { $time } synchronisiert. Bisher ist kein anderer Computer beigetreten.
+        [one] Zuletzt um { $time } synchronisiert, mit einem anderen Computer.
+       *[other] Zuletzt um { $time } synchronisiert, mit { $count } anderen Computern.
+    }
+passwords-sync-not-yet = Noch nicht synchronisiert.
+passwords-sync-now = Jetzt synchronisieren
+passwords-sync-done = Synchronisiert.
+passwords-sync-code = Synchronisierungscode
+passwords-sync-code-about = Um einen weiteren Computer hinzuzufügen, wählen Sie dort denselben Ordner aus und geben Sie diesen Code ein.
+passwords-sync-show-code = Code anzeigen
+passwords-sync-code-shown = Ihr Synchronisierungscode
+passwords-sync-code-shown-about = Geben Sie ihn einmal auf Ihrem anderen Computer ein: Wählen Sie dort auf der Seite „Passwörter“ unter „Synchronisierung“ denselben Ordner aus. Wer diesen Code und den Ordner hat, kann Ihre Passwörter lesen. Bewahren Sie ihn also so sicher auf wie Ihren Wiederherstellungsschlüssel.
+passwords-sync-code-copied = Synchronisierungscode kopiert. Er wird in einer Minute aus der Zwischenablage entfernt.
+passwords-sync-stop-label = Synchronisierung auf diesem Computer beenden
+passwords-sync-stop-about = Ihre Passwörter bleiben hier, und Ihre anderen Computer behalten ihre.
+passwords-sync-stop = Synchronisierung beenden
+passwords-sync-stopped = Die Synchronisierung ist auf diesem Computer ausgeschaltet.
+passwords-sync-picker = Ordner, über den synchronisiert wird
+passwords-sync-share = Dieser Ordner liegt auf einem anderen Computer. Weisen Sie ihm zuerst in Windows einen Laufwerkbuchstaben zu und wählen Sie ihn dann über diesen Buchstaben aus.
+passwords-sync-start-title = Über diesen Ordner synchronisieren?
+passwords-sync-start-text = Ihre Passwörter, Zwei-Faktor-Codes, Adressen und Karten werden verschlüsselt in { $folder } abgelegt. Ihr Hauptpasswort, um fortzufahren.
+passwords-sync-start = Synchronisierung starten
+passwords-sync-join-title = Den Computern beitreten, die hier synchronisieren?
+passwords-sync-join-text = Über diesen Ordner synchronisiert bereits ein anderer Computer. Geben Sie hier dessen Synchronisierungscode ein, wie ihn dort die Seite „Passwörter“ unter „Synchronisierung“ anzeigt, und Ihr Hauptpasswort.
+passwords-sync-join = Beitreten
+passwords-sync-type-code = Geben Sie den Synchronisierungscode ein.
+passwords-sync-joined = Dieser Computer synchronisiert jetzt mit den anderen.
+passwords-sync-code-title = Synchronisierungscode anzeigen?
+passwords-sync-code-text = Wer ihn und den Ordner hat, kann Ihre Passwörter lesen. Ihr Hauptpasswort, um fortzufahren.
+passwords-sync-stop-title = Synchronisierung auf diesem Computer beenden?
+passwords-sync-stop-text = Ihre Passwörter bleiben hier. Ihre anderen Computer behalten ihre und synchronisieren weiter miteinander. Die Datei dieses Computers wird aus dem Ordner entfernt.
+passwords-sync-problem-folder = Der Synchronisierungsordner ist nicht erreichbar.
+passwords-sync-problem-file = Eine Datei im Synchronisierungsordner konnte nicht gelesen werden. Sie wird erneut gelesen, sobald sie sich ändert.
+passwords-sync-problem-code = Eine Datei im Synchronisierungsordner wurde mit einem anderen Synchronisierungscode erstellt und wird deshalb nicht gelesen.
+passwords-sync-problem-newer = Auf einem anderen Computer läuft eine neuere Version von { -brand-name }. Aktualisieren Sie die Version auf diesem Computer, um mit ihm zu synchronisieren.
+passwords-sync-problem-write = Die Datei dieses Computers konnte nicht in den Synchronisierungsordner geschrieben werden.
+passwords-sync-in-use = Über diesen Ordner synchronisieren bereits andere Computer.
+passwords-sync-not-code = Das ist kein Synchronisierungscode: Er besteht aus 32 Buchstaben und Ziffern.
+passwords-sync-wrong-code = Das ist nicht der Synchronisierungscode dieses Ordners.
+passwords-sync-off = Die Synchronisierung ist ausgeschaltet.
 
 passwords-settings-files = Sicherungen und Import
 passwords-back-up = Sichern

@@ -61,6 +61,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Autofill: "chrome://mosaic/content/modules/Autofill.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   SignInSites: "chrome://mosaic/content/modules/SignInSites.sys.mjs",
+  Sync: "chrome://mosaic/content/modules/Sync.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   setInterval: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -223,6 +224,13 @@ export const Passwords = {
     } catch (error) {
       console.error("Mosaic Browser: the sites with sign-ins", error);
     }
+    // What's in the vault kept the same on the user's other computers.
+    try {
+      lazy.Sync.init();
+      lazy.Sync.onChanged(() => this.changed());
+    } catch (error) {
+      console.error("Mosaic Browser: sync", error);
+    }
     // (Firefox's ways to its own passwords page, about:logins: ours.)
     lazy.LoginHelper.openPasswordManager = (_window, { filterString = "" } = {}) => {
       Services.wm.getMostRecentWindow("navigator:browser")?.pbShell?.openPasswordsPage?.(filterString);
@@ -381,7 +389,8 @@ export const Passwords = {
    * What the Passwords page shows of the vault and its settings: whether
    * there is one, and it's locked; what else unlocks it; how long the
    * computer's idle, or the browser's unused, before it locks; whether sign-ins typed are offered for keeping, and
-   * filled in as pages load; the sites they're never offered for.
+   * filled in as pages load; the sites they're never offered for; and sync
+   * (Sync.state).
    *
    * @returns {Promise<object>} its `status`: "none", "locked", "unlocked" or
    *   "unreadable"
@@ -408,6 +417,7 @@ export const Passwords = {
       filling: Services.prefs.getBoolPref(FILLING, false),
       neverFor: Services.logins.getAllDisabledHosts().map((origin) => ({ origin, site: siteOf(origin) })),
       autofill: lazy.Autofill.settings(),
+      sync: lazy.Sync.state(),
     };
   },
 

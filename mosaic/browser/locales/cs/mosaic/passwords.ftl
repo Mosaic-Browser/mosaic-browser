@@ -203,6 +203,55 @@ passwords-recovery-dropped = Vaše hlavní heslo se změnilo, takže dosavadní 
 passwords-recovery-has = Máte ho: pokud zapomenete hlavní heslo, odemkne vaše hesla. Vytvoření nového nebo jeho odebrání vyžaduje hlavní heslo a hesla zapečetí novým klíčem, takže ten starý přestane fungovat všude.
 passwords-recovery-none = Bez něj znamená zapomenuté hlavní heslo ztrátu vašich hesel.
 passwords-settings-primary-about = Tím jsou vaše hesla zašifrovaná. Jeho změna je zapečetí novým klíčem: staré heslo je už neotevře, jen starou kopii jejich souboru, jak tehdy byla.
+passwords-sync = Synchronizace
+passwords-sync-off-label = Synchronizovat s vašimi dalšími počítači
+passwords-sync-off-about = Udržuje vaše hesla, kódy dvoufázového ověření, adresy a karty stejné ve všech počítačích, a to přes složku, kterou si vyberete (třeba takovou, kterou vaše cloudové úložiště uchovává v obou). Jsou v ní zašifrované. Není k tomu žádný účet a nic nejde přes nás.
+passwords-sync-choose-folder = Vybrat složku
+passwords-sync-on-label = Synchronizace je zapnutá
+passwords-sync-last =
+    { $count ->
+        [0] Poslední synchronizace: { $time }. Žádný další počítač se zatím nepřipojil.
+        [one] Poslední synchronizace: { $time }, s jedním dalším počítačem.
+        [few] Poslední synchronizace: { $time }, se { $count } dalšími počítači.
+        [many] Poslední synchronizace: { $time }, s { $count } dalšího počítače.
+       *[other] Poslední synchronizace: { $time }, s { $count } dalšími počítači.
+    }
+passwords-sync-not-yet = Zatím nesynchronizováno.
+passwords-sync-now = Synchronizovat nyní
+passwords-sync-done = Synchronizováno.
+passwords-sync-code = Synchronizační kód
+passwords-sync-code-about = Chcete-li přidat další počítač, vyberte v něm stejnou složku a zadejte tento kód.
+passwords-sync-show-code = Zobrazit kód
+passwords-sync-code-shown = Váš synchronizační kód
+passwords-sync-code-shown-about = Zadejte ho jednou ve svém dalším počítači: na stránce Hesla v části Synchronizace tam vyberte stejnou složku. Kdokoli, kdo má tento kód a složku, může číst vaše hesla, proto ho uchovávejte stejně bezpečně jako obnovovací klíč.
+passwords-sync-code-copied = Synchronizační kód zkopírován. Ze schránky zmizí za minutu.
+passwords-sync-stop-label = Vypnout synchronizaci v tomto počítači
+passwords-sync-stop-about = Vaše hesla zůstanou zde a vaše další počítače si ponechají svá.
+passwords-sync-stop = Vypnout synchronizaci
+passwords-sync-stopped = Synchronizace je v tomto počítači vypnutá.
+passwords-sync-picker = Složka, přes kterou se má synchronizovat
+passwords-sync-share = Tato složka je v jiném počítači. Nejdříve jí ve Windows přiřaďte písmeno jednotky a pak ji vyberte pod tímto písmenem.
+passwords-sync-start-title = Synchronizovat přes tuto složku?
+passwords-sync-start-text = Vaše hesla, kódy dvoufázového ověření, adresy a karty se zašifrované uloží do složky { $folder }. Pro pokračování zadejte hlavní heslo.
+passwords-sync-start = Zapnout synchronizaci
+passwords-sync-join-title = Připojit se k počítačům, které se zde synchronizují?
+passwords-sync-join-text = Přes tuto složku se už synchronizuje jiný počítač. Zadejte zde jeho synchronizační kód, jak ho zobrazuje jeho stránka Hesla v části Synchronizace, a své hlavní heslo.
+passwords-sync-join = Připojit se
+passwords-sync-type-code = Zadejte synchronizační kód.
+passwords-sync-joined = Tento počítač se teď synchronizuje s ostatními.
+passwords-sync-code-title = Zobrazit synchronizační kód?
+passwords-sync-code-text = Kdokoli, kdo má tento kód a složku, může číst vaše hesla. Pro pokračování zadejte hlavní heslo.
+passwords-sync-stop-title = Vypnout synchronizaci v tomto počítači?
+passwords-sync-stop-text = Vaše hesla zůstanou zde. Vaše další počítače si ponechají svá a budou se dál synchronizovat mezi sebou. Soubor tohoto počítače se ze složky odebere.
+passwords-sync-problem-folder = Složka pro synchronizaci není dostupná.
+passwords-sync-problem-file = Soubor ve složce pro synchronizaci se nepodařilo přečíst. Přečte se znovu, jakmile se změní.
+passwords-sync-problem-code = Soubor ve složce pro synchronizaci byl vytvořen s jiným synchronizačním kódem, proto se nečte.
+passwords-sync-problem-newer = V jiném počítači je novější verze prohlížeče { -brand-name }. Aktualizujte prohlížeč i v tomto počítači, aby se s ním mohl synchronizovat.
+passwords-sync-problem-write = Soubor tohoto počítače se nepodařilo zapsat do složky pro synchronizaci.
+passwords-sync-in-use = Přes tuto složku se už synchronizují jiné počítače.
+passwords-sync-not-code = To není synchronizační kód: ten má 32 písmen a číslic.
+passwords-sync-wrong-code = To není synchronizační kód této složky.
+passwords-sync-off = Synchronizace je vypnutá.
 
 passwords-settings-files = Zálohy a import
 passwords-back-up = Zálohovat

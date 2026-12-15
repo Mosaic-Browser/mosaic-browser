@@ -203,8 +203,57 @@ passwords-recovery-dropped = Hasło główne zostało zmienione, więc dotychcza
 passwords-recovery-has = Masz klucz odzyskiwania: odblokuje twoje hasła, jeśli zapomnisz hasła głównego. Utworzenie nowego klucza lub usunięcie obecnego wymaga podania hasła głównego i zabezpiecza hasła nowym kluczem szyfrowania, więc stary klucz odzyskiwania przestaje działać wszędzie.
 passwords-recovery-none = Bez niego zapomnienie hasła głównego oznacza utratę haseł.
 passwords-settings-primary-about = Hasło, którym są zaszyfrowane twoje hasła. Jego zmiana zabezpiecza je nowym kluczem: stare hasło już ich nie otworzy, tylko starą kopię ich pliku, taką, jaka była wtedy.
+passwords-sync = Synchronizacja
+passwords-sync-off-label = Synchronizuj z innymi swoimi komputerami
+passwords-sync-off-about = Utrzymuje te same hasła, kody uwierzytelniania dwuetapowego, adresy i karty na każdym komputerze za pośrednictwem wybranego przez ciebie folderu (na przykład takiego, który dysk w chmurze przechowuje na obu komputerach). Dane są w nim zaszyfrowane. Nie ma żadnego konta i nic nie przechodzi przez nas.
+passwords-sync-choose-folder = Wybierz folder
+passwords-sync-on-label = Synchronizacja włączona
+passwords-sync-last =
+    { $count ->
+        [0] Ostatnia synchronizacja o { $time }. Żaden inny komputer jeszcze nie dołączył.
+        [one] Ostatnia synchronizacja o { $time }, z { $count } innym komputerem.
+        [few] Ostatnia synchronizacja o { $time }, z { $count } innymi komputerami.
+        [many] Ostatnia synchronizacja o { $time }, z { $count } innymi komputerami.
+       *[other] Ostatnia synchronizacja o { $time }, z { $count } innego komputera.
+    }
+passwords-sync-not-yet = Jeszcze nie zsynchronizowano.
+passwords-sync-now = Synchronizuj teraz
+passwords-sync-done = Zsynchronizowano.
+passwords-sync-code = Kod synchronizacji
+passwords-sync-code-about = Aby dodać kolejny komputer, wybierz na nim ten sam folder i wpisz ten kod.
+passwords-sync-show-code = Pokaż kod
+passwords-sync-code-shown = Twój kod synchronizacji
+passwords-sync-code-shown-about = Wpisz go raz na drugim komputerze: na jego stronie Hasła, w sekcji Synchronizacja, wybierz ten sam folder. Każdy, kto ma ten kod i folder, może odczytać twoje hasła, więc chroń go tak samo jak klucz odzyskiwania.
+passwords-sync-code-copied = Skopiowano kod synchronizacji. Za minutę zniknie ze schowka.
+passwords-sync-stop-label = Zatrzymaj synchronizację na tym komputerze
+passwords-sync-stop-about = Twoje hasła zostają tutaj, a pozostałe komputery zachowują swoje.
+passwords-sync-stop = Zatrzymaj synchronizację
+passwords-sync-stopped = Synchronizacja jest wyłączona na tym komputerze.
+passwords-sync-picker = Folder do synchronizacji
+passwords-sync-share = Ten folder znajduje się na innym komputerze. Najpierw przypisz mu w systemie Windows literę dysku, a potem wybierz go przez tę literę.
+passwords-sync-start-title = Synchronizować przez ten folder?
+passwords-sync-start-text = Twoje hasła, kody uwierzytelniania dwuetapowego, adresy i karty trafią do folderu { $folder } w postaci zaszyfrowanej. Podaj hasło główne, aby kontynuować.
+passwords-sync-start = Rozpocznij synchronizację
+passwords-sync-join-title = Dołączyć do komputerów synchronizujących się tutaj?
+passwords-sync-join-text = Inny komputer już synchronizuje się przez ten folder. Wpisz tutaj jego kod synchronizacji, wyświetlany na jego stronie Hasła w sekcji Synchronizacja, oraz swoje hasło główne.
+passwords-sync-join = Dołącz
+passwords-sync-type-code = Wpisz kod synchronizacji.
+passwords-sync-joined = Ten komputer synchronizuje się teraz z pozostałymi.
+passwords-sync-code-title = Pokazać kod synchronizacji?
+passwords-sync-code-text = Każdy, kto ma ten kod i folder, może odczytać twoje hasła. Podaj hasło główne, aby kontynuować.
+passwords-sync-stop-title = Zatrzymać synchronizację na tym komputerze?
+passwords-sync-stop-text = Twoje hasła zostają tutaj. Pozostałe komputery zachowują swoje i nadal synchronizują się między sobą. Plik tego komputera zostanie usunięty z folderu.
+passwords-sync-problem-folder = Folder synchronizacji jest niedostępny.
+passwords-sync-problem-file = Nie udało się odczytać pliku w folderze synchronizacji. Zostanie odczytany ponownie, gdy się zmieni.
+passwords-sync-problem-code = Plik w folderze synchronizacji utworzono z innym kodem synchronizacji, więc nie jest odczytywany.
+passwords-sync-problem-newer = Na innym komputerze jest nowsza wersja przeglądarki { -brand-name }. Zaktualizuj ją na tym komputerze, aby się z nim synchronizować.
+passwords-sync-problem-write = Nie udało się zapisać pliku tego komputera w folderze synchronizacji.
+passwords-sync-in-use = Inne komputery już synchronizują się przez ten folder.
+passwords-sync-not-code = To nie jest kod synchronizacji: składa się on z 32 liter i cyfr.
+passwords-sync-wrong-code = To nie jest kod synchronizacji tego folderu.
+passwords-sync-off = Synchronizacja jest wyłączona.
 
-passwords-settings-files = Kopie zapasowe i importowanie
+passwords-settings-files =Kopie zapasowe i importowanie
 passwords-back-up = Utwórz kopię zapasową
 passwords-back-up-about = Twoje hasła, zaszyfrowane tak jak tutaj, zapisane w pliku, który otwiera się hasłem głównym.
 passwords-restore-backup = Przywróć kopię zapasową

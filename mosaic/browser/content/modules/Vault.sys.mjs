@@ -52,6 +52,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   setInterval: "resource://gre/modules/Timer.sys.mjs",
   clearInterval: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
+  clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
 const FILE = "passwords.vault";
@@ -88,6 +89,12 @@ const FIELD = "pbf1:"; // a field sealed with the fields' key: FIELD + base64(no
 // with FIELD: a page's field name, a site's realm.)
 const SEALED_FIELDS = new Set(["encryptedUsername", "encryptedPassword", "encryptedUnknownFields", "syncID", "pbTotp"]);
 const NONCE_BYTES = 12;
+// What's sealed in a record, opened to go to another vault (portable): a
+// field, PORTABLE and what was in it; a text (a card's number), PORTABLE_TEXT
+// and its base64, where what's sealed with the vault's key would be.
+const PORTABLE = "pbp1:";
+const PORTABLE_TEXT = "plain.";
+const LOCKING_WAITS = 8000; // ms, at most, for what's done as it locks (onLocking)
 const BASE32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // (no 0/O, 1/I: read off a screen or paper)
 
 const encoder = new TextEncoder();
@@ -140,6 +147,7 @@ export const Vault = {
   changed: new Set(), // ids written (or removed) since the last save
   listeners: new Set(),
   resealers: [], // what others keep sealed inside records, sealed again as the key changes (onReseal)
+  lockers: [], // what's done as it locks, while it's still unlocked (onLocking)
   unlocking: null, // (an unlock under way)
   rotating: null, // (a new key being made: rotateKey)
   locking: 0, // (locks under way: no new key's started meanwhile)
@@ -226,6 +234,17 @@ export const Vault = {
    */
   onReseal(reseal) {
     this.resealers.push(reseal);
+  },
+
+  /**
+   * `locking()` is called, and waited for (a few seconds at most), as the
+   * vault locks, while it's still unlocked: what's to be done with it first
+   * (its records taken to the other computers: Sync.sys.mjs).
+   *
+   * @param {() => Promise<void>|void} locking
+   */
+  onLocking(locking) {
+    this.lockers.push(locking);
   },
 
   /**
@@ -428,6 +447,17 @@ export const Vault = {
     try {
       await this.rotating?.catch(() => {});
       if (!this.key) return;
+      // (Once, for the lock that began it; and never for long: a folder on a
+      // network that doesn't answer mustn't keep the vault unlocked.)
+      if (this.locking === 1 && this.lockers.length) {
+        let timer;
+        await Promise.race([
+          Promise.all(this.lockers.map((locking) => Promise.resolve().then(locking))),
+          new Promise((resolve) => (timer = lazy.setTimeout(resolve, LOCKING_WAITS))),
+        ]).catch((error) => console.error("Mosaic Browser: as the vault locked", error));
+        lazy.clearTimeout(timer);
+        if (!this.key) return;
+      }
       await this.finishSaving();
       // (Not written: once more, a moment after; then let go of, said so
       // on the Passwords page: notWritten.)
@@ -913,28 +943,81 @@ export const Vault = {
    * @returns {Promise<*>}
    */
   async resealValue(value, old, next) {
-    const reseal = (text) => {
-      let plain;
-      try {
-        plain = openField(old.fieldKey, text);
-      } catch {
-        return text;
-      }
-      return sealField(next.fieldKey, plain);
-    };
+    return this.resealWith(value, FIELD, {
+      field: (text) => {
+        let plain;
+        try {
+          plain = openField(old.fieldKey, text);
+        } catch {
+          return text;
+        }
+        return sealField(next.fieldKey, plain);
+      },
+      openText: (sealed, what) => openTextWith(old.key, sealed, what),
+      sealText: (text, what) => sealTextWith(next.key, text, what),
+    });
+  },
+
+  /**
+   * `value` with what's sealed in it made over: each field of ours that
+   * starts with `prefix` by `field`, the rest (resealers') with `openText`
+   * and `sealText`.
+   *
+   * @param {*} value a record's
+   * @param {string} prefix what a field to make over starts with
+   * @param {{ field: (text: string) => string, openText: Function, sealText:
+   *   Function }} tools
+   * @returns {Promise<*>}
+   */
+  async resealWith(value, prefix, { field, openText, sealText }) {
     const fields = (v, name = "") => {
-      if (typeof v === "string") return SEALED_FIELDS.has(name) && v.startsWith(FIELD) ? reseal(v) : v;
+      if (typeof v === "string") return SEALED_FIELDS.has(name) && v.startsWith(prefix) ? field(v) : v;
       if (Array.isArray(v)) return v.map((x) => fields(x, name));
       if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fields(x, k)]));
       return v;
     };
     let out = fields(value);
-    const tools = {
-      openText: (sealed, what) => openTextWith(old.key, sealed, what),
-      sealText: (text, what) => sealTextWith(next.key, text, what),
-    };
-    for (const reseal of this.resealers) out = await reseal(out, tools);
+    for (const reseal of this.resealers) out = await reseal(out, { openText, sealText });
     return out;
+  },
+
+  /**
+   * A record's `value` with everything sealed in it opened, to go to
+   * another vault, which seals it with its own keys (fromPortable): only
+   * ever kept encrypted some other way (Sync.sys.mjs: with the sync key), and
+   * let go of at once. It must be unlocked.
+   *
+   * @param {*} value a record's
+   * @returns {Promise<*>}
+   * @throws {VaultError} if it's locked
+   */
+  async portable(value) {
+    if (!this.key) throw new VaultError(lazy.L10n.t("passwords-vault-locked"));
+    const { key, fieldKey } = this;
+    return this.resealWith(value, FIELD, {
+      field: (text) => PORTABLE + openField(fieldKey, text),
+      openText: (sealed, what) => openTextWith(key, sealed, what),
+      sealText: async (text) => PORTABLE_TEXT + b64(encoder.encode(String(text))),
+    });
+  },
+
+  /**
+   * What another vault's portable gave, sealed with this one's keys: a
+   * record's value, to be put. It must be unlocked.
+   *
+   * @param {*} value
+   * @returns {Promise<*>}
+   * @throws {VaultError} if it's locked
+   */
+  async fromPortable(value) {
+    if (!this.key) throw new VaultError(lazy.L10n.t("passwords-vault-locked"));
+    const { key, fieldKey } = this;
+    return this.resealWith(value, PORTABLE, {
+      field: (text) => sealField(fieldKey, text.slice(PORTABLE.length)),
+      openText: async (sealed) =>
+        String(sealed).startsWith(PORTABLE_TEXT) ? decoder.decode(unb64(sealed.slice(PORTABLE_TEXT.length))) : null,
+      sealText: (text, what) => sealTextWith(key, text, what),
+    });
   },
 
   /**
@@ -1638,7 +1721,7 @@ function padded(json) {
  * @param {Uint8Array} bytes
  * @returns {string}
  */
-function toBase32(bytes) {
+export function toBase32(bytes) {
   let bits = 0;
   let value = 0;
   let out = "";
@@ -1661,7 +1744,7 @@ function toBase32(bytes) {
  * @param {string} text
  * @returns {Uint8Array|null}
  */
-function fromBase32(text) {
+export function fromBase32(text) {
   const clean = text.toUpperCase().replace(/[\s-]/g, "");
   const bytes = [];
   let bits = 0;

@@ -198,6 +198,54 @@ passwords-recovery-dropped = הססמה הראשית שלך השתנתה, ולכ
 passwords-recovery-has = יש לך מפתח: הוא משחרר את נעילת הססמאות שלך אם הססמה הראשית תישכח. יצירת מפתח חדש, או הסרתו, מחייבות את הססמה הראשית שלך ומצפינות מחדש את הססמאות שלך במפתח חדש, כך שהמפתח הישן מפסיק לעבוד בכל מקום.
 passwords-recovery-none = ללא מפתח, שכחת הססמה הראשית פירושה אובדן הססמאות שלך.
 passwords-settings-primary-about = הססמה שבה מוצפנות הססמאות שלך. שינויה מצפין אותן מחדש במפתח חדש: הססמה הישנה כבר לא פותחת אותן, אלא רק עותק ישן של הקובץ שלהן, כפי שהיה אז.
+passwords-sync = סנכרון
+passwords-sync-off-label = סנכרון עם המחשבים האחרים שלך
+passwords-sync-off-about = שומר על הססמאות, קודי האימות הדו־שלבי, הכתובות והכרטיסים שלך זהים בכל מחשב, דרך תיקייה לבחירתך (למשל תיקייה שכונן הענן שלך שומר בשניהם). הם מוצפנים בה. אין חשבון, ודבר לא עובר דרכנו.
+passwords-sync-choose-folder = בחירת תיקייה
+passwords-sync-on-label = הסנכרון פעיל
+passwords-sync-last =
+    { $count ->
+        [0] סונכרן לאחרונה בשעה { $time }. אף מחשב אחר עדיין לא הצטרף.
+        [one] סונכרן לאחרונה בשעה { $time }, עם מחשב אחר אחד.
+        [two] סונכרן לאחרונה בשעה { $time }, עם שני מחשבים אחרים.
+       *[other] סונכרן לאחרונה בשעה { $time }, עם { $count } מחשבים אחרים.
+    }
+passwords-sync-not-yet = עדיין לא סונכרן.
+passwords-sync-now = סנכרון כעת
+passwords-sync-done = הסנכרון הושלם.
+passwords-sync-code = קוד סנכרון
+passwords-sync-code-about = כדי להוסיף מחשב נוסף, יש לבחור בו את אותה תיקייה ולהקליד את הקוד הזה.
+passwords-sync-show-code = הצגת הקוד
+passwords-sync-code-shown = קוד הסנכרון שלך
+passwords-sync-code-shown-about = יש להקליד אותו במחשב האחר שלך, פעם אחת: בדף הססמאות שלו, תחת סנכרון, יש לבחור את אותה תיקייה. כל מי שמחזיק בקוד הזה ובתיקייה יכול לקרוא את הססמאות שלך, לכן יש לשמור עליו היטב כמו על מפתח השחזור שלך.
+passwords-sync-code-copied = קוד הסנכרון הועתק. הוא יוסר מלוח הגזירים בעוד דקה.
+passwords-sync-stop-label = הפסקת הסנכרון במחשב זה
+passwords-sync-stop-about = הססמאות שלך יישארו כאן, והמחשבים האחרים שלך ימשיכו להחזיק בשלהם.
+passwords-sync-stop = הפסקת הסנכרון
+passwords-sync-stopped = הסנכרון כבוי במחשב זה.
+passwords-sync-picker = התיקייה שדרכה יתבצע הסנכרון
+passwords-sync-share = התיקייה הזו נמצאת במחשב אחר. יש להקצות לה קודם אות כונן ב־Windows, ואז לבחור בה לפי האות הזו.
+passwords-sync-start-title = לסנכרן דרך תיקייה זו?
+passwords-sync-start-text = הססמאות, קודי האימות הדו־שלבי, הכתובות והכרטיסים שלך יישמרו ב־{ $folder }, מוצפנים. להמשך נדרשת הססמה הראשית שלך.
+passwords-sync-start = התחלת הסנכרון
+passwords-sync-join-title = להצטרף למחשבים שמסתנכרנים כאן?
+passwords-sync-join-text = מחשב אחר כבר מסתנכרן דרך תיקייה זו. יש להקליד את קוד הסנכרון שלו, כפי שהוא מוצג בדף הססמאות שלו תחת סנכרון, ואת הססמה הראשית שלך במחשב זה.
+passwords-sync-join = הצטרפות
+passwords-sync-type-code = נא להקליד את קוד הסנכרון.
+passwords-sync-joined = מחשב זה מסתנכרן כעת עם האחרים.
+passwords-sync-code-title = להציג את קוד הסנכרון?
+passwords-sync-code-text = כל מי שמחזיק בו ובתיקייה יכול לקרוא את הססמאות שלך. להמשך נדרשת הססמה הראשית שלך.
+passwords-sync-stop-title = להפסיק את הסנכרון במחשב זה?
+passwords-sync-stop-text = הססמאות שלך יישארו כאן. המחשבים האחרים שלך ימשיכו להחזיק בשלהם, ולהסתנכרן זה עם זה. הקובץ של מחשב זה יוסר מהתיקייה.
+passwords-sync-problem-folder = לא ניתן לגשת לתיקיית הסנכרון.
+passwords-sync-problem-file = לא ניתן היה לקרוא קובץ בתיקיית הסנכרון. הוא ייקרא שוב לאחר שישתנה.
+passwords-sync-problem-code = קובץ בתיקיית הסנכרון נוצר עם קוד סנכרון אחר, ולכן אינו נקרא.
+passwords-sync-problem-newer = במחשב אחר מותקנת גרסה חדשה יותר של { -brand-name }. יש לעדכן את הדפדפן במחשב זה כדי להסתנכרן איתו.
+passwords-sync-problem-write = לא ניתן היה לכתוב את הקובץ של מחשב זה לתיקיית הסנכרון.
+passwords-sync-in-use = מחשבים אחרים כבר מסתנכרנים דרך התיקייה הזו.
+passwords-sync-not-code = זה אינו קוד סנכרון: קוד סנכרון מורכב מ־32 אותיות וספרות.
+passwords-sync-wrong-code = זה אינו קוד הסנכרון של תיקייה זו.
+passwords-sync-off = הסנכרון כבוי.
 
 passwords-settings-files = גיבויים וייבוא
 passwords-back-up = גיבוי

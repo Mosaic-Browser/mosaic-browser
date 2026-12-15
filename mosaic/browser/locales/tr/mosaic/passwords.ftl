@@ -193,8 +193,55 @@ passwords-recovery-dropped = Ana parolan değiştiği için eski kurtarma anahta
 passwords-recovery-has = Bir kurtarma anahtarın var: ana parolanı unutursan parolalarının kilidini açar. Yenisini oluşturmak veya kaldırmak ana parolanı ister ve parolalarını yeni bir anahtarla mühürler; böylece eski anahtar her yerde çalışmaz hâle gelir.
 passwords-recovery-none = Kurtarma anahtarı olmadan ana parolanı unutmak, parolalarını kaybetmek demektir.
 passwords-settings-primary-about = Parolalarını şifreleyen parola. Değiştirmek onları yeni bir anahtarla mühürler; eski parola artık onları açmaz, yalnızca dosyalarının o zamanki hâliyle eski bir kopyasını açar.
+passwords-sync = Eşitleme
+passwords-sync-off-label = Diğer bilgisayarlarınla eşitle
+passwords-sync-off-about = Parolalarını, iki aşamalı doğrulama kodlarını, adreslerini ve kartlarını, seçtiğin bir klasör aracılığıyla (örneğin bulut sürücünün her iki bilgisayarda da tuttuğu bir klasör) her bilgisayarda aynı tutar. Klasörde şifreli olarak dururlar. Hesap yoktur ve hiçbir şey bizim üzerimizden geçmez.
+passwords-sync-choose-folder = Klasör seç
+passwords-sync-on-label = Eşitleme açık
+passwords-sync-last =
+    { $count ->
+        [0] Son eşitleme: { $time }. Henüz başka bir bilgisayar katılmadı.
+        [one] Son eşitleme: { $time }, { $count } başka bilgisayarla.
+       *[other] Son eşitleme: { $time }, { $count } başka bilgisayarla.
+    }
+passwords-sync-not-yet = Henüz eşitlenmedi.
+passwords-sync-now = Şimdi eşitle
+passwords-sync-done = Eşitlendi.
+passwords-sync-code = Eşitleme kodu
+passwords-sync-code-about = Başka bir bilgisayar eklemek için orada aynı klasörü seç ve bu kodu yaz.
+passwords-sync-show-code = Kodu göster
+passwords-sync-code-shown = Eşitleme kodun
+passwords-sync-code-shown-about = Bunu diğer bilgisayarında bir kez yaz: o bilgisayarın Parolalar sayfasında, Eşitleme bölümünde aynı klasörü seç. Bu koda ve klasöre sahip olan herkes parolalarını okuyabilir, bu yüzden onu kurtarma anahtarın kadar güvenli sakla.
+passwords-sync-code-copied = Eşitleme kodu kopyalandı. Bir dakika içinde panodan kaldırılacak.
+passwords-sync-stop-label = Bu bilgisayarda eşitlemeyi durdur
+passwords-sync-stop-about = Parolaların burada kalır, diğer bilgisayarların da kendi parolalarını korur.
+passwords-sync-stop = Eşitlemeyi durdur
+passwords-sync-stopped = Eşitleme bu bilgisayarda kapalı.
+passwords-sync-picker = Eşitlemede kullanılacak klasör
+passwords-sync-share = Bu klasör başka bir bilgisayarda. Önce Windows’ta ona bir sürücü harfi ata, sonra klasörü o harfle seç.
+passwords-sync-start-title = Bu klasör üzerinden eşitlensin mi?
+passwords-sync-start-text = Parolaların, iki aşamalı doğrulama kodların, adreslerin ve kartların şifreli olarak { $folder } klasörüne konur. Devam etmek için ana parolanı gir.
+passwords-sync-start = Eşitlemeyi başlat
+passwords-sync-join-title = Bu bilgisayar burada eşitlenen bilgisayarlara katılsın mı?
+passwords-sync-join-text = Başka bir bilgisayar zaten bu klasör üzerinden eşitleniyor. O bilgisayarın Parolalar sayfasında Eşitleme bölümünde gösterilen eşitleme kodunu ve ana parolanı buraya yaz.
+passwords-sync-join = Katıl
+passwords-sync-type-code = Eşitleme kodunu yaz.
+passwords-sync-joined = Bu bilgisayar artık diğerleriyle eşitleniyor.
+passwords-sync-code-title = Eşitleme kodu gösterilsin mi?
+passwords-sync-code-text = Bu koda ve klasöre sahip olan herkes parolalarını okuyabilir. Devam etmek için ana parolanı gir.
+passwords-sync-stop-title = Bu bilgisayarda eşitleme durdurulsun mu?
+passwords-sync-stop-text = Parolaların burada kalır. Diğer bilgisayarların kendi parolalarını korur ve birbirleriyle eşitlenmeyi sürdürür. Bu bilgisayarın dosyası klasörden çıkarılır.
+passwords-sync-problem-folder = Eşitleme klasörüne ulaşılamıyor.
+passwords-sync-problem-file = Eşitleme klasöründeki bir dosya okunamadı. Dosya değiştiğinde yeniden okunur.
+passwords-sync-problem-code = Eşitleme klasöründeki bir dosya başka bir eşitleme koduyla oluşturulmuş, bu yüzden okunmuyor.
+passwords-sync-problem-newer = Başka bir bilgisayarda daha yeni bir { -brand-name } sürümü var. Onunla eşitlenmek için bu bilgisayardakini güncelle.
+passwords-sync-problem-write = Bu bilgisayarın dosyası eşitleme klasörüne yazılamadı.
+passwords-sync-in-use = Başka bilgisayarlar zaten o klasör üzerinden eşitleniyor.
+passwords-sync-not-code = Bu bir eşitleme kodu değil: eşitleme kodu 32 harf ve rakamdan oluşur.
+passwords-sync-wrong-code = Bu, bu klasörün eşitleme kodu değil.
+passwords-sync-off = Eşitleme kapalı.
 
-passwords-settings-files = Yedekler ve içe aktarma
+passwords-settings-files =Yedekler ve içe aktarma
 passwords-back-up = Yedekle
 passwords-back-up-about = Parolaların, burada olduğu gibi şifreli olarak bir dosyaya: dosya ana parolanla açılır.
 passwords-restore-backup = Yedeği geri yükle

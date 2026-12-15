@@ -193,6 +193,54 @@ passwords-recovery-dropped = Votre mot de passe principal a changé : la clé 
 passwords-recovery-has = Vous en avez une : elle déverrouille vos mots de passe si vous oubliez votre mot de passe principal. En créer une nouvelle, ou la retirer, demande votre mot de passe principal et scelle vos mots de passe sous une nouvelle clé : l’ancienne cesse alors de fonctionner partout.
 passwords-recovery-none = Sans clé de récupération, oublier votre mot de passe principal signifie perdre vos mots de passe.
 passwords-settings-primary-about = Ce qui chiffre vos mots de passe. Le modifier les scelle sous une nouvelle clé : l’ancien mot de passe ne les ouvre plus, seulement une ancienne copie de leur fichier, telle qu’elle était alors.
+passwords-sync = Synchronisation
+passwords-sync-off-label = Synchroniser avec vos autres ordinateurs
+passwords-sync-off-about = Garde vos mots de passe, codes de double authentification, adresses et cartes identiques sur chaque ordinateur, en passant par un dossier que vous choisissez (un dossier que votre stockage en ligne conserve sur les deux, par exemple). Ils y sont chiffrés. Il n’y a pas de compte, et rien ne passe par nous.
+passwords-sync-choose-folder = Choisir un dossier
+passwords-sync-on-label = Synchronisation activée
+passwords-sync-last =
+    { $count ->
+        [0] Dernière synchronisation à { $time }. Aucun autre ordinateur ne l’a encore rejointe.
+        [one] Dernière synchronisation à { $time }, avec { $count } autre ordinateur.
+        [many] Dernière synchronisation à { $time }, avec { $count } autres ordinateurs.
+       *[other] Dernière synchronisation à { $time }, avec { $count } autres ordinateurs.
+    }
+passwords-sync-not-yet = Pas encore synchronisé.
+passwords-sync-now = Synchroniser maintenant
+passwords-sync-done = Synchronisé.
+passwords-sync-code = Code de synchronisation
+passwords-sync-code-about = Pour ajouter un autre ordinateur, choisissez-y le même dossier et saisissez ce code.
+passwords-sync-show-code = Afficher le code
+passwords-sync-code-shown = Votre code de synchronisation
+passwords-sync-code-shown-about = Saisissez-le sur votre autre ordinateur, une seule fois : sur sa page Mots de passe, sous Synchronisation, choisissez le même dossier. Quiconque a ce code et le dossier peut lire vos mots de passe : gardez-le en lieu aussi sûr que votre clé de récupération.
+passwords-sync-code-copied = Code de synchronisation copié. Il sera retiré du presse-papiers dans une minute.
+passwords-sync-stop-label = Arrêter la synchronisation sur cet ordinateur
+passwords-sync-stop-about = Vos mots de passe restent ici, et vos autres ordinateurs gardent les leurs.
+passwords-sync-stop = Arrêter la synchronisation
+passwords-sync-stopped = La synchronisation est désactivée sur cet ordinateur.
+passwords-sync-picker = Le dossier par lequel passe la synchronisation
+passwords-sync-share = Ce dossier se trouve sur un autre ordinateur. Attribuez-lui d’abord une lettre de lecteur dans Windows, puis choisissez-le par cette lettre.
+passwords-sync-start-title = Synchroniser en passant par ce dossier ?
+passwords-sync-start-text = Vos mots de passe, codes de double authentification, adresses et cartes vont dans { $folder }, chiffrés. Votre mot de passe principal, pour continuer.
+passwords-sync-start = Démarrer la synchronisation
+passwords-sync-join-title = Rejoindre les ordinateurs qui se synchronisent ici ?
+passwords-sync-join-text = Un autre ordinateur se synchronise déjà en passant par ce dossier. Saisissez son code de synchronisation, tel que sa page Mots de passe l’affiche sous Synchronisation, et votre mot de passe principal sur cet ordinateur.
+passwords-sync-join = Rejoindre
+passwords-sync-type-code = Saisissez le code de synchronisation.
+passwords-sync-joined = Cet ordinateur se synchronise désormais avec les autres.
+passwords-sync-code-title = Afficher le code de synchronisation ?
+passwords-sync-code-text = Quiconque l’a, ainsi que le dossier, peut lire vos mots de passe. Votre mot de passe principal, pour continuer.
+passwords-sync-stop-title = Arrêter la synchronisation sur cet ordinateur ?
+passwords-sync-stop-text = Vos mots de passe restent ici. Vos autres ordinateurs gardent les leurs, et continuent de se synchroniser entre eux. Le fichier de cet ordinateur est retiré du dossier.
+passwords-sync-problem-folder = Le dossier de synchronisation est inaccessible.
+passwords-sync-problem-file = Un fichier du dossier de synchronisation n’a pas pu être lu. Il sera relu dès qu’il aura changé.
+passwords-sync-problem-code = Un fichier du dossier de synchronisation a été créé avec un autre code de synchronisation : il n’est donc pas lu.
+passwords-sync-problem-newer = Un autre ordinateur a une version plus récente de { -brand-name }. Mettez celui-ci à jour pour qu’ils se synchronisent.
+passwords-sync-problem-write = Le fichier de cet ordinateur n’a pas pu être écrit dans le dossier de synchronisation.
+passwords-sync-in-use = D’autres ordinateurs se synchronisent déjà en passant par ce dossier.
+passwords-sync-not-code = Ce n’est pas un code de synchronisation : il comporte 32 lettres et chiffres.
+passwords-sync-wrong-code = Ce n’est pas le code de synchronisation de ce dossier.
+passwords-sync-off = La synchronisation est désactivée.
 
 passwords-settings-files = Sauvegardes et importation
 passwords-back-up = Sauvegarder

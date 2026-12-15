@@ -177,6 +177,53 @@ passwords-recovery-has = 回復キーは作成済みです。プライマリー�
 passwords-recovery-none = 回復キーがないと、プライマリーパスワードを忘れたときにパスワードを失うことになります。
 passwords-settings-primary-about = パスワードの暗号化に使われます。変更するとパスワードが新しい鍵で暗号化し直されます。古いパスワードで開けるのは、ファイルの古いコピー (当時の内容のまま) だけになります。
 
+passwords-sync = 同期
+passwords-sync-off-label = お使いの他のコンピューターと同期する
+passwords-sync-off-about = 選択したフォルダー (クラウドストレージが両方のコンピューターに保持するフォルダーなど) を通じて、パスワード、2 段階認証コード、住所、カードをどのコンピューターでも同じ状態に保ちます。データはフォルダー内で暗号化されています。アカウントは不要で、データが私たちを経由することはありません。
+passwords-sync-choose-folder = フォルダーを選択
+passwords-sync-on-label = 同期中
+passwords-sync-last =
+    { $count ->
+        [0] 最終同期は { $time } です。他のコンピューターはまだ参加していません。
+       *[other] 最終同期は { $time } です。他のコンピューター { $count } 台と同期しています。
+    }
+passwords-sync-not-yet = まだ同期されていません。
+passwords-sync-now = 今すぐ同期
+passwords-sync-done = 同期しました。
+passwords-sync-code = 同期コード
+passwords-sync-code-about = 別のコンピューターを追加するには、そのコンピューターで同じフォルダーを選択し、このコードを入力してください。
+passwords-sync-show-code = コードを表示
+passwords-sync-code-shown = 同期コード
+passwords-sync-code-shown-about = 他のコンピューターで一度だけ入力してください。そのコンピューターの「パスワード」ページの「同期」で、同じフォルダーを選択します。このコードとフォルダーの両方を持っている人は誰でもパスワードを読み取れるため、回復キーと同じように安全に保管してください。
+passwords-sync-code-copied = 同期コードをコピーしました。1 分後にクリップボードから消去されます。
+passwords-sync-stop-label = このコンピューターでの同期を停止する
+passwords-sync-stop-about = パスワードはこのコンピューターに残り、他のコンピューターのパスワードもそのまま残ります。
+passwords-sync-stop = 同期を停止
+passwords-sync-stopped = このコンピューターでの同期はオフになっています。
+passwords-sync-picker = 同期に使うフォルダー
+passwords-sync-share = そのフォルダーは別のコンピューター上にあります。先に Windows でドライブ文字を割り当ててから、そのドライブ文字で選択してください。
+passwords-sync-start-title = このフォルダーを通じて同期しますか?
+passwords-sync-start-text = パスワード、2 段階認証コード、住所、カードが暗号化されて { $folder } に保存されます。続けるには、プライマリーパスワードを入力してください。
+passwords-sync-start = 同期を開始
+passwords-sync-join-title = ここで同期しているコンピューターに参加しますか?
+passwords-sync-join-text = 別のコンピューターがすでにこのフォルダーを通じて同期しています。そのコンピューターの「パスワード」ページの「同期」に表示される同期コードと、プライマリーパスワードをここに入力してください。
+passwords-sync-join = 参加
+passwords-sync-type-code = 同期コードを入力してください。
+passwords-sync-joined = このコンピューターは他のコンピューターと同期するようになりました。
+passwords-sync-code-title = 同期コードを表示しますか?
+passwords-sync-code-text = 同期コードとフォルダーの両方を持っている人は誰でもパスワードを読み取れます。続けるには、プライマリーパスワードを入力してください。
+passwords-sync-stop-title = このコンピューターでの同期を停止しますか?
+passwords-sync-stop-text = パスワードはこのコンピューターに残ります。他のコンピューターのパスワードもそのまま残り、他のコンピューター同士の同期は続きます。このコンピューターのファイルはフォルダーから削除されます。
+passwords-sync-problem-folder = 同期フォルダーにアクセスできません。
+passwords-sync-problem-file = 同期フォルダー内のファイルを読み取れませんでした。ファイルが変更されると、再び読み取られます。
+passwords-sync-problem-code = 同期フォルダー内のファイルが別の同期コードで作成されているため、読み取られません。
+passwords-sync-problem-newer = 別のコンピューターでは、より新しい { -brand-name } が使われています。そのコンピューターと同期するには、このコンピューターでも更新してください。
+passwords-sync-problem-write = このコンピューターのファイルを同期フォルダーに書き込めませんでした。
+passwords-sync-in-use = そのフォルダーでは、すでに他のコンピューターが同期しています。
+passwords-sync-not-code = 同期コードではありません。同期コードは 32 文字の英数字です。
+passwords-sync-wrong-code = このフォルダーの同期コードではありません。
+passwords-sync-off = 同期はオフになっています。
+
 passwords-settings-files = バックアップとインポート
 passwords-back-up = バックアップ
 passwords-back-up-about = ここで暗号化されているままの状態で、パスワードをファイルに保存します。ファイルはプライマリーパスワードで開けます。

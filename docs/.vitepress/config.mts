@@ -150,6 +150,7 @@ export default defineConfig({
           { text: 'Filling in and saving', link: '/passwords/filling' },
           { text: 'Two-factor codes', link: '/passwords/two-factor-codes' },
           { text: 'The Passwords page', link: '/passwords/managing' },
+          { text: 'Sync between your computers', link: '/passwords/sync' },
           { text: "How it's protected", link: '/passwords/how-its-protected' },
         ],
       },

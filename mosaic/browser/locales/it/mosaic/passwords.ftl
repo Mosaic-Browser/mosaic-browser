@@ -194,6 +194,55 @@ passwords-recovery-has = Ne hai una: sblocca le tue password se dimentichi la pa
 passwords-recovery-none = Senza una chiave di recupero, dimenticare la password principale significa perdere le tue password.
 passwords-settings-primary-about = La password con cui sono crittografate le tue password. Modificarla le ricrittografa con una nuova chiave: la vecchia password non le apre più, apre solo una vecchia copia del loro file, com’era allora.
 
+passwords-sync = Sincronizzazione
+passwords-sync-off-label = Sincronizza con gli altri tuoi computer
+passwords-sync-off-about = Mantiene password, codici a due fattori, indirizzi e carte uguali su ogni computer, attraverso una cartella scelta da te (per esempio una che il tuo spazio di archiviazione cloud mantiene su entrambi). Al suo interno sono crittografati. Non serve alcun account e nulla passa da noi.
+passwords-sync-choose-folder = Scegli una cartella
+passwords-sync-on-label = Sincronizzazione attiva
+passwords-sync-last =
+    { $count ->
+        [0] Ultima sincronizzazione alle ore { $time }. Nessun altro computer si è ancora unito.
+        [one] Ultima sincronizzazione alle ore { $time }, con { $count } altro computer.
+        [many] Ultima sincronizzazione alle ore { $time }, con { $count } altri computer.
+       *[other] Ultima sincronizzazione alle ore { $time }, con { $count } altri computer.
+    }
+passwords-sync-not-yet = Sincronizzazione non ancora eseguita.
+passwords-sync-now = Sincronizza ora
+passwords-sync-done = Sincronizzazione completata.
+passwords-sync-code = Codice di sincronizzazione
+passwords-sync-code-about = Per aggiungere un altro computer, scegli lì la stessa cartella e inserisci questo codice.
+passwords-sync-show-code = Mostra il codice
+passwords-sync-code-shown = Il tuo codice di sincronizzazione
+passwords-sync-code-shown-about = Inseriscilo sull’altro computer, una volta sola: nella sua pagina Password, sotto Sincronizzazione, scegli la stessa cartella. Chiunque abbia questo codice e la cartella può leggere le tue password, quindi custodiscilo con la stessa cura della chiave di recupero.
+passwords-sync-code-copied = Codice di sincronizzazione copiato. Verrà rimosso dagli appunti tra un minuto.
+passwords-sync-stop-label = Interrompi la sincronizzazione su questo computer
+passwords-sync-stop-about = Le tue password restano qui e gli altri computer conservano le proprie.
+passwords-sync-stop = Interrompi sincronizzazione
+passwords-sync-stopped = La sincronizzazione è disattivata su questo computer.
+passwords-sync-picker = Cartella attraverso cui sincronizzare
+passwords-sync-share = Quella cartella si trova su un altro computer. Assegnale prima una lettera di unità in Windows, poi sceglila tramite quella lettera.
+passwords-sync-start-title = Sincronizzare attraverso questa cartella?
+passwords-sync-start-text = Le tue password, i codici a due fattori, gli indirizzi e le carte vengono salvati in { $folder }, crittografati. Inserisci la password principale per continuare.
+passwords-sync-start = Avvia sincronizzazione
+passwords-sync-join-title = Unirsi ai computer che si sincronizzano qui?
+passwords-sync-join-text = Un altro computer si sincronizza già attraverso questa cartella. Inserisci qui il suo codice di sincronizzazione, come lo mostra la sua pagina Password sotto Sincronizzazione, e la tua password principale.
+passwords-sync-join = Unisciti
+passwords-sync-type-code = Inserisci il codice di sincronizzazione.
+passwords-sync-joined = Ora questo computer si sincronizza con gli altri.
+passwords-sync-code-title = Mostrare il codice di sincronizzazione?
+passwords-sync-code-text = Chiunque abbia il codice e la cartella può leggere le tue password. Inserisci la password principale per continuare.
+passwords-sync-stop-title = Interrompere la sincronizzazione su questo computer?
+passwords-sync-stop-text = Le tue password restano qui. Gli altri computer conservano le proprie e continuano a sincronizzarsi tra loro. Il file di questo computer viene rimosso dalla cartella.
+passwords-sync-problem-folder = Impossibile raggiungere la cartella di sincronizzazione.
+passwords-sync-problem-file = Impossibile leggere un file nella cartella di sincronizzazione. Verrà riletto non appena cambia.
+passwords-sync-problem-code = Un file nella cartella di sincronizzazione è stato creato con un altro codice di sincronizzazione, quindi non viene letto.
+passwords-sync-problem-newer = Un altro computer ha una versione più recente di { -brand-name }. Aggiornalo anche su questo computer per sincronizzare con l’altro.
+passwords-sync-problem-write = Impossibile scrivere il file di questo computer nella cartella di sincronizzazione.
+passwords-sync-in-use = Altri computer si sincronizzano già attraverso quella cartella.
+passwords-sync-not-code = Non è un codice di sincronizzazione: è composto da 32 lettere e cifre.
+passwords-sync-wrong-code = Non è il codice di sincronizzazione di questa cartella.
+passwords-sync-off = La sincronizzazione è disattivata.
+
 passwords-settings-files = Backup e importazione
 passwords-back-up = Esegui backup
 passwords-back-up-about = Le tue password, crittografate come lo sono qui, in un file: si apre con la tua password principale.
