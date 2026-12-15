@@ -105,6 +105,7 @@ branch holds the built site.
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check` ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm test`), for a pull request that changes `mosaic/`, `scripts/` or the packages, or started by hand. No merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
@@ -434,6 +435,15 @@ compile them again (`dist/bin/browser/.purgecaches`) and asks the same of
 every profile here (`InvalidateCaches=1` in its `compatibility.ini`). A
 profile elsewhere would need starting once with `-purgecaches`.
 
+Where Windows lets you make symbolic links (developer mode on, or a
+terminal run as administrator), mach links the build's files to the
+source's where it otherwise copies them, and Firefox's sandbox opens no
+linked file for a page's process: no page could load a script of the
+browser's. So `npm run build` puts copies in the links' place each time
+(`linksAsCopies` in `scripts/build.js`, which says how many). Either way,
+a change to our code needs `npm run build -- artifact faster` to be in the
+build.
+
 Errors in our code go to Firefox's Browser Console, each
 starting with "Mosaic Browser:". If a window's Shell can't start at all, the
 window is left as Firefox's own, usable, rather than blank.
@@ -458,7 +468,9 @@ main` of a new commit is refused. A change is a branch and a pull request:
 - **The checks must have passed** on the pull request's last commit: the
   `checks` job of `.github/workflows/checks.yml` (`npm run format:check`,
   `npm run lint`, `npm run check`). The smoke test isn't one of them: it's
-  run here, before the pull request (step 4).
+  run here, before the pull request (step 4). GitHub runs it too, for a
+  pull request that changes the browser, and shows how it went beside the
+  checks, but the merge doesn't wait for it ([On GitHub](#on-github)).
 - **A review by a code owner is asked for** (`.github/CODEOWNERS`: every
   file, the maintainer). Nobody can approve their own pull request, and the
   repository has one maintainer, so that account is allowed to merge without
@@ -498,7 +510,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run check` | Our code read, not run (`scripts/check.js`): every script and module parses; Firefox would read every pref of our preference file (`mosaic/branding/pref/`, read by Firefox's own parser, which leaves a pref it can't read at Firefox's default without saying so); in our code's modules and in each view, no name is used that isn't defined, and nothing imported, or defined at a module's top and not exported, goes unused; and what a module takes from another of ours by name is something that one exports. Seconds; nothing is built or started. |
 | `npm run lint` | Our code read by ESLint (`eslint.config.js`), with a narrow set of rules: its recommended ones (a key twice in an object, code after a `return`, a condition that's always the same, a name declared in a function and never used), less those that don't fit how this code is written, each with why in that file. Not for names that aren't there (`npm run check` knows what a view's scripts share and what Firefox gives a module; ESLint doesn't), nor the layout (Prettier's). Not the bundled libraries or Firefox's preference file. Seconds; fails if it finds anything. |
 | `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand, nor Firefox's preference file (`mosaic/branding/pref/`: named `.js` but not JavaScript, and Firefox drops a pref Prettier has wrapped). Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
-| `npm test` | The smoke test, on the artifact build. Always with `MOZ_HEADLESS=1` ([The smoke test](#the-smoke-test)). `-- dev`: another build, if it has a `firefox.exe` (a dev build makes only `mosaic.exe`: give that with `--exe`); `-- --keep`: left running afterwards; `-- --exe <path>`: another program (a package's `mosaic.exe`, unpacked); `-- --feature <name>`: one feature's checks (its file in `scripts/tests/`); `-- --only <text>`: the checks whose names have it. |
+| `npm test` | The smoke test, on the artifact build. Always with `MOZ_HEADLESS=1` ([The smoke test](#the-smoke-test)). `-- dev`: another build, if it has a `firefox.exe` (a dev build makes only `mosaic.exe`: give that with `--exe`); `-- --keep`: left running afterwards; `-- --exe <path>`: another program (a package's `mosaic.exe`, unpacked); `-- --feature <name>`: one feature's checks (its file in `scripts/tests/`); `-- --only <text>`: the checks whose names have it; `-- --stand-in-sound`: on a computer with no sound device; `-- --browser-log <file>`: the browser's own output kept. |
 | `npm run coverage` | The smoke test with the engine counting what it runs, then how much of our code the checks ran, and which functions never did ([What the checks run of our code](#what-the-checks-run-of-our-code)). `npm test`'s options, and headless as it is; `-- --report`: the report again, of the last run. |
 | `npm run drive -- <options>` | `scripts/drive.js`: a script run in a driven build, or a screenshot ([Driving a running build](#driving-a-running-build)). |
 | `node scripts/keys.js <keys>` | Keys pressed in a driven build (no npm script). |
@@ -966,6 +978,51 @@ now, are in `scripts/tests/`, a file for each feature):
   unlocked, a password is kept encrypted in memory, and a wrong password is
   refused even then; set to always ask, it unlocks for one use and locks
   again at once; the storage check finds nothing wrong
+
+### On GitHub
+
+`.github/workflows/smoke-test.yml` runs the whole test on one of GitHub's
+Windows computers: for a pull request that changes `mosaic/`, `scripts/`,
+`package.json` or `package-lock.json`, and whenever it's started by hand
+(Actions > Smoke test > Run workflow, or `gh workflow run smoke-test.yml`;
+`-f feature=media` for some features only). The computer starts with
+nothing, so the run installs MozillaBuild, fetches Firefox's source, makes
+the artifact build and then tests it: about a quarter of an hour, half of
+it the test.
+
+It shows on the pull request as `smoke-test`, beside `checks`. **No merge
+waits for it**: it's there to be looked at. The run's page (the check's
+Details) has a summary, the count and each check that wasn't ok with why,
+and under Artifacts `smoke-test-log`: every check's line
+(`smoke-test.log`) and the browser's own output with Marionette's account
+of each command (`browser.log`), kept two weeks. A pull request from
+someone who isn't a member of the organization runs nothing on GitHub until
+the maintainer approves the run (Settings > Actions > General, "Require
+approval for all external contributors"); read what it changes in
+`scripts/` and `.github/` first, since that's what the run runs.
+
+GitHub's computer is a server, and three things about it are made a
+desktop's for the run, in the workflow. None of them changes a check:
+
+- **The folder is made the user's own.** GitHub keeps it where every
+  program of the computer may read it, and the checks of the programs we
+  confine (Tor's, the torrents') see that those can't read the profile,
+  which is so in a user's own folder: yours, and an installed copy's
+  profile.
+- **Windows' animations are turned on.** Off, as a server has them, pages
+  are told the user wants less motion, and the new tab page's animation
+  isn't there to check.
+- **A stand-in for the sound device** it doesn't have: `--stand-in-sound`
+  (Firefox's own tests' device, which plays to nowhere), without which
+  nothing is ever heard playing.
+
+A check that's not ok there and ok here: download `smoke-test-log` and look
+in `browser.log` near the check for an error of the browser's (`JavaScript
+error:`, `Failed to load`). The same file from a run here:
+
+```bash
+MOZ_HEADLESS=1 npm test -- --feature media --browser-log artifacts/browser.log
+```
 
 ### Writing a check
 

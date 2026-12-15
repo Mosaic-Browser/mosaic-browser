@@ -809,6 +809,40 @@ function noMozillaPings() {
 }
 
 /**
+ * The build's linked files, made copies. Where Windows lets the user make
+ * symbolic links (an administrator, or anyone with developer mode on), mach
+ * links dist/bin's files to the source's; otherwise it copies them. Firefox's
+ * sandbox opens no linked file for a page's process, so with links no page
+ * can load a script of the browser's (Marionette's actors, Shields', the
+ * passwords'): the program is started here as it is (scripts/run.js,
+ * scripts/test.js), not by mach run, which lets a page's process read the
+ * source for that. (Mach links them again at its next build; so again here.)
+ *
+ * @param {string} dist the build's dist folder
+ */
+function linksAsCopies(dist) {
+  if (process.platform !== 'win32') return;
+  let copied = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const at = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(at);
+      if (!entry.isSymbolicLink()) continue;
+      const real = fs.realpathSync(at);
+      // (The copy made before the link goes: nothing missing if it can't be.)
+      fs.cpSync(real, `${at}.copy`, { recursive: true, dereference: true });
+      // (A linked folder's link alone: rmdir takes nothing that's in it.)
+      if (fs.statSync(real).isDirectory()) fs.rmdirSync(at);
+      else fs.rmSync(at);
+      fs.renameSync(`${at}.copy`, at);
+      copied++;
+    }
+  };
+  walk(path.join(dist, 'bin'));
+  if (copied) console.log(`${copied} of dist\\bin's files were links to the source's: copies now`);
+}
+
+/**
  * The release's checksums, SHA256SUMS beside the installer (its and the
  * zip's), which the browser checks a downloaded installer against
  * (mosaic/: modules/Updates.sys.mjs), its first line the version
@@ -885,6 +919,7 @@ async function main() {
     sumsAsOurs(dist);
   } else {
     mach(args[1] === 'faster' ? ['build', 'faster'] : ['build'], { mozconfig: name });
+    linksAsCopies(path.join(SRC, `obj-${name}`, 'dist'));
     await torIntoDist(path.join(SRC, `obj-${name}`, 'dist'));
     await transmissionIntoDist(path.join(SRC, `obj-${name}`, 'dist'));
     await langpacksIntoDist(path.join(SRC, `obj-${name}`, 'dist'));

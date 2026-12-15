@@ -18,6 +18,8 @@
  *   npm test -- --exe <path>    another program: a package's, unpacked (its mosaic.exe)
  *   npm test -- --feature <name> one feature's checks (its file's name; several: a|b), and the first (the window coming up)
  *   npm test -- --only <text>   the checks whose names have it (several: a|b), and the first
+ *   npm test -- --stand-in-sound on a computer with no sound device (GitHub's): Firefox's own stand-in for one
+ *   npm test -- --browser-log <file> the browser's own output, and Marionette's account of each command, in that file
  *
  * Each check prints "ok" or "not ok" and why; the exit code is the number
  * that weren't ok. Some need the network (example.com, the lists). If the
@@ -162,14 +164,14 @@ async function settled(client) {
  * The build started on profile-smoke, made new, and answering: its window's
  * chrome ready for the checks.
  *
- * @param {{ exe: string, keep: boolean, recordedTo: string|null }} options the
+ * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, browserLog: string|null }} options the
  *   program; whether it's left running after the run (`--keep`); and the
  *   folder coverage is recorded to, if it is
  * @returns {Promise<{ child: import('node:child_process').ChildProcess, client: Marionette, home: string|null,
  *   gone: Promise<{ code: number|null, signal: string|null }> }>} the browser:
  *   its process, the connection to it, its window (the run's), and its exit
  */
-async function started({ exe, keep, recordedTo }) {
+async function started({ exe, keep, recordedTo, standInSound, browserLog }) {
   // A new profile each time, answering on its own port. (A browser just gone
   // may hold a file of the last one a moment longer: tried again.)
   const profile = path.join(ROOT, 'profile-smoke');
@@ -186,6 +188,10 @@ async function started({ exe, keep, recordedTo }) {
   // shuts down; so in full, not by Firefox's quick exit, as Mozilla's own
   // coverage builds do.)
   if (recordedTo) prefs.push(['toolkit.shutdown.fastShutdownStage', 0], ['toolkit.shutdown.lateWriteChecksStage', 0]);
+  // (No sound device, as on a server: nothing plays, so nothing is heard
+  // playing. Firefox's own tests' stand-in for one, which plays to nowhere.)
+  if (standInSound) prefs.push(['media.cubeb.force_mock_context', true]);
+  if (browserLog) prefs.push(['remote.log.level', 'Trace']);
   fs.writeFileSync(
     path.join(profile, 'user.js'),
     prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''),
@@ -199,11 +205,14 @@ async function started({ exe, keep, recordedTo }) {
   // system access: since Firefox 159, from the environment alone. Mozilla's
   // crash reporter, which the artifact build's program has, off.)
   const env = { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', MOZ_CRASHREPORTER_DISABLE: '1' };
+  // (Its output: nowhere, or added to the file asked for, a run's every start.)
+  const output = browserLog ? fs.openSync(browserLog, 'a') : null;
   const child = spawn(exe, ['-no-remote', '-profile', profile, '--marionette'], {
     env,
-    stdio: 'ignore',
+    stdio: output === null ? 'ignore' : ['ignore', output, output],
     detached: keep,
   });
+  if (output !== null) fs.closeSync(output);
   const gone = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
   let client = null;
   for (const end = Date.now() + START_TIMEOUT; !client && Date.now() < end;) {
@@ -301,7 +310,9 @@ async function main() {
   const args = process.argv.slice(2);
   const given = args.includes('--exe') ? args[args.indexOf('--exe') + 1] : null;
   const name =
-    args.find((a, i) => !a.startsWith('--') && !['--exe', '--only', '--feature'].includes(args[i - 1])) ?? 'artifact';
+    args.find(
+      (a, i) => !a.startsWith('--') && !['--exe', '--only', '--feature', '--browser-log'].includes(args[i - 1]),
+    ) ?? 'artifact';
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
   const feature = args.includes('--feature') ? args[args.indexOf('--feature') + 1] : null;
   const checks = chosenChecks(feature, only);
@@ -311,7 +322,18 @@ async function main() {
   const recordedTo = process.env.JS_CODE_COVERAGE_OUTPUT_DIR
     ? path.resolve(process.env.JS_CODE_COVERAGE_OUTPUT_DIR)
     : null;
-  const options = { exe, keep: args.includes('--keep'), recordedTo };
+  const browserLog = args.includes('--browser-log') ? path.resolve(args[args.indexOf('--browser-log') + 1]) : null;
+  if (browserLog) {
+    fs.mkdirSync(path.dirname(browserLog), { recursive: true });
+    fs.writeFileSync(browserLog, '');
+  }
+  const options = {
+    exe,
+    keep: args.includes('--keep'),
+    recordedTo,
+    standInSound: args.includes('--stand-in-sound'),
+    browserLog,
+  };
   const signIn = await serveSignIn();
   let browser;
   try {
