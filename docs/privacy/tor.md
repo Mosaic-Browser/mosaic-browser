@@ -66,7 +66,9 @@ Tor runs as a program of its own, `tor.exe`, started by the browser and locked d
 - It can't reach the browser's memory.
 - It writes only its own folder.
 
-If Tor can't be started with less access than the browser has, it isn't started at all: the browser says so, rather than run it unconfined.
+"Your files" are those Windows keeps to you alone: your user folder, with your documents and the browser's profile in it. A profile you keep somewhere else, on a second drive, say, is in a folder other programs may read, so the browser has that folder refuse Tor before starting it. A file you keep where every account on the computer may read it is open to any program, this one included.
+
+If Tor can't be started with less access than the browser has, it isn't started at all: the browser says so, rather than run it unconfined. That includes a profile on a drive that can't refuse a program anything, such as a USB stick formatted FAT or exFAT.
 
 Tor picks the port it listens on itself, on this computer only, and tells the browser. No port is picked ahead that another program could take first.
 

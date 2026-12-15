@@ -114,7 +114,9 @@ It runs locked down:
 - **It reaches the folders it downloads into, and its own folder.**
 - **Not your profile, not your other files, and not the browser's memory.**
 
-If it can't be started with less access than the browser has, it isn't started at all. The browser says so, rather than run it unconfined.
+A profile you keep outside your user folder, on a second drive, say, is in a folder other programs may read, so the browser has that folder refuse the service before starting it.
+
+If it can't be started with less access than the browser has, it isn't started at all. The browser says so, rather than run it unconfined. That includes a profile on a drive that can't refuse a program anything, such as a USB stick formatted FAT or exFAT.
 
 A folder the engine can't be given is refused: choose another.
 

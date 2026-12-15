@@ -625,7 +625,7 @@ export const Tor = {
       // browser has.)
       let confined = null;
       try {
-        confined = lazy.Confine.prepare("tor", { folder: data, programFolder: exe.parent });
+        confined = await lazy.Confine.prepare("tor", { folder: data, programFolder: exe.parent });
         if (!confined && lazy.Confine.enabled) throw new Error("no restricted token"); // (none at all: turned off, mosaic.helpers.confined)
       } catch (error) {
         console.error("Mosaic Browser: Tor not confined, so not started", error);

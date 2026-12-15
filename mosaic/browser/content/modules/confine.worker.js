@@ -6,22 +6,22 @@
 
 /**
  * @file
- * A folder granted a SID (Confine.sys.mjs: allow), off the main thread:
- * { path, sid, access } in; what went wrong (empty: nothing) out. Windows
- * gives what's in the folder the grant too, which takes a while in a folder
- * with much in it.
+ * A folder granted a SID (Confine.sys.mjs: allow), or made to deny it
+ * (keepOut), off the main thread: { path, sid, access, deny } in; what went
+ * wrong (empty: nothing) out. Windows gives what's in the folder the same,
+ * which takes a while in a folder with much in it.
  */
 
 /**
- * A folder to grant, from Confine.sys.mjs's allow: granted (grant), and what
- * went wrong posted back ("": nothing).
+ * A folder to grant or deny, from Confine.sys.mjs's changed: done (grant),
+ * and what went wrong posted back ("": nothing).
  *
  * @param {MessageEvent} event
- * @param {{ path: string, sid: string, access: number }} event.data
+ * @param {{ path: string, sid: string, access: number, deny?: boolean }} event.data
  */
-onmessage = ({ data: { path, sid, access } }) => {
+onmessage = ({ data: { path, sid, access, deny } }) => {
   try {
-    postMessage(grant(path, sid, access));
+    postMessage(grant(path, sid, access, deny));
   } catch (error) {
     postMessage(String(error?.message ?? error));
   }
@@ -29,14 +29,16 @@ onmessage = ({ data: { path, sid, access } }) => {
 
 /**
  * The folder at `path` granted `sid`, to do `access` there and in what's in it,
- * beside what it grants already. What went wrong, or "".
+ * beside what it grants already; or (`deny`) denied it, ahead of what it
+ * grants. What went wrong, or "".
  *
  * @param {string} path
  * @param {string} sid as text (S-1-...)
  * @param {number} access Windows' access mask
+ * @param {boolean} [deny=false]
  * @returns {string}
  */
-function grant(path, sid, access) {
+function grant(path, sid, access, deny = false) {
   const advapi32 = ctypes.open("advapi32.dll");
   const kernel32 = ctypes.open("kernel32.dll");
   const DWORD = ctypes.uint32_t;
@@ -117,7 +119,7 @@ function grant(path, sid, access) {
     if (!ConvertStringSidToSidW(sid, sidBytes.address())) return `no SID: ${ctypes.winLastError}`;
     const entry = new EXPLICIT_ACCESS_W();
     entry.grfAccessPermissions = access;
-    entry.grfAccessMode = 1; // GRANT_ACCESS
+    entry.grfAccessMode = deny ? 3 : 1; // DENY_ACCESS, GRANT_ACCESS
     entry.grfInheritance = 3; // SUB_CONTAINERS_AND_OBJECTS_INHERIT
     entry.Trustee.TrusteeForm = 0; // TRUSTEE_IS_SID
     entry.Trustee.TrusteeType = 0; // TRUSTEE_IS_UNKNOWN
