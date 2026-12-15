@@ -17,6 +17,8 @@ const SHEET = "chrome://mosaic/content/ui/pip.css";
 // Shapes this near (width over height, as a fraction) are one video's: a new
 // quality of it, say. Its window's left at the size the user made it.
 const SAME_SHAPE = 0.02;
+// A window narrower or shorter than this (px) hasn't been given its size yet.
+const NO_SIZE = 10;
 
 /**
  * Firefox's picture-in-picture window made ours as it opens: in our look, and
@@ -82,11 +84,15 @@ export const PipPlayer = {
   keepSize(win) {
     const fit = win.resizeToVideo;
     if (typeof fit !== "function") return;
-    let shape = win.outerWidth / win.outerHeight;
+    // (Opened before its video had a size, the window has none yet (1 by 1,
+    // seen headless): no shape to keep, and the first fit is the video's.
+    // Taken for square, a square video's would never be fitted.)
+    const sized = win.outerWidth >= NO_SIZE && win.outerHeight >= NO_SIZE;
+    let shape = sized ? win.outerWidth / win.outerHeight : null;
     win.resizeToVideo = (rect) => {
       const next = rect.width / rect.height;
-      if (Number.isFinite(next) && Math.abs(next / shape - 1) < SAME_SHAPE) return;
-      shape = next;
+      if (shape !== null && Number.isFinite(next) && Math.abs(next / shape - 1) < SAME_SHAPE) return;
+      shape = Number.isFinite(next) ? next : null;
       fit(rect);
     };
   },
