@@ -1,0 +1,184 @@
+# The smoke test (npm test: BUILDING.md, The smoke test) on one of GitHub's
+# Windows computers, for a pull request that changes the browser or what
+# builds and tests it (the paths below), and by hand (Actions > Smoke test >
+# Run workflow, or `gh workflow run smoke-test.yml`). A quarter of an hour.
+# No merge waits for it: `checks` (checks.yml) is the one that's required.
+#
+# A pull request from someone who isn't a member here runs nothing until a
+# maintainer approves the run (the repository's Actions settings), this
+# included; and it runs with what any pull request has: reading the code,
+# no secrets.
+#
+# A computer of GitHub's starts with none of what a build needs, so each run
+# does what BUILDING.md's "Setting up a new computer" and "Getting the code
+# and the first build" say: MozillaBuild, Firefox's source (npm run sync), the
+# artifact build, and then the test, headless. Kept from one run to the next
+# (a cache), for one Firefox release: what mach fetches into ~/.mozbuild (its
+# tools, and Firefox as Mozilla compiled it) and what the build fetches into
+# vendor/downloads (Tor, Transmission, the language packs). Firefox's source
+# isn't: half a million files, as long to put back as to fetch.
+#
+# GitHub's computer is a server, and the checks were written on a desktop.
+# What's made the same here, each said at its step: the folder the user's
+# own, Windows' animations on, and a stand-in for the sound device it lacks
+# (npm test's --stand-in-sound).
+name: Smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature:
+        description: "Only these features (file names in scripts/tests/, a|b). Empty: every check."
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - mosaic/**
+      - scripts/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/smoke-test.yml
+
+permissions:
+  contents: read
+
+# A newer run for the same branch or pull request stops the one before it.
+concurrency:
+  group: smoke-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      # (The one BUILDING.md's builds are made with. Its installer's SHA-256:
+      # a download that isn't that file isn't run.)
+      MOZILLABUILD_VERSION: 4.2.1
+      MOZILLABUILD_SHA256: 8ef5b3d2087e4867dc75bf19f5e62f12e917f518239415723cc70896b6f1e3d8
+    steps:
+      # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0, v6.1.0, v7.0.2.)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # GitHub's computers keep this folder where any program of the computer
+      # may read it. A developer's is in their own folder, as an installed
+      # copy's profile is, which only they (and the system) may: what the
+      # checks of the programs we confine (tor.exe, transmission-daemon.exe)
+      # count on, when they see those can't read the profile. Made so here.
+      - name: This folder, the user's own as it is on a developer's computer
+        shell: pwsh
+        run: |
+          icacls . /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" | Out-Null
+          icacls .
+
+      # A server has Windows' animations inside windows off, which tells
+      # pages the user wants less motion, and ours then don't animate (the
+      # new tab page's checks see that they do). On, as on a desktop.
+      - name: Windows' animations on, as on a desktop
+        shell: pwsh
+        run: |
+          Add-Type -Namespace Win -Name Spi -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, ref bool value, uint winIni); [DllImport("user32.dll", EntryPoint = "SystemParametersInfo")] public static extern bool Set(uint action, uint param, IntPtr value, uint winIni);'
+          $animated = $false; [Win.Spi]::SystemParametersInfo(0x1042, 0, [ref]$animated, 0) | Out-Null
+          "animations inside windows, as the computer came: $animated"
+          [Win.Spi]::Set(0x1043, 0, [IntPtr]1, 3) | Out-Null
+          [Win.Spi]::SystemParametersInfo(0x1042, 0, [ref]$animated, 0) | Out-Null
+          if (-not $animated) { throw 'The animations are still off.' }
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+          cache: npm
+      # (Exactly what package-lock.json lists.)
+      - run: npm ci
+
+      - name: What this computer has
+        id: computer
+        run: |
+          {
+            echo "### The computer"
+            echo "- $(nproc) processors, $(free -g 2>/dev/null | awk '/^Mem:/ { print $2 }') GB of memory"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "firefox=$(node -p "require('./package.json').config.commit")" >> "$GITHUB_OUTPUT"
+
+      - name: MozillaBuild, at C:\mozilla-build
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'MozillaBuildSetup.exe'
+          curl.exe -fsSL -o $exe "https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-$env:MOZILLABUILD_VERSION.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "MozillaBuild $env:MOZILLABUILD_VERSION's installer: SHA-256 $hash"
+          if ($hash -ne $env:MOZILLABUILD_SHA256) { throw "Not the installer expected ($env:MOZILLABUILD_SHA256): not run." }
+          Start-Process -FilePath $exe -ArgumentList '/S' -Wait
+          if (-not (Test-Path 'C:\mozilla-build\msys2\usr\bin\bash.exe')) { throw 'MozillaBuild is not at C:\mozilla-build after its installer ran.' }
+
+      # What mach and the build fetch, kept for this Firefox release: put back
+      # here, and kept again after the build if it wasn't there to put back.
+      - name: What mach and the build fetched last time
+        id: fetched
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.mozbuild
+            vendor/downloads
+          key: fetched-${{ runner.os }}-${{ steps.computer.outputs.firefox }}-${{ hashFiles('scripts/build.js') }}
+          restore-keys: fetched-${{ runner.os }}-${{ steps.computer.outputs.firefox }}-
+
+      - name: Firefox's source, and ours beside it
+        run: npm run sync
+
+      # (GitHub's computers run this as an administrator, so mach links the
+      # build's files to the source's, which no page's process may open; the
+      # build makes them copies, as a developer's has: scripts/build.js,
+      # linksAsCopies.)
+      - name: The artifact build
+        run: npm run build
+
+      - name: Keep what mach and the build fetched
+        if: steps.fetched.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.mozbuild
+            vendor/downloads
+          key: ${{ steps.fetched.outputs.cache-primary-key }}
+
+      # (The computer has no sound device: Firefox's stand-in for one. The
+      # browser's own output is kept, for a check that's not ok here and ok
+      # on a developer's computer.)
+      - name: The smoke test, headless
+        env:
+          MOZ_HEADLESS: 1
+          FEATURE: ${{ inputs.feature }}
+        run: |
+          mkdir -p artifacts
+          npm test -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
+
+      # (On the run's page, and from a pull request's Checks tab.)
+      - name: How it went
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### The smoke test"
+            if [ -f artifacts/smoke-test.log ]; then
+              echo "**$(grep -E '^(all [0-9]+ ok|[0-9]+ of [0-9]+ not ok)$' artifacts/smoke-test.log | tail -n 1)** ($(grep -c '^ok - ' artifacts/smoke-test.log) ok, $(grep -c '^not ok - ' artifacts/smoke-test.log) not ok)"
+              echo
+              grep -E '^(not ok - |# )' artifacts/smoke-test.log | cut -c1-400 | sed 's/^/- /' || true
+              echo
+              echo "Every check's line, and the browser's own output: the run's \`smoke-test-log\`, under Artifacts."
+            else
+              echo "Not run: something before it stopped."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: The test's whole output, to download
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: smoke-test-log
+          path: |
+            artifacts/smoke-test.log
+            artifacts/browser.log
+          retention-days: 14
