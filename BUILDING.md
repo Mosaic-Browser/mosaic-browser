@@ -1016,20 +1016,23 @@ the maintainer approves the run (Settings > Actions > General, "Require
 approval for all external contributors"); read what it changes in
 `scripts/` and `.github/` first, since that's what the run runs.
 
-GitHub's computer is a server, and three things about it are made a
-desktop's for the run, in the workflow. None of them changes a check:
+GitHub's computer is a server, and two things about it are made a
+desktop's for the run, in the workflow. Neither changes a check:
 
-- **The folder is made the user's own.** GitHub keeps it where every
-  program of the computer may read it, and the checks of the programs we
-  confine (Tor's, the torrents') see that those can't read the profile,
-  which is so in a user's own folder: yours, and an installed copy's
-  profile.
 - **Windows' animations are turned on.** Off, as a server has them, pages
   are told the user wants less motion, and the new tab page's animation
   isn't there to check.
 - **A stand-in for the sound device** it doesn't have: `--stand-in-sound`
   (Firefox's own tests' device, which plays to nowhere), without which
   nothing is ever heard playing.
+
+One thing is left as it is, and is worth having. GitHub keeps the folder,
+and so the test's profile, where every program of the computer may read it
+(Users are granted it), which your own folder isn't. The browser keeps the
+programs it confines out of such a profile itself (`keepOut` in
+`modules/Confine.sys.mjs`), so the checks that Tor and the torrents'
+service can't read the profile are run there on a profile that needed it,
+and here on one that didn't.
 
 A check that's not ok there and ok here: download `smoke-test-log` and look
 in `browser.log` near the check for an error of the browser's (`JavaScript
@@ -1351,7 +1354,11 @@ The six there are:
   user's other files or the browser's memory. A folder that can't be
   granted (one the user can't change, a drive without permissions) is
   refused, saying so; where either can't be confined at all it isn't
-  started, never with all the browser has. `mosaic.helpers.confined` false
+  started, never with all the browser has. A profile isn't always in the
+  user's own folder, which grants only the user: one kept where Users may
+  read (a folder of another drive) is made to deny each program's SID
+  before it starts (`keepOut`), and on a drive that can't (FAT's) neither
+  is started. `mosaic.helpers.confined` false
   starts both as before.
 - `toolkit-components-pictureinpicture-PictureInPicture.sys.mjs.patch`:
   Firefox's picture-in-picture doesn't set its window's icon in a headless

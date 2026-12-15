@@ -130,7 +130,7 @@ Extensions are kept out of private and Tor tabs until you allow each one: its ca
 |---|---|
 | **Starting Tor**, and it never finishes | Your network may block Tor. Bridges aren't included. Try another network. |
 | **Tor tabs can't connect while a proxy setup script is in use** | A proxy script is set in Windows' proxy settings, or found automatically. It would see Tor tabs' addresses, so they don't connect. Turn it off in Windows' Settings > Network & internet > Proxy. |
-| **Tor couldn't be started with less access than the browser has** | Tor is never run unconfined. Restart the browser; if it keeps happening, [report it](#reporting-a-problem). |
+| **Tor couldn't be started with less access than the browser has** | Tor is never run unconfined. Restart the browser. If your profile is on a drive formatted FAT or exFAT (many USB sticks are), that's why: such a drive can't keep a program out of a folder, so keep the profile on an NTFS drive. Otherwise, if it keeps happening, [report it](#reporting-a-problem). |
 | **Tor stopped** | Open a new Tor tab to start it again |
 | **Tor isn't part of this build** | Install Mosaic Browser again |
 

@@ -19,9 +19,14 @@
 # isn't: half a million files, as long to put back as to fetch.
 #
 # GitHub's computer is a server, and the checks were written on a desktop.
-# What's made the same here, each said at its step: the folder the user's
-# own, Windows' animations on, and a stand-in for the sound device it lacks
-# (npm test's --stand-in-sound).
+# What's made the same here, each said at its step: Windows' animations on,
+# and a stand-in for the sound device it lacks (npm test's --stand-in-sound).
+#
+# What's left as it is: GitHub keeps this folder, and so the test's profile,
+# where every program of the computer may read it, which a developer's own
+# folder isn't. The browser keeps the programs it confines (tor.exe,
+# transmission-daemon.exe) out of such a profile itself (Confine.sys.mjs,
+# keepOut), and the checks that they can't read it are run on one here.
 name: Smoke test
 
 on:
@@ -63,16 +68,11 @@ jobs:
       # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0, v6.1.0, v7.0.2.)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      # GitHub's computers keep this folder where any program of the computer
-      # may read it. A developer's is in their own folder, as an installed
-      # copy's profile is, which only they (and the system) may: what the
-      # checks of the programs we confine (tor.exe, transmission-daemon.exe)
-      # count on, when they see those can't read the profile. Made so here.
-      - name: This folder, the user's own as it is on a developer's computer
+      # (For the run's page: who may read this folder, and so the test's
+      # profile. Users, here, where a developer's own folder has only them.)
+      - name: Who may read this folder
         shell: pwsh
-        run: |
-          icacls . /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" | Out-Null
-          icacls .
+        run: icacls .
 
       # A server has Windows' animations inside windows off, which tells
       # pages the user wants less motion, and ours then don't animate (the

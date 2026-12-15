@@ -23,7 +23,7 @@ module.exports = [
      const secret = PathUtils.join(profile.path, 'pb-confine-secret.txt');
      await IOUtils.writeUTF8(secret, 'secret');
      const run = async (line) => {
-       const confined = Confine.prepare('probe', { folder: own, programFolder: system });
+       const confined = await Confine.prepare('probe', { folder: own, programFolder: system });
        try {
          const proc = await Subprocess.call({ command: cmd.path, arguments: ['/C', line], stderr: 'stdout', token: confined.token });
          let out = '';
@@ -38,6 +38,7 @@ module.exports = [
      Confine.own(other, Confine.sidFor('another'));
      const read = await run('type "' + secret + '"');
      expect(!read.out.includes('secret'), 'it read the profile’s file: ' + read.out);
+     expect(!Confine.reaches(profile.path, Confine.sidFor('probe')), 'the profile’s permissions let it in');
      const wrote = await run('echo x>"' + PathUtils.join(profile.path, 'pb-confine-written.txt') + '"');
      expect(!(await IOUtils.exists(PathUtils.join(profile.path, 'pb-confine-written.txt'))), 'it wrote in the profile: ' + wrote.out);
      await run('echo x>"' + PathUtils.join(other.path, 'w.txt') + '"');
@@ -51,6 +52,67 @@ module.exports = [
      await IOUtils.remove(PathUtils.join(profile.path, 'pb-confine-written.txt')).catch(() => {});
      await IOUtils.remove(own.path, { recursive: true }).catch(() => {});
      await IOUtils.remove(other.path, { recursive: true }).catch(() => {});
+     }`,
+  ],
+  [
+    'a profile kept where any program may read (a folder of another drive, not the user’s own) is made to deny a confined program: tried with cmd.exe started as one, at low integrity and at the browser’s, it reads and writes nothing there after, the browser as before; a folder in it of the program’s own, or granted it, is still written; a folder that can’t be made to deny it is said not kept',
+    `const { Confine } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Confine.sys.mjs');
+     const { Subprocess } = ChromeUtils.importESModule('resource://gre/modules/Subprocess.sys.mjs');
+     const profile = Services.dirsvc.get('ProfD', Ci.nsIFile);
+     const system = Services.dirsvc.get('SysD', Ci.nsIFile);
+     const cmd = system.clone();
+     cmd.append('cmd.exe');
+     const sid = Confine.sidFor('probe-elsewhere');
+     // (A stand-in for such a profile: a folder with permissions all its own, and Users let read it.)
+     const open = profile.clone();
+     open.append('pb-confine-elsewhere');
+     const own = open.clone();
+     own.append('own');
+     const granted = PathUtils.join(open.path, 'granted');
+     const secret = PathUtils.join(open.path, 'secret.txt');
+     const written = PathUtils.join(open.path, 'written.txt');
+     const run = async (line, low) => {
+       const confined = Confine.token(sid, { low });
+       try {
+         const proc = await Subprocess.call({ command: cmd.path, arguments: ['/C', line], stderr: 'stdout', token: confined.token });
+         let out = '';
+         for (let text; (text = await proc.stdout.readString()); ) out += text;
+         await proc.wait();
+         return out;
+       } finally {
+         confined.close();
+       }
+     };
+     try {
+       Confine.own(open, Confine.sidFor('another'), { low: false });
+       expect(Confine.readable(open), 'the stand-in not made readable by Users');
+       await IOUtils.writeUTF8(secret, 'secret');
+       expect(Confine.reaches(open.path, sid), 'a folder Users may read isn’t seen as one it reaches');
+       for (const low of [true, false]) {
+         const before = await run('type "' + secret + '"', low);
+         expect(before.includes('secret'), 'the stand-in isn’t read by a confined program (low: ' + low + '), so this check proves nothing: ' + before);
+       }
+       expect(await Confine.keepOut(open.path, sid), 'not kept from it');
+       expect(!Confine.reaches(open.path, sid), 'kept from it, and still seen as one it reaches');
+       for (const low of [true, false]) {
+         const after = await run('type "' + secret + '"', low);
+         expect(!after.includes('secret'), 'it still read the file (low: ' + low + '): ' + after);
+         await run('echo x>"' + written + '"', low);
+         expect(!(await IOUtils.exists(written)), 'it wrote there (low: ' + low + ')');
+       }
+       expect((await IOUtils.readUTF8(secret)) === 'secret', 'the browser no longer reads it');
+       expect(await Confine.keepOut(open.path, sid), 'kept already, and said not kept');
+       // (Its own folder in it, and one granted it after: theirs to write still.)
+       Confine.own(own, sid);
+       await run('echo x>"' + PathUtils.join(own.path, 'w.txt') + '"', true);
+       expect(await IOUtils.exists(PathUtils.join(own.path, 'w.txt')), 'it couldn’t write its own folder there');
+       expect(await Confine.allow(granted, sid), 'a folder there not granted it');
+       await run('echo x>"' + PathUtils.join(granted, 'w.txt') + '"', false);
+       expect(await IOUtils.exists(PathUtils.join(granted, 'w.txt')), 'it couldn’t write a folder granted it there');
+       expect(!(await Confine.keepOut(PathUtils.join(open.path, 'not-there'), sid)), 'a folder that isn’t there, said kept from it');
+       expect(!Confine.reaches(profile.path, sid), 'the profile’s permissions let it in');
+     } finally {
+       await IOUtils.remove(open.path, { recursive: true }).catch(() => {});
      }`,
   ],
   [

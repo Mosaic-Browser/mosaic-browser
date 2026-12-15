@@ -665,7 +665,11 @@ class TorrentsImpl {
     // browser has.)
     let confined = null;
     try {
-      confined = lazy.Confine.prepare("transmission", { folder: config, programFolder: exe.parent, low: false });
+      confined = await lazy.Confine.prepare("transmission", {
+        folder: config,
+        programFolder: exe.parent,
+        low: false,
+      });
       if (!confined && lazy.Confine.enabled) throw new Error("no restricted token"); // (none at all: turned off, mosaic.helpers.confined)
     } catch (error) {
       console.error("Mosaic Browser: torrents' service not confined, so not started", error);

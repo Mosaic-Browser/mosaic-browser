@@ -35,6 +35,15 @@
  * once: it reads and writes there and in its own folder, and nowhere else
  * of the user's.
  *
+ * That the user's own files grant only the user is so of a profile where
+ * Windows keeps them (the user's AppData), not of one kept elsewhere: a
+ * folder of another drive is readable by Users, and what's in it. So before
+ * a program starts, a profile it could reach is made to deny the program's
+ * own SID (keepOut), what's in it too, but for the program's own folder and
+ * those granted it, which say so themselves, ahead of what they inherit.
+ * Where that can't be done (a drive without permissions, FAT's), the program
+ * isn't started.
+ *
  * mosaic.helpers.confined (true) false: started as before, with the
  * browser's own token (should it fail to start on some Windows).
  */
@@ -58,14 +67,21 @@ const DACL_SECURITY_INFORMATION = 0x4;
 const LABEL_SECURITY_INFORMATION = 0x10;
 const PROTECTED_DACL_SECURITY_INFORMATION = 0x80000000;
 const GRANT_ACCESS = 1;
+const ACE_ALLOWS = 0;
+const ACE_DENIES = 1;
 const SUB_CONTAINERS_AND_OBJECTS_INHERIT = 3;
 const TRUSTEE_IS_SID = 0;
 const TRUSTEE_IS_WELL_KNOWN_GROUP = 5;
 const READ_EXECUTE = 0x1200a9;
 const MODIFY = 0x1301bf;
+const FILE_ALL = 0x1f01ff;
+// Reading, writing or adding to what's in a folder; or all of a kind, as an
+// entry for what's made in it may say (generic read, write, all).
+const READ_OR_WRITE = 0x1 | 0x2 | 0x4 | 0x80000000 | 0x40000000 | 0x10000000;
 const LOW_INTEGRITY = "S-1-16-4096";
 const ADMINISTRATORS = "S-1-5-32-544";
 const RESTRICTING = ["S-1-1-0", "S-1-5-32-545", "S-1-5-12"]; // Everyone, Users, Restricted
+const LOGON_SESSION = "S-1-5-5-"; // (a logon session's SID starts so)
 
 let api = null;
 /**
@@ -563,14 +579,15 @@ export const Confine = {
   },
 
   /**
-   * Whether `path`'s folder grants `sid` (itself, or inherited from the
-   * folder it's in).
+   * What `path`'s permissions (its DACL) say, in their order: each entry
+   * that allows or denies, { allows, mask, sid } (the SID as text), its own
+   * and those inherited from the folder it's in. Null if they can't be read,
+   * or there are none (everyone is allowed everything).
    *
    * @param {string} path
-   * @param {string} sid
-   * @returns {boolean}
+   * @returns {{ allows: boolean, mask: number, sid: string }[]|null}
    */
-  grants(path, sid) {
+  entries(path) {
     const w = winapi();
     const { ctypes } = lazy;
     const dacl = w.PVOID();
@@ -587,24 +604,115 @@ export const Confine = {
         sd.address(),
       )
     )
-      return false;
-    const mine = sidOf(sid);
+      return null;
     try {
-      if (dacl.isNull()) return false;
+      if (dacl.isNull()) return null;
+      const entries = [];
       const count = ctypes.cast(dacl, w.ACL_T.ptr).contents.AceCount;
       for (let i = 0; i < count; i++) {
         const ace = w.PVOID();
         if (!w.GetAce(dacl, i, ace.address())) continue;
-        const allowed = ctypes.cast(ace, w.ACCESS_ALLOWED_ACE.ptr).contents;
-        // (Allowed, writing in it too.)
-        if (allowed.AceType !== 0 || !(allowed.Mask & 0x2)) continue;
-        if (w.EqualSid(ctypes.cast(allowed.addressOfField("SidStart"), w.PVOID), mine)) return true;
+        // (An entry that denies is laid out as one that allows.)
+        const entry = ctypes.cast(ace, w.ACCESS_ALLOWED_ACE.ptr).contents;
+        if (entry.AceType !== ACE_ALLOWS && entry.AceType !== ACE_DENIES) continue;
+        entries.push({
+          allows: entry.AceType === ACE_ALLOWS,
+          mask: entry.Mask,
+          sid: sidText(ctypes.cast(entry.addressOfField("SidStart"), w.PVOID)),
+        });
       }
-      return false;
+      return entries;
     } finally {
-      w.LocalFree(mine);
       w.LocalFree(sd);
     }
+  },
+
+  /**
+   * Whether `path`'s folder grants `sid` (itself, or inherited from the
+   * folder it's in).
+   *
+   * @param {string} path
+   * @param {string} sid
+   * @returns {boolean}
+   */
+  grants(path, sid) {
+    // (Allowed, writing in it too.)
+    return Boolean(this.entries(path)?.some((entry) => entry.allows && entry.mask & 0x2 && entry.sid === sid));
+  },
+
+  /**
+   * Whether the program whose SID is `sid` could read or write in `path`,
+   * a folder that isn't its own: whether its permissions allow one of the
+   * SIDs the program's token is checked against (RESTRICTING, a logon
+   * session's, its own) before they deny its own. The user's own folders
+   * allow none of them. Permissions that can't be read count as allowing.
+   *
+   * @param {string} path
+   * @param {string} sid
+   * @returns {boolean}
+   */
+  reaches(path, sid) {
+    const entries = this.entries(path);
+    if (!entries) return true;
+    for (const entry of entries) {
+      if ((entry.mask & READ_OR_WRITE) === 0) continue;
+      if (!entry.allows) {
+        if (entry.sid === sid) return false;
+      } else if (entry.sid === sid || RESTRICTING.includes(entry.sid) || entry.sid.startsWith(LOGON_SESSION)) {
+        return true;
+      }
+    }
+    return false;
+  },
+
+  /**
+   * `path` (the profile's folder) kept from the program whose SID is
+   * `sid`: nothing done where it can't reach it (reaches: the user's own
+   * folder, where a profile mostly is); where it could (a folder elsewhere,
+   * readable by Users; a folder it's in, granted the program), made to deny
+   * that SID everything, what's in it too. A folder in it that's the
+   * program's own, or granted it, says so itself, which counts before what
+   * it inherits. In a worker, as allow. Whether it's kept from it now: not
+   * on a drive without permissions (FAT's).
+   *
+   * @param {string} path
+   * @param {string} sid
+   * @returns {Promise<boolean>}
+   */
+  async keepOut(path, sid) {
+    if (!this.reaches(path, sid)) return true;
+    const error = await this.changed({ path, sid, access: FILE_ALL, deny: true });
+    if (error) console.error("Mosaic Browser: a folder not kept from a helper", path, error);
+    return !this.reaches(path, sid);
+  },
+
+  /**
+   * A folder's permissions changed in a worker (confine.worker.js: `change`
+   * is its message), one at a time: each reads them, adds to them and sets
+   * them, and two at once on one folder would lose one's. What went wrong
+   * ("": nothing).
+   *
+   * @param {{ path: string, sid: string, access: number, deny?: boolean }} change
+   * @returns {Promise<string>}
+   */
+  changed(change) {
+    const next = (this.changing ?? Promise.resolve()).then(async () => {
+      const worker = new ChromeWorker("chrome://mosaic/content/modules/confine.worker.js");
+      try {
+        return await new Promise((resolve) => {
+          worker.onmessage = (e) => resolve(e.data);
+          worker.onerror = (e) => {
+            e.preventDefault();
+            resolve(String(e.message));
+          };
+          worker.postMessage(change);
+        });
+      } finally {
+        worker.terminate();
+      }
+    });
+    this.changing = next.catch(() => {});
+    return next;
   },
 
   /**
@@ -612,7 +720,8 @@ export const Confine = {
    * (`sid`), to read and write in, what's in it too; once, if it isn't
    * already. Done in a worker (confine.worker.js), as a folder with much in
    * it takes a while: Windows gives what's in it the grant too. Whether it
-   * is now.
+   * is now, and the profile still kept from the program (keepOut: a folder
+   * the profile's in, granted, would grant the profile).
    *
    * @param {string} path
    * @param {string} sid
@@ -620,22 +729,11 @@ export const Confine = {
    */
   async allow(path, sid) {
     await IOUtils.makeDirectory(path, { ignoreExisting: true }).catch(() => {});
-    if (this.grants(path, sid)) return true;
-    const worker = new ChromeWorker("chrome://mosaic/content/modules/confine.worker.js");
-    try {
-      const error = await new Promise((resolve) => {
-        worker.onmessage = (e) => resolve(e.data);
-        worker.onerror = (e) => {
-          e.preventDefault();
-          resolve(String(e.message));
-        };
-        worker.postMessage({ path, sid, access: MODIFY });
-      });
+    if (!this.grants(path, sid)) {
+      const error = await this.changed({ path, sid, access: MODIFY });
       if (error) console.error("Mosaic Browser: a folder not allowed", path, error);
-    } finally {
-      worker.terminate();
     }
-    return this.grants(path, sid);
+    return this.grants(path, sid) && this.keepOut(Services.dirsvc.get("ProfD", Ci.nsIFile).path, sid);
   },
 
   /**
@@ -644,22 +742,25 @@ export const Confine = {
    * folder it's in (`programFolder`) readable; at low integrity, or
    * (`low` false) the browser's; and `environment`, environment(). Null
    * where it's started as before (turned off, or not Windows). Throws if it
-   * can't be made.
+   * can't be made, or the profile can't be kept from it (keepOut).
    *
    * @param {string} name
    * @param {object} options
    * @param {nsIFile} options.folder
    * @param {nsIFile} options.programFolder
    * @param {boolean} [options.low=true]
-   * @returns {{ token: string, close: Function, sid: string, environment:
-   *   Record<string, string> }|null}
-   * @throws {Error} if the token, or its folder, can't be made
+   * @returns {Promise<{ token: string, close: Function, sid: string, environment:
+   *   Record<string, string> }|null>}
+   * @throws {Error} if the token, or its folder, can't be made, or the
+   *   profile can't be kept from it
    */
-  prepare(name, { folder, programFolder, low = true }) {
+  async prepare(name, { folder, programFolder, low = true }) {
     if (!this.enabled) return null;
     const sid = this.sidFor(name);
     this.own(folder, sid, { low });
     this.readable(programFolder);
+    const profile = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
+    if (!(await this.keepOut(profile, sid))) throw new Error(`the profile can't be kept from it: ${profile}`);
     return { ...this.token(sid, { low }), sid, environment: this.environment(folder.path) };
   },
 
