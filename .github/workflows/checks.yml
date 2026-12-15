@@ -2,8 +2,14 @@
 # out as Prettier lays it out (npm run format:check), without the slips ESLint
 # looks for (npm run lint), and every script and module parsing, with every
 # name it uses there, and our preference file as Firefox reads it (npm run
-# check). Seconds each; none needs Firefox, only npm's packages. What they can't find is still the smoke test's (npm test),
-# which needs a build and is run by hand (BUILDING.md: Working on it).
+# check). Seconds each; none needs Firefox, only npm's packages. What they
+# can't find is still the smoke test's (npm test), which needs a build
+# (smoke-test.yml, and BUILDING.md: Working on it).
+#
+# Each is a result of its own on the pull request (format, lint, parse), so
+# one that fails says which at a glance; `checks` passes when all three
+# have, and is the one main's protection asks for (BUILDING.md: How a change
+# gets into main). Its name stays whatever the three become.
 name: Checks
 
 on:
@@ -21,9 +27,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
+  each:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      # (Each to its end: one that fails doesn't stop the others saying how they went.)
+      fail-fast: false
+      matrix:
+        include:
+          - name: format
+            what: Laid out as Prettier lays it out
+            script: format:check
+          - name: lint
+            what: None of the slips ESLint looks for
+            script: lint
+          - name: parse
+            what: Everything parses, every name is there
+            script: check
     steps:
       # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0.)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -33,9 +54,20 @@ jobs:
           cache: npm
       # (Exactly what package-lock.json lists.)
       - run: npm ci
-      - name: Laid out as Prettier lays it out
-        run: npm run format:check
-      - name: None of the slips ESLint looks for
-        run: npm run lint
-      - name: Everything parses, every name is there
-        run: npm run check
+      - name: ${{ matrix.what }}
+        run: npm run ${{ matrix.script }}
+
+  # (Always run, a failed one before it or not: a job that's skipped counts
+  # as passed where a check is required.)
+  checks:
+    needs: each
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All three passed
+        env:
+          RESULT: ${{ needs.each.result }}
+        run: |
+          echo "format, lint and parse together: $RESULT"
+          [ "$RESULT" = "success" ]

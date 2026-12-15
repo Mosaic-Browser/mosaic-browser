@@ -104,9 +104,10 @@ branch holds the built site.
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
-| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check` ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check`, each a result of its own (`format`, `lint`, `parse`), and `checks`, which passes when all three have ([Working on it](#working-on-it)). | yes |
 | `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm test`), for a pull request that changes `mosaic/`, `scripts/` or the packages, or started by hand. No merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
+| `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
@@ -429,7 +430,16 @@ The usual round:
    ```
 
    (`gh pr checks --watch` waits for the checks and says how they went.
-   Asked in the first seconds, it can say there are none yet: once more.)
+   Asked in the first seconds, it can say there are none yet: once more.
+   For a change to the browser it waits for the smoke test too, a quarter
+   of an hour; `gh pr checks --watch --required` waits only for the one
+   the merge needs.)
+
+   `--fill` makes the pull request's description of the commit's message.
+   Opened on GitHub's own page, or by `gh pr create` without it, the
+   description starts as `.github/pull_request_template.md`: what and why,
+   what was tried, what goes with it. Fill it in for anything that isn't
+   plain from the commit.
 
 Firefox keeps a compiled copy of our scripts in each profile, and a faster
 build doesn't change the version it checks that copy against. So that the
@@ -469,8 +479,10 @@ reporter off.
 main` of a new commit is refused. A change is a branch and a pull request:
 
 - **The checks must have passed** on the pull request's last commit: the
-  `checks` job of `.github/workflows/checks.yml` (`npm run format:check`,
-  `npm run lint`, `npm run check`). The smoke test isn't one of them: it's
+  `checks` job of `.github/workflows/checks.yml`, which passes when its
+  three have, each shown by itself on the pull request (`format`: `npm run
+  format:check`; `lint`: `npm run lint`; `parse`: `npm run check`). The
+  smoke test isn't one of them: it's
   run here, before the pull request (step 4). GitHub runs it too, for a
   pull request that changes the browser, and shows how it went beside the
   checks, but the merge doesn't wait for it ([On GitHub](#on-github)).
