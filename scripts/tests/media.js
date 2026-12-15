@@ -467,6 +467,32 @@ module.exports = [
      }`,
   ],
   [
+    'picture-in-picture: a window with no size yet (opened before its video had one) has no shape to keep, so the first fit is the video’s, a square one’s too; one with a size keeps it for the same shape, and is fitted to another',
+    `const { PipPlayer } = ChromeUtils.importESModule('chrome://mosaic/content/modules/PipPlayer.sys.mjs');
+     // (Stand-ins for the player's window: its size as it opened, and what Firefox's own fit was asked.)
+     const player = (outerWidth, outerHeight) => {
+       const fits = [];
+       const win = { outerWidth, outerHeight, resizeToVideo: (rect) => fits.push(rect.width + 'x' + rect.height) };
+       PipPlayer.keepSize(win);
+       return { win, fits };
+     };
+     const none = player(1, 1);
+     none.win.resizeToVideo({ width: 200, height: 200 });
+     expect(none.fits.join() === '200x200', 'a square video, not fitted into a window with no size: ' + none.fits);
+     none.win.resizeToVideo({ width: 400, height: 400 });
+     expect(none.fits.join() === '200x200', 'fitted to the same shape again: ' + none.fits);
+     none.win.resizeToVideo({ width: 320, height: 180 });
+     expect(none.fits.join() === '200x200,320x180', 'not fitted to another shape: ' + none.fits);
+     const wide = player(1, 1);
+     wide.win.resizeToVideo({ width: 320, height: 180 });
+     expect(wide.fits.join() === '320x180', 'a wide video, not fitted into a window with no size: ' + wide.fits);
+     const sized = player(320, 180);
+     sized.win.resizeToVideo({ width: 640, height: 360 });
+     expect(!sized.fits.length, 'a window with a size, fitted to the same shape: ' + sized.fits);
+     sized.win.resizeToVideo({ width: 300, height: 300 });
+     expect(sized.fits.join() === '300x300', 'a window with a size, not fitted to another shape: ' + sized.fits);`,
+  ],
+  [
     'medium: Full-screen notice: base domain only, and hold Esc under keyboard lock',
     `const tab = s.focusedTab();
      const doc = s.tooltipView.frame.contentDocument;
