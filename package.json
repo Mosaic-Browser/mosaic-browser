@@ -20,6 +20,7 @@
     "signing-keys": "node scripts/signing.js keys",
     "sign": "node scripts/signing.js",
     "test": "node scripts/test.js",
+    "unit": "node --test \"scripts/unit/*.test.js\"",
     "check": "node scripts/check.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
