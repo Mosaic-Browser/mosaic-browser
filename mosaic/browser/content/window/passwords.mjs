@@ -268,9 +268,7 @@ export const part = {
    *   buttons
    * @param {string} [about=""]
    * @param {{ x: number, y: number }} [at] where in the window
-   * @returns {Promise<{ choice: string, quiet: boolean, fields: object, files:
-   *   string[], look: string|null, chosen: string|null }|null>} quiet: its
-   *   checkbox ticked
+   * @returns {Promise<DialogAnswer|null>}
    */
   ask(model, about = "", at = { x: this.window.innerWidth / 2, y: 120 }) {
     return new Promise((resolve) => {
@@ -637,7 +635,7 @@ export const part = {
    * "always ask", the page keeps it so only while it's in front: the tab
    * shown, in this window, in front of every other.)
    *
-   * @param {object} tab the tab the page is in
+   * @param {MosaicTab} tab the tab the page is in
    * @param {string} channel
    * @param {Array} args
    * @returns {Promise<*>} the answer (answerPasswordsPageNow's)
@@ -663,7 +661,7 @@ export const part = {
    * kept, a password shown, one made up, the addresses and cards kept, or
    * something done ("passwords:act": passwordsPageAct). Null for anything else.
    *
-   * @param {object} tab the tab the page is in
+   * @param {MosaicTab} tab the tab the page is in
    * @param {string} channel
    * @param {Array} args [a, b]: what came with it
    * @returns {Promise<*>}
@@ -694,7 +692,7 @@ export const part = {
    * restoring a backup, importing a CSV file. Answers what the page shows
    * of it: why not (a sentence), or what came of it.
    *
-   * @param {object} tab the tab the page is in
+   * @param {MosaicTab} tab the tab the page is in
    * @param {string} type "unlock", "lock", "copy", "add", "remove",
    *   "back-up"...
    * @param {*} arg

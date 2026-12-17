@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Our interface's views in a browser window: each of its pages (the tab strip and toolbar, a pane's bar, the
@@ -36,14 +37,14 @@ export class UiView {
    * stacking order, see window.css); `onMessage(channel, args)`: what it
    * sends; `onInvoke(channel, args)`: what it asks, answered.
    *
-   * @param {object} shell the window's Shell
+   * @param {MosaicShell} shell
    * @param {string} name which view it is: 'shell', 'menu', 'sidebar'...
    * @param {string} file
    * @param {object} options
    * @param {string} options.layer
-   * @param {(channel: string, args: Array, view: UiView) => *}
+   * @param {(channel: string, args: *[], view: UiView) => *}
    *   options.onMessage
-   * @param {((channel: string, args: Array, view: UiView) => *)|null}
+   * @param {((channel: string, args: *[], view: UiView) => *)|null}
    *   [options.onInvoke=null]
    * @param {boolean} [options.full=false] fills the window, shown from the
    *   start (the others start out of sight)
@@ -53,12 +54,14 @@ export class UiView {
     this.name = name;
     this.onMessage = onMessage;
     this.onInvoke = onInvoke;
-    this.deliver = null; // (the page's, once it's connected)
-    this.queue = []; // what was sent before it was
+    /** @type {((channel: string, args: *[]) => void)|null} the page's, once it's connected */
+    this.deliver = null;
+    /** @type {[string, *[]][]} what was sent before it was */
+    this.queue = [];
     this.visible = false;
     this.bounds = { x: 0, y: 0, width: 0, height: 0 };
     const doc = shell.document;
-    this.frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
+    this.frame = /** @type {ViewFrame} */ (doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe"));
     this.frame.className = `pb-view pb-${name}`;
     this.frame.setAttribute("data-layer", layer);
     this.frame.setAttribute("tabindex", "-1");
@@ -79,7 +82,7 @@ export class UiView {
       this.frame.contentWindow.docShell.windowDraggingAllowed = true;
     } catch {}
     this.webContents = {
-      send: (channel, ...args) => this.send(channel, args),
+      send: (/** @type {string} */ channel, /** @type {*[]} */ ...args) => this.send(channel, args),
       focus: () => this.focus(),
       isFocused: () => this.isFocused(),
       isDestroyed: () => !this.frame.isConnected,
@@ -107,7 +110,7 @@ export class UiView {
    * @param {boolean} [options.once=false]
    */
   onLoad(fn, { once = false } = {}) {
-    const listener = (event) => {
+    const listener = (/** @type {Event} */ event) => {
       if (event.target !== this.frame.contentDocument) return;
       if (once) this.frame.removeEventListener("load", listener, true);
       fn();
@@ -118,7 +121,7 @@ export class UiView {
   /**
    * The page's bridge has connected (each time it loads).
    *
-   * @param {(channel: string, args: Array) => void} deliver gives the page a
+   * @param {(channel: string, args: *[]) => void} deliver gives the page a
    *   message; what was sent before now goes through it, in order
    */
   connected(deliver) {
@@ -133,7 +136,7 @@ export class UiView {
    * connected (or as its page goes), it's kept, and sent once it has.
    *
    * @param {string} channel
-   * @param {Array} args
+   * @param {*[]} args
    */
   send(channel, args) {
     const win = this.frame.contentWindow;
@@ -177,7 +180,7 @@ export class UiView {
   /**
    * Where the view is in the window, as setBounds put it (a copy).
    *
-   * @returns {{ x: number, y: number, width: number, height: number }}
+   * @returns {Rect}
    */
   getBounds() {
     return { ...this.bounds };
@@ -187,7 +190,7 @@ export class UiView {
    * Only what's in `rect` (in the window) showing of the view; all of it
    * for null. (Set after setBounds, which it's measured from.)
    *
-   * @param {{ x: number, y: number, width: number, height: number }|null} rect
+   * @param {Rect|null} rect
    * @returns {*} nothing callers use
    */
   setClip(rect) {
@@ -265,7 +268,7 @@ export class UiView {
    * A message from the page.
    *
    * @param {string} channel
-   * @param {Array} args
+   * @param {*[]} args
    * @returns {*} what the view's onMessage gave back; nothing if it threw
    */
   receive(channel, args) {
@@ -282,7 +285,7 @@ export class UiView {
    * `onInvoke`. Fails if the view has none.
    *
    * @param {string} channel
-   * @param {Array} args
+   * @param {*[]} args
    * @returns {Promise<*>}
    */
   async answer(channel, args) {
@@ -305,14 +308,15 @@ export class UiView {
  * window.Mosaic.connect): for one of the window's views, or for one of our
  * pages in a tab. Anything else gets nothing.
  *
- * @param {object} shell the window's Shell
- * @returns {(pageWindow: Window, deliver: Function) => object|null} connect:
+ * @param {MosaicShell} shell
+ * @returns {(pageWindow: Window, deliver: (channel: string, args: *[]) =>
+ *   void) => ViewPort|null} connect:
  *   gives the page's bridge its port ({ send, invoke }), or null
  */
 export function connector(shell) {
   return function connect(pageWindow, deliver) {
     try {
-      const frame = pageWindow.browsingContext?.embedderElement;
+      const frame = /** @type {ViewFrame} */ (pageWindow.browsingContext?.embedderElement);
       if (!frame) return null;
       const href = String(pageWindow.location.href);
       if (!href.startsWith(UI)) return null;
@@ -321,8 +325,9 @@ export function connector(shell) {
       if (view && view.frame === frame && view.shell === shell) {
         view.connected(deliver);
         return {
-          send: (channel, args) => Promise.resolve().then(() => view.receive(channel, copyFor(globalThis, args))),
-          invoke: (channel, args) =>
+          send: (/** @type {string} */ channel, /** @type {*[]} */ args) =>
+            Promise.resolve().then(() => view.receive(channel, copyFor(globalThis, args))),
+          invoke: (/** @type {string} */ channel, /** @type {*[]} */ args) =>
             Promise.resolve()
               .then(() => view.answer(channel, copyFor(globalThis, args)))
               .then((value) => copyFor(pageWindow, value ?? null)),
@@ -332,8 +337,9 @@ export function connector(shell) {
       const page = shell.ownPageConnected(frame, pageWindow, href, deliver);
       if (!page) return null;
       return {
-        send: (channel, args) => Promise.resolve().then(() => page.receive(channel, copyFor(globalThis, args))),
-        invoke: (channel, args) =>
+        send: (/** @type {string} */ channel, /** @type {*[]} */ args) =>
+          Promise.resolve().then(() => page.receive(channel, copyFor(globalThis, args))),
+        invoke: (/** @type {string} */ channel, /** @type {*[]} */ args) =>
           Promise.resolve()
             .then(() => page.answer(channel, copyFor(globalThis, args)))
             .then((value) => copyFor(pageWindow, value ?? null)),

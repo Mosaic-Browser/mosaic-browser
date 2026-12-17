@@ -640,7 +640,7 @@ export const part = {
    * was dropped.
    *
    * @param {object} source the other window's Shell
-   * @param {object} tab the tab, as `source` has it
+   * @param {MosaicTab} tab the tab, as `source` has it
    * @param {object} where as placeTab's
    */
   adoptTabFrom(source, tab, where) {
@@ -667,7 +667,7 @@ export const part = {
    * split made again here as it was.
    *
    * @param {object} source the other window's Shell
-   * @param {object} group the split's entry there
+   * @param {MosaicGroup} group the split's entry there
    * @param {string|null} beforeGroupId the entry it goes in front of; null: at
    *   the strip's end
    * @param {string|null} [tabGroup=null] the id of the tab group it goes into,
@@ -743,7 +743,7 @@ export const part = {
    * (frozen, as its page goes with it, by a window that doesn't know it is),
    * and kept from hibernating again as it goes.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   wakeToMove(tab) {
     this.wakeTab?.(tab);
@@ -769,7 +769,7 @@ export const part = {
   /**
    * A tab (of this window: just recorded) put at `where`.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} where { kind: "pane", paneId, beforeTabId } or { kind:
    *   "strip", beforeGroupId, pinned, tabGroup }
    */
@@ -885,7 +885,7 @@ export const part = {
    * if there's none), pinned entries kept first and Firefox's order of the tabs
    * made to follow.
    *
-   * @param {object} group
+   * @param {MosaicGroup} group
    * @param {string|null} beforeGroupId
    */
   insertGroup(group, beforeGroupId) {

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Hints for buttons (ui/tooltips.js asks for them; ui/tooltip.* draws them),
@@ -25,7 +26,7 @@ const KEY_AT = "\ue000"; // where a sentence's key goes, as it's split around it
  * no wider than nothing: the notice is told from a hint by it.)
  *
  * @param {string} id the message's
- * @param {object|undefined} args what the message takes, but its key
+ * @param {object} [args] what the message takes, but its key
  * @returns {string[]}
  */
 function aroundKey(id, args) {
@@ -36,16 +37,18 @@ function aroundKey(id, args) {
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
    * Something in one of our views (`sender`) wants its hint shown; `rect` is
    * where it is in that view.
    *
-   * @param {object} sender the view (UiView)
+   * @param {UiView} sender the view (UiView)
    * @param {string} text
    * @param {string} keys its shortcut, shown beside the text; '' for none
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    */
   showTip(sender, text, keys, rect) {
     keys = keyLabel(keys);
@@ -64,7 +67,7 @@ export const part = {
    * (`pointer`: the page took the pointer, hiding it; how to get it back.
    * `keyboardLock`: the page gets Esc, so it has to be held, as in Firefox.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} [options]
    * @param {boolean} [options.pointer=false]
    * @param {boolean} [options.keyboardLock=false]
@@ -93,7 +96,7 @@ export const part = {
     this.tip = {
       sender: null,
       notice: true,
-      kind: pointer ? "pointer" : "fullscreen",
+      kind: /** @type {"pointer"|"fullscreen"} */ (pointer ? "pointer" : "fullscreen"),
       until: Date.now() + timeout,
       below: true,
     };
@@ -113,7 +116,7 @@ export const part = {
   showNotice(text) {
     if (this.fullscreenNoticeHeld()) return;
     this.window.clearTimeout(this.noticeTimer);
-    this.tip = { sender: null, notice: true, kind: "message", below: true };
+    this.tip = { sender: null, notice: true, kind: /** @type {"message"} */ ("message"), below: true };
     this.tooltipView.webContents.send("tip:show", String(text).slice(0, 300), "", true);
     this.noticeTimer = this.window.setTimeout(() => {
       this.hideFullscreenNotice({ ended: true });
@@ -173,7 +176,7 @@ export const part = {
    * `sender`: only if it's that view's hint that's up. (Not the full-screen
    * notice in its time, a menu opening say: `force` for that.)
    *
-   * @param {object|null} [sender=null] a view (UiView); null: whoever's hint it
+   * @param {UiView|null} [sender=null] null: whoever's hint it
    *   is
    * @param {object} [options]
    * @param {boolean} [options.force=false]

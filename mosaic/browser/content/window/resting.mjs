@@ -38,7 +38,7 @@ const VOLUME_TIP_FOR = 1200; // ms the volume's hint stays after the wheel's las
 /**
  * A message to every frame of a tab's page (MosaicPageChild).
  *
- * @param {object} tab
+ * @param {MosaicTab} tab
  * @param {string} name the message's name ('MosaicPage:Freeze',
  *   'MosaicPage:Volume')
  * @param {object} data
@@ -149,7 +149,7 @@ export const part = {
    * asks before it's left (unsaved work), or one kept loaded (by an
    * extension, say).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   keptAwake(tab) {
@@ -169,7 +169,7 @@ export const part = {
    * Whether `tab` shows now: in a pane of the entry in front, as the layout
    * last placed them.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   isShown(tab) {
@@ -181,7 +181,7 @@ export const part = {
    * sleeping tab isn't, though it's still loading: `awoken`, till it rests
    * again.)
    *
-   * @param {object|null|undefined} tab none: false
+   * @param {MosaicTab|null|undefined} tab none: false
    * @returns {boolean}
    */
   holdsRest(tab) {
@@ -198,7 +198,7 @@ export const part = {
    * 'sleep'), held so till it's woken; a picture of it taken first, for
    * its cover.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} depth 'hibernate' or 'sleep'
    */
   async restHere(tab, depth) {
@@ -221,7 +221,7 @@ export const part = {
    * Whether a tab showing can sleep: Firefox's selected tab can't, so
    * another of the window's, with a page, stands in for it a moment.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   canSleepHere(tab) {
@@ -233,7 +233,7 @@ export const part = {
    * goes to sleep: one with a page, a loaded one for choice; null if there's
    * none.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {Element|null} Firefox's tab
    */
   standIn(tab) {
@@ -276,7 +276,7 @@ export const part = {
    * A held tab's page, showing in `panel`: blurred, under its card (its
    * picture, a sleeping one's, behind it); or the card gone, it awake.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {Element} panel its page's panel (Firefox's)
    */
   coverRest(tab, panel) {
@@ -322,7 +322,7 @@ export const part = {
   /**
    * A held tab woken (its card's button, or its menu): shown as it was.
    *
-   * @param {object|undefined} tab none, or one gone since: nothing happens
+   * @param {MosaicTab|undefined} tab none, or one gone since: nothing happens
    */
   wakeHeld(tab) {
     if (!tab || !this.tabs.has(tab.id)) return;
@@ -338,7 +338,7 @@ export const part = {
    * a moment after (trimTab), and once more later. Not one showing (unless
    * `here`), hibernating or asleep already, or kept awake (keptAwake).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} options
    * @param {boolean} [options.here=false] though it's showing (restHere)
    */
@@ -360,7 +360,7 @@ export const part = {
    * (Not a private or Tor tab's: frozen only, its memory not sent to Windows'
    * page file on disk.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean} whether it went
    */
   trimTab(tab) {
@@ -379,7 +379,7 @@ export const part = {
   /**
    * (Firefox only discards a page from a page process: not one of ours.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   canSleep(tab) {
@@ -393,7 +393,7 @@ export const part = {
    * a page only just loaded may not be there yet: it's asked for first, and
    * the tab sleeps once it's in.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} options
    * @param {boolean} [options.here=false] though it's showing (restHere)
    */
@@ -447,7 +447,7 @@ export const part = {
    * Brings `tab` back: a hibernating page unfrozen; a sleeping one loads
    * again once it's shown, or now (`load`, from its menu).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} options
    * @param {boolean} [options.load=false] a sleeping one loads now, not once
    *   it's shown
@@ -519,7 +519,7 @@ export const part = {
    *   else: nothing happens
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   icon's place in `view`
-   * @param {object} view the view the icon is in (the strip's, or a pane bar's)
+   * @param {UiView} view the view the icon is in (the strip's, or a pane bar's)
    */
   stepVolume(subject, steps, rect, view) {
     const tabs = this.menuTabs(subject);
@@ -539,7 +539,7 @@ export const part = {
    * Each frame of the tab's page plays its sound at the tab's volume (frames
    * that come later ask for it as they start: MosaicPageParent).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   applyVolume(tab) {
     if (this.asleep(tab)) return;

@@ -239,7 +239,7 @@ export const part = {
    *
    * @param {{ groupId?: string, tabId?: string }} subject
    * @param {{ x: number, y: number }} point
-   * @param {object} [view=this.shellView] the view that asked
+   * @param {UiView} [view=this.shellView] the view that asked
    */
   openTabMenu(subject, point, view = this.shellView) {
     const model = this.tabMenuModel(subject);
@@ -495,7 +495,7 @@ export const part = {
    * Where `tab`'s page is in the window (its panel's box); no size if it has
    * none.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {{ x: number, y: number, width: number, height: number }}
    */
   boundsOfPage(tab) {
@@ -507,7 +507,7 @@ export const part = {
   /**
    * Right-clicking one of our address fields (the window's, or a pane bar's).
    *
-   * @param {object} view the view the fields are in: the strip and toolbar's,
+   * @param {UiView} view the view the fields are in: the strip and toolbar's,
    *   or a pane bar's
    */
   watchFieldMenus(view) {
@@ -618,7 +618,7 @@ export const part = {
    * An entry's tab group for its menu: { in: its group ({ name, color }) or
    * null, others: the groups of its workspace it can go into }.
    *
-   * @param {object} group the entry
+   * @param {MosaicGroup} group the entry
    * @returns {{ in: object|null, others: object[] }} each of the others { id,
    *   name, color }
    */
@@ -639,7 +639,7 @@ export const part = {
    * bar's button would: long enough, big enough, with sound), or has one
    * there now; null if neither.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {{ on: boolean }|null}
    */
   pictureInPictureOf(tab) {
@@ -659,7 +659,7 @@ export const part = {
    * (Ctrl+Shift+]) does: one in picture-in-picture, or playing, or else
    * the longest.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   togglePictureInPicture(tab) {
     const browser = tab.gtab.linkedBrowser;
@@ -970,7 +970,7 @@ export const part = {
    * with the window's other entries, for a saved session; `keep(tab)`:
    * whether a tab's saved.)
    *
-   * @param {object} group the split's entry
+   * @param {MosaicGroup} group the split's entry
    * @param {Map<number, number>} [sandboxes=new Map()] a sandbox's
    *   userContextId to its number; added to
    * @param {(tab: object) => boolean} [keep] by default, every tab
@@ -1091,7 +1091,7 @@ export const part = {
    * controls; a search for what's selected; the page or a link pinned to the
    * sidebar.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} context Firefox's nsContextMenu for the menu
    * @param {object} params what the menu was for, as openPageMenu made it
    *   (linkURL, srcURL, selectionText...)
@@ -1251,7 +1251,7 @@ export const part = {
    * front, with the site's own sign-ins, the keyboard staying in the
    * sidebar unless it's shown.
    *
-   * @param {object} tab the page's
+   * @param {MosaicTab} tab the page's
    * @param {string} url
    * @param {string} where 'background' or 'foreground'
    */

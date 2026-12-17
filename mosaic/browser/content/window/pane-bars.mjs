@@ -210,7 +210,7 @@ export const part = {
    * `tab`'s pane's bar out for BAR_FLASH (its page gone to another site),
    * then as the pointer has it.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   flashBarOf(tab) {
     const pane = this.geometry?.panes.find((p) => p.tabId === tab.id);

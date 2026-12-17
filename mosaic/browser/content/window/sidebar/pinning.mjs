@@ -93,7 +93,7 @@ export const part = {
    * doesn't keep): then the tab closes, and the site's page shows as it is
    * there (or loads, signed in as the browser is).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   moveTabToSidebar(tab) {
     if (!this.sidebarOn()) return undefined;

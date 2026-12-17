@@ -43,7 +43,7 @@ export const part = {
    * redirect or its script took it there: its title and icon are its own
    * to set). { host, pinned (the pinned one's site), elsewhere }.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {{ host: string, pinned: string, elsewhere: boolean }}
    */
   sidebarSiteWhere(tab) {
@@ -147,7 +147,7 @@ export const part = {
    * another browser).
    *
    * @param {object} site
-   * @param {object|null} tab ours for its tab, if it has one
+   * @param {MosaicTab|null} tab ours for its tab, if it has one
    * @returns {string} an address to draw it from, or ''
    */
   sidebarSiteIcon(site, tab) {

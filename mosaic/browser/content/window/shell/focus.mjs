@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell: where the keyboard is. Given to a view, to the page, or to
@@ -12,6 +13,8 @@ const { BrowserUIUtils } = ChromeUtils.importESModule("resource:///modules/Brows
 /**
  * Focus, a part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Focus ----------------------------------------------------------------
@@ -54,7 +57,9 @@ export const part = {
     if (card) return void card.focus();
     // (Held resting: its card's Wake up button.)
     const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
-    const wake = this.holdsRest?.(tab) && panel?.querySelector(":scope > .pb-rest-cover .pb-rest-wake");
+    const wake = /** @type {HTMLElement|null|false} */ (
+      this.holdsRest?.(tab) && panel?.querySelector(":scope > .pb-rest-cover .pb-rest-wake")
+    );
     if (wake) return void wake.focus();
     const browser = tab.gtab.linkedBrowser;
     if (!browser) return;
@@ -79,7 +84,7 @@ export const part = {
    * about:home, about:privatebrowsing), or an about:blank that's just that
    * (blankIsEmpty).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   isNewTabPage(tab) {
@@ -98,7 +103,7 @@ export const part = {
    * which it can write into, nor of a site (as Firefox tells, showing the
    * address then).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   blankIsEmpty(tab) {
@@ -134,7 +139,7 @@ export const part = {
    * What's typed or pasted on `tab`'s new tab page, other than in a field of
    * its own, carries on in the address bar; if `tab`'s the one in front.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} text '': nothing happens
    */
   typeInAddress(tab, text) {

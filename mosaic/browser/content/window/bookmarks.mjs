@@ -64,7 +64,7 @@ export const part = {
    * The star (or Ctrl+D) for `tab`'s page: bookmarked, if it wasn't, and
    * what it's called and where it goes asked, under `point` (the star's).
    *
-   * @param {object|null} [tab=this.focusedTab()] a tab of the window's; null:
+   * @param {MosaicTab|null} [tab=this.focusedTab()] a tab of the window's; null:
    *   nothing's done
    * @param {{ x: number, y: number }|null} [point=null] in the window; null:
    *   near its top, in the middle

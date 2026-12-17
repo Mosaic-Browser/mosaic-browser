@@ -216,7 +216,7 @@ export const part = {
    * motion, or null for none (and one already going goes on, if the same
    * panes are coming).
    *
-   * @param {object} group the entry showing
+   * @param {MosaicGroup} group the entry showing
    * @param {object[]} panes each { id, tabId, rect }
    * @param {Element|null} full the browser in full screen, if one is
    *   (fullscreenBrowser): no motion then
@@ -381,7 +381,7 @@ export const part = {
    * A pane's page, where it goes now (pageBounds), moved and cut to what
    * shows of the pane while it's in motion.
    *
-   * @param {object} tab the tab showing in it
+   * @param {MosaicTab} tab the tab showing in it
    * @param {object} pane as the layout has it ({ id, rect, ... })
    * @param {number} inset px in from the pane's rect on every side (a split's
    *   outline)
@@ -587,7 +587,7 @@ export const part = {
    * rounded the same), less `cut` at a top corner (the sidebar's button in
    * a split: ../sidebar/place.mjs, sidebarNotchCut); at `opacity`.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {{ x: number, y: number, width: number, height: number }} rect
    * @param {number} radius px
    * @param {{ x: number, y: number, width: number, height: number }|null}
@@ -650,7 +650,7 @@ export const part = {
    * `tab`'s page out of sight, and no longer drawing (the selected tab's aside:
    * that's for Firefox's tab switcher).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   hidePage(tab) {
     const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
@@ -740,7 +740,7 @@ export const part = {
    * Whether pane `paneId` of `group` can be split `dir` ('row', 'column')
    * with every pane its MIN_PANE in the window.
    *
-   * @param {object} group
+   * @param {MosaicGroup} group
    * @param {string} paneId
    * @param {string} dir
    * @returns {boolean}

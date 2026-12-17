@@ -352,7 +352,7 @@ export const part = {
    * site and kind of link (Firefox's open-protocol-handler permission, which
    * it then keeps). `done()` once it's answered, or gone.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} args the dialog's arguments, as Firefox gives them
    *   (handler, principal, canPersistPermission, outArgs)
    * @param {Function} done
@@ -495,7 +495,7 @@ export const part = {
    * A question gone without being answered here (its page went, or Firefox
    * took it back).
    *
-   * @param {object} tab the tab it waits in
+   * @param {MosaicTab} tab the tab it waits in
    * @param {object} ask the question (takeQuestion's or askToOpen's)
    */
   dropAsk(tab, ask) {

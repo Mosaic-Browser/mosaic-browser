@@ -92,7 +92,7 @@ export const part = {
    * the row's own drop (ui/tab-drag.js) to ask for (dropLinkOn). The row
    * says where; this alone can read the drag.
    *
-   * @param {object} view the UiView
+   * @param {UiView} view the UiView
    */
   watchLinkRow(view) {
     view.onLoad(() => {
@@ -459,7 +459,7 @@ export const part = {
    * a new tab there, in front, in the sandbox it was dragged out of (none:
    * the pane's, or the window's new tabs').
    *
-   * @param {object} view
+   * @param {UiView} view
    * @param {*} rawTarget
    */
   dropLinkOn(view, rawTarget) {

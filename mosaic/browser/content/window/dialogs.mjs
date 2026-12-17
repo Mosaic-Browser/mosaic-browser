@@ -191,7 +191,7 @@ export const part = {
    * always } (`always`: it waits for the tab to show, rather than being
    * answered at once while it doesn't), or null if it's been answered already.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} type the common dialog's promptType ('alert', 'confirmEx',
    *   'promptUserAndPass'...)
    * @param {(name: string) => *} get one of the dialog's arguments (undefined
@@ -219,7 +219,7 @@ export const part = {
    * (OK, or no), as is one told not to show more; from the second on, it can
    * be told so (until another page loads: onNavigated).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} type 'alert', 'alertCheck', 'confirm', 'confirmCheck' or
    *   'prompt'
    * @param {(name: string) => *} get one of the dialog's arguments
@@ -294,7 +294,7 @@ export const part = {
    * a picture from another site can't ask: Firefox's
    * network.auth.subresource-http-auth-allow, branding prefs.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} type 'promptUserAndPass', or 'promptPassword' (a password
    *   only)
    * @param {(name: string) => *} get one of the dialog's arguments
@@ -357,7 +357,7 @@ export const part = {
    * Esc) keeps it. With "Don't ask again on (site)", from then on its pages
    * asking to be stayed on are just left (undone from the site menu).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {(answers: object) => void} done
    * @returns {{ always: boolean, model: Function, answer: Function }|null}
    *   null: left without asking, as its site was told to be
@@ -438,7 +438,7 @@ export const part = {
   /**
    * Whether `tab`'s page is showing (in the entry in front, in any pane).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   tabShowing(tab) {
@@ -454,7 +454,7 @@ export const part = {
    * comes up over its page while the tab is showing. Going on to another
    * page, or closing the tab, answers whatever's waiting: no.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} dialog as dialogFor makes them
    * @returns {object} `dialog`, given an id
    */
@@ -530,7 +530,7 @@ export const part = {
   /**
    * (`aborted`: Firefox took it back, its page or frame gone; nothing to answer.)
    *
-   * @param {object|null|undefined} tab the dialog's tab, if it's still there
+   * @param {MosaicTab|null|undefined} tab the dialog's tab, if it's still there
    * @param {object} dialog
    * @param {object|null} result { button, quiet, fields, choice }; null: no
    * @param {object} [options]
@@ -552,7 +552,7 @@ export const part = {
   /**
    * Everything waiting in `tab` is answered: no.
    *
-   * @param {object|null|undefined} tab
+   * @param {MosaicTab|null|undefined} tab
    */
   dropDialogs(tab) {
     const waiting = tab?.dialogs ?? [];

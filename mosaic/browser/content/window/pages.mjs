@@ -153,8 +153,7 @@ export const part = {
    * @param {string} href the page's address
    * @param {(channel: string, args: Array) => void} deliver the page's end:
    *   what's sent to it
-   * @returns {object|null} the page ({ href, window, tab, shell, send, receive,
-   *   answer }); null if `browser` isn't a tab's here
+   * @returns {MosaicPage|null} null if `browser` isn't a tab's here
    */
   ownPageConnected(browser, pageWindow, href, deliver) {
     const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
@@ -207,7 +206,7 @@ export const part = {
    * it's loaded; if not (a tab not loaded yet, restored as the browser
    * started, or asleep), once it is (ownPageConnected), the latest asked.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} url the page's address, without what follows # or ?
    * @param {string} channel
    * @param {...*} args
@@ -222,7 +221,7 @@ export const part = {
    * and passed on to what it's for. Anything that isn't that page's to say is
    * left.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} page ownPageConnected's
    * @param {string} channel
    * @param {Array} args
@@ -277,7 +276,7 @@ export const part = {
    * `fn` once Firefox is done with the tab's load that was stopped (or that
    * failed), which would otherwise stop the next as it winds down.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {Function} fn not called if the tab has gone by then
    * @returns {*} nothing meant
    */
@@ -312,7 +311,7 @@ export const part = {
    * while the user always wants secure connections: the warning page, which
    * can go on over http. (Called as Firefox's page arrives: onNavigated.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} doc the address of Firefox's page
    * @returns {Promise<void>|undefined} nothing meant
    */
@@ -349,7 +348,7 @@ export const part = {
    * the warning page in its place, saying whose lists say so: Google's
    * (SafeBrowsing.sys.mjs), credited as Google asks, and only those.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} doc the address of Firefox's blocked page
    * @param {string} url the address that was stopped
    */
@@ -373,7 +372,7 @@ export const part = {
   /**
    * Our `page` in place of Firefox's in `tab`, its history entry and all.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} page its address
    */
   putInPlace(tab, page) {
@@ -400,7 +399,7 @@ export const part = {
    * new private tab with Tor; this one back where it was before (the page
    * with the link on it), or gone if it was nowhere.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   openOnionWithTor(tab) {
     const url = this.failedUrlOf(tab);
@@ -416,7 +415,7 @@ export const part = {
    * The address that failed (or was stopped) in `tab`, shown in its place:
    * as it was noted, or as the page in its place says (a tab brought back).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string} "" if there's none
    */
   failedUrlOf(tab) {
@@ -431,7 +430,7 @@ export const part = {
   /**
    * Reload: a page that failed (or was stopped) is tried again where it was.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   reloadTab(tab) {
     const browser = tab?.gtab.linkedBrowser;
@@ -452,7 +451,7 @@ export const part = {
    * without https: Firefox's HTTPS-Only lets it be had over http, for now).
    * Or, for Google's lists, Google's advisory, in a new tab.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} type "back", "proceed" or "advisory"
    * @returns {*} nothing meant
    */
@@ -498,7 +497,7 @@ export const part = {
    * downloads' lists, and what the extensions, Passwords and welcome pages ask.
    * Null for anything that isn't that page's to ask.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} page ownPageConnected's
    * @param {string} channel
    * @param {Array} args
@@ -593,7 +592,7 @@ export const part = {
   /**
    * What the new tab page sends.
    *
-   * @param {object} tab the tab the page is in
+   * @param {MosaicTab} tab the tab the page is in
    * @param {string} type "shortcut-save", "split-open", "type"...
    * @param {Array} args what came with it
    * @returns {*} nothing the page is given
@@ -778,7 +777,7 @@ export const part = {
    * page from it in a new window ("open-window", Shift+click), in `tab`'s
    * sandbox, as openFromPage.
    *
-   * @param {object} tab the tab the history page is in
+   * @param {MosaicTab} tab the tab the history page is in
    * @param {string} type "remove", "clear" or "open-window"
    * @param {*} arg the addresses to remove (string[]), or the one to open
    * @returns {Promise<void>|undefined} for "remove", once they're out

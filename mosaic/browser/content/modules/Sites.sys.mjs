@@ -1016,7 +1016,7 @@ export const Sites = {
    * The saved sandboxes that are for a site (those there still are).
    *
    * @param {string} shownSite the site, or a host of it as shown
-   * @returns {object[]} as Sandboxes.kept()
+   * @returns {ReturnType<typeof import("./Sandboxes.sys.mjs").Sandboxes.kept>}
    */
   keptFor(shownSite) {
     const ids = this.keptSites()[baseOf(shownSite)]?.ids ?? [];

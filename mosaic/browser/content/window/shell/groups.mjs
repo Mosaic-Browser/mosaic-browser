@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell: the strip's entries (groups), each a tab or a split of
@@ -10,6 +11,8 @@ import { Layout, Mosaic } from "../common.mjs";
 /**
  * The strip's entries, a part of a window's Shell: its methods, added to the
  * Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Groups ---------------------------------------------------------------
@@ -53,9 +56,9 @@ export const part = {
    *
    * @param {string} tabId
    * @param {string} [workspace=this.activeWorkspace] a workspace's id
-   * @returns {object} a new entry for the tab ({ id, layout, workspace }), not
-   *   yet among the window's
+   * @returns {MosaicGroup} a new entry for the tab, not yet among the window's
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   newGroup(tabId, workspace = this.activeWorkspace) {
     return { id: `g${Mosaic.ids.group++}`, layout: new Layout(tabId), workspace };
   },
@@ -66,8 +69,9 @@ export const part = {
    * one's stash, say), all of them, till it shows them again.
    *
    * @param {string} [workspace=this.activeWorkspace] a workspace's id
-   * @returns {object[]}
+   * @returns {MosaicGroup[]}
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   stripGroups(workspace = this.activeWorkspace) {
     return this.groups.filter(
       (g) =>
@@ -82,7 +86,7 @@ export const part = {
    *
    * @param {string} tabId the tab it's for
    * @param {string|null} [afterGroupId=null]
-   * @returns {object} the new entry
+   * @returns {MosaicGroup} the new entry
    */
   addGroup(tabId, afterGroupId = null) {
     const after = afterGroupId && this.groups.find((g) => g.id === afterGroupId);
@@ -111,7 +115,7 @@ export const part = {
    * front, the one beside it in its workspace's strip is now (the next, else
    * the one before; none, if it was the last there).
    *
-   * @param {object} group
+   * @param {MosaicGroup} group
    */
   removeGroup(group) {
     if (this.preview?.groupId === group.id) this.hidePreview?.();
@@ -129,7 +133,7 @@ export const part = {
   /**
    * The entry in front; null if there's none.
    *
-   * @returns {object|null}
+   * @returns {MosaicGroup|null}
    */
   activeGroup() {
     return this.groups.find((g) => g.id === this.activeGroupId) ?? null;
@@ -139,7 +143,7 @@ export const part = {
    * The entry tab `tabId` is in; null if it's in none.
    *
    * @param {string} tabId
-   * @returns {object|null}
+   * @returns {MosaicGroup|null}
    */
   groupForTab(tabId) {
     return this.groups.find((g) => g.layout.paneForTab(tabId)) ?? null;
@@ -150,7 +154,7 @@ export const part = {
    * null if there's no such pane.
    *
    * @param {string} paneId
-   * @returns {{ group: object, pane: object }|null}
+   * @returns {{ group: MosaicGroup, pane: Pane }|null}
    */
   findPane(paneId) {
     for (const group of this.groups) {
@@ -192,7 +196,7 @@ export const part = {
    * A split that's down to one pane goes back to plain tabs: the pane's
    * active tab keeps the group's place in the strip and its other tabs follow.
    *
-   * @param {object} group
+   * @param {MosaicGroup} group
    */
   unsplitIfSingle(group) {
     if (group.layout.isSplit) return;

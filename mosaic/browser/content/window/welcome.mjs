@@ -76,7 +76,7 @@ export const part = {
   /**
    * Whether `tab` has nothing in it yet (no page, no history).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   blankTab(tab) {
@@ -93,7 +93,7 @@ export const part = {
    * Whether `tab` shows the welcome page, or will (restored as the browser
    * starts, and not loaded yet: what it's to load).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   showsWelcome(tab) {
@@ -177,7 +177,7 @@ export const part = {
    * something done ('welcome:act': welcomePageAct), or how the security level's
    * asked ('welcome:security'). Null for anything else.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} channel
    * @param {Array} args what came with it, three at most
    * @returns {Promise<*>}
@@ -218,7 +218,7 @@ export const part = {
    * `close`, its tab closed, unless it's the window's only one), the tour
    * finished; or finished with Settings in its place.
    *
-   * @param {object} tab the welcome page's
+   * @param {MosaicTab} tab the welcome page's
    * @param {string} type 'security', 'pick-passwords-file', 'open', 'done' or
    *   'settings'
    * @param {*} arg a level's id or null ('security'); which page ('open'); {

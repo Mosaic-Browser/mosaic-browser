@@ -45,8 +45,8 @@ export const part = {
   /**
    * The tab an address bar is for: the window's (the tab in front) or a pane bar's.
    *
-   * @param {object} view the strip's view, or a pane bar's (UiView)
-   * @returns {object|null} null if it's neither's
+   * @param {UiView} view the strip's view, or a pane bar's
+   * @returns {MosaicTab|null} null if it's neither's
    */
   tabForView(view) {
     if (view === this.shellView) return this.focusedTab();
@@ -60,7 +60,7 @@ export const part = {
    * (or a private window's), as Firefox's own prompts and pop-up blocker
    * keep them for it.
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @returns {{ userContextId: number, privateBrowsingId: number }}
    */
   attrsOf(tab) {
@@ -71,7 +71,7 @@ export const part = {
    * The site button at the start of an address bar opens a menu about the
    * page: how safe its connection is, and what it's allowed.
    *
-   * @param {object} view the view the address bar is in (UiView)
+   * @param {UiView} view the view the address bar is in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in that view
    */
@@ -344,7 +344,7 @@ export const part = {
   /**
    * How many ads and trackers the shields stopped on the tab's page.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {number}
    */
   blockedOn(tab) {
@@ -355,7 +355,7 @@ export const part = {
    * Whether an element can be blocked on the tab's page: a site's, with
    * shields up there.
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @returns {boolean}
    */
   canBlockElement(tab) {
@@ -369,7 +369,7 @@ export const part = {
    * (its frame in the page chosen to start with, if it's not the page
    * itself), `fromMenu`, the element right-clicked chosen to start with.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} [options]
    * @param {BrowsingContext|null} [options.frame=null]
    * @param {boolean} [options.fromMenu=false]
@@ -440,7 +440,7 @@ export const part = {
    * `tab.popupsLetThrough`: those, for the page
    * showing; onNavigated starts it again.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {{ length: number }} how many of the page's pop-ups are blocked
    *   still
    */
@@ -458,7 +458,7 @@ export const part = {
    * a menu of the pop-ups Firefox blocked on its tab's page, to open one, or to
    * allow the site's from now on. Nothing if none is blocked still.
    *
-   * @param {object} view the view the address bar is in (UiView)
+   * @param {UiView} view the view the address bar is in
    * @param {{ x: number, y: number, width: number, height: number }} rect
    */
   async openBlockedPopups(view, rect) {

@@ -77,7 +77,7 @@ export const part = {
    * `text` looked for in a tab's page and its frames (each searches itself:
    * MosaicPageChild.findAll), within TAB_WAIT: what had answered by then.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} text
    * @param {number} list how many matches to tell of, at most
    * @returns {Promise<{ total: number, more: boolean, matches: object[] }>}

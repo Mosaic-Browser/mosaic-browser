@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell: the messages from our pages. What the strip and toolbar's
@@ -31,6 +32,8 @@ const POPUP_CHANNELS = new Set([
 /**
  * Messages from our views, a part of a window's Shell: its methods, added to
  * the Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Messages from our pages ----------------------------------------------

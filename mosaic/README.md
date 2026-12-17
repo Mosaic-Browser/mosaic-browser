@@ -84,7 +84,7 @@ Where things are (more in [What's where](#whats-where)):
 | `patches/` | Our six patches to Firefox: four to its installer, one to its launcher of programs (Subprocess: a token to start Tor and Transmission with, Confine.sys.mjs), one to its picture-in-picture (no window icon set in a headless browser, where setting it writes past the window's memory) (put on by `npm run sync` and `npm run patches`) |
 | `build/` | The mozconfigs: `artifact` (the one we use), `dev` |
 | `tools/` | `branding.ps1`, which makes `branding/` from the logo |
-| `types/` | For the type checker alone (`npm run types`), never in the browser: what Firefox's types leave out, and how Passwords is put together |
+| `types/` | For the type checker alone (`npm run types`), never in the browser: what Firefox's types leave out, how Passwords is put together, and what a window's tabs, entries and the rest are |
 
 ## What Mosaic Browser is
 

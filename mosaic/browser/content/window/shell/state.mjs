@@ -32,7 +32,7 @@ export const part = {
    * Whether the UI shows a tab as loading. Our own pages are there at once,
    * so they never do.
    *
-   * @param {object|undefined} tab none: false
+   * @param {MosaicTab|undefined} tab none: false
    * @returns {boolean}
    */
   showsLoading(tab) {
@@ -44,7 +44,7 @@ export const part = {
    * Whether `tab` is asleep: Firefox has no page loaded in it (discarded, or
    * brought back and not yet shown).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   asleep(tab) {
@@ -55,7 +55,7 @@ export const part = {
    * (A new tab page is "New tab", whatever Firefox calls it while it loads:
    * its address, or its own name for an empty tab.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string} its title; its address, if it has none
    */
   titleOf(tab) {
@@ -87,7 +87,7 @@ export const part = {
    * (Our own pages say theirs, a picture in the page: they're in this
    * process, so it's read from them; or, asleep, from the page's file.)
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string|null} its icon's address; null: none
    */
   faviconOf(tab) {
@@ -138,7 +138,7 @@ export const part = {
    * sandbox, and its buttons' state (pop-ups blocked, the bookmark star, reader
    * view, translation).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {object} { url, site, security, blockedPopups, canGoBack,
    *   canGoForward, zoom, loading, sandbox, bookmarked, reader, translate }
    */
@@ -168,7 +168,7 @@ export const part = {
   /**
    * One entry in the tab strip.
    *
-   * @param {object} group
+   * @param {MosaicGroup} group
    * @returns {object} { id, tabId, active, pinned, title, url, favicon, ... };
    *   `split`: a split's map and titles, null for a lone tab
    */
@@ -215,7 +215,7 @@ export const part = {
    * What a pane's bar shows: its tabs, which is showing and whether the
    * bar's pinned, and the address bar's state for the tab in front.
    *
-   * @param {object} group
+   * @param {MosaicGroup} group
    * @param {object} pane
    * @returns {object} { focused, sticky, tabs, nav, ... }
    */

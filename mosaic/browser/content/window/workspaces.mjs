@@ -266,7 +266,7 @@ export const part = {
    * The strip's switcher: each one (the one in front ticked, how many tabs
    * each has); making one, renaming and deleting the one in front.
    *
-   * @param {object} view the strip's (UiView)
+   * @param {UiView} view the strip's
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   switcher's, in that view
    */

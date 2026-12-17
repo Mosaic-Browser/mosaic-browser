@@ -26,7 +26,7 @@ export const part = {
    * The sandbox `tab` is in, as the UI shows it ({ number, color, private,
    * tor }); null for none.
    *
-   * @param {object|null|undefined} tab
+   * @param {MosaicTab|null|undefined} tab
    * @returns {{ number: number, color: string, private: boolean, tor: boolean
    *   }|null}
    */
@@ -41,7 +41,7 @@ export const part = {
    * What a sandboxed copy of `tab` opens: its page's address (one that
    * failed, the address that did), or the new tab page.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string}
    */
   sandboxAddress(tab) {
@@ -59,7 +59,7 @@ export const part = {
    * page once Tor's connected; `into`: in that sandbox (a private or
    * sandbox window's: onTabOpen).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} options
    * @param {boolean} [options.isPrivate=false]
    * @param {boolean} [options.tor=false]
@@ -148,7 +148,7 @@ export const part = {
    * sandbox, not a new one (a saved sandbox of the page's site:
    * ../kept-sandboxes.mjs).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {object} options
    * @param {boolean} [options.isPrivate=false]
    * @param {boolean} [options.tor=false]
@@ -187,7 +187,7 @@ export const part = {
    * @param {boolean} [options.kept=false]
    * @param {boolean} [options.fromPage=false] loaded as a page would load it
    *   (pagePrincipal), not as one typed
-   * @returns {object|undefined} the new tab; from a pop-up, the one in the
+   * @returns {MosaicTab|undefined} the new tab; from a pop-up, the one in the
    *   browser's window in front, or nothing with no such window
    */
   openPrivately(url, { tor = false, kept = false, fromPage = false } = {}) {
@@ -204,7 +204,7 @@ export const part = {
    * it opened too), and its page loaded again over it: a site that turned
    * away the last one's exit, say.
    *
-   * @param {object|null|undefined} tab none, or not a Tor tab: nothing happens
+   * @param {MosaicTab|null|undefined} tab none, or not a Tor tab: nothing happens
    */
   newTorCircuit(tab) {
     if (!tab || !Mosaic.tor.newCircuit(tab.gtab.userContextId)) return;
@@ -422,7 +422,7 @@ export const part = {
    * first, and kept if the user stays). Its history stays with its sandbox.
    * A link from another app opened signed out, trusted after all.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   async unsandboxTab(tab) {
     if (!this.sandboxOf(tab) && !this.keptOf?.(tab)) return;

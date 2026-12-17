@@ -15,7 +15,8 @@
  * artifacts/types/mosaic.d.ts: which file each of our modules is, for what
  * gets one by its address (ChromeUtils.importESModule, defineESModuleGetters);
  * and MosaicShell, a window's Shell with every part's methods, which are
- * added to it as it runs (window/shell.mjs: PARTS).
+ * added to it as it runs (window/shell.mjs: PARTS), and what they keep on it
+ * (mosaic/types/window.d.ts).
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -73,9 +74,22 @@ ${files.map((file) => ['chrome://mosaic/content', 'resource://mosaic'].map((at) 
 }
 
 declare global {
-  type MosaicShell = import("chrome://mosaic/content/window/shell.mjs").Shell${shellParts()
-    .map((part) => ` &\n    (${typeOf(`window/${part}.mjs`)})["part"]`)
-    .join('')};
+  type ShellOwn = import("chrome://mosaic/content/window/shell.mjs").Shell;
+  interface ShellParts {
+${shellParts()
+  .map((part) => `    "${part}": (${typeOf(`window/${part}.mjs`)})["part"];`)
+  .join('\n')}
+  }
+  type ShellPart<Name extends keyof ShellParts> = ShellParts[Name];
+  // (An interface, not the types joined by &: a part's methods ask it what's
+  // on this, and it asks the part for its methods. An interface can wait.)
+  interface MosaicShell
+    extends
+      ShellOwn,
+      ShellFields,
+${shellParts()
+  .map((part) => `      ShellPart<"${part}">`)
+  .join(',\n')} {}
 }
 `;
 }
