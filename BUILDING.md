@@ -1071,6 +1071,15 @@ now, are in `scripts/tests/`, a file for each feature):
   unlocked, a password is kept encrypted in memory, and a wrong password is
   refused even then; set to always ask, it unlocks for one use and locks
   again at once; the storage check finds nothing wrong
+- the recovery key: made on the Passwords page given the primary password,
+  shown once and not in the vault's file; locked, it unlocks the vault
+  however it's typed (a wrong one told so), and can set a new primary
+  password, after which the old one doesn't; replaced, removed, or dropped
+  by a new primary password, it unlocks nothing kept since, and the page
+  says so
+- the vault locking by itself: 5 minutes of the computer idle and 15 of the
+  browser unused unless set otherwise; a time chosen on the page taken up at
+  once, "never" never, one that makes no sense none
 
 ### On GitHub
 

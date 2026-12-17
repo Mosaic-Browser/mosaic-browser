@@ -839,6 +839,252 @@ module.exports = [
      }`,
   ],
   [
+    'the recovery key: made on the Passwords page given the primary password (a wrong one told so), shown once and nowhere in the file; locked, it unlocks the vault however it’s typed (a wrong one, and what isn’t one, told so), and then sets a new primary password, with which the old one stops working, and the key goes on',
+    `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
+     const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
+     const PRIMARY = 'a long primary password for the checks';
+     const NEXT = 'velvet-Quasar-plinth-81';
+     const SITE = 'https://recovery.example';
+     const dialog = () => s.menuView.frame.contentDocument;
+     const press = (label) => [...dialog().querySelectorAll('.dialog-button')].find((b) => b.textContent === label).click();
+     const fill = (values) => [...dialog().querySelectorAll('.dialog-field input')].forEach((input, i) => (input.value = values[i] ?? ''));
+     const asked = (about) => until(() => s.menu?.kind === 'ask' && s.menu.about === about);
+     const told = (about, said) => until(() => s.menu?.about === about && dialog().querySelector('.dialog-text')?.textContent.includes(said));
+     const refusal = (doing) => doing.then(() => '', (e) => e.message);
+     const kept = async () => (await Services.logins.searchLoginsAsync({ origin: SITE }))[0]?.password;
+     if ((await Vault.status()) === 'locked') await Vault.unlock(PRIMARY);
+     expect(Vault.unlocked && !(await Vault.ways()).recovery, 'no vault, or it has a recovery key already (the checks before)');
+     expect(!(await Passwords.add({ origin: SITE, username: 'rita', password: 'Kept-Through-It-7!' })), 'no sign-in to keep');
+     const tidy = async () => {
+       if (s.menu) s.closeMenu();
+       if (!Vault.unlocked) await Vault.unlock(PRIMARY).catch(() => Vault.unlock(NEXT));
+       if (!(await Vault.checkPassword(PRIMARY))) await Vault.changePassword(NEXT, PRIMARY);
+       if ((await Vault.ways()).recovery) await Vault.removeRecoveryKey(PRIMARY);
+       Vault.recoveryDropped = false;
+       for (const login of await Services.logins.searchLoginsAsync({ origin: SITE })) await Services.logins.removeLoginAsync(login);
+     };
+     let tab = null;
+     try {
+       s.openPasswordsPage('', 'settings');
+       tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/passwords.html') && t.page?.window.document.readyState === 'complete'));
+       const doc = tab.page.window.document;
+       const button = (label) => [...doc.querySelectorAll('#settings-cards button')].find((b) => b.textContent === label);
+       (await until(() => button('Make one'))).click();
+       await asked('recovery-new');
+       fill(['not it at all']);
+       press('Make one');
+       await told('recovery-new', 'the primary password');
+       expect(!(await Vault.ways()).recovery, 'made with a wrong primary password');
+       fill([PRIMARY]);
+       press('Make one');
+       const code = (await until(() => doc.querySelector('.shown-once .code'))).textContent;
+       expect(/^([A-Z2-9]{4}-){7}[A-Z2-9]{4}$/.test(code), 'not eight groups of four: ' + code.length + ' characters');
+       expect((await Vault.ways()).recovery, 'shown, but the vault has none');
+       const file = await IOUtils.readUTF8(Vault.path);
+       expect(!file.includes(code) && !file.includes(code.replaceAll('-', '')), 'the key is in the file');
+       button('Done').click();
+       await until(() => !doc.querySelector('.shown-once') && button('Make a new one'));
+       expect(!doc.body.textContent.includes(code), 'still shown, once done with');
+
+       // Locked: the page offers it.
+       await Vault.lock();
+       doc.defaultView.location.hash = '';
+       const use = await until(() => !doc.getElementById('locked').hidden && !doc.getElementById('use-recovery').hidden && doc.getElementById('use-recovery'));
+       use.click();
+       await asked('vault-recovery');
+       press('Unlock');
+       await told('vault-recovery', 'Type your recovery key');
+       fill(['not a key, with 0 and 1 in it']);
+       press('Unlock');
+       await told('vault-recovery', 'a recovery key');
+       fill(['ABCD-'.repeat(7) + 'ABCD']);
+       press('Unlock');
+       await told('vault-recovery', 'the recovery key');
+       expect(!Vault.unlocked, 'unlocked with a wrong key');
+       fill(['  ' + code.toLowerCase().replaceAll('-', ' ') + ' ']);
+       press('Unlock');
+       await asked('vault-reset');
+       expect(Vault.unlocked && (await kept()) === 'Kept-Through-It-7!', 'unlocked, but without what it kept');
+       press('Not now');
+       await until(() => !s.menu);
+       expect(await Vault.checkPassword(PRIMARY), 'the primary password changed, not asked to');
+
+       // Once more, with a new primary password.
+       await Vault.lock();
+       const unlocking = s.passwordsPageAct(tab, 'recovery');
+       await asked('vault-recovery');
+       fill([code]);
+       press('Unlock');
+       await asked('vault-reset');
+       fill(['Summer2024', 'Summer2024']);
+       press('Set it');
+       await told('vault-reset', 'Not strong enough');
+       fill([NEXT, NEXT]);
+       press('Set it');
+       expect((await unlocking) === true, 'not unlocked');
+       expect(!(await Vault.checkPassword(PRIMARY)) && (await Vault.checkPassword(NEXT)), 'the new primary password isn’t the one now');
+       await Vault.lock();
+       expect((await refusal(Vault.unlock(PRIMARY))) && !Vault.unlocked, 'the forgotten password still unlocks it');
+       await Vault.unlockWithRecoveryKey(code);
+       expect(Vault.unlocked && (await kept()) === 'Kept-Through-It-7!', 'the recovery key stopped working, or what was kept is gone');
+     } finally {
+       await tidy();
+       if (tab) s.askToClose([tab]);
+     }`,
+  ],
+  [
+    'the recovery key, replaced, removed or dropped: a new one brings a new vault key, and the old one opens nothing kept since; removed, none unlocks it and the page doesn’t offer to; a new primary password stops it, and the Passwords page says so; unlocked, a wrong one is refused all the same',
+    `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
+     const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
+     const PRIMARY = 'a long primary password for the checks';
+     const NEXT = 'velvet-Quasar-plinth-81';
+     const SITE = 'https://recovery.example';
+     const dialog = () => s.menuView.frame.contentDocument;
+     const press = (label) => [...dialog().querySelectorAll('.dialog-button')].find((b) => b.textContent === label).click();
+     const fill = (values) => [...dialog().querySelectorAll('.dialog-field input')].forEach((input, i) => (input.value = values[i] ?? ''));
+     const asked = (about) => until(() => s.menu?.kind === 'ask' && s.menu.about === about);
+     const told = (about, said) => until(() => s.menu?.about === about && dialog().querySelector('.dialog-text')?.textContent.includes(said));
+     const refusal = (doing) => doing.then(() => '', (e) => e.message);
+     const kept = async () => (await Services.logins.searchLoginsAsync({ origin: SITE }))[0]?.password;
+     if ((await Vault.status()) === 'locked') await Vault.unlock(PRIMARY);
+     expect(Vault.unlocked && !(await Vault.ways()).recovery, 'no vault, or it has a recovery key already (the checks before)');
+     expect(!(await Passwords.add({ origin: SITE, username: 'rita', password: 'Kept-Through-It-7!' })), 'no sign-in to keep');
+     const tidy = async () => {
+       if (s.menu) s.closeMenu();
+       if (!Vault.unlocked) await Vault.unlock(PRIMARY).catch(() => Vault.unlock(NEXT));
+       if (!(await Vault.checkPassword(PRIMARY))) await Vault.changePassword(NEXT, PRIMARY);
+       if ((await Vault.ways()).recovery) await Vault.removeRecoveryKey(PRIMARY);
+       Vault.recoveryDropped = false;
+       for (const login of await Services.logins.searchLoginsAsync({ origin: SITE })) await Services.logins.removeLoginAsync(login);
+     };
+     try {
+       const first = await Vault.makeRecoveryKey(PRIMARY);
+       const old = JSON.parse(await IOUtils.readUTF8(Vault.path));
+       const wrong = 'ABCD-'.repeat(7) + 'ABCD';
+       expect((await refusal(Vault.unlockWithRecoveryKey(wrong))).includes('the recovery key') && Vault.unlocked, 'unlocked, a wrong one isn’t refused');
+       expect((await refusal(Vault.unlockWithRecoveryKey(first))) === '', 'unlocked, the right one is refused');
+
+       const second = await Vault.makeRecoveryKey(PRIMARY);
+       const now = JSON.parse(await IOUtils.readUTF8(Vault.path));
+       expect(second !== first && now.generation === old.generation + 1, 'the same key, or the vault’s not changed');
+       await Vault.lock();
+       expect((await refusal(Vault.unlockWithRecoveryKey(first))) && !Vault.unlocked, 'the one replaced still unlocks it');
+       // (The old key, from an old copy of the file: what it opens there is
+       // what was kept then, and none of what's kept now.)
+       const raw = await Vault.unwrap(old.keys.recovery, await Vault.recoveryKey(first, old.keys.recovery.salt), 'key recovery');
+       expect(raw, 'the old copy doesn’t open with the key it was made with');
+       const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+       const opens = async (file) => {
+         let count = 0;
+         for (const [name, sealed] of Object.entries(file.records)) if ((await Vault.open(key, sealed, 'record ' + name)) !== null) count++;
+         return count;
+       };
+       expect((await opens(now)) === 0, 'the old key opens what’s kept now');
+       expect((await opens(old)) === Object.keys(old.records).length, 'the old key doesn’t open its own copy');
+       await Vault.unlockWithRecoveryKey(second);
+       expect((await kept()) === 'Kept-Through-It-7!', 'what was kept is gone');
+
+       expect((await refusal(Vault.removeRecoveryKey(NEXT))) && (await Vault.ways()).recovery, 'removed with a wrong primary password');
+       await Vault.removeRecoveryKey(PRIMARY);
+       expect(!(await Vault.ways()).recovery && !Vault.recoveryDropped, 'not removed, or said to be lost');
+       await Vault.lock();
+       expect((await refusal(Vault.unlockWithRecoveryKey(second))).includes('no recovery key') && !Vault.unlocked, 'the one removed still unlocks it');
+       expect((await refusal(Vault.resetPassword(NEXT, second))).includes('no recovery key'), 'the one removed still sets a password');
+
+       await Vault.unlock(PRIMARY);
+       const third = await Vault.makeRecoveryKey(PRIMARY);
+       await Vault.changePassword(PRIMARY, NEXT);
+       expect(!(await Vault.ways()).recovery && Vault.recoveryDropped, 'a new primary password left it, or didn’t say');
+       await Vault.lock();
+       expect((await refusal(Vault.unlockWithRecoveryKey(third))) && !Vault.unlocked, 'it still unlocks it');
+       await Vault.unlock(NEXT);
+       s.openPasswordsPage('', 'settings');
+       const tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/passwords.html') && t.page?.window.document.readyState === 'complete'));
+       await until(() => tab.page.window.document.getElementById('settings-cards').textContent.includes('the recovery key you had no longer works'));
+       s.askToClose([tab]);
+     } finally {
+       await tidy();
+     }`,
+  ],
+  [
+    'the vault locks by itself: after 5 minutes of the computer idle and 15 of the browser unused, unless set otherwise; the times chosen on the Passwords page are taken up at once; “never” is never; a time that makes no sense is none',
+    `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
+     const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
+     const PRIMARY = 'a long primary password for the checks';
+     const SETTINGS = ['passwords.autoLock', 'passwords.browserLock'];
+     const store = Store.instance;
+     const was = SETTINGS.map((name) => store.getSetting(name, undefined));
+     const unlocked = async () => {
+       if (!Vault.unlocked) await Vault.unlock(PRIMARY);
+       return Vault.unlocked;
+     };
+     // (The browser unused for that many minutes, as the vault sees it: it looks every few seconds.)
+     const unusedFor = (minutes) => (Vault.lastUsed = Date.now() - minutes * 60 * 1000 - 1000);
+     expect(await unlocked(), 'no vault (the checks before)');
+     let tab = null;
+     try {
+       for (const name of SETTINGS) store.setSetting(name, undefined);
+       expect(Vault.autoLockMinutes() === 5 && Vault.browserLockMinutes() === 15, 'unless set: ' + Vault.autoLockMinutes() + ', ' + Vault.browserLockMinutes());
+       // (The computer may really be idle, as one of GitHub's is: 4 hours is more
+       // than it'll have been, so it's only this that says so.)
+       Vault.setAutoLockMinutes(240);
+       await unlocked();
+       s.openPasswordsPage('', 'settings');
+       tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/passwords.html') && t.page?.window.document.readyState === 'complete'));
+       const choose = async (label, minutes) => {
+         const doc = tab.page.window.document;
+         const select = await until(() => [...doc.querySelectorAll('#settings-cards select')].find((one) => one.getAttribute('aria-label') === label));
+         expect([...select.options].some((o) => o.value === String(minutes)), label + ': no choice of ' + minutes);
+         select.value = String(minutes);
+         select.dispatchEvent(new doc.defaultView.Event('change'));
+       };
+       const IDLE = 'Lock when the computer\\'s idle for';
+       const UNUSED = 'Lock when you haven\\'t used the browser for';
+
+       // The computer idle: Firefox's idle service asked for that long, and
+       // the vault locked as it says so.
+       await choose(IDLE, 0);
+       await until(() => Vault.autoLockMinutes() === 0 && !Vault.idle);
+       expect(Vault.unlocked, 'locked, set never to');
+       await choose(IDLE, 240);
+       await until(() => Vault.autoLockMinutes() === 240 && Vault.idle?.seconds === 240 * 60);
+       Vault.idle.observe(null, 'active', '');
+       await wait(100);
+       expect(Vault.unlocked, 'locked as the computer was used again');
+       Vault.idle.observe(null, 'idle', '');
+       await until(() => !Vault.unlocked);
+       expect(!Vault.idle && !Vault.lockedTimer, 'still watching, once locked');
+       await unlocked();
+       expect(Vault.idle?.seconds === 240 * 60, 'unlocked again, not watching for that long: ' + Vault.idle?.seconds);
+
+       // The browser unused.
+       await choose(UNUSED, 5);
+       await until(() => Vault.browserLockMinutes() === 5);
+       unusedFor(4);
+       await wait(3500);
+       expect(Vault.unlocked, 'locked after 4 minutes, set to 5');
+       unusedFor(5);
+       await until(() => !Vault.unlocked, 8000);
+       await unlocked();
+       await choose(UNUSED, 0);
+       await until(() => Vault.browserLockMinutes() === 0);
+       unusedFor(600);
+       await wait(3500);
+       expect(Vault.unlocked, 'locked, set never to');
+
+       for (const [given, taken] of [[-3, 0], [2.6, 3], ['soon', 0], ['7', 7]]) {
+         Vault.setAutoLockMinutes(given);
+         Vault.setBrowserLockMinutes(given);
+         expect(Vault.autoLockMinutes() === taken && Vault.browserLockMinutes() === taken, given + ' taken as ' + Vault.autoLockMinutes() + ', ' + Vault.browserLockMinutes());
+       }
+     } finally {
+       SETTINGS.forEach((name, i) => store.setSetting(name, was[i]));
+       await unlocked();
+       Vault.watchForLocking();
+       if (tab) s.askToClose([tab]);
+     }`,
+  ],
+  [
     'private tabs keep nothing typed in them: a sign-in page open in one',
     `const url = '` +
       SIGN_IN +
