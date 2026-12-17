@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * One browser window:
@@ -78,16 +79,23 @@ export class Shell {
     this.activeWorkspace = this.workspaces[0].id;
     /** @type {string|null} */
     this.activeGroupId = null;
+    /** @type {Map<string, PaneBar>} */
     this.bars = new Map(); // pane id -> pane bar
+    /** @type {Rect|null} */
     this.area = null;
     this.toolbarProgress = 1; // 1 = toolbar fully shown, 0 = folded away
     this.toolbarTarget = 1;
+    /** @type {ToolbarMotion|null} */
     this.toolbarMotion = null;
+    /** @type {PaneMotion|null} */
     this.paneMotion = null; // panes coming in, uncovered or leaving (paneMotionFor)
+    /** @type {PlacedPanes|null} */
     this.placed = null; // the panes as the last layout placed them, to move from
+    /** @type {LeavingPane|null} */
     this.leavingPane = null; // a pane leaving, as the layout's made without it (leavePane)
     this.motionTimer = null; // steps the motions if the UI's frames stop
     this.motionStepped = 0;
+    /** @type {{ panes: ComputedPane[], dividers: Divider[] }} */
     this.geometry = { panes: [], dividers: [] };
     this.paletteOpen = false;
     this.focusedAt = Date.now();
@@ -98,6 +106,7 @@ export class Shell {
     this.withMica = false; // (its acrylic, and what Windows draws for it, held back meanwhile)
     this.backdrop = null;
     this.arrival = null; // (what a window opened for a drag out of another takes: startShell)
+    /** @type {"private"|"tor"|"sandbox"|null} */
     this.kind = null; // "private" or "sandbox": what its new tabs are in (becomeKind, newTabSandbox)
     this.windowSandbox = 0; // a private (or Tor) window's sandbox, its new tabs' (newTabSandbox)
     this.selecting = false; // (we're choosing Firefox's selected tab: not news to us)
@@ -210,7 +219,7 @@ export class Shell {
     // for something dragged out of another takes it (waited for, if it waits
     // for Firefox's own start: still unseen).
     await new Promise((resolve) => {
-      const onLoad = (event) => {
+      const onLoad = (/** @type {Event} */ event) => {
         if (event.target !== this.document) return;
         window.removeEventListener("load", onLoad);
         window.setTimeout(resolve, 0);
@@ -274,12 +283,13 @@ export class Shell {
    * if nothing needs drawing).
    *
    * @param {number} [atLatest=PAINT_AT_LATEST] ms
+   * @returns {Promise<void>}
    */
   nextPaint(atLatest = PAINT_AT_LATEST) {
     const { window } = this;
     return new Promise((resolve) => {
       let since = Infinity;
-      const done = (event) => {
+      const done = (/** @type {*} */ event) => {
         if (event && !(event.transactionId > since)) return;
         window.removeEventListener("MozAfterPaint", done);
         window.clearTimeout(timer);
@@ -309,13 +319,14 @@ export class Shell {
     const titlebar = this.window.CustomTitlebar;
     if (!titlebar?.allowedBy) return;
     const allowedBy = titlebar.allowedBy.bind(titlebar);
-    titlebar.allowedBy = (condition, allow) => allowedBy(condition, condition === "non-popup" || allow);
+    titlebar.allowedBy = (/** @type {string} */ condition, /** @type {boolean} */ allow) =>
+      allowedBy(condition, condition === "non-popup" || allow);
     allowedBy("non-popup", true);
   }
 
   /** Our stylesheet for the window's own document (window.css), added to it. */
   addStyle() {
-    const link = this.document.createElementNS("http://www.w3.org/1999/xhtml", "link");
+    const link = /** @type {HTMLLinkElement} */ (this.document.createElementNS("http://www.w3.org/1999/xhtml", "link"));
     link.rel = "stylesheet";
     link.href = "chrome://mosaic/content/window/window.css";
     this.document.head.appendChild(link);
@@ -340,7 +351,12 @@ export class Shell {
     this.previewHideTimer = null;
     this.menu = null;
     this.prompt = null;
-    const view = (name, file, layer, extra = {}) =>
+    const view = (
+      /** @type {string} */ name,
+      /** @type {string} */ file,
+      /** @type {string} */ layer,
+      /** @type {object} */ extra = {},
+    ) =>
       new UiView(this, name, file, {
         layer,
         onMessage: (channel, args, v) => this.handleViewMessage(v, channel, args),
@@ -352,10 +368,10 @@ export class Shell {
     this.snapView = view("snap", "snap.html", "snap");
     this.suggestView = view("suggest", "suggest.html", "suggest");
     this.menuView = view("menu", "menu.html", "menu", {
-      onInvoke: (channel, args) => this.answerMenu?.(channel, args) ?? null,
+      onInvoke: (/** @type {string} */ channel, /** @type {*[]} */ args) => this.answerMenu?.(channel, args) ?? null,
     });
     this.overlay = view("overlay", "overlay.html", "overlay", {
-      onInvoke: (channel, args) => this.answerOverlay(channel, args),
+      onInvoke: (/** @type {string} */ channel, /** @type {*[]} */ args) => this.answerOverlay(channel, args),
     });
     this.tooltipView = view("tooltip", "tooltip.html", "tooltip");
   }

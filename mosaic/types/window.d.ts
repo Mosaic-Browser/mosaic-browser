@@ -12,6 +12,11 @@ type Rect = import("chrome://mosaic/content/modules/core/layout.sys.mjs").Rect;
 type Pane = import("chrome://mosaic/content/modules/core/layout.sys.mjs").Pane;
 type MenuItem = import("chrome://mosaic/content/modules/core/context-menu.sys.mjs").MenuItem;
 type UiView = import("chrome://mosaic/content/window/views.mjs").UiView;
+type ComputedPane = import("chrome://mosaic/content/modules/core/layout.sys.mjs").ComputedPane;
+type Divider = import("chrome://mosaic/content/modules/core/layout.sys.mjs").Divider;
+
+/** How far, in px. */
+type Offset = { x: number; y: number };
 
 /** One of Firefox's tabs: its element in Firefox's own (hidden) tab strip. */
 type FirefoxTab = XULElement & {
@@ -33,6 +38,8 @@ type FirefoxTab = XULElement & {
   pbSidebarSite?: string;
   /** Ours: a link's peek. */
   pbPeek?: any;
+  /** Its window, as Firefox's elements say it. */
+  readonly documentGlobal: Window;
 };
 
 /** A tab's <browser>. */
@@ -48,6 +55,11 @@ type FirefoxBrowser = TabBrowser & {
   /** The dialogs of its page; on a tab's only. */
   readonly tabDialogBox?: any;
   docShellIsActive: boolean;
+  /** Whether its page draws. */
+  readonly renderLayers: boolean;
+  readonly hasBeforeUnload: boolean;
+  /** What's typed for it, or what it was opened to load, till it's there. */
+  userTypedValue: string | null;
   /** Firefox's FullZoom: a zoom of its own, not its site's. */
   tabHasCustomZoom?: boolean;
   fixupAndLoadURIString(url: string, options: { triggeringPrincipal: nsIPrincipal; loadFlags?: number }): void;
@@ -69,12 +81,53 @@ type NewTabOptions = {
   triggeringPrincipal?: nsIPrincipal;
   policyContainer?: any;
   allowThirdPartyFixup?: boolean;
+  openerBrowser?: FirefoxBrowser | null;
+  relatedToCurrent?: boolean;
+  /** What its TabOpen event says. */
+  eventDetail?: TabOpenDetail;
+};
+
+/** What a TabOpen event says of the tab. */
+type TabOpenDetail = {
+  /** Firefox's tab in another window that it takes the page of. */
+  adoptedTab?: FirefoxTab;
+  /** Ours: left ordinary on purpose in a private or sandbox window (sandboxes.mjs: takeOwnTabs). */
+  pbKeptOrdinary?: boolean;
+};
+
+/** What Firefox tells of its tabs' pages as they load (addTabsProgressListener). */
+type TabsListener = {
+  onLocationChange?(
+    browser: FirefoxBrowser,
+    webProgress: nsIWebProgress | null,
+    request: nsIRequest | null,
+    location: nsIURI,
+    flags: number,
+  ): void;
+  onStateChange?(
+    browser: FirefoxBrowser,
+    webProgress: nsIWebProgress | null,
+    request: nsIRequest | null,
+    flags: number,
+    status: number,
+  ): void;
+  onSecurityChange?(): void;
+};
+
+/** A page that crashed ("oop-browser-crashed"), heard in its window. */
+type CrashEvent = Event & { readonly originalTarget: FirefoxBrowser; readonly isTopFrame: boolean };
+
+/** Firefox's own of links from other apps and pages into a window (window.browserDOMWindow). */
+type LinkOpener = {
+  openURI(uri: nsIURI | null, info: any, where: any, flags: number, ...rest: any[]): BrowsingContext | null;
+  /** Ours: those from other apps taken (sandboxes.mjs: takeExternalLinks). */
+  pbExternalLinks?: boolean;
 };
 
 /** The window's gBrowser, as far as our code goes into it. */
 interface FirefoxTabs {
   readonly tabs: FirefoxTab[];
-  readonly tabContainer: XULElement;
+  readonly tabContainer: XULElement & { readonly emptyTabTitle: string };
   readonly tabpanels: XULElement;
   readonly tabbox: XULElement;
   readonly selectedBrowser: FirefoxBrowser;
@@ -96,6 +149,17 @@ interface FirefoxTabs {
   ): void;
   /** Firefox's for a page's <browser>; none for anything else. */
   getTabForBrowser(browser: any): FirefoxTab | undefined;
+  removeTabs(tabs: FirefoxTab[], options?: { animate?: boolean; skipPermitUnload?: boolean }): void;
+  /** Pages with unsaved work asked; true: the user stays. */
+  runBeforeUnloadForTabs(tabs: FirefoxTab[]): Promise<boolean>;
+  /** Its page put out of memory; whether it was. */
+  discardBrowser(tab: FirefoxTab, ...rest: any[]): boolean;
+  insertBrowser(tab: FirefoxTab): void;
+  getIcon(tab: FirefoxTab): string | null;
+  addTabsProgressListener(listener: TabsListener): void;
+  removeTabsProgressListener(listener: TabsListener): void;
+  /** Ours: its addTab is ours (sandboxes.mjs: takeOwnTabs). */
+  pbOwnTabs?: boolean;
   hideTab(tab: FirefoxTab): void;
   showTab(tab: FirefoxTab): void;
   [unused: `_${string}`]: any;
@@ -109,6 +173,10 @@ type MosaicWindow = Window & {
   readonly FullZoom: any;
   readonly ZoomManager: { getZoomForBrowser(browser: FirefoxBrowser): number };
   readonly SessionStore: any;
+  readonly FullScreen: any;
+  readonly PointerlockFsWarning?: any;
+  readonly browserDOMWindow: (LinkOpener & { wrappedJSObject?: LinkOpener }) | null;
+  WindowIsClosing?(): boolean;
   openLinkIn(url: string, where: string, params: { triggeringPrincipal: nsIPrincipal; userContextId?: number }): void;
   openTrustedLinkIn(url: string, where: string, params?: { userContextId?: number }): void;
   OpenBrowserWindow?(options?: { private?: boolean }): MosaicWindow;
@@ -148,6 +216,19 @@ interface MosaicTab {
   failedUrl?: string | null;
   failedCode?: string | null;
   failedThreat?: string | null;
+  /** How its page's load ended (Firefox's status), for one that failed. */
+  failStatus?: number;
+  /** Asleep in sight, under its card (resting.mjs). */
+  held?: boolean;
+  /** It's a link's peek (peek.mjs). */
+  peek?: any;
+  /** Its page's dialogs so far, and whether the user wants no more (dialogs.mjs). */
+  dialogCount?: number;
+  dialogsBlocked?: boolean;
+  /** Its page's pop-ups let through, for now (permissions.mjs). */
+  popupsLetThrough?: any;
+  /** The site it was last at. */
+  lastSite?: string;
 }
 
 /** Our page in a tab, connected (pages.mjs: ownPageConnected). */
@@ -208,6 +289,10 @@ interface MosaicTabGroup {
 /** A link's peek: a page in a card over another (peek.mjs). */
 interface MosaicPeek {
   tab: MosaicTab;
+  /** The id of the tab whose page it's over. */
+  host: string;
+  /** Over the whole split, not the one pane. */
+  whole: boolean;
   [field: string]: any;
 }
 
@@ -247,6 +332,101 @@ interface MosaicTip {
   until?: number;
 }
 
+/** A pane's bar in a split (pane-bars.mjs: ensureBar). */
+interface PaneBar {
+  view: UiView;
+  /** Out, and pinned so. */
+  shown: boolean;
+  sticky: boolean;
+  /** How far it pushes its page down, in px. */
+  offset: number;
+  hideTimer: number | null;
+  animation: number | null;
+  hangTimer: number | null;
+  [field: string]: any;
+}
+
+/** A pane on its way out (closing.mjs: leavePane). */
+interface LeavingPane {
+  gtab: FirefoxTab;
+  paneId: string;
+  /** Where it was, and its page. */
+  rect: Rect;
+  page: Rect;
+  bar: PaneBar | null;
+  /** Where its bar was. */
+  barWas?: Rect;
+  /** Which way it goes, and the toolbar's slide as it started (panes.mjs: paneMotionFor). */
+  slide?: Offset;
+  base?: number;
+}
+
+/** The toolbar folding away, or coming back (panes.mjs: foldToolbar). */
+interface ToolbarMotion {
+  from: number;
+  /** Date.now() */
+  start: number;
+  duration: number;
+  ease(t: number): number;
+}
+
+/** Panes coming, uncovered or going (panes.mjs: paneMotionFor). */
+interface PaneMotion {
+  /** Date.now() */
+  start: number;
+  duration: number;
+  ease(t: number): number;
+  /** 0 to 1 */
+  progress: number;
+  /** By id: one sliding in, or uncovered from what showed of it. */
+  panes: Map<string, { slide?: Offset; from?: Rect }>;
+  leaving: LeavingPane[];
+}
+
+/** The panes as the last layout placed them (panes.mjs: paneMotionFor). */
+interface PlacedPanes {
+  groupId: string;
+  area: Rect;
+  rects: Map<string, Rect>;
+}
+
+/** The sidebar's button at a split's corner (sidebar/place.mjs: sidebarNotch). */
+interface SidebarNotch {
+  side: "left" | "right";
+  paneId: string;
+  button: Rect;
+  size: number;
+  bend: number;
+  opacity: number;
+}
+
+/** What's kept of a window with Firefox's session (keeping.mjs: snapshot). */
+interface KeptWindow {
+  active: number;
+  workspaces: { id: string; name: string }[];
+  activeWorkspace: string;
+  tabGroups: MosaicTabGroup[];
+  groups: KeptGroup[];
+}
+
+/** An entry of it. */
+interface KeptGroup {
+  workspace: string;
+  pinned: boolean;
+  tabGroup: string | null;
+  name: string | null;
+  tree: import("chrome://mosaic/content/modules/core/layout.sys.mjs").Template;
+  focusedZone: number;
+  /** Its panes, by the tree's numbers; `active` is a place in `tabs`. */
+  zones: { tabs: KeptTab[]; active: number; sticky: boolean }[];
+}
+
+/** A tab of it: its place among Firefox's, and its address. */
+interface KeptTab {
+  at: number;
+  url: string;
+}
+
 /** What the Shell's parts keep on it, each made where it's first needed. */
 interface ShellFields {
   /** The entry in front (groups.mjs: activeGroupId). */
@@ -263,4 +443,31 @@ interface ShellFields {
   whereAsking?: Promise<any>;
   /** An extension's pop-up that's open (extensions.mjs). */
   extensionPopup?: any;
+  /** Given back to Firefox: it answers nothing more (window.mjs: abandon). */
+  abandoned?: boolean;
+  /** Told of the tabs' pages (firefox-tabs.mjs: hookTabbrowser). */
+  tabsListener?: TabsListener;
+  /** A tab being opened for the sidebar or a peek: not the strip's. */
+  sidebarOpening?: boolean;
+  /** The sidebar, in a window that has one (sidebar/sidebar.mjs: prepareSidebar). */
+  sidebar?: {
+    shown: boolean;
+    notch: { progress: number; motion: (ToolbarMotion & { from: number }) | null };
+    [field: string]: any;
+  };
+  stopSidebar?: () => void;
+  /** The window closing not to be kept for the next start (closing.mjs). */
+  forgetOnClose?: boolean;
+  /** Firefox's name for an empty tab (state.mjs: emptyTabTitle). */
+  firefoxEmptyTitle?: string | null;
+  /** Whose downloads the sidebar lists (state.mjs: sendState). */
+  downloadsShownScope?: number;
+  /** The window's own watches (window.mjs). */
+  sendWindowState?: (event?: Event) => void;
+  quitObserver?: { observe(): void };
+  localeObserver?: { observe(): void };
+  stopTorWatch?: () => boolean;
+  /** Firefox's full screen notices, as they were; and whether the page took the keyboard too. */
+  firefoxWarning?: { showFullScreen: any; showPointerLock: any; close: any };
+  fullscreenKeyboardLock?: boolean;
 }

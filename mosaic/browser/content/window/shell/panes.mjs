@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The pages laid out (applyLayout): where they go, under the toolbar or up
@@ -33,7 +34,7 @@ import {
  * pane it comes out of, or that takes its place).
  *
  * @param {{ x: number, y: number }} point
- * @param {{ x: number, y: number, width: number, height: number }} rect
+ * @param {Rect} rect
  * @returns {{ x: number, y: number }} px; one of them 0
  */
 function slideBetween(point, rect) {
@@ -47,6 +48,8 @@ function slideBetween(point, rect) {
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -57,7 +60,7 @@ export const part = {
    * takes at its side, beside the pages (its icons, and its panel if that's
    * pinned: ../sidebar/).
    *
-   * @returns {{ x: number, y: number, width: number, height: number }} px, in
+   * @returns {Rect} px, in
    *   the window
    */
   pageArea() {
@@ -134,6 +137,8 @@ export const part = {
    * going, the sidebar's corner bending in): each as far as it's got by now,
    * and everything placed there (slide). Panes that have left close, and the
    * steps stop once nothing's moving.
+   *
+   * @returns {void}
    */
   slideStep() {
     if (this.window.closed) return;
@@ -217,10 +222,10 @@ export const part = {
    * panes are coming).
    *
    * @param {MosaicGroup} group the entry showing
-   * @param {object[]} panes each { id, tabId, rect }
-   * @param {Element|null} full the browser in full screen, if one is
+   * @param {ComputedPane[]} panes
+   * @param {FirefoxBrowser|null} full the browser in full screen, if one is
    *   (fullscreenBrowser): no motion then
-   * @returns {object|null} { start, duration, ease, progress, panes, leaving }
+   * @returns {PaneMotion|null}
    */
   paneMotionFor(group, panes, full) {
     const before = this.placed;
@@ -236,13 +241,14 @@ export const part = {
     // Where each pane was, as if it had been in this area (the toolbar folds
     // or unfolds as a split starts or ends: the slide moves the pages for
     // that).
-    const from = (r) => ({
+    const from = (/** @type {Rect} */ r) => ({
       x: area.x + ((r.x - before.area.x) / before.area.width) * area.width,
       y: area.y + ((r.y - before.area.y) / before.area.height) * area.height,
       width: (r.width / before.area.width) * area.width,
       height: (r.height / before.area.height) * area.height,
     });
-    const centre = (r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+    const centre = (/** @type {Rect} */ r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+    /** @type {PaneMotion["panes"]} */
     const moving = new Map();
     for (const pane of panes) {
       const to = pane.rect;
@@ -267,6 +273,7 @@ export const part = {
     }
     // Leaving: away from the pane that takes most of its place (from where
     // that one was), as it would have come in from there.
+    /** @type {LeavingPane[]} */
     const leaving = [];
     const going = this.leavingPane;
     const was = going && before.rects.get(going.paneId);
@@ -292,8 +299,8 @@ export const part = {
    * in), what of it shows (`shown`; null for all of it), as the layout puts
    * it (pane.rect), and how opaque it is (fading in as it slides).
    *
-   * @param {object} pane as the layout has it ({ id, rect, ... })
-   * @returns {{ at: object, shown: object|null, opacity: number }}
+   * @param {ComputedPane} pane as the layout has it
+   * @returns {{ at: Rect, shown: Rect|null, opacity: number }}
    */
   paneShape(pane) {
     const motion = this.paneMotion?.panes.get(pane.id);
@@ -311,9 +318,8 @@ export const part = {
    * paneShape, from where it was (`rect`), and how far its page has moved
    * (`dx`, `dy`, with the toolbar's slide since it started), fading out.
    *
-   * @param {object} leaving as leavePane and paneMotionFor made it ({ rect,
-   *   slide, base, ... })
-   * @returns {{ at: object, shown: object, dx: number, dy: number, slid:
+   * @param {LeavingPane} leaving as leavePane and paneMotionFor made it
+   * @returns {{ at: Rect, shown: Rect, dx: number, dy: number, slid:
    *   number, opacity: number }} `slid`: the toolbar's slide alone, of `dy`
    */
   leavingShape(leaving) {
@@ -334,8 +340,7 @@ export const part = {
    * A leaving pane's page and bar, moved and cut to its place (which moves
    * with the toolbar's slide too), fading.
    *
-   * @param {object} leaving as leavePane and paneMotionFor made it ({ gtab,
-   *   page, bar, ... })
+   * @param {LeavingPane} leaving as leavePane and paneMotionFor made it
    */
   placeLeaving(leaving) {
     const { dx, dy, slid, opacity } = this.leavingShape(leaving);
@@ -359,11 +364,12 @@ export const part = {
    * What shows of each pane that's moving, and how opaque it is, for the
    * UI's outlines; leaving ones too (`leaving`), from where they were.
    *
-   * @returns {object[]|null} each { id, rect, opacity }, a leaving one's with
-   *   `leaving: true`; null with nothing in motion
+   * @returns {{ id: string, rect: Rect, opacity: number, leaving?: boolean
+   *   }[]|null} a leaving one's with `leaving: true`; null with nothing in motion
    */
   movingPanes() {
     if (!this.paneMotion) return null;
+    /** @type {{ id: string, rect: Rect, opacity: number, leaving?: boolean }[]} */
     const moving = this.geometry.panes
       .filter((p) => this.paneMotion.panes.has(p.id))
       .map((p) => {
@@ -382,7 +388,7 @@ export const part = {
    * shows of the pane while it's in motion.
    *
    * @param {MosaicTab} tab the tab showing in it
-   * @param {object} pane as the layout has it ({ id, rect, ... })
+   * @param {ComputedPane} pane as the layout has it
    * @param {number} inset px in from the pane's rect on every side (a split's
    *   outline)
    */
@@ -414,7 +420,7 @@ export const part = {
   /**
    * The page in fullscreen (a video, say), if one is: it covers the window.
    *
-   * @returns {Element|null} its browser (Firefox's); null: none
+   * @returns {FirefoxBrowser|null} null: none
    */
   fullscreenBrowser() {
     return this.document.documentElement.hasAttribute("inDOMFullscreen") ? this.gBrowser.selectedBrowser : null;
@@ -496,7 +502,11 @@ export const part = {
     this.sendState();
   },
 
-  /** Firefox's selected tab, as the focused pane's (without telling ourselves). */
+  /**
+   * Firefox's selected tab, as the focused pane's (without telling ourselves).
+   *
+   * @returns {void}
+   */
   selectFocused() {
     const tab = this.focusedTab();
     if (!tab || this.gBrowser.selectedTab === tab.gtab) return;
@@ -520,7 +530,7 @@ export const part = {
    * switching tabs doing nothing for it. (The selected tab's is the
    * switcher's own.)
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    * @param {boolean} on
    */
   setPageDrawing(gtab, on) {
@@ -558,12 +568,12 @@ export const part = {
    * The tabs whose pages show: each loaded (a resting one comes back), and
    * active, as Firefox's own split view has them.
    *
-   * @param {Element[]} gtabs Firefox's tabs
+   * @param {FirefoxTab[]} gtabs Firefox's tabs
    */
   showBrowsers(gtabs) {
     const restoring = gtabs.filter((g) => g !== this.gBrowser.selectedTab);
     // (A sleeping tab held so is given an empty page, not its own: ../resting.mjs.)
-    const held = (g) => g.hasAttribute("pending") && this.holdsRest?.(this.tabOf(g));
+    const held = (/** @type {FirefoxTab} */ g) => g.hasAttribute("pending") && this.holdsRest?.(this.tabOf(g));
     for (const gtab of restoring) {
       try {
         if (!gtab.linkedPanel) this.gBrowser.insertBrowser(gtab);
@@ -588,12 +598,12 @@ export const part = {
    * a split: ../sidebar/place.mjs, sidebarNotchCut); at `opacity`.
    *
    * @param {MosaicTab} tab
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    * @param {number} radius px
-   * @param {{ x: number, y: number, width: number, height: number }|null}
+   * @param {Rect|null}
    *   [clip=null]
    * @param {number} [opacity=1] 0 to 1
-   * @param {{ x: number, y: number, width: number, height: number }|null}
+   * @param {Rect|null}
    *   [cut=null]
    */
   placePage(tab, rect, radius, clip = null, opacity = 1, cut = null) {
@@ -608,13 +618,13 @@ export const part = {
    * its corners rounded by `radius`, cut to `clip` (less `cut`), at `opacity`;
    * and marked as showing.
    *
-   * @param {Element} panel
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {HTMLElement} panel
+   * @param {Rect} rect
    * @param {number} radius px
-   * @param {{ x: number, y: number, width: number, height: number }|null}
+   * @param {Rect|null}
    *   [clip=null]
    * @param {number} [opacity=1] 0 to 1
-   * @param {{ x: number, y: number, width: number, height: number }|null}
+   * @param {Rect|null}
    *   [cut=null]
    * @returns {string|undefined} nothing of use
    */
@@ -664,9 +674,9 @@ export const part = {
   /**
    * Where a pane's page goes: below its bar if the bar is sticky.
    *
-   * @param {object} pane as the layout has it ({ id, rect, ... })
+   * @param {ComputedPane} pane as the layout has it
    * @param {number} inset px in from the pane's rect on every side
-   * @returns {{ x: number, y: number, width: number, height: number }} px, in
+   * @returns {Rect} px, in
    *   the window, with the toolbar's slide (slideOffset)
    */
   pageBounds(pane, inset) {
@@ -679,7 +689,7 @@ export const part = {
    * Ctrl+\, Ctrl+Shift+\: the focused pane split, if there's room for two
    * (each its MIN_PANE); else a word that there isn't.
    *
-   * @param {string} dir 'row': the new pane beside it; 'column': below it
+   * @param {"row"|"column"} dir 'row': the new pane beside it; 'column': below it
    */
   split(dir) {
     const group = this.activeGroup();
@@ -713,7 +723,7 @@ export const part = {
    * The pane next to the focused one in `direction` focused instead; nothing if
    * there's none that way.
    *
-   * @param {string} direction 'left', 'right', 'up' or 'down'
+   * @param {"left"|"right"|"up"|"down"} direction
    */
   focusDirection(direction) {
     const layout = this.activeGroup()?.layout;
@@ -742,7 +752,7 @@ export const part = {
    *
    * @param {MosaicGroup} group
    * @param {string} paneId
-   * @param {string} dir
+   * @param {"row"|"column"} dir
    * @returns {boolean}
    */
   roomToSplit(group, paneId, dir) {

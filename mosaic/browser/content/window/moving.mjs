@@ -436,7 +436,7 @@ export const part = {
    * where there's no room for two panes, nor in a pop-up.
    *
    * @param {object} payload readPayload's
-   * @param {object} pane the pane as laid out (its id and rect)
+   * @param {ComputedPane} pane the pane as laid out
    * @param {number} x px, in the window
    * @param {number} y px, in the window
    * @returns {{ paneId: string, side: string }|null}

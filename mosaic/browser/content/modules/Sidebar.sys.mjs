@@ -152,7 +152,8 @@ export const Sidebar = {
   /**
    * What it's set to: { enabled, side, width, peek, splitButton, pinned, autoHide, shown, panel, panels }.
    *
-   * @returns {object} anything kept that it can't be: as it starts
+   * @returns {{ side: "left"|"right", [setting: string]: * }} anything kept that
+   *   it can't be: as it starts
    */
   settings() {
     const s = store();

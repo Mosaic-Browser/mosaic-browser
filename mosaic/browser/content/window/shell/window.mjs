@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell: the window itself. Its size, state and focus watched;
@@ -10,6 +11,8 @@ import { Mosaic } from "../common.mjs";
 /**
  * The window itself, a part of a window's Shell: its methods, added to the
  * Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- The window -----------------------------------------------------------
@@ -24,7 +27,7 @@ export const part = {
     const window = this.window;
     // (Active as the event says, or as Firefox's focus has it: while
     // "activate" is handled, the document needn't have the keyboard yet.)
-    const sendWindowState = (event) =>
+    const sendWindowState = (/** @type {Event|undefined} */ event) =>
       this.shellView.webContents.send("shell:window-state", {
         maximized: window.windowState === window.STATE_MAXIMIZED,
         active: event?.type === "activate" || (event?.type !== "deactivate" && Services.focus.activeWindow === window),
@@ -32,7 +35,7 @@ export const part = {
       });
     this.sendWindowState = sendWindowState;
     // (Our frames' own events come up to the window too: only the window's are its.)
-    const own = (handler) => (event) =>
+    const own = (/** @type {(event: Event) => void} */ handler) => (/** @type {Event} */ event) =>
       event.target === window || event.target === this.document ? handler(event) : undefined;
     for (const event of ["sizemodechange", "activate", "deactivate", "fullscreen"])
       window.addEventListener(event, own(sendWindowState));
@@ -130,7 +133,10 @@ export const part = {
       showPointerLock: warning.showPointerLock,
       close: warning.close,
     }; // (back: abandon)
-    warning.showFullScreen = (browsingContext, keyboardLockEnabled) => {
+    warning.showFullScreen = (
+      /** @type {BrowsingContext|null} */ browsingContext,
+      /** @type {boolean} */ keyboardLockEnabled,
+    ) => {
       const browser = browsingContext?.top?.embedderElement;
       const tab = (browser && this.tabOf(this.gBrowser.getTabForBrowser(browser))) ?? this.focusedTab();
       this.fullscreenKeyboardLock = Boolean(keyboardLockEnabled);
@@ -139,6 +145,7 @@ export const part = {
     // And again, as Firefox does, once the pointer rests at the top of the
     // screen (where a page could draw an address bar of its own) or the
     // window's back in front: whose page it is, and how to get out.
+    /** @type {number|null} */
     let showTimer = null;
     this.window.addEventListener(
       "mousemove",
@@ -165,7 +172,7 @@ export const part = {
     // (Only the notice Firefox names: a pointer lock let go of closes the
     // pointer's notice, not the full-screen one, as in Firefox; and that one
     // keeps its time while the page is full screen.)
-    warning.close = (id) => {
+    warning.close = (/** @type {string} */ id) => {
       if (id === "pointerlock-warning") return this.hideFullscreenNotice?.({ kind: "pointer" });
       if (id === "fullscreen-warning")
         return this.fullscreenBrowser() ? undefined : this.hideFullscreenNotice?.({ kind: "fullscreen", ended: true });
@@ -224,18 +231,18 @@ export const part = {
     } catch {}
     // (Own properties over its prototype's: gone, its own are back.)
     for (const name of ["splitViewBrowsers", "_adjustFocusAfterTabSwitch", "discardBrowser", "addTab"]) {
-      if (Object.hasOwn(gBrowser, name)) delete gBrowser[name];
+      if (Object.hasOwn(gBrowser, name)) delete (/** @type {*} */ (gBrowser)[name]);
     }
     delete gBrowser.pbOwnTabs;
     // (None of its tabs ours now: its dialogs, page menus and questions are
     // Firefox's again. Its keys and full screen warnings too.)
     this.tabs.clear();
-    this.tabOfElement = new WeakMap();
+    this.tabOfElement = /** @type {WeakMap<FirefoxTab, MosaicTab>} */ (new WeakMap());
     try {
       this.uninstallKeys?.();
     } catch {}
     if (this.firefoxWarning) Object.assign(this.window.PointerlockFsWarning, this.firefoxWarning);
-    for (const panel of gBrowser.tabpanels?.children ?? []) {
+    for (const panel of /** @type {Iterable<XULElement>} */ (gBrowser.tabpanels?.children ?? [])) {
       panel.classList.remove("pb-shown");
       for (const property of ["left", "top", "width", "height", "opacity", "clip-path", "--pb-radius"])
         panel.style.removeProperty(property);

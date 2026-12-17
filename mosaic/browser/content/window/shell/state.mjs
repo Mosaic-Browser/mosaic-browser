@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What the window tells its views: everything the strip and toolbar show
@@ -26,6 +27,8 @@ const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -44,7 +47,7 @@ export const part = {
    * Whether `tab` is asleep: Firefox has no page loaded in it (discarded, or
    * brought back and not yet shown).
    *
-   * @param {MosaicTab} tab
+   * @param {{ gtab: FirefoxTab }} tab
    * @returns {boolean}
    */
   asleep(tab) {
@@ -94,9 +97,11 @@ export const part = {
     const url = this.urlOf(tab);
     if (isOwnPage(url)) {
       const page = url.replace(/[?#].*$/, "");
-      const icons = (Mosaic.pageIcons ??= new Map());
+      const icons = Mosaic.pageIcons;
       try {
-        const href = tab.gtab.linkedBrowser?.contentDocument?.querySelector('link[rel="icon"]')?.href;
+        const href = /** @type {*} */ (tab.gtab.linkedBrowser)?.contentDocument?.querySelector(
+          'link[rel="icon"]',
+        )?.href;
         if (href !== undefined) icons.set(page, href?.startsWith("data:image/") ? href : null);
       } catch {}
       if (!icons.has(page)) {
@@ -176,6 +181,7 @@ export const part = {
     const layout = group.layout;
     const lead = this.tabs.get(layout.focusedPane.active);
     const tabs = layout.tabs().map((id) => this.tabs.get(id));
+    /** @type {{ split: object|null, loading: boolean, [field: string]: * }} */
     const summary = {
       id: group.id,
       tabId: layout.isSplit ? null : lead.id,
@@ -216,7 +222,7 @@ export const part = {
    * bar's pinned, and the address bar's state for the tab in front.
    *
    * @param {MosaicGroup} group
-   * @param {object} pane
+   * @param {Pane} pane
    * @returns {object} { focused, sticky, tabs, nav, ... }
    */
   paneState(group, pane) {
@@ -257,7 +263,7 @@ export const part = {
    * The sidebar's button at pane `pane`'s top corner (in a split), its bar
    * cut round it: on which side, and how far it reaches in; else null.
    *
-   * @param {object} pane
+   * @param {Pane} pane
    * @returns {{ side: string, size: number }|null} `side`: 'left' or 'right';
    *   `size`: px
    */

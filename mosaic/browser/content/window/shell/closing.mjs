@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Closing what the user asked to close: a tab, a pane or a whole split (a
@@ -12,6 +13,8 @@ import { Mosaic, NEW_TAB_URL } from "../common.mjs";
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Closing ----
@@ -23,7 +26,7 @@ export const part = {
    * others close at once. Each goes from our strip as Firefox closes it
    * (onTabClose).
    *
-   * @param {Array<object|undefined>} tabs those that aren't there (undefined)
+   * @param {(MosaicTab|undefined)[]} tabs those that aren't there (undefined)
    *   are left out
    */
   askToClose(tabs) {
@@ -43,8 +46,8 @@ export const part = {
    * The pane of the split showing that closing `tabs` closes (they're all
    * of its tabs), if it's there to be seen going; null otherwise.
    *
-   * @param {object[]} tabs
-   * @returns {object|null}
+   * @param {MosaicTab[]} tabs
+   * @returns {Pane|null}
    */
   paneClosing(tabs) {
     const group = this.activeGroup();
@@ -61,8 +64,8 @@ export const part = {
    * while its page slides out the way a new one would have come in, fading
    * (paneMotionFor); Firefox closes its tabs once it's gone (endLeaving).
    *
-   * @param {object} pane
-   * @param {object[]} tabs all its tabs
+   * @param {Pane} pane
+   * @param {MosaicTab[]} tabs all its tabs
    */
   async leavePane(pane, tabs) {
     const gtabs = tabs.map((t) => t.gtab);
@@ -79,6 +82,7 @@ export const part = {
     const place = this.geometry.panes.find((p) => p.id === pane.id);
     const panel = shown?.gtab.linkedPanel && this.document.getElementById(shown.gtab.linkedPanel);
     const bar = this.bars.get(pane.id) ?? null;
+    /** @type {LeavingPane|null} */
     const leaving = place &&
       panel && { gtab: shown.gtab, paneId: pane.id, rect: place.rect, page: this.panelRect(panel), bar };
     const keyboard = bar?.view.isFocused() || this.document.activeElement === shown?.gtab.linkedBrowser;
@@ -111,8 +115,8 @@ export const part = {
   /**
    * Where a page's panel is (placePage put it).
    *
-   * @param {Element} panel
-   * @returns {{ x: number, y: number, width: number, height: number }} px, in
+   * @param {HTMLElement} panel
+   * @returns {Rect} px, in
    *   the window
    */
   panelRect(panel) {
@@ -129,7 +133,7 @@ export const part = {
    * Panes that left in `motion` (leavePane), gone now: Firefox closes their
    * tabs, and their bars go.
    *
-   * @param {object|null} motion a pane motion (paneMotionFor); none: nothing
+   * @param {PaneMotion|null} motion a pane motion (paneMotionFor); none: nothing
    *   happens
    */
   endLeaving(motion) {
@@ -196,12 +200,12 @@ export const part = {
    * that pane's row of tabs.
    *
    * @param {{ groupId?: string, tabId?: string }} subject
-   * @returns {{ all: object[], others: object[], left: object[], right:
-   *   object[] }}
+   * @returns {Record<string, MosaicTab[]>}
    */
   closableFrom(subject) {
+    /** @type {Record<string, MosaicTab[]>} */
     const none = { all: [], others: [], left: [], right: [] };
-    const tabsOf = (groups) =>
+    const tabsOf = (/** @type {MosaicGroup[]} */ groups) =>
       groups.filter((g) => !g.pinned).flatMap((g) => g.layout.tabs().map((id) => this.tabs.get(id)));
     if (subject.groupId) {
       const strip = this.stripGroups();
@@ -218,7 +222,7 @@ export const part = {
     const pane = group?.layout.paneForTab(subject.tabId);
     if (!pane || group.pinned) return none;
     const at = pane.tabs.indexOf(subject.tabId);
-    const tabs = (ids) => ids.map((id) => this.tabs.get(id));
+    const tabs = (/** @type {string[]} */ ids) => ids.map((id) => this.tabs.get(id));
     return {
       all: tabs(pane.tabs),
       others: tabs(pane.tabs.filter((id) => id !== subject.tabId)),
@@ -268,6 +272,7 @@ export const part = {
    *
    * @param {string} [paneId]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   askToClosePane(paneId = this.activeGroup()?.layout.focusedPaneId) {
     const found = this.findPane(paneId);
     if (found?.group.layout.isSplit) this.askToClose(found.pane.tabs.map((id) => this.tabs.get(id)));
@@ -281,8 +286,12 @@ export const part = {
     const w = this.window;
     // (Only once Firefox agrees: a page kept by "Stay on page", or the quit
     // held for downloads, leaves the window open and kept as it was.)
+    /** @type {nsISupportsPRBool|null} */
     let asked = null; // (the last window's question whether the browser can quit)
-    const watch = { observe: (subject) => (asked = subject instanceof Ci.nsISupportsPRBool ? subject : null) };
+    const watch = {
+      observe: (/** @type {nsISupports} */ subject) =>
+        (asked = subject instanceof Ci.nsISupportsPRBool ? subject : null),
+    };
     Services.obs.addObserver(watch, "quit-application-requested");
     let closing = true;
     try {
@@ -335,7 +344,7 @@ export const part = {
    * A tab opened again goes next to the one in front: in its pane, in a
    * split; else as an entry of its own after it.
    *
-   * @returns {(tab: object) => void} places the tab so (for openTab's `place`,
+   * @returns {(tab: MosaicTab) => void} places the tab so (for openTab's `place`,
    *   or `this.placing`)
    */
   reopenPlace() {
@@ -378,6 +387,7 @@ export const part = {
       return;
     }
     this.placing = place;
+    /** @type {FirefoxTab|null} */
     let reopened = null;
     try {
       reopened = this.window.SessionStore.undoCloseTab(this.window, 0);

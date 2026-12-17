@@ -24,6 +24,7 @@
  * @property {string} id
  * @property {string[]} tabs its tabs' ids
  * @property {string|null} active the one it shows; null if it has none
+ * @property {boolean} [barSticky] its bar to be pinned as it's made
  */
 /**
  * A split: two sides, each a pane or a split of its own.

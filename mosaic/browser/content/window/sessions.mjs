@@ -39,8 +39,8 @@ export const part = {
   /**
    * The window closed last, as the history page lists it (null: none).
    *
-   * @returns {object|null} { id, kind, title, url, tabs, closedAt }, as
-   *   Sessions.closed has it
+   * @returns {{ id: number, kind: string, title: string, url: string, tabs:
+   *   number, closedAt: number }|null} as Sessions.closed has it
    */
   newestClosedWindow() {
     return Sessions.closed().find((closed) => closed.kind === "window") ?? null;

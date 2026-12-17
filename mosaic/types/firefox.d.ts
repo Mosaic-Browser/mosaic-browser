@@ -43,6 +43,7 @@ interface CSSStyleDeclaration {
   height: string;
   left: string;
   opacity: string;
+  pointerEvents: string;
   top: string;
   width: string;
 }

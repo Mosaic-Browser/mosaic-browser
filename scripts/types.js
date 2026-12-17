@@ -73,23 +73,25 @@ ${files.map((file) => ['chrome://mosaic/content', 'resource://mosaic'].map((at) 
   }
 }
 
-declare global {
-  type ShellOwn = import("chrome://mosaic/content/window/shell.mjs").Shell;
-  interface ShellParts {
+// The window's Shell, with its parts' methods and what they keep on it.
+// (Interfaces, not types joined by &: a part's methods ask it what's on this,
+// and it asks the part for its methods. An interface can wait.)
+interface ShellParts {
 ${shellParts()
-  .map((part) => `    "${part}": (${typeOf(`window/${part}.mjs`)})["part"];`)
+  .map((part) => `  "${part}": (${typeOf(`window/${part}.mjs`)})["part"];`)
   .join('\n')}
-  }
-  type ShellPart<Name extends keyof ShellParts> = ShellParts[Name];
-  // (An interface, not the types joined by &: a part's methods ask it what's
-  // on this, and it asks the part for its methods. An interface can wait.)
-  interface MosaicShell
+}
+type ShellPart<Name extends keyof ShellParts> = ShellParts[Name];
+declare module "chrome://mosaic/content/window/shell.mjs" {
+  interface Shell
     extends
-      ShellOwn,
       ShellFields,
 ${shellParts()
   .map((part) => `      ShellPart<"${part}">`)
   .join(',\n')} {}
+}
+declare global {
+  type MosaicShell = import("chrome://mosaic/content/window/shell.mjs").Shell;
 }
 `;
 }

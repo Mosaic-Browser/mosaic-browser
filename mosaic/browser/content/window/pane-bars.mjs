@@ -48,7 +48,7 @@ export const part = {
    * the pane's page, with its tabs and address bar.
    *
    * @param {string} paneId
-   * @returns {object} the bar: its view, whether it's out (shown) and pinned
+   * @returns {PaneBar} the bar: its view, whether it's out (shown) and pinned
    *   (sticky), how far it pushes its page down (offset)...
    */
   ensureBar(paneId) {
@@ -167,8 +167,8 @@ export const part = {
    * A pane's bar goes along the top of the pane: moving with it, cut to what
    * shows of it and fading with it, while it's in motion (paneShape).
    *
-   * @param {object} bar ensureBar's
-   * @param {object} pane its pane as laid out (its id and rect)
+   * @param {PaneBar} bar ensureBar's
+   * @param {ComputedPane} pane its pane as laid out
    * @param {number} inset px in from the pane's rect
    */
   placeBar(bar, pane, inset) {
@@ -290,7 +290,7 @@ export const part = {
    * in. `typed`: text to carry on with there; or, with `replace`, what the
    * address bar is to hold.
    *
-   * @param {object} bar ensureBar's
+   * @param {PaneBar} bar ensureBar's
    * @param {string} [typed=""]
    * @param {boolean} [replace=false]
    */
@@ -459,7 +459,7 @@ export const part = {
    * A pane's bar being got round with the keyboard (Tab from its address
    * bar, say), which keeps it out; not a button in it just clicked.
    *
-   * @param {object} bar ensureBar's
+   * @param {PaneBar} bar ensureBar's
    * @returns {boolean}
    */
   keyboardIn(bar) {
