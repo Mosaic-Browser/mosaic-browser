@@ -217,8 +217,9 @@ function pageFiles({ title, html, css, js, pageAccess = false }) {
   const files = {};
   const v = stamp(`${html}\n${css}\n${js}\n${pageAccess === true}`);
   let n = 0;
-  // (Its own scripts, written in it, each moved into a file.)
-  let page = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (all, attrs, body) => {
+  // (Its own scripts, written in it, each moved into a file. A script ends
+  // where a page's does: at </script with anything after it up to the >.)
+  let page = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script(?:[\s/][^>]*)?>/gi, (all, attrs, body) => {
     if (/\bsrc\s*=/i.test(attrs) || !body.trim()) return all;
     const name = `inline-${++n}.js`;
     files[name] = body;

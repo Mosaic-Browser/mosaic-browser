@@ -1,7 +1,7 @@
 {
   "name": "mosaic-browser-docs",
   "private": true,
-  "description": "Mosaic Browser's documentation site: the pages in this folder, built with VitePress. Kept apart from the build's own packages (the folder above), so building the browser installs none of these.",
+  "description": "Mosaic Browser's documentation site: the pages in this folder, built with VitePress. Kept apart from the build's own packages (the folder above), so building the browser installs none of these. (vite's version is set in overrides, for its security fixes: VitePress 1 asks for vite 5, which hasn't had them. Once a VitePress asks for one that has, take it out.)",
   "type": "module",
   "scripts": {
     "dev": "vitepress dev",
@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "vitepress": "1.6.4"
+  },
+  "overrides": {
+    "vite": "6.4.6"
   }
 }
