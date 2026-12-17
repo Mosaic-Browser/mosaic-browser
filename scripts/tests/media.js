@@ -242,7 +242,12 @@ module.exports = [
        expect(s.mediaState() === null && button.hidden, 'the media button with nothing playing');
        s.load(tab, url);
        const entry = () => media.sessions().find((e) => e.tabId === tab.id);
-       await until(() => entry()?.state === 'playing' && entry().title === 'Test track', 20000).catch(() => expect(false, 'not listed as playing: ' + JSON.stringify(media.sessions())));
+       await until(() => entry()?.state === 'playing' && entry().title === 'Test track', 20000).catch(() => {
+         const { gtab } = tab;
+         const browser = gtab.linkedBrowser;
+         const now = { address: s.urlOf(tab), title: browser.contentTitle, loading: gtab.hasAttribute('busy'), sound: gtab.soundPlaying, heldBack: gtab.hasAttribute('activemedia-blocked'), active: browser.docShellIsActive, drawn: browser.renderLayers, player: Boolean(browser.browsingContext?.mediaController?.isActive) };
+         expect(false, 'not listed as playing: ' + JSON.stringify(media.sessions()) + '; its tab: ' + JSON.stringify(now));
+       });
        const e = entry();
        expect(e.artist === 'Test artist' && e.host === '127.0.0.1', 'its artist or site: ' + JSON.stringify(e));
        expect(e.keys.previous && e.keys.next && e.keys.back && e.keys.forward, 'previous, next, back or forward not offered: ' + JSON.stringify(e.keys));
