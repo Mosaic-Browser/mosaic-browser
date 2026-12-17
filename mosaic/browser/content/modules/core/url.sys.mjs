@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Turns address-bar input into a URL. Full URLs pass through, things that look

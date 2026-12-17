@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * In the image decoder's own process (modules/Decoder.sys.mjs: a sandboxed

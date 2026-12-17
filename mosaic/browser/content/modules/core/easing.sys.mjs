@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * CSS-style cubic-bezier easing, for animations driven from code that must
@@ -15,6 +16,11 @@
  * @returns {(x: number) => number}
  */
 function cubicBezier(x1, y1, x2, y2) {
+  /**
+   * @param {number} a
+   * @param {number} b
+   * @param {number} t
+   */
   const curve = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
   return (x) => {
     if (x <= 0) return 0;

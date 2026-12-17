@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Every action the browser can perform, with its keyboard shortcuts. The
@@ -9,6 +10,22 @@
 const process = Object.freeze({ platform: Services.appinfo.OS === "Darwin" ? "darwin" : "win32" });
 const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10n.sys.mjs");
 
+/**
+ * A command. (`keys`, the shortcuts it has now, is the user's if they've
+ * changed them.)
+ *
+ * @typedef {object} Command
+ * @property {string} id
+ * @property {string} titleId its message's
+ * @property {Record<string, *>} [titleArgs] what that needs
+ * @property {string} [title] in the interface's language
+ * @property {string[]} keys "Ctrl+Shift+T"...
+ * @property {string[]} [defaultKeys] its own
+ * @property {string[]} [windowsKeys] on macOS, its own as Windows has them
+ * @property {boolean} [repeats] done again and again as its keys are held
+ */
+
+/** @type {Command[]} */
 const COMMANDS = [
   { id: "new-tab", titleId: "menus-command-new-tab", keys: ["Ctrl+T"] },
   { id: "new-private-tab", titleId: "menus-command-new-private-tab", keys: [] },
@@ -125,6 +142,7 @@ for (const c of COMMANDS)
 // is macOS's app switcher, so tabs switch with Cmd+Shift+] / [ (as in Safari
 // and Chrome), and the Mac's own keys for back, forward and devtools are added.
 const MAC = process.platform === "darwin";
+/** @type {Record<string, string[]>} */
 const MAC_EXTRA = {
   "next-tab": ["Cmd+Shift+]"],
   "previous-tab": ["Cmd+Shift+["],
@@ -199,6 +217,7 @@ const KEYS = new Set([
 ]);
 const MODIFIERS = ["Ctrl", "Alt", "Shift"];
 // (What each is for, as its message says.)
+/** @type {Record<string, string>} */
 const TAKEN = {
   "Ctrl+A": "menus-shortcut-taken-select-all",
   "Ctrl+C": "menus-shortcut-taken-copy",
@@ -226,6 +245,7 @@ const TAKEN = {
 };
 // The keys whose names are said in the interface's language (the rest, as
 // they're written: letters, digits, F keys, signs).
+/** @type {Record<string, string>} */
 const KEY_NAMES = {
   Ctrl: "menus-key-ctrl",
   Alt: "menus-key-alt",
@@ -302,6 +322,7 @@ function keyNames(combo) {
 // (keyNames); on macOS with the Mac's symbols.
 // A hint written with Windows' keys (data-keys in the UI, menu hints) shows
 // the command's first Mac key instead, or else the same keys with Cmd for Ctrl.
+/** @type {Record<string, string>} */
 const MAC_EDITING = { "Ctrl+Y": "Cmd+Shift+Z" }; // Redo
 /**
  * A hint written with a command's own keys (a tooltip's, a menu item's)

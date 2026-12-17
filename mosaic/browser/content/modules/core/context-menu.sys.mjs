@@ -1,15 +1,74 @@
+// @ts-check
 /**
  * @file
  * What right-clicking offers: in a page (pageMenuItems), and in a text field
  * of our own, the address bar or a pane bar's (fieldMenuItems). Items are
- * { id, label, icon, hint, disabled, checked, strong, arg }, with SEPARATOR
- * between groups; ui/menu.js draws them and Shell.runContextAction carries
+ * MenuItems, with SEPARATOR between groups; ui/menu.js draws them and Shell.runContextAction carries
  * out the one chosen. Their labels are in the interface's language as the
  * menu's made.
  */
 
 import { normalizeInput, searchEngine } from "./url.sys.mjs";
 const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10n.sys.mjs");
+
+/**
+ * A menu's item.
+ *
+ * @typedef {object} MenuItem
+ * @property {string} id what's done if it's chosen (Shell.runContextAction)
+ * @property {string} label
+ * @property {string} [arg] which one, where several items do the same
+ * @property {string} [icon] ui/menu.js' name for it
+ * @property {string} [hint] said at its end: its shortcut, a username
+ * @property {boolean} [disabled]
+ * @property {boolean} [checked]
+ * @property {boolean} [strong] in bold
+ * @property {boolean} [danger] in red
+ * @property {(MenuItem|string)[]} [submenu]
+ */
+/**
+ * Items before they're a menu (build), what isn't offered in its place false
+ * (or another of JavaScript's nothings).
+ *
+ * @typedef {(MenuItem|false|null|undefined|0|"")[]} MenuGroup
+ */
+/**
+ * Spell check in the field right-clicked: whether it's on, its languages, and
+ * whether they can be chosen for the site.
+ *
+ * @typedef {{ enabled: boolean, languages: { code: string, name: string,
+ *   checked: boolean }[], choose: boolean }} Spelling
+ */
+/**
+ * A text field right-clicked, a page's or one of ours.
+ *
+ * @typedef {object} FieldParams
+ * @property {{ canUndo?: boolean, canRedo?: boolean, canCut?: boolean,
+ *   canCopy?: boolean, canPaste?: boolean, canSelectAll?: boolean,
+ *   canEditRichly?: boolean }} editFlags
+ * @property {string} [misspelledWord]
+ * @property {string[]} dictionarySuggestions
+ * @property {{ guid: string, username: string }[]} [codes] its site's sign-ins
+ *   with two-factor codes
+ * @property {Spelling|null} [spell]
+ */
+/**
+ * What was right-clicked in a page (Shell.openPageMenu): `isEditable` for a
+ * text field, with FieldParams' own. `mediaType`: "image", "video", "audio" or
+ * "none".
+ *
+ * @typedef {FieldParams & { isEditable: boolean, linkURL: string, srcURL:
+ *   string, mediaType: string, hasImageContents: boolean, mediaFlags:
+ *   MediaFlags, selectionText: string }} PageParams
+ */
+/**
+ * A video or audio element right-clicked.
+ *
+ * @typedef {{ isPaused: boolean, isMuted: boolean, hasAudio: boolean, canLoop:
+ *   boolean, isLooping: boolean, canToggleControls: boolean, isControlsVisible:
+ *   boolean, canSave: boolean, canPictureInPicture: boolean,
+ *   inPictureInPicture: boolean }} MediaFlags
+ */
 
 const SEPARATOR = "-";
 const QUOTE_LENGTH = 28; // characters of a selection quoted in a label
@@ -18,14 +77,15 @@ const SUGGESTIONS = 4; // spelling suggestions offered at most
 /**
  * Groups of items, with a separator between those that have any.
  *
- * @param {Array} groups each an array of items; a group, or an item in one,
- *   that's false (or null) is left out
- * @returns {Array<object|string>} items, SEPARATOR between groups
+ * @param {(MenuGroup|false|null|undefined|0|"")[]} groups a group, or an item in
+ *   one, that's false (or null) is left out
+ * @returns {(MenuItem|string)[]} items, SEPARATOR between groups
  */
 function build(groups) {
+  /** @type {(MenuItem|string)[]} */
   const items = [];
   for (const group of groups) {
-    const present = (group || []).filter(Boolean);
+    const present = /** @type {MenuItem[]} */ ((group || []).filter(Boolean));
     if (!present.length) continue;
     if (items.length) items.push(SEPARATOR);
     items.push(...present);
@@ -84,7 +144,7 @@ const SIDES = ["right", "left", "top", "bottom"];
  *
  * @param {string} id
  * @param {string} label
- * @returns {object} an item: { id, label, icon, submenu }
+ * @returns {MenuItem}
  */
 const splitItem = (id, label) => ({
   id,
@@ -108,7 +168,7 @@ const splitItem = (id, label) => ({
  *   sandbox, nor a private tab, from there)
  * @param {{ tab: string, sandbox: string, private: string, tor: string, split:
  *   string }} options.labels
- * @returns {Array<object|false>} items; false where one isn't offered (none at
+ * @returns {MenuGroup} items; false where one isn't offered (none at
  *   all: [])
  */
 function openItems(what, url, { open, split, tor = false, labels }) {
@@ -125,13 +185,13 @@ function openItems(what, url, { open, split, tor = false, labels }) {
 /**
  * The item that opens devtools on what was right-clicked.
  *
- * @returns {object}
+ * @returns {MenuItem}
  */
 const inspect = () => ({ id: "inspect", label: L10n.t("menus-page-inspect"), icon: "inspect" });
 /**
  * The item that blocks the element right-clicked.
  *
- * @returns {object}
+ * @returns {MenuItem}
  */
 const blockElementItem = () => ({
   id: "block-element",
@@ -145,10 +205,9 @@ const blockElementItem = () => ({
  * its languages, and whether they can be chosen for the site; and
  * `params.codes`, its site's sign-ins with two-factor codes, to fill one in).
  *
- * @param {object} params the right-click's, as Firefox's context menu has them
- *   (editFlags, misspelledWord, dictionarySuggestions), with ours (spell, codes)
- * @param {object|null} [extraPaste=null] an item to add after the paste ones
- * @returns {Array} groups, for build
+ * @param {FieldParams} params
+ * @param {MenuItem|null} [extraPaste=null] an item to add after the paste ones
+ * @returns {(MenuGroup|false|null|undefined|0|"")[]} groups, for build
  */
 function editingGroups(params, extraPaste = null) {
   const can = params.editFlags;
@@ -203,11 +262,8 @@ function editingGroups(params, extraPaste = null) {
  * Spell check's submenu: on or off in the field; the languages it's checked
  * in there (several at once, kept for the site); and the settings' own.
  *
- * @param {object} spell
- * @param {boolean} spell.enabled
- * @param {{ code: string, name: string, checked: boolean }[]} spell.languages
- * @param {boolean} spell.choose whether they can be chosen for the site
- * @returns {Array<object|string>}
+ * @param {Spelling} spell
+ * @returns {(MenuItem|string)[]}
  */
 function spellMenu({ enabled, languages, choose }) {
   const choices =
@@ -236,8 +292,7 @@ function spellMenu({ enabled, languages, choose }) {
  * open in a tab of ours (not a magnet: link, say: only in a window, which
  * hands it on). `inspect`: whether devtools can be opened on it.
  *
- * @param {object} params what was right-clicked, as Firefox's context menu has
- *   it (isEditable, linkURL, srcURL, mediaType, mediaFlags, selectionText...)
+ * @param {PageParams} params
  * @param {object} options
  * @param {boolean} options.canGoBack
  * @param {boolean} options.canGoForward
@@ -245,13 +300,14 @@ function spellMenu({ enabled, languages, choose }) {
  * @param {boolean} [options.pinPage=false]
  * @param {boolean} [options.pinLink=true]
  * @param {boolean} [options.split=true]
+ * @param {boolean} [options.peek=false]
  * @param {boolean} [options.tor=false]
  * @param {boolean} [options.openLink=true]
  * @param {boolean} [options.openMedia=true]
  * @param {boolean} [options.blockElement=false] whether what was right-clicked
  *   can be blocked (a site's page, shields up)
  * @param {boolean} [options.inspect=true]
- * @returns {Array<object|string>} the menu's items, SEPARATOR between groups
+ * @returns {(MenuItem|string)[]} the menu's items, SEPARATOR between groups
  */
 function pageMenuItems(
   params,
@@ -272,6 +328,7 @@ function pageMenuItems(
 ) {
   if (params.isEditable) return build([...editingGroups(params), [canInspect && inspect()]]);
 
+  /** @type {(MenuGroup|false|null|undefined|0|"")[]} */
   const groups = [];
   const link = params.linkURL;
   if (link && /^mailto:/i.test(link)) {
@@ -439,7 +496,7 @@ function pageMenuItems(
  * New tabs, as the + button's menu has them (and the strip's): a new tab,
  * a private one, one with Tor (modules/Tor.sys.mjs), a sandbox.
  *
- * @returns {object[]}
+ * @returns {MenuItem[]}
  */
 function newTabs() {
   return [
@@ -453,7 +510,7 @@ function newTabs() {
 /**
  * The + button's menu: the new tabs there are (newTabs).
  *
- * @returns {object[]}
+ * @returns {(MenuItem|string)[]}
  */
 function newTabMenuItems() {
   return build([newTabs()]);
@@ -465,7 +522,7 @@ function newTabMenuItems() {
  *
  * @param {object} options
  * @param {boolean} options.maximized
- * @returns {Array<object|string>}
+ * @returns {(MenuItem|string)[]}
  */
 function stripMenuItems({ maximized }) {
   return build([
@@ -483,9 +540,9 @@ function stripMenuItems({ maximized }) {
 /**
  * An address field: editing, plus going straight to what's on the clipboard.
  *
- * @param {object} params the field's, as editingGroups reads them
+ * @param {FieldParams} params
  * @param {string} clipboardText
- * @returns {Array<object|string>}
+ * @returns {(MenuItem|string)[]}
  */
 function fieldMenuItems(params, clipboardText) {
   const target = clipboardText.trim() ? normalizeInput(clipboardText) : null;

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Firefox's print dialog (Ctrl+P: a preview of the pages, its settings

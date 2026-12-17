@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A promise given a time limit (withTimeout). One of the core modules, for what
@@ -15,6 +16,7 @@ import { setTimeout, clearTimeout } from "resource://gre/modules/Timer.sys.mjs";
  * @returns {Promise<*>} rejects with an Error ("timed out") after `ms`
  */
 function withTimeout(promise, ms) {
+  /** @type {*} */
   let timer;
   return Promise.race([
     promise,
