@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: the sizes, times and small questions its parts share
@@ -25,7 +26,7 @@ export const siteOfPanel = (panel) => (typeof panel === "string" && panel.starts
 /**
  * Whether `site` is a custom panel set to keep running (never put to sleep).
  *
- * @param {object|null} site a pinned site or custom panel (Sidebar.sys.mjs)
+ * @param {SidebarSite|null} site a pinned site or custom panel (Sidebar.sys.mjs)
  * @returns {boolean}
  */
 export const keptRunning = (site) => site?.kind === "panel" && site.sleep === false;

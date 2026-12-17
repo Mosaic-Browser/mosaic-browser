@@ -187,8 +187,7 @@ export const Media = {
    * What the media controls list, newest first: each tab that has a player
    * Firefox controls, or is playing sound.
    *
-   * @returns {object[]} { key, windowId, tabId, site, title, artist, host,
-   *   artwork, icon, state, keys, volume, muted, tor } each; `state`:
+   * @returns {MediaSession[]} `state`:
    *   'playing', 'paused', or 'none' (sound, with no player to control)
    */
   collect() {
@@ -306,7 +305,7 @@ export const Media = {
   /**
    * What the controls list now, as last looked at.
    *
-   * @returns {object[]} as collect gives them
+   * @returns {MediaSession[]} as collect gives them
    */
   sessions() {
     return this.list;

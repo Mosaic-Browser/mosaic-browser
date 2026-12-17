@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Bookmarks in a window (modules/Bookmarks.sys.mjs: Firefox's own): the
@@ -18,6 +19,8 @@ const BOOKMARKED_KEPT = 200; // addresses whose star is remembered (those looked
  * The Shell's part for bookmarks: the address bars' star and what it asks, and
  * the menus, new folders and moves of the sidebar's Bookmarks panel (the
  * bookmarks bar's entries have the same menu).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -69,6 +72,7 @@ export const part = {
    * @param {{ x: number, y: number }|null} [point=null] in the window; null:
    *   near its top, in the middle
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async bookmarkPage(tab = this.focusedTab(), point = null) {
     if (!tab) return;
     const url = this.urlOf(tab);
@@ -123,12 +127,17 @@ export const part = {
         ...(fromSidebar ? [{ id: "cancel", label: t("prompts-button-cancel") }] : []),
       ],
     };
-    const run = (choice, fields, folder) => {
+    const run = (
+      /** @type {string} */ choice,
+      /** @type {Record<string, string>} */ fields,
+      /** @type {string|null} */ folder,
+    ) => {
       if (choice === "remove")
         return (fromSidebar ? Bookmarks.remove(bookmark.guid) : Bookmarks.removeUrl(bookmark.url)).catch((error) =>
           console.error("Mosaic Browser: removing a bookmark", error),
         );
       if (choice !== "save") return undefined;
+      /** @type {{ title: string, url?: string, parentGuid?: string }} */
       const changes = { title: String(fields.title ?? "").trim() || bookmark.title || bookmark.url };
       // (An address as it's typed in an address bar, "example.com/page"
       // too: with its scheme. Something that isn't one, a search: left as
@@ -150,8 +159,7 @@ export const part = {
    * the panel has it), or on the bookmarks bar (not `sidebar`: it stays as
    * the sidebar goes).
    *
-   * @param {object} entry { guid, kind, title, url, root, parent }; kind:
-   *   'bookmark' or 'folder'
+   * @param {BookmarkEntry} entry a bookmark or a folder
    * @param {{ x: number, y: number }} point where it opens, in the window
    * @param {object} [options]
    * @param {boolean} [options.sidebar=true]
@@ -165,7 +173,7 @@ export const part = {
    * A bookmark's or folder's menu, its items (openBookmarkMenu's; and the one
    * over a folder's menu on the bookmarks bar, bookmarks-bar.mjs).
    *
-   * @param {object} entry as openBookmarkMenu's
+   * @param {BookmarkEntry} entry as openBookmarkMenu's
    * @returns {(object|string)[]}
    */
   bookmarkMenuItems(entry) {
@@ -232,7 +240,7 @@ export const part = {
    * closed already (runBookmarkAction's; and the one over a folder's menu on
    * the bookmarks bar's, bookmarks-bar.mjs).
    *
-   * @param {object|null} entry as openBookmarkMenu's
+   * @param {BookmarkEntry|null} entry as openBookmarkMenu's
    * @param {{ x: number, y: number }|null} point where its menu was opened
    * @param {string} type as runBookmarkAction's
    * @param {*} arg as runBookmarkAction's
@@ -279,7 +287,8 @@ export const part = {
    * A new folder in `parentGuid` (or ours), or folder `folder` renamed.
    *
    * @param {string|null} parentGuid
-   * @param {object|null} [folder=null] the folder to rename: { guid, title }
+   * @param {{ guid: string, title?: string }|null} [folder=null] the folder to
+   *   rename
    * @param {{ x: number, y: number }|null} [point=null] where it's asked, in
    *   the window; null: over the sidebar's panel, or near the window's top
    */
@@ -298,7 +307,7 @@ export const part = {
         { id: "cancel", label: t("prompts-button-cancel") },
       ],
     };
-    const run = (choice, fields) => {
+    const run = (/** @type {string} */ choice, /** @type {Record<string, string>} */ fields) => {
       if (choice !== "save") return undefined;
       const title = String(fields.title ?? "").trim();
       if (folder) return Bookmarks.update(folder.guid, { title: title || folder.title }).catch(() => {});

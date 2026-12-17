@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: its panel (shown, hidden, pinned, resized; the pointer
@@ -20,6 +21,8 @@ const MARGIN = 16; // px the pointer can stray out of it meanwhile
 /**
  * The sidebar's panels, a part of a window's Shell: its methods, added to the
  * Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Its panel ----
@@ -317,7 +320,7 @@ export const part = {
     const shells = [this, ...[...Mosaic.shells].filter((s) => s !== this && !s.window.closed)];
     return shells.map((shell, i) => {
       shell.uid ??= Mosaic.ids.window = (Mosaic.ids.window ?? 0) + 1;
-      const tabOf = (id, shown, active) => {
+      const tabOf = (/** @type {string} */ id, /** @type {boolean} */ shown, /** @type {boolean} */ active) => {
         const tab = shell.tabs.get(id);
         return {
           id,

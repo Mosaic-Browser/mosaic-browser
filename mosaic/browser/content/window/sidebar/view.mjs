@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: its state, as its view is told it (ui/sidebar.js), and
@@ -18,6 +19,8 @@ const BADGE = /^\s*[([](\d{1,4}\+?)[)\]]|[([](\d{1,4}\+?)[)\]]\s*$/;
 /**
  * The sidebar's view told and heard, a part of a window's Shell: its methods,
  * added to the Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Its state, for its view ----
@@ -48,7 +51,7 @@ export const part = {
    */
   sidebarSiteWhere(tab) {
     // (A web page's host as it's shown, its port too, and its site: its host, where it has none.)
-    const where = (url) => {
+    const where = (/** @type {string} */ url) => {
       const host = webHost(url);
       return host === null ? null : { host: new URL(url).host, site: baseDomain(url) ?? host };
     };
@@ -113,7 +116,7 @@ export const part = {
    * A pinned site, as its icon in the rail shows it (a custom panel's: its
    * emoji or letters).
    *
-   * @param {object} site a pinned site or custom panel (Sidebar.sys.mjs)
+   * @param {SidebarSite} site a pinned site or custom panel (Sidebar.sys.mjs)
    * @returns {object} { id, title, url, panel, icon, badge, loaded, mobile,
    *   sandbox, sleep }
    */
@@ -146,7 +149,7 @@ export const part = {
    * which is what Firefox kept as it is (an SVG, or one imported from
    * another browser).
    *
-   * @param {object} site
+   * @param {SidebarSite} site
    * @param {MosaicTab|null} tab ours for its tab, if it has one
    * @returns {string} an address to draw it from, or ''
    */

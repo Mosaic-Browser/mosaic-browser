@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The media controls (part of a window's Shell: shell.mjs): every tab with
@@ -16,6 +17,8 @@ const SETTING = "mediaControls";
 
 /**
  * The Shell's part for the media controls.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -117,7 +120,7 @@ export const part = {
    * lined up with its end. It stays open as tabs' sound changes.
    *
    * @param {UiView} view the view the button's in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in its view
    */
   openMediaMenu(view, rect) {
@@ -137,7 +140,7 @@ export const part = {
    * take them out of the toolbar.
    *
    * @param {UiView} view the view the button's in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in its view
    */
   openMediaButtonMenu(view, rect) {
@@ -197,7 +200,7 @@ export const part = {
   /**
    * Something done in the sidebar's Media panel, as runMediaAction.
    *
-   * @param {object} act { key, action, value }
+   * @param {{ key: string, action: string, value?: number }|null} act
    */
   sidebarMediaAct(act) {
     if (!act || typeof act !== "object") return;

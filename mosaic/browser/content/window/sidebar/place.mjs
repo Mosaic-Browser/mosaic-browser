@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: where it is (out or away, docked or over the page, its
@@ -32,6 +33,8 @@ const PANEL_OUT = { duration: 150, ease: cubicBezier(0.4, 0, 1, 1) };
 /**
  * The sidebar's place, a part of a window's Shell: its methods, added to the
  * Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Where it is ----
@@ -81,7 +84,7 @@ export const part = {
    * is placed (placePanel): with Windows' scaling the window's size can be a
    * fraction of one, and its edges would stand that far off the page's.
    *
-   * @returns {{ x: number, y: number, width: number, height: number }}
+   * @returns {Rect}
    */
   windowArea() {
     const width = this.window.innerWidth;
@@ -115,7 +118,7 @@ export const part = {
   /**
    * Its panel's width: as dragged, leaving the page some room.
    *
-   * @param {{ x: number, y: number, width: number, height: number }} area the
+   * @param {Rect} area the
    *   window's (windowArea)
    * @returns {number} px
    */
@@ -131,9 +134,7 @@ export const part = {
    * (`content`), and the gap between the panel and the page, where it's
    * dragged wider or narrower (`handle`). Null while it's away.
    *
-   * @returns {object|null} { side, rail, railProgress, panel, content, handle,
-   *   progress, open, docked, peeking }; rail, panel, content and handle are
-   *   rects in the window
+   * @returns {SidebarGeometry|null}
    */
   sidebarGeometry() {
     if (!this.sidebar || this.fullscreenBrowser() || (!this.sidebarOut() && this.sidebar.rail <= 0)) return null;
@@ -174,9 +175,10 @@ export const part = {
    * (Beside the page, its icons and a pinned panel make room instead:
    * pageArea.)
    *
-   * @param {object|null} [g=this.sidebarGeometry()] its parts (sidebarGeometry)
+   * @param {SidebarGeometry|null} [g=this.sidebarGeometry()] its parts (sidebarGeometry)
    * @returns {number} px; 0 if it's over none of them
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   sidebarOverReach(g = this.sidebarGeometry()) {
     if (!g) return 0;
     if (!this.sidebarOut()) return Math.round(this.sidebar.reach * g.railProgress);
@@ -192,7 +194,7 @@ export const part = {
    * The part of the window the pages show in, past what of it is over them
    * (sidebarOverReach); null if none of it is.
    *
-   * @returns {{ x: number, y: number, width: number, height: number }|null}
+   * @returns {Rect|null}
    */
   sidebarUncovered() {
     const g = this.sidebarGeometry();
@@ -210,7 +212,7 @@ export const part = {
    * The whole of it in the window (its icons, and its panel and gap while
    * that's out), or null.
    *
-   * @returns {{ x: number, y: number, width: number, height: number }|null}
+   * @returns {Rect|null}
    */
   sidebarBounds() {
     const g = this.sidebarGeometry();
@@ -245,8 +247,7 @@ export const part = {
    * the pane's corner it takes (`size` px square, out to the outline,
    * which bends by `bend`); null if it's not there.
    *
-   * @returns {{ side: string, paneId: string, button: object, size: number,
-   *   bend: number }|null} side: 'left' or 'right'; button: a rect
+   * @returns {Omit<SidebarNotch, "opacity">|null}
    */
   sidebarNotchPlace() {
     const group = this.activeGroup();
@@ -262,7 +263,7 @@ export const part = {
     if (!Sidebar.settings().splitButton) return null; // (set not to be: it comes out at the window's edge, or by Ctrl+B)
     const left = Sidebar.settings().side === "left";
     const area = this.area;
-    const near = (a, b) => Math.abs(a - b) < 1;
+    const near = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < 1;
     const pane = this.geometry.panes.find(
       ({ rect }) =>
         near(rect.y, area.y) && (left ? near(rect.x, area.x) : near(rect.x + rect.width, area.x + area.width)),
@@ -345,9 +346,9 @@ export const part = {
    * `at`, if it's moving; and slid); null for another pane.
    *
    * @param {ComputedPane} pane one of the panes as laid out
-   * @param {{ x: number, y: number, width: number, height: number }}
+   * @param {Rect}
    *   [at=pane.rect]
-   * @returns {{ x: number, y: number, width: number, height: number }|null}
+   * @returns {Rect|null}
    */
   sidebarNotchCut(pane, at = pane.rect) {
     const notch = this.sidebarNotch();
@@ -391,9 +392,9 @@ export const part = {
    * What of a page at `rect` shows (`clip`, or all of it for none), less
    * what the sidebar covers.
    *
-   * @param {{ x: number, y: number, width: number, height: number }} rect
-   * @param {{ x: number, y: number, width: number, height: number }|null} clip
-   * @returns {{ x: number, y: number, width: number, height: number }|null}
+   * @param {Rect} rect
+   * @param {Rect|null} clip
+   * @returns {Rect|null}
    *   `clip` as given if the sidebar covers nothing
    */
   clipBySidebar(rect, clip) {
@@ -449,7 +450,7 @@ export const part = {
    * Its panel (`progress`) or its icons (`rail`) on their way in (`out`)
    * or away, from as far as they've come; stepped together (stepSidebarPanel).
    *
-   * @param {string} key 'progress' or 'rail'
+   * @param {"progress"|"rail"} key
    * @param {boolean} out
    */
   moveSidebar(key, out) {
@@ -471,10 +472,10 @@ export const part = {
   stepSidebarPanel() {
     const now = Date.now();
     let moved = false;
-    for (const [key, name] of [
+    for (const [key, name] of /** @type {["progress"|"rail", "motion"|"railMotion"][]} */ ([
       ["progress", "motion"],
       ["rail", "railMotion"],
-    ]) {
+    ])) {
       const motion = this.sidebar[name];
       if (!motion || this.window.closed) continue;
       const t = motion.duration > 0 ? Math.min(1, (now - motion.start) / motion.duration) : 1;

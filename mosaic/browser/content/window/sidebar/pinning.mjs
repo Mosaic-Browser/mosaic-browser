@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: pinning a site to it (asked for, or a tab moved there),
@@ -14,6 +15,8 @@ const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/componen
 /**
  * Pinning sites to the sidebar, a part of a window's Shell: its methods, added
  * to the Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Pinning sites ----
@@ -59,7 +62,7 @@ export const part = {
         kind: "own-dialog",
         sidebar: true,
         dialog,
-        run: (choice, fields) =>
+        run: (/** @type {string} */ choice, /** @type {Record<string, string>} */ fields) =>
           choice === "pin" &&
           this.pinSite(fields.url, focused && offered && offered === fields.url ? this.titleOf(focused) : ""),
       },
@@ -315,7 +318,7 @@ export const part = {
    * Asks for `site`'s new name (a dialog of ours, by its panel), and keeps it;
    * left empty, its name stays.
    *
-   * @param {object} site a pinned site or custom panel (Sidebar.sys.mjs)
+   * @param {SidebarSite} site a pinned site or custom panel (Sidebar.sys.mjs)
    */
   askToRenameSite(site) {
     const dialog = {
@@ -335,7 +338,7 @@ export const part = {
         kind: "own-dialog",
         sidebar: true,
         dialog,
-        run: (choice, fields) =>
+        run: (/** @type {string} */ choice, /** @type {Record<string, string>} */ fields) =>
           choice === "save" && Sidebar.updateSite(site.id, { title: String(fields.title ?? "").trim() || site.title }),
       },
       { dialog: dialog.model() },
@@ -355,6 +358,7 @@ export const part = {
     const menu = this.menu;
     this.closeMenu({ refocus: false });
     if (!menu?.run || type === "close") return;
+    /** @type {{ fields?: Record<string, string>, choice?: string }} */
     let answer = {};
     try {
       answer = JSON.parse(String(arg ?? "{}")) ?? {};
