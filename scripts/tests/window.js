@@ -18,7 +18,8 @@ module.exports = [
        const doc = s.shellView.frame.contentDocument;
        const el = await until(() => doc.querySelector('.tab[data-id="' + s.groupForTab(tab.id)?.id + '"]'), 3000);
        await until(() => !el.classList.contains('focused') && s.focusedTab() === other, 3000);
-       await wait(400);
+       // (Its height and place changing as it's left, over: however long that takes a slow machine to draw.)
+       await until(() => !el.getAnimations().length, 10000).catch(() => expect(false, 'it’s still moving: ' + el.getBoundingClientRect().height + ' high'));
        const r = el.getBoundingClientRect();
        const gutter = parseFloat(doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--gutter'));
        const tabHeight = parseFloat(doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--tab-height'));
@@ -77,7 +78,8 @@ module.exports = [
        }
        expect(compared, what + ': nothing in them to compare');
      };
-     const settled = (...tabs) => until(() => tabs.every((tab) => elOf(tab) && !elOf(tab).classList.contains('loading')), 8000);
+     // (Loaded, and no longer changing in height or place.)
+     const settled = (...tabs) => until(() => tabs.every((tab) => elOf(tab) && !elOf(tab).classList.contains('loading') && !elOf(tab).getAnimations().length), 15000).catch(() => expect(false, 'the tabs are still loading or moving'));
      const pin = (tab, pinned) => {
        s.groupForTab(tab.id).pinned = pinned;
        s.orderGroups();
@@ -88,12 +90,10 @@ module.exports = [
      try {
        await until(() => elOf(second)?.classList.contains('focused') && elOf(first) && !elOf(first).classList.contains('focused'), 3000);
        await settled(first, second);
-       await wait(500);
        level(elOf(second), elOf(first), ['.title', '.close'], 'two tabs');
        for (const tab of [first, second]) pin(tab, true);
        await until(() => elOf(first)?.classList.contains('pinned') && elOf(second)?.classList.contains('pinned') && elOf(second).classList.contains('focused'), 3000);
        await settled(first, second);
-       await wait(500);
        level(elOf(second), elOf(first), ['.favicon', '.globe'], 'two pinned tabs');
      } finally {
        for (const tab of [first, second]) if (s.tabs.has(tab.id)) pin(tab, false);
@@ -611,21 +611,24 @@ module.exports = [
     `const url = '` +
       SIGN_IN +
       `/popup-opener';
+     const began = Date.now();
+     // (Says what didn't come, and how long in: one that hung once on GitHub said neither.)
+     const missing = (what) => () => expect(false, what + ', ' + Math.round((Date.now() - began) / 1000) + ' s in');
      const tab = s.newTopTab();
      s.load(tab, url);
-     await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
-     await until(() => s.focusedTab() === tab, 5000);
+     await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000).catch(missing('its opener’s page didn’t load'));
+     await until(() => s.focusedTab() === tab, 5000).catch(missing('its opener’s tab isn’t in front'));
      await wait(500);
      const pane = s.geometry.panes.find((p) => p.id === s.activeGroup().layout.focusedPaneId) ?? s.geometry.panes[0];
      for (const type of ['mousedown', 'mouseup']) window.synthesizeMouseEvent(type, pane.rect.x + 40, pane.rect.y + 20, { button: 0, clickCount: 1 });
      const popup = await until(() => [...Services.wm.getEnumerator('navigator:browser')].find((w) => !w.toolbar.visible && w.pbShell?.shown), 15000).catch(() => null);
      try {
-       expect(popup, 'no pop-up of ours');
+       if (!popup) missing('no pop-up of ours')();
        const ps = popup.pbShell;
        const page = '` +
       SIGN_IN +
       `/popup-page';
-       await until(() => ps.urlOf(ps.focusedTab()) === page && !ps.focusedTab().gtab.hasAttribute('busy'), 15000);
+       await until(() => ps.urlOf(ps.focusedTab()) === page && !ps.focusedTab().gtab.hasAttribute('busy'), 15000).catch(missing('its page didn’t load'));
        const ui = ps.shellView.frame.contentDocument;
        const shown = (id) => ui.defaultView.getComputedStyle(ui.getElementById(id)).display !== 'none';
        expect(ps.popup && popup.document.documentElement.hasAttribute('customtitlebar'), 'its title bar isn’t ours');
