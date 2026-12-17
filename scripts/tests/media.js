@@ -198,6 +198,16 @@ module.exports = [
        item.click();
        await until(() => pips().length === 1, 10000).catch(() => expect(false, 'no picture-in-picture window from the video’s menu'));
        await until(() => s.tabMenuModel({ tabId: tab.id })?.pip?.on === true, 5000).catch(() => expect(false, 'its tab’s menu doesn’t offer to exit it'));
+       // (Out once its page has handed the video over: asked sooner, the page
+       // would open another window for it, as it does for Firefox's own shortcut.)
+       const out = () => new Promise((resolve) => {
+         const mm = tab.gtab.linkedBrowser.messageManager;
+         const heard = (m) => { mm.removeMessageListener('pb-test:pip-out', heard); resolve(m.data); };
+         mm.addMessageListener('pb-test:pip-out', heard);
+         mm.loadFrameScript('data:,sendAsyncMessage("pb-test:pip-out", content.document.getElementById("drawn").isCloningElementVisually)', false);
+         setTimeout(() => resolve(false), 2000);
+       });
+       await until(out, 10000).catch(() => expect(false, 'its page didn’t hand the video over'));
        s.togglePictureInPicture(tab);
        await until(() => !pips().length, 10000).catch(() => expect(false, 'its tab’s menu didn’t take it out'));
        s.togglePictureInPicture(tab);
