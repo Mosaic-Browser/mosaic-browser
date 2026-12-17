@@ -306,7 +306,7 @@ export const part = {
    * The page in the sidebar when the keyboard's in it (for Back, Reload,
    * zoom...: ../commands.mjs), else null.
    *
-   * @returns {object|null} ours for the site's tab
+   * @returns {MosaicTab|null} ours for the site's tab
    */
   sidebarFocusedTab() {
     const site = this.sidebarShownTab();

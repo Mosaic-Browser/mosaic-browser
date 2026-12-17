@@ -71,6 +71,7 @@ export class Shell {
     this.tabOfElement = new WeakMap();
     /** @type {MosaicGroup[]} the strip's entries */
     this.groups = [];
+    /** @type {MosaicTabGroup[]} */
     this.tabGroups = []; // its tab groups (tab-groups.mjs): entries kept together under a label
     // Its workspaces (workspaces.mjs): each entry is in one, and the strip
     // shows the one in front's. (Each remembers its entry in front.)

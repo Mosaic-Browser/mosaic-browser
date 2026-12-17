@@ -74,7 +74,7 @@ export const part = {
    * whole, shade, bar }, `up` while it shows, `whole` while that's over
    * the whole split.)
    *
-   * @returns {object|null} null if that tab has none up
+   * @returns {MosaicPeek|null} null if that tab has none up
    */
   get peek() {
     return this.peekOver(this.focusedTab()?.id);

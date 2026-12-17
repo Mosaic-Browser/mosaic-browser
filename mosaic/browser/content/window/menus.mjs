@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Right-click menus (tabs, pages, our address fields, the tab strip) and what
@@ -36,7 +37,8 @@ const PIP_PREF = "media.videocontrols.picture-in-picture.enabled";
  * menu offers it: on or off there, its languages by name, each ticked if
  * it's checked in; `choose`: whether they can be chosen for the site.
  *
- * @param {object} spell Firefox's spellInfo
+ * @param {{ currentDictionaries?: string[], dictionaryList?: string[],
+ *   enableRealTimeSpell?: boolean }} spell Firefox's spellInfo
  * @param {boolean} choose
  * @returns {import("../modules/core/context-menu.sys.mjs").Spelling} its
  *   languages by name
@@ -76,7 +78,7 @@ function draggingOf(el) {
       } catch {
         continue;
       }
-      for (const rule of list) {
+      for (const rule of /** @type {Iterable<CSSStyleRule>} */ (list)) {
         const found = rule.selectorText && /-moz-window-dragging:\s*(no-drag|drag)/.exec(rule.cssText);
         if (found) rules.push([rule.selectorText, found[1]]);
       }
@@ -124,6 +126,7 @@ function pressTarget(doc, x, y) {
 // it goes away: by itself ('own': a dialog's Esc is its answer, say);
 // 'quiet' (a press outside it isn't passed on); or, by default, the press
 // outside it going on to what's under it.
+/** @type {Record<string, { run: string, close?: string }>} */
 const MENUS = {
   dialog: { run: "runDialogAction", close: "own" },
   engine: { run: "runEngineAction", close: "own" },
@@ -187,6 +190,8 @@ function canDo(window, command) {
  * The Shell's part for menus: the menu view opened and closed, the keyboard put
  * back after it, and the menus of tabs, pages, our address fields, the tab
  * strip and the + button, with what's chosen in them done.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -197,7 +202,7 @@ export const part = {
    * or { items } (context-menu.js).
    * (`focus`: false for one that's to leave the keyboard where it is.)
    *
-   * @param {object} menu { kind, ... }: kept as this.menu while it's open
+   * @param {OpenMenu|AskMenu} menu kept as this.menu while it's open
    * @param {object} model
    * @param {{ x: number, y: number }} point
    * @param {object} [options]
@@ -237,10 +242,11 @@ export const part = {
    * or { tabId } for a tab in a pane's bar; `point` is where, in the window
    * (in the view that asked: the strip's is the window's own).
    *
-   * @param {{ groupId?: string, tabId?: string }} subject
+   * @param {MenuSubject} subject
    * @param {{ x: number, y: number }} point
    * @param {UiView} [view=this.shellView] the view that asked
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   openTabMenu(subject, point, view = this.shellView) {
     const model = this.tabMenuModel(subject);
     const origin = view.getBounds();
@@ -276,13 +282,12 @@ export const part = {
    * Where the keyboard is now (a toolbar's button, an address field, a page,
    * the sidebar's...), for focusBack.
    *
-   * @returns {{ back: Element|null, inner: Element|null|undefined, backTarget:
-   *   * }} the element with the keyboard in the window, what has it inside that
+   * @returns {KeyboardPlace} the element with the keyboard in the window, what has it inside that
    *   (a view of ours), and the view it was given to
    */
   keyboardPlace() {
     const doc = this.document;
-    const back = doc.hasFocus() ? doc.activeElement : null;
+    const back = /** @type {*} */ (doc.hasFocus() ? doc.activeElement : null);
     // (And what in it: Firefox forgets that of a view of ours as another's focused.)
     const inner = back?.localName === "iframe" ? back.contentDocument?.activeElement : null;
     return { back, inner, backTarget: this.focusTarget };
@@ -293,7 +298,7 @@ export const part = {
    * is put away unanswered (Esc, a click outside it); to the page in front
    * if that's gone, or out of sight.
    *
-   * @param {object|null} place as keyboardPlace gave it
+   * @param {KeyboardPlace|null} place as keyboardPlace gave it
    */
   focusBack(place) {
     const back = place?.back;
@@ -321,13 +326,14 @@ export const part = {
    * kept where they can be seen; the whole window, where that can't be said.
    *
    * @param {{ x: number, y: number }} point
-   * @returns {{ x: number, y: number, width: number, height: number }}
+   * @returns {Rect}
    */
   screenArea(point) {
     const win = this.window;
     const whole = { x: 0, y: 0, width: win.innerWidth, height: win.innerHeight };
     try {
       const scale = win.devicePixelRatio / win.desktopToDeviceScale; // (the window's pixels to the desktop's)
+      /** @type {(x: number, y: number) => [number, number]} */
       const at = (x, y) => [
         Math.round((win.mozInnerScreenX + x) * scale),
         Math.round((win.mozInnerScreenY + y) * scale),
@@ -335,6 +341,7 @@ export const part = {
       const screen = Cc["@mozilla.org/gfx/screenmanager;1"]
         .getService(Ci.nsIScreenManager)
         .screenForRect(...at(point.x, point.y), 1, 1);
+      /** @type {{ value?: number }[]} */
       const [l, t, w, h] = [{}, {}, {}, {}];
       // (Full screen, over the taskbar: all of the monitor.)
       if (win.fullScreen) screen.GetRectDisplayPix(l, t, w, h);
@@ -378,7 +385,7 @@ export const part = {
    * Not a page of one of our tabs: Firefox's context is let go of, and
    * nothing's shown.
    *
-   * @param {object} context the window's gContextMenu
+   * @param {FirefoxPageMenu} context the window's gContextMenu
    * @param {Element} popup Firefox's context menu, which isn't shown
    */
   openPageMenu(context, popup) {
@@ -470,6 +477,7 @@ export const part = {
       inspect: !tab.sidebarSite,
     });
     // (Extensions' items at the bottom, after a divider: extensions.mjs.)
+    /** @type {Element[]} */
     const extensionElements = [];
     const extensionItems = this.extensionMenuItems?.(popup, tab, extensionElements) ?? [];
     const shown = this.pageMenuWithExtensions?.(items, extensionItems) ?? items;
@@ -496,7 +504,7 @@ export const part = {
    * none.
    *
    * @param {MosaicTab} tab
-   * @returns {{ x: number, y: number, width: number, height: number }}
+   * @returns {Rect}
    */
   boundsOfPage(tab) {
     const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
@@ -514,7 +522,7 @@ export const part = {
     view.onLoad(() => {
       const win = view.frame.contentWindow;
       win?.addEventListener("contextmenu", (event) => {
-        const field = event.target?.closest?.("input, textarea");
+        const field = /** @type {*} */ (event.target)?.closest?.("input, textarea");
         if (!field) return;
         event.preventDefault();
         const text = readClipboardText();
@@ -531,7 +539,7 @@ export const part = {
             canEditRichly: false,
           },
           misspelledWord: "",
-          dictionarySuggestions: [],
+          dictionarySuggestions: /** @type {string[]} */ ([]),
         };
         const origin = view.getBounds();
         this.openMenu(
@@ -546,9 +554,9 @@ export const part = {
   /**
    * The tabs a menu acts on.
    *
-   * @param {{ groupId?: string, tabId?: string }} subject an entry in the strip
+   * @param {MenuSubject} subject an entry in the strip
    *   (all its tabs), or a tab in a pane's bar
-   * @returns {object[]} none, if it's gone
+   * @returns {MosaicTab[]} none, if it's gone
    */
   menuTabs(subject) {
     if (subject.tabId) return this.groupForTab(subject.tabId) ? [this.tabs.get(subject.tabId)] : [];
@@ -561,7 +569,7 @@ export const part = {
    * pane's bar): pinning, sandboxing (a tab, not a split), resting, its
    * volume, and the ways to close.
    *
-   * @param {{ groupId?: string, tabId?: string }} subject
+   * @param {MenuSubject} subject
    * @returns {object|null} null: it has no tabs any more
    */
   tabMenuModel(subject) {
@@ -683,7 +691,7 @@ export const part = {
    * (closableFrom): { all, others, left, right }, each whether it would close
    * anything.
    *
-   * @param {{ groupId?: string, tabId?: string }} subject
+   * @param {MenuSubject} subject
    * @returns {{ all: boolean, others: boolean, left: boolean, right: boolean }}
    */
   closeChoices(subject) {
@@ -715,7 +723,7 @@ export const part = {
       if (menu.close !== "quiet" && isPoint(arg)) this.pressThrough?.(arg);
       return undefined;
     }
-    return this[menu.run]?.(type, arg);
+    return /** @type {*} */ (this)[menu.run]?.(type, arg);
   },
 
   /**
@@ -746,7 +754,7 @@ export const part = {
    * own buttons take it, and the title bar moves the window; anywhere else,
    * the question shows it's still to be answered.
    *
-   * @param {object} press as pressThrough's
+   * @param {{ x: number, y: number, button: number }} press as pressThrough's
    */
   pressBeside({ x, y, button }) {
     const target = button === 0 ? this.tabsAt(x, y) : null;
@@ -765,7 +773,7 @@ export const part = {
    * tab drag), then the release (the drop, or a click), wherever the pointer is.
    *
    * @param {object} target
-   * @param {object} target.view
+   * @param {UiView} target.view
    * @param {{ x: number, y: number }} target.origin the view's top left, in the
    *   window
    * @param {{ x: number, y: number }} at where the press was, in the view
@@ -775,7 +783,7 @@ export const part = {
    */
   handPress({ view, origin }, at, { click = false } = {}) {
     if (Native.mainButtonHeld() === false && !click) return; // let go already: the press only closed the menu
-    const send = (type, { x, y }, buttons) => {
+    const send = (/** @type {string} */ type, /** @type {Offset} */ { x, y }, /** @type {number} */ buttons) => {
       try {
         view.frame.contentWindow?.synthesizeMouseEvent(
           type,
@@ -815,8 +823,7 @@ export const part = {
    *
    * @param {number} x
    * @param {number} y
-   * @returns {{ view: object, origin: { x: number, y: number } }|null} origin:
-   *   the view's top left, in the window
+   * @returns {TabsView|null} origin: the view's top left, in the window
    */
   tabsAt(x, y) {
     for (const bar of this.bars.values()) {
@@ -973,13 +980,14 @@ export const part = {
    * @param {MosaicGroup} group the split's entry
    * @param {Map<number, number>} [sandboxes=new Map()] a sandbox's
    *   userContextId to its number; added to
-   * @param {(tab: object) => boolean} [keep] by default, every tab
-   * @returns {{ tree: object, name: string, panes: object[] }} each pane {
+   * @param {(tab: MosaicTab) => boolean} [keep] by default, every tab
+   * @returns {{ tree: import("../modules/core/layout.sys.mjs").Template, name:
+   *   string, panes: object[] }} each pane {
    *   tabs: [{ url, title, sandbox, private, tor }], active, sticky }
    */
   describeSplit(group, sandboxes = new Map(), keep = () => true) {
     const { tree, zones } = group.layout.toTemplate();
-    const sandboxOf = (tab) => {
+    const sandboxOf = (/** @type {MosaicTab} */ tab) => {
       const id = this.sandboxOf(tab) ? tab.gtab.userContextId : 0;
       if (id && !sandboxes.has(id)) sandboxes.set(id, sandboxes.size + 1);
       return id ? sandboxes.get(id) : 0;
@@ -1044,14 +1052,14 @@ export const part = {
    * to, in the window, or the pane whose bar `view` is.
    *
    * @param {object} menu the field's menu, as it was opened
-   * @param {object} menu.view the view the field's in
-   * @param {HTMLElement} menu.field an input or a textarea
+   * @param {UiView} menu.view the view the field's in
+   * @param {HTMLInputElement|HTMLTextAreaElement} menu.field an input or a textarea
    * @param {string} type
    */
   runFieldAction({ view, field }, type) {
     const doc = field.ownerDocument;
     field.focus();
-    const exec = (command) => {
+    const exec = (/** @type {string} */ command) => {
       try {
         doc.execCommand(command);
       } catch {}
@@ -1092,15 +1100,15 @@ export const part = {
    * sidebar.
    *
    * @param {MosaicTab} tab
-   * @param {object} context Firefox's nsContextMenu for the menu
-   * @param {object} params what the menu was for, as openPageMenu made it
+   * @param {FirefoxPageMenu} context Firefox's nsContextMenu for the menu
+   * @param {import("../modules/core/context-menu.sys.mjs").PageParams} params what the menu was for, as openPageMenu made it
    *   (linkURL, srcURL, selectionText...)
    * @param {string} type
    * @param {*} arg a word, a language, a code, a side or an address, by `type`
    */
   runPageAction(tab, context, params, type, arg) {
     const browser = tab.gtab.linkedBrowser;
-    const command = (name) => {
+    const command = (/** @type {string} */ name) => {
       browser.focus();
       this.window.goDoCommand?.(name);
     };
@@ -1301,7 +1309,7 @@ export const part = {
     this.closeMenu({ refocus: false });
     const sandboxes = Mosaic.sandboxes;
     const into = {
-      "new-tab": () => undefined,
+      "new-tab": () => /** @type {number|undefined} */ (undefined),
       "new-private-tab": () => sandboxes.create({ isPrivate: true }).userContextId,
       "new-tor-tab": () => sandboxes.create({ tor: true }).userContextId,
       "new-sandbox-tab": () => sandboxes.create().userContextId,
@@ -1322,12 +1330,12 @@ export const part = {
       const win = this.shellView.frame.contentWindow;
       win?.addEventListener("contextmenu", (event) => {
         if (event.defaultPrevented || event.clientY >= STRIP_HEIGHT) return;
-        if (event.target?.closest?.("#new-tab")) {
+        if (/** @type {*} */ (event.target)?.closest?.("#new-tab")) {
           event.preventDefault();
           this.openNewTabMenu({ x: event.clientX, y: event.clientY });
           return;
         }
-        if (event.target?.closest?.(".tab, button, input")) return;
+        if (/** @type {*} */ (event.target)?.closest?.(".tab, button, input")) return;
         event.preventDefault();
         this.openStripMenu({ x: event.clientX, y: event.clientY });
       });

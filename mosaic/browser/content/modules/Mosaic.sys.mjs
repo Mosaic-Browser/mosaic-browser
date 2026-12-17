@@ -126,6 +126,21 @@ export const Mosaic = {
    */
   pageIcons: new Map(),
 
+  /**
+   * The drag under way, in any window (window/moving.mjs).
+   *
+   * @type {TabDrag|null}
+   */
+  drag: null,
+
+  /**
+   * The copy of a tab just let go, till its strip says it's landed: its window,
+   * and which showing of it (window/moving.mjs: endDrag).
+   *
+   * @type {{ shell: MosaicShell, turn: number }|null}
+   */
+  landingGhost: null,
+
   // The next id of each kind, in every window (tabs move between them).
   ids: { tab: 1, group: 1, ask: 1, dialog: 1 },
 

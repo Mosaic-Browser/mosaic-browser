@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Each pane's bar in a split (ui/pane.*): made, brought out by the pointer,
@@ -41,6 +42,8 @@ const PANE_ACTIONS = ["extensions", "split-right", "split-down", "sticky", "unst
 /**
  * What a window's Shell does for the panes' bars in a split: these are added to
  * its methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -58,6 +61,7 @@ export const part = {
       layer: "bar",
       onMessage: (channel, args, v) => this.handleViewMessage(v, channel, args),
     });
+    /** @type {PaneBar} */
     const bar = {
       view,
       shown: false,
@@ -117,7 +121,7 @@ export const part = {
    *
    * @param {boolean} showBars false: every bar is put away (no split's showing,
    *   or a page is full screen)
-   * @param {object[]} panes the panes as laid out (each its id, rect and tabId)
+   * @param {ComputedPane[]} panes the panes as laid out
    * @param {number} inset px in from each pane's rect
    */
   layoutBars(showBars, panes, inset) {
@@ -411,7 +415,7 @@ export const part = {
       this.find && this.findView.getVisible() && { tabId: this.find.tabId, rect: this.findView.getBounds() },
       this.prompt?.shown && { tabId: this.prompt.tabId, rect: this.promptView.getBounds() },
     ].filter(Boolean);
-    const overHanging = (tabId) =>
+    const overHanging = (/** @type {string} */ tabId) =>
       hanging.some(
         ({ tabId: t, rect: r }) => t === tabId && x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height,
       );
@@ -657,7 +661,7 @@ export const part = {
         const rect = { x: arg.x, y: arg.y, width: arg.width, height: arg.height };
         const actions = (Array.isArray(arg.overflow) ? arg.overflow : [])
           .map(String)
-          .filter((id) => PANE_ACTIONS.includes(id));
+          .filter((/** @type {string} */ id) => PANE_ACTIONS.includes(id));
         return this.openPalette?.({
           anchor: { ...rect, x: rect.x + at.x, y: rect.y + at.y },
           paneActions: actions.length ? { sender, rect, actions } : null,

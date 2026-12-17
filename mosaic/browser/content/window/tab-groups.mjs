@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tab groups: entries of the strip kept together under a label (a name and
@@ -11,7 +12,11 @@
  */
 import { isRect, isPoint, t, startX, NEW_TAB_URL } from "./common.mjs";
 
-// Their colours (each named for screen readers: shell-tab-group-colour-*).
+/**
+ * Their colours (each named for screen readers: shell-tab-group-colour-*).
+ *
+ * @type {Record<string, string>}
+ */
 export const TAB_GROUP_COLORS = {
   grey: "#8b919c",
   blue: "#3b82f6",
@@ -24,6 +29,7 @@ export const TAB_GROUP_COLORS = {
   orange: "#f97316",
 };
 const COLOR_NAMES = Object.keys(TAB_GROUP_COLORS);
+/** @type {Record<string, string>} */
 const COLOR_LABELS = {
   grey: "shell-tab-group-colour-grey",
   blue: "shell-tab-group-colour-blue",
@@ -63,6 +69,8 @@ export function tabGroupName(name) {
 /**
  * The tab groups' part of a window's Shell: its methods, added to the Shell's
  * own (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -79,7 +87,7 @@ export const part = {
    * Its entries, in the strip's order.
    *
    * @param {string} id the tab group's
-   * @returns {object[]}
+   * @returns {MosaicGroup[]}
    */
   tabGroupEntries(id) {
     return this.groups.filter((g) => g.tabGroup === id);
@@ -122,7 +130,8 @@ export const part = {
    * The strip's: the workspace in front's groups, each { id, name, color
    * (its value), colorName, collapsed, count (its tabs) }.
    *
-   * @returns {object[]}
+   * @returns {{ id: string, name: string, color: string, colorName: string,
+   *   colorLabel: string, collapsed: boolean, count: number, fresh: boolean }[]}
    */
   tabGroupsState() {
     this.tidyTabGroups();
@@ -149,6 +158,7 @@ export const part = {
    * @param {string} [workspace=this.activeWorkspace] its id
    * @returns {string} its name, one of TAB_GROUP_COLORS'
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   freeTabGroupColor(workspace = this.activeWorkspace) {
     const used = new Set((this.tabGroups ?? []).filter((g) => g.workspace === workspace).map((g) => g.color));
     return (
@@ -164,7 +174,7 @@ export const part = {
    * @param {string} groupId
    * @param {object} [options]
    * @param {boolean} [options.ask=true]
-   * @returns {object|null} the group; null if the entry can't be in one
+   * @returns {MosaicTabGroup|null} the group; null if the entry can't be in one
    */
   newTabGroup(groupId, { ask = true } = {}) {
     const entry = this.groups.find((g) => g.id === groupId);
@@ -233,7 +243,7 @@ export const part = {
     if (collapsed && this.activeGroup()?.tabGroup === id) {
       const strip = this.stripGroups();
       const at = strip.indexOf(this.activeGroup());
-      const outside = (g) => g.tabGroup !== id && !this.tabGroupOf(g.tabGroup)?.collapsed;
+      const outside = (/** @type {MosaicGroup} */ g) => g.tabGroup !== id && !this.tabGroupOf(g.tabGroup)?.collapsed;
       const next = strip.slice(at + 1).find(outside) ?? strip.slice(0, at).reverse().find(outside);
       if (next) {
         this.activeGroupId = next.id;
@@ -326,7 +336,7 @@ export const part = {
    *
    * @param {UiView} view the view the label is in
    * @param {string} id
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    */
   openTabGroupMenu(view, id, rect) {
     const tabGroup = this.tabGroupOf(id);
@@ -374,7 +384,7 @@ export const part = {
     const id = this.menu?.id;
     this.closeMenu();
     if (!this.tabGroupOf(id)) return undefined;
-    const failed = (error) => console.error("Mosaic Browser: tab groups", error);
+    const failed = (/** @type {*} */ error) => console.error("Mosaic Browser: tab groups", error);
     switch (type) {
       case "edit":
         return this.askToEditTabGroup(id).catch(failed);
@@ -445,7 +455,7 @@ export const part = {
    * One from a saved session (`saved`: { name, color, collapsed }), in
    * `workspace`: its id.
    *
-   * @param {object} saved
+   * @param {{ name?: string, color?: string, collapsed?: boolean }|null} saved
    * @param {string} workspace
    * @returns {string} the new group's id
    */

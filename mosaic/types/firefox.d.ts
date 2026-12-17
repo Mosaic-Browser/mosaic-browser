@@ -44,7 +44,9 @@ interface CSSStyleDeclaration {
   left: string;
   opacity: string;
   pointerEvents: string;
+  position: string;
   top: string;
+  transition: string;
   width: string;
 }
 

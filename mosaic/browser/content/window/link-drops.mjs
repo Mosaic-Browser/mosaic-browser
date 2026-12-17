@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A link dragged out of a page (or anything else that carries one: a
@@ -24,7 +25,8 @@
  */
 import { FRAME, STRIP_HEIGHT } from "./common.mjs";
 
-const lazy = {};
+/** @type {{ dragService: nsIDragService }} */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineLazyGetter(lazy, "dragService", () =>
   Cc["@mozilla.org/widget/dragservice;1"].getService(Ci.nsIDragService),
 );
@@ -56,6 +58,12 @@ function carriesLink(transfer) {
   );
 }
 
+/**
+ * What a window's Shell does of links dragged into it: these are added to its
+ * methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
+ */
 export const part = {
   // ---- Watching ----
 
@@ -75,7 +83,7 @@ export const part = {
     if (Browser && !Browser.prototype.pbDropLinks) {
       const dropLinks = Browser.prototype.dropLinks;
       Browser.prototype.pbDropLinks = true;
-      Browser.prototype.dropLinks = function (...args) {
+      Browser.prototype.dropLinks = function (/** @type {*[]} */ ...args) {
         const shell = this.documentGlobal?.pbShell;
         const taken = shell?.linkDrops?.taken;
         if (taken && taken.browser === this && Date.now() - taken.at < KEPT) return true;
@@ -114,7 +122,7 @@ export const part = {
    * offered goes where something of the page's own there takes it (`own`);
    * a split's middle, where the page takes it at all.
    *
-   * @param {Element} browser the page's <browser>
+   * @param {FirefoxBrowser} browser the page's <browser>
    * @param {boolean} takes the page takes it, anywhere on it as well
    * @param {boolean} [own=takes] something there of the page's own takes it
    */
@@ -177,7 +185,7 @@ export const part = {
    * its own link, always).
    *
    * @param {ComputedPane} pane the pane as laid out
-   * @param {{ side: string }} zone
+   * @param {{ side: PageSide }} zone
    */
   placeLinkCatcher(pane, zone) {
     const found = this.findPane(pane.id);
@@ -195,12 +203,12 @@ export const part = {
     const height = page.y + page.height - top;
     const across = Math.round(page.width * EDGE);
     const down = Math.round(height * EDGE);
-    const band = {
+    const band = /** @type {Partial<Record<PageSide, Rect>>} */ ({
       left: { x: page.x, y: top, width: across, height },
       right: { x: page.x + page.width - across, y: top, width: across, height },
       top: { x: page.x, y: top, width: page.width, height: down },
       bottom: { x: page.x, y: top + height - down, width: page.width, height: down },
-    }[zone.side];
+    })[zone.side];
     if (!band) return;
     Object.assign(this.linkDrops.catcher.style, {
       left: band.x + "px",
@@ -247,7 +255,7 @@ export const part = {
    * The pane and page under a drag, and where in the window (px).
    *
    * @param {DragEvent} event
-   * @returns {{ pane: object, browser: Element, x: number, y: number }|null}
+   * @returns {{ pane: ComputedPane, browser: FirefoxBrowser, x: number, y: number }|null}
    */
   linkPageAt(event) {
     if (this.popup) return null;
@@ -270,7 +278,7 @@ export const part = {
    * (`anywhere`: the page as a whole too, as one taking a picture let go
    * anywhere on it does).
    *
-   * @param {Element} browser
+   * @param {FirefoxBrowser} browser
    * @param {DragEvent} event
    * @param {object} [options]
    * @param {boolean} [options.anywhere=false]
@@ -278,7 +286,7 @@ export const part = {
    */
   pageTakesDrag(browser, event, { anywhere = false } = {}) {
     if (!browser.isRemoteBrowser) {
-      let el = event.originalTarget;
+      let el = /** @type {*} */ (event.originalTarget);
       if (el?.nodeType === 3) el = el.parentElement;
       return Boolean(el?.closest?.("input, textarea, select") || el?.isContentEditable);
     }
@@ -297,7 +305,7 @@ export const part = {
    * @param {ComputedPane} pane the pane as laid out
    * @param {number} x px, in the window
    * @param {number} y px, in the window
-   * @returns {{ paneId: string, side: string }|null}
+   * @returns {PageZone|null}
    */
   linkZoneAt(pane, x, y) {
     const found = this.findPane(pane.id);
@@ -311,7 +319,7 @@ export const part = {
     const across = (x - page.x) / page.width;
     const down = (y - top) / height;
     const far = { left: across, right: 1 - across, top: down, bottom: 1 - down };
-    const side = Object.keys(far).sort((a, b) => far[a] - far[b])[0];
+    const side = /** @type {(keyof typeof far)[]} */ (Object.keys(far)).sort((a, b) => far[a] - far[b])[0];
     if (far[side] > EDGE) return null;
     if (!this.roomToSplit(found.group, pane.id, side === "left" || side === "right" ? "row" : "column")) return null;
     return { paneId: pane.id, side };
@@ -324,9 +332,9 @@ export const part = {
    * as where it goes. Not a link dragged out of that same page, which it
    * won't take.
    *
-   * @param {{ pane: object, browser: Element, x: number, y: number }} found
+   * @param {{ pane: ComputedPane, browser: FirefoxBrowser, x: number, y: number }} found
    *   linkPageAt's
-   * @returns {{ paneId: string, side: string }|null} side 'middle'
+   * @returns {PageZone|null} side 'middle'
    */
   linkMiddleAt(found) {
     const there = this.findPane(found.pane.id);
@@ -334,8 +342,8 @@ export const part = {
     const page = this.pageBounds(found.pane, FRAME);
     if (found.x < page.x || found.x >= page.x + page.width || found.y < page.y + BAR || found.y >= page.y + page.height)
       return null;
-    const source = lazy.dragService.getCurrentSession(this.window)?.sourceWindowContext?.browsingContext?.top
-      ?.embedderElement;
+    const source = lazy.dragService.getCurrentSession(/** @type {*} */ (this.window))?.sourceWindowContext
+      ?.browsingContext?.top?.embedderElement;
     if (source === found.browser) return null;
     return { paneId: found.pane.id, side: "middle" };
   },
@@ -347,7 +355,7 @@ export const part = {
    * said (else the page's). Not in a split: false, and the page opens it, as
    * Firefox does.
    *
-   * @param {Element} browser the page's <browser>
+   * @param {FirefoxBrowser} browser the page's <browser>
    * @param {string[]} raw Firefox's: url, name and type of each in turn
    * @param {nsIPrincipal} principal
    * @returns {boolean} whether it was opened here
@@ -398,8 +406,7 @@ export const part = {
    * and policy container, and the sandbox it was dragged out of (none: 0).
    *
    * @param {DragEvent} event
-   * @returns {{ url: string, principal: nsIPrincipal, policyContainer: *,
-   *   userContextId: number|null }|null}
+   * @returns {DroppedLink|null}
    */
   readDroppedLink(event) {
     try {
@@ -409,12 +416,16 @@ export const part = {
       const principal = handler.getTriggeringPrincipal(event);
       const policyContainer = handler.getPolicyContainer(event);
       // (The page it came from, if it was one of this browser's: its sandbox.)
-      const source = lazy.dragService.getCurrentSession(this.window)?.sourceWindowContext?.browsingContext?.top
-        ?.embedderElement;
+      const source = lazy.dragService.getCurrentSession(/** @type {*} */ (this.window))?.sourceWindowContext
+        ?.browsingContext?.top?.embedderElement;
       const userContextId = source?.localName === "browser" ? Number(source.getAttribute("usercontextid")) || 0 : null;
       // (From a page of ours, the new tab page's shortcuts, its principal
       // the browser's own: a web address alone, as a shortcut opens.)
-      if (source?.localName === "browser" && !source.isRemoteBrowser && !/^https?:/i.test(String(link.url)))
+      if (
+        source?.localName === "browser" &&
+        !(/** @type {FirefoxBrowser} */ (source).isRemoteBrowser) &&
+        !/^https?:/i.test(String(link.url))
+      )
         return null;
       return { url: String(link.url), principal, policyContainer, userContextId };
     } catch (error) {
@@ -427,8 +438,8 @@ export const part = {
    * The link in a new pane at `zone`'s side of its pane (none dragged from a
    * page: in the sandbox of the page beside it).
    *
-   * @param {{ paneId: string, side: string }} zone
-   * @param {object} link readDroppedLink's
+   * @param {PageZone} zone
+   * @param {DroppedLink} link
    */
   splitWithLink(zone, link) {
     const found = this.findPane(zone.paneId);
@@ -466,6 +477,7 @@ export const part = {
     const link = this.linkDrops?.dropped;
     this.linkDrops.dropped = null;
     if (!link || link.view !== view || Date.now() - link.at > KEPT) return;
+    /** @type {DropPlace} */
     let where;
     if (rawTarget?.kind === "pane") {
       where = {

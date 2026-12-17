@@ -825,7 +825,8 @@ export const Gaming = {
    * since when, whether it's making way now (the browser isn't in front),
    * and the browser's readings, if they're being measured (watch).
    *
-   * @returns {object}
+   * @returns {{ on: boolean, why: string|null, program: string, since:
+   *   number, active: boolean, readings: object|null }}
    */
   state() {
     return { on: state.on, why: state.why, program: state.program, since: state.since, active: state.active, readings };

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Workspaces: a window's tabs in named sets ("Work", "Personal"...), the
@@ -36,6 +37,8 @@ const defaultName = (number) => t("prompts-workspace-name", { number });
 /**
  * The workspaces' part of a window's Shell: its methods, added to the Shell's
  * own (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -43,8 +46,9 @@ export const part = {
    * null if it has none such.
    *
    * @param {string} [id=this.activeWorkspace]
-   * @returns {{ id: string, name: string, activeGroupId: string|null }|null}
+   * @returns {MosaicWorkspace|null}
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   workspaceOf(id = this.activeWorkspace) {
     return this.workspaces.find((w) => w.id === id) ?? null;
   },
@@ -64,11 +68,12 @@ export const part = {
    * A new one, at the end (not in front yet). `name`, or "Workspace 2"...
    *
    * @param {string|undefined} name
-   * @returns {{ id: string, name: string, activeGroupId: string|null }}
+   * @returns {MosaicWorkspace}
    */
   addWorkspace(name) {
     let fallback = this.workspaces.length + 1;
     while (this.workspaces.some((w) => w.name === defaultName(fallback))) fallback++;
+    /** @type {MosaicWorkspace} */
     const workspace = { id: newWorkspaceId(), name: tidy(name) || defaultName(fallback), activeGroupId: null };
     this.workspaces.push(workspace);
     return workspace;
@@ -79,6 +84,7 @@ export const part = {
    * first); one with no tabs gets a new tab page.
    *
    * @param {string} id
+   * @returns {void}
    */
   switchWorkspace(id) {
     const workspace = this.workspaceOf(id);
@@ -188,6 +194,7 @@ export const part = {
    *
    * @param {string} [id=this.activeWorkspace]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async askToRenameWorkspace(id = this.activeWorkspace) {
     const workspace = this.workspaceOf(id);
     if (!workspace) return;
@@ -216,6 +223,7 @@ export const part = {
    *
    * @param {string} [id=this.activeWorkspace]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async askToDeleteWorkspace(id = this.activeWorkspace) {
     const workspace = this.workspaceOf(id);
     if (!workspace || this.workspaces.length < 2) return;
@@ -267,13 +275,14 @@ export const part = {
    * each has); making one, renaming and deleting the one in front.
    *
    * @param {UiView} view the strip's
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   switcher's, in that view
    */
   openWorkspaceMenu(view, rect) {
     if (!isRect(rect) || this.popup) return;
     const origin = view.getBounds();
     const current = this.workspaceOf();
+    /** @type {(MenuItem|string)[]} */
     const items = this.workspaces.map((w) => {
       const count = this.stripGroups(w.id).reduce((n, g) => n + g.layout.tabs().length, 0);
       return {
@@ -312,7 +321,7 @@ export const part = {
    */
   runWorkspacesAction(type, arg) {
     this.closeMenu();
-    const failed = (error) => console.error("Mosaic Browser: workspaces", error);
+    const failed = (/** @type {*} */ error) => console.error("Mosaic Browser: workspaces", error);
     if (type === "switch") return this.switchWorkspace(String(arg ?? ""));
     if (type === "new") return this.askForNewWorkspace().catch(failed);
     if (type === "rename") return this.askToRenameWorkspace().catch(failed);
