@@ -82,6 +82,7 @@ const TEMPLATES = [
 
 const running = new Map(); // panel id -> its Extension, started
 const starting = new Map(); // panel id -> its start (a promise of its Extension)
+const stopping = new Map(); // panel id -> its stop (a promise)
 
 /**
  * The id of panel `id`'s extension (panel-<id>@panels.mosaic).
@@ -319,7 +320,8 @@ export const Panels = {
   },
 
   /**
-   * Its extension, started if it isn't (its page made first, if it never was).
+   * Its extension, started if it isn't (its page made first, if it never was);
+   * one being stopped, once it has.
    *
    * @param {string} id
    * @returns {Promise<object>} its Extension (Firefox's), once started
@@ -328,6 +330,10 @@ export const Panels = {
     if (running.has(id)) return Promise.resolve(running.get(id));
     if (starting.has(id)) return starting.get(id);
     const start = (async () => {
+      // (Saved, it's stopped and started again, and the sidebar asks for it
+      // in between: two with the same id at once, and the old one stopping
+      // takes the new one's place in Firefox with it.)
+      await stopping.get(id);
       const dir = dirOf(id);
       // (Made anew from what the user wrote each time it starts: its
       // manifest the browser's own, with no permission but what that gives,
@@ -363,9 +369,14 @@ export const Panels = {
    * @param {string} id
    */
   async stop(id) {
-    const extension = running.get(id) ?? (await starting.get(id)?.catch(() => null));
-    running.delete(id);
-    await extension?.shutdown().catch(() => {});
+    const stop = (async () => {
+      const extension = running.get(id) ?? (await starting.get(id)?.catch(() => null));
+      running.delete(id);
+      await extension?.shutdown().catch(() => {});
+    })();
+    stopping.set(id, stop);
+    await stop;
+    if (stopping.get(id) === stop) stopping.delete(id);
   },
 
   /**
