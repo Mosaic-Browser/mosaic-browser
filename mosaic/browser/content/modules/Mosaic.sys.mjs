@@ -117,6 +117,15 @@ export const Mosaic = {
    * @type {Set<MosaicShell>}
    */
   shells: new Set(),
+
+  /**
+   * Our own pages' icons, by address, as they're first needed; null: none
+   * (window/shell/state.mjs: faviconOf).
+   *
+   * @type {Map<string, string|null>}
+   */
+  pageIcons: new Map(),
+
   // The next id of each kind, in every window (tabs move between them).
   ids: { tab: 1, group: 1, ask: 1, dialog: 1 },
 

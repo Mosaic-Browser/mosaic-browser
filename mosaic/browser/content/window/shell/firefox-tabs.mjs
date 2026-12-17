@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell and Firefox's tabs: every tab of ours is one of Firefox's
@@ -26,6 +27,8 @@ const { Sidebar } = ChromeUtils.importESModule("chrome://mosaic/content/modules/
 /**
  * Firefox's tabs made ours, a part of a window's Shell: its methods, added to
  * the Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Firefox's tabs -------------------------------------------------------
@@ -52,7 +55,7 @@ export const part = {
     // (Where the keyboard goes is ours: focusArrived, focusPage, focusAddress.
     // Only a tab's own dialog is Firefox's to give it to.)
     const adjustFocus = gBrowser._adjustFocusAfterTabSwitch.bind(gBrowser);
-    gBrowser._adjustFocusAfterTabSwitch = (newTab) => {
+    gBrowser._adjustFocusAfterTabSwitch = (/** @type {FirefoxTab} */ newTab) => {
       if (newTab.linkedBrowser?.hasAttribute("tabDialogShowing")) return adjustFocus(newTab);
       return undefined;
     };
@@ -62,14 +65,14 @@ export const part = {
     // Nor a link's peek, out of sight with its tab: it's to come back as it
     // was, ../peek.mjs.)
     const discard = gBrowser.discardBrowser.bind(gBrowser);
-    gBrowser.discardBrowser = (gtab, ...rest) =>
+    gBrowser.discardBrowser = (/** @type {FirefoxTab} */ gtab, /** @type {*[]} */ ...rest) =>
       gtab?.linkedBrowser &&
       (gtab.pbPeek || this.shownBrowsers().includes(gtab.linkedBrowser)) &&
       !this.tabOf(gtab)?.held
         ? false
         : discard(gtab, ...rest);
     // (Nothing more of it, if the window's given back to Firefox: abandon.)
-    const live = (fn) => (e) => (this.abandoned ? undefined : fn(e));
+    const live = (/** @type {(e: *) => void} */ fn) => (/** @type {Event} */ e) => (this.abandoned ? undefined : fn(e));
     const container = gBrowser.tabContainer;
     container.addEventListener(
       "TabOpen",
@@ -105,6 +108,7 @@ export const part = {
         type,
         live(() => this.sendStateSoon()),
       );
+    /** @type {TabsListener} */
     this.tabsListener = {
       onLocationChange: (browser, webProgress, request, location, flags) => {
         if (webProgress?.isTopLevel)
@@ -160,7 +164,7 @@ export const part = {
     for (const type of PAGE_INPUTS) {
       gBrowser.tabpanels.addEventListener(
         type,
-        (e) => {
+        (/** @type {KeyboardEvent} */ e) => {
           if (type === "keydown" && (e.repeat || MODIFIER_KEYS.has(e.key))) return;
           this.dismissBars?.(null);
         },
@@ -172,7 +176,7 @@ export const part = {
     // the crashed page instead, as the tab in front does.
     this.window.addEventListener(
       "oop-browser-crashed",
-      (event) => {
+      (/** @type {CrashEvent} */ event) => {
         const browser = event.originalTarget;
         if (!event.isTrusted || !event.isTopFrame || browser === gBrowser.selectedBrowser) return;
         if (!gBrowser.getTabForBrowser(browser)) return;
@@ -193,6 +197,7 @@ export const part = {
         }
       },
       true,
+      // @ts-expect-error (addEventListener's fourth, Firefox's own: its types leave it out)
       true, // the page's own event
     );
   },
@@ -249,7 +254,7 @@ export const part = {
    * Whether `gtab` is a sidebar site's (../sidebar/), or was: one Firefox
    * brought back has only the mark it was kept with.
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    * @returns {boolean}
    */
   isSiteTab(gtab) {
@@ -264,7 +269,7 @@ export const part = {
   /**
    * The pages showing now: every pane's of the entry in front.
    *
-   * @returns {Element[]} their browsers (Firefox's); a pane's that's leaving
+   * @returns {FirefoxBrowser[]} their browsers (Firefox's); a pane's that's leaving
    *   and the sidebar's showing too
    */
   shownBrowsers() {
@@ -287,8 +292,8 @@ export const part = {
    * from another app, its session coming back...). One we opened ourselves
    * is placed by what opened it (openTab's `place`).
    *
-   * @param {Element} gtab Firefox's tab
-   * @param {object|undefined} detail the TabOpen event's ({ adoptedTab }, for
+   * @param {FirefoxTab} gtab Firefox's tab
+   * @param {TabOpenDetail|undefined} detail the TabOpen event's ({ adoptedTab }, for
    *   one moved in from another window)
    */
   onTabOpen(gtab, detail) {
@@ -325,8 +330,8 @@ export const part = {
    * window adopting it...): out of the strip, its pane or entry going with
    * it if it was the last there.
    *
-   * @param {Element} gtab Firefox's tab
-   * @param {object|null} [detail=null] the TabClose event's ({ adoptedBy }:
+   * @param {FirefoxTab} gtab Firefox's tab
+   * @param {{ adoptedBy?: FirefoxTab }|null} [detail=null] the TabClose event's ({ adoptedBy }:
    *   Firefox's tab taking it in another window)
    * @returns {*} nothing of use
    */
@@ -338,12 +343,15 @@ export const part = {
     if (detail?.adoptedBy) this.handOver(tab, detail.adoptedBy);
     this.forgetTab(tab);
     if (!this.groups.length) return undefined; // (the window's going: Firefox closes it)
-    this.window.setTimeout(() => {
-      if (this.window.closed || !this.groups.length) return;
-      // (The workspace in front emptied, with others' tabs left: it has a new tab page.)
-      if (!this.activeGroup()) return void this.newTopTab();
-      this.applyLayout();
-    }, 0);
+    this.window.setTimeout(
+      /** @returns {void} */ () => {
+        if (this.window.closed || !this.groups.length) return;
+        // (The workspace in front emptied, with others' tabs left: it has a new tab page.)
+        if (!this.activeGroup()) return void this.newTopTab();
+        this.applyLayout();
+      },
+      0,
+    );
     return undefined;
   },
 
@@ -355,14 +363,14 @@ export const part = {
    * wakes once it shows there; one waiting for Tor loads there once Tor's
    * connected.
    *
-   * @param {object} from our tab here, that's going
-   * @param {Element} gtab Firefox's tab taking it, in the other window
+   * @param {MosaicTab} from our tab here, that's going
+   * @param {FirefoxTab} gtab Firefox's tab taking it, in the other window
    */
   handOver(from, gtab) {
     const shell = gtab.documentGlobal?.pbShell;
     const to = shell?.tabOf(gtab);
     if (!to || to === from || shell.abandoned) return;
-    for (const key of [
+    for (const key of /** @type {const} */ ([
       "volume",
       "hibernating",
       "lastUrl",
@@ -371,8 +379,8 @@ export const part = {
       "failedCode",
       "popupsLetThrough",
       "homeInSplit",
-    ]) {
-      if (from[key] !== undefined) to[key] = from[key];
+    ])) {
+      if (from[key] !== undefined) /** @type {*} */ (to)[key] = from[key];
     }
     from.hibernating = false;
     const page = from.page;
@@ -432,8 +440,8 @@ export const part = {
    * it's closing, which it does before saying so (TabClose): what shows next
    * is ours to say then, once the tab's gone (onTabClose).
    *
-   * @param {Element} gtab Firefox's tab, selected now
-   * @param {Element|null} [previousTab=null] Firefox's tab selected before
+   * @param {FirefoxTab} gtab Firefox's tab, selected now
+   * @param {FirefoxTab|null} [previousTab=null] Firefox's tab selected before
    */
   onTabSelect(gtab, previousTab = null) {
     if (this.selecting) return;
@@ -450,7 +458,8 @@ export const part = {
    * it. Nothing if it shows so already. A sidebar site's isn't shown: Firefox's
    * selected tab goes back to the focused pane's.
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
+   * @returns {void}
    */
   showSelected(gtab) {
     // (A sidebar site's, chosen by an extension: Firefox's selected tab goes
@@ -473,7 +482,7 @@ export const part = {
    * A tab pinned or unpinned in Firefox by something of its own (an extension,
    * say): its entry follows, unless it's a split.
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    * @param {boolean} pinned
    */
   onTabPinned(gtab, pinned) {
@@ -497,7 +506,7 @@ export const part = {
   onPageFocus(event) {
     // (A site's page: its tab's browser takes it. One of ours, which runs in
     // the browser's own process: what in it took it, inside the browser.)
-    const target = event.target;
+    const target = /** @type {*} */ (event.target);
     const browser =
       target?.localName === "browser"
         ? target
@@ -527,7 +536,7 @@ export const part = {
    * its own address), whose dialogs are counted afresh, and the last one's
    * that were waiting answered.
    *
-   * @param {Element} browser the tab's browser (Firefox's)
+   * @param {FirefoxBrowser} browser the tab's browser (Firefox's)
    * @param {boolean} [newDocument=true]
    */
   onNavigated(browser, newDocument = true) {

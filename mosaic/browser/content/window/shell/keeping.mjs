@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Keeping the window as it is: Firefox keeps the window's tabs (its
@@ -15,6 +16,8 @@ const SESSION_SAVE_AFTER = 500; // ms
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -24,15 +27,14 @@ export const part = {
    * places are among the rest; an entry of them alone isn't kept, and a
    * split whose pane had only them comes back as its other tabs.
    *
-   * @returns {object} { active, workspaces, activeWorkspace, tabGroups, groups
-   *   }, kept as JSON (saveSessionNow) and read back by restoreGroups
+   * @returns {KeptWindow} kept as JSON (saveSessionNow) and read back by restoreGroups
    */
   snapshot() {
-    const kept = (id) => !this.sandboxOf(this.tabs.get(id));
+    const kept = (/** @type {string} */ id) => !this.sandboxOf(this.tabs.get(id));
     const gtabs = [...this.gBrowser.tabs].filter(
       (g) => !Mosaic.sandboxes.isSandbox(g.userContextId) && !this.isSiteTab(g),
     );
-    const keep = (id) => {
+    const keep = (/** @type {string} */ id) => {
       const tab = this.tabs.get(id);
       return { at: gtabs.indexOf(tab?.gtab), url: tab ? this.urlOf(tab) : "" };
     };
@@ -108,7 +110,7 @@ export const part = {
    * A tab that's only ever been a new tab page (nothing to go back to, and
    * nothing typed): as Firefox keeps it.
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    * @returns {boolean}
    */
   onlyNewTabPage(gtab) {
@@ -132,6 +134,7 @@ export const part = {
    * a window that only had those has one.
    */
   restoreGroups() {
+    /** @type {KeptWindow|null} (what it should be: looked at before it's used) */
     let kept = null;
     try {
       kept = JSON.parse(this.window.SessionStore.getCustomWindowValue(this.window, SESSION_KEY) || "null");
@@ -146,34 +149,40 @@ export const part = {
       Mosaic.restoringStartup ? gtabs.filter((g) => this.onlyNewTabPage(g)).map((g) => this.tabOf(g)) : [],
     );
     // (Those left out of an entry: a split's pane keeps its one tab.)
-    const leaveOut = (tabs, split) => {
+    const leaveOut = (/** @type {MosaicTab[]} */ tabs, /** @type {boolean} */ split) => {
       const rest = tabs.filter((t) => !blank.has(t));
       return rest.length || !split ? rest : tabs.slice(0, 1);
     };
     // A tab as it was kept: the one at its place, if it's at the same address.
-    const sameUrl = (a, b) => !a || !b || b === "about:blank" || a.split("#")[0] === b.split("#")[0];
-    const tabAt = (kept) => {
+    const sameUrl = (/** @type {string} */ a, /** @type {string} */ b) =>
+      !a || !b || b === "about:blank" || a.split("#")[0] === b.split("#")[0];
+    const tabAt = (/** @type {KeptTab|undefined} */ kept) => {
       const gtab = Number.isInteger(kept?.at) ? gtabs[kept.at] : null;
       const tab = gtab && this.tabOf(gtab);
       return tab && sameUrl(String(kept.url ?? ""), this.urlOf(tab)) ? tab : null;
     };
+    /** @type {Set<MosaicTab>} */
     const placed = new Set();
+    /** @type {MosaicGroup[]} */
     const groups = [];
+    /** @type {MosaicGroup|null} */
     let active = null;
     // (Its workspaces as they were; entries of none, or one gone, in the first.)
+    /** @type {MosaicWorkspace[]} */
     const workspaces = (Array.isArray(kept?.workspaces) ? kept.workspaces : [])
       .filter((w) => typeof w?.id === "string" && w.id && typeof w.name === "string")
       .slice(0, MAX_WORKSPACES)
       .map((w) => ({
         id: w.id.slice(0, 40),
         name: w.name.slice(0, WORKSPACE_NAME_MAX) || firstWorkspace(),
-        activeGroupId: null,
+        activeGroupId: /** @type {string|null} */ (null),
       }));
     if (workspaces.length) {
       this.workspaces = workspaces;
       this.activeWorkspace = workspaces.find((w) => w.id === kept.activeWorkspace)?.id ?? workspaces[0].id;
     }
-    const workspaceOf = (id) => (this.workspaces.some((w) => w.id === id) ? id : this.workspaces[0].id);
+    const workspaceOf = (/** @type {string} */ id) =>
+      this.workspaces.some((w) => w.id === id) ? id : this.workspaces[0].id;
     this.restoreTabGroups?.(kept?.tabGroups, workspaceOf);
     if (Array.isArray(kept?.groups)) {
       kept.groups.forEach((g, i) => {

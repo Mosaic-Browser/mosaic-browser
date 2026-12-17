@@ -119,7 +119,7 @@ export const part = {
    * The card whose page `tab` is.
    *
    * @param {MosaicTab} tab a card's own tab
-   * @returns {object|null}
+   * @returns {MosaicPeek|null}
    */
   peekOfPage(tab) {
     for (const peek of this.peeks?.values() ?? []) if (peek.tab === tab) return peek;
@@ -156,7 +156,7 @@ export const part = {
    * `url` in a card over `host`'s page, in place of one it has; its pane the
    * focused one, in a split.
    *
-   * @param {object} host the tab it's opened from, which must be showing
+   * @param {MosaicTab} host the tab it's opened from, which must be showing
    * @param {string} url
    * @returns {boolean} whether it's up
    */
@@ -345,7 +345,7 @@ export const part = {
    * playing paused (nothing in the strip would say where the sound's
    * from); the keyboard, if it was in it, to the page in front.
    *
-   * @param {object} peek
+   * @param {MosaicPeek} peek
    */
   hidePeek(peek) {
     if (!peek.up) return;
@@ -368,7 +368,7 @@ export const part = {
    * The shade pressed puts the card away; the bar has what it's showing and
    * its four buttons.
    *
-   * @param {object} peek given its `shade` and `bar`
+   * @param {MosaicPeek} peek given its `shade` and `bar`
    */
   makePeekParts(peek) {
     const doc = this.document;
@@ -446,7 +446,7 @@ export const part = {
    * yet to load), kept out of Windows' clipboard history from a private
    * tab, as a link's menu copies. "Copied" on the button a moment.
    *
-   * @param {object|null} [peek] the card; the one in front if not given
+   * @param {MosaicPeek|null} [peek] the card; the one in front if not given
    */
   copyPeekLink(peek = this.peek) {
     if (!peek) return;
@@ -490,7 +490,7 @@ export const part = {
    * none left. (Its tab is the caller's to deal with; and, if it was over
    * the whole split, the cards left and the panes' bars: placePeeks.)
    *
-   * @param {object} peek
+   * @param {MosaicPeek} peek
    * @returns {boolean} whether it was up over the whole split
    */
   dropPeek(peek) {
@@ -524,7 +524,7 @@ export const part = {
    * another).
    *
    * @param {string} where "tab" or "split"
-   * @param {object|null} [peek] the card; the one in front if not given
+   * @param {MosaicPeek|null} [peek] the card; the one in front if not given
    */
   promotePeek(where, peek = this.peek) {
     if (!peek) return;
@@ -570,7 +570,7 @@ export const part = {
    * The pages of the cards that are up, for Firefox to keep active while
    * they are.
    *
-   * @returns {Element[]} their <browser>s
+   * @returns {FirefoxBrowser[]} theirs
    */
   peekBrowsers() {
     const browsers = [];

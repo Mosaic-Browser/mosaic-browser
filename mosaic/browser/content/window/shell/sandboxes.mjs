@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tabs in sandboxes (modules/Sandboxes.sys.mjs): which one a tab's in; its
@@ -18,6 +19,8 @@ const FIRST_TAB_WAIT = 2000; // ms a new window opened for a link waits for its 
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Sandboxes (modules/Sandboxes.sys.mjs) ----
@@ -216,7 +219,7 @@ export const part = {
    * tabs here show it; connected, the pages waiting for it load (those
    * whose wait ended when it couldn't start, and it's been tried again).
    *
-   * @param {object} info Tor's state now ({ status, ... }); `status` 'ready':
+   * @param {{ status: string, [field: string]: * }} info Tor's state now; `status` 'ready':
    *   connected
    */
   torChanged(info) {
@@ -241,7 +244,7 @@ export const part = {
   /**
    * A new window of `kind` ("private", "tor", "sandbox"), from the palette.
    *
-   * @param {string} kind 'private', 'tor' or 'sandbox'
+   * @param {"private"|"tor"|"sandbox"} kind
    */
   openKindWindow(kind) {
     const win = this.window.OpenBrowserWindow?.();
@@ -285,7 +288,7 @@ export const part = {
    * (`first`: { url, userContextId }, what its first tab opens instead,
    * and in what: a link in a new window: openInKindWindow.)
    *
-   * @param {string} kind 'private', 'tor' or 'sandbox'
+   * @param {"private"|"tor"|"sandbox"} kind
    * @param {{ url: string, userContextId: number }|null} [first=null]
    */
   becomeKind(kind, first = null) {
@@ -325,7 +328,7 @@ export const part = {
     const gBrowser = this.gBrowser;
     if (gBrowser.pbOwnTabs) return;
     const addTab = gBrowser.addTab.bind(gBrowser);
-    gBrowser.addTab = (uri, params = {}) => {
+    gBrowser.addTab = (uri, params = /** @type {*} */ ({})) => {
       if (
         !this.kind ||
         this.window.closed ||
@@ -383,6 +386,7 @@ export const part = {
       W.OPEN_NEWTAB_BACKGROUND,
       W.OPEN_NEWTAB_AFTER_CURRENT,
     ];
+    /** @type {LinkOpener["openURI"]} */
     own.openURI = (uri, info, where, flags, ...rest) => {
       if (info || !uri || !(flags & W.OPEN_EXTERNAL) || !newTab.includes(where) || this.window.closed)
         return openURI(uri, info, where, flags, ...rest);
@@ -407,7 +411,7 @@ export const part = {
    */
   watchExternalLinks() {
     if (this.popup || this.takeExternalLinks()) return;
-    const started = (win) => {
+    const started = (/** @type {nsISupports} */ win) => {
       if (win !== this.window) return;
       Services.obs.removeObserver(started, "browser-delayed-startup-finished");
       if (!this.window.closed && !this.abandoned) this.takeExternalLinks();

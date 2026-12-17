@@ -276,7 +276,7 @@ export const part = {
    * The corner as it is now: as far as it's bent in, its button fading in
    * over the last of that (`opacity`); null while it's not there.
    *
-   * @returns {object|null} as sidebarNotchPlace's, its `size` and `bend` as far
+   * @returns {SidebarNotch|null} as sidebarNotchPlace's, its `size` and `bend` as far
    *   as it's bent in, with `opacity` (0 to 1)
    */
   sidebarNotch() {
@@ -344,7 +344,7 @@ export const part = {
    * to the inside of its outline, in the window (where the pane is now,
    * `at`, if it's moving; and slid); null for another pane.
    *
-   * @param {object} pane one of the panes as laid out ({ id, rect })
+   * @param {ComputedPane} pane one of the panes as laid out
    * @param {{ x: number, y: number, width: number, height: number }}
    *   [at=pane.rect]
    * @returns {{ x: number, y: number, width: number, height: number }|null}

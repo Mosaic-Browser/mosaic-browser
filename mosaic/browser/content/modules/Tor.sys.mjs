@@ -765,7 +765,8 @@ export const Tor = {
   /**
    * `listener(info)` on every change; answers how to stop.
    *
-   * @param {(info: object) => void} listener given what info() gives
+   * @param {(info: { status: string, progress: number, phase: string, tag:
+   *   string, problem: string }) => void} listener given what info() gives
    * @returns {() => boolean} called, stops it
    */
   onChange(listener) {

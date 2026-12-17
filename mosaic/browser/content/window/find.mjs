@@ -169,7 +169,7 @@ export const part = {
    * Where what hangs from the top of a pane's page goes: under the toolbar,
    * reaching up into it; in a split, below the pane's bar while that's out.
    *
-   * @param {object} pane as the layout placed it: { id, tabId, rect }
+   * @param {ComputedPane} pane as the layout placed it
    * @param {{ x: number, y: number, width: number, height: number }} page the
    *   page's bounds, in the window
    * @returns {{ y: number, overlap: number }} its top in the window, and how

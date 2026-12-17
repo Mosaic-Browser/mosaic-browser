@@ -176,7 +176,7 @@ export const part = {
    * refuse a link dropped on it, and then nothing would be let go at all:
    * its own link, always).
    *
-   * @param {object} pane the pane as laid out
+   * @param {ComputedPane} pane the pane as laid out
    * @param {{ side: string }} zone
    */
   placeLinkCatcher(pane, zone) {
@@ -294,7 +294,7 @@ export const part = {
    * corner); null in the middle, at the page's top, or where there's no
    * room for another pane.
    *
-   * @param {object} pane the pane as laid out (its id and rect)
+   * @param {ComputedPane} pane the pane as laid out
    * @param {number} x px, in the window
    * @param {number} y px, in the window
    * @returns {{ paneId: string, side: string }|null}

@@ -330,7 +330,7 @@ export const part = {
   /**
    * Its page that shows, for Firefox to keep active (splitViewBrowsers).
    *
-   * @returns {Element[]} its <browser>, or none
+   * @returns {FirefoxBrowser[]} its, or none
    */
   sidebarShownBrowsers() {
     const tab = this.sidebarShownTab();
