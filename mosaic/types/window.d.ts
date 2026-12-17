@@ -14,6 +14,7 @@ type MenuItem = import("chrome://mosaic/content/modules/core/context-menu.sys.mj
 type UiView = import("chrome://mosaic/content/window/views.mjs").UiView;
 type ComputedPane = import("chrome://mosaic/content/modules/core/layout.sys.mjs").ComputedPane;
 type Divider = import("chrome://mosaic/content/modules/core/layout.sys.mjs").Divider;
+type Template = import("chrome://mosaic/content/modules/core/layout.sys.mjs").Template;
 
 /** How far, in px. */
 type Offset = { x: number; y: number };
@@ -244,6 +245,9 @@ interface MosaicTab {
   popupsLetThrough?: any;
   /** The site it was last at. */
   lastSite?: string;
+  /** It shows the welcome page for importing alone; the passwords' file picked in it (welcome.mjs). */
+  welcomeAlone?: boolean;
+  pickedPasswordsFile?: { token: string; path: string };
   /** Its page's last picture, a data: URL (previews.mjs). */
   thumbnail?: string | null;
 }
@@ -453,6 +457,120 @@ interface MediaSession {
   volume: number;
   muted: boolean;
   tor: boolean;
+}
+
+/** A page found in history or among the bookmarks. */
+type FoundPage = { url: string; title: string };
+
+/** One of an address bar's suggestions (common.mjs: suggestion; address-bar.mjs). */
+interface Suggestion {
+  kind: string;
+  text: string;
+  title: string;
+  hint: string;
+  /** The engine's: searched for, whatever it looks like. */
+  remote?: boolean;
+}
+
+/** An address bar's suggestions, for what's typed in it (address-bar.mjs: suggest). */
+interface Suggestions {
+  /** The address bar's view; where that is in the window, and the bar in it. */
+  view: UiView;
+  origin: Rect;
+  rect: Rect;
+  text: string;
+  typed: Suggestion;
+  pages: Suggestion[];
+  remote: Suggestion[];
+  /** Those three in one list, as it's shown, and which is picked in it. */
+  items?: Suggestion[];
+  selected: number;
+  /** Put away; or more's been typed since. */
+  hidden: boolean;
+  cancelled: boolean;
+  debounce?: number;
+  pagesTimer?: number;
+}
+
+/** Snap layouts, while they're open: the picker, or tabs offered for the new panes (snap.mjs). */
+interface OpenSnap {
+  mode: "picker" | "assist";
+  /** The picker's: where the keyboard was. */
+  back?: any;
+  backTarget?: UiView | null;
+  /** The offer's: the split, and its panes still to fill. */
+  groupId?: string;
+  paneIds?: string[];
+}
+
+/** A match of find in all open tabs: which of those its frame has (find-all.mjs). */
+interface FoundMatch {
+  frame: number;
+  n: number;
+  before: string;
+  text: string;
+  after: string;
+}
+
+/** A window saved as a session (Sessions.sys.mjs), and the same before it's saved. */
+interface SessionWindow {
+  entries: SessionEntry[];
+  /** Which of them was in front. */
+  active: number;
+}
+interface SavedSession extends SessionWindow {
+  id: string;
+  name: string;
+  savedAt: number;
+}
+
+/** An entry of its strip. */
+interface SessionEntry {
+  tree: Template;
+  panes: SessionPane[];
+  name: string | null;
+  pinned: boolean;
+  /** Its workspace's name, and whether that was the window's first. */
+  workspace?: string;
+  firstWorkspace?: boolean;
+  /** `key`: the same for each of its entries. */
+  tabGroup?: { key: string; name: string; color: string; collapsed: boolean } | null;
+}
+interface SessionPane {
+  tabs: SessionTab[];
+  active: number;
+  sticky: boolean;
+}
+interface SessionTab {
+  url: string;
+  title: string;
+  /** Its sandbox's number in the session; 0: none. */
+  sandbox: number;
+  private?: boolean;
+  tor?: boolean;
+}
+
+/** One of the downloads, or a torrent among them, as they're listed (DownloadsList.sys.mjs: list). */
+interface ListedDownload {
+  id: string;
+  name: string;
+  state: string;
+  dangerous?: boolean;
+  startedAt: number;
+  [field: string]: any;
+}
+
+/** What the browser's using, while gaming mode measures it; null: not known (Gaming.sys.mjs). */
+interface GamingReadings {
+  /** % */
+  cpu: number | null;
+  gpu: number | null;
+  /** bytes */
+  ram: number | null;
+  vram: number | null;
+  capped: any;
+  /** Tabs put to rest. */
+  rested: number;
 }
 
 /** The card under a tab that's rested on (previews.mjs: showPreview). */
@@ -740,8 +858,37 @@ interface ShellFields {
   hoverFocus?: { paneId: string; since: number } | null;
   typingWatched?: boolean;
   typedAt?: number;
-  /** The find bar, while it's open (find.mjs). */
-  find?: any;
+  /** The find bar, while it's open: the tab it's for, and how Firefox's finder tells it (find.mjs). */
+  find?: { tabId: string; text: string; searched?: boolean; listener: { finder: any; listener: object } | null } | null;
+  findHideTimer?: number;
+  /** What was last searched for, here or in all open tabs. */
+  lastFind?: string;
+  /** The last search in all open tabs: its matches, and the one shown; which search it was (find-all.mjs). */
+  foundAll?: {
+    id: number;
+    text: string;
+    scope: string;
+    matches: { tabId: string; frame: number; n: number }[];
+    at: number;
+    shown: number | null;
+  } | null;
+  findAllAsked?: number;
+  /** The palette: opened to find in tabs; the pane's buttons in it; where the keyboard was (palette.mjs). */
+  paletteFind?: boolean;
+  paletteActions?: { sender: UiView; rect: Rect; actions: string[] } | null;
+  paletteBack?: KeyboardPlace | null;
+  /** Its search for pages: the one waiting, and whether one's running. */
+  palettePending?: { query: string; resolve(found: [FoundPage[], FoundPage[]] | null): void } | null;
+  paletteTimer?: number | null;
+  paletteSearching?: boolean;
+  /** The address bars' search for pages that's running, and the next (address-bar.mjs: findPages). */
+  pagesSearch?: { next: Suggestions | null } | null;
+  /** Gaming mode's watches, and the button as last sent (gaming.mjs). */
+  gamingLook?: () => void;
+  gamingKey?: string;
+  stopGamingListen?: (() => void) | null;
+  stopPanelWatch?: (() => void) | null;
+  panelWatchTimer?: number;
   /** The tab group just made, and where the label last pressed is (tab-groups.mjs). */
   freshTabGroup?: string | null;
   tabGroupLabel?: { id: string; rect: Rect };

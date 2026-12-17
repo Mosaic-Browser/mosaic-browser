@@ -82,8 +82,7 @@ function pageOf(state) {
  * that's in the language of the time). Null if it isn't one.
  *
  * @param {*} raw as the window describes it, or as the file has it
- * @returns {object|null} { tree, panes, name, pinned, workspace,
- *   firstWorkspace, tabGroup }
+ * @returns {SessionEntry|null}
  */
 function readEntry(raw) {
   const tree = raw?.tree === 0 ? 0 : readTree(raw?.tree);
@@ -117,7 +116,7 @@ function readTabGroup(raw) {
 /**
  * How many tabs a saved session's `entries` hold, in all their panes.
  *
- * @param {object[]} entries as readEntry gives each
+ * @param {SessionEntry[]} entries as readEntry gives each
  * @returns {number}
  */
 const tabsIn = (entries) => entries.reduce((n, e) => n + e.panes.reduce((m, p) => m + p.tabs.length, 0), 0);
@@ -288,7 +287,7 @@ export const Sessions = {
    * Every saved session, whole, newest first: { id, name, savedAt, active,
    * entries }, its entries read again (readEntry) and what isn't one left out.
    *
-   * @returns {object[]}
+   * @returns {SavedSession[]}
    */
   all() {
     const list = store().getSetting(SAVED, []);
@@ -303,7 +302,7 @@ export const Sessions = {
    * The saved session `id`, whole (as all() gives it), or null.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {SavedSession|null}
    */
   find(id) {
     return this.all().find((s) => s.id === id) ?? null;
@@ -325,7 +324,7 @@ export const Sessions = {
    * no room: full).
    *
    * @param {string} name cut to 80 characters; empty: an unnamed one's
-   * @param {object} described { entries, active }
+   * @param {SessionWindow} described
    * @returns {{ id: string, name: string, savedAt: number, active: number,
    *   entries: object[] }|null}
    */

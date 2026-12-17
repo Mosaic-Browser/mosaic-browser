@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Find in all open tabs (Ctrl+Shift+F): what's typed is looked for in the
@@ -14,6 +15,7 @@
  */
 import { COMMANDS, keyLabel, t } from "./common.mjs";
 
+/** @type {Record<string, number>} */
 const LISTED = { tabs: 40, page: 400 }; // matches listed for a tab, at most: among all tabs, and on its own
 const LISTED_IN_ALL = 400; // matches listed, at most
 const TAB_WAIT = 2500; // ms a tab's pages are given to answer
@@ -31,6 +33,8 @@ const countText = (count, more) => t(more ? "shell-findall-count-more" : "shell-
 /**
  * The Shell's part for finding in all open tabs: its list opened, the tabs
  * searched, and a match shown.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -44,7 +48,7 @@ export const part = {
     if (!this.overlay) return;
     scope = scope === "page" ? "page" : "tabs";
     const text = (scope === "page" && this.find?.text) || this.foundAll?.text || this.lastFind || "";
-    const keys = (id) => keyLabel(COMMANDS.find((c) => c.id === id)?.keys[0] ?? "");
+    const keys = (/** @type {string} */ id) => keyLabel(COMMANDS.find((c) => c.id === id)?.keys[0] ?? "");
     this.openPalette({
       find: { scope, text, keys: { next: keys("find-in-tabs-next"), previous: keys("find-in-tabs-previous") } },
     });
@@ -56,7 +60,7 @@ export const part = {
    * hidden.
    *
    * @param {string} scope "tabs" or "page"
-   * @returns {object[]}
+   * @returns {MosaicTab[]}
    */
   tabsToSearch(scope) {
     const front = this.focusedTab();
@@ -80,15 +84,17 @@ export const part = {
    * @param {MosaicTab} tab
    * @param {string} text
    * @param {number} list how many matches to tell of, at most
-   * @returns {Promise<{ total: number, more: boolean, matches: object[] }>}
-   *   each match: { frame (its browsing context's id), n (which of that
-   *   frame's), before, text, after }
+   * @returns {Promise<{ total: number, more: boolean, matches: FoundMatch[] }>}
+   *   each match's `frame`: its browsing context's id
    */
   async searchTab(tab, text, list) {
-    const found = { total: 0, more: false, matches: [] };
+    const found = { total: 0, more: false, matches: /** @type {FoundMatch[]} */ ([]) };
+    /** @type {CanonicalBrowsingContext[]} */
     let contexts = [];
     try {
-      contexts = tab.gtab.linkedBrowser?.browsingContext?.getAllBrowsingContextsInSubtree() ?? [];
+      contexts = /** @type {CanonicalBrowsingContext[]} */ (
+        tab.gtab.linkedBrowser?.browsingContext?.getAllBrowsingContextsInSubtree() ?? []
+      );
     } catch {}
     const search = async () => {
       for (const context of contexts) {
@@ -101,7 +107,7 @@ export const part = {
         if (!answer) continue;
         found.total += Number(answer.total) || 0;
         found.more ||= Boolean(answer.more);
-        (answer.matches ?? []).forEach((m, n) =>
+        (answer.matches ?? []).forEach((/** @type {Partial<FoundMatch>} */ m, /** @type {number} */ n) =>
           found.matches.push({
             frame: context.id,
             n,
@@ -128,7 +134,7 @@ export const part = {
    *   how many in all; null: another search has been asked for since
    */
   async queryFindAll(text, scope) {
-    const none = { items: [], summary: "" };
+    const none = { items: /** @type {object[]} */ ([]), summary: "" };
     if (!this.paletteOpen || !this.paletteFind) return none;
     scope = scope === "page" ? "page" : "tabs";
     text = text.slice(0, TEXT_MOST);
@@ -142,6 +148,7 @@ export const part = {
     const answers = await Promise.all(awake.map((tab) => this.searchTab(tab, text, LISTED[scope])));
     if (id !== this.findAllAsked) return null;
     const items = [];
+    /** @type {{ tabId: string, frame: number, n: number }[]} */
     const matches = [];
     let total = 0;
     let more = false;
@@ -197,8 +204,8 @@ export const part = {
     if (!shown) return;
     this.foundAll.shown = null;
     try {
-      BrowsingContext.get(shown)
-        ?.currentWindowGlobal?.getActor("MosaicPage")
+      /** @type {CanonicalBrowsingContext} */ (BrowsingContext.get(shown))?.currentWindowGlobal
+        ?.getActor("MosaicPage")
         .sendAsyncMessage("MosaicPage:FindShow", { n: -1 });
     } catch {}
   },
@@ -232,8 +239,8 @@ export const part = {
     if (this.focusedTab() !== tab) this.showTab(tab);
     else this.focusPage();
     try {
-      BrowsingContext.get(match.frame)
-        ?.currentWindowGlobal?.getActor("MosaicPage")
+      /** @type {CanonicalBrowsingContext} */ (BrowsingContext.get(match.frame))?.currentWindowGlobal
+        ?.getActor("MosaicPage")
         .sendAsyncMessage("MosaicPage:FindShow", { n: match.n });
       found.shown = match.frame;
     } catch {}

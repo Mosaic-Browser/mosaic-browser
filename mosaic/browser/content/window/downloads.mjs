@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The downloads button and its menu, and the order of the buttons beside
@@ -34,7 +35,7 @@ function sizeText(bytes) {
     "downloads-size-gb",
     "downloads-size-tb",
   ];
-  const number = (value, digits) =>
+  const number = (/** @type {number} */ value, /** @type {number} */ digits) =>
     value.toLocaleString(undefined, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
@@ -49,6 +50,8 @@ function sizeText(bytes) {
 /**
  * The Shell's part for downloads: the downloads button's menus, a torrent's
  * questions, and the order of the buttons beside an address bar.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -59,6 +62,7 @@ export const part = {
    * @param {MosaicTab|null} [tab=this.focusedTab()]
    * @returns {number} 0: everyone else's
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   downloadsScope(tab = this.focusedTab()) {
     return Mosaic.downloads.scopeOf(tab?.gtab.userContextId || 0, this.private);
   },
@@ -69,10 +73,11 @@ export const part = {
    * with its right edge. It stays open as they come.
    *
    * @param {UiView} view the view the button's in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in its view
    * @param {MosaicTab|null} [tab=this.focusedTab()]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async openDownloads(view, rect, tab = this.focusedTab()) {
     if (!isRect(rect)) return;
     const origin = view.getBounds();
@@ -87,14 +92,16 @@ export const part = {
    *
    * @param {number} [scope=this.downloadsScope()] whose downloads
    *   (downloadsScope)
-   * @returns {Promise<{ items: Array<object|string>, wide: boolean }>} the
+   * @returns {Promise<{ items: (object|string)[], wide: boolean }>} the
    *   menu's model
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async downloadsModel(scope = this.downloadsScope()) {
     const now = Date.now();
     const list = (await Mosaic.downloads.list({ limit: RECENT_DOWNLOADS, scope })).filter(
       (d) => d.state === "progressing" || d.dangerous || now - d.startedAt < RECENT_FOR,
     );
+    /** @type {(object|string)[]} */
     const items = list.map((d) => ({ kind: "download", ...d }));
     if (!items.length) items.push({ id: "none", label: t("downloads-menu-none"), icon: "download", disabled: true });
     items.push(
@@ -113,7 +120,7 @@ export const part = {
    * with Tor, or a Firefox private window: said so over the page. (A
    * .torrent file: DownloadsList.)
    *
-   * @param {Element} browser the tab's browser
+   * @param {FirefoxBrowser} browser the tab's browser
    * @param {object} details
    * @param {string} details.magnet the magnet link
    * @param {string} [details.from=""] the address of the frame it was clicked
@@ -124,7 +131,7 @@ export const part = {
   async offerTorrent(browser, { magnet, from = "", typed = false }) {
     const torrents = Mosaic.torrents;
     const at = this.overPage(browser);
-    const tell = (title, text) =>
+    const tell = (/** @type {string} */ title, /** @type {string} */ text) =>
       this.ask(
         { title, text, buttons: [{ id: "ok", label: t("downloads-torrent-ok"), primary: true }] },
         "torrent",
@@ -183,8 +190,8 @@ export const part = {
    * doesn't download it at all; closed unanswered, it waits, paused, for its
    * row's "Choose files".
    *
-   * @param {object} pending the torrent: { id, name, size, folder, files }
-   *   (each file { index, name, size })
+   * @param {{ id: string, name: string, size: number, folder: string, files:
+   *   { index: number, name: string, size: number }[] }} pending the torrent
    */
   async chooseTorrentFiles(pending) {
     const torrents = Mosaic.torrents;
@@ -253,10 +260,11 @@ export const part = {
    * whether it's always there.
    *
    * @param {UiView} view the view the button's in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in its view
    * @param {MosaicTab|null} [tab=this.focusedTab()]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   openDownloadsButtonMenu(view, rect, tab = this.focusedTab()) {
     if (!isRect(rect)) return;
     const origin = view.getBounds();

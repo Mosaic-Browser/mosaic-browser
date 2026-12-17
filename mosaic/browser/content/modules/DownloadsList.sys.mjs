@@ -737,7 +737,7 @@ class DownloadsListImpl {
    * @param {number} [options.limit=Infinity]
    * @param {string} [options.query=""] words, all of which must be in it
    * @param {number} [options.scope=0]
-   * @returns {Promise<object[]>} newest first, torrents (Torrents' items) among
+   * @returns {Promise<ListedDownload[]>} newest first, torrents (Torrents' items) among
    *   them; a download: { id, name, state, dangerous, risk, progress, received,
    *   total, speed, host, url, icon, startedAt, removable }
    */

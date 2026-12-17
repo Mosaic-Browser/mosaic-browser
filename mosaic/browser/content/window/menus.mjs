@@ -982,7 +982,7 @@ export const part = {
    *   userContextId to its number; added to
    * @param {(tab: MosaicTab) => boolean} [keep] by default, every tab
    * @returns {{ tree: import("../modules/core/layout.sys.mjs").Template, name:
-   *   string, panes: object[] }} each pane {
+   *   string, panes: SessionPane[] }} each pane {
    *   tabs: [{ url, title, sandbox, private, tor }], active, sticky }
    */
   describeSplit(group, sandboxes = new Map(), keep = () => true) {

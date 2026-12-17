@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The address bar: its search engine menu, and suggestions as it's typed
@@ -35,7 +36,7 @@ const PAGES_DEBOUNCE = 100; // ms typing pauses before pages that match are look
  * The channel an address bar's page hears its suggestions on: the window's
  * (`shell:suggestions`), or a pane bar's (`pane:suggestions`).
  *
- * @param {object} shell the window's Shell
+ * @param {MosaicShell} shell the window's
  * @param {UiView} view the address bar's view
  * @returns {string}
  */
@@ -45,6 +46,8 @@ const channelFor = (shell, view) => (view === shell.shellView ? "shell:suggestio
  * The Shell's part for the address bars: the search engine menu, addresses
  * completed as they're typed, and the suggestions under them (what's typed, the
  * engine's, bookmarks and pages from history).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -53,7 +56,7 @@ export const part = {
    * it carries on once an engine is chosen (or the menu is closed).
    *
    * @param {UiView} view the address bar's view
-   * @param {{ x: number, y: number, width: number, height: number }} rect in
+   * @param {Rect} rect in
    *   the view; anything else: nothing's done
    * @param {string} text
    */
@@ -99,7 +102,7 @@ export const part = {
    *
    * @param {UiView} view the address bar's view
    * @param {string} text what's typed (its first 2000 characters count)
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   address bar, in the view
    * @param {boolean} [complete=false] what's typed is to be completed too
    *   (completeAddress)
@@ -133,6 +136,7 @@ export const part = {
         ? before.remote.filter((r) => r.text.toLowerCase().startsWith(start) && r.text.toLowerCase() !== start)
         : [];
     const pagesKept = before && !before.hidden && before.view === view ? before.pages : [];
+    /** @type {Suggestions} */
     const s = {
       view,
       text,
@@ -181,7 +185,7 @@ export const part = {
    * search at a time (each reads through all of history): the last asked
    * for while one runs goes once it's done.
    *
-   * @param {object} s the suggestions asked for, as suggest made them
+   * @param {Suggestions} s the suggestions asked for, as suggest made them
    *   (this.suggestions); nothing's done once they're not the latest, or put away
    */
   findPages(s) {
@@ -190,13 +194,17 @@ export const part = {
       this.pagesSearch.next = s;
       return;
     }
+    /** @type {{ next: Suggestions|null }} */
     const search = (this.pagesSearch = { next: null });
     const { text } = s;
-    Promise.all([History.search(text, SUGGEST_PAGES + 1), Bookmarks.search(text, SUGGEST_BOOKMARKS).catch(() => [])])
+    Promise.all([
+      History.search(text, SUGGEST_PAGES + 1),
+      Bookmarks.search(text, SUGGEST_BOOKMARKS).catch(() => /** @type {FoundPage[]} */ ([])),
+    ])
       .then(([found, marked]) => {
         if (this.suggestions !== s || s.hidden || s.selected > 0) return;
         const going = normalizeInput(text)?.url;
-        const item = (kind) => (p) => ({
+        const item = (/** @type {string} */ kind) => (/** @type {FoundPage} */ p) => ({
           kind,
           text: p.url,
           title: p.title || p.url,
@@ -219,7 +227,7 @@ export const part = {
    * bar's, its pane's.
    *
    * @param {UiView} view the address bar's view
-   * @returns {object|null} the tab; null if there's none
+   * @returns {MosaicTab|null} null if there's none
    */
   addressTab(view) {
     if (view === this.shellView) return this.focusedTab();
@@ -234,7 +242,7 @@ export const part = {
    * Dropped if more's been typed since, they've been put away, or another's
    * been picked with the arrow keys meanwhile.
    *
-   * @param {object} s the suggestions asked for, as suggest made them
+   * @param {Suggestions} s the suggestions asked for, as suggest made them
    *   (this.suggestions)
    */
   async fetchSuggestions(s) {

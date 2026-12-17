@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Gaming mode in a window (part of a window's Shell: shell.mjs; what it does
@@ -31,6 +32,8 @@ function sizeText(bytes) {
 
 /**
  * The Shell's part for gaming mode.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /** Told as gaming mode turns on or off, makes way or stops, or its readings change. */
@@ -72,7 +75,9 @@ export const part = {
         heard ||= Boolean(browser?.browsingContext?.currentWindowGlobal?.hasActivePeerConnections());
       } catch {}
       if (!heard) continue;
-      for (const context of browser?.browsingContext?.getAllBrowsingContextsInSubtree() ?? []) {
+      for (const context of /** @type {CanonicalBrowsingContext[]} */ (
+        browser?.browsingContext?.getAllBrowsingContextsInSubtree() ?? []
+      )) {
         const pid = context.currentWindowGlobal?.osPid;
         if (pid > 0) pids.add(pid);
       }
@@ -135,7 +140,7 @@ export const part = {
   gamingReadings() {
     const r = Mosaic.gaming.state().readings;
     const s = Mosaic.gaming.settings();
-    const percent = (value) => t("settings-percent", { value: Math.round(value) });
+    const percent = (/** @type {number} */ value) => t("settings-percent", { value: Math.round(value) });
     const rows = [
       {
         id: "cpu",
@@ -166,7 +171,7 @@ export const part = {
    * game out, or its settings.
    *
    * @param {UiView} view the strip's view
-   * @param {object} rect the button's, in it
+   * @param {Rect} rect the button's, in it
    */
   openGamingMenu(view, rect) {
     if (!isRect(rect) || !this.gamingState()) return;
@@ -264,7 +269,7 @@ export const part = {
    * removing it.
    *
    * @param {UiView} view the strip's view
-   * @param {object} rect the button's, in it
+   * @param {Rect} rect the button's, in it
    */
   openGamingButtonMenu(view, rect) {
     if (!isRect(rect) || !this.gamingState()) return;
