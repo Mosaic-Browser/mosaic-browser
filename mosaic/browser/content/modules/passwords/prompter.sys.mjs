@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: Firefox's questions after a sign-in's typed into a site
@@ -6,11 +7,11 @@
  * as the browser starts.)
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { isPrivate, shellOf } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   SignInSites: "chrome://mosaic/content/modules/SignInSites.sys.mjs",
   Passwords: "chrome://mosaic/content/modules/Passwords.sys.mjs",
 });
@@ -32,7 +33,7 @@ export const Prompter = {
    * in. Not if Firefox would show it folded away (`dismissed`), nor in a
    * private tab, nor, the vault locked, for a site and username kept already.
    *
-   * @param {Element} browser the page's <browser>
+   * @param {TabBrowser} browser the page's
    * @param {nsILoginInfo} login as typed
    * @param {boolean} dismissed
    * @returns {{ dismiss: Function }} what Firefox takes a question away by
@@ -56,7 +57,7 @@ export const Prompter = {
    * ours by the window `browser` is in. Not if Firefox would show it folded
    * away (`dismissed`), nor in a private tab.
    *
-   * @param {Element} browser the page's <browser>
+   * @param {TabBrowser} browser the page's
    * @param {nsILoginInfo} oldLogin
    * @param {nsILoginInfo} newLogin
    * @param {boolean} dismissed
@@ -71,7 +72,7 @@ export const Prompter = {
    * `newLogin`'s), asked as ours by the window `browser` is in. Not in a
    * private tab.
    *
-   * @param {Element} browser the page's <browser>
+   * @param {TabBrowser} browser the page's
    * @param {nsILoginInfo[]} logins
    * @param {nsILoginInfo} newLogin
    * @returns {{ dismiss: Function }} as promptToSavePassword's
@@ -86,7 +87,7 @@ export const Prompter = {
  * Whether the page in `browser` is a private tab's (or one with Tor's, or
  * in a Firefox private window).
  *
- * @param {Element|null} browser a <browser>
+ * @param {TabBrowser|null} browser
  * @returns {boolean}
  */
 function inPrivateTab(browser) {

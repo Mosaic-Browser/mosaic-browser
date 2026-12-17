@@ -259,7 +259,7 @@ module.exports = [
        let noted = null;
        const as = (userContextId) => {
          const a = Object.create(TranslationsParent.prototype);
-         const context = { parent: null, originAttributes: { userContextId }, embedderElement: { ownerGlobal: { pbShell: { showNotice: (text) => (noted = text) } } } };
+         const context = { parent: null, originAttributes: { userContextId }, embedderElement: { documentGlobal: { pbShell: { showNotice: (text) => (noted = text) } } } };
          context.top = context;
          Object.defineProperty(a, 'browsingContext', { value: context });
          return a;

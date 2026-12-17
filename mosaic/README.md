@@ -84,6 +84,7 @@ Where things are (more in [What's where](#whats-where)):
 | `patches/` | Our six patches to Firefox: four to its installer, one to its launcher of programs (Subprocess: a token to start Tor and Transmission with, Confine.sys.mjs), one to its picture-in-picture (no window icon set in a headless browser, where setting it writes past the window's memory) (put on by `npm run sync` and `npm run patches`) |
 | `build/` | The mozconfigs: `artifact` (the one we use), `dev` |
 | `tools/` | `branding.ps1`, which makes `branding/` from the logo |
+| `types/` | For the type checker alone (`npm run types`), never in the browser: what Firefox's types leave out, and how Passwords is put together |
 
 ## What Mosaic Browser is
 
@@ -1496,7 +1497,8 @@ user's.
 
 - **Modules** are `.sys.mjs`, loaded with `ChromeUtils.importESModule` from
   `chrome://mosaic/content/...`, Firefox's own with
-  `ChromeUtils.defineESModuleGetters` (lazily). The window's parts are loaded
+  `XPCOMUtils.declareLazy` (lazily; in files whose types aren't checked yet,
+  `ChromeUtils.defineESModuleGetters`). The window's parts are loaded
   into the window's own global (`{ global: "current" }`).
 - **Firefox's newer names** (since 158): some of Firefox's modules are now at
   `moz-src:///browser/components/...` rather than `resource://`, and a
@@ -1519,6 +1521,9 @@ user's.
   function, and for a constant, a plain `//` comment. A table's entries
   (commands by id, settings by name) are explained by the table's own
   comment, not one each.
+- **Types** are the doc comments', and `npm run types` holds the code to them
+  in the files that start with `// @ts-check` (`BUILDING.md`, Types: how a
+  file joins).
 - **Line endings** are LF everywhere (`.gitattributes`).
 - **Testing**: the repository's `npm test` (`BUILDING.md` says what it goes
   through, and how to add a check); `window.pbShell` is a window's Shell, for

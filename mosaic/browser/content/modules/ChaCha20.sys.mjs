@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * ChaCha20 (RFC 8439), synchronous: what Vault.sys.mjs seals a sign-in's

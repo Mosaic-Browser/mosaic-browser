@@ -272,9 +272,7 @@ export const Tor = {
         return handleURI.call(this, handler, uri, principal, browsingContext, ...rest);
       try {
         const browser = browsingContext.top.embedderElement;
-        (browser?.documentGlobal ?? browser?.ownerGlobal)?.pbShell?.showNotice?.(
-          lazy.L10n.t("prompts-app-tor", { scheme: uri.scheme }),
-        );
+        browser?.documentGlobal?.pbShell?.showNotice?.(lazy.L10n.t("prompts-app-tor", { scheme: uri.scheme }));
       } catch {}
       return undefined;
     };
@@ -307,7 +305,7 @@ export const Tor = {
       if (here) return translate.call(this, languagePair, ...rest);
       try {
         const browser = this.browsingContext.top.embedderElement;
-        (browser?.documentGlobal ?? browser?.ownerGlobal)?.pbShell?.showNotice?.(lazy.L10n.t("prompts-translate-tor"));
+        browser?.documentGlobal?.pbShell?.showNotice?.(lazy.L10n.t("prompts-translate-tor"));
       } catch {}
       return undefined;
     };

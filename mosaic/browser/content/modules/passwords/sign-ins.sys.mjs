@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: what the Passwords page shows and does, the vault unlocked.
@@ -7,11 +8,11 @@
  * (a secret taken off the clipboard again a minute later).
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { CODE, sha256, aborted, readClipboard, siteOf } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   PasswordGenerator: "resource://gre/modules/shared/PasswordGenerator.sys.mjs",
@@ -57,6 +58,8 @@ function isWeak(password) {
 /**
  * The sign-ins, for the Passwords page, a part of Passwords: its methods, added
  * to Passwords' own (../Passwords.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
 export const part = {
   // ---- What the Passwords page shows and does (unlocked) ----
@@ -71,7 +74,9 @@ export const part = {
    */
   async list() {
     if (!Vault.unlocked) return [];
-    const logins = (await Services.logins.getAllLogins()).filter(
+    /** @type {SavedLogin[]} */
+    const all = await Services.logins.getAllLogins();
+    const logins = all.filter(
       (login) => !lazy.LoginHelper.isUserFacingLogin || lazy.LoginHelper.isUserFacingLogin(login),
     );
     // (Which are the same: by their hashes, not the passwords themselves.)
@@ -189,9 +194,9 @@ export const part = {
       // (Unlocked first: locked, Firefox finds none kept, and one kept
       // already would look new, and not be kept.)
       if (!(await this.ready({ ask: "save", site: siteOf(kept.origin) }))) throw aborted();
-      const [same] = (
-        await Services.logins.searchLoginsAsync({ origin: kept.origin, httpRealm: kept.httpRealm })
-      ).filter((l) => l.username === kept.username);
+      /** @type {SavedLogin[]} */
+      const found = await Services.logins.searchLoginsAsync({ origin: kept.origin, httpRealm: kept.httpRealm });
+      const same = found.find((l) => l.username === kept.username);
       if (same) return this.update(same, kept);
       await Services.logins.addLoginAsync(kept);
       return true;
@@ -207,6 +212,7 @@ export const part = {
    */
   async update(login, typed) {
     const now = Date.now();
+    /** @type {Record<string, string|number>} */
     const changes = { password: typed.password, timeLastUsed: now, timesUsedIncrement: 1 };
     if (!login.username && typed.username) changes.username = typed.username;
     if (typed.formActionOrigin) changes.formActionOrigin = typed.formActionOrigin;

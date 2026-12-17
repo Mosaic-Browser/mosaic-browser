@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: two-factor codes. A sign-in's setup (the key its site gave:
@@ -6,11 +7,11 @@
  * given one.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { CODE, loginOriginOf, isPrivate, shellOf, siteOf } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   readSetup: "chrome://mosaic/content/modules/Totp.sys.mjs",
@@ -44,9 +45,13 @@ function baseOf(address) {
   }
 }
 
+/** @typedef {import("./storage.sys.mjs").StoredLogin} StoredLogin */
+
 /**
  * Two-factor codes, a part of Passwords: its methods, added to Passwords' own
  * (../Passwords.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
 export const part = {
   // ---- Two-factor codes ----
@@ -56,7 +61,7 @@ export const part = {
    * while it's unlocked.
    *
    * @param {string} guid
-   * @returns {object|null} null if there's none, or it's locked
+   * @returns {StoredLogin|null} null if there's none, or it's locked
    */
   recordOf(guid) {
     if (!Vault.unlocked || !guid) return null;
@@ -67,7 +72,7 @@ export const part = {
    * Its setup (Totp.readSetup), opened; null for none.
    *
    * @param {string} guid
-   * @returns {object|null} { key, algorithm, digits, period, issuer, account }
+   * @returns {ReturnType<typeof import("../Totp.sys.mjs").readSetup>|null}
    */
   setupOf(guid) {
     const sealed = this.recordOf(guid)?.[CODE];
@@ -88,7 +93,7 @@ export const part = {
    */
   async code(guid) {
     const setup = this.setupOf(guid);
-    return setup ? lazy.codeAt(setup).catch(() => null) : null;
+    return setup ? lazy.codeAt(setup).catch(() => /** @type {null} */ (null)) : null;
   },
 
   /**
@@ -179,7 +184,7 @@ export const part = {
    * sign-ins' origin; null for a private tab, or one with Tor (nothing's
    * filled there), or a page that isn't a site's.
    *
-   * @param {BrowsingContext|null} browsingContext
+   * @param {CanonicalBrowsingContext|null} browsingContext
    * @returns {string|null}
    */
   codeOrigin(browsingContext) {
@@ -194,7 +199,7 @@ export const part = {
    * unlocked first if the site may have sign-ins, asked as a sign-in
    * field asks.
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @param {object} field its reference in the page (ContentDOMReference's)
    * @param {{ x: number, y: number, width: number, height: number }} rect
    *   device pixels
@@ -221,7 +226,7 @@ export const part = {
    * first, if it's locked since: "always ask"). Only a sign-in of the
    * page's own site's.
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @param {object} field
    * @param {string} guid
    * @returns {Promise<boolean>} whether the code was given to the page

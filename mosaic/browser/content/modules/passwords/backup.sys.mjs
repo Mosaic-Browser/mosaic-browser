@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: out to a file, and back. Every sign-in exported as CSV; the
@@ -5,11 +6,11 @@
  * cards restored into it; and everything of the passwords cleared.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { Vault, VaultError } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { LOGIN, CODE } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   Autofill: "chrome://mosaic/content/modules/Autofill.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -19,6 +20,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 /**
  * Exporting, backing up, restoring and clearing, a part of Passwords: its
  * methods, added to Passwords' own (../Passwords.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
 export const part = {
   // ---- Exported, backed up, restored, cleared ----
@@ -123,11 +126,13 @@ export const part = {
         timePasswordChanged: login.timePasswordChanged,
         timesUsed: login.timesUsed,
       }));
+    /** @type {{ result: string }[]} */
     const rows = datas.length ? await lazy.LoginHelper.maybeImportLogins(datas) : [];
     // (Their two-factor codes, onto those that came, or were there already
     // without one.)
     const coded = [...records].filter(([id, login]) => id.startsWith(LOGIN) && typeof login[CODE] === "string");
     if (coded.length) {
+      /** @type {SavedLogin[]} */
       const all = await Services.logins.getAllLogins();
       for (const [, login] of coded) {
         const username = field(login.encryptedUsername);
@@ -146,6 +151,7 @@ export const part = {
       this.store._store.saveSoon();
       this.changed();
     }
+    /** @param {string} result */
     const count = (result) => rows.filter((row) => row.result === result).length;
     return {
       added: count("added"),

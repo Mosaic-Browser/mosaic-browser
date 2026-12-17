@@ -27,6 +27,7 @@ published release. If you're new, read it in order as far as
 - [Working on it](#working-on-it)
 - [Commands](#commands)
 - [Profiles](#profiles)
+- [Types](#types)
 - [Unit tests](#unit-tests)
 - [The smoke test](#the-smoke-test)
 - [Driving a running build](#driving-a-running-build)
@@ -106,12 +107,13 @@ branch holds the built site.
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
-| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint`, `npm run check` and `npm run unit`, each a result of its own (`format`, `lint`, `parse`, `unit`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
 | `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `main`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
+| `tsconfig.json` | The type checker's settings, for `npm run types` and an editor ([Types](#types)). | yes |
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
@@ -303,7 +305,7 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
 
 2. The scripts' packages, into `node_modules/` (esbuild; rcedit, for the
    program's and installer's names and icons; `@fluent/syntax`, for
-   `npm run l10n`; Prettier, for `npm run format`; and the libraries
+   `npm run l10n`; Prettier, for `npm run format`; TypeScript, for `npm run types`; and the libraries
    `npm run vendor` bundles):
 
    ```powershell
@@ -396,13 +398,14 @@ The usual round:
 3. Close every window of the build, and start it again (`npm run run`, or
    the desktop shortcut, which starts the same build with the same
    profile). A running browser keeps the code it started with.
-4. `npm run format`, `npm run lint`, `npm run check`, `npm run unit`, then
-   `npm test` (headless), before committing. The format lays the code out
-   one way (seconds); the lint and the check read it without running it
-   (seconds each); the unit tests run the rules that need no browser (less
+4. `npm run format`, `npm run lint`, `npm run check`, `npm run types`,
+   `npm run unit`, then `npm test` (headless), before committing. The format lays the code out
+   one way (seconds); the lint, the check and the types
+   ([Types](#types)) read it without running it (seconds each); the unit
+   tests run the rules that need no browser (less
    than a second: [Unit tests](#unit-tests)); the test starts a build of its
    own, on a profile of its own, so it's fine to leave yours open. GitHub
-   runs the first four itself on every push to `main` and every pull
+   runs the first five itself on every push to `main` and every pull
    request (`.github/workflows/checks.yml`, with `npm run format:check`,
    which changes nothing, for the format), and marks the commit with how
    they went. The test it runs too, for a pull request that changes
@@ -484,9 +487,9 @@ main` of a new commit is refused. A change is a branch and a pull request:
 
 - **The checks must have passed** on the pull request's last commit: the
   `checks` job of `.github/workflows/checks.yml`, which passes when its
-  four have, each shown by itself on the pull request (`format`: `npm run
+  five have, each shown by itself on the pull request (`format`: `npm run
   format:check`; `lint`: `npm run lint`; `parse`: `npm run check`;
-  `unit`: `npm run unit`). The
+  `unit`: `npm run unit`; `types`: `npm run types`). The
   smoke test isn't one of them: it's
   run here, before the pull request (step 4). GitHub runs it too, for a
   pull request that changes the browser, and shows how it went beside the
@@ -515,7 +518,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 
 | Command | What it does |
 |---|---|
-| `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, ESLint, the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
+| `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, ESLint, TypeScript (for its checker alone: [Types](#types)), the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
 | `npm run sync` | Firefox at the release in `package.json`, in `src/`: cloned, or moved to that release if it's at another (`git fetch --depth 1 origin tag <tag>`, then `git checkout --force`). Then our code: `src/mosaic` made a link to `mosaic/` if it isn't one. Then our patches. Run again after changing the release. |
 | `npm run patches` | Our patches (`mosaic/patches/*.patch`: six: four the installer's, one the launcher of programs we start, one picture-in-picture's) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
 | `npm run bootstrap` | mach's own setup, without questions: clang, Rust, the Windows SDK and the rest, into `%USERPROFILE%\.mozbuild`. Only needed for a `dev` build, or when mach asks for it. |
@@ -527,6 +530,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run run` | The artifact build, with `profile-dev/`. |
 | `npm run run -- <name> --profile <p>` | Build `<name>` with `profile-<p>/`, made if it isn't there. |
 | `npm run run -- artifact --profile test --marionette` | Drivable from outside by `scripts/drive.js` and `scripts/keys.js` (on port 2828). |
+| `npm run types` | The types of our code checked, not run (`scripts/types.js`), in the files that ask for it, in seconds ([Types](#types)). Needs `src/` (`npm run sync`), for Firefox's types. |
 | `npm run unit` | The unit tests (`scripts/unit/`): the rules that need no browser, run in Node, in less than a second ([Unit tests](#unit-tests)). `node --test scripts/unit/layout.test.js`: one file's. |
 | `npm run check` | Our code read, not run (`scripts/check.js`): every script and module parses; Firefox would read every pref of our preference file (`mosaic/branding/pref/`, read by Firefox's own parser, which leaves a pref it can't read at Firefox's default without saying so); in our code's modules and in each view, no name is used that isn't defined, and nothing imported, or defined at a module's top and not exported, goes unused; and what a module takes from another of ours by name is something that one exports. Seconds; nothing is built or started. |
 | `npm run lint` | Our code read by ESLint (`eslint.config.js`), with a narrow set of rules: its recommended ones (a key twice in an object, code after a `return`, a condition that's always the same, a name declared in a function and never used), less those that don't fit how this code is written, each with why in that file. Not for names that aren't there (`npm run check` knows what a view's scripts share and what Firefox gives a module; ESLint doesn't), nor the layout (Prettier's). Not the bundled libraries or Firefox's preference file. Seconds; fails if it finds anything. |
@@ -575,6 +579,43 @@ Those are Firefox's selectable profiles, which Firefox offers only in a
 profile it lists in `profiles.ini` (an installed copy's), never in one
 opened by its folder, as these are: here the button isn't shown, and the
 smoke test stands in a pretend profile service for it.
+
+## Types
+
+Our code is JavaScript, and stays so: nothing's compiled, and what's in
+`mosaic/` is what runs. `npm run types` has TypeScript's checker read it as
+it is, taking the types from its doc comments (`@param`, `@returns`,
+`@type`) and Firefox's from Firefox's own (`src/tools/@types`). It finds
+what would otherwise only be found by running that very line: a method that
+isn't there, or is spelled another way; an argument left out, or in another
+one's place; a field the vault's file doesn't have.
+
+**A file at a time.** It checks the files with `// @ts-check` as their
+first line; any other is only read, for what the checked ones use of it. So
+far: the passwords' vault, and what's built on it (`Vault`, `Passwords`,
+`Autofill`, `ChaCha20`, `passwords/`). For another to join:
+
+1. Put `// @ts-check` at its top, and run `npm run types`.
+2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
+   `const lazy = XPCOMUtils.declareLazy({ ... })`, which does the same, and
+   whose types the checker knows.
+3. Where a doc comment says only `{object}`, it says what's in it: a
+   `@typedef`, if it's used more than once (`VaultFile`, in
+   `Vault.sys.mjs`). `{*}` is for what really may be anything: nothing done
+   with it is checked.
+4. A parameter nothing says the type of gets a comment that does. What's
+   Firefox's is by Firefox's name (`nsILoginInfo`,
+   `CanonicalBrowsingContext`).
+
+| File | What it is |
+|---|---|
+| `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
+| `mosaic/types/firefox.d.ts` | What Firefox's types leave out, and what we add to its things (`window.pbShell`). |
+| `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
+| `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell with every part's methods. |
+
+GitHub hasn't Firefox's source, so it fetches only the types, at the commit
+`package.json` names (`checks.yml`).
 
 ## Unit tests
 
