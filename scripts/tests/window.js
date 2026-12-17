@@ -521,6 +521,35 @@ module.exports = [
      }`,
   ],
   [
+    'windows: a new tab opened the moment a new window shows keeps its own page; the window’s first page loads in its first tab',
+    `const url = '` +
+      SIGN_IN +
+      `/done?at-once';
+     const win = s.window.OpenBrowserWindow();
+     // (Firefox's own start, which loads that first page, held back till well
+     // after the rest of it: the order a slow computer can have them in.)
+     win.pbArrival = ({ window: opened }) => {
+       const start = opened.gBrowserInit._boundDelayedStartup;
+       if (!start) return;
+       opened.removeEventListener('MozAfterPaint', start);
+       opened.setTimeout(start, 500);
+     };
+     try {
+       // (Looked at again and again, with no wait between: this is about its first moment.)
+       for (const end = Date.now() + 20000; !win.pbShell?.shown && Date.now() < end; ) await wait(0);
+       const p = win.pbShell;
+       expect(p?.shown, 'the window not shown');
+       const [first] = [...p.tabs.values()];
+       const tab = p.newTopTab();
+       p.load(tab, url);
+       await win.delayedStartupPromise;
+       await until(() => p.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 10000).catch(() => expect(false, 'the new tab shows ' + p.urlOf(tab)));
+       await until(() => first.page, 10000).catch(() => expect(false, 'the first tab shows ' + p.urlOf(first)));
+     } finally {
+       win.close();
+     }`,
+  ],
+  [
     'the tab strip: more tabs than fit at their narrowest scroll sideways, never under the new tab and window buttons; the selected one brought into view, an end faded with tabs beyond it, the wheel scrolling the row, and the highlight hidden once its tab is out of sight',
     `const doc = s.shellView.frame.contentDocument;
      const w = doc.defaultView;
@@ -530,19 +559,22 @@ module.exports = [
      try {
        for (let i = 0; i < 60; i++) opened.push(s.newTopTab());
        await until(() => tabs.scrollWidth > tabs.clientWidth + 100, 5000).catch(() => expect(false, 'the row doesn’t scroll: ' + tabs.scrollWidth + ' ' + tabs.clientWidth));
-       await wait(800);
+       // (Scrolled to smoothly, as long as that takes: longer on a slow computer.)
+       const inSight = () => {
+         const row = tabs.getBoundingClientRect();
+         const selected = tabs.querySelector('.tab.focused')?.getBoundingClientRect();
+         return selected && selected.left >= row.left - 1 && selected.right <= row.right + 1;
+       };
+       await until(() => !tabs.querySelector('.entering') && inSight(), 10000).catch(() => expect(false, 'the selected tab out of sight'));
        const row = tabs.getBoundingClientRect();
        const plus = doc.getElementById('new-tab').getBoundingClientRect();
        const controls = doc.getElementById('window-controls').getBoundingClientRect();
        expect(row.right <= plus.left + 1 && plus.right <= controls.left + 1, 'tabs under the buttons: the row ends at ' + Math.round(row.right) + ', + at ' + Math.round(plus.left) + ', the window’s at ' + Math.round(controls.left));
-       const selected = tabs.querySelector('.tab.focused')?.getBoundingClientRect();
-       expect(selected && selected.left >= row.left - 1 && selected.right <= row.right + 1, 'the selected tab out of sight');
-       expect(tabs.style.getPropertyValue('--fade-left') === '24px', 'no fade at the start, with tabs beyond it');
+       await until(() => tabs.style.getPropertyValue('--fade-left') === '24px', 3000).catch(() => expect(false, 'no fade at the start, with tabs beyond it'));
        const at = tabs.scrollLeft;
        tabs.querySelector('.tab').dispatchEvent(new w.WheelEvent('wheel', { deltaY: -2000, bubbles: true, cancelable: true }));
        await until(() => Math.abs(tabs.scrollLeft - at) > 500, 3000).catch(() => expect(false, 'the wheel didn’t scroll it'));
-       await wait(600);
-       expect(doc.getElementById('tab-highlight').style.visibility === 'hidden', 'the highlight shown, its tab out of sight');
+       await until(() => doc.getElementById('tab-highlight').style.visibility === 'hidden', 5000).catch(() => expect(false, 'the highlight shown, its tab out of sight'));
      } finally {
        for (const tab of opened) if (s.tabs.has(tab.id)) s.gBrowser.removeTab(tab.gtab, { animate: false, skipPermitUnload: true });
      }
