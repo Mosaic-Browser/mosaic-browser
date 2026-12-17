@@ -500,8 +500,7 @@ class HomeImpl {
    * Each saved one; one not given a name (named: false) named by its pages
    * as it's read, in the interface's language as it is then.
    *
-   * @returns {object[]} in their order (one just saved goes first): { id, name,
-   *   named, tree, panes, savedAt }
+   * @returns {SavedSplit[]} in their order (one just saved goes first)
    */
   splits() {
     const kept = this.store.getSetting(SPLITS, []);
@@ -865,7 +864,7 @@ class HomeImpl {
    * Saved split `id`, as `splits` reads it; null if there's none.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {SavedSplit|null}
    */
   findSplit(id) {
     return this.splits().find((s) => s.id === id) ?? null;

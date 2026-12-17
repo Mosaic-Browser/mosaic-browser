@@ -440,9 +440,10 @@ export const Shields = {
   withoutCnameAliases,
   prepare,
   /**
-   * The browser's one ShieldsImpl, made when first asked for.
+   * The browser's one ShieldsImpl, made when first asked for: with its
+   * parts' methods (shields/).
    *
-   * @type {ShieldsImpl}
+   * @type {ShieldsImpl & ShieldsParts}
    */
   get instance() {
     instance ??= new ShieldsImpl();

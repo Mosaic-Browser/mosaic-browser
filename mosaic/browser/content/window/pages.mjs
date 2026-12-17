@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Our pages in tabs (ui/pages: the new tab page, settings, downloads, the
@@ -45,6 +46,7 @@ const DOWNLOAD_ACTS = new Set([
 // Why a page couldn't be loaded, as Chromium says it (our error page shows
 // its words), from Firefox's error page for it: its kind
 // of failure (`e`), and for a certificate, what was wrong with it.
+/** @type {Record<string, string>} */
 const NET_ERRORS = {
   dnsNotFound: "ERR_NAME_NOT_RESOLVED",
   connectionFailure: "ERR_CONNECTION_REFUSED",
@@ -68,6 +70,7 @@ const NET_ERRORS = {
 };
 // (By NSS's error number, which the failed load's status carries: a
 // security module error, its code the number's negation.)
+/** @type {Record<number, string>} */
 const CERT_ERRORS = {
   [-8179]: "ERR_CERT_AUTHORITY_INVALID", // SEC_ERROR_UNKNOWN_ISSUER
   [-8172]: "ERR_CERT_AUTHORITY_INVALID", // SEC_ERROR_UNTRUSTED_ISSUER
@@ -85,6 +88,7 @@ const CERT_ERRORS = {
 const NS_ERROR_MODULE_SECURITY = 21;
 // What Firefox's blocked page (its `e`) stopped a page for, as the warning
 // page says it.
+/** @type {Record<string, string>} */
 const CLASSIFIED = {
   deceptiveBlocked: "phishing",
   malwareBlocked: "malware",
@@ -117,7 +121,7 @@ function failureReason(doc, status) {
  * session (Firefox's HTTPS-Only exemption, as its own error page gives it).
  *
  * @param {string} url
- * @param {Element} browser the tab's <browser>, for the sandbox it's in
+ * @param {FirefoxBrowser} browser the tab's <browser>, for the sandbox it's in
  */
 function allowInsecure(url, browser) {
   try {
@@ -140,6 +144,8 @@ function allowInsecure(url, browser) {
 /**
  * What a window's Shell does for our pages in tabs: these are added to its
  * methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -151,13 +157,14 @@ export const part = {
    * @param {Element} browser
    * @param {Window} pageWindow the page's own window
    * @param {string} href the page's address
-   * @param {(channel: string, args: Array) => void} deliver the page's end:
+   * @param {(channel: string, args: *[]) => void} deliver the page's end:
    *   what's sent to it
    * @returns {MosaicPage|null} null if `browser` isn't a tab's here
    */
   ownPageConnected(browser, pageWindow, href, deliver) {
     const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
     if (!tab) return null;
+    /** @type {MosaicPage} */
     const page = {
       href,
       window: pageWindow,
@@ -222,9 +229,9 @@ export const part = {
    * left.
    *
    * @param {MosaicTab} tab
-   * @param {object} page ownPageConnected's
+   * @param {MosaicPage} page ownPageConnected's
    * @param {string} channel
-   * @param {Array} args
+   * @param {*[]} args
    * @returns {*} nothing the page is given
    */
   pageMessage(tab, page, channel, args) {
@@ -256,7 +263,7 @@ export const part = {
    * malware (SafeBrowsing.sys.mjs): the warning page in its place, from
    * where the user can go back or, knowing better, on.
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    * @param {string} url the address that was stopped
    * @param {string} threat what the site's known for, as the warning page says
    *   it ("phishing", "malware"...)
@@ -287,7 +294,12 @@ export const part = {
     if (!browser.webProgress?.isLoadingDocument) return run();
     let done = false;
     const listener = {
-      onStateChange: (b, webProgress, request, flags) => {
+      onStateChange: (
+        /** @type {*} */ b,
+        /** @type {nsIWebProgress} */ webProgress,
+        /** @type {nsIRequest} */ request,
+        /** @type {number} */ flags,
+      ) => {
         if (b !== browser || !webProgress?.isTopLevel || !(flags & Ci.nsIWebProgressListener.STATE_STOP)) return;
         finish();
       },
@@ -313,7 +325,7 @@ export const part = {
    *
    * @param {MosaicTab} tab
    * @param {string} doc the address of Firefox's page
-   * @returns {Promise<void>|undefined} nothing meant
+   * @returns {Promise<void>|void} nothing meant
    */
   showFailure(tab, doc) {
     const browser = tab.gtab.linkedBrowser;
@@ -498,9 +510,9 @@ export const part = {
    * Null for anything that isn't that page's to ask.
    *
    * @param {MosaicTab} tab
-   * @param {object} page ownPageConnected's
+   * @param {MosaicPage} page ownPageConnected's
    * @param {string} channel
-   * @param {Array} args
+   * @param {*[]} args
    * @returns {Promise<*>} the answer
    */
   async pageQuestion(tab, page, channel, args) {
@@ -533,6 +545,7 @@ export const part = {
               privately,
               tor: box?.tor ? Mosaic.tor.info() : null,
             };
+          /** @type {Record<string, *>} */
           const view = { ...(await home.view(inSplit)), privately, tor: null };
           if (!tab.customizeOnOpen) return view;
           tab.customizeOnOpen = false;
@@ -552,7 +565,7 @@ export const part = {
       }
     }
     if (isPage(page.href, SETTINGS_URL)) {
-      if (channel === "settings:get") return Mosaic.settings.state(this);
+      if (channel === "settings:get") return Mosaic.settings.state();
       if (channel === "settings:act") return Mosaic.settings.act(this, String(a), b);
     }
     if (isPage(page.href, HISTORY_URL) && channel === "sessions:list") return this.sessionsState?.() ?? null;
@@ -572,7 +585,9 @@ export const part = {
     if (isPage(page.href, PASSWORDS_URL)) return this.answerPasswordsPage?.(tab, channel, args) ?? null;
     if (isPage(page.href, WELCOME_URL)) return this.answerWelcomePage?.(tab, channel, args) ?? null;
     if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:details") {
-      return String(a).startsWith("t:") ? Mosaic.torrents.details(String(a)).catch(() => null) : null;
+      return String(a).startsWith("t:")
+        ? Mosaic.torrents.details(String(a)).catch(() => /** @type {*} */ (null))
+        : null;
     }
     // (A private tab's own, in a tab of its sandbox: said so.)
     if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:list") {
@@ -594,7 +609,7 @@ export const part = {
    *
    * @param {MosaicTab} tab the tab the page is in
    * @param {string} type "shortcut-save", "split-open", "type"...
-   * @param {Array} args what came with it
+   * @param {*[]} args what came with it
    * @returns {*} nothing the page is given
    */
   homeMessage(tab, type, args) {
@@ -671,22 +686,22 @@ export const part = {
    * that shared one sharing one again: describeSplit).
    *
    * @param {string} homeTabId the tab the new tab page is in
-   * @param {object} saved the split as the new tab page keeps it (its tree, its
-   *   panes and their tabs)
+   * @param {SavedSplit} saved the split as the new tab page keeps it (its tree,
+   *   its panes and their tabs)
    */
   openSavedSplit(homeTabId, saved) {
     const group = this.groupForTab(homeTabId);
     const home = this.tabs.get(homeTabId);
     if (!group || !home || group.layout.isSplit) return;
     const sandboxes = new Map(); // its number in the split -> a new sandbox's userContextId
-    const sandboxFor = ({ sandbox: n, private: isPrivate, tor }) => {
+    const sandboxFor = (/** @type {SessionTab} */ { sandbox: n, private: isPrivate, tor }) => {
       if (!n) return 0;
       if (!sandboxes.has(n))
         sandboxes.set(n, Mosaic.sandboxes.create({ isPrivate: Boolean(isPrivate), tor: Boolean(tor) }).userContextId);
       return sandboxes.get(n);
     };
     // (A Tor tab's page, once Tor's connected: load.)
-    const open = (t) => {
+    const open = (/** @type {SessionTab} */ t) => {
       const userContextId = sandboxFor(t) || undefined;
       const tor = Mosaic.tor.isTor(userContextId);
       const tab = this.openTab(tor ? NEW_TAB_URL : t.url || NEW_TAB_URL, { place: () => {}, userContextId });
@@ -716,11 +731,12 @@ export const part = {
    * the one in front (in sandbox `userContextId`, if one's given).
    *
    * @param {string} url
-   * @param {(url: string, tab: object) => boolean} match
+   * @param {(url: string, tab: MosaicTab) => boolean} match
    * @param {object} [options]
-   * @param {((tab: object, fresh: boolean) => void)|null} [options.onOpen=null]
+   * @param {((tab: MosaicTab, fresh: boolean) => void)|null} [options.onOpen=null]
    *   called with the tab it's in, and whether that was just opened for it
    * @param {number} [options.userContextId=undefined]
+   * @returns {*} nothing meant
    */
   openOwnPage(url, match, { onOpen = null, userContextId = undefined } = {}) {
     // (From a pop-up: in the browser's window in front, or a new one.)
@@ -752,6 +768,7 @@ export const part = {
    *
    * @param {number} [scope=this.downloadsScope()]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   openDownloadsPage(scope = this.downloadsScope()) {
     this.openOwnPage(DOWNLOADS_URL, (url, tab) => isPage(url, DOWNLOADS_URL) && this.downloadsScope(tab) === scope, {
       userContextId: scope > 0 ? scope : scope === 0 ? 0 : undefined,
@@ -780,7 +797,7 @@ export const part = {
    * @param {MosaicTab} tab the tab the history page is in
    * @param {string} type "remove", "clear" or "open-window"
    * @param {*} arg the addresses to remove (string[]), or the one to open
-   * @returns {Promise<void>|undefined} for "remove", once they're out
+   * @returns {Promise<void>|void} for "remove", once they're out
    */
   historyAct(tab, type, arg) {
     if (type === "remove" && Array.isArray(arg))

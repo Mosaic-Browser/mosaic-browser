@@ -98,8 +98,8 @@ class DecoderImpl {
    * @param {number} options.box px
    * @param {number} options.maxPixels the largest picture (width x height)
    *   that's decoded
-   * @returns {Promise<{ width: number, height: number, pixels:
-   *   Uint8ClampedArray }|{ failed: string }|null>}
+   * @returns {Promise<{ width?: number, height?: number, pixels?:
+   *   Uint8ClampedArray, failed?: string }|null>} its pixels, or `failed`
    */
   async pixels(bytes, type, { box, maxPixels }) {
     if (Object.prototype.toString.call(bytes) !== "[object Uint8Array]" || !bytes.length || bytes.length > MAX_BYTES)

@@ -39,6 +39,7 @@ type TabBrowser = XULFrameElement & {
 // An element's style has every CSS property by its name; Firefox's types have
 // only its methods. The ones our code sets.
 interface CSSStyleDeclaration {
+  backgroundImage: string;
   clipPath: string;
   height: string;
   left: string;
@@ -47,6 +48,7 @@ interface CSSStyleDeclaration {
   position: string;
   top: string;
   transition: string;
+  visibility: string;
   width: string;
 }
 

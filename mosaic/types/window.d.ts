@@ -40,7 +40,7 @@ type FirefoxTab = XULElement & {
   /** Ours: the sidebar's site it's the page of. */
   pbSidebarSite?: string;
   /** Ours: a link's peek. */
-  pbPeek?: any;
+  pbPeek?: boolean;
   /** Its window, as Firefox's elements say it. */
   readonly documentGlobal: Window;
 };
@@ -65,6 +65,13 @@ type FirefoxBrowser = TabBrowser & {
   userTypedValue: string | null;
   /** Firefox's FullZoom: a zoom of its own, not its site's. */
   tabHasCustomZoom?: boolean;
+  /** Reader view can show its page. */
+  readonly isArticle?: boolean;
+  readonly webProgress: nsIWebProgress | null;
+  /** Ours: its page's full screen kept in its place, and that run of it (tools.mjs). */
+  pbFullscreenInPlace?: boolean;
+  pbFullscreenRun?: { origin?: any; keyboardLock?: boolean };
+  loadURI(uri: nsIURI, options: { triggeringPrincipal: nsIPrincipal; loadFlags?: number }): void;
   fixupAndLoadURIString(url: string, options: { triggeringPrincipal: nsIPrincipal; loadFlags?: number }): void;
   goBack(requireUserInteraction?: boolean): void;
   goForward(requireUserInteraction?: boolean): void;
@@ -153,6 +160,8 @@ interface FirefoxTabs {
   ): void;
   /** Firefox's for a page's <browser>; none for anything else. */
   getTabForBrowser(browser: any): FirefoxTab | undefined;
+  /** A tab's dialogs (Firefox's TabDialogBox); ours in its place (dialogs.mjs). */
+  getTabDialogBox: (browser: FirefoxBrowser) => any;
   removeTabs(tabs: FirefoxTab[], options?: { animate?: boolean; skipPermitUnload?: boolean }): void;
   /** Pages with unsaved work asked; true: the user stays. */
   runBeforeUnloadForTabs(tabs: FirefoxTab[]): Promise<boolean>;
@@ -213,7 +222,7 @@ interface MosaicTab {
   /** 0 to 1. */
   volume: number;
   homeInSplit: boolean | null;
-  blockedPopups: any[];
+  blockedPopups: BlockedPopup[];
   /** Its site's questions waiting for the prompt (permissions.mjs). */
   asks: any[];
   /** Our page in it, connected (ownPageConnected). */
@@ -237,12 +246,12 @@ interface MosaicTab {
   /** Asleep in sight, under its card (resting.mjs). */
   held?: boolean;
   /** It's a link's peek (peek.mjs). */
-  peek?: any;
+  peek?: boolean;
   /** Its page's dialogs so far, and whether the user wants no more (dialogs.mjs). */
   dialogCount?: number;
   dialogsBlocked?: boolean;
   /** Its page's pop-ups let through, for now (permissions.mjs). */
-  popupsLetThrough?: any;
+  popupsLetThrough?: Set<string>;
   /** The site it was last at. */
   lastSite?: string;
   /** It shows the welcome page for importing alone; the passwords' file picked in it (welcome.mjs). */
@@ -250,6 +259,67 @@ interface MosaicTab {
   pickedPasswordsFile?: { token: string; path: string };
   /** Its page's last picture, a data: URL (previews.mjs). */
   thumbnail?: string | null;
+  /** Woken by hand from under its card; its picture being taken before it rests in sight (resting.mjs). */
+  awoken?: boolean;
+  restingHere?: boolean;
+  /** Going to sleep, its state being saved first; the timer that trims a hibernating one's memory again. */
+  fallingAsleep?: boolean;
+  retrim?: number;
+  /** What its page or site asks, waiting to be answered (dialogs.mjs). */
+  dialogs?: TabDialog[];
+  /** What its page of ours is told once it's loaded: Settings' section, Passwords' search or section, or any message (pages.mjs). */
+  settingsSection?: string | null;
+  passwordsWanted?: { find?: string; section?: string } | null;
+  pageWanted?: { url: string; channel: string; args: any[] } | null;
+  /** A new tab page, opened to be customized. */
+  customizeOnOpen?: boolean;
+}
+
+/** A profile as it's shown (Profiles.sys.mjs: state, describe). */
+interface ShownProfile {
+  /** Firefox's; null: this one, before there's ever been a second. */
+  id: number | null;
+  name: string;
+  initial: string;
+  color: string;
+  /** A data: URL. */
+  picture: string | null;
+  path?: string;
+  /** It's had a taskbar button of its own. */
+  ownButton?: boolean;
+}
+
+/** The profiles as they're shown: the one this browser's in, and the others by name. */
+interface ProfilesSummary {
+  /** false: there are no profiles here. */
+  available: boolean;
+  current: ShownProfile | null;
+  others: ShownProfile[];
+}
+
+/** One of a page's pop-ups that Firefox blocked, as its blocker lists them. */
+interface BlockedPopup {
+  innerWindowId: number;
+  reportIndex: number;
+  popupWindowURISpec?: string;
+  browsingContext: BrowsingContext;
+}
+
+/** A Firefox dialog's arguments, its property bag: here its values come as they are, not as nsIVariant. */
+interface DialogBag {
+  getProperty(name: string): any;
+  setProperty(name: string, value: any): void;
+}
+
+/** What a tab's page or site asks, waiting its turn in the tab (dialogs.mjs: dialogFor, queueDialog). */
+interface TabDialog {
+  id?: number;
+  /** The dialog as it's drawn. */
+  model(): Record<string, any>;
+  /** null: no. */
+  answer(result: any): void;
+  /** It waits for its tab to show, rather than being answered at once while it doesn't. */
+  always?: boolean;
 }
 
 /** Our page in a tab, connected (pages.mjs: ownPageConnected). */
@@ -536,6 +606,16 @@ interface SessionEntry {
   /** `key`: the same for each of its entries. */
   tabGroup?: { key: string; name: string; color: string; collapsed: boolean } | null;
 }
+/** A split saved on the new tab page (Home.sys.mjs: splits). */
+interface SavedSplit {
+  id: string;
+  name: string;
+  /** Given its name, not named by its pages. */
+  named: boolean;
+  tree: Template;
+  panes: SessionPane[];
+  savedAt: number;
+}
 interface SessionPane {
   tabs: SessionTab[];
   active: number;
@@ -652,7 +732,16 @@ interface MosaicPeek {
   host: string;
   /** Over the whole split, not the one pane. */
   whole: boolean;
-  [field: string]: any;
+  /** The link it was opened for. */
+  url: string;
+  /** Its card's in sight. */
+  up: boolean;
+  /** Its copy button says "Copied" till then (Date.now()), and the timer that takes that back. */
+  copiedUntil: number;
+  copiedTimer: number;
+  /** What's drawn of it in the window: the shade over the page under it, and its bar. */
+  shade: HTMLElement | null;
+  bar: HTMLElement | null;
 }
 
 /** What one of our dialogs was answered with (passwords.mjs: ask). */
@@ -889,6 +978,19 @@ interface ShellFields {
   stopGamingListen?: (() => void) | null;
   stopPanelWatch?: (() => void) | null;
   panelWatchTimer?: number;
+  /** The links' peeks, by the id of the tab each is over; Esc closing the one in front (peek.mjs). */
+  peeks?: Map<string, MosaicPeek>;
+  peekKeys?: (event: KeyboardEvent) => void;
+  /** The check for tabs to put to rest; a tab selected without Firefox's own being told (resting.mjs). */
+  restTimer?: number;
+  selectingQuietly?: boolean;
+  volumeTipTimer?: number;
+  /** The window's taskbar button, as last set; the profile button in the window; a link's profile being asked (profiles.mjs). */
+  taskbarGroupId?: string;
+  profileButton?: Rect;
+  linkAsking?: Promise<any>;
+  /** The retry for a tab's dialog while a menu's open (dialogs.mjs). */
+  dialogsTimer?: number;
   /** The tab group just made, and where the label last pressed is (tab-groups.mjs). */
   freshTabGroup?: string | null;
   tabGroupLabel?: { id: string; rect: Rect };

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Peek: a link opened in a card over the page it's on, to look at without
@@ -53,7 +54,7 @@ const ICONS = {
 if (!ClickHandlerParent.prototype.pbPeeks) {
   const contentAreaClick = ClickHandlerParent.prototype.contentAreaClick;
   ClickHandlerParent.prototype.pbPeeks = true;
-  ClickHandlerParent.prototype.contentAreaClick = function (data) {
+  ClickHandlerParent.prototype.contentAreaClick = function (/** @type {*} */ data) {
     try {
       if (data?.href && data.button === 0 && data.shiftKey && !data.ctrlKey && !data.metaKey && !data.altKey) {
         const browser = this.manager.browsingContext.top.embedderElement;
@@ -66,6 +67,12 @@ if (!ClickHandlerParent.prototype.pbPeeks) {
   };
 }
 
+/**
+ * This part of a window's Shell: its methods, added to the Shell's own
+ * (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
+ */
 export const part = {
   /**
    * The card in front: the one up over the focused pane's tab, which Esc,
@@ -98,7 +105,7 @@ export const part = {
   /**
    * The card up over the whole split.
    *
-   * @returns {object|null} null if none is
+   * @returns {MosaicPeek|null} null if none is
    */
   peekOverSplit() {
     for (const peek of this.peeks?.values() ?? []) if (peek.up && peek.whole) return peek;
@@ -180,6 +187,7 @@ export const part = {
       SessionStore.setCustomTabValue(gtab, Sidebar.SESSION_KEY, "peek");
     } catch {}
     this.gBrowser.hideTab(gtab);
+    /** @type {MosaicTab} */
     const tab = {
       id: `t${Mosaic.ids.tab++}`,
       gtab,
@@ -194,6 +202,7 @@ export const part = {
       page: null,
     };
     this.tabOfElement.set(gtab, tab);
+    /** @type {MosaicPeek} */
     const peek = {
       tab,
       host: host.id,
@@ -237,7 +246,7 @@ export const part = {
    * null if that tab isn't showing, or there's too little room.
    *
    * @param {string} hostId
-   * @returns {{ over: object, card: object, page: object, whole: boolean }|null}
+   * @returns {{ over: Rect, card: Rect, page: Rect, whole: boolean }|null}
    *   the rect it's over (the pane's page's, or the split's), the card's
    *   (its bar and page), its page's, and whether that's the whole split
    */
@@ -264,7 +273,7 @@ export const part = {
    * The showing split, whole: all its panes (their bars, the gaps between
    * them), where they're drawn (with the toolbar's slide).
    *
-   * @returns {{ x: number, y: number, width: number, height: number }} px,
+   * @returns {Rect} px,
    *   in the window
    */
   splitBounds() {
@@ -385,7 +394,11 @@ export const part = {
     bar.setAttribute("role", "toolbar");
     const title = doc.createElementNS(HTML, "span");
     title.className = "pb-peek-title";
-    const button = (id, icon, act) => {
+    const button = (
+      /** @type {string} */ id,
+      /** @type {keyof typeof ICONS} */ icon,
+      /** @type {() => void} */ act,
+    ) => {
       const b = doc.createElementNS(HTML, "button");
       b.className = `pb-peek-${id}`;
       const svg = doc.createElementNS(SVG, "svg");
@@ -427,7 +440,7 @@ export const part = {
         (/^https?:/i.test(url) ? url.replace(/^https?:\/\/(www\.)?/i, "") : "") ||
         tab.torWaiting ||
         "";
-      const set = (selector, text, label = text) => {
+      const set = (/** @type {string} */ selector, /** @type {string} */ text, label = text) => {
         const el = bar.querySelector(selector);
         const span = el.matches("span") ? el : el.querySelector("span");
         if (span.textContent !== text) span.textContent = text;
@@ -448,6 +461,7 @@ export const part = {
    *
    * @param {MosaicPeek|null} [peek] the card; the one in front if not given
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   copyPeekLink(peek = this.peek) {
     if (!peek) return;
     const url = this.urlOf(peek.tab);
@@ -465,11 +479,12 @@ export const part = {
    * card is up, if another waited.
    *
    * @param {object} [options]
-   * @param {object|null} [options.peek] the card; the one in front if not given
+   * @param {MosaicPeek|null} [options.peek] the card; the one in front if not given
    * @param {boolean} [options.refocus=true] false: the keyboard's left where it is
    * @param {boolean} [options.place=true] false: the cards left are the
    *   caller's to place (placePeeks)
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   closePeek({ peek = this.peek, refocus = true, place = true } = {}) {
     if (!peek) return;
     const wasUp = peek.up;
@@ -509,7 +524,7 @@ export const part = {
    * Firefox closed a card's tab itself (an extension, say): there's no such
    * card any more.
    *
-   * @param {Element} gtab
+   * @param {FirefoxTab} gtab
    */
   onPeekTabClose(gtab) {
     const peek = this.peekOfPage(this.tabOfElement.get(gtab));
@@ -526,6 +541,7 @@ export const part = {
    * @param {string} where "tab" or "split"
    * @param {MosaicPeek|null} [peek] the card; the one in front if not given
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   promotePeek(where, peek = this.peek) {
     if (!peek) return;
     this.dropPeek(peek);

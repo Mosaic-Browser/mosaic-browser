@@ -599,8 +599,9 @@ address bar's rules, commands, the context menu...); the window's core
 small parts), its menus and shortcuts, dragging tabs and links, the panes'
 bars, tab groups and workspaces; the sidebar (`window/sidebar/`), bookmarks,
 the media controls and tabs' previews; the address bar, the palette, find,
-downloads, snap layouts, sessions, gaming mode and the welcome tour; and a few
-small ones. For another to join:
+downloads, snap layouts, sessions, gaming mode and the welcome tour; the site
+menu, profiles, resting tabs, pages' dialogs, links' peeks, the page's tools
+and our own pages; and a few small ones. For another to join:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
@@ -626,7 +627,8 @@ small ones. For another to join:
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
 | `mosaic/types/firefox.d.ts` | What Firefox's types leave out, and what we add to its things (`window.pbShell`). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
-| `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; what's kept of a window with its session; and what the Shell's parts keep on it. |
+| `mosaic/types/shields.d.ts` | `ShieldsParts`: the shields' methods that are in their parts (`modules/shields/`), added to their own as they're loaded. |
+| `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; what's kept of a window with its session; and what the Shell's parts keep on it. |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |
 
 GitHub hasn't Firefox's source, so it fetches only the types, at the commit

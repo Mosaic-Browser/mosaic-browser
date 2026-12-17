@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tools for the page in front: Ctrl+1 to 9 in the strip; a screenshot (an
@@ -13,7 +14,14 @@
  */
 import { Mosaic, isRect, t, endX } from "./common.mjs";
 
-const lazy = {};
+/**
+ * Firefox's own, loaded when first used. (Anything, to the checker: their
+ * classes are changed here, and what's used of them isn't in Firefox's types.)
+ *
+ * @type {{ AboutReaderParent: *, BookmarkHTMLUtils: *, ScreenshotsUtils: *,
+ *   TranslationsParent: *, DOMFullscreenParent: * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   AboutReaderParent: "resource:///actors/AboutReaderParent.sys.mjs",
   BookmarkHTMLUtils: "resource://gre/modules/BookmarkHTMLUtils.sys.mjs",
@@ -59,6 +67,8 @@ const primary = (tag) =>
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -71,7 +81,7 @@ export const part = {
     if (!ReaderParent.prototype.pbWatched) {
       ReaderParent.prototype.pbWatched = true;
       const update = ReaderParent.prototype.updateReaderButton;
-      ReaderParent.prototype.updateReaderButton = function (browser) {
+      ReaderParent.prototype.updateReaderButton = function (/** @type {*} */ browser) {
         try {
           const shell = browser?.documentGlobal?.pbShell;
           if (shell?.shownBrowsers?.().includes(browser)) shell.sendStateSoon();
@@ -85,7 +95,7 @@ export const part = {
     this.window.addEventListener("TranslationsParent:LanguageState", () => this.sendStateSoon());
     // (A screenshot's preview, Firefox's dialog over the page: marked, so
     // window.css can draw it flowing out of the toolbar.)
-    this.window.addEventListener("dialogopen", (e) => {
+    this.window.addEventListener("dialogopen", (/** @type {*} */ e) => {
       const dialog = e.detail?.dialog;
       if (String(dialog?._openedURL ?? "").startsWith("chrome://browser/content/screenshots/screenshots-preview.html"))
         dialog._box?.setAttribute("pb-screenshot-preview", "");
@@ -95,7 +105,7 @@ export const part = {
     if (!FullscreenParent.prototype.pbContained) {
       FullscreenParent.prototype.pbContained = true;
       const receive = FullscreenParent.prototype.receiveMessage;
-      FullscreenParent.prototype.receiveMessage = function (message) {
+      FullscreenParent.prototype.receiveMessage = function (/** @type {*} */ message) {
         let shell = null;
         try {
           const browser = this.browsingContext?.top?.embedderElement;
@@ -192,9 +202,9 @@ export const part = {
    * place already. The rest: as the full screen they're part of went in (the
    * setting changed since, it leaves as it went in).
    *
-   * @param {object} actor Firefox's DOMFullscreenParent
-   * @param {object} message as its receiveMessage takes it: { name, data }
-   * @param {Element|null} browser the tab's <browser>
+   * @param {*} actor Firefox's DOMFullscreenParent
+   * @param {{ name: string, data?: * }} message as its receiveMessage takes it
+   * @param {FirefoxBrowser|null} browser the tab's <browser>
    * @returns {boolean}
    */
   fullscreenInPlace(actor, message, browser) {
@@ -219,9 +229,9 @@ export const part = {
    * last: { origin (the frame that asked, as Firefox's request origin is,
    * but this tab's alone), keyboardLock }.
    *
-   * @param {object} actor Firefox's DOMFullscreenParent
-   * @param {object} message as its receiveMessage takes it: { name, data }
-   * @param {Element} browser the tab's <browser>
+   * @param {*} actor Firefox's DOMFullscreenParent
+   * @param {{ name: string, data?: * }} message as its receiveMessage takes it
+   * @param {FirefoxBrowser} browser the tab's <browser>
    * @returns {boolean}
    */
   containFullscreen(actor, message, browser) {
@@ -281,7 +291,7 @@ export const part = {
    * Our notice for a page gone full screen within its place: how to get out
    * (Esc held, if the page takes the keyboard).
    *
-   * @param {Element} browser the tab's <browser>
+   * @param {FirefoxBrowser} browser the tab's <browser>
    */
   noticeFullscreenInPlace(browser) {
     const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
@@ -293,12 +303,12 @@ export const part = {
    * `actor`'s nearest ancestor in another process, up to the page itself,
    * then the frame that asked: this tab's, not the window's last).
    *
-   * @param {object} actor Firefox's DOMFullscreenParent, the frame's that was
+   * @param {*} actor Firefox's DOMFullscreenParent, the frame's that was
    *   just told
-   * @param {Element} browser the tab's <browser>
+   * @param {FirefoxBrowser} browser the tab's <browser>
    * @param {boolean} cached the one Firefox kept for `actor`, if it has one
    *   (leaving)
-   * @returns {Array} [its actor or null, the browsing context of its frame
+   * @returns {*[]} [its actor or null, the browsing context of its frame
    *   that's in another process; null for the frame that asked]
    */
   nextInPlace(actor, browser, cached) {
@@ -315,8 +325,8 @@ export const part = {
    * frame that asked, the page is out (the window, and its notice for
    * another tab's full screen, left as they are).
    *
-   * @param {object} actor Firefox's DOMFullscreenParent, the frame's that's out
-   * @param {Element} browser the tab's <browser>
+   * @param {*} actor Firefox's DOMFullscreenParent, the frame's that's out
+   * @param {FirefoxBrowser} browser the tab's <browser>
    */
   leaveFullscreenInPlace(actor, browser) {
     const [target, inProcessBC] = this.nextInPlace(actor, browser, true);
@@ -334,8 +344,8 @@ export const part = {
   /**
    * The next of the page's frames told to enter full screen.
    *
-   * @param {object} actor Firefox's DOMFullscreenParent, the frame's that's in
-   * @param {Element} browser the tab's <browser>
+   * @param {*} actor Firefox's DOMFullscreenParent, the frame's that's in
+   * @param {FirefoxBrowser} browser the tab's <browser>
    */
   enterFullscreenInPlace(actor, browser) {
     const [target, inProcessBC] = this.nextInPlace(actor, browser, false);
@@ -411,7 +421,7 @@ export const part = {
    * menu under it, to move it to the other place or take it away.
    *
    * @param {UiView} view the view the button's in (the toolbar's, a pane bar's)
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in its view
    */
   openScreenshotButtonMenu(view, rect) {
@@ -505,7 +515,7 @@ export const part = {
    * knows its language and translates it; null if it has none.
    *
    * @param {MosaicTab} tab
-   * @returns {object|null}
+   * @returns {*} Firefox's own
    */
   translationsOf(tab) {
     try {
@@ -568,14 +578,14 @@ export const part = {
     else
       actor
         .translate({ sourceLanguage: state.from, targetLanguage: state.to }, false)
-        ?.catch?.((error) => console.error("Mosaic Browser: translating a page", error));
+        ?.catch?.((/** @type {*} */ error) => console.error("Mosaic Browser: translating a page", error));
   },
 
   /**
    * The address bar's translate button: translate, or show the original.
    *
    * @param {UiView} view the view the address bar is in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in that view
    */
   openTranslateMenu(view, rect) {
