@@ -38,8 +38,8 @@ const PIP_PREF = "media.videocontrols.picture-in-picture.enabled";
  *
  * @param {object} spell Firefox's spellInfo
  * @param {boolean} choose
- * @returns {{ enabled: boolean, languages: object[], choose: boolean }} each
- *   language { code, name, checked }, by name
+ * @returns {import("../modules/core/context-menu.sys.mjs").Spelling} its
+ *   languages by name
  */
 function spellChoices(spell, choose) {
   const current = new Set(Array.isArray(spell.currentDictionaries) ? spell.currentDictionaries : []);

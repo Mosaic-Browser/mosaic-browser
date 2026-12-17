@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Ready-made split layouts for the snap picker, like Windows' Snap Layouts.
@@ -7,14 +8,24 @@
  */
 const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10n.sys.mjs");
 
+/** @typedef {import("./layout.sys.mjs").Template} Template */
+/** @typedef {import("./layout.sys.mjs").TemplateSplit} TemplateSplit */
+/**
+ * @typedef {object} SnapLayout
+ * @property {string} id
+ * @property {string} titleId its message's
+ * @property {TemplateSplit} tree
+ * @property {string} [title] in the interface's language
+ */
+
 /**
  * A split side by side: `a` first, with `ratio` of the width, then `b` with the
  * rest.
  *
  * @param {number} ratio 0 to 1
- * @param {object|number} a a split, or a zone's number
- * @param {object|number} b
- * @returns {{ dir: string, ratio: number, a: object|number, b: object|number }}
+ * @param {Template} a a split, or a zone's number
+ * @param {Template} b
+ * @returns {TemplateSplit}
  */
 const row = (ratio, a, b) => ({ dir: "row", ratio, a, b });
 /**
@@ -22,12 +33,13 @@ const row = (ratio, a, b) => ({ dir: "row", ratio, a, b });
  * below with the rest.
  *
  * @param {number} ratio 0 to 1
- * @param {object|number} a a split, or a zone's number
- * @param {object|number} b
- * @returns {{ dir: string, ratio: number, a: object|number, b: object|number }}
+ * @param {Template} a a split, or a zone's number
+ * @param {Template} b
+ * @returns {TemplateSplit}
  */
 const column = (ratio, a, b) => ({ dir: "column", ratio, a, b });
 
+/** @type {SnapLayout[]} */
 const SNAP_LAYOUTS = [
   { id: "halves", titleId: "menus-snap-halves", tree: row(1 / 2, 0, 1) },
   { id: "wide-narrow", titleId: "menus-snap-wide-narrow", tree: row(2 / 3, 0, 1) },
@@ -41,7 +53,7 @@ for (const l of SNAP_LAYOUTS) Object.defineProperty(l, "title", { get: () => L10
 /**
  * How many zones a layout's `tree` has.
  *
- * @param {object|number} tree a split, or a zone's number
+ * @param {Template} tree a split, or a zone's number
  * @returns {number}
  */
 function zoneCount(tree) {

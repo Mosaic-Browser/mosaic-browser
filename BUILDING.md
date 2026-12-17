@@ -593,7 +593,9 @@ one's place; a field the vault's file doesn't have.
 **A file at a time.** It checks the files with `// @ts-check` as their
 first line; any other is only read, for what the checked ones use of it. So
 far: the passwords' vault, and what's built on it (`Vault`, `Passwords`,
-`Autofill`, `ChaCha20`, `passwords/`). For another to join:
+`Autofill`, `ChaCha20`, `passwords/`); all of `core/` (the split layout, the
+address bar's rules, commands, the context menu...); and a few small ones.
+For another to join:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes

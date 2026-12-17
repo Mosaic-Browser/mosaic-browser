@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: addresses cleaned. A link that bounces through a tracker on its way

@@ -1,7 +1,66 @@
+// @ts-check
 /**
  * @file
  * Pane layout: a binary tree of splits whose leaves are panes. Each pane holds
  * its own list of tabs and shows the active one. Engine-neutral.
+ */
+
+/**
+ * @typedef {{ x: number, y: number, width: number, height: number }} Rect px
+ */
+/**
+ * @typedef {{ width: number, height: number }} Size px
+ */
+/**
+ * Which way a split's two sides are: side by side, or one above the other.
+ *
+ * @typedef {"row"|"column"} Direction
+ */
+/**
+ * A pane: a leaf of the tree.
+ *
+ * @typedef {object} Pane
+ * @property {"pane"} type
+ * @property {string} id
+ * @property {string[]} tabs its tabs' ids
+ * @property {string|null} active the one it shows; null if it has none
+ */
+/**
+ * A split: two sides, each a pane or a split of its own.
+ *
+ * @typedef {object} Split
+ * @property {"split"} type
+ * @property {string} id
+ * @property {Direction} dir
+ * @property {number} ratio the first side's share, 0 to 1
+ * @property {LayoutNode} a the first side
+ * @property {LayoutNode} b
+ */
+/** @typedef {Pane|Split} LayoutNode */
+/**
+ * A layout's shape without its tabs (snap-layouts.sys.mjs, or a split saved):
+ * a zone's number, or a split of two.
+ *
+ * @typedef {number|TemplateSplit} Template
+ */
+/**
+ * @typedef {object} TemplateSplit
+ * @property {Direction} dir
+ * @property {number} ratio
+ * @property {Template} a
+ * @property {Template} b
+ */
+/**
+ * A pane where it's to be drawn (compute).
+ *
+ * @typedef {{ id: string, tabId: string|null, rect: Rect }} ComputedPane
+ */
+/**
+ * The gap between a split's two sides, where it's dragged (compute). `span`:
+ * the split's own rectangle; `mirror`: laid out right to left.
+ *
+ * @typedef {{ splitId: string, dir: Direction, rect: Rect, span: Rect, mirror?:
+ *   boolean }} Divider
  */
 
 let nextId = 1;
@@ -18,18 +77,16 @@ const MIN_RATIO = 0.1;
 const MAX_RATIO = 0.9;
 
 /**
- * A new pane holding one tab, which it shows: { type: 'pane', id, tabs, active
- * }.
+ * A new pane holding one tab, which it shows.
  *
  * @param {string} tabId
- * @returns {{ type: string, id: string, tabs: string[], active: string }}
+ * @returns {Pane}
  */
 const newPane = (tabId) => ({ type: "pane", id: newId("p"), tabs: [tabId], active: tabId });
 
 /**
- * A layout: its tree (`root`) of splits ({ type: 'split', id, dir, ratio, a, b
- * }) whose leaves are panes ({ type: 'pane', id, tabs, active }), and which
- * pane is focused (`focusedPaneId`).
+ * A layout: its tree (`root`) of splits whose leaves are panes, and which pane
+ * is focused (`focusedPaneId`).
  */
 class Layout {
   /**
@@ -38,6 +95,7 @@ class Layout {
    * @param {string} tabId
    */
   constructor(tabId) {
+    /** @type {LayoutNode} */
     this.root = newPane(tabId);
     this.focusedPaneId = this.root.id;
   }
@@ -46,14 +104,18 @@ class Layout {
    * Build a layout from a snap template (see snap-layouts.js). `tabForZone`
    * gives the tab for each zone; returns the layout and its panes by zone.
    *
-   * @param {object|number} tree a template's: { dir, ratio, a, b }, its leaves
-   *   zone numbers
-   * @param {(zone: number) => *} tabForZone gives the tab's id
+   * @param {Template} tree
+   * @param {(zone: number) => string} tabForZone gives the tab's id
    * @param {number} focusZone the zone whose pane is focused
-   * @returns {{ layout: Layout, zones: object[] }} zones[n]: the pane in zone n
+   * @returns {{ layout: Layout, zones: Pane[] }} zones[n]: the pane in zone n
    */
   static fromTemplate(tree, tabForZone, focusZone) {
+    /** @type {Pane[]} */
     const zones = [];
+    /**
+     * @param {Template} node
+     * @returns {LayoutNode}
+     */
     const build = (node) => {
       if (typeof node === "number") return (zones[node] = newPane(tabForZone(node)));
       return { type: "split", id: newId("s"), dir: node.dir, ratio: node.ratio, a: build(node.a), b: build(node.b) };
@@ -69,10 +131,15 @@ class Layout {
    * tree order as zones (`zones[n]` is the pane in zone n). For saving a
    * split to open again later.
    *
-   * @returns {{ tree: object|number, zones: object[] }}
+   * @returns {{ tree: Template, zones: Pane[] }}
    */
   toTemplate() {
+    /** @type {Pane[]} */
     const zones = [];
+    /**
+     * @param {LayoutNode} node
+     * @returns {Template}
+     */
     const walk = (node) => {
       if (node.type === "pane") return zones.push(node) - 1;
       return { dir: node.dir, ratio: node.ratio, a: walk(node.a), b: walk(node.b) };
@@ -84,9 +151,9 @@ class Layout {
    * The panes under `node` (all of them, by default), in tree order: each
    * split's first side, then its second. Added to `out`.
    *
-   * @param {object} [node=this.root] a split or a pane
-   * @param {object[]} [out=[]]
-   * @returns {object[]} `out`
+   * @param {LayoutNode} [node=this.root]
+   * @param {Pane[]} [out=[]]
+   * @returns {Pane[]} `out`
    */
   panes(node = this.root, out = []) {
     if (node.type === "pane") out.push(node);
@@ -119,7 +186,7 @@ class Layout {
    * The pane with that id; null if there's none.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {Pane|null}
    */
   pane(id) {
     return this.panes().find((p) => p.id === id) ?? null;
@@ -129,7 +196,7 @@ class Layout {
    * The pane `tabId` is in; null if it's in none.
    *
    * @param {string} tabId
-   * @returns {object|null}
+   * @returns {Pane|null}
    */
   paneForTab(tabId) {
     return this.panes().find((p) => p.tabs.includes(tabId)) ?? null;
@@ -138,7 +205,7 @@ class Layout {
   /**
    * The focused pane.
    *
-   * @type {object|null}
+   * @type {Pane|null}
    */
   get focusedPane() {
     return this.pane(this.focusedPaneId);
@@ -150,16 +217,17 @@ class Layout {
    * left or above.
    *
    * @param {string} paneId
-   * @param {string} dir 'row' or 'column'
+   * @param {Direction} dir
    * @param {string} tabId the new half's tab
    * @param {object} [options={}]
    * @param {boolean} [options.before=false]
-   * @returns {object|null} the new pane; null if `paneId` is no pane
+   * @returns {Pane|null} the new pane; null if `paneId` is no pane
    */
   split(paneId, dir, tabId, { before = false } = {}) {
     const found = this._find(paneId);
     if (!found || found.node.type !== "pane") return null;
     const fresh = newPane(tabId);
+    /** @type {Split} */
     const split = {
       type: "split",
       id: newId("s"),
@@ -210,7 +278,7 @@ class Layout {
    * left empty if that was its only tab.
    *
    * @param {string} tabId
-   * @returns {object|null} the pane it was in; null if it was in none
+   * @returns {Pane|null} the pane it was in; null if it was in none
    */
   removeTab(tabId) {
     const pane = this.paneForTab(tabId);
@@ -228,10 +296,9 @@ class Layout {
    * @param {string} splitId
    * @param {number} ratio the first side's share, kept between 0.1 and 0.9
    * @param {object} [options={}]
-   * @param {{ x: number, y: number, width: number, height: number }|null}
-   *   [options.span=null]
+   * @param {Rect|null} [options.span=null]
    * @param {number} [options.gap=0] px between the two sides
-   * @param {{ width: number, height: number }|null} [options.min=null]
+   * @param {Size|null} [options.min=null]
    */
   setRatio(splitId, ratio, { span = null, gap = 0, min = null } = {}) {
     const found = this._find(splitId);
@@ -255,11 +322,11 @@ class Layout {
    * The least room `node` takes (`min`: a pane's), its panes and the gaps
    * between them. `splitting` ({ paneId, dir }): as if that pane were split.
    *
-   * @param {object} node a split or a pane
+   * @param {LayoutNode} node
    * @param {number} gap px
-   * @param {{ width: number, height: number }} min
-   * @param {{ paneId: string, dir: string }|null} [splitting=null]
-   * @returns {{ width: number, height: number }}
+   * @param {Size} min
+   * @param {{ paneId: string, dir: Direction }|null} [splitting=null]
+   * @returns {Size}
    */
   minSize(node, gap, min, splitting = null) {
     if (node.type === "pane") {
@@ -279,10 +346,10 @@ class Layout {
    * Whether pane `paneId` split `dir` leaves every pane its `min` in `area`.
    *
    * @param {string} paneId
-   * @param {string} dir 'row' or 'column'
-   * @param {{ width: number, height: number }} area
+   * @param {Direction} dir
+   * @param {Size} area
    * @param {number} gap px
-   * @param {{ width: number, height: number }} min
+   * @param {Size} min
    * @returns {boolean} false if there's no such pane too
    */
   canSplit(paneId, dir, area, gap, min) {
@@ -295,7 +362,7 @@ class Layout {
    * Every split under `node` (all of them, by default) shared out evenly
    * between its two sides.
    *
-   * @param {object} [node=this.root] a split or a pane
+   * @param {LayoutNode} [node=this.root]
    */
   equalize(node = this.root) {
     if (node.type !== "split") return;
@@ -311,15 +378,19 @@ class Layout {
    * much short of it as the other). `mirror`: laid out right to left, each
    * row's first side on the right.
    *
-   * @param {{ x: number, y: number, width: number, height: number }} area
+   * @param {Rect} area
    * @param {number} gap
-   * @param {{ width: number, height: number }|null} [min=null]
+   * @param {Size|null} [min=null]
    * @param {boolean} [mirror=false]
-   * @returns {{ panes: object[], dividers: object[] }} a pane: { id, tabId,
-   *   rect }; a divider: { splitId, dir, rect, span } (`span`: its split's
-   *   rectangle)
+   * @returns {{ panes: ComputedPane[], dividers: Divider[] }}
    */
   compute(area, gap, min = null, mirror = false) {
+    /**
+     * @param {Split} node
+     * @param {number} avail px for its two sides together
+     * @param {"width"|"height"} along
+     * @returns {number} px for the first
+     */
     const fit = (node, avail, along) => {
       const first = Math.round(avail * node.ratio);
       if (!min) return first;
@@ -328,10 +399,17 @@ class Layout {
       if (lo + need > avail) return Math.round((avail * lo) / (lo + need));
       return Math.min(avail - need, Math.max(lo, first));
     };
+    /** @type {ComputedPane[]} */
     const panes = [];
+    /** @type {Divider[]} */
     const dividers = [];
-    // Each split shares out its rectangle between its two sides (and the gap
-    // between, a divider); each pane takes what it's given.
+    /**
+     * Each split shares out its rectangle between its two sides (and the gap
+     * between, a divider); each pane takes what it's given.
+     *
+     * @param {LayoutNode} node
+     * @param {Rect} r
+     */
     const walk = (node, r) => {
       if (node.type === "pane") {
         panes.push({ id: node.id, tabId: node.active, rect: r });
@@ -369,12 +447,11 @@ class Layout {
   }
 
   /**
-   * The closest pane in a direction ('left' | 'right' | 'up' | 'down'),
-   * judged from the computed pane rectangles.
+   * The closest pane in a direction, judged from the computed pane rectangles.
    *
    * @param {string} paneId
-   * @param {string} direction
-   * @param {object[]} computedPanes compute's `panes`
+   * @param {"left"|"right"|"up"|"down"} direction
+   * @param {ComputedPane[]} computedPanes compute's `panes`
    * @returns {string|null} its id; null if there's none that way
    */
   neighbor(paneId, direction, computedPanes) {
@@ -406,9 +483,9 @@ class Layout {
    * (the whole tree, by default).
    *
    * @param {string} id
-   * @param {object} [node=this.root]
-   * @param {object|null} [parent=null] the split `node` is in
-   * @returns {{ node: object, parent: object|null }|null}
+   * @param {LayoutNode} [node=this.root]
+   * @param {Split|null} [parent=null] the split `node` is in
+   * @returns {{ node: LayoutNode, parent: Split|null }|null}
    */
   _find(id, node = this.root, parent = null) {
     if (node.id === id) return { node, parent };
@@ -419,9 +496,9 @@ class Layout {
   /**
    * `newNode` put where `oldNode` is in `parent` (null: at the root).
    *
-   * @param {object|null} parent
-   * @param {object} oldNode
-   * @param {object} newNode
+   * @param {Split|null} parent
+   * @param {LayoutNode} oldNode
+   * @param {LayoutNode} newNode
    */
   _replace(parent, oldNode, newNode) {
     if (!parent) this.root = newNode;
@@ -432,8 +509,8 @@ class Layout {
   /**
    * The first pane under `node`, in tree order (itself, if it's one).
    *
-   * @param {object} node
-   * @returns {object}
+   * @param {LayoutNode} node
+   * @returns {Pane}
    */
   _firstPane(node) {
     return node.type === "pane" ? node : this._firstPane(node.a);
@@ -443,7 +520,7 @@ class Layout {
 /**
  * A rectangle's middle: { x, y }.
  *
- * @param {{ x: number, y: number, width: number, height: number }} r
+ * @param {Rect} r
  * @returns {{ x: number, y: number }}
  */
 function center(r) {

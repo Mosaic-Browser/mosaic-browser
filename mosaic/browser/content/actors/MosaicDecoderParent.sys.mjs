@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The browser's end of MosaicDecoderChild: it only asks (Decoder.sys.mjs),
