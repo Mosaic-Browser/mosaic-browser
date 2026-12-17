@@ -1172,7 +1172,9 @@ Each check is an entry in its file's list:
 - The **body** is the body of an async function, run in the window's chrome
   (where our Shell is), with these in scope (`PRELUDE`):
   - `s`: the window's Shell (`window.pbShell`);
-  - `wait(ms)`: a pause;
+  - `wait(ms)`: a pause (not for an animation: a slow machine may draw
+    nothing for longer than it lasts. Wait till
+    `!el.getAnimations().length`);
   - `until(test, ms = 10000)`: calls `test` (it may be async) every 100 ms
     until it returns something truthy, and returns that; throws "timed out
     waiting" after `ms`;

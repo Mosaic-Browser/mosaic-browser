@@ -104,7 +104,7 @@ module.exports = [
        await until(() => browser.currentURI.spec.includes(n) && browser.contentTitle.startsWith('fp:') && !tab.gtab.hasAttribute('busy'), 20000);
        return JSON.parse(browser.contentTitle.slice(3));
      };
-     const MEASURES = ['pixels', 'picture', 'glPixels', 'audio', 'worklet'];
+     const MEASURES = ['pixels', 'picture', 'glPixels', 'audio', 'workletTone'];
      try {
        const at = {};
        for (const level of ['standard', 'strict', 'off']) {
@@ -117,6 +117,8 @@ module.exports = [
          expect(a.lengths === '1,0,1,2', level + ': our audio functions aren’t as long as Firefox’s: ' + a.lengths);
          expect(/^IndexSizeError/.test(a.stack) && !/resource:|chrome:|mosaic/i.test(a.stack), level + ': an error’s stack isn’t Firefox’s alone: ' + a.stack);
          expect(typeof a.worklet === 'number' && a.worklet !== 0.5, level + ': an AudioWorklet hears the sound unvaried: ' + a.worklet);
+         expect(a.worklet === again.worklet, level + ': an AudioWorklet hears the sound varied another way on the same site: ' + said);
+         expect(typeof a.workletTone === 'number' && a.workletTone !== at.off.a.workletTone, level + ': an AudioWorklet hears a tone unvaried: ' + a.workletTone);
          expect(a.disconnected === 'InvalidAccessError', level + ': disconnecting from an AudioWorklet not as Firefox’s: ' + a.disconnected);
          for (const key of MEASURES) {
            expect(a[key] === again[key], level + ': ' + key + ' not the same again on the same site: ' + said);
@@ -133,10 +135,15 @@ module.exports = [
        expect(ALSO_OFF.every((p) => !P.prefHasUserValue(p) && P.getBoolPref(p, false)), 'Standard: Firefox’s baseline or private windows’ protection left off');
        // The site's variation cleared (as its data's cleared): audio's anew too, as Firefox's canvas is.
        const before = await read(A);
-       await new Promise((resolve) => Services.clearData.deleteDataFromSite('127.0.0.1', {}, true, Ci.nsIClearDataService.CLEAR_FINGERPRINTING_PROTECTION_STATE, resolve));
-       const after = await read(A);
-       expect(after.pixels !== before.pixels, 'the canvas not varied anew as the site’s variation was cleared: ' + before.pixels);
-       expect(after.audio !== before.audio, 'audio not varied anew as the site’s variation was cleared: ' + before.audio);
+       // (Two variations of audio come out alike about once in 19,000: alike, it's cleared once more.)
+       let anew = false;
+       for (let i = 0; i < 2 && !anew; i++) {
+         await new Promise((resolve) => Services.clearData.deleteDataFromSite('127.0.0.1', {}, true, Ci.nsIClearDataService.CLEAR_FINGERPRINTING_PROTECTION_STATE, resolve));
+         const after = await read(A);
+         expect(after.pixels !== before.pixels, 'the canvas not varied anew as the site’s variation was cleared: ' + before.pixels);
+         anew = after.audio !== before.audio;
+       }
+       expect(anew, 'audio not varied anew, twice, as the site’s variation was cleared: ' + before.audio);
      } finally {
        for (const p of PREFS) {
          if (kept[p] === null) P.clearUserPref(p);

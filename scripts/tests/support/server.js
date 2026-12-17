@@ -181,8 +181,9 @@ const PARTS_SCRIPT = [
 // same in every process: text and gradients aren't, so two sites' pages,
 // each in its own, would differ unvaried); whether there's WebCodecs; our
 // audio functions' lengths, and an error's stack from one; a tone rendered
-// and added up; and what an AudioWorklet hears of a constant 0.5, and
-// disconnecting from it twice.
+// and added up; and what an AudioWorklet hears of a constant 0.5, and of a
+// tone, added up (one sample alone comes out only some 25 ways varied, so
+// two sites' are often alike), and disconnecting from it twice.
 const FP_SCRIPT = [
   'said.touchPoints = navigator.maxTouchPoints; said.touchEvents = typeof TouchEvent !== "undefined"; said.doNotTrack = navigator.doNotTrack; said.privacyControl = navigator.globalPrivacyControl;',
   'try { const gl = document.createElement("canvas").getContext("webgl"); const ext = gl && gl.getExtension("WEBGL_debug_renderer_info"); said.webgl = gl ? [gl.getParameter(gl.RENDERER), ext && gl.getParameter(ext.UNMASKED_VENDOR_WEBGL), ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)] : null; said.maxTexture = gl && gl.getParameter(gl.MAX_TEXTURE_SIZE); } catch (e) { said.webgl = "error " + e.message; }',
@@ -201,11 +202,12 @@ const FP_SCRIPT = [
   '  const audio = new OfflineAudioContext(1, 4410, 44100); const tone = audio.createOscillator(); tone.connect(audio.destination); tone.start();',
   '  const d = (await audio.startRendering()).getChannelData(0); let t = 0; for (let i = 0; i < d.length; i++) t += d[i]; said.audio = String(t);',
   '  try {',
-  '    const box = new OfflineAudioContext(1, 256, 44100);',
-  '    await box.audioWorklet.addModule(URL.createObjectURL(new Blob([\'registerProcessor("first", class extends AudioWorkletProcessor { process(inputs) { if (!this.told && inputs[0][0]) { this.told = true; this.port.postMessage(inputs[0][0][0]); } return true; } });\'], { type: "text/javascript" })));',
-  '    const node = new AudioWorkletNode(box, "first"); const heard = new Promise((resolve) => (node.port.onmessage = (m) => resolve(m.data)));',
+  '    const box = new OfflineAudioContext(1, 4480, 44100);',
+  '    await box.audioWorklet.addModule(URL.createObjectURL(new Blob([\'registerProcessor("first", class extends AudioWorkletProcessor { process([level, tone]) { this.blocks = (this.blocks || 0) + 1; this.sum = (this.sum || 0); if (tone[0]) for (const v of tone[0]) this.sum += v; if (this.blocks === 35) this.port.postMessage([level[0] && level[0][0], this.sum]); return true; } });\'], { type: "text/javascript" })));',
+  '    const node = new AudioWorkletNode(box, "first", { numberOfInputs: 2 }); const heard = new Promise((resolve) => (node.port.onmessage = (m) => resolve(m.data)));',
   '    const source = new ConstantSourceNode(box, { offset: 0.5 }); source.connect(node); node.connect(box.destination); source.start();',
-  '    await box.startRendering(); said.worklet = await Promise.race([heard, new Promise((resolve) => setTimeout(() => resolve("nothing heard"), 3000))]);',
+  '    const hum = box.createOscillator(); hum.connect(node, 0, 1); hum.start();',
+  '    await box.startRendering(); [said.worklet, said.workletTone] = await Promise.race([heard, new Promise((resolve) => setTimeout(() => resolve(["nothing heard", "nothing heard"]), 3000))]);',
   '    source.disconnect(node); try { source.disconnect(node); said.disconnected = "twice"; } catch (e) { said.disconnected = e.name; }',
   '  } catch (e) { said.worklet = "error " + e.message; }',
   '  document.title = "fp:" + JSON.stringify(said);',
