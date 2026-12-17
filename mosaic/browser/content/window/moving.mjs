@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Dragging tabs and splits: within a window's strip, into a pane's tabs,
@@ -40,7 +41,7 @@ const ZONE_EDGE = 0.28;
  * A drag whose window closed mid-drag (its timer went with it): over, so it
  * holds up nothing in the other windows.
  *
- * @param {object} drag the drag, as beginDrag makes it
+ * @param {TabDrag} drag the drag, as beginDrag makes it
  */
 function abandonDrag(drag) {
   if (Mosaic.drag === drag) Mosaic.drag = null;
@@ -53,7 +54,7 @@ function abandonDrag(drag) {
 /**
  * The drag under way, if its window's still open.
  *
- * @returns {object|null} the drag as beginDrag makes it; null: none
+ * @returns {TabDrag|null} null: none
  */
 function liveDrag() {
   const drag = Mosaic.drag ?? null;
@@ -68,12 +69,10 @@ function liveDrag() {
  * What's being dragged, as the UI describes it.
  *
  * @param {*} raw what the UI sent
- * @returns {{ groupId: string|null, tabId: string|null, split: boolean,
- *   tabGroupId: string|null, grab: { x: number, y: number } }|null} null if it
- *   names nothing that can be dragged
+ * @returns {DragPayload|null} null if it names nothing that can be dragged
  */
 function readPayload(raw) {
-  const offset = (v) => Math.max(0, Math.min(400, Math.round(Number(v) || 0)));
+  const offset = (/** @type {*} */ v) => Math.max(0, Math.min(400, Math.round(Number(v) || 0)));
   const payload = {
     groupId: typeof raw?.groupId === "string" ? raw.groupId : null,
     tabId: typeof raw?.tabId === "string" ? raw.tabId : null,
@@ -90,8 +89,8 @@ function readPayload(raw) {
  * The window that has what `payload` names: the entry, for a split or a whole
  * tab group, else the tab.
  *
- * @param {object} payload readPayload's
- * @returns {object|null} that window's Shell; null if no window has it
+ * @param {DragPayload} payload readPayload's
+ * @returns {MosaicShell|null} null if no window has it
  */
 function ownerOf(payload) {
   for (const shell of Mosaic.shells) {
@@ -108,12 +107,14 @@ function ownerOf(payload) {
 /**
  * What a window's Shell does of dragging tabs and splits: these are added to
  * its methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
    * The drag under way, shared by every window (Mosaic.drag).
    *
-   * @type {object|null}
+   * @type {TabDrag|null}
    */
   get drag() {
     return liveDrag();
@@ -135,7 +136,7 @@ export const part = {
    * @param {UiView} view the strip's view or the pane bar's
    * @param {string} channel "tabs:drag-start", "tabs:drag-end", "tabs:drop" or
    *   "tabs:landed"
-   * @param {Array} args what came with it
+   * @param {*[]} args what came with it
    */
   handleDragMessage(view, channel, args) {
     switch (channel) {
@@ -168,7 +169,7 @@ export const part = {
    * what `rawPayload` names.
    *
    * @param {UiView} view the strip's view or the pane bar's
-   * @param {object} info the tab as the UI drew it (its width, where it was
+   * @param {DrawnTab|null} info the tab as the UI drew it (its width, where it was
    *   grabbed...), for its copy
    * @param {*} rawPayload what's dragged, as the UI describes it
    */
@@ -185,7 +186,7 @@ export const part = {
    * (moveFromHandle), which follows the pointer itself: no ghost.
    *
    * @param {UiView} source the view the drag started in
-   * @param {object} payload readPayload's
+   * @param {DragPayload} payload readPayload's
    * @param {object} [options]
    * @param {boolean} [options.moving=false]
    */
@@ -195,6 +196,7 @@ export const part = {
     const pinned = Boolean(payload.groupId && owner?.groups.find((g) => g.id === payload.groupId)?.pinned);
     // (A pinned one in a sandbox is wider, with its mark: the space opened for it too.)
     const sandboxed = pinned && Boolean(payload.tabId && owner?.sandboxOf?.(owner.tabs.get(payload.tabId)));
+    /** @type {TabDrag} */
     const drag = {
       source,
       sourceShell: this,
@@ -221,7 +223,7 @@ export const part = {
    * measured), which frames go ahead of; it's still there for a window out of
    * sight, whose frames stop, and for what changes under a pointer that's still.
    *
-   * @param {object} drag the drag, as beginDrag makes it
+   * @param {TabDrag} drag the drag, as beginDrag makes it
    */
   dragFrame(drag) {
     if (Mosaic.drag !== drag || this.window.closed) return;
@@ -399,9 +401,8 @@ export const part = {
    * What a tab dragged to the pointer would be dropped on: the tab strip or
    * a pane's bar, as { view, x, y, scale } with x, y in that view.
    *
-   * @param {object} payload readPayload's
-   * @returns {{ view?: UiView, zone?: object, shell?: object, x: number, y:
-   *   number, scale: number }|null} over a page it would split, { zone, shell, x,
+   * @param {DragPayload} payload readPayload's
+   * @returns {DropTarget|null} over a page it would split, { zone, shell, x,
    *   y, scale } instead (x, y in the window); null if the pointer can't be found
    */
   dropTargetAt(payload) {
@@ -435,11 +436,11 @@ export const part = {
    * pane's own tabs, as ever. Not the pane's only tab onto itself, nor
    * where there's no room for two panes, nor in a pop-up.
    *
-   * @param {object} payload readPayload's
+   * @param {DragPayload} payload readPayload's
    * @param {ComputedPane} pane the pane as laid out
    * @param {number} x px, in the window
    * @param {number} y px, in the window
-   * @returns {{ paneId: string, side: string }|null}
+   * @returns {PageZone|null}
    */
   dropZoneAt(payload, pane, x, y) {
     const found = !this.popup && payload.tabId ? this.findPane(pane.id) : null;
@@ -455,7 +456,7 @@ export const part = {
     const across = (x - page.x) / page.width;
     const down = (y - top) / height;
     const far = { left: across, right: 1 - across, top: down, bottom: 1 - down };
-    const side = Object.keys(far).sort((a, b) => far[a] - far[b])[0];
+    const side = /** @type {(keyof typeof far)[]} */ (Object.keys(far)).sort((a, b) => far[a] - far[b])[0];
     if (split && far[side] > ZONE_EDGE) return null;
     if (!this.roomToSplit(group, pane.id, side === "left" || side === "right" ? "row" : "column")) return null;
     return { paneId: pane.id, side };
@@ -467,7 +468,7 @@ export const part = {
    * goes among its tabs, link-drops.mjs), or taken away (null). An element of the
    * window's own, over the pages, that takes no pointer (window.css).
    *
-   * @param {{ paneId: string, side: string }|null} zone
+   * @param {PageZone|null} zone
    */
   showDropZone(zone) {
     const pane = zone && this.geometry.panes.find((p) => p.id === zone.paneId);
@@ -518,8 +519,8 @@ export const part = {
    * split, the tab in a new pane at that side of it (from this window, or
    * another: Firefox moves it, page and all), which has the keyboard.
    *
-   * @param {object} payload readPayload's
-   * @param {{ paneId: string, side: string }} zone
+   * @param {DragPayload} payload readPayload's
+   * @param {PageZone} zone
    */
   splitWithDragged(payload, zone) {
     const source = ownerOf(payload);
@@ -528,7 +529,7 @@ export const part = {
     // (The first of the two: the one above, or at the left; at the right,
     // where panes run from the right.)
     const before = dir === "column" ? zone.side === "top" : (zone.side === "left") !== rtl();
-    const place = (tab) => {
+    const place = (/** @type {MosaicTab} */ tab) => {
       const found = this.findPane(zone.paneId);
       if (!found || !this.roomToSplit(found.group, found.pane.id, dir)) return false;
       found.group.layout.split(found.pane.id, dir, tab.id, { before });
@@ -547,8 +548,9 @@ export const part = {
     }
     const tab = source.tabs.get(payload.tabId);
     if (!tab) return undefined;
+    /** @type {MosaicTab|null} */
     let adopted = null;
-    this.placing = (t) => {
+    this.placing = (/** @type {MosaicTab} */ t) => {
       this.keepTabId(t, tab.id);
       adopted = t;
       if (!place(t)) this.placeTab(t, { kind: "strip", beforeGroupId: null });
@@ -584,6 +586,7 @@ export const part = {
     const payload = readPayload(rawPayload);
     const source = payload && ownerOf(payload);
     if (!source) return;
+    /** @type {DropPlace} */
     let where;
     if (rawTarget?.kind === "pane") {
       where = {
@@ -611,9 +614,9 @@ export const part = {
    * A dragged tab (or split) let go over this window's strip or a pane bar
    * (`where`): moved here, from wherever it was.
    *
-   * @param {object} source the Shell of the window it's in
-   * @param {object} payload readPayload's
-   * @param {object} where { kind: "strip", beforeGroupId, tabGroup } or { kind:
+   * @param {MosaicShell} source the Shell of the window it's in
+   * @param {DragPayload} payload readPayload's
+   * @param {DropPlace} where { kind: "strip", beforeGroupId, tabGroup } or { kind:
    *   "pane", paneId, beforeTabId }
    */
   moveDragged(source, payload, where) {
@@ -639,13 +642,14 @@ export const part = {
    * A tab from another window (Firefox moves it, page and all), put where it
    * was dropped.
    *
-   * @param {object} source the other window's Shell
+   * @param {MosaicShell} source the other window's Shell
    * @param {MosaicTab} tab the tab, as `source` has it
-   * @param {object} where as placeTab's
+   * @param {DropPlace} where as placeTab's
    */
   adoptTabFrom(source, tab, where) {
+    /** @type {MosaicTab|null} */
     let adopted = null;
-    this.placing = (t) => {
+    this.placing = (/** @type {MosaicTab} */ t) => {
       this.keepTabId(t, tab.id);
       adopted = t;
       this.placeTab(t, where);
@@ -666,7 +670,7 @@ export const part = {
    * A whole split from another window: each of its tabs moved here, and the
    * split made again here as it was.
    *
-   * @param {object} source the other window's Shell
+   * @param {MosaicShell} source the other window's Shell
    * @param {MosaicGroup} group the split's entry there
    * @param {string|null} beforeGroupId the entry it goes in front of; null: at
    *   the strip's end
@@ -689,7 +693,7 @@ export const part = {
     const { name = null, pinned } = group;
     const moved = new Map(); // old id -> new tab
     const volumes = new Map(); // old id -> its volume
-    this.placing = (t) => {
+    this.placing = (/** @type {MosaicTab} */ t) => {
       if (!this.adoptingFrom) return;
       this.keepTabId(t, this.adoptingFrom);
       moved.set(this.adoptingFrom, t);
@@ -756,7 +760,7 @@ export const part = {
    * where it was let go, and puts it straight into the space it held open
    * (ui/tab-drag.js).
    *
-   * @param {object} record the tab, as this window recorded it
+   * @param {MosaicTab} record the tab, as this window recorded it
    * @param {string} id its id in the window it came from
    */
   keepTabId(record, id) {
@@ -770,7 +774,7 @@ export const part = {
    * A tab (of this window: just recorded) put at `where`.
    *
    * @param {MosaicTab} tab
-   * @param {object} where { kind: "pane", paneId, beforeTabId } or { kind:
+   * @param {DropPlace} where { kind: "pane", paneId, beforeTabId } or { kind:
    *   "strip", beforeGroupId, pinned, tabGroup }
    */
   placeTab(tab, where) {
@@ -796,8 +800,8 @@ export const part = {
    * A move within this window. Reordering a pane's own tabs or the strip's
    * entries just shuffles them; anything else is taken out and put back in.
    *
-   * @param {object} payload readPayload's
-   * @param {object} where { kind: "strip", beforeGroupId, tabGroup } or { kind:
+   * @param {DragPayload} payload readPayload's
+   * @param {DropPlace} where { kind: "strip", beforeGroupId, tabGroup } or { kind:
    *   "pane", paneId, beforeTabId }
    */
   moveWithin(payload, where) {
@@ -941,7 +945,7 @@ export const part = {
    * tab that's an entry of its own goes there in the strip too (before the
    * next tab that's another entry's); anything else goes back as it was.
    *
-   * @param {Element} gtab Firefox's tab that moved
+   * @param {FirefoxTab} gtab Firefox's tab that moved
    */
   followTabMove(gtab) {
     if (this.syncingTabOrder || this.placing) return;
@@ -979,7 +983,7 @@ export const part = {
    * new window there, like Chrome; if it was a window's only entry, the
    * window just moves there.
    *
-   * @param {object} payload readPayload's
+   * @param {DragPayload} payload readPayload's
    */
   dragEndedOutside(payload) {
     const source = ownerOf(payload);
@@ -1009,7 +1013,7 @@ export const part = {
         // (Its volume goes with it: its page keeps it.)
         const volume = tab.volume;
         if (win && volume !== undefined && volume !== 1) {
-          win.pbArrival = (shell) => {
+          win.pbArrival = (/** @type {MosaicShell} */ shell) => {
             Promise.resolve(shell.window.delayedStartupPromise).then(() => {
               const moved = !shell.window.closed && shell.tabOf(shell.gBrowser.selectedTab);
               if (!moved) return;
@@ -1029,7 +1033,7 @@ export const part = {
     if (!group) return;
     const win = source.window.OpenBrowserWindow?.();
     if (!win) return;
-    win.pbArrival = (shell) => {
+    win.pbArrival = (/** @type {MosaicShell} */ shell) => {
       shell.window.moveTo(x, y);
       // (Once Firefox has loaded the window's first page into the tab in
       // front: before, that would be one of the split's. It's kept out of
@@ -1084,9 +1088,9 @@ export const part = {
    * The pictures of its pages are sent to it as they come: those kept at once,
    * then fresh ones.
    *
-   * @param {object} rawInfo the tab as the UI drew it: its width and height,
+   * @param {DrawnTab|null} rawInfo the tab as the UI drew it: its width and height,
    *   where it was grabbed (grab), and what ui/ghost.js draws of it
-   * @param {{ width: number, height: number, panes: object[] }|null} picture
+   * @param {DragPicture|null} picture
    *   dragPicture's
    */
   showGhost(rawInfo, picture) {
@@ -1143,6 +1147,7 @@ export const part = {
    *
    * @param {number} [turn=this.ghostTurn]
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   hideGhost(turn = this.ghostTurn) {
     if (!this.ghostPanel || turn !== this.ghostTurn) return;
     this.ghostView.webContents.send("ghost:hide");
@@ -1183,9 +1188,9 @@ export const part = {
    * For the copy of a dragged tab (or split): the shape of its page, `width`
    * px across, with the rects of its panes...
    *
-   * @param {object} payload readPayload's
+   * @param {DragPayload} payload readPayload's
    * @param {number} width px
-   * @returns {{ width: number, height: number, panes: object[] }|null} each of
+   * @returns {DragPicture|null} each of
    *   panes: { x, y, width, height, tabId }; null if this window hasn't what's
    *   dragged
    */
@@ -1207,7 +1212,7 @@ export const part = {
    * ...the last pictures taken of those pages (a tab's card took one), to
    * show at once...
    *
-   * @param {{ width: number, height: number, panes: object[] }} picture
+   * @param {DragPicture} picture
    *   dragPicture's
    * @returns {(string|null)[]} a picture (a data: URL) for each pane, null
    *   where there's none
@@ -1221,7 +1226,7 @@ export const part = {
   /**
    * ...and pictures of them now.
    *
-   * @param {{ width: number, height: number, panes: object[] }} picture
+   * @param {DragPicture} picture
    *   dragPicture's
    * @returns {Promise<(string|null)[]>} a picture (a data: URL) for each pane,
    *   null where there's none

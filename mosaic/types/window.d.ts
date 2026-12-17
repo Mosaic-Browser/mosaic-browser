@@ -29,6 +29,8 @@ type FirefoxTab = XULElement & {
   readonly pinned: boolean;
   readonly closing: boolean;
   readonly selected: boolean;
+  /** Its place among Firefox's. */
+  readonly index: number;
   readonly pictureinpicture: boolean;
   openerTab: FirefoxTab | null;
   owner: FirefoxTab | null;
@@ -129,7 +131,8 @@ interface FirefoxTabs {
   readonly tabs: FirefoxTab[];
   readonly tabContainer: XULElement & { readonly emptyTabTitle: string };
   readonly tabpanels: XULElement;
-  readonly tabbox: XULElement;
+  readonly tabbox: XULElement & { handleCtrlTab: boolean; handleEvent(event: Event): void };
+  on_keydown(event: KeyboardEvent): void;
   readonly selectedBrowser: FirefoxBrowser;
   selectedTab: FirefoxTab;
   addTab(url: string, options: NewTabOptions & { triggeringPrincipal: nsIPrincipal }): FirefoxTab;
@@ -155,6 +158,9 @@ interface FirefoxTabs {
   /** Its page put out of memory; whether it was. */
   discardBrowser(tab: FirefoxTab, ...rest: any[]): boolean;
   insertBrowser(tab: FirefoxTab): void;
+  moveTabAfter(tab: FirefoxTab, after: FirefoxTab): void;
+  /** A new window with the tab alone; none if it can't be torn off. */
+  replaceTabWithWindow(tab: FirefoxTab, options?: { screenX?: number; screenY?: number }): MosaicWindow | null;
   getIcon(tab: FirefoxTab): string | null;
   addTabsProgressListener(listener: TabsListener): void;
   removeTabsProgressListener(listener: TabsListener): void;
@@ -173,6 +179,10 @@ type MosaicWindow = Window & {
   readonly FullZoom: any;
   readonly ZoomManager: { getZoomForBrowser(browser: FirefoxBrowser): number };
   readonly SessionStore: any;
+  gContextMenu: FirefoxPageMenu | null;
+  readonly InlineSpellCheckerUI?: any;
+  readonly PrintUtils?: any;
+  goDoCommand?(command: string): void;
   readonly FullScreen: any;
   readonly PointerlockFsWarning?: any;
   readonly browserDOMWindow: (LinkOpener & { wrappedJSObject?: LinkOpener }) | null;
@@ -229,6 +239,8 @@ interface MosaicTab {
   popupsLetThrough?: any;
   /** The site it was last at. */
   lastSite?: string;
+  /** Its page's last picture, a data: URL (previews.mjs). */
+  thumbnail?: string | null;
 }
 
 /** Our page in a tab, connected (pages.mjs: ownPageConnected). */
@@ -255,6 +267,147 @@ type ViewFrame = HTMLIFrameElement & {
 interface ViewPort {
   send(channel: string, args: any[]): Promise<any>;
   invoke(channel: string, args: any[]): Promise<any>;
+}
+
+/**
+ * Firefox's menu for a page (its nsContextMenu, window.gContextMenu), as far
+ * as our code goes into it.
+ */
+interface FirefoxPageMenu {
+  browser: FirefoxBrowser;
+  /** What was right-clicked, as its page's process tells of it. */
+  target: any;
+  targetIdentifier: any;
+  contentData: any;
+  frameBrowsingContext: CanonicalBrowsingContext | null;
+  onEditable: boolean;
+  onTextInput: boolean;
+  onPassword: boolean;
+  onLink: boolean;
+  onImage: boolean;
+  onVideo: boolean;
+  onAudio: boolean;
+  onLoadedImage: boolean;
+  onCompletedImage: boolean;
+  onDRMMedia: boolean;
+  onPiPVideo: boolean;
+  isContentSelected: boolean;
+  spellSuggestions?: string[];
+  linkURL?: string;
+  linkTextStr?: string;
+  mediaURL?: string;
+  selectionInfo?: { fullText?: string };
+  selectedText?: string;
+  hiding?(popup: Element): void;
+  inspectNode(): Promise<void>;
+  openLink(): void;
+  saveLink(): void;
+  saveMedia(): void;
+  copyMediaLocation(): void;
+  mediaCommand(command: string, data?: any): void;
+}
+
+/** The menu that's open (this.menu), by its kind; what else it keeps is its own. */
+interface OpenMenu {
+  kind: string;
+  onClose?(): void;
+  [field: string]: any;
+}
+
+/** Which entry of the strip a tab's menu is for, or which tab of a pane's bar. */
+type MenuSubject = { groupId?: string; tabId?: string };
+
+/** Where the keyboard was (menus.mjs: keyboardPlace). */
+interface KeyboardPlace {
+  back: any;
+  inner: any;
+  backTarget: UiView | null;
+}
+
+/** A view of tabs (the strip's, or a pane's bar), and its top left in the window. */
+type TabsView = { view: UiView; origin: Offset };
+
+/** A side of a page, or its middle. */
+type PageSide = "left" | "right" | "top" | "bottom" | "middle";
+
+/** Where a tab or a link let go over a page would go: a side of a pane. */
+type PageZone = { paneId: string; side: PageSide };
+
+/** What's dragged, as the UI describes it (moving.mjs: readPayload). */
+interface DragPayload {
+  /** The entry it's of; a tab group's first. */
+  groupId?: string | null;
+  tabId?: string | null;
+  /** A whole split. */
+  split?: boolean;
+  /** A whole tab group. */
+  tabGroupId?: string | null;
+  /** Where on it it's held, in px. */
+  grab: { x?: number; y?: number };
+}
+
+/** What a drag is over: a row of tabs, or a page it would split (zone). */
+interface DropTarget {
+  view?: UiView;
+  zone?: PageZone;
+  shell?: MosaicShell;
+  x: number;
+  y: number;
+  scale: number;
+}
+
+/** Where what's let go is put: among the strip's entries, or a pane's tabs. */
+interface DropPlace {
+  kind: "strip" | "pane";
+  /** The strip's: in front of this entry (its end: null), in this tab group. */
+  beforeGroupId?: string | null;
+  tabGroup?: string | null;
+  pinned?: boolean;
+  /** A pane's: in front of this tab (its end: null). */
+  paneId?: string;
+  beforeTabId?: string | null;
+}
+
+/** A dragged tab as the UI drew it, for its copy at the pointer (ui/ghost.js). */
+interface DrawnTab {
+  width?: number;
+  height?: number;
+  /** Where on it it's held, in px. */
+  grab?: { x?: number; y?: number };
+  [drawn: string]: any;
+}
+
+/** The drag under way, in any window (Mosaic.drag; moving.mjs: beginDrag). */
+interface TabDrag {
+  /** The view it started in, and its window. */
+  source: UiView;
+  sourceShell: MosaicShell;
+  /** The window showing the tab's copy; or, moved by its lone tab, the one being moved. */
+  ghostShell: MosaicShell | null;
+  moving: MosaicShell | null;
+  opacity: number;
+  payload: DragPayload;
+  info: { pinned: boolean; sandboxed: boolean; split: boolean; tabGroup: boolean };
+  over: DropTarget | null;
+  timer: number | null;
+  /** Where the pointer was at the last frame that followed it. */
+  followed: string | null;
+}
+
+/** The shape of a dragged tab's page, or split's (moving.mjs: dragPicture). */
+interface DragPicture {
+  width: number;
+  height: number;
+  panes: (Rect & { tabId: string })[];
+}
+
+/** A link let go, as it's read (link-drops.mjs: readDroppedLink). */
+interface DroppedLink {
+  url: string;
+  principal: nsIPrincipal;
+  policyContainer: any;
+  /** The sandbox it was dragged out of; null: not out of a page. */
+  userContextId: number | null;
 }
 
 /** An entry of the strip: a tab, or a split of panes. */
@@ -343,7 +496,17 @@ interface PaneBar {
   hideTimer: number | null;
   animation: number | null;
   hangTimer: number | null;
-  [field: string]: any;
+  /** How far down what hangs from the page's top is, for it, in px (find.mjs: hangFrom). */
+  hang: number;
+  /** Its address bar has the keyboard. */
+  typing: boolean;
+  /** The pointer's been at the pane's top since (Date.now()), or 0; when it left. */
+  hotSince: number;
+  leftAt: number;
+  /** Kept out until then, whatever the pointer does (flashBar). */
+  until?: number;
+  /** Put out of sight while a tab's dragged from it (layoutBars). */
+  parked?: boolean;
 }
 
 /** A pane on its way out (closing.mjs: leavePane). */
@@ -443,6 +606,57 @@ interface ShellFields {
   whereAsking?: Promise<any>;
   /** An extension's pop-up that's open (extensions.mjs). */
   extensionPopup?: any;
+  /** Where the keyboard was before the menu (menus.mjs: openMenu). */
+  menuBack?: KeyboardPlace | null;
+  /** What the page's menu that's open is for (menus.mjs: openPageMenu). */
+  pageContext?: { context: FirefoxPageMenu; popup: Element; extensionElements: Element[] } | null;
+  /** Follows a press handed to a view (menus.mjs: handPress). */
+  handedPress?: number;
+  /** Links dragged over the window (link-drops.mjs). */
+  linkDrops?: {
+    zone: (PageZone & { browser: FirefoxBrowser }) | null;
+    takes: { browser: FirefoxBrowser; takes: boolean; own: boolean; at: number } | null;
+    hideTimer: number | null;
+    taken: { browser: FirefoxBrowser; at: number } | null;
+    dropped: (DroppedLink & { view: UiView; at: number }) | null;
+    middle?: { browser: FirefoxBrowser; userContextId: number | null; at: number } | null;
+    catcher?: HTMLElement;
+  };
+  /** Where a tab let go would go, shown over the page (moving.mjs: showDropZone). */
+  dropZone?: HTMLElement;
+  dropZoneShown?: string | null;
+  /** The window faded as it's dragged over another's tabs (moving.mjs: setSeeThrough). */
+  seeThrough?: number;
+  seeThroughTimer?: number;
+  /** The tab being taken from another window, by its id there (moving.mjs: adoptGroupFrom). */
+  adoptingFrom?: string | null;
+  /** Firefox's order of the tabs following the strip's (moving.mjs: syncTabOrder). */
+  tabOrderTimer?: number | null;
+  syncingTabOrder?: boolean;
+  /** A dragged tab's copy at the pointer (moving.mjs: showGhost). */
+  ghostPanel?: any;
+  ghostView?: UiView;
+  ghostFrame?: ViewFrame;
+  ghostGrab?: Offset;
+  ghostTurn?: number;
+  /** The keys held off: for a shortcut being typed, and for the tour (commands.mjs). */
+  keysHeld?: boolean;
+  keysHeldTimer?: number;
+  keysOffForTour?: boolean;
+  /** The panes' bars: whether they're there, or under a peek (pane-bars.mjs). */
+  barsShowing?: boolean;
+  barsUnder?: boolean;
+  /** The watch on the pointer for them, and for the pane it rests over. */
+  hoverTimer?: number | null;
+  hoverAt?: Offset;
+  hoverFocus?: { paneId: string; since: number } | null;
+  typingWatched?: boolean;
+  typedAt?: number;
+  /** The find bar, while it's open (find.mjs). */
+  find?: any;
+  /** The tab group just made, and where the label last pressed is (tab-groups.mjs). */
+  freshTabGroup?: string | null;
+  tabGroupLabel?: { id: string; rect: Rect };
   /** Given back to Firefox: it answers nothing more (window.mjs: abandon). */
   abandoned?: boolean;
   /** Told of the tabs' pages (firefox-tabs.mjs: hookTabbrowser). */

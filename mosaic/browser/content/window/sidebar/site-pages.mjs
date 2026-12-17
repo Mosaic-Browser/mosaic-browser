@@ -351,7 +351,7 @@ export const part = {
    * Ours for a tab's id: the strip's, or a site's.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {MosaicTab|null}
    */
   anyTab(id) {
     return this.tabs.get(id) ?? [...(this.sidebarTabs?.values() ?? [])].find((t) => t.id === id) ?? null;

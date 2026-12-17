@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What each command (core/commands.js: the command palette, keyboard
@@ -13,7 +14,7 @@ import { BLOCKED_URL, COMMANDS, ERROR_URL, MAC, Mosaic, isPage } from "./common.
  * Setting `key` switched: on if it was off, off if it was on (`fallback`: what
  * it is while it's never been set).
  *
- * @param {Shell} shell a window's, for its store
+ * @param {MosaicShell} shell a window's, for its store
  * @param {string} key
  * @param {boolean} fallback
  */
@@ -22,7 +23,7 @@ const toggle = (shell, key, fallback) => shell.store.setSetting(key, !shell.stor
  * What a command that sets secure DNS to `choice` does (an entry of RUN).
  *
  * @param {string} choice a provider's id (DnsProviders.sys.mjs), or 'off'
- * @returns {Function}
+ * @returns {() => *}
  */
 const secureDns = (choice) => () => Mosaic.settings.setSecureDns(choice);
 
@@ -30,6 +31,8 @@ const secureDns = (choice) => () => Mosaic.settings.setSecureDns(choice);
  * What each command does, by its id (core/commands.sys.mjs has them). Each
  * entry is given the window's Shell and the tab in front ({ tab, browser }:
  * null if there's none).
+ *
+ * @type {Record<string, (shell: MosaicShell, front: { tab: MosaicTab|null, browser: FirefoxBrowser|null }) => *>}
  */
 const RUN = {
   // Tabs
@@ -383,6 +386,7 @@ const UNDER_PEEK_COMMANDS = new Set([
   "private-tab",
 ]);
 // How core/commands.js names keys that aren't letters or digits, as XUL keys name them.
+/** @type {Record<string, string>} */
 const KEYCODES = {
   ArrowLeft: "VK_LEFT",
   ArrowRight: "VK_RIGHT",
@@ -406,6 +410,7 @@ const KEYCODES = {
   NumpadSubtract: "VK_SUBTRACT",
   Numpad0: "VK_NUMPAD0",
 };
+/** @type {Record<string, string>} */
 const CHARS = { Backslash: "\\", Equal: "=", Minus: "-", Comma: ",", BracketLeft: "[", BracketRight: "]" };
 
 /**
@@ -421,10 +426,18 @@ function xulKey(combo) {
   let key = parts.pop();
   if (key === "") key = "+"; // ("Ctrl++")
   const modifiers = parts
-    .map((m) => ({ Ctrl: "control", Shift: "shift", Alt: "alt", Cmd: "accel" })[m])
+    .map(
+      (m) => /** @type {Record<string, string>} */ ({ Ctrl: "control", Shift: "shift", Alt: "alt", Cmd: "accel" })[m],
+    )
     .filter(Boolean)
     .join(",");
-  const name = { Left: "ArrowLeft", Right: "ArrowRight", Up: "ArrowUp", Down: "ArrowDown" }[key] ?? key;
+  const name =
+    /** @type {Record<string, string>} */ ({
+      Left: "ArrowLeft",
+      Right: "ArrowRight",
+      Up: "ArrowUp",
+      Down: "ArrowDown",
+    })[key] ?? key;
   if (KEYCODES[name]) return { keycode: KEYCODES[name], modifiers };
   if (/^F\d+$/.test(name)) return { keycode: `VK_${name}`, modifiers };
   if (CHARS[name] || name.length === 1) return { key: CHARS[name] ?? name, modifiers };
@@ -454,7 +467,7 @@ function keyIdentity(key) {
  * One of Firefox's keys off, as one of ours has its keys (buildKeys puts it
  * back on once none does).
  *
- * @param {Element|null} key a XUL key; nothing's done for null, or one that's
+ * @param {*} key a XUL key (an Element); nothing's done for null, or one that's
  *   off already
  */
 function clashOff(key) {
@@ -467,6 +480,8 @@ function clashOff(key) {
  * The Shell's part for commands and the keyboard: doing a command by its id
  * (runCommand), and the window's shortcuts, ours put in and Firefox's that
  * clash turned off.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -518,7 +533,9 @@ export const part = {
   /** As F12 does: Firefox's own key for it (its devtools make it). */
   toggleDevTools() {
     const doc = this.document;
-    (doc.getElementById("key_toggleToolboxF12") ?? doc.getElementById("key_toggleToolbox"))?.doCommand();
+    /** @type {*} */ (
+      doc.getElementById("key_toggleToolboxF12") ?? doc.getElementById("key_toggleToolbox")
+    )?.doCommand();
   },
 
   /**
@@ -548,7 +565,7 @@ export const part = {
     const { ShortcutUtils } = ChromeUtils.importESModule("resource://gre/modules/ShortcutUtils.sys.mjs");
     const gBrowser = this.gBrowser;
     const keydown = gBrowser.on_keydown;
-    gBrowser.on_keydown = function (event) {
+    gBrowser.on_keydown = function (/** @type {KeyboardEvent} */ event) {
       const action = ShortcutUtils.getSystemActionForEvent(event);
       if (
         action === ShortcutUtils.MOVE_TAB_BACKWARD ||
@@ -564,7 +581,7 @@ export const part = {
     if (tabbox) {
       tabbox.handleCtrlTab = false;
       const handle = tabbox.handleEvent;
-      tabbox.handleEvent = function (event) {
+      tabbox.handleEvent = function (/** @type {Event} */ event) {
         const action = ShortcutUtils.getSystemActionForEvent(event);
         if (
           action === ShortcutUtils.CYCLE_TABS ||
@@ -583,7 +600,9 @@ export const part = {
     this.window.clearTimeout(this.keysHeldTimer);
     this.keysHeld = false;
     doc.getElementById("pb-keys")?.remove();
-    for (const key of doc.querySelectorAll("key[data-pb-clash], key[data-pb-hold], key[data-pb-tour]")) {
+    for (const key of /** @type {NodeListOf<HTMLElement>} */ (
+      doc.querySelectorAll("key[data-pb-clash], key[data-pb-hold], key[data-pb-tour]")
+    )) {
       key.removeAttribute("disabled");
       for (const name of ["pbClash", "pbHold", "pbTour"]) delete key.dataset[name];
     }
@@ -612,7 +631,7 @@ export const part = {
     if (this.abandoned) return;
     const doc = this.document;
     doc.getElementById("pb-keys")?.remove();
-    for (const key of doc.querySelectorAll("key[data-pb-clash]")) {
+    for (const key of /** @type {NodeListOf<HTMLElement>} */ (doc.querySelectorAll("key[data-pb-clash]"))) {
       key.removeAttribute("disabled");
       delete key.dataset.pbClash;
     }
@@ -647,7 +666,7 @@ export const part = {
     // (Held off, or the welcome tour in front: so are the new ones.)
     if (this.keysHeld) this.holdKeys(true);
     if (this.keysOffForTour) {
-      for (const key of keyset.children) {
+      for (const key of /** @type {Iterable<HTMLElement>} */ (/** @type {*} */ (keyset.children))) {
         key.setAttribute("disabled", "true");
         key.dataset.pbTour = "off";
       }
@@ -666,7 +685,7 @@ export const part = {
   holdKeys(on, longest = 2 * 60 * 1000) {
     this.window.clearTimeout(this.keysHeldTimer);
     this.keysHeld = on;
-    for (const key of this.document.querySelectorAll("key")) {
+    for (const key of /** @type {NodeListOf<HTMLElement>} */ (this.document.querySelectorAll("key"))) {
       if (on && !key.hasAttribute("disabled")) {
         key.setAttribute("disabled", "true");
         key.dataset.pbHold = "off";
@@ -686,7 +705,7 @@ export const part = {
    * key's the page's then); and F6 in an address bar puts the
    * keyboard back in the page.
    *
-   * @param {object} command one of COMMANDS
+   * @param {(typeof COMMANDS)[number]} command
    * @param {string} [combo=""] as core/commands.sys.mjs writes it ("Ctrl+L")
    */
   keyCommand(command, combo = "") {
