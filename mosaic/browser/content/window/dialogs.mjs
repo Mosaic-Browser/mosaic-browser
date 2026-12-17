@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Dialogs over a tab's page, in our own style (the menu view): a page's alert(),
@@ -61,6 +62,8 @@ function hostOf(principal) {
 /**
  * The Shell's part for dialogs over a tab's page: Firefox's common dialogs for
  * a tab asked as ours, each waiting its turn in its tab until that shows.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -76,7 +79,7 @@ export const part = {
       if (!hooked.has(box)) {
         hooked.add(box);
         const open = box.open.bind(box);
-        box.open = (url, options = {}, ...params) =>
+        box.open = (/** @type {string} */ url, options = {}, /** @type {*[]} */ ...params) =>
           this.openTabDialog(browser, url, params[0], options) ?? open(url, options, ...params);
       }
       return box;
@@ -88,10 +91,10 @@ export const part = {
    * as ours, and { closedPromise, dialog } given back as Firefox's dialog box
    * does, the arguments filled in once it's answered. Null: not ours.
    *
-   * @param {Element} browser the tab's browser
+   * @param {FirefoxBrowser} browser the tab's browser
    * @param {string} url the dialog Firefox would open
-   * @param {object} bag a common dialog's: Firefox's property bag
-   * @param {object} [options={}] the dialog box's; with `hideContent`, the page
+   * @param {DialogBag} bag a common dialog's: Firefox's property bag
+   * @param {{ hideContent?: boolean }} [options={}] the dialog box's; with `hideContent`, the page
    *   is hidden meanwhile
    * @returns {{ closedPromise: Promise<void>, dialog: object }|null} dialog: {
    *   promptID, abort() }
@@ -99,7 +102,7 @@ export const part = {
   openTabDialog(browser, url, bag, options = {}) {
     if (url === OPEN_APP_DIALOG || url === APP_CHOOSER) return this.openAppDialog(browser, url, bag);
     if (url !== COMMON_DIALOG || !bag) return null;
-    const get = (name) => {
+    const get = (/** @type {string} */ name) => {
       try {
         return bag.getProperty(name);
       } catch {
@@ -109,10 +112,11 @@ export const part = {
     const type = get("promptType");
     const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
     if (!OURS.has(type) || !tab || this.window.closed) return null;
+    /** @type {(value?: *) => void} */
     let resolve;
     const closedPromise = new Promise((r) => (resolve = r));
     let finished = false;
-    const done = (answers) => {
+    const done = (/** @type {object} */ answers) => {
       if (finished) return;
       finished = true;
       for (const [name, value] of Object.entries(answers)) {
@@ -124,6 +128,7 @@ export const part = {
     };
     const dialog = this.dialogFor(tab, type, get, done);
     // (What Firefox holds on to: aborted when the page goes, or its frame.)
+    /** @type {{ promptID: string|null, abort: () => void }} */
     const handle = {
       promptID: null,
       abort: () => {
@@ -155,19 +160,22 @@ export const part = {
    * default for the kind of link), so Firefox's
    * chooser isn't shown: its answer is the default app, as it is.
    *
-   * @param {Element} browser the tab's browser
+   * @param {FirefoxBrowser} browser the tab's browser
    * @param {string} url Firefox's dialog: asking whether to open the app, or
    *   its chooser
-   * @param {object} args the dialog's arguments (the chooser's: { handler,
-   *   outArgs })
+   * @param {{ handler?: nsIHandlerInfo, outArgs?: DialogBag, [name: string]: *
+   *   }} args the dialog's arguments (the chooser's: handler
+   *   and outArgs)
    * @returns {{ closedPromise: Promise<void>, dialog: object }|null} as
    *   openTabDialog's; null: not ours
    */
   openAppDialog(browser, url, args) {
     const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
     if (!tab || this.window.closed) return null;
+    /** @type {(value?: *) => void} */
     let resolve;
     const closedPromise = new Promise((r) => (resolve = r));
+    /** @type {{ promptID: string|null, abort: () => void }} */
     const handle = { promptID: null, abort: () => resolve() };
     if (url === OPEN_APP_DIALOG) {
       if (!this.askToOpen?.(tab, args, resolve)) return null;
@@ -198,7 +206,7 @@ export const part = {
    *   if it has none by that name)
    * @param {(answers: object) => void} done fills in the arguments and ends the
    *   dialog
-   * @returns {{ model: Function, answer: Function, always?: boolean }|null}
+   * @returns {TabDialog|null}
    */
   dialogFor(tab, type, get, done) {
     // A page asking to be stayed on, as it's left (or its tab or window closed).
@@ -224,7 +232,7 @@ export const part = {
    *   'prompt'
    * @param {(name: string) => *} get one of the dialog's arguments
    * @param {(answers: object) => void} done
-   * @returns {{ model: Function, answer: Function }|null} null: answered at
+   * @returns {TabDialog|null} null: answered at
    *   once
    */
   pageDialog(tab, type, get, done) {
@@ -254,7 +262,7 @@ export const part = {
               { id: "cancel", label: t("prompts-button-cancel") },
             ],
       }),
-      answer: (result) => {
+      answer: (/** @type {*} */ result) => {
         if (result?.quiet) tab.dialogsBlocked = true;
         const ok = alert || result?.button === "ok";
         // (Firefox's own "no more dialogs", where it offered one: so the page
@@ -274,7 +282,7 @@ export const part = {
    * "example.com says", or "An embedded page at example.com says" for a
    * frame from another site (`frame`: its browsing context).
    *
-   * @param {BrowsingContext|null|undefined} frame
+   * @param {CanonicalBrowsingContext|null|undefined} frame
    * @param {nsIPrincipal|null|undefined} principal who asks, if the frame has
    *   no page to say
    * @returns {string}
@@ -299,7 +307,7 @@ export const part = {
    *   only)
    * @param {(name: string) => *} get one of the dialog's arguments
    * @param {(answers: object) => void} done
-   * @returns {{ always: boolean, model: Function, answer: Function }}
+   * @returns {TabDialog}
    */
   signInDialog(tab, type, get, done) {
     const text = String(get("text") ?? "");
@@ -339,7 +347,7 @@ export const part = {
           { id: "cancel", label: t("prompts-button-cancel") },
         ],
       }),
-      answer: (result) => {
+      answer: (/** @type {*} */ result) => {
         if (result?.button !== "ok") return done({ ok: false, buttonNumClicked: 1 });
         const fields = result.fields ?? {};
         done({
@@ -359,7 +367,7 @@ export const part = {
    *
    * @param {MosaicTab} tab
    * @param {(answers: object) => void} done
-   * @returns {{ always: boolean, model: Function, answer: Function }|null}
+   * @returns {TabDialog|null}
    *   null: left without asking, as its site was told to be
    */
   leaveDialog(tab, done) {
@@ -380,7 +388,7 @@ export const part = {
           { id: "stay", label: t("prompts-stay-button") },
         ],
       }),
-      answer: (result) => {
+      answer: (/** @type {*} */ result) => {
         if (result?.quiet && site) Sites.setLeavesQuietly(site, true, attrs);
         const leave = result?.button === "leave";
         done({ ok: leave, buttonNumClicked: leave ? 0 : 1 });
@@ -395,7 +403,7 @@ export const part = {
    * @param {string} type the common dialog's promptType
    * @param {(name: string) => *} get one of the dialog's arguments
    * @param {(answers: object) => void} done
-   * @returns {{ always: boolean, model: Function, answer: Function }|null}
+   * @returns {TabDialog|null}
    *   null: it has no buttons, and stays Firefox's
    */
   firefoxDialog(type, get, done) {
@@ -422,7 +430,7 @@ export const part = {
         checkbox: checkLabel ? plainLabel(checkLabel) : null,
         buttons,
       }),
-      answer: (result) => {
+      answer: (/** @type {*} */ result) => {
         const n = result ? Number(result.button) : 1;
         const clicked = Number.isInteger(n) ? n : 1;
         done({
@@ -455,8 +463,8 @@ export const part = {
    * page, or closing the tab, answers whatever's waiting: no.
    *
    * @param {MosaicTab} tab
-   * @param {object} dialog as dialogFor makes them
-   * @returns {object} `dialog`, given an id
+   * @param {TabDialog} dialog as dialogFor makes them
+   * @returns {TabDialog} `dialog`, given an id
    */
   queueDialog(tab, dialog) {
     dialog.id = Mosaic.ids.dialog++;
@@ -499,7 +507,11 @@ export const part = {
     // answers it; it's clicked to answer.)
     const keyboard = this.document.hasFocus() ? this.document.activeElement : null;
     const inIt = keyboard === tab.gtab.linkedBrowser || keyboard === this.menuView.frame;
-    const field = keyboard?.localName === "iframe" ? keyboard.contentDocument?.activeElement : null;
+    const field = /** @type {HTMLElement|null} */ (
+      keyboard?.localName === "iframe"
+        ? /** @type {HTMLIFrameElement} */ (keyboard).contentDocument?.activeElement
+        : null
+    );
     const typingElsewhere =
       Boolean(keyboard) &&
       !inIt &&
@@ -531,7 +543,7 @@ export const part = {
    * (`aborted`: Firefox took it back, its page or frame gone; nothing to answer.)
    *
    * @param {MosaicTab|null|undefined} tab the dialog's tab, if it's still there
-   * @param {object} dialog
+   * @param {TabDialog} dialog
    * @param {object|null} result { button, quiet, fields, choice }; null: no
    * @param {object} [options]
    * @param {boolean} [options.aborted=false]

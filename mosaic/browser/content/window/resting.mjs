@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tabs resting out of sight (hibernating, sleeping), their sound and volume
@@ -46,7 +47,7 @@ const VOLUME_TIP_FOR = 1200; // ms the volume's hint stays after the wheel's las
 function tellFrames(tab, name, data) {
   const top = tab.gtab.linkedBrowser?.browsingContext;
   if (!top) return;
-  for (const context of top.getAllBrowsingContextsInSubtree()) {
+  for (const context of /** @type {CanonicalBrowsingContext[]} */ (top.getAllBrowsingContextsInSubtree())) {
     try {
       context.currentWindowGlobal?.getActor("MosaicPage").sendAsyncMessage(name, data);
     } catch {}
@@ -56,6 +57,8 @@ function tellFrames(tab, name, data) {
 /**
  * The Shell's methods for tabs resting: hibernating, sleeping and waking them,
  * holding one at rest under its cover, and their sound and volume.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -234,7 +237,7 @@ export const part = {
    * none.
    *
    * @param {MosaicTab} tab
-   * @returns {Element|null} Firefox's tab
+   * @returns {FirefoxTab|null} Firefox's
    */
   standIn(tab) {
     const others = [...this.gBrowser.tabs].filter((g) => g !== tab.gtab && !g.closing && g.linkedPanel);
@@ -246,7 +249,7 @@ export const part = {
    * sleeping tab's page isn't loaded as it would be (SessionStore), nor do
    * we take it for the user's choice (onTabSelect).
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    */
   quietSelect(gtab) {
     if (this.gBrowser.selectedTab === gtab) return;
@@ -280,7 +283,7 @@ export const part = {
    * @param {Element} panel its page's panel (Firefox's)
    */
   coverRest(tab, panel) {
-    let cover = panel.querySelector(":scope > .pb-rest-cover");
+    let cover = /** @type {HTMLElement|null} */ (panel.querySelector(":scope > .pb-rest-cover"));
     if (!this.holdsRest(tab)) {
       panel.classList.remove("pb-resting");
       cover?.remove();
@@ -289,7 +292,7 @@ export const part = {
     const sleeping = this.asleep(tab);
     panel.classList.add("pb-resting");
     if (!cover) {
-      const html = (name, className) => {
+      const html = (/** @type {string} */ name, /** @type {string} */ className) => {
         const el = this.document.createElementNS("http://www.w3.org/1999/xhtml", name);
         if (className) el.className = className;
         return el;
@@ -299,7 +302,7 @@ export const part = {
       const card = html("div", "pb-rest-card");
       const title = html("div", "pb-rest-title");
       const about = html("div", "pb-rest-about");
-      const wake = html("button", "pb-rest-wake");
+      const wake = /** @type {HTMLButtonElement} */ (html("button", "pb-rest-wake"));
       wake.type = "button";
       wake.addEventListener("click", () => this.wakeHeld(this.tabs.get(cover.dataset.tabId)));
       card.append(title, about, wake);
@@ -314,7 +317,7 @@ export const part = {
       cover.querySelector(".pb-rest-about").textContent = t(`shell-rest-${kind}-about`);
       cover.querySelector(".pb-rest-wake").textContent = t("shell-menu-wake");
     }
-    const picture = cover.querySelector(".pb-rest-picture");
+    const picture = /** @type {HTMLElement} */ (cover.querySelector(".pb-rest-picture"));
     const image = sleeping && tab.thumbnail ? `url("${tab.thumbnail}")` : "none";
     if (picture.style.backgroundImage !== image) picture.style.backgroundImage = image;
   },
@@ -483,7 +486,7 @@ export const part = {
   /**
    * `tabs` muted, or heard again (`muted`: which), and the UI told.
    *
-   * @param {object[]} tabs
+   * @param {MosaicTab[]} tabs
    * @param {boolean} muted
    */
   setMuted(tabs, muted) {
@@ -495,7 +498,7 @@ export const part = {
    * `tabs`' volume, their pages playing at it from now (a sleeping one's once
    * it wakes).
    *
-   * @param {object[]} tabs
+   * @param {MosaicTab[]} tabs
    * @param {number} volume 0 to 1 (kept within)
    */
   setVolume(tabs, volume) {
@@ -517,7 +520,7 @@ export const part = {
    *   (all its tabs), or a tab in a pane's bar
    * @param {number} steps a whole number, up (more than 0) or down; anything
    *   else: nothing happens
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   icon's place in `view`
    * @param {UiView} view the view the icon is in (the strip's, or a pane bar's)
    */

@@ -106,6 +106,7 @@ export function initialOf(name) {
  */
 export const Profiles = {
   service: null, // (a stand-in for Firefox's, for the smoke tests)
+  /** @type {ProfilesSummary|null} */
   summary: null, // what's shown (state()), once it's been read
   listeners: new Set(),
   pictures: new Map(), // a picture avatar's file name → its data: URL
@@ -319,8 +320,7 @@ export const Profiles = {
    * first, the others by name. Before there's ever been a second, this one
    * isn't one of Firefox's yet (id null), named as a first profile is.
    *
-   * @returns {Promise<{ available: boolean, current: object|null, others:
-   *   object[] }>}
+   * @returns {Promise<ProfilesSummary>}
    */
   async state() {
     if (!this.available) return { available: false, current: null, others: [] };
@@ -352,8 +352,7 @@ export const Profiles = {
    * @param {object} profile one of Firefox's (a SelectableProfile)
    * @param {{ version: number, profiles: Record<string, object> }} meta as
    *   readMeta gives it
-   * @returns {Promise<object>} { id, name, initial, color, picture, path,
-   *   ownButton }
+   * @returns {Promise<ShownProfile>}
    */
   async describe(profile, meta) {
     const look = meta.profiles[String(profile.id)] ?? {};
@@ -1037,7 +1036,8 @@ export const Profiles = {
   /**
    * Which opens once this one's deleted: the first of the others.
    *
-   * @returns {Promise<object|null>} one of Firefox's (a SelectableProfile);
+   * @returns {Promise<{ id: number, name: string, [field: string]: *
+   *   }|null>} one of Firefox's (a SelectableProfile);
    *   null: there's no other, or this isn't one yet
    */
   async heir() {

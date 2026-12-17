@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The site menu (how safe the connection is, what the site is allowed),
@@ -32,7 +33,7 @@ const { Shields } = ChromeUtils.importESModule("resource://mosaic/modules/Shield
 /**
  * Which of a page's blocked pop-ups Firefox's list entry `popup` is.
  *
- * @param {object} popup has innerWindowId and reportIndex
+ * @param {BlockedPopup} popup
  * @returns {string}
  */
 const popupKey = (popup) => `${popup.innerWindowId}:${popup.reportIndex}`;
@@ -40,6 +41,8 @@ const popupKey = (popup) => `${popup.innerWindowId}:${popup.reportIndex}`;
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -72,7 +75,7 @@ export const part = {
    * page: how safe its connection is, and what it's allowed.
    *
    * @param {UiView} view the view the address bar is in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's, in that view
    */
   openSiteInfo(view, rect) {
@@ -112,6 +115,7 @@ export const part = {
                 unchecked: ["menus-site-unchecked", "info", "menus-site-unchecked-more"],
                 dangerous: ["menus-site-dangerous", "warning", "menus-site-dangerous-more"],
               }[security];
+    /** @type {(object|string)[]} */
     const items = [
       { id: "about", label: t(about[0]), icon: about[1], disabled: true, strong: true },
       { id: "about-more", label: t(about[2]), icon: "", disabled: true },
@@ -189,7 +193,7 @@ export const part = {
     const siteOrigin = originOf(url);
     const decided = siteOrigin ? Sites.of(siteOrigin, attrs) : {};
     const order = Object.keys(KINDS);
-    const rank = (kind) => (order.includes(kind) ? order.indexOf(kind) : order.length);
+    const rank = (/** @type {string} */ kind) => (order.includes(kind) ? order.indexOf(kind) : order.length);
     const kinds = Object.keys(decided)
       .filter((kind) => describe(kind))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -305,7 +309,7 @@ export const part = {
    */
   setExtensionsOffFor(site, off) {
     Sites.setExtensionsOff(site, off);
-    const base = (s) => {
+    const base = (/** @type {string} */ s) => {
       try {
         return Services.eTLD.getBaseDomainFromHost(s);
       } catch {
@@ -380,7 +384,7 @@ export const part = {
     let child = frame;
     while (child?.parent && child.parent !== top) child = child.parent;
     try {
-      top.currentWindowGlobal.getActor("MosaicShields").startPicking({
+      /** @type {*} */ (top.currentWindowGlobal.getActor("MosaicShields")).startPicking({
         frameId: child && child !== top ? child.id : null,
         fromMenu: fromMenu && (!frame || frame === top),
       });
@@ -459,18 +463,19 @@ export const part = {
    * allow the site's from now on. Nothing if none is blocked still.
    *
    * @param {UiView} view the view the address bar is in
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    */
   async openBlockedPopups(view, rect) {
     const tab = this.tabForView(view);
     const blocker = tab?.gtab.linkedBrowser?.popupAndRedirectBlocker;
     if (!isRect(rect) || !blocker) return;
-    const popups = (await blocker.getBlockedPopups().catch(() => [])).filter(
-      (p) => !tab.popupsLetThrough?.has(popupKey(p)),
-    );
+    const popups = /** @type {BlockedPopup[]} */ (
+      await blocker.getBlockedPopups().catch(/** @type {() => *[]} */ (() => []))
+    ).filter((p) => !tab.popupsLetThrough?.has(popupKey(p)));
     if (!popups.length) return;
     const origin = view.getBounds();
     const site = webSite(this.urlOf(tab));
+    /** @type {(object|string)[]} */
     const items = popups.map((p, i) => ({
       id: "open",
       arg: String(i),
@@ -492,12 +497,13 @@ export const part = {
    *   digits
    */
   runPopupsAction(type, arg) {
+    /** @type {{ tabId: string, site: string, popups: BlockedPopup[] }} */
     const { tabId, site, popups } = this.menu;
     this.closeMenu();
     const tab = this.tabs.get(tabId);
     const blocker = tab?.gtab.linkedBrowser?.popupAndRedirectBlocker;
     if (!blocker) return;
-    const letThrough = (popup) => (tab.popupsLetThrough ??= new Set()).add(popupKey(popup));
+    const letThrough = (/** @type {BlockedPopup} */ popup) => (tab.popupsLetThrough ??= new Set()).add(popupKey(popup));
     if (type === "open") {
       const popup = popups[Number(arg)];
       if (popup) {

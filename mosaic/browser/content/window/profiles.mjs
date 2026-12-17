@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The profile button, at the strip's end beside the window's own: this
@@ -15,7 +16,11 @@ const { Profiles, PALETTE, initialOf, cleanName } = ChromeUtils.importESModule(
 const { Vault } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Vault.sys.mjs");
 const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 const { Decoder } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Decoder.sys.mjs");
-// A picture's type, by its file's name (for the decoder).
+/**
+ * A picture's type, by its file's name (for the decoder).
+ *
+ * @type {Record<string, string>}
+ */
 const PICTURE_TYPES = {
   png: "image/png",
   jpg: "image/jpeg",
@@ -43,7 +48,7 @@ const PALETTE_NAMES = ["blue", "purple", "pink", "red", "orange", "green", "cyan
  * What a profile's avatar is drawn from: its initial, its colour and its
  * picture.
  *
- * @param {object} p a profile, as Profiles.summary has it
+ * @param {ShownProfile} p a profile, as Profiles.summary has it
  * @returns {{ initial: string, color: string, picture: string|null }}
  */
 const looks = (p) => ({ initial: p.initial, color: p.color, picture: p.picture });
@@ -61,6 +66,8 @@ function dataUrl(png) {
 /**
  * What a window's Shell does for the profile button, its menu and its
  * questions: these are added to its methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -101,7 +108,7 @@ export const part = {
     const group = (Profiles.summary ? Profiles.taskbarGroup() : Profiles.lastTaskbarGroup()) ?? taskbar.defaultGroupId;
     if (this.taskbarGroupId === group) return;
     try {
-      taskbar.setGroupIdForWindow(this.window, group);
+      taskbar.setGroupIdForWindow(/** @type {*} */ (this.window), group);
       this.taskbarGroupId = group;
     } catch (error) {
       console.error("Mosaic Browser: a window's taskbar button", error);
@@ -112,7 +119,7 @@ export const part = {
    * (The profiles read again first: another may have changed, or gone.)
    *
    * @param {UiView} view the view the button's in (the strip's)
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {Rect} rect the
    *   button's place in it
    */
   async openProfileMenu(view, rect) {
@@ -140,7 +147,7 @@ export const part = {
    * The profile menu's items: this profile (to edit), the others (to open),
    * adding one, the passwords and a private window.
    *
-   * @returns {{ items: Array }}
+   * @returns {{ items: (object|string)[] }}
    */
   profilesModel() {
     const { current, others } = Profiles.summary;
@@ -167,7 +174,7 @@ export const part = {
    */
   runProfilesAction(type, arg) {
     this.closeMenu();
-    const failed = (error) => console.error("Mosaic Browser: profiles", error);
+    const failed = (/** @type {*} */ error) => console.error("Mosaic Browser: profiles", error);
     if (type === "open") return Profiles.open(arg).catch(failed);
     if (type === "add") return this.askForNewProfile().catch(failed);
     if (type === "edit") return this.askToEditProfile().catch(failed);
@@ -239,7 +246,8 @@ export const part = {
    * What Profiles is given for `answer`: its name, its avatar drawn (null:
    * its picture as it was) and what that's drawn from.
    *
-   * @param {object} answer askProfileLook's
+   * @param {{ name: string, color: string, picture: boolean, png:
+   *   Uint8Array|null }} answer askProfileLook's
    * @param {string} fallbackName its name if none was typed
    * @returns {Promise<{ name: string, png: Uint8Array|null, look: { color:
    *   string, picture: boolean } }>}
@@ -301,6 +309,7 @@ export const part = {
     const summary = Profiles.summary;
     if (!summary?.available || this.popup) return;
     const { current, others } = summary;
+    /** @type {{ id: string, label: string, primary?: boolean, danger?: boolean }[]} */
     const buttons = [
       { id: "save", label: t("prompts-button-save"), primary: true },
       { id: "cancel", label: t("prompts-button-cancel") },
@@ -376,8 +385,8 @@ export const part = {
    * away unanswered (the window left, say), it opens here, as it would have.
    *
    * @param {string[]} urls
-   * @param {object[]} running the other profiles open, as Profiles has them
-   *   (id, name, look)
+   * @param {ShownProfile[]} running the other profiles open, as Profiles has
+   *   them
    * @returns {Promise<string|null>}
    */
   askForLinkProfile(urls, running) {
@@ -393,7 +402,7 @@ export const part = {
    * palette's open or there are no profiles.
    *
    * @param {string[]} urls
-   * @param {object[]} running as askForLinkProfile's
+   * @param {ShownProfile[]} running as askForLinkProfile's
    * @returns {Promise<string|null>}
    */
   async askLinkProfileNow(urls, running) {
@@ -426,6 +435,7 @@ export const part = {
       // (As ask(), but told how it went: answered (runAskAction: a pick,
       // Cancel or Esc), or put away by something else.)
       const answer = await new Promise((resolve) => {
+        /** @type {OpenMenu} */
         const menu = { kind: "ask", about: "link-profile", stays: true, resolve, answered: false };
         menu.onClose = () =>
           menu.answered || resolve({ choice: this.menu && this.menu !== menu ? "displaced" : "away" });
@@ -441,7 +451,8 @@ export const part = {
   /**
    * Once `menu` (open now) is put away, answered or not.
    *
-   * @param {object} menu the menu that's open (this.menu)
+   * @param {OpenMenu} menu the menu that's open (this.menu)
+   * @returns {Promise<void>}
    */
   menuPutAway(menu) {
     return new Promise((resolve) => {
@@ -502,7 +513,7 @@ export const part = {
    * @returns {Promise<Uint8Array>}
    */
   async drawAvatar({ initial = "", color = PALETTE[0], bitmap = null }) {
-    const canvas = this.window.document.createElementNS(HTML, "canvas");
+    const canvas = /** @type {HTMLCanvasElement} */ (this.window.document.createElementNS(HTML, "canvas"));
     canvas.width = canvas.height = AVATAR;
     const g = canvas.getContext("2d");
     g.beginPath();

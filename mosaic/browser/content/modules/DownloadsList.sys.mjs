@@ -387,7 +387,7 @@ class DownloadsListImpl {
    *
    * @param {{ name: string, torrent: boolean, private?: boolean }[]} going
    *   what's still downloading (stillGoing's), at least one
-   * @param {string|null} data 'restart' for a restart; anything else is a quit
+   * @param {string|null} [data] 'restart' for a restart; anything else is a quit
    * @returns {Promise<boolean>}
    */
   async askToQuit(going, data) {
