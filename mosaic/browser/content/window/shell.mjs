@@ -50,7 +50,7 @@ export class Shell {
    * The window's Shell, with nothing of the window touched yet: start() takes
    * it over.
    *
-   * @param {Window} window a browser window (browser.xhtml)
+   * @param {MosaicWindow} window a browser window (browser.xhtml)
    */
   constructor(window) {
     this.window = window;
@@ -64,14 +64,19 @@ export class Shell {
     // to be typed in; back, forward, reload). What would open another tab
     // opens in the browser's window in front (mainShell).
     this.popup = !window.toolbar.visible;
-    this.tabs = new Map(); // id -> tab (ours: { id, gtab, ... })
-    this.tabOfElement = new WeakMap(); // Firefox's tab -> ours
+    /** @type {Map<string, MosaicTab>} id -> tab */
+    this.tabs = new Map();
+    /** @type {WeakMap<FirefoxTab, MosaicTab>} Firefox's tab -> ours */
+    this.tabOfElement = new WeakMap();
+    /** @type {MosaicGroup[]} the strip's entries */
     this.groups = [];
     this.tabGroups = []; // its tab groups (tab-groups.mjs): entries kept together under a label
     // Its workspaces (workspaces.mjs): each entry is in one, and the strip
     // shows the one in front's. (Each remembers its entry in front.)
+    /** @type {MosaicWorkspace[]} */
     this.workspaces = [{ id: newWorkspaceId(), name: firstWorkspace(), activeGroupId: null }];
     this.activeWorkspace = this.workspaces[0].id;
+    /** @type {string|null} */
     this.activeGroupId = null;
     this.bars = new Map(); // pane id -> pane bar
     this.area = null;
@@ -327,6 +332,7 @@ export class Shell {
     if (!this.popup) this.prepareSidebar?.();
     this.suggestions = null;
     this.suggestTrim = null;
+    /** @type {MosaicTip|null} */
     this.tip = null;
     this.snap = null;
     this.snapHideTimer = null;
@@ -426,7 +432,7 @@ for (const part of PARTS) {
  * was dragged out of another, a session, its kind) is the Shell's to take
  * before it's shown; not a pop-up's.
  *
- * @param {Window} window a browser window (browser.xhtml)
+ * @param {MosaicWindow} window a browser window (browser.xhtml)
  * @returns {Shell}
  */
 export function startShell(window) {

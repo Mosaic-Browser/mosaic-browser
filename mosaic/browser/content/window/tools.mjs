@@ -146,7 +146,7 @@ export const part = {
    * Whether `tab` has video sandboxing on: as it's been set for the tab,
    * or else as it is by default (on for a split's tabs, if Settings say so).
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @returns {boolean}
    */
   videoInPane(tab) {
@@ -162,7 +162,7 @@ export const part = {
    * Whether video sandboxing is on for `tab` by default: it's in a split, and
    * Settings have it on for a split's tabs.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {boolean}
    */
   videoInPaneByDefault(tab) {
@@ -173,7 +173,7 @@ export const part = {
    * Set for the tab; set as the default is, it goes with the default again
    * (a split's tab taken out of it, say).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {boolean} on
    */
   setVideoInPane(tab, on) {
@@ -369,7 +369,7 @@ export const part = {
    * area dragged out (or clicked, an element), or offers the visible part,
    * or the whole page; then copied or saved.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   takeScreenshot(tab) {
     const browser = tab.gtab.linkedBrowser;
@@ -410,7 +410,7 @@ export const part = {
    * The screenshot button right-clicked (in `view`, at `rect` there): its
    * menu under it, to move it to the other place or take it away.
    *
-   * @param {object} view the view the button's in (the toolbar's, a pane bar's)
+   * @param {UiView} view the view the button's in (the toolbar's, a pane bar's)
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in its view
    */
@@ -449,7 +449,7 @@ export const part = {
   /**
    * The page's source, in a tab beside it (in its sandbox, if it's in one).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   viewSource(tab) {
     const url = this.urlOf(tab);
@@ -476,7 +476,7 @@ export const part = {
    * Reader view, for the address bar: "on" (the page is in it), "available"
    * (it can be read so: Firefox found an article in it), or null.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string|null}
    */
   readerState(tab) {
@@ -488,7 +488,7 @@ export const part = {
   /**
    * Reader view, in or out (back to the page as it was).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   toggleReaderView(tab) {
     const url = this.urlOf(tab);
@@ -504,7 +504,7 @@ export const part = {
    * Firefox's translations actor for `tab`'s page (TranslationsParent), which
    * knows its language and translates it; null if it has none.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {object|null}
    */
   translationsOf(tab) {
@@ -520,7 +520,7 @@ export const part = {
    * tags, and names to show), or null where there's nothing to: a page in
    * the user's language, one Firefox can't translate, or not a web page.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {{ from: string, to: string, fromName: string, toName: string,
    *   translated: boolean }|null}
    */
@@ -558,7 +558,7 @@ export const part = {
   /**
    * Translated into the user's language, or back to the original.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   translatePage(tab) {
     const state = this.translateState(tab);
@@ -574,7 +574,7 @@ export const part = {
   /**
    * The address bar's translate button: translate, or show the original.
    *
-   * @param {object} view the view the address bar is in (UiView)
+   * @param {UiView} view the view the address bar is in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in that view
    */

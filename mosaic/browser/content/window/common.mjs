@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What every part of a browser window's Shell (shell.mjs and the parts of it
@@ -263,9 +264,9 @@ export function isPoint(p) {
 /**
  * `r` with `inset` taken off each of its sides (never less than no size).
  *
- * @param {{ x: number, y: number, width: number, height: number }} r
+ * @param {Rect} r
  * @param {number} inset px
- * @returns {{ x: number, y: number, width: number, height: number }}
+ * @returns {Rect}
  */
 export function insetRect(r, inset) {
   return {
@@ -279,9 +280,9 @@ export function insetRect(r, inset) {
 /**
  * Where `a` and `b` overlap (no size if they don't).
  *
- * @param {{ x: number, y: number, width: number, height: number }} a
- * @param {{ x: number, y: number, width: number, height: number }} b
- * @returns {{ x: number, y: number, width: number, height: number }}
+ * @param {Rect} a
+ * @param {Rect} b
+ * @returns {Rect}
  */
 export function intersectRect(a, b) {
   const x = Math.max(a.x, b.x);
@@ -304,6 +305,7 @@ export function intersectRect(a, b) {
  */
 export function roundedOutline(points) {
   const n = points.length;
+  /** @type {string[]} */
   const d = [];
   points.forEach(([x, y, radius], i) => {
     const [px, py] = points[(i + n - 1) % n];
@@ -324,11 +326,11 @@ export function roundedOutline(points) {
  * corner: the sidebar's button in a split), bending round that by `bend`.
  * Null if the cut isn't at one of those corners of what shows.
  *
- * @param {{ x: number, y: number, width: number, height: number }} box
- * @param {{ x: number, y: number, width: number, height: number }|null} shown
+ * @param {Rect} box
+ * @param {Rect|null} shown
  *   in the window, as `box` is
  * @param {number} radius px
- * @param {{ x: number, y: number, width: number, height: number }|null} cut
+ * @param {Rect|null} cut
  *   null: no cut, so no clip-path
  * @param {number} bend px
  * @returns {string|null} a CSS path("..."), in px from `box`'s top left
@@ -345,6 +347,7 @@ export function notchedClip(box, shown, radius, cut, bend) {
   const x1 = x0 + Math.round(cut.width);
   const y1 = y0 + Math.round(cut.height);
   if (y0 > T || y1 <= T || y1 >= B) return null;
+  /** @type {[number, number, number][]|null} */
   let points = null;
   if (x0 <= L && x1 > L && x1 < R) {
     points = [
@@ -371,13 +374,13 @@ export function notchedClip(box, shown, radius, cut, bend) {
 /**
  * `t` (0 to 1) of the way from `a` to `b`.
  *
- * @param {{ x: number, y: number, width: number, height: number }} a
- * @param {{ x: number, y: number, width: number, height: number }} b
+ * @param {Rect} a
+ * @param {Rect} b
  * @param {number} t
- * @returns {{ x: number, y: number, width: number, height: number }}
+ * @returns {Rect}
  */
 export function lerpRect(a, b, t) {
-  const at = (from, to) => from + (to - from) * t;
+  const at = (/** @type {number} */ from, /** @type {number} */ to) => from + (to - from) * t;
   return { x: at(a.x, b.x), y: at(a.y, b.y), width: at(a.width, b.width), height: at(a.height, b.height) };
 }
 
@@ -545,6 +548,7 @@ export function readClipboardText() {
     transferable.init(null);
     transferable.addDataFlavor("text/plain");
     Services.clipboard.getData(transferable, Ci.nsIClipboard.kGlobalClipboard, null);
+    /** @type {{ value?: nsISupports }} */
     const data = {};
     transferable.getTransferData("text/plain", data);
     return data.value?.QueryInterface(Ci.nsISupportsString).data ?? "";

@@ -111,7 +111,11 @@ export const Mosaic = {
   BLOCKED_URL: `${UI}pages/blocked.html`,
   ERROR_URL: `${UI}pages/error.html`,
 
-  // Every window's Shell.
+  /**
+   * Every window's Shell.
+   *
+   * @type {Set<MosaicShell>}
+   */
   shells: new Set(),
   // The next id of each kind, in every window (tabs move between them).
   ids: { tab: 1, group: 1, ask: 1, dialog: 1 },
@@ -119,7 +123,7 @@ export const Mosaic = {
   /**
    * Our store (Store.sys.mjs): the settings and state we keep in the profile.
    *
-   * @type {object}
+   * @type {import("./Store.sys.mjs").Store}
    */
   get store() {
     return lazy.Store.instance;
@@ -127,7 +131,7 @@ export const Mosaic = {
   /**
    * The new tab page's data (Home.sys.mjs).
    *
-   * @type {object}
+   * @type {import("./Home.sys.mjs").Home}
    */
   get home() {
     return lazy.Home.instance;
@@ -135,7 +139,7 @@ export const Mosaic = {
   /**
    * The search engines (Engines.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Engines.sys.mjs").Engines}
    */
   get engines() {
     return lazy.Engines;
@@ -143,7 +147,7 @@ export const Mosaic = {
   /**
    * The downloads, as they're listed (DownloadsList.sys.mjs).
    *
-   * @type {object}
+   * @type {import("./DownloadsList.sys.mjs").DownloadsList}
    */
   get downloads() {
     return lazy.DownloadsList.instance;
@@ -151,7 +155,7 @@ export const Mosaic = {
   /**
    * Every setting, read and changed (Settings.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Settings.sys.mjs").Settings}
    */
   get settings() {
     return lazy.Settings;
@@ -159,7 +163,7 @@ export const Mosaic = {
   /**
    * Phishing and malware protection (SafeBrowsing.sys.mjs).
    *
-   * @type {object}
+   * @type {import("./SafeBrowsing.sys.mjs").SafeBrowsing}
    */
   get safeBrowsing() {
     return lazy.SafeBrowsing.instance;
@@ -167,7 +171,7 @@ export const Mosaic = {
   /**
    * The shields (Shields.sys.mjs).
    *
-   * @type {object}
+   * @type {import("./Shields.sys.mjs").Shields}
    */
   get shields() {
     return lazy.Shields.instance;
@@ -175,7 +179,7 @@ export const Mosaic = {
   /**
    * The sandboxes (Sandboxes.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Sandboxes.sys.mjs").Sandboxes}
    */
   get sandboxes() {
     return lazy.Sandboxes;
@@ -183,7 +187,7 @@ export const Mosaic = {
   /**
    * The sidebar's settings and pinned sites (Sidebar.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Sidebar.sys.mjs").Sidebar}
    */
   get sidebar() {
     return lazy.Sidebar;
@@ -191,7 +195,7 @@ export const Mosaic = {
   /**
    * Tor, for private tabs with Tor (Tor.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Tor.sys.mjs").Tor}
    */
   get tor() {
     return lazy.Tor;
@@ -200,7 +204,7 @@ export const Mosaic = {
   /**
    * The torrents (Torrents.sys.mjs).
    *
-   * @type {object}
+   * @type {import("./Torrents.sys.mjs").Torrents}
    */
   get torrents() {
     return lazy.Torrents.instance;
@@ -208,7 +212,7 @@ export const Mosaic = {
   /**
    * The bookmarks (Bookmarks.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Bookmarks.sys.mjs").Bookmarks}
    */
   get bookmarks() {
     return lazy.Bookmarks;
@@ -216,7 +220,7 @@ export const Mosaic = {
   /**
    * The sidebar's notes (Notes.sys.mjs).
    *
-   * @type {object}
+   * @type {import("./Notes.sys.mjs").Notes}
    */
   get notes() {
     return lazy.Notes.instance;
@@ -224,7 +228,7 @@ export const Mosaic = {
   /**
    * Every tab with sound, for the media controls (Media.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Media.sys.mjs").Media}
    */
   get media() {
     return lazy.Media;
@@ -232,7 +236,7 @@ export const Mosaic = {
   /**
    * Gaming mode: the browser making way for a game (Gaming.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./Gaming.sys.mjs").Gaming}
    */
   get gaming() {
     return lazy.Gaming;
@@ -240,7 +244,7 @@ export const Mosaic = {
   /**
    * Pages from history (History.sys.mjs).
    *
-   * @type {object}
+   * @type {typeof import("./History.sys.mjs").History}
    */
   get history() {
     return lazy.History;
@@ -248,7 +252,7 @@ export const Mosaic = {
   /**
    * The saved passwords (Passwords.sys.mjs).
    *
-   * @type {object}
+   * @type {MosaicPasswords}
    */
   get passwords() {
     return lazy.Passwords;
@@ -537,7 +541,7 @@ export const Mosaic = {
   /**
    * Every window in turn, with `fn(shell)`.
    *
-   * @param {(shell: object) => void} fn one that throws is said so, and the
+   * @param {(shell: MosaicShell) => void} fn one that throws is said so, and the
    *   rest still have theirs
    */
   forEachShell(fn) {
@@ -553,7 +557,7 @@ export const Mosaic = {
   /**
    * The window in front, roughly (the one focused last); not a pop-up.
    *
-   * @returns {object|null} its Shell; null if there's none
+   * @returns {MosaicShell|null} null if there's none
    */
   frontShell() {
     return [...this.shells].filter((shell) => !shell.popup).sort((a, b) => b.focusedAt - a.focusedAt)[0] ?? null;

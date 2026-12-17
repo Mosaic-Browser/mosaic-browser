@@ -116,7 +116,7 @@ export const part = {
    * The media button (in `view`, at `rect` there) opens the list under it,
    * lined up with its end. It stays open as tabs' sound changes.
    *
-   * @param {object} view the view the button's in
+   * @param {UiView} view the view the button's in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in its view
    */
@@ -136,7 +136,7 @@ export const part = {
    * under it, to put the controls in the sidebar (unless it's turned off) or
    * take them out of the toolbar.
    *
-   * @param {object} view the view the button's in
+   * @param {UiView} view the view the button's in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in its view
    */

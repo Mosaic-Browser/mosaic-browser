@@ -36,6 +36,17 @@ type TabBrowser = XULFrameElement & {
   readonly currentURI: nsIURI;
 };
 
+// An element's style has every CSS property by its name; Firefox's types have
+// only its methods. The ones our code sets.
+interface CSSStyleDeclaration {
+  clipPath: string;
+  height: string;
+  left: string;
+  opacity: string;
+  top: string;
+  width: string;
+}
+
 // (Always bytes of its own, which crypto.subtle asks for: never shared ones.)
 interface TextEncoder {
   encode(input?: string): Uint8Array<ArrayBuffer>;

@@ -85,7 +85,7 @@ export const part = {
    * whole split it's showing in.
    *
    * @param {string} [hostId]
-   * @returns {object|null} null if there's none over it, or its card's out
+   * @returns {MosaicPeek|null} null if there's none over it, or its card's out
    *   of sight
    */
   peekOver(hostId) {
@@ -118,7 +118,7 @@ export const part = {
   /**
    * The card whose page `tab` is.
    *
-   * @param {object} tab a card's own tab
+   * @param {MosaicTab} tab a card's own tab
    * @returns {object|null}
    */
   peekOfPage(tab) {

@@ -36,7 +36,7 @@ const PAGES_DEBOUNCE = 100; // ms typing pauses before pages that match are look
  * (`shell:suggestions`), or a pane bar's (`pane:suggestions`).
  *
  * @param {object} shell the window's Shell
- * @param {object} view the address bar's view (UiView)
+ * @param {UiView} view the address bar's view
  * @returns {string}
  */
 const channelFor = (shell, view) => (view === shell.shellView ? "shell:suggestions" : "pane:suggestions");
@@ -52,7 +52,7 @@ export const part = {
    * there) opens a menu of engines under it. `text` is what had been typed:
    * it carries on once an engine is chosen (or the menu is closed).
    *
-   * @param {object} view the address bar's view (UiView)
+   * @param {UiView} view the address bar's view
    * @param {{ x: number, y: number, width: number, height: number }} rect in
    *   the view; anything else: nothing's done
    * @param {string} text
@@ -97,7 +97,7 @@ export const part = {
    * suggestions for it, and pages from history that match. The engine's are
    * fetched once typing pauses. Empty text puts them away.
    *
-   * @param {object} view the address bar's view (UiView)
+   * @param {UiView} view the address bar's view
    * @param {string} text what's typed (its first 2000 characters count)
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   address bar, in the view
@@ -160,7 +160,7 @@ export const part = {
    * addresses as you type). From the history and bookmarks here alone:
    * nothing's asked of anyone.
    *
-   * @param {object} view the address bar's view (UiView)
+   * @param {UiView} view the address bar's view
    * @param {string} text
    */
   async completeAddress(view, text) {
@@ -218,7 +218,7 @@ export const part = {
    * The tab an address bar's for: the window's, the focused pane's; a pane
    * bar's, its pane's.
    *
-   * @param {object} view the address bar's view (UiView)
+   * @param {UiView} view the address bar's view
    * @returns {object|null} the tab; null if there's none
    */
   addressTab(view) {
@@ -292,7 +292,7 @@ export const part = {
   /**
    * The address bar moved its pick to `index` (0: what was typed).
    *
-   * @param {object} view the address bar's view (UiView); nothing's done unless
+   * @param {UiView} view the address bar's view; nothing's done unless
    *   the suggestions are its
    * @param {number} index
    */

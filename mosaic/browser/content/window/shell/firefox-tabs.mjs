@@ -211,8 +211,8 @@ export const part = {
   /**
    * Ours for Firefox's tab `gtab` (made, the first time).
    *
-   * @param {Element} gtab Firefox's tab
-   * @returns {object} { id, gtab, owner, hibernating, hiddenAt, volume, ... }
+   * @param {FirefoxTab} gtab
+   * @returns {MosaicTab}
    */
   recordTab(gtab) {
     let tab = this.tabOfElement.get(gtab);
@@ -238,8 +238,8 @@ export const part = {
    * Ours for Firefox's tab `gtab`; null if it has none (a sidebar site's, say),
    * or for none.
    *
-   * @param {Element|null|undefined} gtab Firefox's tab
-   * @returns {object|null}
+   * @param {FirefoxTab|null|undefined} gtab
+   * @returns {MosaicTab|null}
    */
   tabOf(gtab) {
     return gtab ? (this.tabOfElement.get(gtab) ?? null) : null;
@@ -400,7 +400,7 @@ export const part = {
    * `tab` out of the strip and the layout: closed, or about to be (a pane
    * leaving: leavePane).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   forgetTab(tab) {
     tab.page = null; // (its page, if it's ours, answered no more: it's going)

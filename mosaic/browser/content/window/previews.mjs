@@ -40,7 +40,7 @@ export const part = {
    *
    * @param {{ groupId?: string, tabId?: string }} target
    * @param {{ x: number, y: number, width: number, height: number }} anchor
-   * @param {object} [view=this.shellView] the strip's view, or a pane bar's
+   * @param {UiView} [view=this.shellView] the strip's view, or a pane bar's
    */
   async showPreview(target, anchor, view = this.shellView) {
     if (
@@ -219,7 +219,7 @@ export const part = {
    * The id of the process `tab`'s page is in, as the system has it. Null for a
    * tab asleep, and for a page in the browser's own process (one of ours).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {number|null}
    */
   pidOf(tab) {
@@ -296,7 +296,7 @@ export const part = {
    * resting tab has nothing to see, or is frozen. It's the shape the page
    * has on screen (a pane's tall and narrow, say): what's in sight there.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {Promise<string|null>} null if none was ever taken
    */
   async thumbnail(tab) {

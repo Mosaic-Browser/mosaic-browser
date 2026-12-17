@@ -111,7 +111,7 @@ export const part = {
   /**
    * (The profiles read again first: another may have changed, or gone.)
    *
-   * @param {object} view the view the button's in (the strip's)
+   * @param {UiView} view the view the button's in (the strip's)
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's place in it
    */

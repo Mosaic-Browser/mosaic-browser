@@ -69,7 +69,7 @@ export const part = {
    * The window's tab group with id `id`, or null.
    *
    * @param {string|null} id
-   * @returns {object|null} { id, name, color, collapsed, workspace }
+   * @returns {MosaicTabGroup|null}
    */
   tabGroupOf(id) {
     return (this.tabGroups ?? []).find((g) => g.id === id) ?? null;
@@ -88,7 +88,7 @@ export const part = {
   /**
    * Whether `group` (an entry) can be in one: not pinned, not a pop-up's.
    *
-   * @param {object|null} group
+   * @param {MosaicGroup|null} group
    * @returns {boolean}
    */
   canGroup(group) {
@@ -324,7 +324,7 @@ export const part = {
   /**
    * The label's menu, under it (`rect`: where it is, in `view`).
    *
-   * @param {object} view the view the label is in (UiView)
+   * @param {UiView} view the view the label is in
    * @param {string} id
    * @param {{ x: number, y: number, width: number, height: number }} rect
    */
@@ -500,7 +500,7 @@ export const part = {
   /**
    * From the strip (ui/shell.js), with its label's place where it says one.
    *
-   * @param {object} view the strip's (UiView)
+   * @param {UiView} view the strip's
    * @param {string} channel 'tab-groups:toggle', 'tab-groups:menu' or
    *   'tab-groups:edit'
    * @param {*[]} args the group's id, then its label's rect (or a point, for

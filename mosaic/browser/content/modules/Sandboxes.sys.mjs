@@ -589,7 +589,7 @@ export const Sandboxes = {
    *
    * @param {number} userContextId
    * @param {string} name
-   * @returns {object|null} it (kept()); null if it can't be kept
+   * @returns {ReturnType<typeof this.keptOf>} it; null if it can't be kept
    */
   keep(userContextId, name) {
     const sandbox = this.live.get(userContextId);

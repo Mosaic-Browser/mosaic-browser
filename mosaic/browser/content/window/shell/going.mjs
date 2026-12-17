@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell: going to an address. What's typed made an address and
@@ -26,6 +27,8 @@ import {
 /**
  * Going places, a part of a window's Shell: its methods, added to the Shell's
  * own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Going places ---------------------------------------------------------
@@ -38,8 +41,10 @@ export const part = {
    * passwords pages are ours.
    *
    * @param {string} input
-   * @param {object|null|undefined} [tab] none: nothing happens
+   * @param {MosaicTab|null|undefined} [tab] none: nothing happens
+   * @returns {*} nothing of use
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   navigate(input, tab = this.focusedTab()) {
     const target = normalizeInput(this.pickedSuggestion?.(input) ?? input);
     this.hideSuggestions?.();
@@ -87,7 +92,7 @@ export const part = {
    * `pastClassifier`: past Firefox's Safe Browsing lists, this load alone.
    * `fromPage`: as a page would load it (pagePrincipal), not as one typed.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} url
    * @param {object} options
    * @param {boolean} [options.replace=false]
@@ -129,7 +134,7 @@ export const part = {
   /**
    * `tab`'s page's address, as Firefox has it; '' if it has none.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string}
    */
   urlOf(tab) {
@@ -144,7 +149,7 @@ export const part = {
    * What the address bar shows for a tab: nothing for our own pages (and a
    * new tab's blank), the page's address otherwise.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string} '': nothing shown; for our page in a failed or stopped
    *   one's place, that one's address
    */
@@ -178,7 +183,7 @@ export const part = {
    * a page it stopped (a certificate that didn't check out, a dangerous
    * site), or one that's https with something insecure in it.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {string|null} securityOf's ('secure', 'onion', 'insecure',
    *   'local', 'file', 'other'; null: nothing to say), or 'dangerous', or
    *   'unchecked' (https, not yet known to be secure)

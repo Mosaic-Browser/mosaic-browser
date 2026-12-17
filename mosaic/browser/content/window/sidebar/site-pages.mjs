@@ -289,7 +289,7 @@ export const part = {
    * and in the phone layout, if it's set to be, before it loads), placed at
    * `rect`, as faded in as its panel is (`opacity`).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {{ x: number, y: number, width: number, height: number }} rect
    * @param {number} [opacity=1] 0 to 1
    */
@@ -311,7 +311,7 @@ export const part = {
    * A site's page (`tab`) out of sight; when it went is kept, for putting it to
    * sleep (restSidebarSites).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   hideSidebarPage(tab) {
     this.hidePage(tab);
@@ -340,7 +340,7 @@ export const part = {
   /**
    * Whether `tab` (a site's) shows in the sidebar now.
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @returns {boolean}
    */
   sidebarShows(tab) {

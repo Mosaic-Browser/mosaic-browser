@@ -165,7 +165,7 @@ export const part = {
    * readings (measured while it's open), and turning it off, leaving the
    * game out, or its settings.
    *
-   * @param {object} view the strip's view
+   * @param {UiView} view the strip's view
    * @param {object} rect the button's, in it
    */
   openGamingMenu(view, rect) {
@@ -263,7 +263,7 @@ export const part = {
    * sidebar (its panel there turned on, unless the sidebar's off) or
    * removing it.
    *
-   * @param {object} view the strip's view
+   * @param {UiView} view the strip's view
    * @param {object} rect the button's, in it
    */
   openGamingButtonMenu(view, rect) {

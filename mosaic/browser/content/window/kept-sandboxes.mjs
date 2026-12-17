@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved sandboxes (modules/Sandboxes.sys.mjs: kept): a sandbox the user
@@ -25,12 +26,14 @@ const { Sites } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Si
 /**
  * The Shell's part for saved sandboxes: which one a tab's in, those of a
  * tab's site, and what its menu and the commands do with them.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
    * The saved sandbox `tab` is in, as the UI shows it; null for none.
    *
-   * @param {object|null|undefined} tab
+   * @param {MosaicTab|null|undefined} tab
    * @returns {{ id: number, name: string, color: string, number: number,
    *   private: boolean, tor: boolean, kept: boolean }|null} `id`: its
    *   userContextId; `number`, `private` and `tor` as a sandbox's mark has
@@ -55,8 +58,10 @@ export const part = {
    * What marks `tab` as having sign-ins of its own: its sandbox, or its
    * saved sandbox; null for neither.
    *
-   * @param {object|null|undefined} tab
-   * @returns {object|null} as sandboxOf, or as keptOf
+   * @param {MosaicTab|null|undefined} tab
+   * @returns {{ number: number, color: string, private: boolean, tor: boolean,
+   *   id?: number, name?: string, kept?: boolean }|null} as sandboxOf, or as
+   *   keptOf
    */
   markOf(tab) {
     return this.sandboxOf(tab) ?? this.keptOf(tab);
@@ -66,7 +71,7 @@ export const part = {
    * The saved sandboxes of `tab`'s page's site, as its menu lists them
    * under "Sandbox this tab": { id, name, color } each.
    *
-   * @param {object|null|undefined} tab
+   * @param {MosaicTab|null|undefined} tab
    * @returns {Array<{ id: number, name: string, color: string }>} none in a
    *   private window or a pop-up, or for a page that isn't a site's
    */
@@ -128,7 +133,7 @@ export const part = {
    * now on, under the name asked for, for its page's site; its tabs stay as
    * they are, signed in.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   async askToKeepSandbox(tab) {
     const sandbox = this.sandboxOf(tab);
@@ -188,7 +193,7 @@ export const part = {
    * `tab`'s page opened again in a saved sandbox, in the tab's place, with
    * that sandbox's sign-ins (sandboxTab).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {number} userContextId the sandbox's
    */
   async moveToKept(tab, userContextId) {
@@ -202,7 +207,7 @@ export const part = {
    * own: the same site twice, side by side, each with its own sign-ins
    * (sandboxBeside).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {number} userContextId the sandbox's
    */
   keptBeside(tab, userContextId) {

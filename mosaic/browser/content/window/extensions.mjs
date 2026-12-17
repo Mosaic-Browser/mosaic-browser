@@ -54,7 +54,7 @@ function tidy(entries) {
 /**
  * The rect of `rect` in `view` in the window.
  *
- * @param {object} view
+ * @param {UiView} view
  * @param {{ x: number, y: number, width: number, height: number }} rect
  * @returns {{ x: number, y: number, width: number, height: number }}
  */
@@ -76,7 +76,7 @@ export const part = {
    * isn't allowed in its sandbox, which kind that is (`keptOut`: "Tor tabs";
    * `keptOutKind`: "tor").
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @returns {{ pinned: object[] }} each { id, place, name, keptOut,
    *   keptOutKind } and how its button looks (Extensions.button)
    */
@@ -133,7 +133,7 @@ export const part = {
    * chosen in it acts on the tab in front: opened from a pane's bar, that
    * pane's, which pane-bars.mjs has focused.)
    *
-   * @param {object} view the view the button's in
+   * @param {UiView} view the view the button's in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in its view
    */
@@ -285,7 +285,7 @@ export const part = {
   /**
    * Pressed in the toolbar or a pane's bar (`view`; `rect` there).
    *
-   * @param {object} view
+   * @param {UiView} view
    * @param {string} id the extension's
    * @param {{ x: number, y: number, width: number, height: number }} rect its
    *   button's, in `view`
@@ -302,7 +302,7 @@ export const part = {
   /**
    * The pane whose bar `view` is, if it's one.
    *
-   * @param {object} view
+   * @param {UiView} view
    * @returns {string|null} the pane's id
    */
   paneOfBar(view) {
@@ -582,7 +582,7 @@ export const part = {
   /**
    * From a pinned button's own menu (opened from a view: `rect` there).
    *
-   * @param {object} view
+   * @param {UiView} view
    * @param {string} id the extension's
    * @param {{ x: number, y: number, width: number, height: number }} rect
    */
@@ -653,7 +653,7 @@ export const part = {
    * chosen (runExtensionMenuItem).
    *
    * @param {Element} popup Firefox's context menu for the page
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {Element[]} elements filled in
    * @returns {Array<object|string>} each's id "ext:<index>"; "-": a divider
    */
@@ -940,7 +940,7 @@ export const part = {
    * The window of the extensions page in `tab`, once it's loaded: looked for
    * every 50 ms, for 10 s at most. Null if it never is, or there's no tab.
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @returns {Promise<Window|null>}
    */
   async extensionsPageReady(tab) {
@@ -1012,7 +1012,7 @@ export const part = {
    * What the page asks for (`tab`: its tab): every extension; one's
    * details; the keyboard shortcuts; or something done (extensionsPageAct).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} channel 'extensions:list', 'extensions:details',
    *   'extensions:shortcuts' or 'extensions:act'
    * @param {Array<*>} args what the page sent with it: an id for details; type,
@@ -1044,7 +1044,7 @@ export const part = {
    * our settings, Mozilla's help. Answers what the page shows of it: an
    * update count, why a shortcut can't be had.
    *
-   * @param {object} tab the page's
+   * @param {MosaicTab} tab the page's
    * @param {string} type
    * @param {string} id "": none
    * @param {*} arg
@@ -1118,7 +1118,7 @@ export const part = {
    * here, asks first (from the page, as Firefox's manager asks it), with
    * what it may do.
    *
-   * @param {object} tab the extensions page's, where it's asked
+   * @param {MosaicTab} tab the extensions page's, where it's asked
    * @param {string} id
    * @param {boolean} on
    */
@@ -1153,7 +1153,7 @@ export const part = {
    * Extensions from files (.xpi) the user picks, installed as Firefox's
    * manager installs them: what each may do asked first.
    *
-   * @param {object} tab the extensions page's, where what each may do is asked
+   * @param {MosaicTab} tab the extensions page's, where what each may do is asked
    */
   installExtensionsFromFile(tab) {
     const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);

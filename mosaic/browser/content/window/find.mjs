@@ -61,7 +61,7 @@ export const part = {
   /**
    * How the searches go, from Firefox's finder for the tab's page.
    *
-   * @param {object} tab the tab the find bar is open for
+   * @param {MosaicTab} tab the tab the find bar is open for
    */
   listenToFinder(tab) {
     const finder = tab.gtab.linkedBrowser?.finder;

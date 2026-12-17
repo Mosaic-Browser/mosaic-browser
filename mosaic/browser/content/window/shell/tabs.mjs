@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's Shell: its tabs. One opened (openTab); the tab in front; a new
@@ -12,6 +13,8 @@ const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules
 /**
  * Tabs opened and shown, a part of a window's Shell: its methods, added to the
  * Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Opening tabs ----
@@ -28,7 +31,7 @@ export const part = {
    *
    * @param {string} url
    * @param {object} options
-   * @param {((tab: object) => void)|null} [options.place=null]
+   * @param {((tab: MosaicTab) => void)|null} [options.place=null]
    * @param {boolean} [options.background=true]
    * @param {*} [options.restoreState=null] a tab's state for Firefox's
    *   SessionStore to bring back in it (not loaded from `url` then; in no
@@ -38,7 +41,7 @@ export const part = {
    * @param {boolean} [options.fromPage=false]
    * @param {nsIPrincipal|null} [options.triggeringPrincipal=null]
    * @param {*} [options.policyContainer=null]
-   * @returns {object} the new tab (ours)
+   * @returns {MosaicTab} the new tab
    */
   openTab(
     url,
@@ -66,8 +69,9 @@ export const part = {
       ).userContextId;
     }
     const gBrowser = this.gBrowser;
+    /** @type {MosaicTab|null} */
     let opened = null;
-    this.placing = (tab) => {
+    this.placing = (/** @type {MosaicTab} */ tab) => {
       opened = tab;
       if (place) place(tab);
     };
@@ -106,7 +110,7 @@ export const part = {
    * The tab in front: the one showing in the focused pane of the entry in
    * front; null if there's none.
    *
-   * @returns {object|null}
+   * @returns {MosaicTab|null}
    */
   focusedTab() {
     return this.tabs.get(this.activeGroup()?.layout.focusedPane?.active) ?? null;
@@ -129,7 +133,7 @@ export const part = {
    *
    * @param {object} options
    * @param {number} [options.userContextId]
-   * @returns {object|undefined} the new tab; from a pop-up, the one in the
+   * @returns {MosaicTab|undefined} the new tab; from a pop-up, the one in the
    *   browser's window in front, or nothing if a new window was opened for it
    */
   newTopTab({ userContextId = undefined } = {}) {
@@ -154,8 +158,8 @@ export const part = {
    * A new tab in `pane` of `group`, after the one showing there and in front of
    * it, the pane focused and its address bar ready to type in.
    *
-   * @param {object} group
-   * @param {object} pane
+   * @param {MosaicGroup} group
+   * @param {Pane} pane
    * @param {object} options
    * @param {number} [options.userContextId] the sandbox it's in; left out, as
    *   this window's new tabs are (openTab)
@@ -176,8 +180,8 @@ export const part = {
    * Tab `tabId` in front in `pane` of `group`, the pane focused, the keyboard
    * where arriving there puts it. Nothing if it isn't one of the pane's.
    *
-   * @param {object} group
-   * @param {object} pane
+   * @param {MosaicGroup} group
+   * @param {Pane} pane
    * @param {string} tabId
    */
   activateTabInPane(group, pane, tabId) {
@@ -191,7 +195,7 @@ export const part = {
   /**
    * Brings `tab` to the front, wherever it is in this window.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    */
   showTab(tab) {
     const group = this.groupForTab(tab.id);
@@ -238,7 +242,7 @@ export const part = {
       inPane = pane.id;
     } else {
       const lastGroup = last ? this.groupForTab(last.id) : null;
-      const alike = (g) =>
+      const alike = (/** @type {MosaicGroup|null} */ g) =>
         g && !g.layout.isSplit && g.workspace === group.workspace && Boolean(g.pinned) === Boolean(group.pinned);
       let added;
       if (where === "end") {
@@ -266,13 +270,14 @@ export const part = {
    * 'right', 'left', 'top', 'bottom'). In the page's sandbox, if it's in
    * one. From a pop-up: in a new tab in the browser's window in front.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} url
    * @param {string} where 'background', 'foreground' or 'split'
    * @param {string} [side="right"]
    * @param {object} options
    * @param {boolean} [options.fromPage=false] as a page would open it
    *   (pagePrincipal), not as one typed
+   * @returns {*} nothing of use
    */
   openFromPage(tab, url, where, side = "right", { fromPage = false } = {}) {
     const group = this.groupForTab(tab.id);
@@ -314,11 +319,11 @@ export const part = {
    * an entry that isn't a split, which shows its one tab and has no bar to
    * show another by, an entry of its own after it. The entry it's in.
    *
-   * @param {object} group the entry tab `afterId` is in
-   * @param {object} pane its pane there
-   * @param {object} t
+   * @param {MosaicGroup} group the entry tab `afterId` is in
+   * @param {Pane} pane its pane there
+   * @param {MosaicTab} t
    * @param {string} afterId
-   * @returns {object}
+   * @returns {MosaicGroup}
    */
   tabBeside(group, pane, t, afterId) {
     if (!group.layout.isSplit) return this.addGroup(t.id, group.id);
@@ -332,7 +337,7 @@ export const part = {
    * new tabs', newTabSandbox); where there's no room for another pane, a
    * tab of its own in that one.
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @param {string} url
    * @param {string} side
    * @param {number} [userContextId]
@@ -365,7 +370,7 @@ export const part = {
    *
    * @param {object} options
    * @param {boolean} [options.focus=true]
-   * @returns {Shell|null}
+   * @returns {MosaicShell|null}
    */
   mainShell({ focus = true } = {}) {
     const main = Mosaic.frontShell();

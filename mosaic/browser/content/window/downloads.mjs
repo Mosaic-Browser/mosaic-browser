@@ -56,7 +56,7 @@ export const part = {
    * private tab's (or a Tor tab's) own, in its sandbox; a Firefox private
    * window's, in it; or everyone else's.
    *
-   * @param {object|null} [tab=this.focusedTab()]
+   * @param {MosaicTab|null} [tab=this.focusedTab()]
    * @returns {number} 0: everyone else's
    */
   downloadsScope(tab = this.focusedTab()) {
@@ -68,10 +68,10 @@ export const part = {
    * in front; a pane's, for its `tab`) opens the latest under it, lined up
    * with its right edge. It stays open as they come.
    *
-   * @param {object} view the view the button's in
+   * @param {UiView} view the view the button's in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in its view
-   * @param {object|null} [tab=this.focusedTab()]
+   * @param {MosaicTab|null} [tab=this.focusedTab()]
    */
   async openDownloads(view, rect, tab = this.focusedTab()) {
     if (!isRect(rect)) return;
@@ -252,10 +252,10 @@ export const part = {
    * Right-clicking the downloads button (for `tab`, as openDownloads):
    * whether it's always there.
    *
-   * @param {object} view the view the button's in
+   * @param {UiView} view the view the button's in
    * @param {{ x: number, y: number, width: number, height: number }} rect the
    *   button's, in its view
-   * @param {object|null} [tab=this.focusedTab()]
+   * @param {MosaicTab|null} [tab=this.focusedTab()]
    */
   openDownloadsButtonMenu(view, rect, tab = this.focusedTab()) {
     if (!isRect(rect)) return;

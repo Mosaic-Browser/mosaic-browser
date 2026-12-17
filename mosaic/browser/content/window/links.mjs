@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Links from other apps (an email's, a chat's: Windows hands them to the
@@ -24,10 +25,13 @@ const ASK_RETRY = 250; // ms: a question put away by something else looked at ag
 // Nothing else (chrome:, about:, resource:, javascript:, data:), which would
 // open with the browser's own authority; Firefox refuses chrome: here too.
 const OTHER_LINKS = /^(file|mailto):/i;
+/** @type {Record<string, string>} by place */
 const ICONS = { normal: "new-tab", sandbox: "sandbox", private: "private", tor: "tor" };
 
 /**
  * The Shell's part for links from other apps.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -60,7 +64,7 @@ export const part = {
    * @param {boolean} [options.background=false] behind the tab in front
    * @param {boolean} [options.ours=false] opened by us even in a normal tab (one
    *   the browser started for: Firefox's way has passed)
-   * @returns {object|null|undefined} the tab it's in
+   * @returns {MosaicTab|null|undefined} the tab it's in
    */
   openExternalLink(url, { background = false, ours = false } = {}) {
     if (!/^https?:/i.test(String(url))) return ours ? this.openLinkIn(url, "normal", { background }) : undefined;
@@ -108,7 +112,7 @@ export const part = {
    * @param {string} place 'normal', 'sandbox', 'private' or 'tor'
    * @param {object} [options]
    * @param {boolean} [options.background=false]
-   * @returns {object|undefined} the tab
+   * @returns {MosaicTab|undefined} the tab
    */
   openLinkIn(url, place, { background = false } = {}) {
     if (this.window.closed) return undefined;
@@ -185,7 +189,7 @@ export const part = {
    *
    * @param {object} model as ask's
    * @param {string} about as ask's
-   * @returns {Promise<object|null>} as ask's; null: cancelled, or the window's
+   * @returns {Promise<DialogAnswer|null>} as ask's; null: cancelled, or the window's
    *   closed
    */
   async askTillAnswered(model, about) {
@@ -197,6 +201,7 @@ export const part = {
       if (this.window.closed) return null;
       if (first) this.window.focus();
       const answered = await new Promise((resolve) => {
+        /** @type {AskMenu} */
         const menu = { kind: "ask", about, stays: true, answered: false, resolve: (answer) => resolve({ answer }) };
         menu.onClose = () => menu.answered || resolve(null);
         if (!this.openMenu(menu, { dialog: model }, { x: this.window.innerWidth / 2, y: this.window.innerHeight / 2 }))

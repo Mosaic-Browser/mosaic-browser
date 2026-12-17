@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Zooming pages, per site, by Chrome's steps. Firefox zooms by site already, and keeps it
@@ -9,6 +10,8 @@ import { isRect, withKeyLabels, t, startX } from "./common.mjs";
 /**
  * Zoom's part of a window's Shell: its methods, added to the Shell's own
  * (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -24,11 +27,16 @@ export const part = {
     const FullZoom = this.window.FullZoom;
     if (!FullZoom || FullZoom.pbIsolated) return;
     FullZoom.pbIsolated = true;
-    const isolated = (browser) => {
+    const isolated = (/** @type {FirefoxBrowser} */ browser) => {
       const tab = browser && this.tabOf(this.gBrowser.getTabForBrowser(browser));
       return Boolean(tab && this.sandboxOf(tab));
     };
     const { _applyPrefToZoom: apply, _applyZoomToPref: save, _removePref: remove } = FullZoom;
+    /**
+     * @param {number|undefined} value
+     * @param {FirefoxBrowser} browser
+     * @param {() => void} [callback]
+     */
     FullZoom._applyPrefToZoom = function (value, browser, callback) {
       if (isolated(browser)) {
         if (browser.tabHasCustomZoom) return this._executeSoon(callback);
@@ -36,6 +44,7 @@ export const part = {
       }
       return apply.call(this, value, browser, callback);
     };
+    /** @param {FirefoxBrowser} browser */
     FullZoom._applyZoomToPref = function (browser) {
       if (isolated(browser)) {
         browser.tabHasCustomZoom = true;
@@ -43,6 +52,7 @@ export const part = {
       }
       return save.call(this, browser);
     };
+    /** @param {FirefoxBrowser} browser */
     FullZoom._removePref = function (browser) {
       if (isolated(browser)) {
         browser.tabHasCustomZoom = false;
@@ -56,7 +66,7 @@ export const part = {
    * Zooming the page in `tab` (Ctrl + = / -, Ctrl+wheel, the zoom chip).
    * (Firefox's own zoom, handed the tab's browser: the tab needn't be the one selected.)
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @param {number} step more than 0: in a step; otherwise out a step
    */
   zoomBy(tab, step) {
@@ -69,7 +79,7 @@ export const part = {
    * The page in `tab` zoomed to `factor` (1: back to 100%, what's kept for its
    * site forgotten, as Firefox's reset does).
    *
-   * @param {object|null} tab
+   * @param {MosaicTab|null} tab
    * @param {number} factor 1.5: 150%
    */
   zoomTo(tab, factor) {
@@ -97,8 +107,8 @@ export const part = {
    * one): the window's state sent (the address bar's chip), and the zoom menu,
    * if it's open, shown as `tab`'s zoom now is.
    *
-   * @param {object} tab
-   * @param {*} done a promise, or nothing
+   * @param {MosaicTab} tab
+   * @param {*} [done] a promise, or nothing
    */
   afterZoom(tab, done) {
     Promise.resolve(done).finally(() =>
@@ -113,7 +123,7 @@ export const part = {
   /**
    * The zoom of the page in `tab`, in percent (100 if it can't be told).
    *
-   * @param {object} tab
+   * @param {MosaicTab} tab
    * @returns {number}
    */
   zoomOf(tab) {
@@ -128,8 +138,8 @@ export const part = {
    * The address bar's zoom chip (there while a page isn't at 100%): zoom in
    * and out, and back to 100%. It stays open as the zoom changes.
    *
-   * @param {object} view the view the address bar is in (UiView)
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
+   * @param {UiView} view the view the address bar is in
+   * @param {Rect} rect the
    *   chip's, in that view
    */
   openZoomMenu(view, rect) {
@@ -144,8 +154,8 @@ export const part = {
    * The zoom menu for `tab`, as ui/menu.js draws it: its zoom now, zoom in,
    * zoom out, and back to 100% (off at 100%).
    *
-   * @param {object} tab
-   * @returns {{ items: Array }}
+   * @param {MosaicTab} tab
+   * @returns {{ items: (MenuItem|string)[] }}
    */
   zoomMenuModel(tab) {
     const percent = this.zoomOf(tab);
