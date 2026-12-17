@@ -9,7 +9,7 @@
 // Links that go through a tracker on their way to somewhere else, and where
 // the somewhere else is.
 const DEBOUNCE = [
-  { host: /^(www\.)?google\.[a-z.]+$/, path: "/url", params: ["q", "url"] },
+  { host: /^(www\.)?google\.(com|cat|[a-z]{2}|com?\.[a-z]{2})$/, path: "/url", params: ["q", "url"] },
   { host: /^(www\.)?youtube\.com$/, path: "/redirect", params: ["q"] },
   { host: /^(l|lm)\.facebook\.com$/, path: "/l.php", params: ["u"] },
   { host: /^l\.messenger\.com$/, path: "/l.php", params: ["u"] },
