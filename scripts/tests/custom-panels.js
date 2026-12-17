@@ -128,6 +128,32 @@ module.exports = [
      }`,
   ],
   [
+    'custom panels: one asked for while it’s stopping (saved, the sidebar showing it) starts once it has, its extension in place',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const { Panels } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Panels.sys.mjs');
+     const made = await Mosaic.settings.act(s, 'panel-save', { title: 'Slow', icon: 'S', html: '<p>s</p>', css: '', js: '', keepRunning: false });
+     expect(made?.id, 'not made: ' + JSON.stringify(made));
+     const id = made.id;
+     try {
+       for (const slow of [0, 20, 60, 120]) {
+         const old = await Panels.run(id);
+         const shutdown = old.shutdown;
+         old.shutdown = async (...args) => {
+           await wait(slow);
+           return shutdown.apply(old, args);
+         };
+         const stopped = Panels.stop(id);
+         const extension = await Panels.run(id);
+         await stopped;
+         await wait(100);
+         const policy = WebExtensionPolicy.getByID('panel-' + id + '@panels.mosaic');
+         expect(extension !== old && policy?.active && policy.extension === extension, 'its extension not in place, the old one ' + slow + ' ms to stop: ' + (policy ? 'another’s' : 'none'));
+       }
+     } finally {
+       await Mosaic.settings.act(s, 'panel-delete', { id }).catch(() => {});
+     }`,
+  ],
+  [
     'custom panels’ API: mosaic.openTab opens a tab; mosaic.currentPage is refused until it may read the page you’re on, then has its address, title and text; not a private tab’s',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const act = (type, arg) => Mosaic.settings.act(s, type, arg);
