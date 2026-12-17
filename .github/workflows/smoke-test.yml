@@ -1,8 +1,15 @@
 # The smoke test (npm test: BUILDING.md, The smoke test) on one of GitHub's
 # Windows computers, for a pull request that changes the browser or what
-# builds and tests it (the paths below), and by hand (Actions > Smoke test >
-# Run workflow, or `gh workflow run smoke-test.yml`). A quarter of an hour.
+# builds and tests it (the paths below), for such a change once it's on main,
+# and by hand (Actions > Smoke test > Run workflow, or
+# `gh workflow run smoke-test.yml`). A quarter of an hour.
 # No merge waits for it: `checks` (checks.yml) is the one that's required.
+#
+# The test is run as npm run coverage runs it, so each run says how much of
+# our code the checks ran, and a pull request's how much of what it changes
+# (npm run coverage:pr), beside main's: main's last run that passed is kept
+# for that (a cache, which a pull request's run may read). It's said on the
+# run's page, and in a comment on the pull request.
 #
 # A pull request from someone who isn't a member here runs nothing until a
 # maintainer approves the run (the repository's Actions settings), this
@@ -37,12 +44,15 @@ on:
         required: false
         default: ""
   pull_request:
-    paths:
+    paths: &paths
       - mosaic/**
       - scripts/**
       - package.json
       - package-lock.json
       - .github/workflows/smoke-test.yml
+  push:
+    branches: [main]
+    paths: *paths
 
 permissions:
   contents: read
@@ -56,6 +66,8 @@ jobs:
   smoke-test:
     runs-on: windows-latest
     timeout-minutes: 90
+    outputs:
+      coverage: ${{ steps.coverage.outputs.report }}
     defaults:
       run:
         shell: bash
@@ -66,7 +78,11 @@ jobs:
       MOZILLABUILD_SHA256: 8ef5b3d2087e4867dc75bf19f5e62f12e917f518239415723cc70896b6f1e3d8
     steps:
       # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0, v6.1.0, v7.0.2.)
+      # (Two commits deep: for a pull request, what's checked out is it merged
+      # into main, and the commit before that is main, which it's compared with.)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
 
       # (For the run's page: who may read this folder, and so the test's
       # profile. Users, here, where a developer's own folder has only them.)
@@ -149,12 +165,13 @@ jobs:
       # browser's own output is kept, for a check that's not ok here and ok
       # on a developer's computer.)
       - name: The smoke test, headless
+        id: test
         env:
           MOZ_HEADLESS: 1
           FEATURE: ${{ inputs.feature }}
         run: |
           mkdir -p artifacts
-          npm test -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
+          npm run coverage -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
 
       # (On the run's page, and from a pull request's Checks tab.)
       - name: How it went
@@ -173,6 +190,38 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: main's coverage, to compare with
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: artifacts/coverage-main
+          key: coverage-main-${{ github.event.pull_request.base.sha }}
+          restore-keys: coverage-main-
+
+      # (Handed on as this job's output, for the comment. Made even where a
+      # check wasn't ok, and said so in it.)
+      - name: Coverage
+        id: coverage
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          if [ ! -f artifacts/coverage/summary.json ]; then echo "No coverage recorded."; exit 0; fi
+          npm run -s coverage:pr -- --since HEAD~1 --main artifacts/coverage-main/summary.json > artifacts/coverage.md
+          cat artifacts/coverage.md >> "$GITHUB_STEP_SUMMARY"
+          end="end-$RANDOM$RANDOM$RANDOM"
+          { echo "report<<$end"; cat artifacts/coverage.md; echo "$end"; } >> "$GITHUB_OUTPUT"
+
+      - name: Coverage, kept to compare with
+        id: main
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          mkdir -p artifacts/coverage-main
+          cp artifacts/coverage/summary.json artifacts/coverage-main/
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: ${{ steps.main.outcome == 'success' }}
+        with:
+          path: artifacts/coverage-main
+          key: coverage-main-${{ github.sha }}
+
       - name: The test's whole output, to download
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -181,4 +230,28 @@ jobs:
           path: |
             artifacts/smoke-test.log
             artifacts/browser.log
+            artifacts/coverage/lcov.info
+            artifacts/coverage/never-ran.txt
           retention-days: 14
+
+  # The coverage, in a comment on the pull request: one, written over by each
+  # run. A job of its own, as it's the only thing here that may write: it runs
+  # none of the pull request's code, only puts up the text the job above made.
+  # (A fork's pull request can't be given that; its coverage is on the run's page.)
+  coverage-comment:
+    needs: smoke-test
+    if: >-
+      ${{ !cancelled() && needs.smoke-test.outputs.coverage != ''
+      && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Coverage, on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          REPORT: ${{ needs.smoke-test.outputs.coverage }}
+        run: printf '%s\n' "$REPORT" | gh pr comment "$NUMBER" --edit-last --create-if-none --body-file -

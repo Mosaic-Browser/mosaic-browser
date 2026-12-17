@@ -25,6 +25,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "coverage": "node scripts/coverage.js",
+    "coverage:pr": "node scripts/coverage-pr.js",
     "vendor": "node scripts/vendor.js",
     "drive": "node scripts/drive.js",
     "pages": "node scripts/pages.js",

@@ -34,9 +34,12 @@
  * Printed: how much ran, in all and by folder, the files never loaded,
  * those with the most that never ran, and any that one process had two of
  * (a module imported by two addresses). Written to artifacts/coverage/:
- * never-ran.txt (every function that never ran, by file) and lcov.info
- * (each line's count, in LCOV's format, for an editor to show). The exit
- * code is the test's.
+ * never-ran.txt (every function that never ran, by file), lcov.info (each
+ * line's count, in LCOV's format, for an editor to show) and summary.json
+ * (the totals). The exit code is the test's.
+ *
+ * What a run says of one change, for its pull request: npm run coverage:pr
+ * (scripts/coverage-pr.js), from lcov.info and summary.json.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -383,7 +386,7 @@ function share(part, whole) {
 
 /**
  * The report, of what's in artifacts/coverage/raw/: printed, and
- * never-ran.txt and lcov.info written beside it.
+ * never-ran.txt, lcov.info and summary.json written beside it.
  *
  * @returns {boolean} whether there was anything to report
  */
@@ -492,6 +495,11 @@ function report() {
     );
   }
   fs.writeFileSync(path.join(OUT, 'lcov.info'), `${lcov.join('\n')}\n`);
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+  fs.writeFileSync(
+    path.join(OUT, 'summary.json'),
+    `${JSON.stringify({ commit: head.stdout?.trim() ?? '', ok: run.ok ?? false, args: run.args, ...total(measured) }, null, 2)}\n`,
+  );
   return true;
 }
 
@@ -511,9 +519,12 @@ function main() {
         stdio: 'inherit',
         env: { ...process.env, JS_CODE_COVERAGE_OUTPUT_DIR: RAW },
       }).status ?? 1;
+    fs.writeFileSync(path.join(OUT, 'run.json'), JSON.stringify({ args, ok: status === 0 }));
   }
   if (!report()) status ||= 1;
   process.exitCode = status;
 }
 
-main();
+module.exports = { CONTENT, OUT, readOurs };
+
+if (require.main === module) main();
