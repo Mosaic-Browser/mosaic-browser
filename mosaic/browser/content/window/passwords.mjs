@@ -15,6 +15,8 @@ import { Mosaic, PASSWORDS_URL, isPage, t, startX } from "./common.mjs";
 
 const { Vault, VaultError } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Vault.sys.mjs");
 const { Autofill } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Autofill.sys.mjs");
+const { Sync } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Sync.sys.mjs");
+const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
 
 const { Strength } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Strength.sys.mjs");
 
@@ -751,6 +753,15 @@ export const part = {
       case "change-password":
         if (!(await this.askToChangePrimaryPassword())) return null;
         return Vault.recoveryDropped ? t("passwords-changed-recovery-dropped") : t("passwords-changed");
+      case "sync-start":
+        return this.startSync();
+      case "sync-code":
+        return this.showSyncCode();
+      case "sync-stop":
+        return this.stopSync();
+      case "sync-now":
+        await Sync.run({ all: true });
+        return Sync.state().problem ?? t("passwords-sync-done");
       case "back-up":
         return this.backUpPasswords();
       case "restore":
@@ -1249,6 +1260,134 @@ export const part = {
       },
     );
     Mosaic.passwords.changed();
+  },
+
+  // ---- Sync ----
+
+  /**
+   * Sync turned on, through a folder the user picks: one no computer syncs
+   * through yet starts it, with a new code for the page to show this once
+   * ({ code }); one that others sync through is joined, their code asked.
+   * The primary password's asked either way (Sync.start, Sync.join check
+   * it): everything in the vault goes to the folder. What came of it
+   * otherwise.
+   *
+   * @param {string|null} [through=null] the folder, picked already (the
+   *   checks': Windows' picker can't be answered by them)
+   * @returns {Promise<{ code: string }|string|null>} null if it was given up
+   */
+  async startSync(through = null) {
+    const picked = through
+      ? { path: through }
+      : await Settings.pickFolderOrShare(this.window, t("passwords-sync-picker"));
+    if (!picked) return null;
+    // (One on another computer, by its name there: Firefox won't open it.)
+    if (!picked.path) return t("passwords-sync-share");
+    if (!(await Mosaic.passwords.ready({ ask: "save" }))) return null;
+    const folder = picked.path;
+    let inUse;
+    try {
+      inUse = await Sync.inUse(folder);
+    } catch (error) {
+      if (error instanceof VaultError) return error.message;
+      console.error("Mosaic Browser: sync, turned on", error);
+      return t("passwords-try-again");
+    }
+    if (!inUse) {
+      let code = null;
+      await this.askUntil(
+        {
+          title: t("passwords-sync-start-title"),
+          text: t("passwords-sync-start-text", { folder }),
+          fields: [{ id: "password", type: "password", label: t("passwords-primary-password") }],
+          buttons: [
+            { id: "start", label: t("passwords-sync-start"), primary: true },
+            { id: "cancel", label: t("passwords-cancel") },
+          ],
+        },
+        "sync-start",
+        async ({ fields }) => {
+          if (!fields.password) return t("passwords-type-primary");
+          code = await Sync.start(folder, String(fields.password));
+          return "";
+        },
+      );
+      return code ? { code } : null;
+    }
+    const joined = await this.askUntil(
+      {
+        title: t("passwords-sync-join-title"),
+        text: t("passwords-sync-join-text"),
+        fields: [
+          { id: "code", label: t("passwords-sync-code") },
+          { id: "password", type: "password", label: t("passwords-primary-password") },
+        ],
+        buttons: [
+          { id: "join", label: t("passwords-sync-join"), primary: true },
+          { id: "cancel", label: t("passwords-cancel") },
+        ],
+      },
+      "sync-join",
+      async ({ fields }) => {
+        const code = String(fields.code ?? "").trim();
+        if (!code) return t("passwords-sync-type-code");
+        if (!fields.password) return t("passwords-type-primary");
+        await Sync.join(folder, code, String(fields.password));
+        return "";
+      },
+    );
+    return joined ? t("passwords-sync-joined") : null;
+  },
+
+  /**
+   * The sync code, for the page to show ({ code }), to type on another
+   * computer: the primary password's asked first.
+   *
+   * @returns {Promise<{ code: string }|null>}
+   */
+  async showSyncCode() {
+    let code = null;
+    await this.askUntil(
+      {
+        title: t("passwords-sync-code-title"),
+        text: t("passwords-sync-code-text"),
+        fields: [{ id: "password", type: "password", label: t("passwords-primary-password") }],
+        buttons: [
+          { id: "show", label: t("passwords-sync-show-code"), primary: true },
+          { id: "cancel", label: t("passwords-cancel") },
+        ],
+      },
+      "sync-code",
+      async ({ fields }) => {
+        if (!fields.password) return t("passwords-type-primary");
+        code = await Sync.code(String(fields.password));
+        return "";
+      },
+    );
+    return code ? { code } : null;
+  },
+
+  /**
+   * Sync turned off on this computer, asked first. What came of it.
+   *
+   * @returns {Promise<string|null>} a sentence; null if it wasn't
+   */
+  async stopSync() {
+    const answer = await this.ask(
+      {
+        title: t("passwords-sync-stop-title"),
+        text: t("passwords-sync-stop-text"),
+        buttons: [
+          { id: "stop", label: t("passwords-sync-stop"), primary: true },
+          { id: "cancel", label: t("passwords-cancel") },
+        ],
+      },
+      "sync-stop",
+    );
+    this.focusPage();
+    if (answer?.choice !== "stop") return null;
+    await Sync.stop();
+    return t("passwords-sync-stopped");
   },
 
   /**

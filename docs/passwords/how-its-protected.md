@@ -1,5 +1,5 @@
 ---
-description: How Mosaic Browser's vault is encrypted - Argon2id and AES-256-GCM, what's in the file, how Windows Hello and the recovery key open it, what stays encrypted in memory, and its limits.
+description: How Mosaic Browser's vault is encrypted - Argon2id and AES-256-GCM, what's in the file, how Windows Hello and the recovery key open it, what stays encrypted in memory, how sync's files are encrypted, and its limits.
 ---
 
 # How it's protected
@@ -128,6 +128,22 @@ Soon after the browser starts, and every ten minutes, it checks that Firefox's s
 
 That's why exporting asks for your primary password every time.
 
+## Sync
+
+[Sync](/passwords/sync), if you turn it on, writes one file for each of your computers into a folder you choose.
+
+- **The sync code** is 160 random bits, shown as 32 letters and digits. The key that encrypts the files is made from it (HKDF). It's too long to guess, so nothing needs stretching.
+- **Each record is encrypted on its own**, as in the vault: AES-256-GCM, a fresh nonce each time, its name bound in, its length padded, under a name that's a keyed hash of its id.
+- **The code is kept inside each computer's vault**, so nothing on disk outside the vault reads the folder, and sync runs only while the vault is unlocked.
+- **A record travels opened, and is sealed again on arrival.** What's sealed inside a record with one vault's keys (a username, a password, a card's number) is opened, encrypted by the sync key alone, and sealed with the other vault's own keys as it arrives.
+- **Turning it on, joining, and showing the code each ask for your primary password**, even with the vault unlocked: all three hand out everything in it.
+
+| Someone with | Can |
+|---|---|
+| **The folder, without the code** | See how many computers sync, when each last wrote, and roughly how many records there are. Delete or hold back files. Not read or change a record. |
+| **The folder, and an old copy of it** | Put old files back. Nothing is lost by that: an older version of a record never replaces a newer one, and a deleted record stays deleted. |
+| **The code and the folder** | Read everything in it, and write records your computers will take |
+
 ## What it doesn't protect against
 
 No password manager protects against everything. To be plain about the limits:
@@ -136,6 +152,7 @@ No password manager protects against everything. To be plain about the limits:
 - **What's decrypted isn't wiped.** Once used, it's let go of for the browser's memory manager to reclaim. JavaScript, which the browser is written in, can't overwrite it. With "Always ask", a memory clean-up follows each use.
 - **Not everything is sealed in memory.** The Passwords page decrypts every password for a moment to tell which are weak. Addresses, and cards' names and expiry dates, are plain in memory while unlocked.
 - **A weak primary password** on a stolen file. That's why weak ones are refused.
+- **Someone who gets your sync code and your sync folder.** They can read what's synced. See [A computer you no longer use](/passwords/sync#a-computer-you-no-longer-use).
 - **A site that's a convincing fake.** The vault fills a sign-in only on the site it was saved for, which is itself a good check: if your sign-in isn't offered on a page that looks like your bank's, look at the address. But a password you type or paste yourself goes wherever you put it.
 - **A password you fill into a site** is that site's from then on.
 

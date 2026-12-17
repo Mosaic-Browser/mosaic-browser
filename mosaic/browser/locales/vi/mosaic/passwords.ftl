@@ -176,6 +176,52 @@ passwords-recovery-dropped = Mật khẩu chính của bạn đã thay đổi, n
 passwords-recovery-has = Bạn đã có một khóa: khóa này mở khóa mật khẩu của bạn nếu bạn quên mật khẩu chính. Việc tạo khóa mới, hoặc gỡ bỏ khóa, sẽ cần mật khẩu chính và mã hóa lại mật khẩu của bạn bằng một khóa mới, nên khóa cũ sẽ ngừng hoạt động ở mọi nơi.
 passwords-recovery-none = Nếu không có khóa khôi phục, quên mật khẩu chính đồng nghĩa với mất toàn bộ mật khẩu.
 passwords-settings-primary-about = Thứ dùng để mã hóa mật khẩu của bạn. Thay đổi nó sẽ mã hóa lại mật khẩu bằng một khóa mới: mật khẩu cũ không còn mở được chúng nữa, chỉ mở được bản sao cũ của tệp mật khẩu, đúng như lúc đó.
+passwords-sync = Đồng bộ hóa
+passwords-sync-off-label = Đồng bộ với các máy tính khác của bạn
+passwords-sync-off-about = Giữ cho mật khẩu, mã xác thực hai bước, địa chỉ và thẻ của bạn giống nhau trên mọi máy tính, thông qua một thư mục bạn chọn (chẳng hạn thư mục mà ổ đĩa đám mây của bạn lưu trên cả hai máy). Chúng được mã hóa trong thư mục đó. Không cần tài khoản, và không có gì đi qua chúng tôi.
+passwords-sync-choose-folder = Chọn thư mục
+passwords-sync-on-label = Đang đồng bộ
+passwords-sync-last =
+    { $count ->
+        [0] Đồng bộ lần cuối lúc { $time }. Chưa có máy tính nào khác tham gia.
+       *[other] Đồng bộ lần cuối lúc { $time }, với { $count } máy tính khác.
+    }
+passwords-sync-not-yet = Chưa đồng bộ.
+passwords-sync-now = Đồng bộ ngay
+passwords-sync-done = Đã đồng bộ.
+passwords-sync-code = Mã đồng bộ
+passwords-sync-code-about = Để thêm một máy tính khác, hãy chọn cùng thư mục này trên máy đó và nhập mã này.
+passwords-sync-show-code = Hiện mã
+passwords-sync-code-shown = Mã đồng bộ của bạn
+passwords-sync-code-shown-about = Nhập mã này trên máy tính kia của bạn, một lần duy nhất: trên trang Mật khẩu của máy đó, trong mục Đồng bộ hóa, hãy chọn cùng thư mục này. Bất kỳ ai có mã này và thư mục đều đọc được mật khẩu của bạn, vì vậy hãy giữ mã an toàn như khóa khôi phục.
+passwords-sync-code-copied = Đã sao chép mã đồng bộ. Mã sẽ bị xóa khỏi bảng tạm sau một phút.
+passwords-sync-stop-label = Dừng đồng bộ trên máy tính này
+passwords-sync-stop-about = Mật khẩu của bạn vẫn ở lại đây, và các máy tính khác của bạn vẫn giữ mật khẩu của chúng.
+passwords-sync-stop = Dừng đồng bộ
+passwords-sync-stopped = Đã tắt đồng bộ hóa trên máy tính này.
+passwords-sync-picker = Thư mục dùng để đồng bộ
+passwords-sync-share = Thư mục đó nằm trên một máy tính khác. Trước tiên hãy gán ký tự ổ đĩa cho nó trong Windows, rồi chọn nó theo ký tự đó.
+passwords-sync-start-title = Đồng bộ qua thư mục này?
+passwords-sync-start-text = Mật khẩu, mã xác thực hai bước, địa chỉ và thẻ của bạn sẽ được đưa vào { $folder }, ở dạng đã mã hóa. Nhập mật khẩu chính để tiếp tục.
+passwords-sync-start = Bắt đầu đồng bộ
+passwords-sync-join-title = Tham gia cùng các máy tính đang đồng bộ ở đây?
+passwords-sync-join-text = Một máy tính khác đã đồng bộ qua thư mục này. Hãy nhập mã đồng bộ của máy đó, như trang Mật khẩu của nó hiển thị trong mục Đồng bộ hóa, và mật khẩu chính của bạn tại đây.
+passwords-sync-join = Tham gia
+passwords-sync-type-code = Nhập mã đồng bộ.
+passwords-sync-joined = Máy tính này giờ đã đồng bộ với các máy khác.
+passwords-sync-code-title = Hiện mã đồng bộ?
+passwords-sync-code-text = Bất kỳ ai có mã này và thư mục đều đọc được mật khẩu của bạn. Nhập mật khẩu chính để tiếp tục.
+passwords-sync-stop-title = Dừng đồng bộ trên máy tính này?
+passwords-sync-stop-text = Mật khẩu của bạn vẫn ở lại đây. Các máy tính khác của bạn vẫn giữ mật khẩu của chúng, và tiếp tục đồng bộ với nhau. Tệp của máy tính này sẽ được gỡ khỏi thư mục.
+passwords-sync-problem-folder = Không thể truy cập thư mục đồng bộ.
+passwords-sync-problem-file = Không đọc được một tệp trong thư mục đồng bộ. Tệp sẽ được đọc lại khi nó thay đổi.
+passwords-sync-problem-code = Một tệp trong thư mục đồng bộ được tạo bằng mã đồng bộ khác, nên không được đọc.
+passwords-sync-problem-newer = Một máy tính khác có phiên bản { -brand-name } mới hơn. Hãy cập nhật trình duyệt trên máy này để đồng bộ với máy đó.
+passwords-sync-problem-write = Không ghi được tệp của máy tính này vào thư mục đồng bộ.
+passwords-sync-in-use = Đã có máy tính khác đồng bộ qua thư mục đó.
+passwords-sync-not-code = Đó không phải là mã đồng bộ: mã gồm 32 chữ cái và chữ số.
+passwords-sync-wrong-code = Đó không phải là mã đồng bộ của thư mục này.
+passwords-sync-off = Đồng bộ hóa đang tắt.
 
 passwords-settings-files = Sao lưu và nhập
 passwords-back-up = Sao lưu

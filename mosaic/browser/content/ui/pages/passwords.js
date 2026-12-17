@@ -73,6 +73,7 @@ let live = null; // the opened row's two-factor code: { guid, code, until (ms), 
 let liveTimer = null;
 let adding = null; // the one being added, as it's typed: { origin, username, password, shown, problem }
 let recoveryCode = null; // a recovery key just made: shown once
+let syncCode = null; // the sync code, just made or asked for: shown till Done
 let scrollTo = null; // the row to bring into sight once it's drawn
 let refreshing = 0;
 let refreshTimer = null;
@@ -140,6 +141,7 @@ async function refresh() {
     draft = null;
     adding = null;
     recoveryCode = null;
+    syncCode = null;
     record = null;
   } else if (openGuid && !logins.some((l) => l.guid === openGuid)) {
     openGuid = null;
@@ -1454,6 +1456,11 @@ function renderSettings() {
     cards.push(security);
   }
 
+  if (unlocked) {
+    cards.push(element('h3', 'card-title', t('passwords-sync')));
+    cards.push(syncCard());
+  }
+
   if (vault !== 'unreadable') {
     cards.push(element('h3', 'card-title', t('passwords-settings-files')));
     const files = element('div', 'card');
@@ -1505,6 +1512,93 @@ function renderSettings() {
     cards.push(clearing);
   }
   keepFocus($('settings-cards'), () => $('settings-cards').replaceChildren(...cards));
+}
+
+/**
+ * Sync's card (the vault unlocked): off, what it is and the way to turn it on
+ * (a folder picked: a new code shown, or another computer's asked); on, its
+ * folder, when it last ran and with how many other computers, what's wrong if
+ * anything, and syncing now, the code shown again, turning it off.
+ *
+ * @returns {HTMLElement}
+ */
+function syncCard() {
+  const card = element('div', 'card');
+  const sync = state.sync ?? {};
+  const say = async (type) => {
+    const said = await actSaying(type);
+    if (said?.code) syncCode = said.code;
+    else if (said) status(said);
+    refresh();
+  };
+  if (syncCode) {
+    const shown = element('div', 'row shown-once');
+    const text = element('div', 'text');
+    text.append(
+      element('div', 'label', t('passwords-sync-code-shown')),
+      element('div', 'code', syncCode),
+      element('div', 'about', t('passwords-sync-code-shown-about')),
+    );
+    const buttons = element('div', 'buttons');
+    buttons.append(
+      button(t('passwords-copy'), async () => {
+        await passwords.act('copy-secret', syncCode);
+        status(t('passwords-sync-code-copied'));
+      }),
+      button(
+        t('passwords-done'),
+        () => {
+          syncCode = null;
+          render();
+        },
+        'button primary',
+      ),
+    );
+    shown.append(text, buttons);
+    card.append(shown);
+  }
+  if (!sync.on) {
+    card.append(
+      row(
+        t('passwords-sync-off-label'),
+        t('passwords-sync-off-about'),
+        button(t('passwords-sync-choose-folder'), () => say('sync-start')),
+      ),
+    );
+    return card;
+  }
+  const when = sync.last
+    ? t('passwords-sync-last', {
+        time: new Date(sync.last).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+        count: sync.others,
+      })
+    : t('passwords-sync-not-yet');
+  const onRow = row(
+    t('passwords-sync-on-label'),
+    sync.problem ?? when,
+    button(t('passwords-sync-now'), () => say('sync-now')),
+  );
+  if (sync.problem) onRow.querySelector('.about').classList.add('warning');
+  const folder = element('div', 'about', sync.folder);
+  folder.dir = 'ltr';
+  onRow.querySelector('.text').append(folder);
+  card.append(onRow);
+  if (!syncCode)
+    card.append(
+      row(
+        t('passwords-sync-code'),
+        t('passwords-sync-code-about'),
+        button(t('passwords-sync-show-code'), () => say('sync-code')),
+      ),
+    );
+  card.append(
+    row(
+      t('passwords-sync-stop-label'),
+      t('passwords-sync-stop-about'),
+      button(t('passwords-sync-stop'), () => say('sync-stop'), 'button danger'),
+    ),
+  );
+  return card;
 }
 
 /**

@@ -29,7 +29,7 @@ Nothing else has to be installed first. Tor (for private tabs with Tor) and Tran
 | Second account on a site | Containers, with an extension | [Sandboxes](/privacy/sandboxes) built in, from a tab's right-click menu |
 | Tor | Not included | [Private tabs with Tor](/privacy/tor), Tor shipped with the browser |
 | Ad blocking | An extension you add | [Shields](/privacy/shields) built in, with uBlock Origin's lists |
-| Passwords | Firefox's own store, with sync | An [encrypted vault](/passwords/) on this computer only |
+| Passwords | Firefox's own store, with sync through a Mozilla account | An [encrypted vault](/passwords/) on this computer, [synced](/passwords/sync) to your other computers through a folder you choose, if you like |
 | Telemetry, studies, accounts | On, or offered | [None](/privacy/what-is-sent) |
 | Torrents | Not included | [Among the downloads](/browsing/torrents) |
 

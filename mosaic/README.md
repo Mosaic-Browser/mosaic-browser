@@ -491,6 +491,21 @@ A browser built for heavy multitasking, and for security, on Firefox:
   an https sign-in's on an http page. Kept through a new primary password
   and a backup restored; not in a CSV export (other browsers' files have no
   place for it). Taking one off asks first.
+- **Sync between the user's own computers** (`Sync.sys.mjs`,
+  `core/sync-merge.sys.mjs`; the Passwords page > Settings > Sync): what's
+  in the vault (sign-ins with their two-factor keys, addresses, cards) kept
+  the same on each, through a folder the user chooses (a cloud drive's, a
+  mapped network drive, a USB stick). No account and no server: each
+  computer writes one file of its own there (`<its id>.mosaic-sync`) and
+  reads the others', every record in it encrypted on its own with a key a
+  sync code makes (160 random bits, made on the first computer, typed once
+  on each other, kept in the vault alone). So it runs only while the
+  vault's unlocked: as it's unlocked, a moment after a change, every two
+  minutes, and as it locks (`Vault.onLocking`). Which version of a record
+  is kept is by how many times it's been changed, not by either computer's
+  clock; a deleted record stays deleted; the same sign-in saved on each
+  before they were synced is made one. Turning it on, joining and showing
+  the code each ask for the primary password. Off to start with.
 - **The welcome**: a tour of all the browser does, a step at a time
   (Next, Back, the dots, Skip), each with a picture and its keys and
   gestures: what it is, importing, splits, tabs (groups, pinned, at rest),
@@ -809,7 +824,8 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Totp.sys.mjs` | Two-factor codes (TOTP, RFC 6238): a site's setup key, or its otpauth:// link, read (and refused, saying why: a counter-based code, a wrong key); the code it gives now, and for how long. |
 | `Import.sys.mjs` | Importing from another browser on this computer, by Firefox's importers: which there are, and what each has; passwords into the vault, or from a file Chrome exported. |
 | `Autofill.sys.mjs` | Addresses and payment cards: Firefox's autofill storage on our vault, a card's number sealed again and filled only once the user's asked; our questions in place of its panels; what the Passwords page shows and changes; Firefox's own moved in. |
-| `Vault.sys.mjs` | The passwords' vault (`passwords.vault`): its keys (the primary password's, the recovery key's, Windows'), each record encrypted on its own, locking by itself. |
+| `Vault.sys.mjs` | The passwords' vault (`passwords.vault`): its keys (the primary password's, the recovery key's, Windows'), each record encrypted on its own, locking by itself; a record opened to go to another vault, and sealed as one arrives (`portable`, `fromPortable`: Sync's). |
+| `Sync.sys.mjs` | Sync between the user's own computers, through a folder: turned on (a new sync code, or another computer's) and off; a run (what's changed here found by looking, the other computers' files read and merged in, theirs put into Firefox's storages' data, our own file written); the files, each record encrypted on its own with the sync key. The rules of which version is kept are `core/sync-merge.sys.mjs`'s. |
 | `vault-worker.js` | Argon2id, off the main thread. |
 | `ChaCha20.sys.mjs` | ChaCha20, synchronous: a sign-in's username and password sealed inside its record, so they stay encrypted in memory while the vault's unlocked. |
 | `hello-worker.js` | Windows Hello's own key for the vault (Windows' Passport key storage, in the TPM): made, and signing the vault's challenge only once Windows has asked it's the user (js-ctypes, off the main thread). |
@@ -841,7 +857,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Gaming.sys.mjs`, `gaming.worker.js` | Gaming mode: when it's on (a full-screen program in front, a listed game, or by hand) and what the browser yields while it isn't in front (processor, memory, graphics card, network), by its settings; and, in the worker, everything asked of Windows for it (the program in front, each process's use, its priority, efficiency mode, processor cap and memory limit set and put back). |
 | `Decoder.sys.mjs` | Pictures from outside (a site's icon, a search engine's logo, a background picture) decoded only in a sandboxed content process of their own, never in the browser's. |
 | `Confine.sys.mjs`, `confine.worker.js` | `tor.exe` and `transmission-daemon.exe` started confined: a restricted, low-integrity token of the browser's own, the folders each may reach granted to it (off the main thread), and a profile within their reach (one kept outside the user's own folder) made to deny them. |
-| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), and a promise with a time limit (`promises`). |
+| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), a promise with a time limit (`promises`), and how computers' copies of a record become one (`sync-merge`: by count, not by clock). |
 | `vendor/ghostery.sys.mjs` | Ghostery's ad-blocking engine, bundled by the repository's `npm run vendor` (which changes one line of it: a scriptlet's argument, put in as text). Not edited by hand. |
 | `vendor/ghostery-selectors.sys.mjs` | Ghostery's matcher for procedural filters, for pages (a function of the page's window), bundled with it. Not edited by hand. |
 | `vendor/argon2.umd.min.js` | hash-wasm's Argon2 (MIT; its licence beside it), fetched by the repository's `npm run vendor -- argon2`. Not edited by hand. |
@@ -1053,6 +1069,9 @@ All in the profile:
 | Which kinds of address and card fields are saved (their names, not what's in them), so a page knows to offer them while the vault's locked | `mosaic.json` |
 | Sites never offered for saving passwords | Firefox's permission manager |
 | Fingerprints of every site with a sign-in kept (so a site with none doesn't ask to unlock the vault), and of each site and username kept (so one kept already isn't offered again while it's locked) | `sign-in-sites.json`: HMAC-SHA-256, cut to its first 16 bits, under a key Windows seals for this account (DPAPI): no site readable; and short, so that a program that has Windows unseal the key can't read off which sites have sign-ins (many sites share each fingerprint); it can still test a site it guesses, and with few sign-ins kept a match is nearly certain to be one of them. Nothing of a password. (Up to 0.6.1, `password-fingerprints.json`, which kept the saved passwords' fingerprints too, for a warning since taken out: deleted as the browser starts, its sites taken over.) |
+| Sync: its code, this computer's name in it, and what's known of each record (how many times it's been changed, by which computer, a hash of what's in it; deleted ones too) | In the vault: the records `sync` and `sync:entries` |
+| Sync: its folder | `mosaic.json` (`sync.folder`), so it's known while the vault's locked |
+| Sync: this computer's file, and the others' | In the folder the user chose, not the profile: `<16 hex digits>.mosaic-sync`, one for each computer |
 | Whether the profile's had its welcome | the pref `mosaic.welcomed` |
 | Whether its security level's been chosen (or skipped) | the pref `mosaic.securityChosen` |
 | Bookmarks | Firefox's Places |
@@ -1118,6 +1137,38 @@ Passwords page says why (`windowsRotated`).
 Clearing everything deletes Windows Hello's key from Windows too. A backup
 is the file as it is, and restoring one brings back its sign-ins,
 addresses and cards.
+
+### Sync
+
+`Sync.sys.mjs` keeps the vault's sign-ins, addresses and cards the same on
+the user's other computers, through a folder (its header has the whole of
+it). What matters for the rest of the code:
+
+- **Nothing that changes the vault has to tell it.** A run looks (`scan`):
+  a record whose contents' hash isn't what its entry says has been changed
+  here, and is counted one up; one that's gone has been deleted. What
+  changes as a record is used (`timeLastUsed`, `timesUsed`) isn't part of
+  the hash, so a use is never a change.
+- **By count, not by clock** (`core/sync-merge.sys.mjs`: `wins`): the
+  version changed more times is kept. Of two changed as many times, one
+  still there over a deletion, then the later by the clock. A record noted
+  for the first time is as old as it says itself (`timePasswordChanged`,
+  `timeLastModified`), so a computer joining with an old copy doesn't win
+  for having joined last.
+- **A record travels opened** (`Vault.portable`: its fields and a card's
+  number, sealed with this vault's keys, opened), encrypted by the sync key
+  alone, and is sealed with the other vault's keys as it arrives
+  (`Vault.fromPortable`). What a computer keeps of a record for itself
+  (Firefox's number for a sign-in, its own sync's marks) isn't carried.
+- **What arrives goes into the storages' data** (`apply`: Firefox's login
+  and autofill storages, ours on the vault), which write it to the vault as
+  their own; Firefox is told with `passwordmgr-storage-changed`
+  ("mosaic-sync") and `formautofill-storage-changed`.
+- **A file is one computer's**: only it writes it. A vault copied to
+  another computer or profile (its mark, sealed by Windows for this account
+  and profile, doesn't open) takes a new name, so two never write one file.
+- **Its checks** (`scripts/tests/sync.js`) write another computer's file
+  with `Sync.writeFile`, as that computer would.
 
 Soon after the browser starts, and every ten minutes, `Passwords.guard`
 checks that Firefox's login and autofill storage are still ours and that

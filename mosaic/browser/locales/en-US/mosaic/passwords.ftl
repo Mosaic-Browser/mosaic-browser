@@ -258,6 +258,62 @@ passwords-recovery-has = You have one: it unlocks your passwords if you forget y
 passwords-recovery-none = Without one, forgetting your primary password means losing your passwords.
 passwords-settings-primary-about = What your passwords are encrypted with. Changing it seals them under a new key: the old password no longer opens them, only an old copy of their file, as it was then.
 
+## The Passwords page's settings: sync with the user's other computers,
+## through a folder they choose (modules/Sync.sys.mjs), and our questions
+## about it (window/passwords.mjs). "Sync code": 32 letters and digits made
+## on the first computer and typed once on each other one.
+
+passwords-sync = Sync
+passwords-sync-off-label = Sync with your other computers
+passwords-sync-off-about = Keeps your passwords, two-factor codes, addresses and cards the same on each computer, through a folder you choose (one your cloud drive keeps on both, say). They're encrypted in it. There's no account, and nothing goes through us.
+passwords-sync-choose-folder = Choose a folder
+passwords-sync-on-label = Syncing
+# $time: a time of day ("14:05"). $count: how many other computers.
+passwords-sync-last =
+    { $count ->
+        [0] Last synced at { $time }. No other computer has joined yet.
+        [one] Last synced at { $time }, with { $count } other computer.
+       *[other] Last synced at { $time }, with { $count } other computers.
+    }
+passwords-sync-not-yet = Not synced yet.
+passwords-sync-now = Sync now
+passwords-sync-done = Synced.
+passwords-sync-code = Sync code
+passwords-sync-code-about = To add another computer, choose the same folder there and type this code.
+passwords-sync-show-code = Show the code
+# The sync code, just made or asked for, shown till Done is pressed.
+passwords-sync-code-shown = Your sync code
+passwords-sync-code-shown-about = Type it on your other computer, once: on its Passwords page, under Sync, choose the same folder. Anyone who has this code and the folder can read your passwords, so keep it as safe as your recovery key.
+passwords-sync-code-copied = Sync code copied. It comes off the clipboard in a minute.
+passwords-sync-stop-label = Stop syncing on this computer
+passwords-sync-stop-about = Your passwords stay here, and your other computers keep theirs.
+passwords-sync-stop = Stop syncing
+passwords-sync-stopped = Sync is off on this computer.
+passwords-sync-picker = The folder to sync through
+passwords-sync-share = That folder is on another computer. Give it a drive letter in Windows first, then choose it by that letter.
+# $folder: the folder's path.
+passwords-sync-start-title = Sync through this folder?
+passwords-sync-start-text = Your passwords, two-factor codes, addresses and cards go into { $folder }, encrypted. Your primary password, to go on.
+passwords-sync-start = Start syncing
+passwords-sync-join-title = Join the computers syncing here?
+passwords-sync-join-text = Another computer already syncs through this folder. Type its sync code, as its Passwords page shows it under Sync, and your primary password here.
+passwords-sync-join = Join
+passwords-sync-type-code = Type the sync code.
+passwords-sync-joined = This computer syncs with the others now.
+passwords-sync-code-title = Show the sync code?
+passwords-sync-code-text = Anyone who has it and the folder can read your passwords. Your primary password, to go on.
+passwords-sync-stop-title = Stop syncing on this computer?
+passwords-sync-stop-text = Your passwords stay here. Your other computers keep theirs, and go on syncing with each other. This computer's file is taken out of the folder.
+passwords-sync-problem-folder = The sync folder can't be reached.
+passwords-sync-problem-file = A file in the sync folder couldn't be read. It's read again once it changes.
+passwords-sync-problem-code = A file in the sync folder was made with another sync code, so it isn't read.
+passwords-sync-problem-newer = Another computer has a newer { -brand-name }. Update this one to sync with it.
+passwords-sync-problem-write = This computer's file couldn't be written to the sync folder.
+passwords-sync-in-use = Other computers already sync through that folder.
+passwords-sync-not-code = That's not a sync code: it has 32 letters and digits.
+passwords-sync-wrong-code = That's not this folder's sync code.
+passwords-sync-off = Sync is off.
+
 ## The Passwords page's settings: backups, importing, exporting, clearing.
 
 passwords-settings-files = Backups and importing

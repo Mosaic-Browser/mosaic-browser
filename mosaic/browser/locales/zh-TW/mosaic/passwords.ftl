@@ -176,6 +176,52 @@ passwords-recovery-dropped = 您的主控密碼已變更，因此原本的復原
 passwords-recovery-has = 您已有一組復原金鑰：如果忘記主控密碼，可以用它解鎖您的密碼。建立新的金鑰或移除它時，都需要輸入主控密碼，並以新的金鑰重新加密您的密碼，讓舊的復原金鑰在任何地方都失效。
 passwords-recovery-none = 沒有復原金鑰的話，一旦忘記主控密碼，就會失去所有密碼。
 passwords-settings-primary-about = 用來加密您的密碼。變更後會以新的金鑰重新加密：舊密碼將無法再開啟這些密碼，只能開啟當時的舊檔案副本。
+passwords-sync = 同步
+passwords-sync-off-label = 與您的其他電腦同步
+passwords-sync-off-about = 透過您選擇的資料夾（例如雲端硬碟在兩台電腦上都會保留的資料夾），讓每台電腦上的密碼、兩步驟驗證碼、地址與卡片保持一致。這些資料在該資料夾中都經過加密。不需要帳號，也不會有任何資料經過我們。
+passwords-sync-choose-folder = 選擇資料夾
+passwords-sync-on-label = 同步中
+passwords-sync-last =
+    { $count ->
+        [0] 上次同步於 { $time }。尚無其他電腦加入。
+       *[other] 上次於 { $time } 與其他 { $count } 台電腦同步。
+    }
+passwords-sync-not-yet = 尚未同步。
+passwords-sync-now = 立刻同步
+passwords-sync-done = 已同步。
+passwords-sync-code = 同步碼
+passwords-sync-code-about = 若要加入另一台電腦，請在那台電腦上選擇同一個資料夾，並輸入此同步碼。
+passwords-sync-show-code = 顯示同步碼
+passwords-sync-code-shown = 您的同步碼
+passwords-sync-code-shown-about = 請在您的另一台電腦上輸入一次：在該電腦「密碼」頁面的「同步」下，選擇同一個資料夾。任何持有此同步碼與該資料夾的人都能讀取您的密碼，請像保管復原金鑰一樣妥善保管。
+passwords-sync-code-copied = 已複製同步碼。一分鐘後會從剪貼簿移除。
+passwords-sync-stop-label = 在此電腦上停止同步
+passwords-sync-stop-about = 您的密碼會保留在這裡，您的其他電腦也會保留各自的密碼。
+passwords-sync-stop = 停止同步
+passwords-sync-stopped = 此電腦上的同步已關閉。
+passwords-sync-picker = 用來同步的資料夾
+passwords-sync-share = 該資料夾位於另一台電腦上。請先在 Windows 中為它指派磁碟機代號，再透過該代號選擇它。
+passwords-sync-start-title = 要透過此資料夾同步嗎？
+passwords-sync-start-text = 您的密碼、兩步驟驗證碼、地址與卡片會以加密形式存入 { $folder }。請輸入您的主控密碼以繼續。
+passwords-sync-start = 開始同步
+passwords-sync-join-title = 要加入在此同步的電腦嗎？
+passwords-sync-join-text = 已有另一台電腦透過此資料夾同步。請在此輸入它的同步碼（顯示在該電腦「密碼」頁面的「同步」下）以及您的主控密碼。
+passwords-sync-join = 加入
+passwords-sync-type-code = 請輸入同步碼。
+passwords-sync-joined = 此電腦現在已與其他電腦同步。
+passwords-sync-code-title = 要顯示同步碼嗎？
+passwords-sync-code-text = 任何持有同步碼與該資料夾的人都能讀取您的密碼。請輸入您的主控密碼以繼續。
+passwords-sync-stop-title = 要在此電腦上停止同步嗎？
+passwords-sync-stop-text = 您的密碼會保留在這裡。您的其他電腦會保留各自的密碼，並繼續彼此同步。此電腦的檔案會從該資料夾中移除。
+passwords-sync-problem-folder = 無法存取同步資料夾。
+passwords-sync-problem-file = 無法讀取同步資料夾中的某個檔案。檔案變更後會重新讀取。
+passwords-sync-problem-code = 同步資料夾中有檔案是以其他同步碼建立的，因此不會讀取。
+passwords-sync-problem-newer = 另一台電腦上的 { -brand-name } 版本較新。請更新此電腦上的版本，才能與它同步。
+passwords-sync-problem-write = 無法將此電腦的檔案寫入同步資料夾。
+passwords-sync-in-use = 已有其他電腦透過該資料夾同步。
+passwords-sync-not-code = 這不是同步碼：同步碼由 32 個字母與數字組成。
+passwords-sync-wrong-code = 這不是此資料夾的同步碼。
+passwords-sync-off = 同步已關閉。
 
 passwords-settings-files = 備份與匯入
 passwords-back-up = 備份

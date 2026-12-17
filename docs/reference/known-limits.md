@@ -15,7 +15,7 @@ Mosaic Browser is a young project: 1.0 is its first release, and it hasn't had m
 
 ## Windows only
 
-64-bit Windows only. There's no Mac, Linux or phone version, and nothing syncs between computers.
+64-bit Windows only. There's no Mac, Linux or phone version.
 
 ## Not code-signed
 
@@ -82,6 +82,9 @@ When a site asks for your camera, the question lists your cameras by name, but d
 - Firefox extensions work; Chrome's don't.
 - Extensions are kept out of private and Tor tabs until you allow each one in. See [Extensions](/browsing/extensions#where-each-extension-runs).
 
-## No sync, no accounts
+## No accounts; only the vault syncs
 
-There's no Mosaic Browser account and no Firefox account. Nothing is synced between computers; to move, see [Your data on this computer](/reference/your-data#moving-to-another-computer).
+There's no Mosaic Browser account and no Firefox account.
+
+- **Passwords, addresses and cards** can be [synced between your computers](/passwords/sync) through a folder you choose. Only while the vault is unlocked, and only between Windows computers.
+- **Nothing else syncs**: not bookmarks, history, tabs or settings. To move those, see [Your data on this computer](/reference/your-data#moving-to-another-computer).

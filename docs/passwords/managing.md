@@ -99,6 +99,10 @@ See [Filling in and saving](/passwords/filling).
 
 Always ask, the two lock times, Windows Hello, the recovery key and the primary password. See [Unlocking and locking](/passwords/unlocking).
 
+### Sync
+
+Off, **Choose a folder** turns it on. On, the row shows its folder and when it last synced, with **Sync now**, **Show the code** and **Stop syncing**. See [Sync between your computers](/passwords/sync).
+
 ### Backups and importing
 
 Below.

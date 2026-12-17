@@ -4,7 +4,7 @@ description: Where Mosaic Browser keeps your data on this computer - the profile
 
 # Your data on this computer
 
-Everything Mosaic Browser keeps is on your computer, in your Windows account. There's no account to sign in to, and nothing is synced anywhere.
+Everything Mosaic Browser keeps is on your computer, in your Windows account. There's no account to sign in to, and nothing is synced anywhere unless you turn on [sync](/passwords/sync) for the vault, which goes through a folder you choose.
 
 ## Where it is
 
@@ -81,6 +81,7 @@ Mosaic Browser uses Firefox's own storage for what Firefox already keeps well:
 | **The list of your profiles, their names and pictures** | Beside the profiles, in Firefox's `Profile Groups` folder |
 | **The vault's Windows Hello key** | In Windows itself, in your computer's security chip (TPM) where there is one. Not in any file of the browser's. |
 | **The key that seals `sign-in-sites.json`** | Sealed by Windows for your account |
+| **The vault's sync files**, if [sync](/passwords/sync) is on | In the folder you chose for it: one encrypted file for each computer, ending in `.mosaic-sync` |
 | **The program** | `C:\Program Files\Mosaic Browser`, unless you chose another folder. Nothing of yours is kept there. |
 | **Windows' record of the install** | Its entry in Installed apps, its shortcuts, and its registration as a browser that can be your default |
 
@@ -116,7 +117,7 @@ The surest way is piece by piece:
 
 | | How |
 |---|---|
-| **Passwords, addresses, cards** | **Back up** the vault on the old computer; **Restore a backup** on the new one, with the primary password it was backed up with. See [Backups](/passwords/managing#backups). |
+| **Passwords, addresses, cards** | **Back up** the vault on the old computer; **Restore a backup** on the new one, with the primary password it was backed up with. See [Backups](/passwords/managing#backups). Or, to keep both computers the same from then on, [sync](/passwords/sync). |
 | **Bookmarks** | Export to a file; import it on the new computer |
 | **Custom panels** | **Export…** each one; **Import…** on the new computer |
 | **Your own filters** | Copy them out of Settings > Ad blocking > Custom > Your filters |

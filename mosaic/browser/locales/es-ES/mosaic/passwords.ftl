@@ -193,6 +193,53 @@ passwords-recovery-dropped = Su contraseña principal ha cambiado, así que la c
 passwords-recovery-has = Tiene una: desbloquea sus contraseñas si olvida su contraseña principal. Crear una nueva, o quitarla, pide su contraseña principal y vuelve a cifrar sus contraseñas con una clave nueva, así que la anterior deja de funcionar en todas partes.
 passwords-recovery-none = Sin ella, olvidar su contraseña principal significa perder sus contraseñas.
 passwords-settings-primary-about = Con ella se cifran sus contraseñas. Cambiarla las vuelve a cifrar con una clave nueva: la contraseña anterior ya no las abre; solo abre una copia antigua de su archivo, tal como era entonces.
+passwords-sync = Sincronización
+passwords-sync-off-label = Sincronizar con sus otros equipos
+passwords-sync-off-about = Mantiene sus contraseñas, códigos de dos factores, direcciones y tarjetas iguales en todos sus equipos, a través de una carpeta que usted elija (por ejemplo, una que su almacenamiento en la nube mantenga en ambos). En ella están cifrados. No hay ninguna cuenta y nada pasa por nosotros.
+passwords-sync-choose-folder = Elegir una carpeta
+passwords-sync-on-label = Sincronización activada
+passwords-sync-last =
+    { $count ->
+        [0] Última sincronización: { $time }. Aún no se ha unido ningún otro equipo.
+        [one] Última sincronización: { $time }, con otro equipo.
+       *[other] Última sincronización: { $time }, con otros { $count } equipos.
+    }
+passwords-sync-not-yet = Aún no se ha sincronizado.
+passwords-sync-now = Sincronizar ahora
+passwords-sync-done = Sincronizado.
+passwords-sync-code = Código de sincronización
+passwords-sync-code-about = Para añadir otro equipo, elija allí la misma carpeta y escriba este código.
+passwords-sync-show-code = Mostrar el código
+passwords-sync-code-shown = Su código de sincronización
+passwords-sync-code-shown-about = Escríbalo una sola vez en su otro equipo: allí, en la página Contraseñas, en Sincronización, elija la misma carpeta. Cualquiera que tenga este código y la carpeta puede leer sus contraseñas, así que guárdelo con el mismo cuidado que su clave de recuperación.
+passwords-sync-code-copied = Código de sincronización copiado. Se borrará del portapapeles en un minuto.
+passwords-sync-stop-label = Dejar de sincronizar en este equipo
+passwords-sync-stop-about = Sus contraseñas se quedan aquí, y sus otros equipos conservan las suyas.
+passwords-sync-stop = Dejar de sincronizar
+passwords-sync-stopped = La sincronización está desactivada en este equipo.
+passwords-sync-picker = Carpeta a través de la que sincronizar
+passwords-sync-share = Esa carpeta está en otro equipo. Asígnele primero una letra de unidad en Windows y después elíjala por esa letra.
+passwords-sync-start-title = ¿Sincronizar a través de esta carpeta?
+passwords-sync-start-text = Sus contraseñas, códigos de dos factores, direcciones y tarjetas se guardan cifrados en { $folder }. Escriba su contraseña principal para continuar.
+passwords-sync-start = Empezar a sincronizar
+passwords-sync-join-title = ¿Unirse a los equipos que sincronizan aquí?
+passwords-sync-join-text = Otro equipo ya sincroniza a través de esta carpeta. Escriba aquí el código de sincronización de ese equipo, tal como lo muestra allí la página Contraseñas, en Sincronización, y su contraseña principal.
+passwords-sync-join = Unirse
+passwords-sync-type-code = Escriba el código de sincronización.
+passwords-sync-joined = Este equipo ya se sincroniza con los demás.
+passwords-sync-code-title = ¿Mostrar el código de sincronización?
+passwords-sync-code-text = Cualquiera que lo tenga, junto con la carpeta, puede leer sus contraseñas. Escriba su contraseña principal para continuar.
+passwords-sync-stop-title = ¿Dejar de sincronizar en este equipo?
+passwords-sync-stop-text = Sus contraseñas se quedan aquí. Sus otros equipos conservan las suyas y siguen sincronizándose entre sí. El archivo de este equipo se quita de la carpeta.
+passwords-sync-problem-folder = No se puede acceder a la carpeta de sincronización.
+passwords-sync-problem-file = No se ha podido leer un archivo de la carpeta de sincronización. Se volverá a leer cuando cambie.
+passwords-sync-problem-code = Un archivo de la carpeta de sincronización se creó con otro código de sincronización, así que no se lee.
+passwords-sync-problem-newer = Otro equipo tiene una versión más reciente de { -brand-name }. Actualice la de este equipo para sincronizar con él.
+passwords-sync-problem-write = No se ha podido escribir el archivo de este equipo en la carpeta de sincronización.
+passwords-sync-in-use = Otros equipos ya sincronizan a través de esa carpeta.
+passwords-sync-not-code = Eso no es un código de sincronización: tiene 32 letras y dígitos.
+passwords-sync-wrong-code = Ese no es el código de sincronización de esta carpeta.
+passwords-sync-off = La sincronización está desactivada.
 
 passwords-settings-files = Copias de seguridad e importación
 passwords-back-up = Crear copia de seguridad

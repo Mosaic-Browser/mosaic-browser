@@ -43,6 +43,7 @@ const FEATURES = [
   'settings',
   'extensions',
   'passwords', // and cards, two-factor codes, the vault
+  'sync', // the vault kept the same on the user's other computers, through a folder
   'welcome', // and importing
   'updates',
   'palette', // and keyboard shortcuts

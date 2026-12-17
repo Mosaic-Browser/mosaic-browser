@@ -194,6 +194,54 @@ passwords-recovery-has = U hebt er een: hiermee ontgrendelt u uw wachtwoorden al
 passwords-recovery-none = Zonder herstelsleutel bent u uw wachtwoorden kwijt als u uw hoofdwachtwoord vergeet.
 passwords-settings-primary-about = Waarmee uw wachtwoorden zijn versleuteld. Bij het wijzigen worden ze met een nieuwe sleutel verzegeld: het oude wachtwoord opent ze niet meer, alleen nog een oude kopie van hun bestand, zoals die toen was.
 
+passwords-sync = Synchronisatie
+passwords-sync-off-label = Synchroniseren met uw andere computers
+passwords-sync-off-about = Houdt uw wachtwoorden, verificatiecodes, adressen en kaarten op elke computer gelijk, via een map die u kiest (bijvoorbeeld een map die uw cloudopslag op beide bewaart). Ze zijn daarin versleuteld. Er is geen account, en er gaat niets via ons.
+passwords-sync-choose-folder = Een map kiezen
+passwords-sync-on-label = Synchronisatie actief
+passwords-sync-last =
+    { $count ->
+        [0] Laatst gesynchroniseerd om { $time }. Er doet nog geen andere computer mee.
+        [one] Laatst gesynchroniseerd om { $time }, met { $count } andere computer.
+       *[other] Laatst gesynchroniseerd om { $time }, met { $count } andere computers.
+    }
+passwords-sync-not-yet = Nog niet gesynchroniseerd.
+passwords-sync-now = Nu synchroniseren
+passwords-sync-done = Gesynchroniseerd.
+passwords-sync-code = Synchronisatiecode
+passwords-sync-code-about = Om nog een computer toe te voegen, kiest u daar dezelfde map en typt u deze code.
+passwords-sync-show-code = De code tonen
+passwords-sync-code-shown = Uw synchronisatiecode
+passwords-sync-code-shown-about = Typ hem één keer op uw andere computer: kies daar op de pagina Wachtwoorden, onder Synchronisatie, dezelfde map. Iedereen die deze code en de map heeft, kan uw wachtwoorden lezen, dus bewaar hem net zo veilig als uw herstelsleutel.
+passwords-sync-code-copied = Synchronisatiecode gekopieerd. Deze wordt na een minuut van het klembord gehaald.
+passwords-sync-stop-label = Stoppen met synchroniseren op deze computer
+passwords-sync-stop-about = Uw wachtwoorden blijven hier, en uw andere computers behouden de hunne.
+passwords-sync-stop = Stoppen met synchroniseren
+passwords-sync-stopped = Synchronisatie is uitgeschakeld op deze computer.
+passwords-sync-picker = De map waarlangs wordt gesynchroniseerd
+passwords-sync-share = Die map staat op een andere computer. Wijs er in Windows eerst een stationsletter aan toe en kies de map daarna via die letter.
+passwords-sync-start-title = Via deze map synchroniseren?
+passwords-sync-start-text = Uw wachtwoorden, verificatiecodes, adressen en kaarten worden versleuteld in { $folder } geplaatst. Uw hoofdwachtwoord, om door te gaan.
+passwords-sync-start = Synchronisatie starten
+passwords-sync-join-title = Meedoen met de computers die hier synchroniseren?
+passwords-sync-join-text = Een andere computer synchroniseert al via deze map. Typ hier de synchronisatiecode ervan, zoals de pagina Wachtwoorden die daar onder Synchronisatie toont, en uw hoofdwachtwoord.
+passwords-sync-join = Meedoen
+passwords-sync-type-code = Typ de synchronisatiecode.
+passwords-sync-joined = Deze computer synchroniseert nu met de andere.
+passwords-sync-code-title = De synchronisatiecode tonen?
+passwords-sync-code-text = Iedereen die de code en de map heeft, kan uw wachtwoorden lezen. Uw hoofdwachtwoord, om door te gaan.
+passwords-sync-stop-title = Stoppen met synchroniseren op deze computer?
+passwords-sync-stop-text = Uw wachtwoorden blijven hier. Uw andere computers behouden de hunne en blijven met elkaar synchroniseren. Het bestand van deze computer wordt uit de map verwijderd.
+passwords-sync-problem-folder = De synchronisatiemap is niet bereikbaar.
+passwords-sync-problem-file = Een bestand in de synchronisatiemap kon niet worden gelezen. Het wordt opnieuw gelezen zodra het verandert.
+passwords-sync-problem-code = Een bestand in de synchronisatiemap is met een andere synchronisatiecode gemaakt en wordt daarom niet gelezen.
+passwords-sync-problem-newer = Een andere computer heeft een nieuwere versie van { -brand-name }. Werk de browser op deze computer bij om ermee te synchroniseren.
+passwords-sync-problem-write = Het bestand van deze computer kon niet naar de synchronisatiemap worden geschreven.
+passwords-sync-in-use = Andere computers synchroniseren al via die map.
+passwords-sync-not-code = Dat is geen synchronisatiecode: die bestaat uit 32 letters en cijfers.
+passwords-sync-wrong-code = Dat is niet de synchronisatiecode van deze map.
+passwords-sync-off = Synchronisatie is uitgeschakeld.
+
 passwords-settings-files = Back-ups en importeren
 passwords-back-up = Back-up maken
 passwords-back-up-about = Uw wachtwoorden, versleuteld zoals ze hier zijn, in een bestand: dat opent u met uw hoofdwachtwoord.

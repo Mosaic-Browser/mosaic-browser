@@ -193,8 +193,56 @@ passwords-recovery-dropped = Sua senha principal mudou, então a chave de recupe
 passwords-recovery-has = Você tem uma: ela desbloqueia suas senhas se você esquecer sua senha principal. Criar uma nova, ou removê-la, pede sua senha principal e criptografa suas senhas de novo com uma nova chave, então a antiga deixa de funcionar em todo lugar.
 passwords-recovery-none = Sem uma, esquecer sua senha principal significa perder suas senhas.
 passwords-settings-primary-about = O que criptografa suas senhas. Alterá-la as criptografa de novo com uma nova chave: a senha antiga não as abre mais, só uma cópia antiga do arquivo delas, como era na época.
+passwords-sync = Sincronização
+passwords-sync-off-label = Sincronizar com seus outros computadores
+passwords-sync-off-about = Mantém suas senhas, códigos de dois fatores, endereços e cartões iguais em cada computador, por meio de uma pasta que você escolhe (uma que seu armazenamento em nuvem mantém nos dois, por exemplo). Eles ficam criptografados nela. Não há conta, e nada passa por nós.
+passwords-sync-choose-folder = Escolher uma pasta
+passwords-sync-on-label = Sincronização ativada
+passwords-sync-last =
+    { $count ->
+        [0] Última sincronização: { $time }. Nenhum outro computador se juntou ainda.
+        [one] Última sincronização: { $time }, com { $count } outro computador.
+        [many] Última sincronização: { $time }, com { $count } outros computadores.
+       *[other] Última sincronização: { $time }, com { $count } outros computadores.
+    }
+passwords-sync-not-yet = Ainda não sincronizado.
+passwords-sync-now = Sincronizar agora
+passwords-sync-done = Sincronizado.
+passwords-sync-code = Código de sincronização
+passwords-sync-code-about = Para adicionar outro computador, escolha a mesma pasta nele e digite este código.
+passwords-sync-show-code = Mostrar o código
+passwords-sync-code-shown = Seu código de sincronização
+passwords-sync-code-shown-about = Digite-o no seu outro computador, uma vez só: na página Senhas dele, em Sincronização, escolha a mesma pasta. Qualquer pessoa que tenha este código e a pasta pode ler suas senhas, então guarde-o com o mesmo cuidado que sua chave de recuperação.
+passwords-sync-code-copied = Código de sincronização copiado. Ele sai da área de transferência em um minuto.
+passwords-sync-stop-label = Parar de sincronizar neste computador
+passwords-sync-stop-about = Suas senhas ficam aqui, e seus outros computadores ficam com as deles.
+passwords-sync-stop = Parar de sincronizar
+passwords-sync-stopped = A sincronização está desativada neste computador.
+passwords-sync-picker = A pasta para a sincronização
+passwords-sync-share = Essa pasta está em outro computador. Primeiro dê a ela uma letra de unidade no Windows e depois escolha-a por essa letra.
+passwords-sync-start-title = Sincronizar por esta pasta?
+passwords-sync-start-text = Suas senhas, códigos de dois fatores, endereços e cartões vão para { $folder }, criptografados. Sua senha principal, para continuar.
+passwords-sync-start = Começar a sincronizar
+passwords-sync-join-title = Juntar-se aos computadores que sincronizam aqui?
+passwords-sync-join-text = Outro computador já sincroniza por esta pasta. Digite aqui o código de sincronização dele, como a página Senhas dele mostra em Sincronização, e sua senha principal.
+passwords-sync-join = Juntar-se
+passwords-sync-type-code = Digite o código de sincronização.
+passwords-sync-joined = Este computador agora sincroniza com os outros.
+passwords-sync-code-title = Mostrar o código de sincronização?
+passwords-sync-code-text = Qualquer pessoa que tenha o código e a pasta pode ler suas senhas. Sua senha principal, para continuar.
+passwords-sync-stop-title = Parar de sincronizar neste computador?
+passwords-sync-stop-text = Suas senhas ficam aqui. Seus outros computadores ficam com as deles e continuam sincronizando entre si. O arquivo deste computador é retirado da pasta.
+passwords-sync-problem-folder = Não foi possível acessar a pasta de sincronização.
+passwords-sync-problem-file = Não foi possível ler um arquivo da pasta de sincronização. Ele é lido de novo quando mudar.
+passwords-sync-problem-code = Um arquivo da pasta de sincronização foi feito com outro código de sincronização, então não é lido.
+passwords-sync-problem-newer = Outro computador tem uma versão mais nova do { -brand-name }. Atualize este para sincronizar com ele.
+passwords-sync-problem-write = Não foi possível gravar o arquivo deste computador na pasta de sincronização.
+passwords-sync-in-use = Outros computadores já sincronizam por essa pasta.
+passwords-sync-not-code = Esse não é um código de sincronização: ele tem 32 letras e dígitos.
+passwords-sync-wrong-code = Esse não é o código de sincronização desta pasta.
+passwords-sync-off = A sincronização está desativada.
 
-passwords-settings-files = Backups e importação
+passwords-settings-files =Backups e importação
 passwords-back-up = Fazer backup
 passwords-back-up-about = Suas senhas, criptografadas como estão aqui, em um arquivo: ele abre com sua senha principal.
 passwords-restore-backup = Restaurar um backup

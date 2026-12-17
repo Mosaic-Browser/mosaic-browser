@@ -1,5 +1,5 @@
 ---
-description: Everything Mosaic Browser connects to by itself, what each connection sends, and what it never sends - no telemetry, no accounts, no sync.
+description: Everything Mosaic Browser connects to by itself, what each connection sends, and what it never sends - no telemetry, no accounts, no sync server.
 ---
 
 # What the browser connects to
@@ -14,7 +14,7 @@ A browser connects to the sites you open. This page is about everything else: wh
 - No studies, and no settings changed from afar
 - No crash reports
 - No ping from the installer or the uninstaller
-- No Firefox account, no sync, no email masks
+- No Firefox account, none of Mozilla's sync, no email masks
 
 **Nothing of Mozilla's own is offered or fetched for it:**
 
@@ -27,7 +27,7 @@ A browser connects to the sites you open. This page is about everything else: wh
 
 **The project has no server that knows you.** There are no accounts. Updates come from GitHub, and the one server the project runs (the Safe Browsing proxy, below) keeps no logs.
 
-**Your passwords, addresses and cards never leave your computer through the browser.** There's no sync and no cloud: see [The vault](/passwords/).
+**Your passwords, addresses and cards never leave your computer through the browser.** There's no cloud of the project's: see [The vault](/passwords/). [Sync](/passwords/sync), if you turn it on, makes no connection either: the browser writes encrypted files into a folder you choose, and whatever you use to carry that folder to your other computers does the sending.
 
 ## What the browser connects to
 
@@ -93,4 +93,4 @@ Beyond what you type into them:
 
 History, bookmarks, cookies, settings, notes, the vault: all in your profile's folder, on this computer. None of it is uploaded anywhere by the browser.
 
-One thing to know: if you save a backup or an export **into a folder that something else syncs** (OneDrive, say), that program uploads it. A vault backup is encrypted; a CSV export of your passwords isn't. See [Your data on this computer](/reference/your-data).
+One thing to know: if you save a backup or an export **into a folder that something else syncs** (OneDrive, say), that program uploads it. A vault backup is encrypted; a CSV export of your passwords isn't. The same goes for the folder you choose for [sync](/passwords/sync), whose files are encrypted. See [Your data on this computer](/reference/your-data).

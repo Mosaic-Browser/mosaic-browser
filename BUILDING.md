@@ -993,6 +993,16 @@ now, are in `scripts/tests/`, a file for each feature):
   unlocked, a password is kept encrypted in memory, and a wrong password is
   refused even then; set to always ask, it unlocks for one use and locks
   again at once; the storage check finds nothing wrong
+- sync: which version of a record is kept is by count, not by clock;
+  started through a folder (the primary password asked), a code is made and
+  this computer's file written, nothing readable in it; another computer's
+  changes, new records and deletions come here, and ours go into our file
+  (the other computer is a file the checks write, as it would); an older
+  copy doesn't take a newer one's place, nor bring back a deleted one; the
+  same sign-in saved on each is made one; a card's number arrives sealed
+  with this vault's key; nothing's read or written while the vault's
+  locked, and what's changed is written as it locks; joining needs the
+  folder's code; the Passwords page's settings for it
 
 ### On GitHub
 

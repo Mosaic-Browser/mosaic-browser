@@ -176,6 +176,52 @@ passwords-recovery-dropped = Sandi utama Anda telah berubah, jadi kunci pemuliha
 passwords-recovery-has = Anda sudah memilikinya: kunci ini membuka sandi Anda jika Anda lupa sandi utama. Membuat yang baru, atau menghapusnya, memerlukan sandi utama Anda dan menyegel sandi Anda dengan kunci baru, sehingga kunci yang lama tidak berfungsi lagi di mana pun.
 passwords-recovery-none = Tanpa kunci pemulihan, lupa sandi utama berarti kehilangan sandi Anda.
 passwords-settings-primary-about = Yang digunakan untuk mengenkripsi sandi Anda. Mengubahnya akan menyegel sandi dengan kunci baru: sandi utama yang lama tidak lagi membukanya, hanya membuka salinan lama berkasnya, seperti saat itu.
+passwords-sync = Sinkronisasi
+passwords-sync-off-label = Sinkronkan dengan komputer Anda yang lain
+passwords-sync-off-about = Menjaga sandi, kode dua faktor, alamat, dan kartu Anda tetap sama di setiap komputer, melalui folder yang Anda pilih (misalnya folder yang dijaga penyimpanan cloud Anda agar ada di keduanya). Semuanya terenkripsi di dalam folder itu. Tidak ada akun, dan tidak ada yang melewati kami.
+passwords-sync-choose-folder = Pilih folder
+passwords-sync-on-label = Sinkronisasi aktif
+passwords-sync-last =
+    { $count ->
+        [0] Terakhir disinkronkan pukul { $time }. Belum ada komputer lain yang bergabung.
+       *[other] Terakhir disinkronkan pukul { $time }, dengan { $count } komputer lain.
+    }
+passwords-sync-not-yet = Belum disinkronkan.
+passwords-sync-now = Sinkronkan sekarang
+passwords-sync-done = Sudah disinkronkan.
+passwords-sync-code = Kode sinkronisasi
+passwords-sync-code-about = Untuk menambahkan komputer lain, pilih folder yang sama di sana dan ketik kode ini.
+passwords-sync-show-code = Tampilkan kode
+passwords-sync-code-shown = Kode sinkronisasi Anda
+passwords-sync-code-shown-about = Ketik kode ini di komputer Anda yang lain, satu kali saja: di halaman Sandi komputer itu, di bawah Sinkronisasi, pilih folder yang sama. Siapa pun yang memiliki kode ini dan folder tersebut dapat membaca sandi Anda, jadi simpan seaman kunci pemulihan Anda.
+passwords-sync-code-copied = Kode sinkronisasi disalin. Kode akan dihapus dari papan klip dalam satu menit.
+passwords-sync-stop-label = Hentikan sinkronisasi di komputer ini
+passwords-sync-stop-about = Sandi Anda tetap ada di sini, dan komputer Anda yang lain tetap menyimpan sandinya masing-masing.
+passwords-sync-stop = Hentikan sinkronisasi
+passwords-sync-stopped = Sinkronisasi nonaktif di komputer ini.
+passwords-sync-picker = Folder yang digunakan untuk sinkronisasi
+passwords-sync-share = Folder itu berada di komputer lain. Beri folder itu huruf drive di Windows terlebih dahulu, lalu pilih melalui huruf tersebut.
+passwords-sync-start-title = Sinkronkan melalui folder ini?
+passwords-sync-start-text = Sandi, kode dua faktor, alamat, dan kartu Anda masuk ke { $folder }, dalam keadaan terenkripsi. Masukkan sandi utama Anda untuk melanjutkan.
+passwords-sync-start = Mulai sinkronisasi
+passwords-sync-join-title = Bergabung dengan komputer yang melakukan sinkronisasi di sini?
+passwords-sync-join-text = Komputer lain sudah melakukan sinkronisasi melalui folder ini. Ketik kode sinkronisasinya, seperti yang ditampilkan halaman Sandi komputer itu di bawah Sinkronisasi, serta sandi utama Anda di komputer ini.
+passwords-sync-join = Bergabung
+passwords-sync-type-code = Ketik kode sinkronisasi.
+passwords-sync-joined = Komputer ini sekarang melakukan sinkronisasi dengan yang lain.
+passwords-sync-code-title = Tampilkan kode sinkronisasi?
+passwords-sync-code-text = Siapa pun yang memiliki kode ini dan folder tersebut dapat membaca sandi Anda. Masukkan sandi utama Anda untuk melanjutkan.
+passwords-sync-stop-title = Hentikan sinkronisasi di komputer ini?
+passwords-sync-stop-text = Sandi Anda tetap ada di sini. Komputer Anda yang lain tetap menyimpan sandinya, dan terus melakukan sinkronisasi satu sama lain. Berkas komputer ini dikeluarkan dari folder.
+passwords-sync-problem-folder = Folder sinkronisasi tidak dapat dijangkau.
+passwords-sync-problem-file = Sebuah berkas di folder sinkronisasi tidak dapat dibaca. Berkas itu akan dibaca lagi setelah berubah.
+passwords-sync-problem-code = Sebuah berkas di folder sinkronisasi dibuat dengan kode sinkronisasi lain, sehingga tidak dibaca.
+passwords-sync-problem-newer = Komputer lain memiliki { -brand-name } yang lebih baru. Perbarui yang di komputer ini agar dapat melakukan sinkronisasi dengannya.
+passwords-sync-problem-write = Berkas komputer ini tidak dapat ditulis ke folder sinkronisasi.
+passwords-sync-in-use = Komputer lain sudah melakukan sinkronisasi melalui folder itu.
+passwords-sync-not-code = Itu bukan kode sinkronisasi: kode sinkronisasi terdiri dari 32 huruf dan angka.
+passwords-sync-wrong-code = Itu bukan kode sinkronisasi folder ini.
+passwords-sync-off = Sinkronisasi nonaktif.
 
 passwords-settings-files = Cadangan dan impor
 passwords-back-up = Cadangkan

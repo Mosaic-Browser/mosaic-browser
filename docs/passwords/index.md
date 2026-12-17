@@ -1,13 +1,13 @@
 ---
-description: The vault in Mosaic Browser - where your passwords, addresses and payment cards are kept, encrypted with a primary password, on this computer only.
+description: The vault in Mosaic Browser - where your passwords, addresses and payment cards are kept, encrypted with a primary password, on this computer.
 ---
 
 # The vault
 
 Mosaic Browser keeps your passwords, addresses and payment cards in a **vault** of its own: one encrypted file on this computer, opened only by a primary password that only you know.
 
-::: tip Never leaves your computer
-Your passwords, addresses and cards never leave your computer through the browser. There's no sync, no account and no cloud. They go out only when you fill one into a site, or when you export or back them up to a file yourself.
+::: tip Never leaves your computer unless you say so
+Your passwords, addresses and cards never leave your computer through the browser. There's no account and no cloud of the project's. They go out only when you fill one into a site, when you export or back them up to a file yourself, or, if you turn [sync](/passwords/sync) on, into a folder you choose, encrypted, for your other computers.
 :::
 
 ## What's in it
@@ -65,6 +65,7 @@ It has five parts: **Your passwords**, **Addresses**, **Payment methods**, **Che
 | **Two-factor codes** | The vault makes a site's six-digit codes, as an authenticator app does. | [Two-factor codes](/passwords/two-factor-codes) |
 | **Managing** | See, copy, change, generate, add and delete; check for weak and reused passwords. | [The Passwords page](/passwords/managing) |
 | **Backups, import, export** | Encrypted backups; CSV in and out. | [The Passwords page](/passwords/managing#backups) |
+| **Your other computers** | The vault kept the same on each, through a folder you choose. Off until you turn it on. | [Sync between your computers](/passwords/sync) |
 
 ## Importing your passwords
 

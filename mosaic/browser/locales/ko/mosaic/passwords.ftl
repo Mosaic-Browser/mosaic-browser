@@ -177,6 +177,53 @@ passwords-recovery-has = 복구 키가 있습니다. 기본 비밀번호를 잊�
 passwords-recovery-none = 복구 키가 없으면 기본 비밀번호를 잊었을 때 비밀번호를 모두 잃게 됩니다.
 passwords-settings-primary-about = 비밀번호를 암호화하는 데 사용됩니다. 변경하면 비밀번호가 새 키로 봉인되며, 이전 비밀번호로는 더 이상 열 수 없습니다. 이전 비밀번호로 열리는 것은 그때 상태 그대로의 이전 파일 사본뿐입니다.
 
+passwords-sync = 동기화
+passwords-sync-off-label = 내 다른 컴퓨터와 동기화
+passwords-sync-off-about = 직접 선택한 폴더(예: 클라우드 드라이브가 두 컴퓨터 모두에 보관하는 폴더)를 통해 비밀번호, 2단계 인증 코드, 주소, 카드를 모든 컴퓨터에서 똑같이 유지합니다. 폴더 안에는 암호화된 상태로 보관됩니다. 계정이 필요 없으며, 어떤 정보도 저희를 거치지 않습니다.
+passwords-sync-choose-folder = 폴더 선택
+passwords-sync-on-label = 동기화 중
+passwords-sync-last =
+    { $count ->
+        [0] { $time }에 마지막으로 동기화했습니다. 아직 참여한 다른 컴퓨터가 없습니다.
+       *[other] { $time }에 다른 컴퓨터 { $count }대와 마지막으로 동기화했습니다.
+    }
+passwords-sync-not-yet = 아직 동기화하지 않았습니다.
+passwords-sync-now = 지금 동기화
+passwords-sync-done = 동기화했습니다.
+passwords-sync-code = 동기화 코드
+passwords-sync-code-about = 다른 컴퓨터를 추가하려면 그 컴퓨터에서 같은 폴더를 선택하고 이 코드를 입력하세요.
+passwords-sync-show-code = 코드 표시
+passwords-sync-code-shown = 동기화 코드
+passwords-sync-code-shown-about = 다른 컴퓨터에서 한 번만 입력하면 됩니다. 그 컴퓨터의 비밀번호 페이지에 있는 “동기화”에서 같은 폴더를 선택하세요. 이 코드와 폴더를 모두 가진 사람은 누구나 비밀번호를 읽을 수 있으니 복구 키만큼 안전하게 보관하세요.
+passwords-sync-code-copied = 동기화 코드를 복사했습니다. 1분 후 클립보드에서 지워집니다.
+passwords-sync-stop-label = 이 컴퓨터에서 동기화 중지
+passwords-sync-stop-about = 비밀번호는 이 컴퓨터에 그대로 남고, 다른 컴퓨터의 비밀번호도 그대로 유지됩니다.
+passwords-sync-stop = 동기화 중지
+passwords-sync-stopped = 이 컴퓨터에서 동기화가 꺼졌습니다.
+passwords-sync-picker = 동기화에 사용할 폴더
+passwords-sync-share = 그 폴더는 다른 컴퓨터에 있습니다. 먼저 Windows에서 드라이브 문자를 할당한 다음, 그 문자로 폴더를 선택하세요.
+passwords-sync-start-title = 이 폴더를 통해 동기화할까요?
+passwords-sync-start-text = 비밀번호, 2단계 인증 코드, 주소, 카드가 암호화되어 { $folder } 폴더에 저장됩니다. 계속하려면 기본 비밀번호를 입력하세요.
+passwords-sync-start = 동기화 시작
+passwords-sync-join-title = 여기에서 동기화하는 컴퓨터들에 참여할까요?
+passwords-sync-join-text = 다른 컴퓨터가 이미 이 폴더를 통해 동기화하고 있습니다. 그 컴퓨터의 비밀번호 페이지에 있는 “동기화”에 표시되는 동기화 코드와 기본 비밀번호를 여기에 입력하세요.
+passwords-sync-join = 참여
+passwords-sync-type-code = 동기화 코드를 입력하세요.
+passwords-sync-joined = 이제 이 컴퓨터가 다른 컴퓨터와 동기화합니다.
+passwords-sync-code-title = 동기화 코드를 표시할까요?
+passwords-sync-code-text = 동기화 코드와 폴더를 모두 가진 사람은 누구나 비밀번호를 읽을 수 있습니다. 계속하려면 기본 비밀번호를 입력하세요.
+passwords-sync-stop-title = 이 컴퓨터에서 동기화를 중지할까요?
+passwords-sync-stop-text = 비밀번호는 이 컴퓨터에 그대로 남습니다. 다른 컴퓨터의 비밀번호도 그대로 유지되며, 다른 컴퓨터끼리는 계속 동기화합니다. 이 컴퓨터의 파일은 폴더에서 제거됩니다.
+passwords-sync-problem-folder = 동기화 폴더에 접근할 수 없습니다.
+passwords-sync-problem-file = 동기화 폴더의 파일 하나를 읽을 수 없습니다. 파일이 변경되면 다시 읽습니다.
+passwords-sync-problem-code = 동기화 폴더의 파일 하나가 다른 동기화 코드로 만들어져 읽지 않습니다.
+passwords-sync-problem-newer = 다른 컴퓨터의 { -brand-name } 버전이 더 최신입니다. 그 컴퓨터와 동기화하려면 이 컴퓨터에서도 업데이트하세요.
+passwords-sync-problem-write = 이 컴퓨터의 파일을 동기화 폴더에 쓸 수 없습니다.
+passwords-sync-in-use = 이미 다른 컴퓨터들이 그 폴더를 통해 동기화하고 있습니다.
+passwords-sync-not-code = 동기화 코드가 아닙니다. 동기화 코드는 영문자와 숫자 32자로 되어 있습니다.
+passwords-sync-wrong-code = 이 폴더의 동기화 코드가 아닙니다.
+passwords-sync-off = 동기화가 꺼져 있습니다.
+
 passwords-settings-files = 백업 및 가져오기
 passwords-back-up = 백업
 passwords-back-up-about = 여기에서 암호화된 상태 그대로 비밀번호를 파일에 저장합니다. 기본 비밀번호로 열 수 있습니다.
