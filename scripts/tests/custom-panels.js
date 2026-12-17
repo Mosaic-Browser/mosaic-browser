@@ -20,9 +20,9 @@ module.exports = [
        const first = await act('panel-save', {
          title: 'Check panel',
          icon: 'CP',
-         html: '<h1 id="h">Hi</h1><script>document.getElementById("h").dataset.inline = "ran";</script>',
+         html: '<h1 id="h">Hi</h1><script>document.getElementById("h").dataset.inline = "ran";</script><script>document.getElementById("h").dataset.odd = "too";</script x>',
          css: 'h1 { color: rgb(200, 0, 0); }',
-         js: 'localStorage.setItem("n", String(Number(localStorage.getItem("n") ?? 0) + 1)); setTimeout(() => { const h = document.getElementById("h"); document.title = "(4) " + [h.dataset.inline, getComputedStyle(h).color, localStorage.getItem("n")].join(" "); }, 50);',
+         js: 'localStorage.setItem("n", String(Number(localStorage.getItem("n") ?? 0) + 1)); setTimeout(() => { const h = document.getElementById("h"); document.title = "(4) " + [h.dataset.inline, h.dataset.odd, getComputedStyle(h).color, localStorage.getItem("n")].join(" "); }, 50);',
          keepRunning: false,
        });
        expect(first?.id, 'not made: ' + JSON.stringify(first));
@@ -33,7 +33,7 @@ module.exports = [
        await until(() => titleOf(first.id).startsWith('(4)'), 10000).catch(() => expect(false, 'its page didn’t run: ' + titleOf(first.id)));
        const browser = s.sidebarTabs.get(first.id).gtab.linkedBrowser;
        expect(browser.currentURI.spec.startsWith('moz-extension://') && browser.remoteType === 'extension', 'not an extension’s page: ' + browser.currentURI.spec + ' in ' + browser.remoteType);
-       expect(titleOf(first.id) === '(4) ran rgb(200, 0, 0) 1', 'its script, style or storage didn’t work: ' + titleOf(first.id));
+       expect(titleOf(first.id) === '(4) ran too rgb(200, 0, 0) 1', 'its script, style or storage didn’t work: ' + titleOf(first.id));
        expect(s.sidebarSiteSummary(Sidebar.site(first.id)).badge === '4', 'its number not on its icon');
        // (A page that isn't the panel's trying to load its script.)
        const base = browser.currentURI.prePath + '/';
