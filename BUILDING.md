@@ -27,6 +27,7 @@ published release. If you're new, read it in order as far as
 - [Working on it](#working-on-it)
 - [Commands](#commands)
 - [Profiles](#profiles)
+- [Unit tests](#unit-tests)
 - [The smoke test](#the-smoke-test)
 - [Driving a running build](#driving-a-running-build)
 - [Test pages](#test-pages)
@@ -105,7 +106,7 @@ branch holds the built site.
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
-| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check`, each a result of its own (`format`, `lint`, `parse`), and `checks`, which passes when all three have ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint`, `npm run check` and `npm run unit`, each a result of its own (`format`, `lint`, `parse`, `unit`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
 | `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `main`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
@@ -395,15 +396,16 @@ The usual round:
 3. Close every window of the build, and start it again (`npm run run`, or
    the desktop shortcut, which starts the same build with the same
    profile). A running browser keeps the code it started with.
-4. `npm run format`, `npm run lint`, `npm run check`, then `npm test`
-   (headless), before committing. The format lays the code out one way
-   (seconds); the lint and the check read it without running it (seconds
-   each); the test starts a build of its own, on a profile of its own, so
-   it's fine to leave yours open. GitHub runs the first three itself on
-   every push to `main` and every pull request
-   (`.github/workflows/checks.yml`: `npm run format:check`, which changes
-   nothing, `npm run lint` and `npm run check`), and marks the commit with
-   how they went. The test it runs too, for a pull request that changes
+4. `npm run format`, `npm run lint`, `npm run check`, `npm run unit`, then
+   `npm test` (headless), before committing. The format lays the code out
+   one way (seconds); the lint and the check read it without running it
+   (seconds each); the unit tests run the rules that need no browser (less
+   than a second: [Unit tests](#unit-tests)); the test starts a build of its
+   own, on a profile of its own, so it's fine to leave yours open. GitHub
+   runs the first four itself on every push to `main` and every pull
+   request (`.github/workflows/checks.yml`, with `npm run format:check`,
+   which changes nothing, for the format), and marks the commit with how
+   they went. The test it runs too, for a pull request that changes
    the browser ([On GitHub](#on-github)), but a quarter of an hour after
    the push and with no merge waiting for it: run it here first all the
    same.
@@ -482,8 +484,9 @@ main` of a new commit is refused. A change is a branch and a pull request:
 
 - **The checks must have passed** on the pull request's last commit: the
   `checks` job of `.github/workflows/checks.yml`, which passes when its
-  three have, each shown by itself on the pull request (`format`: `npm run
-  format:check`; `lint`: `npm run lint`; `parse`: `npm run check`). The
+  four have, each shown by itself on the pull request (`format`: `npm run
+  format:check`; `lint`: `npm run lint`; `parse`: `npm run check`;
+  `unit`: `npm run unit`). The
   smoke test isn't one of them: it's
   run here, before the pull request (step 4). GitHub runs it too, for a
   pull request that changes the browser, and shows how it went beside the
@@ -524,6 +527,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run run` | The artifact build, with `profile-dev/`. |
 | `npm run run -- <name> --profile <p>` | Build `<name>` with `profile-<p>/`, made if it isn't there. |
 | `npm run run -- artifact --profile test --marionette` | Drivable from outside by `scripts/drive.js` and `scripts/keys.js` (on port 2828). |
+| `npm run unit` | The unit tests (`scripts/unit/`): the rules that need no browser, run in Node, in less than a second ([Unit tests](#unit-tests)). `node --test scripts/unit/layout.test.js`: one file's. |
 | `npm run check` | Our code read, not run (`scripts/check.js`): every script and module parses; Firefox would read every pref of our preference file (`mosaic/branding/pref/`, read by Firefox's own parser, which leaves a pref it can't read at Firefox's default without saying so); in our code's modules and in each view, no name is used that isn't defined, and nothing imported, or defined at a module's top and not exported, goes unused; and what a module takes from another of ours by name is something that one exports. Seconds; nothing is built or started. |
 | `npm run lint` | Our code read by ESLint (`eslint.config.js`), with a narrow set of rules: its recommended ones (a key twice in an object, code after a `return`, a condition that's always the same, a name declared in a function and never used), less those that don't fit how this code is written, each with why in that file. Not for names that aren't there (`npm run check` knows what a view's scripts share and what Firefox gives a module; ESLint doesn't), nor the layout (Prettier's). Not the bundled libraries or Firefox's preference file. Seconds; fails if it finds anything. |
 | `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand, nor Firefox's preference file (`mosaic/branding/pref/`: named `.js` but not JavaScript, and Firefox drops a pref Prettier has wrapped). Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
@@ -571,6 +575,36 @@ Those are Firefox's selectable profiles, which Firefox offers only in a
 profile it lists in `profiles.ini` (an installed copy's), never in one
 opened by its folder, as these are: here the button isn't shown, and the
 smoke test stands in a pretend profile service for it.
+
+## Unit tests
+
+`npm run unit` runs what's in `scripts/unit/` with Node's own test runner:
+the parts of our code that are rules alone, with no window, page or file in
+them. They take less than a second and need no build, so they're for what
+has many cases: what counts as an address, how splits share out a window,
+what's taken out of a filter list.
+
+| File | What it tests |
+|---|---|
+| `layout.test.js` | Splits (`core/layout.sys.mjs`): panes made, removed and sized, their least size, right to left; a few hundred layouts made at random, the same each run, none with a gap or two panes over one another. And the ready-made ones. |
+| `address.test.js` | What's typed in the address bar, as an address or a search (`core/url.sys.mjs`); selected text that's an address; secure DNS addresses, and the providers offered. |
+| `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
+| `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |
+| `core.test.js` | The vault's ChaCha20, against its RFC's own example and OpenSSL's; keyboard shortcuts; when tabs rest; the easing. |
+
+`support.js` loads our modules in Node as the browser does: `ours('modules/core/url.sys.mjs')`
+gives what it exports, what it imports with it. Of Firefox it has only the
+little these modules ask for, and a text of the interface is its message's
+id. A module that asks for more fails, naming what isn't there.
+
+**Which kind of test?** If what's being tested needs a window, a page, a
+file or Firefox to mean anything, it's a check of the smoke test. If it's a
+rule (this in, that out), it's a unit test; where a rule is in the middle of
+something that isn't, it can be put in a module of its own (`core/`). A new
+file named `<what>.test.js` is run by itself, with nothing to add it to.
+
+Unit tests aren't in the coverage ([What the checks run of our
+code](#what-the-checks-run-of-our-code)), which is the smoke test's alone.
 
 ## The smoke test
 
