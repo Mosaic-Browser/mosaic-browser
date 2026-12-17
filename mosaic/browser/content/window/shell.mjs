@@ -228,6 +228,10 @@ export class Shell {
       this.arrival = null;
     }
     if (Mosaic.restoringStartup) await Mosaic.startupRestored;
+    // (Firefox loads the window's first page into the tab in front by then: a
+    // new tab opened sooner, Ctrl+T as the window shows, would have it in
+    // place of its own, and the first tab stay blank.)
+    await window.delayedStartupPromise;
     this.showNow();
   }
 

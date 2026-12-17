@@ -964,6 +964,8 @@ now, are in `scripts/tests/`, a file for each feature):
 - custom panels kept running: one page for every window, moved to the
   window it's opened in, running still; the window it left says so, and
   its button brings it back; a window closing hands it on, still running
+- custom panels: one asked for while it's stopping (saved, the sidebar
+  showing it) starts once it has, its extension in place
 - custom panels' API: `mosaic.openTab` opens a tab; `mosaic.currentPage`
   is refused until it may read the page you're on, then has its address,
   title and text; not a private tab's
@@ -1019,6 +1021,8 @@ now, are in `scripts/tests/`, a file for each feature):
   has it (ticked in its menu) and its page's full screen fills only its
   pane, where a tab out of a split doesn't; unticked for one tab, that one
   doesn't, and ticked again it goes with the default; set off, none does
+- windows: a new tab opened the moment a new window shows keeps its own
+  page; the window's first page loads in its first tab
 - windows: a page's pop-up is one of ours (our title bar, its tab, its
   page's address not to be typed in; no new tab, sidebar or other
   buttons), its page the size it asked for and able to tell its opener; a
