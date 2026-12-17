@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The bookmarks bar: under the toolbar (ui/bookmarks-bar.js draws it, in
@@ -22,8 +23,7 @@ const WHERE = new Set(["current", "tab", "background"]);
  * What the bar and its menus show of a folder's entries: bookmarks that
  * open, folders, and the separators between them.
  *
- * @param {object} entry one of a folder's entries (modules/Bookmarks.sys.mjs):
- *   its `kind` 'bookmark', 'folder' or 'separator'
+ * @param {BookmarkEntry} entry one of a folder's
  * @returns {boolean}
  */
 const shows = (entry) => entry.kind !== "bookmark" || OPENS.test(entry.url ?? "");
@@ -46,8 +46,7 @@ const label = (text) => {
  * A folder's entries as a menu's items: a bookmark opens, a folder's a
  * submenu; "Empty" for one with nothing in it.
  *
- * @param {object[]} entries { kind, title, url, children } each, as Bookmarks
- *   reads them
+ * @param {BookmarkEntry[]} entries as Bookmarks reads them
  * @returns {Array<object|string>} '-': a separator
  */
 function folderItems(entries) {
@@ -81,9 +80,9 @@ function folderItems(entries) {
 /**
  * The entry `guid` among `entries`, or inside their folders.
  *
- * @param {object[]} entries as Bookmarks reads them
+ * @param {BookmarkEntry[]} entries as Bookmarks reads them
  * @param {string} guid
- * @returns {object|null}
+ * @returns {BookmarkEntry|null}
  */
 function findEntry(entries, guid) {
   for (const entry of entries) {
@@ -97,6 +96,8 @@ function findEntry(entries, guid) {
  * The Shell's part for the bookmarks bar: whether it's shown and how tall it
  * is, what's on it sent to be drawn, and what's done there (a bookmark opened,
  * a folder's menu, the bar's own menu, one dragged to another place).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -193,8 +194,9 @@ export const part = {
    *
    * @param {string} type 'open', 'folder', 'other', 'more', 'menu', 'bar-menu'
    *   or 'move'
-   * @param {object} arg which and where, as `type` needs: `guid`, `where`,
-   *   `rect` or `point` (in the strip's view), `guids`, `into`, `before`
+   * @param {{ guid?: string, where?: string, rect?: Rect, point?: Offset,
+   *   guids?: string[], into?: string, before?: string }} arg which and where,
+   *   as `type` needs; `rect` and `point` in the strip's view
    * @returns {*} nothing of use
    */
   handleBookmarksBar(type, arg) {
@@ -203,7 +205,7 @@ export const part = {
     const origin = this.shellView.getBounds();
     const entry = () => bar.items.find((e) => e.guid === String(arg.guid ?? "")) ?? null;
     // (A menu under what was clicked, from its start.)
-    const under = (rect) =>
+    const under = (/** @type {Rect|undefined} */ rect) =>
       isRect(rect)
         ? { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 }
         : null;

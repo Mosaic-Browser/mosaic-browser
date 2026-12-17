@@ -348,7 +348,9 @@ export class Shell {
     this.tip = null;
     this.snap = null;
     this.snapHideTimer = null;
+    /** @type {TabPreview|null} */
     this.preview = null;
+    /** @type {number|null} */
     this.previewHideTimer = null;
     this.menu = null;
     this.prompt = null;

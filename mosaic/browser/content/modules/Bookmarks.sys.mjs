@@ -82,7 +82,7 @@ const cleanTitle = (title) =>
  * @param {object} node a node of Firefox's tree
  * @param {string} parent the guid of the folder it's in
  * @param {number} index
- * @returns {object}
+ * @returns {BookmarkEntry}
  */
 function entryOf(node, parent, index) {
   const place = { guid: node.guid, parent, index };
@@ -102,7 +102,7 @@ function entryOf(node, parent, index) {
  * What's in folder `guid`, as ours (entryOf).
  *
  * @param {string} guid
- * @returns {Promise<object[]>} empty if it can't be read
+ * @returns {Promise<BookmarkEntry[]>} empty if it can't be read
  */
 async function read(guid) {
   try {
@@ -142,7 +142,7 @@ export const Bookmarks = {
    * What the bookmarks bar shows: its folder's entries (`items`), and ours
    * (`other`: "Bookmarks", a folder at its end).
    *
-   * @returns {Promise<{ items: object[], other: object[] }>} entries as entryOf
+   * @returns {Promise<{ items: BookmarkEntry[], other: BookmarkEntry[] }>} entries as entryOf
    *   gives them
    */
   async barEntries() {
@@ -175,7 +175,7 @@ export const Bookmarks = {
    * Everything, as the panel shows it: ours at the top, then Firefox's own
    * folders that have anything in them.
    *
-   * @returns {Promise<object[]>} entries as entryOf gives them; Firefox's own
+   * @returns {Promise<BookmarkEntry[]>} entries as entryOf gives them; Firefox's own
    *   folders with `root: true`
    */
   async tree() {

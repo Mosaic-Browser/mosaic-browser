@@ -71,7 +71,7 @@ const isWeb = (url) => /^https?:\/\//i.test(String(url ?? ""));
  * (Panels.sys.mjs), not a site: its kind says so, and its id is as a panel's
  * is.
  *
- * @param {object} s
+ * @param {SidebarSite} s
  * @returns {boolean}
  */
 const isPanel = (s) => s.kind === "panel" && /^p[a-z0-9]{4,20}$/.test(s.id);
@@ -79,7 +79,7 @@ const isPanel = (s) => s.kind === "panel" && /^p[a-z0-9]{4,20}$/.test(s.id);
  * Every one, custom panels too (theirs, the address of their page once
  * it's running).
  *
- * @returns {object[]} sites { id, url, title, mobile, sandbox, sleep } and
+ * @returns {SidebarSite[]} sites { id, url, title, mobile, sandbox, sleep } and
  *   panels { id, kind: "panel", title, icon, sleep, shown, url }, in order;
  *   anything kept that's neither, left out
  */
@@ -95,7 +95,7 @@ function readEntries() {
 /**
  * Those in the sidebar.
  *
- * @returns {object[]} as readEntries, less the custom panels out of it
+ * @returns {SidebarSite[]} as readEntries, less the custom panels out of it
  */
 function readSites() {
   return readEntries().filter((s) => !(isPanel(s) && s.shown === false));
@@ -106,7 +106,7 @@ function readSites() {
  * readEntries gives them (a custom panel's without its `url`, which isn't
  * kept).
  *
- * @param {object[]} sites
+ * @param {SidebarSite[]} sites
  */
 function writeSites(sites) {
   store().setSetting(
@@ -223,7 +223,7 @@ export const Sidebar = {
    * What's in the sidebar, in order: the sites pinned to it, and the custom
    * panels shown in it (readSites).
    *
-   * @returns {object[]}
+   * @returns {SidebarSite[]}
    */
   sites() {
     return readSites();
@@ -234,7 +234,7 @@ export const Sidebar = {
    * null.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {SidebarSite|null}
    */
   site(id) {
     return readSites().find((s) => s.id === id) ?? null;
@@ -246,7 +246,7 @@ export const Sidebar = {
    * @param {object} site
    * @param {string} site.url
    * @param {string} site.title none: its host
-   * @returns {object|null} the site as kept; null: not a web address, or
+   * @returns {SidebarSite|null} the site as kept; null: not a web address, or
    *   there's no room
    */
   addSite({ url, title }) {
@@ -275,7 +275,7 @@ export const Sidebar = {
    * @param {string} id
    * @param {{ title?: string, url?: string, mobile?: boolean, sleep?: boolean
    *   }} changes
-   * @returns {object|null}
+   * @returns {SidebarSite|null}
    */
   updateSite(id, changes) {
     const sites = readEntries();
@@ -329,7 +329,7 @@ export const Sidebar = {
    *
    * @param {string} id
    * @param {boolean} on
-   * @returns {object|undefined} the site as it is now; undefined: none with
+   * @returns {SidebarSite|undefined} the site as it is now; undefined: none with
    *   `id`
    */
   setSandbox(id, on) {
@@ -373,7 +373,7 @@ export const Sidebar = {
    * The user's custom panels, those out of the sidebar too (each with `url`,
    * its page's address once it's running, else '').
    *
-   * @returns {object[]}
+   * @returns {SidebarSite[]}
    */
   allPanels() {
     return readEntries().filter(isPanel);
@@ -383,7 +383,7 @@ export const Sidebar = {
    * The custom panel with `id`, or null.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {SidebarSite|null}
    */
   panel(id) {
     return this.allPanels().find((p) => p.id === id) ?? null;
@@ -398,7 +398,7 @@ export const Sidebar = {
    * @param {string} panel.icon
    * @param {boolean} panel.sleep false: kept running
    * @param {boolean} [panel.pageAccess=false]
-   * @returns {object|null} the panel as kept; null too if there's an entry with
+   * @returns {SidebarSite|null} the panel as kept; null too if there's an entry with
    *   its id already
    */
   addPanel({ id, title, icon, sleep, pageAccess = false }) {
@@ -425,7 +425,7 @@ export const Sidebar = {
    * @param {string} id
    * @param {{ title?: string, icon?: string, sleep?: boolean, shown?: boolean,
    *   pageAccess?: boolean }} changes
-   * @returns {object|null}
+   * @returns {SidebarSite|null}
    */
   updatePanel(id, changes) {
     const sites = readEntries();

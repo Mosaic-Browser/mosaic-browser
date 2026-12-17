@@ -141,13 +141,19 @@ export const Mosaic = {
    */
   landingGhost: null,
 
-  // The next id of each kind, in every window (tabs move between them).
+  /**
+   * The next id of each kind, in every window (tabs move between them); and the
+   * last one given to a window.
+   *
+   * @type {{ tab: number, group: number, ask: number, dialog: number, window?:
+   *   number }}
+   */
   ids: { tab: 1, group: 1, ask: 1, dialog: 1 },
 
   /**
    * Our store (Store.sys.mjs): the settings and state we keep in the profile.
    *
-   * @type {import("./Store.sys.mjs").Store}
+   * @type {typeof import("./Store.sys.mjs").Store.instance}
    */
   get store() {
     return lazy.Store.instance;
@@ -155,7 +161,7 @@ export const Mosaic = {
   /**
    * The new tab page's data (Home.sys.mjs).
    *
-   * @type {import("./Home.sys.mjs").Home}
+   * @type {typeof import("./Home.sys.mjs").Home.instance}
    */
   get home() {
     return lazy.Home.instance;
@@ -171,7 +177,7 @@ export const Mosaic = {
   /**
    * The downloads, as they're listed (DownloadsList.sys.mjs).
    *
-   * @type {import("./DownloadsList.sys.mjs").DownloadsList}
+   * @type {typeof import("./DownloadsList.sys.mjs").DownloadsList.instance}
    */
   get downloads() {
     return lazy.DownloadsList.instance;
@@ -187,7 +193,7 @@ export const Mosaic = {
   /**
    * Phishing and malware protection (SafeBrowsing.sys.mjs).
    *
-   * @type {import("./SafeBrowsing.sys.mjs").SafeBrowsing}
+   * @type {typeof import("./SafeBrowsing.sys.mjs").SafeBrowsing.instance}
    */
   get safeBrowsing() {
     return lazy.SafeBrowsing.instance;
@@ -195,7 +201,7 @@ export const Mosaic = {
   /**
    * The shields (Shields.sys.mjs).
    *
-   * @type {import("./Shields.sys.mjs").Shields}
+   * @type {typeof import("./Shields.sys.mjs").Shields.instance}
    */
   get shields() {
     return lazy.Shields.instance;
@@ -228,7 +234,7 @@ export const Mosaic = {
   /**
    * The torrents (Torrents.sys.mjs).
    *
-   * @type {import("./Torrents.sys.mjs").Torrents}
+   * @type {typeof import("./Torrents.sys.mjs").Torrents.instance}
    */
   get torrents() {
     return lazy.Torrents.instance;
@@ -244,7 +250,7 @@ export const Mosaic = {
   /**
    * The sidebar's notes (Notes.sys.mjs).
    *
-   * @type {import("./Notes.sys.mjs").Notes}
+   * @type {typeof import("./Notes.sys.mjs").Notes.instance}
    */
   get notes() {
     return lazy.Notes.instance;

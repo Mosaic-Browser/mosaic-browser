@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tab hover previews: a picture of the page, and how much memory it uses
@@ -25,6 +26,8 @@ const THUMBNAIL_HEIGHT = Math.round(THUMBNAIL_WIDTH * 0.5625);
 /**
  * What a window's Shell does for the card shown under a tab that's rested on:
  * these are added to its methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -38,20 +41,13 @@ export const part = {
    * meanwhile, but another can still hear the pointer rest on its tabs as
    * one goes over them, in Firefox.)
    *
-   * @param {{ groupId?: string, tabId?: string }} target
-   * @param {{ x: number, y: number, width: number, height: number }} anchor
+   * @param {MenuSubject} target
+   * @param {Rect} anchor
    * @param {UiView} [view=this.shellView] the strip's view, or a pane bar's
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async showPreview(target, anchor, view = this.shellView) {
-    if (
-      !this.previewSubject(target) ||
-      !isRect(anchor) ||
-      this.paletteOpen ||
-      this.snap ||
-      this.menu ||
-      this.moving ||
-      this.drag
-    )
+    if (!this.previewSubject(target) || !isRect(anchor) || this.paletteOpen || this.snap || this.menu || this.drag)
       return;
     if (this.suggestView.getVisible()) return;
     this.warmPreviewed(target);
@@ -63,7 +59,7 @@ export const part = {
     this.preview = { ...target, anchor: at, token, shown: Boolean(previous?.shown), timer: null };
     const data = await this.previewData(target, true);
     if (this.preview?.token !== token) return;
-    if (!data || this.moving || this.drag) return this.hidePreview();
+    if (!data || this.drag) return this.hidePreview();
     this.previewView.webContents.send("preview:show", data);
     this.preview.timer = this.window.setInterval(() => this.refreshPreview(token), PREVIEW_REFRESH);
   },
@@ -92,9 +88,7 @@ export const part = {
    * warmupTab: let go again after a moment if it isn't chosen). Not one
    * asleep: there's nothing to draw.
    *
-   * @param {object} target as showPreview's
-   * @param {string} [target.groupId]
-   * @param {string} [target.tabId]
+   * @param {MenuSubject} target as showPreview's
    */
   warmPreviewed({ groupId, tabId }) {
     const tabs = tabId
@@ -115,10 +109,8 @@ export const part = {
    * What a card is of: the tab `tabId`, else the strip's entry `groupId`. Null
    * if it's gone.
    *
-   * @param {object} target as showPreview's
-   * @param {string} [target.groupId]
-   * @param {string} [target.tabId]
-   * @returns {object|null} the tab, or the entry
+   * @param {MenuSubject} target as showPreview's
+   * @returns {MosaicTab|MosaicGroup|null}
    */
   previewSubject({ groupId, tabId }) {
     if (tabId) return this.tabs.get(tabId) ?? null;
@@ -236,7 +228,7 @@ export const part = {
    * same of the tab in front there. `capture`: the pictures taken now, not the
    * last ones kept. Null if it's gone.
    *
-   * @param {{ groupId?: string, tabId?: string }} target as showPreview's
+   * @param {MenuSubject} target as showPreview's
    * @param {boolean} capture
    * @returns {Promise<object|null>} kind "tab" or "split", and the rest of it
    */
@@ -244,19 +236,19 @@ export const part = {
     const subject = this.previewSubject(target);
     if (!subject) return null;
     const memory = await this.memoryByProcess();
-    const memoryOf = (tabIds) =>
+    const memoryOf = (/** @type {string[]} */ tabIds) =>
       [...new Set(tabIds.map((id) => this.pidOf(this.tabs.get(id))))].reduce(
         (sum, pid) => sum + (memory.get(pid) ?? 0),
         0,
       );
     const shown = new Set(this.geometry.panes.map((p) => p.tabId));
-    const describe = async (tab, withPicture) => ({
+    const describe = async (/** @type {MosaicTab} */ tab, /** @type {boolean} */ withPicture) => ({
       title: this.titleOf(tab) || this.displayUrl(tab) || t("prompts-new-tab-title"),
       url: this.displayUrl(tab),
       favicon: this.faviconOf(tab),
       thumbnail: withPicture ? (capture ? await this.thumbnail(tab) : (tab.thumbnail ?? null)) : null,
     });
-    const tabCard = async (tab) => {
+    const tabCard = async (/** @type {MosaicTab} */ tab) => {
       const pid = this.pidOf(tab);
       const sharedWith = pid ? [...this.tabs.values()].filter((t) => t !== tab && this.pidOf(t) === pid).length : 0;
       return {
@@ -269,10 +261,10 @@ export const part = {
         inRam: pid ? (memory.get(pid) ?? 0) : 0,
       };
     };
-    if (target.tabId) return tabCard(subject);
-    const group = subject;
-    if (!group.layout.isSplit) return tabCard(this.tabs.get(group.layout.root.active));
-    const restOf = (tabIds) => {
+    if (target.tabId) return tabCard(/** @type {MosaicTab} */ (subject));
+    const group = /** @type {MosaicGroup} */ (subject);
+    if (!group.layout.isSplit) return tabCard(this.tabs.get(/** @type {Pane} */ (group.layout.root).active));
+    const restOf = (/** @type {string[]} */ tabIds) => {
       const tabs = tabIds.map((id) => this.tabs.get(id));
       if (tabs.every((t) => this.asleep(t))) return "asleep";
       return tabs.every((t) => this.asleep(t) || t.hibernating) ? "hibernating" : null;
@@ -306,7 +298,9 @@ export const part = {
     try {
       const r = browser.getBoundingClientRect();
       const aspect = r.width > 0 && r.height > 0 ? r.height / r.width : THUMBNAIL_HEIGHT / THUMBNAIL_WIDTH;
-      const canvas = this.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+      const canvas = /** @type {HTMLCanvasElement} */ (
+        this.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas")
+      );
       canvas.width = THUMBNAIL_WIDTH;
       canvas.height = Math.round(THUMBNAIL_WIDTH * Math.min(Math.max(aspect, 0.25), 3));
       if (await PageThumbs.captureTabPreviewThumbnail(browser, canvas))

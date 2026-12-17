@@ -158,6 +158,9 @@ interface FirefoxTabs {
   /** Its page put out of memory; whether it was. */
   discardBrowser(tab: FirefoxTab, ...rest: any[]): boolean;
   insertBrowser(tab: FirefoxTab): void;
+  unpinTab(tab: FirefoxTab): void;
+  /** Its page drawn ahead, in the background. */
+  warmupTab(tab: FirefoxTab): void;
   moveTabAfter(tab: FirefoxTab, after: FirefoxTab): void;
   /** A new window with the tab alone; none if it can't be torn off. */
   replaceTabWithWindow(tab: FirefoxTab, options?: { screenX?: number; screenY?: number }): MosaicWindow | null;
@@ -214,8 +217,10 @@ interface MosaicTab {
   asks: any[];
   /** Our page in it, connected (ownPageConnected). */
   page: MosaicPage | null;
-  /** The pinned site it's the page of (a sidebar's only). */
+  /** The pinned site it's the page of (a sidebar's only); its sandbox, and whether in the phone layout. */
   sidebarSite?: string;
+  userContextId?: number;
+  mobile?: boolean;
   /** Where it goes once Tor's connected, and how (load). */
   torWaiting?: string | null;
   torWaitingAs?: { replace?: boolean; pastClassifier?: boolean; fromPage?: boolean } | null;
@@ -375,6 +380,89 @@ interface DrawnTab {
   /** Where on it it's held, in px. */
   grab?: { x?: number; y?: number };
   [drawn: string]: any;
+}
+
+/** A site pinned to the sidebar, or a custom panel (kind: "panel"), as it's kept (Sidebar.sys.mjs). */
+interface SidebarSite {
+  id: string;
+  kind?: "panel";
+  title: string;
+  /** A panel's: its page's, once it's running, else "". */
+  url?: string;
+  /** Whether it sleeps once unused; a panel that doesn't is kept running. */
+  sleep: boolean;
+  /** A site's: the phone layout; the sandbox its own sign-ins are in, or 0. */
+  mobile?: boolean;
+  sandbox?: number;
+  /** A panel's: its emoji or letters; in the sidebar; may read the page in front. */
+  icon?: string;
+  shown?: boolean;
+  pageAccess?: boolean;
+}
+
+/** The sidebar's parts in the window, while any of it's out (sidebar/place.mjs: sidebarGeometry). */
+interface SidebarGeometry {
+  side: "left" | "right";
+  /** Its icons, and how far out they've slid, 0 to 1. */
+  rail: Rect;
+  railProgress: number;
+  /** Its panel, the page under its header, and the gap it's dragged by. */
+  panel: Rect;
+  content: Rect;
+  handle: Rect;
+  progress: number;
+  open: boolean;
+  docked: boolean;
+  peeking: boolean;
+}
+
+/** The sidebar's icons or its panel sliding (sidebar/place.mjs: moveSidebar). */
+interface SidebarMotion extends ToolbarMotion {
+  to: number;
+}
+
+/** One of a folder's entries (Bookmarks.sys.mjs: entryOf), or as the sidebar's panel has it. */
+interface BookmarkEntry {
+  guid: string;
+  kind: "bookmark" | "folder" | "separator";
+  title?: string;
+  url?: string;
+  children?: BookmarkEntry[];
+  /** The folder it's in, and where in it. */
+  parent?: string | null;
+  index?: number;
+  /** One of Firefox's own folders, which can't be renamed or deleted. */
+  root?: boolean;
+}
+
+/** A tab with sound, as the media controls list it (Media.sys.mjs: collect). */
+interface MediaSession {
+  key: string;
+  /** Its window's (Shell.uid). */
+  windowId: number;
+  tabId: string;
+  /** The pinned site it's the page of, or null. */
+  site: string | null;
+  title: string;
+  artist: string;
+  host: string;
+  artwork: string | null;
+  icon: string | null;
+  state: "playing" | "paused" | "none";
+  keys: { previous: boolean; next: boolean; back: boolean; forward: boolean };
+  volume: number;
+  muted: boolean;
+  tor: boolean;
+}
+
+/** The card under a tab that's rested on (previews.mjs: showPreview). */
+interface TabPreview extends MenuSubject {
+  /** Where the tab is, in the window. */
+  anchor: Rect;
+  /** Its own for each showing. */
+  token: object;
+  shown: boolean;
+  timer: number | null;
 }
 
 /** The drag under way, in any window (Mosaic.drag; moving.mjs: beginDrag). */
@@ -665,10 +753,49 @@ interface ShellFields {
   sidebarOpening?: boolean;
   /** The sidebar, in a window that has one (sidebar/sidebar.mjs: prepareSidebar). */
   sidebar?: {
+    /** Its icons out beside the page; or over it, from the pointer at the side. */
     shown: boolean;
-    notch: { progress: number; motion: (ToolbarMotion & { from: number }) | null };
-    [field: string]: any;
+    peeking: boolean;
+    /** Its panel: out (or coming), which, how far (0 to 1), and how wide while it's dragged. */
+    open: boolean;
+    panel: string | null;
+    progress: number;
+    motion: SidebarMotion | null;
+    width: number | null;
+    resizing: boolean;
+    /** How far out its icons are, 0 to 1. */
+    rail: number;
+    railMotion: SidebarMotion | null;
+    motionTimer: number | null;
+    /** Put away: how far in the pages showed from, beside it. */
+    reach: number;
+    /** The watch on the pointer: when it left (Date.now()), and whether it's been over it. */
+    watch: number | null;
+    awayFrom: number;
+    reached: boolean;
+    /** Changes to tell its view of in a moment, by what changed. */
+    timers: Map<string, number>;
+    /** The entry showing is a split; the panes grow into the room it gave. */
+    split: boolean;
+    gave: boolean;
+    notch: { progress: number; motion: ToolbarMotion | null };
+    /** What the History panel lists. */
+    history: { text: string; limit: number };
   };
+  /** Its view, and its sites' tabs by their ids. */
+  sidebarView?: UiView;
+  sidebarTabs?: Map<string, MosaicTab>;
+  /** It has its Media panel (sidebar/panel.mjs: ownSidebarPanels). */
+  sidebarMediaShown?: boolean;
+  stopMediaWatch?: (() => void) | null;
+  /** The window's number, for lists of every window's (the Tabs panel, the media controls). */
+  uid?: number;
+  /** Which addresses are bookmarked, as far as is known; those being added (bookmarks.mjs). */
+  bookmarked?: Map<string, boolean>;
+  bookmarking?: Set<string>;
+  /** What's on the bookmarks bar, and which reading of it (bookmarks-bar.mjs). */
+  bookmarksBar?: { items: BookmarkEntry[]; other: BookmarkEntry[] };
+  bookmarksBarTurn?: number;
   stopSidebar?: () => void;
   /** The window closing not to be kept for the next start (closing.mjs). */
   forgetOnClose?: boolean;

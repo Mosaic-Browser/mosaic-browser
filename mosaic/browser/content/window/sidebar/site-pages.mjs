@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: pinned sites' pages. Each a tab of the window's own,
@@ -17,6 +18,8 @@ const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/componen
 /**
  * The sidebar's sites' pages, a part of a window's Shell: its methods, added to
  * the Shell's own (../shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Pinned sites' pages ----
@@ -25,7 +28,7 @@ export const part = {
    * Ours for the site whose panel shows, its tab made if it hasn't been
    * (not a custom panel kept running whose page is in another window).
    *
-   * @returns {object|null} null if no site's panel shows
+   * @returns {MosaicTab|null} null if no site's panel shows
    */
   sidebarSiteTab() {
     const id = siteOfPanel(this.sidebar?.panel);
@@ -39,10 +42,11 @@ export const part = {
    * The window whose sidebar has custom panel `id`'s page, if it's another.
    *
    * @param {string} id
-   * @returns {object|null} that window's Shell; null if it's here, or nowhere
+   * @returns {MosaicShell|null} null if it's here, or nowhere
    */
   panelElsewhere(id) {
     if (this.sidebarTabs?.has(id)) return null;
+    /** @type {MosaicShell|null} */
     let other = null;
     Mosaic.forEachShell((shell) => {
       if (shell !== this && !shell.window.closed && shell.sidebarTabs?.has(id)) other = shell;
@@ -103,6 +107,7 @@ export const part = {
     if (Services.startup.shuttingDown || !this.sidebarTabs) return;
     for (const id of [...this.sidebarTabs.keys()]) {
       if (!keptRunning(Sidebar.site(id))) continue;
+      /** @type {MosaicShell|null} */
       let to = null;
       Mosaic.forEachShell((shell) => {
         if (!to && shell !== this && !shell.popup && !shell.window.closed && shell.sidebarTabs) to = shell;
@@ -116,8 +121,8 @@ export const part = {
    * again if Firefox closed it, or the site's sign-ins or phone layout changed
    * since.
    *
-   * @param {object} site a pinned site or custom panel (Sidebar.sys.mjs)
-   * @returns {object}
+   * @param {SidebarSite} site a pinned site or custom panel (Sidebar.sys.mjs)
+   * @returns {MosaicTab}
    */
   siteTab(site) {
     let tab = this.sidebarTabs.get(site.id);
@@ -137,8 +142,8 @@ export const part = {
    * A hidden tab of the window's own for `site`: never in the strip
    * (onTabOpen leaves it be), nor in the session (marked for leaveOut).
    *
-   * @param {object} site
-   * @returns {object} ours for the tab
+   * @param {SidebarSite} site
+   * @returns {MosaicTab} ours for the tab
    */
   makeSiteTab(site) {
     const gBrowser = this.gBrowser;
@@ -172,9 +177,9 @@ export const part = {
   /**
    * `gtab` ours as `site`'s page: hidden, and left out of the session.
    *
-   * @param {object} site
-   * @param {Element} gtab Firefox's tab
-   * @returns {object} ours for the tab
+   * @param {SidebarSite} site
+   * @param {FirefoxTab} gtab Firefox's tab
+   * @returns {MosaicTab} ours for the tab
    */
   addSiteTab(site, gtab) {
     gtab.pbSidebarSite = site.id;
@@ -182,6 +187,7 @@ export const part = {
       SessionStore.setCustomTabValue(gtab, Sidebar.SESSION_KEY, site.id);
     } catch {}
     this.gBrowser.hideTab(gtab);
+    /** @type {MosaicTab} */
     const tab = {
       id: `t${Mosaic.ids.tab++}`,
       gtab,
@@ -276,7 +282,7 @@ export const part = {
   /**
    * A site's tab closed by Firefox (its page closed itself, say).
    *
-   * @param {Element} gtab Firefox's tab
+   * @param {FirefoxTab} gtab Firefox's tab
    */
   onSiteTabClose(gtab) {
     const siteId = gtab.pbSidebarSite;
@@ -290,7 +296,7 @@ export const part = {
    * `rect`, as faded in as its panel is (`opacity`).
    *
    * @param {MosaicTab} tab
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    * @param {number} [opacity=1] 0 to 1
    */
   showSidebarPage(tab, rect, opacity = 1) {
@@ -321,7 +327,7 @@ export const part = {
   /**
    * Ours for the site's page that shows, if it's been made (never made here).
    *
-   * @returns {object|null}
+   * @returns {MosaicTab|null}
    */
   sidebarShownTab() {
     return this.sidebarIsOpen() ? (this.sidebarTabs.get(siteOfPanel(this.sidebar.panel)) ?? null) : null;

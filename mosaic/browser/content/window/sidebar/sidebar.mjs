@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A window's sidebar: a column of icons at the page's right or left (Settings >
@@ -49,6 +50,8 @@ const SLEEP_CHECK = 60_000; // ms between looks for sites to put to sleep
 /**
  * The sidebar's part of a window's Shell: its methods, added to the Shell's own
  * (../shell.mjs): it's started, turned on and off, and takes the keyboard.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Starting ----
@@ -102,15 +105,16 @@ export const part = {
       this.placeSidebar();
     });
     this.watchFieldMenus?.(this.sidebarView);
-    const stopStore = this.store.onChange((change) => {
+    const stopStore = this.store.onChange((/** @type {{ key?: string }|undefined} */ change) => {
       if (String(change?.key ?? "").startsWith("sidebar.")) this.sidebarSettingsChanged(change.key);
     });
     const stopNotes = Mosaic.notes.onChange(() => this.sidebarChanged("notes"));
     const stopIcons = Icons.instance.onChange(() => this.sendSidebarStateSoon());
     this.gBrowser.tabContainer.addEventListener("TabAttrModified", (e) => {
-      if (e.target.pbSidebarSite) this.sendSidebarStateSoon();
+      if (/** @type {FirefoxTab} */ (e.target).pbSidebarSite) this.sendSidebarStateSoon();
     });
-    const ofSite = (browser) => Boolean(this.gBrowser.getTabForBrowser(browser)?.pbSidebarSite);
+    const ofSite = (/** @type {FirefoxBrowser} */ browser) =>
+      Boolean(this.gBrowser.getTabForBrowser(browser)?.pbSidebarSite);
     // (The Notes panel out: the site of the page in front, as that changes.)
     const notesOut = () => this.sidebar.panel === "notes" && this.sidebarOut();
     this.gBrowser.tabContainer.addEventListener("TabSelect", () => notesOut() && this.sendSidebarStateSoon());
@@ -123,7 +127,7 @@ export const part = {
     const sleeper = this.window.setInterval(() => this.restSidebarSites(), SLEEP_CHECK);
     // (A panel saved: its page, if it's open here, loads again. Its extension
     // started again, its page closes first, and is made again once it's saved.)
-    const onPanelSaved = (subject, topic, id) => {
+    const onPanelSaved = (/** @type {*} */ subject, /** @type {string} */ topic, /** @type {string} */ id) => {
       if (topic === "mosaic-panel-restarting") return this.closeSiteTab(id);
       this.reloadPanel(id);
       this.keepPanelsRunning();
@@ -140,7 +144,7 @@ export const part = {
     // custom panels kept running move on to another, running still.)
     const mayClose = this.window.WindowIsClosing;
     if (typeof mayClose === "function" && !this.popup) {
-      const handingOn = (...args) => {
+      const handingOn = (/** @type {*[]} */ ...args) => {
         const closing = mayClose.apply(this.window, args);
         if (closing) this.handPanelsOn();
         return closing;
@@ -152,7 +156,7 @@ export const part = {
     // Firefox's closeWindow, once it's agreed, if it asks.)
     const closeAs = this.window.closeWindow;
     if (typeof closeAs === "function" && !this.popup) {
-      this.window.closeWindow = (close, ask, ...rest) => {
+      this.window.closeWindow = (/** @type {boolean} */ close, /** @type {*} */ ask, /** @type {*[]} */ ...rest) => {
         if (close && typeof ask !== "function") this.handPanelsOn();
         const asking = close && typeof ask === "function" ? () => Boolean(ask()) && (this.handPanelsOn(), true) : ask;
         return closeAs.call(this.window, close, asking, ...rest);
