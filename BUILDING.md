@@ -32,6 +32,7 @@ published release. If you're new, read it in order as far as
 - [Test pages](#test-pages)
 - [Languages](#languages)
 - [Changing Firefox itself](#changing-firefox-itself)
+- [Security scans](#security-scans)
 - [Keeping things up to date](#keeping-things-up-to-date)
 - [Signing keys](#signing-keys)
 - [Releasing](#releasing)
@@ -113,6 +114,7 @@ branch holds the built site.
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
+| `SECURITY.md` | How to report a vulnerability, privately (GitHub links to it from the Security tab and as an issue is opened). What GitHub itself looks for is under [Security scans](#security-scans). | yes |
 | `src/` | Firefox itself, at exactly that release's tag (a shallow clone of github.com/mozilla-firefox/firefox). Not ours: fetched by `npm run sync`, never edited by hand except through our patches. | no: Mozilla's |
 | `src/mosaic/` | The link to `mosaic/`: our code, in Firefox's tree as `/mosaic`. | no (what it points at is) |
 | `src/obj-artifact/`, `src/obj-dev/` | Builds. The program is `dist/bin/mosaic.exe` in each (beside Mozilla's `firefox.exe`, in the artifact build); packages land in `dist/`. | no |
@@ -1417,6 +1419,25 @@ so redoing one of them by hand can't lose that unnoticed.
 When `npm run sync` (or `npm run patches`) stops at a patch after a new
 Firefox, Firefox changed where it goes: redo the change by hand in the new
 file, and write the patch again as above.
+
+## Security scans
+
+GitHub's own, set in the repository's Settings > Advanced Security, with no
+file here. What they find is in the repository's Security tab, for those who
+can push to it:
+
+- **Secret scanning**, with **push protection**: a token or key of a kind
+  GitHub knows, in what's committed; a push with one in it is refused. It
+  doesn't know our signing keys: those stay out by [Signing keys](#signing-keys)'
+  rules.
+- **Dependabot alerts**: a package in a `package-lock.json` with a known
+  vulnerability. It only says so: new versions are the release watcher's to
+  say ([below](#the-release-watcher)), and moving to them is done by hand. It doesn't
+  see what isn't in a lock file: Firefox, Tor, Transmission, and what
+  `scripts/vendor.js` fetches.
+- **CodeQL** (its default setup): our JavaScript, C# and workflows read for
+  security mistakes, on pull requests, on pushes to `main` and every week.
+- **Private vulnerability reporting**: what `SECURITY.md` points to.
 
 ## Keeping things up to date
 

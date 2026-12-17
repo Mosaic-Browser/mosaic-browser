@@ -48,4 +48,4 @@ The search box at the top looks through every page.
 
 Mosaic Browser is new: 1.0, in December 2026, is its first release, and it hasn't had many users yet. The [known limits](/reference/known-limits) page says what isn't finished, and the [release notes](/reference/release-notes) say what changed in each version.
 
-If something breaks, looks wrong or reads wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).
+If something breaks, looks wrong or reads wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues). A security problem is better reported privately: [how](https://github.com/Mosaic-Browser/mosaic-browser/blob/main/SECURITY.md).
