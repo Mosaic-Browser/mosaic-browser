@@ -89,8 +89,12 @@ export const isPage = (url, page) => Mosaic.isPage(url, page);
  */
 export const isOwnPage = (url) => Mosaic.isOwnPage(url);
 
-// The buttons beside an address bar that can be put in another order by
-// dragging them (the window's toolbar's, and a pane bar's), as they come.
+/**
+ * The buttons beside an address bar that can be put in another order by
+ * dragging them (the window's toolbar's, and a pane bar's), as they come.
+ *
+ * @type {Record<string, string[]>}
+ */
 export const BUTTONS = {
   toolbar: ["extensions", "downloads", "screenshot", "split", "palette"],
   pane: ["extensions", "downloads", "screenshot", "sticky", "split-right", "split-down", "close-pane"],

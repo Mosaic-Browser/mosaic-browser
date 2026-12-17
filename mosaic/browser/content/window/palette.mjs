@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The command palette (ui/overlay.*). (Part of a window's Shell: shell.mjs.) Ctrl+K
@@ -45,6 +46,7 @@ const MENU = [
 const IN_MENU = new Set(MENU.flat());
 // A pane bar's buttons that didn't fit, as its menu has them first (with
 // the keys of the command each does, as the user has them).
+/** @type {Record<string, { titleId: string, command: string }>} */
 const PANE_ACTION_ITEMS = {
   extensions: { titleId: "menus-pane-extensions", command: "" },
   "split-right": { titleId: "menus-pane-split-right", command: "split-right" },
@@ -60,6 +62,8 @@ const NOT_LISTED = new Set(["zoom-in", "zoom-out", "zoom-reset", "command-palett
 /**
  * What a window's Shell does for the command palette: these are added to its
  * methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -72,9 +76,9 @@ export const part = {
    * text: what to start from, keys: the next and previous match commands' }).
    *
    * @param {object} [options]
-   * @param {{ x: number, y: number, width: number, height: number }|null}
+   * @param {Rect|null}
    *   [options.anchor=null]
-   * @param {{ sender: object, rect: object, actions: string[] }|null}
+   * @param {{ sender: UiView, rect: Rect, actions: string[] }|null}
    *   [options.paneActions=null]
    * @param {{ scope: string, text: string, keys: object }|null}
    *   [options.find=null]
@@ -125,7 +129,7 @@ export const part = {
   /**
    * A command as the palette lists it (null if it's not to be, here, now).
    *
-   * @param {object} c one of COMMANDS (its id, title and keys)
+   * @param {(typeof COMMANDS)[number]} c
    * @returns {{ kind: string, title: string, hint: string, value: string, icon:
    *   string }|null}
    */
@@ -162,6 +166,7 @@ export const part = {
     if (!this.paletteOpen) return [];
     const query = text.trim().toLowerCase();
     const words = query.split(/\s+/).filter(Boolean);
+    /** @type {object[]} */
     const items = [];
     if (query) {
       const target = normalizeInput(text);
@@ -177,7 +182,7 @@ export const part = {
         const item = words.every((w) => c.title.toLowerCase().includes(w)) && this.paletteCommand(c);
         if (item) items.push(item);
       }
-      const has = (text) => words.every((w) => text.toLowerCase().includes(w));
+      const has = (/** @type {string} */ text) => words.every((w) => text.toLowerCase().includes(w));
       // (A workspace by its name, or the word for one, as its item says.)
       for (const w of this.workspaces.filter((w) => w.id !== this.activeWorkspace)) {
         const title = t("menus-palette-workspace", { name: w.name });
@@ -248,8 +253,7 @@ export const part = {
    * later query took the place of (or that failed).
    *
    * @param {string} query
-   * @returns {Promise<Array|null>} [pages, marked], each a list of { url,
-   *   title... }
+   * @returns {Promise<[FoundPage[], FoundPage[]]|null>} [pages, marked]
    */
   palettePages(query) {
     this.palettePending?.resolve(null);
@@ -271,7 +275,10 @@ export const part = {
     if (!ask || this.paletteSearching) return;
     this.palettePending = null;
     this.paletteSearching = true;
-    Promise.all([History.search(ask.query, 8), Bookmarks.search(ask.query, 4).catch(() => [])])
+    Promise.all([
+      History.search(ask.query, 8),
+      Bookmarks.search(ask.query, 4).catch(() => /** @type {FoundPage[]} */ ([])),
+    ])
       .then(ask.resolve, () => ask.resolve(null))
       .finally(() => {
         this.paletteSearching = false;
@@ -291,6 +298,7 @@ export const part = {
     const from = this.paletteActions;
     this.paletteActions = null;
     if (!from?.actions.includes(id)) return undefined;
+    /** @type {(type: string, arg?: *) => *} */
     const send = (type, arg) => this.handlePaneMessage?.(from.sender, type, arg);
     if (id === "extensions") return send("open-extensions", from.rect);
     if (id === "downloads") return send("open-downloads", from.rect);
@@ -331,8 +339,8 @@ export const part = {
    * address gone to). Nothing happens
    * if the palette isn't open.
    *
-   * @param {object} item the item as the palette sends it back: its kind and
-   *   value
+   * @param {{ kind?: string, value?: string }|null} item the item as the palette
+   *   sends it back
    */
   runPaletteItem(item) {
     if (!this.paletteOpen) return;

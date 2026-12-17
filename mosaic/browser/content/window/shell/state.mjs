@@ -144,8 +144,10 @@ export const part = {
    * view, translation).
    *
    * @param {MosaicTab} tab
-   * @returns {object} { url, site, security, blockedPopups, canGoBack,
-   *   canGoForward, zoom, loading, sandbox, bookmarked, reader, translate }
+   * @returns {{ url: string, canGoBack: boolean, canGoForward: boolean, zoom:
+   *   number, loading: boolean, [shown: string]: * }} `zoom` in %; `site`,
+   *   `security`, `blockedPopups`, `sandbox`, `bookmarked`, `reader` and
+   *   `translate` too
    */
   navState(tab) {
     const browser = tab.gtab.linkedBrowser;
@@ -263,7 +265,7 @@ export const part = {
    * The sidebar's button at pane `pane`'s top corner (in a split), its bar
    * cut round it: on which side, and how far it reaches in; else null.
    *
-   * @param {Pane} pane
+   * @param {{ id: string }} pane
    * @returns {{ side: string, size: number }|null} `side`: 'left' or 'right';
    *   `size`: px
    */

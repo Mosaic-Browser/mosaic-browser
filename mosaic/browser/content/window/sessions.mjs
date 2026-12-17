@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tabs and windows closed lately, opened again; and windows saved as
@@ -32,6 +33,8 @@ function nameFor(title, count) {
  * The Shell's methods for what was closed lately (a tab or a window, opened
  * again) and for saved sessions (saved, opened, renamed, deleted), as the
  * history page asks.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Closed ----
@@ -51,6 +54,7 @@ export const part = {
    * window, as it was (its splits too: restoreGroups).
    *
    * @param {number|string} closedId Firefox's closedId, of a tab or a window
+   * @returns {void}
    */
   reopenClosed(closedId) {
     const SessionStore = this.window.SessionStore;
@@ -70,8 +74,8 @@ export const part = {
       let closedIn = null;
       try {
         closedIn =
-          SessionStore.getClosedTabDataForWindow(this.window).find((c) => c.closedId === id)?.state?.userContextId ??
-          null;
+          SessionStore.getClosedTabDataForWindow(this.window).find((/** @type {*} */ c) => c.closedId === id)?.state
+            ?.userContextId ?? null;
       } catch {}
       if (closedIn !== null && (Number(closedIn) || 0) !== this.windowSandbox) {
         const main = this.mainShell?.({ focus: true });
@@ -101,18 +105,18 @@ export const part = {
    * of new tab pages) isn't saved, and a split's pane of only those comes
    * back as a new tab.
    *
-   * @returns {{ entries: object[], active: number }} `active`: the place in
-   *   `entries` of the entry in front
+   * @returns {SessionWindow}
    */
   describeWindow() {
     const sandboxes = new Map();
     const first = firstWorkspace();
-    const keep = (tab) => {
+    const keep = (/** @type {MosaicTab} */ tab) => {
       if (this.private) return false; // (a private window of Firefox's own: all its tabs are private)
       const sandbox = this.sandboxOf(tab);
       if (sandbox?.private || sandbox?.tor) return false;
       return !sandbox || sandboxes.has(tab.gtab.userContextId) || sandboxes.size < MAX_SANDBOXES;
     };
+    /** @type {SessionEntry[]} */
     const entries = [];
     let active = 0;
     for (const group of this.groups) {
@@ -142,8 +146,7 @@ export const part = {
    * How many tabs a session of the window would have, and the title of the
    * one in front (or its first).
    *
-   * @param {{ entries: object[], active: number }} described the window, as
-   *   describeWindow has it
+   * @param {SessionWindow} described the window, as describeWindow has it
    * @returns {{ count: number, title: string }}
    */
   windowSummary(described) {
@@ -253,19 +256,18 @@ export const part = {
    * tabs that were in a sandbox open in new ones, signed out (those that
    * shared one sharing one again); the rest as this window's new tabs are.
    *
-   * @param {object} session a saved session, as Sessions.find gives it ({
-   *   entries, active, ... })
+   * @param {SavedSession} session
    */
   addSession(session) {
     const sandboxes = new Map(); // its number in the session -> a new sandbox's userContextId
-    const sandboxFor = (n) => {
+    const sandboxFor = (/** @type {number} */ n) => {
       if (!sandboxes.has(n)) sandboxes.set(n, Mosaic.sandboxes.create().userContextId);
       return sandboxes.get(n);
     };
     // (In a private or Tor window, every tab in the window's own sandbox; a
     // Tor window's pages loaded once Tor's connected, as any of its pages.)
     const ownKind = this.kind === "private" || this.kind === "tor";
-    const open = (t, shown) => {
+    const open = (/** @type {SessionTab} */ t, /** @type {boolean} */ shown) => {
       // (A private tab, or one with Tor, isn't saved: one that was is a new tab.)
       const url = t.private || t.tor ? "" : t.url;
       const userContextId = ownKind
@@ -292,7 +294,7 @@ export const part = {
     const isFirst = new Set(
       session.entries.filter((entry) => entry.firstWorkspace).map((entry) => entry.workspace ?? ""),
     );
-    const workspaceFor = (name) =>
+    const workspaceFor = (/** @type {string} */ name) =>
       (
         this.workspaces.find((w) => w.name === name) ??
         (isFirst.has(name) ? firstHere() : null) ??
@@ -313,6 +315,7 @@ export const part = {
         pane.active = pane.tabs[entry.panes[zone].active] ?? pane.tabs[0];
         pane.barSticky = Boolean(entry.panes[zone].sticky);
       });
+      /** @type {MosaicGroup} */
       const group = {
         id: `g${Mosaic.ids.group++}`,
         layout,
@@ -386,7 +389,7 @@ export const part = {
    * @param {string} type 'reopen', 'forget', 'save', 'open', 'open-here',
    *   'rename' or 'remove'
    * @param {string} arg a closed tab's or window's id, or a saved session's
-   * @returns {Promise<*>|undefined} a promise for what asks the user first;
+   * @returns {Promise<*>|void} a promise for what asks the user first;
    *   nothing to wait for otherwise
    */
   sessionsAct(type, arg) {

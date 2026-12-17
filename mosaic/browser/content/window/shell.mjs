@@ -342,11 +342,15 @@ export class Shell {
     // (The sidebar's, just over the strip's and under the pages: sidebar/.
     // Not a pop-up's.)
     if (!this.popup) this.prepareSidebar?.();
+    /** @type {Suggestions|null} */
     this.suggestions = null;
+    /** @type {number|null} */
     this.suggestTrim = null;
     /** @type {MosaicTip|null} */
     this.tip = null;
+    /** @type {OpenSnap|null} */
     this.snap = null;
+    /** @type {number|null} */
     this.snapHideTimer = null;
     /** @type {TabPreview|null} */
     this.preview = null;

@@ -766,7 +766,8 @@ export const Gaming = {
    * Its settings, each what it's been set to, or as it starts if that isn't
    * one it can be.
    *
-   * @returns {object} as DEFAULTS
+   * @returns {{ auto: boolean, button: boolean, cpuLimit: number, ramLimit:
+   *   number, vramLimit: number, [setting: string]: * }} as DEFAULTS
    */
   settings() {
     const kept = store().getSetting(SETTING, null);
@@ -826,7 +827,7 @@ export const Gaming = {
    * and the browser's readings, if they're being measured (watch).
    *
    * @returns {{ on: boolean, why: string|null, program: string, since:
-   *   number, active: boolean, readings: object|null }}
+   *   number, active: boolean, readings: GamingReadings|null }}
    */
   state() {
     return { on: state.on, why: state.why, program: state.program, since: state.since, active: state.active, readings };
@@ -909,8 +910,8 @@ export const Gaming = {
    * watches (the sidebar's panel, the button's menu), and `listener` told
    * of any change; till what's given back is called.
    *
-   * @param {Function} listener
-   * @returns {Function} stops it
+   * @param {() => void} listener
+   * @returns {() => void} stops it
    */
   watch(listener) {
     watchers++;
@@ -930,8 +931,8 @@ export const Gaming = {
   /**
    * `listener` told whenever it turns on or off, or makes way or stops.
    *
-   * @param {Function} listener
-   * @returns {Function} stops it
+   * @param {() => void} listener
+   * @returns {() => void} stops it
    */
   onChange(listener) {
     listeners.add(listener);

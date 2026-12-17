@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The welcome page (ui/pages/welcome.*): what the browser does, a step at a
@@ -37,6 +38,8 @@ const TOUR_LEAVES = new Set([
 /**
  * The welcome page's part of a window's Shell: its methods, added to the
  * Shell's own (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -114,7 +117,7 @@ export const part = {
     const on = this.touringNow();
     if (on === Boolean(this.keysOffForTour)) return;
     this.keysOffForTour = on;
-    for (const key of this.document.querySelectorAll("key")) {
+    for (const key of /** @type {NodeListOf<HTMLElement>} */ (this.document.querySelectorAll("key"))) {
       if (on && !key.hasAttribute("disabled")) {
         key.setAttribute("disabled", "true");
         key.dataset.pbTour = "off";
@@ -163,7 +166,7 @@ export const part = {
     }
     this.openOwnPage(url, (shown) => isPage(shown, WELCOME_URL), {
       // (A new one goes there itself, from its address.)
-      onOpen: (tab, fresh) => {
+      onOpen: (/** @type {MosaicTab} */ tab, /** @type {boolean} */ fresh) => {
         tab.welcomeAlone = step === "import";
         if (!fresh) this.tellPage(tab, WELCOME_URL, "welcome:go", step);
       },
@@ -179,7 +182,7 @@ export const part = {
    *
    * @param {MosaicTab} tab
    * @param {string} channel
-   * @param {Array} args what came with it, three at most
+   * @param {*[]} args what came with it, three at most
    * @returns {Promise<*>}
    */
   async answerWelcomePage(tab, channel, [a, b, c]) {
@@ -238,7 +241,9 @@ export const part = {
           filter: [t("welcome-file-picker-filter"), "*.csv"],
         });
         if (!path) return null;
-        const token = ChromeUtils.base64URLEncode(crypto.getRandomValues(new Uint8Array(16)), { pad: false });
+        const token = ChromeUtils.base64URLEncode(/** @type {*} */ (crypto.getRandomValues(new Uint8Array(16))), {
+          pad: false,
+        });
         tab.pickedPasswordsFile = { token, path };
         return { token, name: PathUtils.filename(path) };
       }

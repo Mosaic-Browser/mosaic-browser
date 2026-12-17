@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Snap layouts: the picker, and filling the new spaces from the other tabs
@@ -22,14 +23,16 @@ import {
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
    * Resting on the toolbar's split button opens a grid of ready-made layouts
    * (like Windows' Snap Layouts). Only for a tab that isn't split.
    *
-   * @param {object[]} anchors the split buttons it opens from: { command, rect,
-   *   keyboard } each (keyboard: opened from the keyboard)
+   * @param {{ command: string, rect: Rect, keyboard?: boolean }[]} anchors the
+   *   split buttons it opens from (keyboard: opened from the keyboard)
    */
   openSnapPicker(anchors) {
     const group = this.activeGroup();
@@ -47,7 +50,11 @@ export const part = {
     const keyboard = anchors.some((a) => a?.keyboard === true);
     this.hidePreview();
     this.hideTip();
-    this.snap = { mode: "picker", back: this.document.activeElement, backTarget: this.focusTarget };
+    this.snap = {
+      mode: /** @type {const} */ ("picker"),
+      back: this.document.activeElement,
+      backTarget: this.focusTarget,
+    };
     this.showSnapView({ focus: keyboard });
     this.snapView.webContents.send("snap:picker", {
       anchors: valid,
@@ -60,15 +67,15 @@ export const part = {
    * The zones of a ready-made layout (`tree`, as snap-layouts.sys.mjs has it),
    * as the picker draws them in miniature: a rect each, in the zones' order.
    *
-   * @param {object} tree a tree of splits ({ dir, ratio, a, b }) whose leaves
-   *   are zone numbers
-   * @returns {{ x: number, y: number, width: number, height: number }[]}
+   * @param {Template} tree
+   * @returns {Rect[]}
    */
   previewZones(tree) {
-    const { layout } = Layout.fromTemplate(tree, (zone) => zone, 0);
+    // (Each zone's number in place of a tab's id.)
+    const { layout } = Layout.fromTemplate(tree, /** @type {(zone: number) => *} */ ((zone) => zone), 0);
     return layout
       .compute(SNAP_PREVIEW, SNAP_PREVIEW_GAP, null, rtl())
-      .panes.sort((a, b) => a.tabId - b.tabId)
+      .panes.sort((/** @type {*} */ a, /** @type {*} */ b) => a.tabId - b.tabId)
       .map((p) => p.rect);
   },
 
@@ -139,7 +146,8 @@ export const part = {
     if (!template || !group || group.layout.isSplit || !(zone >= 0 && zone < zoneCount(template.tree))) {
       return this.closeSnap();
     }
-    const current = group.layout.root.active;
+    const current = /** @type {Pane} */ (group.layout.root).active;
+    /** @type {number[]} */
     const freshZones = [];
     const { layout, zones } = Layout.fromTemplate(
       template.tree,
@@ -153,7 +161,11 @@ export const part = {
     group.layout = layout;
     this.applyLayout();
     this.focusPage();
-    this.snap = { mode: "assist", groupId: group.id, paneIds: freshZones.map((z) => zones[z].id) };
+    this.snap = {
+      mode: /** @type {const} */ ("assist"),
+      groupId: group.id,
+      paneIds: freshZones.map((z) => zones[z].id),
+    };
     this.sendAssist();
     return undefined;
   },
@@ -175,7 +187,7 @@ export const part = {
     if (zones.length === 0 || sources.length === 0) return this.closeSnap();
     const candidates = await Promise.all(
       sources.map(async (g) => {
-        const tab = this.tabs.get(g.layout.root.active);
+        const tab = this.tabs.get(/** @type {Pane} */ (g.layout.root).active);
         return {
           groupId: g.id,
           title: this.titleOf(tab) || this.displayUrl(tab) || t("prompts-new-tab-title"),
@@ -205,7 +217,7 @@ export const part = {
     const pane = group.layout.pane(paneId);
     const source = this.stripGroups().find((g) => g.id === groupId && g !== group && !g.layout.isSplit);
     if (!pane || !source) return;
-    const tabId = source.layout.root.active;
+    const tabId = /** @type {Pane} */ (source.layout.root).active;
     const placeholder = this.tabs.get(pane.active);
     this.removeGroup(source);
     pane.tabs = [tabId];

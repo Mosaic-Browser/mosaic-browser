@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Find in page, and what hangs from the top of a page (the find bar, a
@@ -33,6 +34,8 @@ const highlightAll = () => Services.prefs.getBoolPref(HIGHLIGHT_PREF, false);
  * The Shell's part for find in page: the find bar for the focused tab and its
  * searches (Firefox's finder), and where what hangs from the top of a page
  * goes.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -67,10 +70,11 @@ export const part = {
     const finder = tab.gtab.linkedBrowser?.finder;
     if (!finder) return;
     // (A result for what was searched before, come late: not this one's.)
-    const current = (result) =>
+    const current = (/** @type {*} */ result) =>
       this.find?.tabId === tab.id &&
       Boolean(this.find.text) &&
       (result?.searchString ?? this.find.text) === this.find.text;
+    /** @type {Record<string, (result?: *) => void>} */
     const listener = {
       // Found or not, as the search's done: not found, none; found, counted
       // now, which one it is known.
@@ -170,7 +174,7 @@ export const part = {
    * reaching up into it; in a split, below the pane's bar while that's out.
    *
    * @param {ComputedPane} pane as the layout placed it
-   * @param {{ x: number, y: number, width: number, height: number }} page the
+   * @param {Rect} page the
    *   page's bounds, in the window
    * @returns {{ y: number, overlap: number }} its top in the window, and how
    *   many px of that reach up into the toolbar
