@@ -106,7 +106,7 @@ branch holds the built site.
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint` and `npm run check`, each a result of its own (`format`, `lint`, `parse`), and `checks`, which passes when all three have ([Working on it](#working-on-it)). | yes |
-| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm test`), for a pull request that changes `mosaic/`, `scripts/` or the packages, or started by hand. No merge waits for it ([On GitHub](#on-github)). | yes |
+| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `main`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
@@ -529,6 +529,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand, nor Firefox's preference file (`mosaic/branding/pref/`: named `.js` but not JavaScript, and Firefox drops a pref Prettier has wrapped). Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
 | `npm test` | The smoke test, on the artifact build. Always with `MOZ_HEADLESS=1` ([The smoke test](#the-smoke-test)). `-- dev`: another build, if it has a `firefox.exe` (a dev build makes only `mosaic.exe`: give that with `--exe`); `-- --keep`: left running afterwards; `-- --exe <path>`: another program (a package's `mosaic.exe`, unpacked); `-- --feature <name>`: one feature's checks (its file in `scripts/tests/`); `-- --only <text>`: the checks whose names have it; `-- --stand-in-sound`: on a computer with no sound device; `-- --browser-log <file>`: the browser's own output kept. |
 | `npm run coverage` | The smoke test with the engine counting what it runs, then how much of our code the checks ran, and which functions never did ([What the checks run of our code](#what-the-checks-run-of-our-code)). `npm test`'s options, and headless as it is; `-- --report`: the report again, of the last run. |
+| `npm run coverage:pr` | What the last `npm run coverage` says of your change, as GitHub puts it on a pull request: how much of what it adds or alters ran, and which lines never did ([Coverage on a pull request](#coverage-on-a-pull-request)). `-- --since <commit>`: the lines changed since that one, not since the branch left `main`. |
 | `npm run drive -- <options>` | `scripts/drive.js`: a script run in a driven build, or a screenshot ([Driving a running build](#driving-a-running-build)). |
 | `node scripts/keys.js <keys>` | Keys pressed in a driven build (no npm script). |
 | `npm run pages` | The test pages in `pages/`, on http://127.0.0.1:2831/, until Ctrl+C ([Test pages](#test-pages)). |
@@ -1000,7 +1001,8 @@ now, are in `scripts/tests/`, a file for each feature):
 
 `.github/workflows/smoke-test.yml` runs the whole test on one of GitHub's
 Windows computers: for a pull request that changes `mosaic/`, `scripts/`,
-`package.json` or `package-lock.json`, and whenever it's started by hand
+`package.json` or `package-lock.json`, for such a change again once it's on
+`main`, and whenever it's started by hand
 (Actions > Smoke test > Run workflow, or `gh workflow run smoke-test.yml`;
 `-f feature=media` for some features only). The computer starts with
 nothing, so the run installs MozillaBuild, fetches Firefox's source, makes
@@ -1012,7 +1014,8 @@ waits for it**: it's there to be looked at. The run's page (the check's
 Details) has a summary, the count and each check that wasn't ok with why,
 and under Artifacts `smoke-test-log`: every check's line
 (`smoke-test.log`) and the browser's own output with Marionette's account
-of each command (`browser.log`), kept two weeks. A pull request from
+of each command (`browser.log`), and what never ran (`never-ran.txt`,
+`lcov.info`), kept two weeks. A pull request from
 someone who isn't a member of the organization runs nothing on GitHub until
 the maintainer approves the run (Settings > Actions > General, "Require
 approval for all external contributors"); read what it changes in
@@ -1140,7 +1143,7 @@ with the most functions that never ran; and any file one process loaded
 twice. (A module imported both as `chrome://mosaic/content/...` and as
 `resource://mosaic/...` is two modules, each with its own state: a check
 that imports one by the address the browser doesn't use makes a second
-one and tests that. Import each by one address.) Two files are written to
+one and tests that. Import each by one address.) Three files are written to
 `artifacts/coverage/` (not committed; what was recorded is in `raw/` there,
 emptied by the next run):
 
@@ -1148,6 +1151,7 @@ emptied by the next run):
   a check is missing, or code nothing uses any more.
 - `lcov.info`: each line's count, in LCOV's format, for an editor to show
   beside the code (VS Code's Coverage Gutters, for one).
+- `summary.json`: the totals, for `npm run coverage:pr`.
 
 The exit code is the test's. A run with coverage takes about as long as
 the test alone (the counting costs less than one run differs from the
@@ -1182,6 +1186,35 @@ run never loaded counts in full, as never run.
 - which of several functions with one name ran, where they're each one
   line long and not all ran (how many of them ran is exact; `never-ran.txt`
   may name the wrong one of them).
+
+#### Coverage on a pull request
+
+GitHub's smoke test is run with coverage, and says on the pull request, in
+one comment each run writes over (and on the run's page):
+
+- **This change**: how many of the lines it adds or alters ran, of those
+  with code on them, and which never did. A file the run never loaded
+  counts as never run.
+- **All our code**: the lines and functions that ran, beside `main`'s. Those
+  are of the smoke test's last run on `main` that passed, named by its
+  commit; with none kept yet (GitHub drops what hasn't been read for a
+  week), there's no comparison.
+
+It's there to be read: no percentage is asked for, and no merge waits for
+it. A line that never ran is one no check would notice breaking; whether
+that matters is for whoever reads it. The totals can move a little from
+run to run with nothing changed, as timing decides what runs.
+
+The same here, after `npm run coverage` (`scripts/coverage-pr.js`):
+
+```bash
+npm run coverage:pr
+```
+
+The comment is put up by a job of its own, the only one that may write to a
+pull request, and it runs none of the pull request's code. A pull request
+from a fork gets no comment: GitHub doesn't let its run write one, and the
+run's page has it.
 
 ## Driving a running build
 
