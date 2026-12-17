@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: Firefox's login storage, on our vault. Firefox's own JSON
@@ -8,12 +9,12 @@
  * Firefox's place as the browser starts).
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { LoginManagerStorage_json } from "resource://gre/modules/storage-json.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { LOGIN, aborted, siteOf } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   Passwords: "chrome://mosaic/content/modules/Passwords.sys.mjs",
 });
 
@@ -85,6 +86,13 @@ const VaultCrypto = {
 };
 
 /**
+ * A sign-in as Firefox's storage keeps it: its fields by Firefox's names
+ * (hostname, encryptedUsername, guid...), and ours (CODE).
+ *
+ * @typedef {Record<string, *>} StoredLogin
+ */
+
+/**
  * Firefox's storage's file, in our vault's place: its data, from the
  * vault's records while it's unlocked (empty while it's locked), and each
  * sign-in changed written back as its own record.
@@ -92,6 +100,7 @@ const VaultCrypto = {
 class VaultStore {
   path = Vault.path;
   dataReady = true;
+  /** @type {{ logins: StoredLogin[] } & Record<string, *>} */
   #data = emptyData();
   #written = new Map(); // record id -> its JSON as last written
   _saver = { disarm() {}, finalize: async () => {} };
@@ -100,7 +109,7 @@ class VaultStore {
    * What Firefox's storage keeps: its sign-ins (none while the vault's locked)
    * and the rest.
    *
-   * @type {object}
+   * @type {{ logins: StoredLogin[] } & Record<string, *>}
    */
   get data() {
     return this.#data;
@@ -109,7 +118,7 @@ class VaultStore {
   /**
    * Its data replaced whole. (Nothing's written till saveSoon.)
    *
-   * @param {object} data
+   * @param {{ logins: StoredLogin[] } & Record<string, *>} data
    */
   set data(data) {
     this.#data = data;
@@ -198,8 +207,8 @@ class VaultStore {
  * `data` (Firefox's storage's) but for its sign-ins: the rest of what it keeps,
  * a record of its own in the vault (META).
  *
- * @param {object} data
- * @returns {object}
+ * @param {Record<string, *>} data
+ * @returns {Record<string, *>}
  */
 function withoutLogins(data) {
   const { logins: _logins, ...rest } = data;
@@ -258,8 +267,8 @@ export class VaultLoginStorage extends LoginManagerStorage_json {
    * none kept; for a site's HTTP sign-in, the user's asked to unlock it first,
    * and Firefox is told so if they don't (VAULT_ERROR).
    *
-   * @param {object} matchData what to match, as Firefox gives it (origin,
-   *   formActionOrigin, httpRealm, guid...)
+   * @param {Record<string, *>} matchData what to match, as Firefox gives it
+   *   (origin, formActionOrigin, httpRealm, guid...)
    * @param {boolean} includeDeleted
    * @returns {Promise<nsILoginInfo[]>}
    */

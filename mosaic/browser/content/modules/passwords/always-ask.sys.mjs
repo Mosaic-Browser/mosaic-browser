@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: "always ask". Set so, the vault's locked again a moment
@@ -6,10 +7,10 @@
  * asked in the window in front.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   setInterval: "resource://gre/modules/Timer.sys.mjs",
@@ -22,13 +23,17 @@ const PAGE_LOOK_EVERY = 500; // ms between looks at whether the Passwords page k
 /**
  * "Always ask", and the vault made ready, a part of Passwords: its methods,
  * added to Passwords' own (../Passwords.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
 export const part = {
   // ---- "Always ask" ----
 
   holds: 0, // uses under way,
+  /** @type {*} */
   relockTimer: null,
   pageHolds: new Map(), // (the Passwords pages keeping it unlocked, each: whether it's still in front),
+  /** @type {*} */
   pageWatch: null,
 
   /**

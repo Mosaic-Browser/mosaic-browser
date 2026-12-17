@@ -22,6 +22,7 @@
     "test": "node scripts/test.js",
     "unit": "node --test \"scripts/unit/*.test.js\"",
     "check": "node scripts/check.js",
+    "types": "node scripts/types.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
@@ -53,7 +54,8 @@
     "eslint": "10.17.0",
     "prettier": "3.10.3",
     "rcedit": "5.0.2",
-    "tldts-experimental": "7.6.9"
+    "tldts-experimental": "7.6.9",
+    "typescript": "7.0.2"
   },
   "overrides": {
     "tldts-core": "7.6.9"

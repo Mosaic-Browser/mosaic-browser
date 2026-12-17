@@ -1,0 +1,44 @@
+// The type checker's settings, for npm run types (scripts/types.js) and for
+// an editor. A file of ours is checked if it says // @ts-check at its top;
+// any other is only read, for what the checked ones use of it.
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": false,
+    // As Firefox's own types ask for (src/tools/@types/tsconfig.json), and
+    // as strict as Firefox is with its own code (toolkit/components/extensions).
+    "target": "es2025",
+    "lib": [
+      "dom",
+      "es2025",
+      "ESNext.Array",
+      "ESNext.Collection",
+      "ESNext.Date",
+      "ESNext.Disposable",
+      "ESNext.Error",
+      "ESNext.Intl",
+      "ESNext.Sharedmemory",
+      "ESNext.Temporal",
+      "ESNext.TypedArrays"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": false,
+    // (But these: without the first, what isn't on one of our objects is let
+    // through as anything, a method's name misspelled among it.)
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "useUnknownInCatchVariables": false,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "chrome://mosaic/content/*": ["./mosaic/browser/content/*"],
+      "resource://mosaic/*": ["./mosaic/browser/content/*"]
+    }
+  },
+  "files": ["./src/tools/@types/index.d.ts"],
+  // (artifacts/types: our modules by their addresses, as types.js writes them.)
+  "include": ["./mosaic/types/*.d.ts", "./artifacts/types/*.d.ts", "./mosaic/browser/content/**/*.mjs"],
+  "exclude": ["./mosaic/browser/content/modules/vendor", "./mosaic/browser/content/ui/vendor"]
+}

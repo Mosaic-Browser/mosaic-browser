@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The passwords' vault: what Passwords.sys.mjs and Autofill.sys.mjs keep
@@ -41,10 +42,10 @@
  *   browser quits.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { chacha20 } from "chrome://mosaic/content/modules/ChaCha20.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   Native: "chrome://mosaic/content/modules/Native.sys.mjs",
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
@@ -90,12 +91,68 @@ const SEALED_FIELDS = new Set(["encryptedUsername", "encryptedPassword", "encryp
 const NONCE_BYTES = 12;
 const BASE32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // (no 0/O, 1/I: read off a screen or paper)
 
+/**
+ * Something encrypted (seal).
+ *
+ * @typedef {object} Sealed
+ * @property {string} iv its nonce, base64
+ * @property {string} data base64
+ */
+/**
+ * How the primary password is made into a key, as the file says.
+ *
+ * @typedef {object} Kdf
+ * @property {string} name "argon2id"
+ * @property {number} memory KiB
+ * @property {number} passes
+ * @property {number} lanes
+ * @property {string} salt base64
+ */
+/**
+ * The vault's key, sealed by each way there is of unlocking it.
+ *
+ * @typedef {object} VaultKeys
+ * @property {Sealed} password by the primary password's key
+ * @property {Sealed & { salt: string }} [recovery] by the recovery key's
+ * @property {{ salt: string, sealed: Sealed }} [hello] by Windows Hello's
+ */
+/**
+ * The vault's file, as it's read and written: all of it that matters
+ * encrypted.
+ *
+ * @typedef {object} VaultFile
+ * @property {string} format FORMAT
+ * @property {number} version VERSION
+ * @property {number} [generation] how many keys it's had
+ * @property {Kdf} kdf
+ * @property {VaultKeys} keys
+ * @property {Record<string, Sealed>} records by their names in the file
+ *   (nameOf)
+ */
+/**
+ * The keys made from the vault's own (keysOf).
+ *
+ * @typedef {object} KeySet
+ * @property {CryptoKey} key
+ * @property {Uint8Array<ArrayBuffer>} fieldKey 32 bytes
+ * @property {CryptoKey} idsKey
+ */
+
+/**
+ * What opens a text sealed with the old key, and seals it with the new
+ * (onReseal).
+ *
+ * @typedef {object} ResealTools
+ * @property {(sealed: string, what: string) => Promise<string|null>} openText
+ * @property {(text: string, what: string) => Promise<string>} sealText
+ */
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 /**
  * `bytes` as base64 (the URL kind, unpadded).
  *
- * @param {Uint8Array} bytes
+ * @param {Uint8Array<ArrayBuffer>} bytes
  * @returns {string}
  */
 const b64 = (bytes) => ChromeUtils.base64URLEncode(bytes, { pad: false });
@@ -104,22 +161,26 @@ const b64 = (bytes) => ChromeUtils.base64URLEncode(bytes, { pad: false });
  * base64.
  *
  * @param {string} text
- * @returns {Uint8Array}
+ * @returns {Uint8Array<ArrayBuffer>}
  */
 const unb64 = (text) => new Uint8Array(ChromeUtils.base64URLDecode(String(text), { padding: "ignore" }));
 /**
  * `n` random bytes.
  *
  * @param {number} n
- * @returns {Uint8Array}
+ * @returns {Uint8Array<ArrayBuffer>}
  */
-const random = (n) => crypto.getRandomValues(new Uint8Array(n));
+const random = (n) => {
+  const bytes = new Uint8Array(n);
+  crypto.getRandomValues(bytes);
+  return bytes;
+};
 /**
  * What's bound into each encryption beside its key: what it is. (The "1"
  * stays as version 1 bound it: it's a name, not the file's version.)
  *
  * @param {string} what "key password", "record <name>", "fields"...
- * @returns {Uint8Array}
+ * @returns {Uint8Array<ArrayBuffer>}
  */
 const bound = (what) => encoder.encode(`${BINDING} 1 ${what}`);
 
@@ -131,24 +192,40 @@ export class VaultError extends Error {}
  * records while it's unlocked.
  */
 export const Vault = {
-  file: null, // the file as last read or written ({ format, version, generation, kdf, keys, records }), still encrypted
+  /** @type {VaultFile|null} */
+  file: null, // the file as last read or written, still encrypted
+  /** @type {CryptoKey|null} */
   key: null, // the vault's key (a CryptoKey), while unlocked
+  /** @type {Uint8Array<ArrayBuffer>|null} */
   fieldKey: null, // the fields' key (32 bytes, derived from it), while unlocked
+  /** @type {CryptoKey|null} */
   idsKey: null, // the key records' names are made with (HMAC, derived from it), while unlocked
+  /** @type {Map<string, *>|null} */
   records: null, // id -> what's in it, decrypted, while unlocked
+  /** @type {Map<string, string>|null} */
   names: null, // id -> its name in the file, while unlocked
   changed: new Set(), // ids written (or removed) since the last save
   listeners: new Set(),
+  /** @type {((value: *, tools: ResealTools) => *)[]} */
   resealers: [], // what others keep sealed inside records, sealed again as the key changes (onReseal)
+  /** @type {Promise<*>|null} */
   unlocking: null, // (an unlock under way)
+  /** @type {Promise<*>|null} */
   rotating: null, // (a new key being made: rotateKey)
   locking: 0, // (locks under way: no new key's started meanwhile)
+  /** @type {Map<string, *>|null} */
   pending: null, // id -> what was put while it was (null: removed), sealed again once it's done
-  saver: null,
+  /** @type {*} */
+  saver: null, // (Firefox's DeferredTask)
+  /** @type {{ service: nsIUserIdleService, seconds: number } & nsIObserver|null} */
   idle: null, // (the idle observer, while unlocked)
+  /** @type {nsIObserver|null} */
   used: null, // (the observer of the browser's use, while unlocked)
   lastUsed: 0, // when the browser was last used (ms)
+  /** @type {*} */
   lockedTimer: null,
+  /** @type {Promise<{ available: boolean, name: string }>|null} */
+  hello: null, // what helloAbout was told, asked once
   recoveryDropped: false, // (the key changed without the recovery key: it no longer works; the user's told)
   notWritten: false, // (the file couldn't be written: what's changed is only in memory; the user's told, till it is)
   windowsRotated: false, // (undone by a new vault key, and not set up again since: the user's told)
@@ -220,8 +297,7 @@ export const Vault = {
    * keeps sealed with the vault's key (a card's number, say) opened and
    * sealed again, as the key changes (rotateKey).
    *
-   * @param {(value: *, tools: { openText: Function, sealText: Function }) => *}
-   *   reseal may be async; openText(sealed, what) opens with the old key,
+   * @param {(value: *, tools: ResealTools) => *} reseal may be async; openText(sealed, what) opens with the old key,
    *   sealText(text, what) seals with the new
    */
   onReseal(reseal) {
@@ -245,8 +321,7 @@ export const Vault = {
   /**
    * The file, as it is (null if there's none).
    *
-   * @returns {Promise<object|null>} { format, version, generation, kdf, keys,
-   *   records }, still encrypted
+   * @returns {Promise<VaultFile|null>} still encrypted
    * @throws {VaultError} if it's damaged, or not a vault this browser reads
    */
   async read() {
@@ -282,8 +357,8 @@ export const Vault = {
     if (await this.read()) throw new VaultError(lazy.L10n.t("passwords-vault-exists"));
     const raw = random(KEY_BYTES);
     const kdf = { ...KDF, salt: b64(random(SALT_BYTES)) };
-    const file = { format: FORMAT, version: VERSION, generation: 1, kdf, keys: {}, records: {} };
-    file.keys.password = await this.wrap(raw, await this.passwordKey(password, kdf), "key password");
+    const keys = { password: await this.wrap(raw, await this.passwordKey(password, kdf), "key password") };
+    const file = { format: FORMAT, version: VERSION, generation: 1, kdf, keys, records: {} };
     this.file = file;
     await this.write();
     await this.opened(raw);
@@ -365,8 +440,8 @@ export const Vault = {
    * is the vault's: the other's unlocking proves nothing of it), or, if
    * that one didn't unlock it, unlocks in its own turn.)
    *
-   * @param {() => Promise<void>} open unlocks it, or throws
-   * @param {(() => Promise<void>)|null} [check=null] throws if what was given
+   * @param {() => Promise<*>} open unlocks it, or throws
+   * @param {(() => Promise<*>)|null} [check=null] throws if what was given
    *   isn't the vault's
    */
   async opening(open, check = null) {
@@ -385,7 +460,7 @@ export const Vault = {
    * The vault's key, unwrapped (`raw`): every record decrypted, and it's
    * unlocked.
    *
-   * @param {Uint8Array} raw 32 bytes, zeroed here
+   * @param {Uint8Array<ArrayBuffer>} raw 32 bytes, zeroed here
    * @throws {VaultError} if it isn't the vault's key
    */
   async opened(raw) {
@@ -619,10 +694,11 @@ export const Vault = {
    * (Written whole, to a temporary file first, and onto the disk before
    * it's put in place: never half a vault, even after a power cut.)
    *
-   * @param {object} [file=this.file] the file's contents, encrypted
+   * @param {VaultFile} [file] the file's contents, encrypted: this.file's, if
+   *   it isn't given
    */
-  async write(file = this.file) {
-    await IOUtils.writeUTF8(this.path, JSON.stringify(file), { tmpPath: `${this.path}.tmp`, flush: true });
+  async write(file) {
+    await IOUtils.writeUTF8(this.path, JSON.stringify(file ?? this.file), { tmpPath: `${this.path}.tmp`, flush: true });
   },
 
   /**
@@ -688,7 +764,7 @@ export const Vault = {
    *
    * @param {{ name: string, hash: Uint8Array, hwnd: string, message: string }}
    *   args
-   * @returns {Promise<Uint8Array>} the signature; rejected with a VaultError if
+   * @returns {Promise<Uint8Array<ArrayBuffer>>} the signature; rejected with a VaultError if
    *   it isn't made
    */
   helloSign(args) {
@@ -698,10 +774,10 @@ export const Vault = {
   /**
    * `file`'s vault key, as Windows Hello opens it; a VaultError if it doesn't.
    *
-   * @param {object} file a vault file's contents (read)
+   * @param {VaultFile} file a vault file's contents (read)
    * @param {Window} window
    * @param {string} message what Windows' question says it's for
-   * @returns {Promise<Uint8Array>} 32 bytes: the caller's to zero
+   * @returns {Promise<Uint8Array<ArrayBuffer>>} 32 bytes: the caller's to zero
    * @throws {VaultError}
    */
   async helloUnwrap(file, window, message) {
@@ -827,6 +903,7 @@ export const Vault = {
       const next = await keysOf(newRaw);
       const resealed = new Map();
       for (const [id, value] of this.records) resealed.set(id, await this.resealValue(value, old, next));
+      /** @type {Record<string, Sealed>} */
       const records = {};
       const names = new Map();
       for (const [id, value] of resealed) {
@@ -835,6 +912,7 @@ export const Vault = {
         records[name] = await this.seal(next.key, padded(JSON.stringify([id, value])), `record ${name}`);
       }
       const kdf = { ...KDF, salt: b64(random(SALT_BYTES)) };
+      /** @type {VaultKeys} */
       const keys = { password: await this.wrap(newRaw, await this.passwordKey(password, kdf), "key password") };
       let dropped = false;
       let undone = false;
@@ -908,11 +986,12 @@ export const Vault = {
    * opened with the `old` keys and sealed with the `next`.
    *
    * @param {*} value a record's
-   * @param {{ key: CryptoKey, fieldKey: Uint8Array }} old
-   * @param {{ key: CryptoKey, fieldKey: Uint8Array }} next
+   * @param {Pick<KeySet, "key"|"fieldKey">} old
+   * @param {Pick<KeySet, "key"|"fieldKey">} next
    * @returns {Promise<*>}
    */
   async resealValue(value, old, next) {
+    /** @param {string} text */
     const reseal = (text) => {
       let plain;
       try {
@@ -922,6 +1001,11 @@ export const Vault = {
       }
       return sealField(next.fieldKey, plain);
     };
+    /**
+     * @param {*} v
+     * @param {string} [name=""]
+     * @returns {*}
+     */
     const fields = (v, name = "") => {
       if (typeof v === "string") return SEALED_FIELDS.has(name) && v.startsWith(FIELD) ? reseal(v) : v;
       if (Array.isArray(v)) return v.map((x) => fields(x, name));
@@ -929,6 +1013,7 @@ export const Vault = {
       return v;
     };
     let out = fields(value);
+    /** @type {ResealTools} */
     const tools = {
       openText: (sealed, what) => openTextWith(old.key, sealed, what),
       sealText: (text, what) => sealTextWith(next.key, text, what),
@@ -1102,8 +1187,10 @@ export const Vault = {
       if (file.version === 1) records.set(name, parsed);
       else records.set(String(parsed[0]), parsed[1]);
     }
+    /** @param {*} text */
     const field = (text) =>
       typeof text === "string" && text.startsWith(FIELD) ? openField(keys.fieldKey, text) : text;
+    /** @type {ResealTools["openText"]} */
     const text = (sealed, what) => openTextWith(keys.key, sealed, what);
     return { records, field, text, generation: file.generation ?? 1 };
   },
@@ -1128,7 +1215,7 @@ export const Vault = {
    * it are left as they are.)
    */
   async destroy() {
-    const file = this.file ?? (await this.read().catch(() => null));
+    const file = this.file ?? (await this.read().catch(() => /** @type {null} */ (null)));
     await this.lock();
     if (file?.keys?.hello) {
       await this.helloName()
@@ -1147,7 +1234,7 @@ export const Vault = {
   /**
    * The file (read), given it's unlocked; a VaultError if it's locked.
    *
-   * @returns {Promise<object>}
+   * @returns {Promise<VaultFile>}
    * @throws {VaultError}
    */
   async unlockedFile() {
@@ -1160,8 +1247,7 @@ export const Vault = {
    * parameters `kdf` says, within reason.
    *
    * @param {string} password
-   * @param {{ name: string, memory: number, passes: number, lanes: number,
-   *   salt: string }} kdf memory: KiB; salt: base64
+   * @param {Kdf} kdf
    * @returns {Promise<CryptoKey>}
    * @throws {VaultError} if the parameters aren't within reason, or the key
    *   couldn't be made
@@ -1200,10 +1286,10 @@ export const Vault = {
   /**
    * The vault's raw key (`raw`) encrypted with `key`, `what` bound in (seal).
    *
-   * @param {Uint8Array} raw
+   * @param {Uint8Array<ArrayBuffer>} raw
    * @param {CryptoKey} key
    * @param {string} what
-   * @returns {Promise<{ iv: string, data: string }>} both base64
+   * @returns {Promise<Sealed>}
    */
   async wrap(raw, key, what) {
     return this.seal(key, raw, what);
@@ -1212,10 +1298,10 @@ export const Vault = {
   /**
    * The vault's key's raw bytes, or null if `key` isn't the one.
    *
-   * @param {{ iv: string, data: string }} sealed
+   * @param {Sealed} sealed
    * @param {CryptoKey} key
    * @param {string} what
-   * @returns {Promise<Uint8Array|null>}
+   * @returns {Promise<Uint8Array<ArrayBuffer>|null>}
    */
   async unwrap(sealed, key, what) {
     const plain = await this.open(key, sealed, what);
@@ -1226,9 +1312,9 @@ export const Vault = {
    * `plain` encrypted with `key` (AES-256-GCM, a fresh nonce, `what` bound in).
    *
    * @param {CryptoKey} key
-   * @param {Uint8Array} plain
+   * @param {Uint8Array<ArrayBuffer>} plain
    * @param {string} what
-   * @returns {Promise<{ iv: string, data: string }>} both base64
+   * @returns {Promise<Sealed>}
    */
   async seal(key, plain, what) {
     const iv = random(IV_BYTES);
@@ -1240,7 +1326,7 @@ export const Vault = {
    * Decrypted, or null (the wrong key, or it's been tampered with).
    *
    * @param {CryptoKey} key
-   * @param {{ iv: string, data: string }} sealed
+   * @param {Sealed} sealed
    * @param {string} what as it was sealed with
    * @returns {Promise<ArrayBuffer|null>}
    */
@@ -1310,7 +1396,7 @@ export const Vault = {
       this.idle = {
         service,
         seconds: minutes * 60,
-        observe: (_subject, topic) => topic === "idle" && this.lock(),
+        observe: (/** @type {nsISupports} */ _subject, /** @type {string} */ topic) => topic === "idle" && this.lock(),
       };
       service.addIdleObserver(this.idle, this.idle.seconds);
     }
@@ -1370,12 +1456,16 @@ function isVaultFile(file) {
  * Whether a file's Argon2 parameters are ones this browser will run (not
  * the moon's memory, nor next to none).
  *
- * @param {object} kdf the file's kdf: { name, memory, passes, lanes, salt }
+ * @param {Kdf} kdf the file's
  * @returns {boolean}
  */
 function kdfAllowed(kdf) {
   if (kdf?.name !== "argon2id") return false;
-  const within = (value, [low, high]) => Number.isInteger(value) && value >= low && value <= high;
+  /**
+   * @param {number} value
+   * @param {number[]} bounds
+   */
+  const within = (value, bounds) => Number.isInteger(value) && value >= bounds[0] && value <= bounds[1];
   let salt;
   try {
     salt = unb64(kdf.salt);
@@ -1392,6 +1482,7 @@ function kdfAllowed(kdf) {
 
 // Windows Hello's key's work, in its worker (hello-worker.js): what it
 // answers, or a VaultError saying what went wrong.
+/** @type {ChromeWorker|null} */
 let helloWorker = null;
 let nextHelloAsk = 1;
 const helloAsked = new Map();
@@ -1400,7 +1491,8 @@ const helloAsked = new Map();
  * it isn't running): what `op` answers, or a VaultError saying what went wrong.
  *
  * @param {string} op "about", "create", "sign" or "delete"
- * @param {object} [args={}] what that needs (name, hwnd, message, hash, suffix)
+ * @param {Record<string, *>} [args={}] what that needs (name, hwnd, message,
+ *   hash, suffix)
  * @returns {Promise<*>}
  * @throws {VaultError} the promise's: cancelled, the key gone, or Windows Hello
  *   unavailable
@@ -1408,7 +1500,7 @@ const helloAsked = new Map();
 function helloCall(op, args = {}) {
   if (!helloWorker) {
     helloWorker = new ChromeWorker("resource://mosaic/modules/hello-worker.js");
-    helloWorker.onmessage = ({ data }) => {
+    helloWorker.onmessage = (/** @type {MessageEvent} */ { data }) => {
       const ask = helloAsked.get(data.id);
       helloAsked.delete(data.id);
       if (!data.error) return ask?.resolve(data.result);
@@ -1435,7 +1527,7 @@ function helloCall(op, args = {}) {
  * Whether `kept` (the file's keys.hello) is sealed as Windows Hello's
  * signature has it (helloKeyOf): a salt, and the vault's key sealed.
  *
- * @param {object|undefined} kept
+ * @param {VaultKeys["hello"]} kept
  * @returns {boolean}
  */
 function helloSealed(kept) {
@@ -1481,6 +1573,7 @@ function minutesOf(setting, fallback) {
 }
 
 // Argon2id in the worker: `password`'s bytes (let go of there) and `salt`.
+/** @type {ChromeWorker|null} */
 let worker = null;
 let nextAsk = 1;
 const asked = new Map();
@@ -1495,13 +1588,13 @@ const asked = new Map();
  * @param {number} kdf.memory KiB
  * @param {number} kdf.passes
  * @param {number} kdf.lanes
- * @returns {Promise<Uint8Array>} 32 bytes; rejected with a VaultError if it
+ * @returns {Promise<Uint8Array<ArrayBuffer>>} 32 bytes; rejected with a VaultError if it
  *   couldn't be made
  */
 function stretch(password, salt, { memory, passes, lanes }) {
   if (!worker) {
     worker = new ChromeWorker("resource://mosaic/modules/vault-worker.js");
-    worker.onmessage = ({ data }) => {
+    worker.onmessage = (/** @type {MessageEvent} */ { data }) => {
       const ask = asked.get(data.id);
       asked.delete(data.id);
       if (data.error)
@@ -1525,13 +1618,13 @@ function stretch(password, salt, { memory, passes, lanes }) {
  * The vault's keys from its raw key: the key itself (AES-GCM), the fields'
  * (32 bytes, HKDF) and the one records' names are made with (HMAC, HKDF).
  *
- * @param {Uint8Array} raw 32 bytes
- * @returns {Promise<{ key: CryptoKey, fieldKey: Uint8Array, idsKey: CryptoKey
- *   }>}
+ * @param {Uint8Array<ArrayBuffer>} raw 32 bytes
+ * @returns {Promise<KeySet>}
  */
 async function keysOf(raw) {
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", true, ["encrypt", "decrypt"]);
   const base = await crypto.subtle.importKey("raw", raw, "HKDF", false, ["deriveBits"]);
+  /** @param {string} info */
   const derive = async (info) =>
     new Uint8Array(
       await crypto.subtle.deriveBits(
@@ -1621,7 +1714,7 @@ function openField(fieldKey, text) {
  * A record's JSON, as bytes, its length rounded up (spaces: JSON reads past them).
  *
  * @param {string} json
- * @returns {Uint8Array}
+ * @returns {Uint8Array<ArrayBuffer>}
  */
 function padded(json) {
   const bytes = encoder.encode(json);

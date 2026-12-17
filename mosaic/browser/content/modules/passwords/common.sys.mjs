@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: what Passwords.sys.mjs and its parts (this folder's) share.
@@ -5,8 +6,9 @@
  * address, of a page, of a password.
  */
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+
+const lazy = XPCOMUtils.declareLazy({
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   Sandboxes: "chrome://mosaic/content/modules/Sandboxes.sys.mjs",
 });
@@ -20,7 +22,7 @@ export const NOT_MOVED_FILES = "mosaic.passwords.notMovedFiles"; // (its stores'
 /**
  * `bytes` as base64url text, without padding.
  *
- * @param {Uint8Array} bytes
+ * @param {Uint8Array<ArrayBuffer>} bytes
  * @returns {string}
  */
 const b64 = (bytes) => ChromeUtils.base64URLEncode(bytes, { pad: false });
@@ -48,7 +50,7 @@ export const aborted = () => Components.Exception("The passwords' vault wasn't u
  * or https); "" for one that has none, though its address is a site's (a
  * sandboxed page's origin is no site's; pdf.js's is its own).
  *
- * @param {BrowsingContext|null} browsingContext
+ * @param {CanonicalBrowsingContext|null} browsingContext
  * @returns {string}
  */
 export function loginOriginOf(browsingContext) {
@@ -61,7 +63,7 @@ export function loginOriginOf(browsingContext) {
  * Whether `browsingContext` is private: a Firefox private window's, or a
  * private sandbox's (a private tab's, or one with Tor's).
  *
- * @param {BrowsingContext|null} browsingContext
+ * @param {CanonicalBrowsingContext|null} browsingContext
  * @returns {boolean}
  */
 export function isPrivate(browsingContext) {
@@ -75,10 +77,10 @@ export function isPrivate(browsingContext) {
 /**
  * The Shell of the window `browser` is in; null if it has none.
  *
- * @param {Element|null} browser a <browser>
- * @returns {object|null}
+ * @param {TabBrowser|null} browser
+ * @returns {MosaicShell|null}
  */
-export const shellOf = (browser) => (browser?.documentGlobal ?? browser?.ownerGlobal)?.pbShell ?? null;
+export const shellOf = (browser) => browser?.documentGlobal?.pbShell ?? null;
 
 /**
  * The text on the clipboard now ("" if there's none, or it can't be read).
@@ -91,6 +93,7 @@ export function readClipboard() {
     transferable.init(null);
     transferable.addDataFlavor("text/plain");
     Services.clipboard.getData(transferable, Ci.nsIClipboard.kGlobalClipboard, null);
+    /** @type {{ value?: nsISupports }} */
     const data = {};
     transferable.getTransferData("text/plain", data);
     return data.value?.QueryInterface(Ci.nsISupportsString).data ?? "";

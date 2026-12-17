@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: moving in. What Firefox's own stores have, moved into the
@@ -5,12 +6,12 @@
  * note says so); and a CSV file of sign-ins from another browser taken in.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { LoginManagerStorage_json } from "resource://gre/modules/storage-json.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { NOT_MOVED, NOT_MOVED_FILES } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   LoginManagerRustStorage: "resource://gre/modules/storage-rust.sys.mjs",
 });
@@ -26,6 +27,8 @@ const MOVED = "mosaic.passwords.movedFromFirefox";
 /**
  * Moving in, a part of Passwords: its methods, added to Passwords' own
  * (../Passwords.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
 export const part = {
   // ---- Moving in ----
@@ -56,6 +59,7 @@ export const part = {
    */
   async moveFromFirefoxNow() {
     if (!Vault.unlocked) return 0;
+    /** @param {string} name */
     const file = (name) => PathUtils.join(PathUtils.profileDir, name);
     // (Only those there are: opening one would make it.)
     const stores = [];
@@ -72,12 +76,14 @@ export const part = {
         await rust.initialize();
         stores.push({ store: rust, close: () => rust.finalize() });
       }
+      /** @type {SavedLogin[]} */
       const moving = [];
       // (Those a store has but can't read, their key not the one here: it
       // leaves them out without a word. Counted as not moved, so the store,
       // the only copy of them, isn't emptied and deleted.)
       let unread = 0;
       for (const { store } of stores) {
+        /** @type {SavedLogin[]} */
         const logins = await store.getAllLogins();
         const written = store._store?.data?.logins;
         if (Array.isArray(written)) unread += Math.max(0, written.length - logins.length);
@@ -95,17 +101,22 @@ export const part = {
       // it took them in (the same username on another form, or in the
       // browser's own box, say) added as they are: the vault takes them
       // unless they're the same sign-in.)
+      /**
+       * @param {SavedLogin} l
+       * @param {SavedLogin} login
+       */
       const same = (l, login) =>
         l.origin === login.origin &&
         (l.httpRealm ?? null) === (login.httpRealm ?? null) &&
         l.username === login.username;
+      /** @type {SavedLogin[]} */
       let vault = await Services.logins.getAllLogins();
       const guids = new Set(vault.map((l) => l.guid));
       for (const login of moving) {
         if (vault.some((l) => same(l, login) && l.password === login.password)) continue;
-        const copy = login.clone().QueryInterface(Ci.nsILoginMetaInfo);
+        const copy = /** @type {SavedLogin} */ (login.clone().QueryInterface(Ci.nsILoginMetaInfo));
         if (guids.has(copy.guid)) copy.guid = "";
-        const added = await Services.logins.addLoginAsync(copy).catch(() => null);
+        const added = await Services.logins.addLoginAsync(copy).catch(() => /** @type {null} */ (null));
         if (added) guids.add(added.guid);
       }
       vault = await Services.logins.getAllLogins();
@@ -214,7 +225,7 @@ export const part = {
    * @returns {Promise<number[]|null>} [its size, when it last changed (ms)]
    */
   async stampOf(name) {
-    const info = await IOUtils.stat(PathUtils.join(PathUtils.profileDir, name)).catch(() => null);
+    const info = await IOUtils.stat(PathUtils.join(PathUtils.profileDir, name)).catch(() => /** @type {null} */ (null));
     return info && [info.size, info.lastModified];
   },
 
@@ -229,7 +240,9 @@ export const part = {
    */
   async importCSV(path) {
     const { LoginCSVImport } = ChromeUtils.importESModule("resource://gre/modules/LoginCSVImport.sys.mjs");
+    /** @type {{ result: string }[]} */
     const rows = await LoginCSVImport.importFromCSV(path);
+    /** @param {string} result */
     const count = (result) => rows.filter((row) => row.result === result).length;
     return {
       added: count("added"),

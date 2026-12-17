@@ -8,7 +8,7 @@ says how each is run.
 
 ## Tried
 
-- [ ] `npm run format`, `npm run lint`, `npm run check` and `npm run unit`
+- [ ] `npm run format`, `npm run lint`, `npm run check`, `npm run types` and `npm run unit`
 - [ ] The smoke test, headless: the whole of it (`MOZ_HEADLESS=1 npm test`), or the features this touches (`-- --feature <name>`). Which, and how it ended:
 - [ ] By hand in the browser, if it changes what's seen or done there
 

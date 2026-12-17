@@ -2,13 +2,14 @@
 # every pull request: laid out as Prettier lays it out (npm run format:check),
 # without the slips ESLint looks for (npm run lint), every script and module
 # parsing, with every name it uses there, and our preference file as Firefox
-# reads it (npm run check), and the rules that need no Firefox doing as they
-# should (npm run unit). Seconds each; only npm's packages are needed. What they
-# can't find is still the smoke test's (npm test), which needs a build
-# (smoke-test.yml, and BUILDING.md: Working on it).
+# reads it (npm run check), the rules that need no Firefox doing as they should
+# (npm run unit), and the types holding in the files that ask for it (npm run
+# types). Seconds each; only npm's packages are needed, and for the last,
+# Firefox's own types. What they can't find is still the smoke test's (npm
+# test), which needs a build (smoke-test.yml, and BUILDING.md: Working on it).
 #
-# Each is a result of its own on the pull request (format, lint, parse, unit),
-# so one that fails says which at a glance; `checks` passes when they all
+# Each is a result of its own on the pull request (format, lint, parse, unit,
+# types), so one that fails says which at a glance; `checks` passes when they all
 # have, and is the one main's protection asks for (BUILDING.md: How a change
 # gets into main). Its name stays whatever they become.
 name: Checks
@@ -49,6 +50,9 @@ jobs:
           - name: unit
             what: The rules that need no browser do as they should
             script: unit
+          - name: types
+            what: The types hold, in the files that ask
+            script: types
     steps:
       # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0.)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -58,6 +62,17 @@ jobs:
           cache: npm
       # (Exactly what package-lock.json lists.)
       - run: npm ci
+      # (Firefox's own types, at the commit package.json names, and the one file
+      # of its source they read: not the rest of it, which is gigabytes.)
+      - name: Firefox's types
+        if: matrix.script == 'types'
+        run: |
+          git init -q src
+          cd src
+          git remote add origin https://github.com/mozilla-firefox/firefox
+          git sparse-checkout set --no-cone '/tools/@types/' '/toolkit/content/widgets/browser-custom-element.mjs'
+          git fetch -q --depth 1 --filter=blob:none origin "$(node -p "require('../package.json').config.commit")"
+          git checkout -q FETCH_HEAD
       - name: ${{ matrix.what }}
         run: npm run ${{ matrix.script }}
 
@@ -73,5 +88,5 @@ jobs:
         env:
           RESULT: ${{ needs.each.result }}
         run: |
-          echo "format, lint, parse and unit together: $RESULT"
+          echo "format, lint, parse, unit and types together: $RESULT"
           [ "$RESULT" = "success" ]

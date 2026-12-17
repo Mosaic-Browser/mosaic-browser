@@ -1,0 +1,45 @@
+/**
+ * @file
+ * For the type checker alone (npm run types): what Firefox's own types
+ * (src/tools/@types) leave out that our code uses, and what we add to
+ * Firefox's things. Nothing here is in the browser.
+ */
+
+// Firefox's modules that are imported by name, which its types have no file
+// for: anything, as far as the checker knows.
+declare module "resource://gre/modules/XPCOMUtils.sys.mjs" {
+  export const XPCOMUtils: {
+    declareLazy<const T extends LazyDefinition>(lazy: T): DeclaredLazy<T>;
+    [name: string]: any;
+  };
+}
+declare module "resource://gre/*";
+declare module "resource://autofill/*";
+declare module "resource://passwordmgr/*";
+
+// A browser window's Shell, which startShell keeps on it (window/shell.mjs).
+interface Window {
+  pbShell?: MosaicShell;
+}
+interface mozIDOMWindowProxy {
+  pbShell?: MosaicShell;
+}
+
+interface WindowProxy {
+  pbShell?: MosaicShell;
+}
+
+// A tab's <browser>, as far as our code goes into it. (Firefox's MozBrowser
+// isn't an Element to the checker: its base class is made as it runs.)
+type TabBrowser = XULFrameElement & {
+  readonly browsingContext: CanonicalBrowsingContext;
+  readonly currentURI: nsIURI;
+};
+
+// (Always bytes of its own, which crypto.subtle asks for: never shared ones.)
+interface TextEncoder {
+  encode(input?: string): Uint8Array<ArrayBuffer>;
+}
+
+// A sign-in as Firefox's storage gives it: with its id, and when it was used.
+type SavedLogin = nsILoginInfo & nsILoginMetaInfo;

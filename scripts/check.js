@@ -456,7 +456,9 @@ function checkImports(files) {
       for (const one of match[1].split(','))
         if (one.trim()) taken.push({ name: one.trim().split(/\s*[:=]\s*/)[0], address: match[2], at: match.index });
     }
-    for (const getters of text.matchAll(/ChromeUtils\.defineESModuleGetters\(\s*\w+,\s*\{([^}]*)\}/g)) {
+    for (const getters of text.matchAll(
+      /(?:ChromeUtils\.defineESModuleGetters\(\s*\w+,|XPCOMUtils\.declareLazy\()\s*\{([^}]*)\}/g,
+    )) {
       for (const match of getters[1].matchAll(/(\w+):\s*["']([^"']+)["']/g))
         taken.push({ name: match[1], address: match[2], at: getters.index + getters[0].indexOf(match[0]) });
     }

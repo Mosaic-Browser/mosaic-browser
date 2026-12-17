@@ -45,7 +45,7 @@ export class MosaicPanelParent extends JSWindowActorParent {
         "This panel can’t read pages: turn on “Can read the page you’re on” for it in Settings › Custom panels.",
       );
     const embedder = this.browsingContext.top?.embedderElement;
-    const shell = (embedder?.documentGlobal ?? embedder?.ownerGlobal)?.pbShell;
+    const shell = embedder?.documentGlobal?.pbShell;
     const tab = shell?.focusedTab?.();
     if (!tab) return null;
     const browser = tab.gtab.linkedBrowser;

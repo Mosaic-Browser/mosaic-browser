@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords (sign-ins), kept in our vault (Vault.sys.mjs: every bit
@@ -41,6 +42,7 @@
  * questions as ours) and common.sys.mjs (what they share).
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { LoginManagerParent } from "resource://gre/modules/LoginManagerParent.sys.mjs";
 import { LoginManagerAuthPrompter } from "resource://gre/modules/LoginManagerAuthPrompter.sys.mjs";
 import { LoginManagerStorage } from "resource://passwordmgr/passwordstorage.sys.mjs";
@@ -55,8 +57,7 @@ import { part as codes } from "./passwords/codes.sys.mjs";
 import { part as backup } from "./passwords/backup.sys.mjs";
 import { part as movingIn } from "./passwords/moving-in.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   Autofill: "chrome://mosaic/content/modules/Autofill.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -92,17 +93,26 @@ const GUARD_EVERY = 10 * 60 * 1000;
  * set to "always ask"), and what the Passwords page and a page's fields ask of
  * them: sign-ins listed, added, changed, filled; their two-factor codes;
  * exporting, backing up, and moving in what Firefox had.
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
-export const Passwords = {
+export const own = {
+  /** @type {VaultLoginStorage|null} */
   store: null, // our storage, Firefox's in its place
   vaultExists: false,
+  /** @type {Promise<boolean>|null} */
   asking: null, // (the user being asked to unlock, or create, the vault)
   declined: new Map(), // site -> when the user last declined to unlock for its sign-ins (unlockFor)
   listeners: new Set(),
+  /** @type {Record<string, Function>|null} */
   patched: null, // what we put in Firefox's place, to check it's still there (guard)
+  /** @type {string|null} */
   broken: null, // why saving and filling are switched off, if they are (guard)
+  /** @type {Map<string, { was: boolean, locked: boolean }>|null} */
   lockedOff: null, // pref -> { was: its default, locked: whether it already was }, while guard has them off
+  /** @type {string|null} */
   copied: null, // (a hash of the secret last copied, to clear the clipboard of it as the browser quits)
+  /** @type {Promise<number>|null} */
   moving: null, // (Firefox's sign-ins being moved into the vault: moveFromFirefox)
 
   /**
@@ -126,7 +136,10 @@ export const Passwords = {
     // for its suggestions. A page loading while the vault's locked gets
     // nothing. Nor does a private tab's, or one with Tor's: nothing's filled
     // in there, Sandboxes.sys.mjs.)
+    // (What each of Firefox's is given is Firefox's to say, and it's handed on
+    // as it came.)
     const sendLoginData = LoginManagerParent.prototype.sendLoginDataToChild;
+    /** @type {(this: *, ...args: *[]) => *} */
     LoginManagerParent.prototype.sendLoginDataToChild = function (formOrigin, actionOrigin, options = {}) {
       if (isPrivate(this.browsingContext)) return Promise.resolve({ logins: [], recipes: [] });
       return sendLoginData.call(
@@ -144,21 +157,25 @@ export const Passwords = {
     // dialog, which would come filled in, and offer to save what's typed:
     // asked plainly instead.)
     const search = LoginManagerParent.prototype.doAutocompleteSearch;
+    /** @type {(this: *, ...args: *[]) => *} */
     LoginManagerParent.prototype.doAutocompleteSearch = function (...args) {
       if (isPrivate(this.browsingContext)) return Promise.resolve({ logins: [] });
       return search.apply(this, args);
     };
     const edited = LoginManagerParent.prototype._onPasswordEditedOrGenerated;
+    /** @type {(this: *, ...args: *[]) => *} */
     LoginManagerParent.prototype._onPasswordEditedOrGenerated = function (browser, ...args) {
       if (isPrivate(this.browsingContext) || isPrivate(browser?.browsingContext)) return Promise.resolve();
       return edited.call(this, browser, ...args);
     };
     const doorhanger = LoginManagerParent.prototype.showDoorhanger;
+    /** @type {(this: *, ...args: *[]) => *} */
     LoginManagerParent.prototype.showDoorhanger = function (browser, ...args) {
       if (isPrivate(this.browsingContext) || isPrivate(browser?.browsingContext)) return Promise.resolve();
       return doorhanger.call(this, browser, ...args);
     };
     const auth = LoginManagerAuthPrompter.prototype.promptAuthInternal;
+    /** @type {(this: *, ...args: *[]) => *} */
     LoginManagerAuthPrompter.prototype.promptAuthInternal = function (channel, level, authInfo) {
       const browsingContext = this._browser?.browsingContext;
       if (!isPrivate(browsingContext)) return auth.call(this, channel, level, authInfo);
@@ -224,6 +241,7 @@ export const Passwords = {
       console.error("Mosaic Browser: the sites with sign-ins", error);
     }
     // (Firefox's ways to its own passwords page, about:logins: ours.)
+    /** @type {(window: Window, options?: { filterString?: string }) => void} */
     lazy.LoginHelper.openPasswordManager = (_window, { filterString = "" } = {}) => {
       Services.wm.getMostRecentWindow("navigator:browser")?.pbShell?.openPasswordsPage?.(filterString);
     };
@@ -436,4 +454,7 @@ export const Passwords = {
 
 // The rest of it (passwords/): each part's methods added to its own.
 for (const part of [fields, alwaysAsk, signIns, codes, backup, movingIn])
-  Object.defineProperties(Passwords, Object.getOwnPropertyDescriptors(part));
+  Object.defineProperties(own, Object.getOwnPropertyDescriptors(part));
+
+/** The whole of it: its own, and its parts. */
+export const Passwords = /** @type {MosaicPasswords} */ (own);

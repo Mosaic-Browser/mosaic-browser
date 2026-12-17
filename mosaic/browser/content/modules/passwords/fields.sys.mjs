@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords: a page's sign-in fields. One gone to while the vault's
@@ -6,12 +7,12 @@
  * the vault locked; and the vault unlocked for a site's, the user asked.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { LoginManagerParent } from "resource://gre/modules/LoginManagerParent.sys.mjs";
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 import { loginOriginOf, isPrivate, shellOf, siteOf } from "./common.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   SignInSites: "chrome://mosaic/content/modules/SignInSites.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -22,6 +23,8 @@ const DECLINED_FOR = 2 * 60 * 1000; // ms a site's sign-in fields don't ask to u
 /**
  * A page's sign-in fields, a part of Passwords: its methods, added to
  * Passwords' own (../Passwords.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicPasswords>}
  */
 export const part = {
   // ---- A page's sign-in fields ----
@@ -34,7 +37,7 @@ export const part = {
    * (window/passwords.mjs: offerSignIns). Not for a site with none kept, nor
    * in a private tab (nothing's filled in there).
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @param {object} field as ContentDOMReference gives it
    * @param {{ x: number, y: number, width: number, height: number }} rect
    */
@@ -50,7 +53,7 @@ export const part = {
    * Whether the page in `browsingContext` is private (nothing's filled or
    * kept there).
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @returns {boolean}
    */
   isPrivate(browsingContext) {
@@ -61,7 +64,7 @@ export const part = {
    * The origin the page in `browsingContext` has sign-ins for (loginOriginOf);
    * "" for one that has none.
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @returns {string}
    */
   signInOrigin(browsingContext) {
@@ -72,8 +75,8 @@ export const part = {
    * The sign-ins kept for the page in `browsingContext`, as Firefox would
    * list them under a field of its (the vault unlocked).
    *
-   * @param {BrowsingContext} browsingContext
-   * @returns {Promise<nsILoginInfo[]>} none while it's locked, or for a page
+   * @param {CanonicalBrowsingContext} browsingContext
+   * @returns {Promise<SavedLogin[]>} none while it's locked, or for a page
    *   that isn't a site's
    */
   async loginsFor(browsingContext) {
@@ -88,13 +91,14 @@ export const part = {
   /**
    * What the field's menu lists: [{ guid, username, host }], the page's own first.
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @returns {Promise<{ guid: string, username: string, host: string }[]>}
    *   host: "" for one kept for the page's own origin (those first)
    */
   async signInsFor(browsingContext) {
     // (`host`: one kept for another of the site's addresses, said as such.)
     const origin = this.signInOrigin(browsingContext);
+    /** @param {string} o */
     const hostOf = (o) => {
       try {
         return new URL(o).host;
@@ -116,7 +120,7 @@ export const part = {
    * of `field` in the page in `browsingContext`, as Firefox fills one picked
    * from its list. Whether it was.
    *
-   * @param {BrowsingContext} browsingContext
+   * @param {CanonicalBrowsingContext} browsingContext
    * @param {object} field its reference in the page (ContentDOMReference's)
    * @param {string} guid
    * @returns {Promise<boolean>}

@@ -849,7 +849,7 @@ export const part = {
    * on the screen, in device pixels): the site's codes offered in a menu
    * under it, the one last used first; one chosen is filled in.
    *
-   * @param {BrowsingContext} browsingContext the field's page's (a frame's,
+   * @param {CanonicalBrowsingContext} browsingContext the field's page's (a frame's,
    *   maybe)
    * @param {object} field the field's reference (ContentDOMReference's)
    * @param {{ x: number, y: number, width: number, height: number }} rect
@@ -921,7 +921,7 @@ export const part = {
    * menu (Esc, a click outside) or managing them locks the vault again at
    * once.
    *
-   * @param {BrowsingContext} browsingContext the field's page's (a frame's,
+   * @param {CanonicalBrowsingContext} browsingContext the field's page's (a frame's,
    *   maybe)
    * @param {object} field the field's reference (ContentDOMReference's)
    * @param {{ x: number, y: number, width: number, height: number }} rect

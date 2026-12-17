@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Addresses and payment cards for filling forms, kept in our vault
@@ -22,6 +23,7 @@
  * the Passwords page lists, adds, changes and removes them.
  */
 
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { formAutofillStorage } from "resource://autofill/FormAutofillStorage.sys.mjs";
 import { AddressesBase, CreditCardsBase } from "resource://autofill/FormAutofillStorageBase.sys.mjs";
 import { FormAutofillParent } from "resource://autofill/FormAutofillParent.sys.mjs";
@@ -30,8 +32,7 @@ import { FormAutofillPreferences } from "resource://autofill/FormAutofillPrefere
 import { FormAutofillCreditCardSection } from "resource://gre/modules/shared/FormAutofillSection.sys.mjs";
 import { Vault, VaultError } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
+const lazy = XPCOMUtils.declareLazy({
   CreditCard: "resource://gre/modules/CreditCard.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   OSKeyStore: "resource://gre/modules/OSKeyStore.sys.mjs",
@@ -42,6 +43,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const ADDRESS = "address:"; // an address's record in the vault: ADDRESS + its guid
 const CARD = "card:"; // a card's
 const META = "autofill"; // the rest of what Firefox's storage keeps
+/** @type {Record<string, string>} */
 const COLLECTIONS = { addresses: ADDRESS, creditCards: CARD };
 const NUMBER = "pbv1:"; // a card's number, sealed with the vault's key: NUMBER + Vault.sealText's
 const NUMBER_BOUND = "card number"; // (what's bound into that)
@@ -53,10 +55,23 @@ const SAVED_FIELDS = "autofill.savedFields";
 const FIREFOX_FILE = "autofill-profiles.json";
 
 /**
+ * An address or a card as Firefox's storage keeps it: its fields by Firefox's
+ * names ("street-address", "cc-number", guid...).
+ *
+ * @typedef {Record<string, *>} AutofillRecord
+ */
+/**
+ * What Firefox's autofill storage keeps.
+ *
+ * @typedef {{ addresses: AutofillRecord[], creditCards: AutofillRecord[] } &
+ *   Record<string, *>} AutofillData
+ */
+
+/**
  * Firefox's autofill storage's data with nothing in it: its version, no
  * addresses, no cards.
  *
- * @returns {{ version: number, addresses: object[], creditCards: object[] }}
+ * @returns {AutofillData}
  */
 const emptyData = () => ({ version: formAutofillStorage.version, addresses: [], creditCards: [] });
 
@@ -68,6 +83,7 @@ const emptyData = () => ({ version: formAutofillStorage.version, addresses: [], 
 class VaultAutofillStore {
   path = Vault.path;
   dataReady = true;
+  /** @type {AutofillData} */
   #data = emptyData();
   #written = new Map(); // record id -> its JSON as last written
   _saver = { disarm() {}, finalize: async () => {} };
@@ -76,7 +92,7 @@ class VaultAutofillStore {
    * The storage's data, as Firefox's storage reads and changes it: its
    * addresses and cards (`addresses`, `creditCards`) and the rest it keeps.
    *
-   * @type {object}
+   * @type {AutofillData}
    */
   get data() {
     return this.#data;
@@ -86,7 +102,7 @@ class VaultAutofillStore {
    * The storage's data put in whole (Firefox's storage does so). Not written
    * till saveSoon.
    *
-   * @param {object} data
+   * @param {AutofillData} data
    */
   set data(data) {
     this.#data = data;
@@ -174,8 +190,8 @@ class VaultAutofillStore {
  * The storage's data without its addresses and cards: the rest of what
  * Firefox's storage keeps, which is one record of the vault's (META).
  *
- * @param {object} data
- * @returns {object}
+ * @param {Record<string, *>} data
+ * @returns {Record<string, *>}
  */
 function withoutRecords(data) {
   const { addresses: _a, creditCards: _c, ...rest } = data;
@@ -187,7 +203,7 @@ function withoutRecords(data) {
  * for when it's locked); what was, locked.
  *
  * @param {string} collection "addresses" or "creditCards"
- * @returns {(Base: Function) => Function} handed Firefox's storage class for
+ * @returns {(Base: new (...args: *[]) => *) => new (...args: *[]) => *} handed Firefox's storage class for
  *   the collection, gives one that answers so
  */
 const savedFieldsOf = (collection) => (Base) =>
@@ -217,7 +233,7 @@ class VaultCreditCards extends savedFieldsOf("creditCards")(CreditCardsBase) {
   /**
    * Its number masked in the record, and kept sealed with the vault's key.
    *
-   * @param {object} card a card's record, changed in place
+   * @param {AutofillRecord} card a card's, changed in place
    */
   async _encryptNumber(card) {
     if ("cc-number-encrypted" in card) return;
@@ -248,16 +264,16 @@ const filling = new WeakMap();
 /**
  * The Shell of the browser window last used; null with none.
  *
- * @returns {object|null}
+ * @returns {MosaicShell|null}
  */
 const shellNow = () => Services.wm.getMostRecentWindow("navigator:browser")?.pbShell ?? null;
 /**
  * The Shell of the window `browser` is in; null if it has none.
  *
- * @param {Element} browser a tab's <browser>
- * @returns {object|null}
+ * @param {TabBrowser} browser a tab's
+ * @returns {MosaicShell|null}
  */
-const shellOf = (browser) => (browser?.documentGlobal ?? browser?.ownerGlobal)?.pbShell ?? null;
+const shellOf = (browser) => browser?.documentGlobal?.pbShell ?? null;
 /**
  * A site's name, as a question names it: its host without "www.".
  *
@@ -278,9 +294,13 @@ const siteOf = (url) => {
  * Passwords page and Settings show and do.
  */
 export const Autofill = {
+  /** @type {VaultAutofillStore|null} */
   store: null,
+  /** @type {VaultAddresses|null} */
   addresses: null,
+  /** @type {VaultCreditCards|null} */
   cards: null,
+  /** @type {Record<string, Function>|null} */
   patched: null, // what we put in Firefox's place, to check it's still there (guard)
   checkedAt: 0, // when the user last gave the primary password (or Windows) to see a card
   cardChecks: new Map(), // "<card's guid> <site>" -> when the user last said to fill that card there
@@ -312,6 +332,7 @@ export const Autofill = {
     // A card's number, sealed with the vault's key: opened by it (Firefox
     // asking for it as it saves, or compares, a card), the vault unlocked.
     const decrypt = lazy.OSKeyStore.decrypt.bind(lazy.OSKeyStore);
+    /** @type {(cipher: string, ...rest: *[]) => Promise<string>} */
     lazy.OSKeyStore.decrypt = async (cipher, ...rest) => {
       if (!isOurs(cipher)) return decrypt(cipher, ...rest);
       const number = await Vault.openText(cipher.slice(NUMBER.length), NUMBER_BOUND);
@@ -325,8 +346,12 @@ export const Autofill = {
     // fields it wants, the number and the security code. We keep no security
     // code (nor does Firefox's own store, which answers null for it), so it's
     // null here too; nothing the page sent is opened.
+    /** @type {(this: *, record: AutofillRecord, fields: string[]) => Promise<Record<string, string|null>>} */
     FormAutofillCreditCardSection.prototype.getDecryptedFields = async function (record, fields) {
-      const secrets = Object.fromEntries((Array.isArray(fields) ? fields : []).map((field) => [field, null]));
+      /** @type {Record<string, string|null>} */
+      const secrets = Object.fromEntries(
+        (Array.isArray(fields) ? fields : []).map((field) => /** @type {[string, null]} */ ([field, null])),
+      );
       if ("cc-number" in secrets) {
         const site = filling.get(record)?.site ?? "";
         secrets["cc-number"] = await lazy.Passwords.using(() => Autofill.cardNumberToFill(record?.guid, site));
@@ -336,6 +361,7 @@ export const Autofill = {
     // (Where it's filled: the top page's own site, as the parent knows it.
     // Never into a private tab's, or one with Tor's.)
     const autofillFields = FormAutofillParent.prototype.autofillFields;
+    /** @type {(this: *, elementId: *, profile: AutofillRecord) => *} */
     FormAutofillParent.prototype.autofillFields = function (elementId, profile) {
       if (lazy.Passwords.isPrivate(this.browsingContext)) return Promise.resolve();
       if (profile && typeof profile === "object") {
@@ -354,6 +380,7 @@ export const Autofill = {
     // private tab's, or one with Tor's, gets none (nothing's filled in there:
     // Sandboxes.sys.mjs).
     const getRecords = FormAutofillParent.prototype.getRecords;
+    /** @type {(this: *, options: *) => *} */
     FormAutofillParent.prototype.getRecords = function (options) {
       if (lazy.Passwords.isPrivate(this.browsingContext)) return Promise.resolve([]);
       return lazy.Passwords.using(async () => {
@@ -365,6 +392,7 @@ export const Autofill = {
 
     // An address or card typed into a site: our question.
     const promptToSave = FormAutofillPrompter.promptToSave.bind(FormAutofillPrompter);
+    /** @type {(type: string, browser: TabBrowser, storage: *, flowId: string, options: *) => *} */
     FormAutofillPrompter.promptToSave = (type, browser, storage, flowId, options) => {
       if (type !== "address" && type !== "creditCard") return promptToSave(type, browser, storage, flowId, options);
       return lazy.Passwords.using(() => this.offerToKeep(type, browser, storage, flowId, options));
@@ -484,7 +512,8 @@ export const Autofill = {
     if (!(await lazy.Passwords.ready({ ask: "unlock", site }))) return "";
     const card =
       typeof guid === "string" && guid
-        ? (this.cards._findByGUID?.(guid) ?? (await this.cards.get(guid, { rawData: true }).catch(() => null)))
+        ? (this.cards._findByGUID?.(guid) ??
+          (await this.cards.get(guid, { rawData: true }).catch(() => /** @type {null} */ (null))))
         : null;
     const cipher = card?.["cc-number-encrypted"];
     if (!isOurs(cipher)) return "";
@@ -529,14 +558,14 @@ export const Autofill = {
    * it adds to, or only marked used if it's there already.
    *
    * @param {string} type "address" or "creditCard"
-   * @param {Element} browser the tab's <browser>
-   * @param {object} storage our storage of that kind (VaultAddresses or
+   * @param {TabBrowser} browser the tab's
+   * @param {VaultAddresses|VaultCreditCards} storage our storage of that kind (VaultAddresses or
    *   VaultCreditCards), as Firefox hands it
    * @param {string} flowId Firefox's, for the form filled in
    * @param {object} options
-   * @param {object} [options.oldRecord={}] the one kept that it would change,
+   * @param {Record<string, *>} [options.oldRecord={}] the one kept that it would change,
    *   if any
-   * @param {object} options.newRecord what was typed
+   * @param {Record<string, *>} options.newRecord what was typed
    * @returns {Promise<*>} nothing a caller uses
    */
   async offerToKeep(type, browser, storage, flowId, { oldRecord = {}, newRecord }) {
@@ -585,9 +614,9 @@ export const Autofill = {
    * `newRecord` kept in `storage`: in place of `oldRecord`, if that's one kept
    * (it has a guid), or added; and marked used.
    *
-   * @param {object} storage our addresses or cards
-   * @param {object} oldRecord
-   * @param {object} newRecord
+   * @param {VaultAddresses|VaultCreditCards} storage our addresses or cards
+   * @param {Record<string, *>} oldRecord
+   * @param {Record<string, *>} newRecord
    */
   async keep(storage, oldRecord, newRecord) {
     let guid;
@@ -613,7 +642,7 @@ export const Autofill = {
    */
   async list() {
     if (!Vault.unlocked) return { addresses: [], cards: [] };
-    const addresses = (await this.addresses.getAll()).map((a) => ({
+    const addresses = (await this.addresses.getAll()).map((/** @type {AutofillRecord} */ a) => ({
       guid: a.guid,
       name: a.name ?? "",
       organization: a.organization ?? "",
@@ -626,7 +655,7 @@ export const Autofill = {
       email: a.email ?? "",
       used: a.timeLastUsed,
     }));
-    const cards = (await this.cards.getAll()).map((c) => ({
+    const cards = (await this.cards.getAll()).map((/** @type {AutofillRecord} */ c) => ({
       guid: c.guid,
       name: c["cc-name"] ?? "",
       last4: String(c["cc-number"] ?? "").slice(-4),
@@ -643,12 +672,13 @@ export const Autofill = {
    * if it can't be.
    *
    * @param {string|null} guid null: a new one
-   * @param {object} fields { name, organization, street, city, region, postal,
-   *   country, tel, email }
+   * @param {Record<string, *>} fields { name, organization, street, city,
+   *   region, postal, country, tel, email }
    * @returns {Promise<string|null>} why not, in the interface's language; null:
    *   it's kept
    */
   async saveAddress(guid, fields) {
+    /** @type {AutofillRecord} */
     const record = {
       name: fields.name,
       organization: fields.organization,
@@ -670,7 +700,7 @@ export const Autofill = {
    * new one's typed).
    *
    * @param {string|null} guid null: a new one
-   * @param {object} fields { name, number, month, year }
+   * @param {Record<string, *>} fields { name, number, month, year }
    * @returns {Promise<string|null>} why not, in the interface's language; null:
    *   it's kept
    */
@@ -678,6 +708,7 @@ export const Autofill = {
     const number = String(fields.number ?? "").replace(/[\s-]/g, "");
     if (!guid && !number) return lazy.L10n.t("passwords-card-needs-number");
     if (number && !lazy.CreditCard.isValidNumber(number)) return lazy.L10n.t("passwords-card-not-number");
+    /** @type {AutofillRecord} */
     const record = {
       "cc-name": String(fields.name ?? "").trim(),
       "cc-exp-month": Number(fields.month) || "",
@@ -691,7 +722,7 @@ export const Autofill = {
    * `record` kept in `collection`: changed (`guid`), or added. Why not, if it
    * can't be (the vault's locked, or won't take it); null if it's kept.
    *
-   * @param {object} collection our addresses or cards
+   * @param {VaultAddresses|VaultCreditCards} collection our addresses or cards
    * @param {string|null} guid null: a new one
    * @param {object} record its fields, named as Firefox names them
    * @returns {Promise<string|null>}
@@ -757,7 +788,7 @@ export const Autofill = {
    * was sealed in them with its key), into the vault, those not here
    * already. How many came.
    *
-   * @param {Map<string, object>} records the backup's, as Vault.readBackup
+   * @param {Map<string, *>} records the backup's, as Vault.readBackup
    *   gives them
    * @param {(sealed: string, what: string) => Promise<string|null>} text
    * @returns {Promise<{ addresses: number, cards: number }>}
@@ -765,6 +796,11 @@ export const Autofill = {
   async restore(records, text) {
     const counts = { addresses: 0, cards: 0 };
     if (!Vault.unlocked) return counts;
+    /**
+     * @param {VaultAddresses|VaultCreditCards} collection
+     * @param {AutofillRecord} record
+     * @param {string[]} [leaveOut=[]]
+     */
     const fieldsOf = (collection, record, leaveOut = []) =>
       Object.fromEntries(
         Object.entries(record).filter(
@@ -776,7 +812,9 @@ export const Autofill = {
             value !== "",
         ),
       );
-    const kept = (await this.addresses.getAll()).map((a) => JSON.stringify(fieldsOf(this.addresses, a)));
+    const kept = (await this.addresses.getAll()).map((/** @type {AutofillRecord} */ a) =>
+      JSON.stringify(fieldsOf(this.addresses, a)),
+    );
     for (const [id, record] of records) {
       if (!id.startsWith(ADDRESS) || !record || record.deleted) continue;
       const fields = fieldsOf(this.addresses, record);
@@ -823,7 +861,7 @@ export const Autofill = {
     }
     const data = await IOUtils.readJSON(path).catch((error) => {
       console.error("Mosaic Browser: Firefox's addresses and cards, unreadable", error);
-      return null;
+      return /** @type {null} */ (null);
     });
     let moved = 0;
     // (Not read, or not what it should be: set aside, as one not all moved is.)
