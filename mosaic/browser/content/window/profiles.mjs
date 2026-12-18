@@ -196,7 +196,7 @@ export const part = {
    * @param {string} details.color the colour to start with (one of PALETTE)
    * @param {string|null} details.picture its picture now (a data: address), if
    *   it has one
-   * @param {object[]} details.buttons the dialog's, as ask's
+   * @param {DialogModel["buttons"]} details.buttons the dialog's, as ask's
    * @param {string} details.about as ask's
    * @returns {Promise<{ choice: string, name: string, color: string, picture:
    *   boolean, png: Uint8Array|null }|null>}
