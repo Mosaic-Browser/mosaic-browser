@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Saved passwords in a window (Passwords.sys.mjs, Vault.sys.mjs), asked in
@@ -35,6 +36,8 @@ function siteOf(origin) {
 /**
  * What a window's Shell does for saved passwords, addresses and cards, and for
  * the Passwords page: these are added to its methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   // ---- Keeping sign-ins ----
@@ -48,6 +51,7 @@ export const part = {
    */
   askToSaveLogin(browser, login) {
     const site = siteOf(login.origin);
+    /** @type {DialogModel} */
     const model = {
       title: t("passwords-save-title", { site }),
       text: t("passwords-save-text"),
@@ -74,6 +78,7 @@ export const part = {
   askToUpdateLogin(browser, oldLogin, newLogin) {
     const site = siteOf(oldLogin.origin);
     const who = oldLogin.username || newLogin.username;
+    /** @type {DialogModel} */
     const model = {
       title: t("passwords-update-title", { site }),
       text: who ? t("passwords-update-text-for", { username: who }) : t("passwords-update-text"),
@@ -96,6 +101,7 @@ export const part = {
   askWhichLoginToUpdate(browser, logins, newLogin) {
     const site = siteOf(newLogin.origin);
     const choices = logins.map((login, i) => ({ id: String(i), label: login.username || t("passwords-no-username") }));
+    /** @type {DialogModel} */
     const model = {
       title: t("passwords-which-title", { site }),
       text: t("passwords-which-text"),
@@ -114,10 +120,9 @@ export const part = {
    * showing).
    *
    * @param {Element} browser the <browser> of the page it's about
-   * @param {object} menu what the question is, kept while it's open ({ kind:
-   *   "login", ask, login... })
-   * @param {object} model the dialog as it's drawn: its title, text, fields and
-   *   buttons
+   * @param {LoginMenu} menu what the question is, kept while it's open
+   * @param {DialogModel} model the dialog as it's drawn: its title, text, fields
+   *   and buttons
    */
   openLoginDialog(browser, menu, model) {
     this.openMenu(menu, { dialog: model }, this.overPage(browser));
@@ -148,12 +153,13 @@ export const part = {
    * @param {string} type
    * @param {object} details
    * @param {boolean} details.update
-   * @param {object} details.record the address or card as typed, by Firefox's
-   *   autofill field names
+   * @param {Record<string, string|number>} details.record the address or card
+   *   as typed, by Firefox's autofill field names
    * @returns {Promise<string|null>}
    */
   async askToKeepAutofill(browser, type, { update, record }) {
     const card = type === "creditCard";
+    /** @type {DialogModel} */
     const model = {
       title: card
         ? update
@@ -187,7 +193,7 @@ export const part = {
    * @returns {Promise<boolean>}
    */
   async askToUseCard(last4, why, site = "") {
-    const ways = await Vault.ways().catch(() => ({}));
+    const ways = await Vault.ways().catch(/** @returns {{ windows?: boolean }} */ () => ({}));
     const title =
       why === "show"
         ? t("passwords-use-card-show-title", { last4 })
@@ -229,9 +235,11 @@ export const part = {
    * @returns {Promise<*>} nothing meant
    */
   async runLoginDialogAction(type, arg) {
+    /** @type {LoginMenu|null} */
     const menu = this.menu;
     this.closeMenu({ refocus: false });
     if (menu?.kind !== "login" || type === "close" || type === "later") return this.focusPage();
+    /** @type {{ fields?: Record<string, string>, choice?: string }} */
     let answer = {};
     try {
       answer = JSON.parse(String(arg ?? "{}")) ?? {};
@@ -264,14 +272,16 @@ export const part = {
    * unanswered (Esc, a click outside, another menu in its place). (`about`:
    * what it asks, for whoever looks.)
    *
-   * @param {object} model the dialog as it's drawn: its title, text, fields and
-   *   buttons
+   * @param {DialogModel} model the dialog as it's drawn: its title, text, fields
+   *   and buttons
    * @param {string} [about=""]
    * @param {{ x: number, y: number }} [at] where in the window
    * @returns {Promise<DialogAnswer|null>}
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   ask(model, about = "", at = { x: this.window.innerWidth / 2, y: 120 }) {
     return new Promise((resolve) => {
+      /** @type {AskMenu} */
       const menu = { kind: "ask", about, resolve, answered: false };
       menu.onClose = () => menu.answered || resolve(null);
       if (!this.openMenu(menu, { dialog: model }, at)) resolve(null);
@@ -282,7 +292,7 @@ export const part = {
    * Our dialog asking, as a new primary password's typed, how strong it is.
    *
    * @param {string} channel "menu:strength"
-   * @param {Array} args [text]: the password as typed so far
+   * @param {*[]} args [text]: the password as typed so far
    * @returns {Promise<{ score: number, good: boolean, said: string }>|null}
    *   null for anything else it asks, or while no dialog of ours is open
    */
@@ -301,10 +311,12 @@ export const part = {
    * @param {*} arg
    */
   runAskAction(type, arg) {
+    /** @type {AskMenu|null} */
     const menu = this.menu;
     if (menu?.kind !== "ask") return this.closeMenu({ refocus: false });
     menu.answered = true;
     this.closeMenu({ refocus: false });
+    /** @type {{ fields?: Record<string, string>, choice?: string, quiet?: boolean, files?: *[], look?: string }} */
     let answer = {};
     try {
       answer = JSON.parse(String(arg ?? "{}")) ?? {};
@@ -328,9 +340,9 @@ export const part = {
    * takes the answer (it answers what's wrong with it, or nothing), or it's
    * cancelled. Answers whether it was taken.
    *
-   * @param {object} model the dialog, as ask's
+   * @param {DialogModel} model the dialog, as ask's
    * @param {string} about as ask's
-   * @param {(answer: object) => Promise<string>|string} attempt given ask's
+   * @param {(answer: DialogAnswer) => Promise<string>|string} attempt given ask's
    *   answer; a VaultError it throws is what's wrong, said
    * @returns {Promise<boolean>}
    */
@@ -383,6 +395,7 @@ export const part = {
    * @returns {Promise<boolean>}
    */
   askToCreateVault({ site = "", why = "" } = {}) {
+    /** @type {DialogModel} */
     const model = {
       title: t("passwords-create-title"),
       text: why
@@ -420,7 +433,7 @@ export const part = {
    * @returns {Promise<boolean>}
    */
   async askToUnlockVault({ ask = "unlock", site = "", why = "" } = {}) {
-    const ways = await Vault.ways().catch(() => ({}));
+    const ways = await Vault.ways().catch(/** @returns {{ windows?: boolean }} */ () => ({}));
     const forWhat = why
       ? t("passwords-unlock-text-why", { why })
       : site
@@ -428,6 +441,7 @@ export const part = {
           ? t("passwords-unlock-text-save", { site })
           : t("passwords-unlock-text-fill", { site })
         : t("passwords-unlock-text");
+    /** @type {DialogModel} */
     const model = {
       title: site ? t("passwords-unlock-title-site", { site }) : t("passwords-unlock-title"),
       text: Vault.alwaysAsk() ? t("passwords-unlock-text-again", { text: forWhat }) : forWhat,
@@ -498,7 +512,7 @@ export const part = {
    * @returns {Promise<boolean>}
    */
   async helloWas() {
-    return Boolean((await Vault.ways().catch(() => null))?.windows);
+    return Boolean((await Vault.ways().catch(/** @returns {{ windows?: boolean }|null} */ () => null))?.windows);
   },
 
   /**
@@ -578,6 +592,7 @@ export const part = {
    */
   async askToChangePrimaryPassword() {
     const hello = await this.helloWas();
+    /** @type {DialogModel} */
     const model = {
       title: t("passwords-change-title"),
       text: t("passwords-change-text"),
@@ -637,7 +652,7 @@ export const part = {
    *
    * @param {MosaicTab} tab the tab the page is in
    * @param {string} channel
-   * @param {Array} args
+   * @param {*[]} args
    * @returns {Promise<*>} the answer (answerPasswordsPageNow's)
    */
   answerPasswordsPage(tab, channel, args) {
@@ -663,7 +678,7 @@ export const part = {
    *
    * @param {MosaicTab} tab the tab the page is in
    * @param {string} channel
-   * @param {Array} args [a, b]: what came with it
+   * @param {*[]} args [a, b]: what came with it
    * @returns {Promise<*>}
    */
   async answerPasswordsPageNow(tab, channel, [a, b]) {
@@ -850,14 +865,14 @@ export const part = {
    * @param {CanonicalBrowsingContext} browsingContext the field's page's (a frame's,
    *   maybe)
    * @param {object} field the field's reference (ContentDOMReference's)
-   * @param {{ x: number, y: number, width: number, height: number }} rect
-   * @param {object[]} codes each { guid, username, host... }
+   * @param {Rect} rect
+   * @param {{ guid: string, username: string, used: number, host: string }[]} codes
    *   (Passwords.codesFor)
    */
   offerCodes(browsingContext, field, rect, codes) {
     if (this.window.closed || !codes.length || this.menu) return;
     // (Only for the tab the user's in: not one in another pane, or behind.)
-    const browser = browsingContext?.top?.embedderElement;
+    const browser = /** @type {Element|undefined} */ (browsingContext?.top?.embedderElement);
     if (!browser || this.focusedTab()?.gtab.linkedBrowser !== browser) return;
     const point = this.pointUnder(rect);
     if (!point) return;
@@ -880,7 +895,7 @@ export const part = {
    * pixels), in this window, at its start (its right edge, right to left);
    * null if it can't be told.
    *
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    * @returns {{ x: number, y: number }|null}
    */
   pointUnder(rect) {
@@ -899,6 +914,7 @@ export const part = {
    * @param {*} arg
    */
   runCodesAction(type, arg) {
+    /** @type {{ browsingContext: CanonicalBrowsingContext, field: object }} */
     const { browsingContext, field } = this.menu;
     this.closeMenu();
     if (type === "fill")
@@ -922,13 +938,14 @@ export const part = {
    * @param {CanonicalBrowsingContext} browsingContext the field's page's (a frame's,
    *   maybe)
    * @param {object} field the field's reference (ContentDOMReference's)
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    * @param {string} site
    */
   offerSignIns(browsingContext, field, rect, site) {
     if (this.window.closed || this.menu) return;
     const point = this.pointUnder(rect);
     if (!point) return;
+    /** @type {SignInsMenu} */
     const menu = { kind: "signins", browsingContext, field, site: String(site ?? ""), point, held: false, away: false };
     menu.onClose = () => this.signInsMenuClosed(menu);
     this.openMenu(
@@ -949,8 +966,8 @@ export const part = {
    * The heading of a sign-in field's menu: whose sign-ins they are (its site's,
    * or this page's), as an item that can't be chosen.
    *
-   * @param {object} menu offerSignIns'
-   * @returns {object} a menu item
+   * @param {SignInsMenu} menu offerSignIns'
+   * @returns {MenuItem}
    */
   signInsHeading(menu) {
     return {
@@ -976,12 +993,14 @@ export const part = {
    * @returns {Promise<*>} for "fill", whether it was filled
    */
   async runSignInsAction(type, arg) {
+    /** @type {SignInsMenu|null} */
     const menu = this.menu;
     if (menu?.kind !== "signins") return undefined;
     switch (type) {
       case "show":
         return Vault.unlocked ? this.listSignIns(menu) : this.unlockInSignInsMenu(menu);
       case "unlock": {
+        /** @type {Record<string, string>} */
         let fields = {};
         try {
           fields = JSON.parse(String(arg ?? "{}"))?.fields ?? {};
@@ -1038,13 +1057,14 @@ export const part = {
    * or Windows Hello; `problem`: what was wrong last time, in place of what
    * it's for.
    *
-   * @param {object} menu offerSignIns'
+   * @param {SignInsMenu} menu offerSignIns'
    * @param {string} [problem=""]
    */
   async unlockInSignInsMenu(menu, problem = "") {
-    const ways = await Vault.ways().catch(() => ({}));
+    const ways = await Vault.ways().catch(/** @returns {{ windows?: boolean }} */ () => ({}));
     if (this.window.closed || (this.menu && this.menu !== menu)) return;
     const forWhat = menu.site ? t("passwords-unlock-text-fill", { site: menu.site }) : t("passwords-unlock-text");
+    /** @type {DialogModel} */
     const dialog = {
       title: menu.site ? t("passwords-unlock-title-site", { site: menu.site }) : t("passwords-unlock-title"),
       text: problem || (Vault.alwaysAsk() ? t("passwords-unlock-text-again", { text: forWhat }) : forWhat),
@@ -1064,7 +1084,7 @@ export const part = {
   /**
    * The site's sign-ins, the vault unlocked (kept so while they're listed).
    *
-   * @param {object} menu offerSignIns'
+   * @param {SignInsMenu} menu offerSignIns'
    */
   async listSignIns(menu) {
     if (!Vault.unlocked) return this.unlockInSignInsMenu(menu);
@@ -1072,7 +1092,7 @@ export const part = {
       Mosaic.passwords.holdForMenu();
       menu.held = true;
     }
-    const signIns = await Mosaic.passwords.signInsFor(menu.browsingContext).catch(() => []);
+    const signIns = await Mosaic.passwords.signInsFor(menu.browsingContext).catch(/** @returns {never[]} */ () => []);
     if (this.window.closed || (this.menu && this.menu !== menu)) return this.signInsMenuClosed(menu);
     const items = [
       this.signInsHeading(menu),
@@ -1095,7 +1115,7 @@ export const part = {
    * Closed, answered or not: the vault let go of (locked at once, "always
    * ask"), unless it's only Windows Hello's prompt in front for now.
    *
-   * @param {object} menu offerSignIns'
+   * @param {SignInsMenu} menu offerSignIns'
    */
   signInsMenuClosed(menu) {
     if (menu.away || !menu.held) return;
@@ -1284,7 +1304,7 @@ export const part = {
       filter: [t("passwords-backup-filter"), "*.vault"],
     });
     if (!path || !(await passwords.ready({ ask: "save" }))) return null;
-    let result = null;
+    let result = /** @type {Awaited<ReturnType<typeof passwords.restore>>|null} */ (null);
     await this.askUntil(
       {
         title: t("passwords-restore-title"),
@@ -1302,7 +1322,7 @@ export const part = {
         return result.error ?? "";
       },
     );
-    return result && !result.error ? imported(result) : null;
+    return result && !result.error ? imported(/** @type {ImportCounts} */ (result)) : null;
   },
 
   /**
@@ -1422,8 +1442,8 @@ export const part = {
    * @param {string} title the picker's
    * @param {object} [options]
    * @param {string} [options.name=""] the file name it starts with
-   * @param {string[]|null} [options.filter=null] [what the files are called,
-   *   their patterns ("*.csv")]
+   * @param {[string, string]|null} [options.filter=null] [what the files are
+   *   called, their patterns ("*.csv")]
    * @returns {Promise<string|null>} its path
    */
   pickFile(mode, title, { name = "", filter = null } = {}) {
@@ -1452,7 +1472,8 @@ export const part = {
 /**
  * An address, as our question shows it: a line each.
  *
- * @param {object} record the address, by Firefox's autofill field names
+ * @param {Record<string, string|number>} record the address, by Firefox's
+ *   autofill field names
  * @returns {string}
  */
 function addressSummary(record) {
@@ -1467,7 +1488,8 @@ function addressSummary(record) {
 /**
  * A card, as it's shown: its last digits, its name, when it expires.
  *
- * @param {object} record the card, by Firefox's autofill field names
+ * @param {Record<string, string|number>} record the card, by Firefox's autofill
+ *   field names
  * @returns {string}
  */
 function cardSummary(record) {
@@ -1493,7 +1515,7 @@ const Passwords_nudged = { done: false };
  * `again`): not strong enough (Strength.sys.mjs), or not the same twice; or
  * nothing.
  *
- * @param {object} fields what was typed in our dialog, by field
+ * @param {Record<string, string>} fields what was typed in our dialog, by field
  * @returns {Promise<string>} a sentence; "": nothing
  */
 async function newPasswordProblem(fields) {
@@ -1505,15 +1527,16 @@ async function newPasswordProblem(fields) {
 }
 
 /**
+ * How many sign-ins came of an import or a restore: `same` were there already,
+ * `errors` couldn't come; and how many addresses and cards.
+ *
+ * @typedef {{ added: number, modified: number, same: number, errors: number,
+ *   addresses?: number, cards?: number }} ImportCounts
+ */
+/**
  * What came of an import or a restore, said.
  *
- * @param {object} counts how many sign-ins...
- * @param {number} counts.added
- * @param {number} counts.modified
- * @param {number} counts.same were there already
- * @param {number} counts.errors couldn't come
- * @param {number} [counts.addresses=0]
- * @param {number} [counts.cards=0]
+ * @param {ImportCounts} counts
  * @returns {string}
  */
 function imported({ added, modified, same, errors, addresses = 0, cards = 0 }) {

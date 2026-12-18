@@ -401,8 +401,13 @@ export const own = {
    * computer's idle, or the browser's unused, before it locks; whether sign-ins typed are offered for keeping, and
    * filled in as pages load; the sites they're never offered for.
    *
-   * @returns {Promise<object>} its `status`: "none", "locked", "unlocked" or
-   *   "unreadable"
+   * @returns {Promise<{ status: "none"|"locked"|"unlocked"|"unreadable", ways: {
+   *   recovery: boolean, windows: boolean }, hello: boolean, windowsRotated:
+   *   boolean, recoveryDropped: boolean, broken: string|null, notMoved: number,
+   *   notWritten: boolean, alwaysAsk: boolean, autoLock: number, browserLock:
+   *   number, saving: boolean, filling: boolean, neverFor: { origin: string,
+   *   site: string }[], autofill: { addressCapture: boolean, addresses: boolean,
+   *   cards: boolean } }>}
    */
   async state() {
     const status = await Vault.status().catch((error) =>

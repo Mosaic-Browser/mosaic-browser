@@ -938,18 +938,87 @@ interface DialogAnswer {
   choice: string;
   /** Its checkbox ticked. */
   quiet: boolean;
-  fields: Record<string, any>;
+  fields: Record<string, string>;
   files: string[];
   look: string | null;
   /** Of a dialog with a list to pick from (choice: "pick"). */
   chosen: string | null;
 }
 
+/** One of our dialogs as it's drawn (ui/menu.js: renderDialog). */
+interface DialogModel {
+  title: string;
+  text?: string;
+  /** Its text is several lines; it says what was wrong. */
+  long?: boolean;
+  problem?: boolean;
+  fields?: { id: string; label?: string; type?: string; value?: string; placeholder?: string; strength?: boolean }[];
+  checkbox?: string | null;
+  buttons: {
+    id: string;
+    label: string;
+    primary?: boolean;
+    danger?: boolean;
+    /** It can't be pressed till one of the choices, or a file, is picked. */
+    needsChoice?: boolean;
+    needsFile?: boolean;
+  }[];
+  /** A list to choose one of, and the one chosen to begin with; what's said if there are none. */
+  choices?: { id: string; label: string }[];
+  chosen?: string | null;
+  empty?: string;
+  /** Files to tick (a torrent's), and those ticked to begin with (null: all); where they'd be saved. */
+  files?: { id: string; name: string; size: number }[];
+  picked?: string[] | null;
+  folder?: string;
+  /** A profile's look, to choose. */
+  look?: Record<string, any>;
+  /** Some to pick one of, each a click. */
+  pick?: {
+    id: string;
+    label: string;
+    hint?: string;
+    icon?: string;
+    initial?: string;
+    color?: string;
+    picture?: string | null;
+  }[];
+  /** At a point in the window, the window not dimmed; and it doesn't take the keyboard. */
+  anchored?: boolean;
+  unasked?: boolean;
+}
+
+/** A question about keeping a sign-in, as the menu that's open (passwords.mjs: openLoginDialog). */
+type LoginMenu = {
+  kind: "login";
+  /** "save": a sign-in typed; "update": a new password for one kept; "which": for one of several. */
+  ask: "save" | "update" | "which";
+  login?: nsILoginInfo;
+  logins?: nsILoginInfo[];
+  /** The sign-in as typed. */
+  typed?: nsILoginInfo;
+};
+
+/** A sign-in field's own menu, as the menu that's open (passwords.mjs: offerSignIns). */
+type SignInsMenu = {
+  kind: "signins";
+  /** The field's page's, and the field's reference in it (ContentDOMReference's). */
+  browsingContext: CanonicalBrowsingContext;
+  field: object;
+  site: string;
+  point: Offset;
+  /** The vault's kept unlocked for it; Windows Hello's prompt is in front of it for now. */
+  held: boolean;
+  away: boolean;
+  onClose?(): void;
+};
+
 /** A dialog, as the menu that's open (this.menu). */
 interface AskMenu {
   kind: "ask";
   about: string;
-  stays: boolean;
+  /** It stays up when the window's no longer in front. */
+  stays?: boolean;
   answered: boolean;
   resolve(answer: DialogAnswer | null): void;
   onClose?(): void;

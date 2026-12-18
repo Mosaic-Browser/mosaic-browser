@@ -79,8 +79,10 @@ export const part = {
    *
    * @param {string} path
    * @param {string} password the backup's own primary password
-   * @returns {Promise<object>} { added, modified, same, errors } and how many
-   *   addresses and cards came, or { error }
+   * @returns {Promise<{ added: number, modified: number, same: number, errors:
+   *   number, addresses: number, cards: number, error?: undefined }|{ error:
+   *   string }>} how many sign-ins, addresses and cards came; or `error`: why
+   *   the backup couldn't be opened
    */
   async restore(path, password) {
     let records;
