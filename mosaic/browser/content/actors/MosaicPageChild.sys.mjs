@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * In each page and frame (in its own process): what the browser does to it
@@ -305,7 +306,13 @@ function keyedHex(key, text) {
 // allowed in, in this process, from its first page on.)
 ChromeUtils.importESModule("resource://mosaic/modules/ExtensionsContent.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{ ContentDOMReference: * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   ContentDOMReference: "resource://gre/modules/ContentDOMReference.sys.mjs",
 });
@@ -315,6 +322,7 @@ const SIGN_IN_OFFERED_EVERY = 1000; // ms: a sign-in field gone to and clicked a
 const signInOffered = new WeakMap(); // a sign-in field -> when its menu was last offered
 const SCREENSHOT_INSET = 10; // px between Screenshots' buttons and the area's right edge (and the page's)
 const fullscreenInPlace = new WeakSet(); // frames (their WindowGlobalChild) going full screen within their place
+/** @type {WeakMap<Window, ReturnType<MosaicPageChild["makeVolumeControl"]>>} */
 const volumeControls = new WeakMap(); // a frame's window -> its volume control (VOLUME_CONTROL)
 
 /**
@@ -332,6 +340,13 @@ function keepFullscreenInPlace() {
     const { DOMFullscreenChild } = ChromeUtils.importESModule("resource:///actors/DOMFullscreenChild.sys.mjs");
     const receive = DOMFullscreenChild.prototype.receiveMessage;
     if (receive.pbInPlace) return;
+    /**
+     * Firefox's own receiveMessage, then the page put back to its frame's size.
+     *
+     * @this {JSWindowActorChild} the frame's DOMFullscreenChild
+     * @param {{ name: string, data: * }} message
+     * @returns {*} what Firefox's own gave
+     */
     const kept = function (message) {
       const result = receive.call(this, message);
       try {
@@ -339,7 +354,7 @@ function keepFullscreenInPlace() {
         if ((asked || message.name === "DOMFullscreen:CleanUp") && fullscreenInPlace.has(this.manager)) {
           if (!asked) fullscreenInPlace.delete(this.manager);
           const frame = this.docShell.QueryInterface(Ci.nsIBaseWindow);
-          const [x, y, width, height] = [{}, {}, {}, {}];
+          const [x, y, width, height] = /** @type {{ value?: number }[]} */ ([{}, {}, {}, {}]);
           frame.getPositionAndSize(x, y, width, height);
           frame.setPositionAndSize(x.value, y.value, width.value, height.value, Ci.nsIBaseWindow.eRepaint);
         }
@@ -369,6 +384,11 @@ function insetScreenshotButtons() {
     );
     const draw = ScreenshotsOverlay.prototype.drawButtonsContainer;
     if (typeof draw !== "function" || draw.pbInset) return;
+    /**
+     * Firefox's own drawButtonsContainer, then the buttons moved in.
+     *
+     * @this {*} Firefox's ScreenshotsOverlay
+     */
     const inset = function () {
       draw.call(this);
       const box = this.buttonsContainer;
@@ -485,14 +505,15 @@ export class MosaicPageChild extends JSWindowActorChild {
    * @param {Event} event
    */
   handleEvent(event) {
-    if (event.type === "dragover") return this.dragOver(event);
+    if (event.type === "dragover") return this.dragOver(/** @type {DragEvent} */ (event));
     if (event.type === "focusin") {
       this.codeFieldUsed(event);
       return this.signInFocused(event);
     }
     if (event.type === "click") this.signInFocused(event);
     if (event.type === "click") this.codeFieldUsed(event);
-    if (event.type === "click" || event.type === "auxclick") return this.magnetClicked(event);
+    if (event.type === "click" || event.type === "auxclick")
+      return this.magnetClicked(/** @type {MouseEvent} */ (event));
     if (event.type !== "DOMWindowCreated") return;
     this.torProof();
     this.privateProof();
@@ -530,7 +551,7 @@ export class MosaicPageChild extends JSWindowActorChild {
     try {
       const types = [...(event.dataTransfer?.types ?? [])];
       if (!types.includes("text/x-moz-url") && !types.includes("text/uri-list")) return;
-      let el = event.composedTarget ?? event.originalTarget;
+      let el = /** @type {HTMLElement|null} */ (event.composedTarget ?? event.originalTarget);
       if (el?.nodeType === 3) el = el.parentElement;
       const field = Boolean(
         el?.closest?.("input, textarea, select") || el?.isContentEditable || this.document?.designMode === "on",
@@ -539,8 +560,11 @@ export class MosaicPageChild extends JSWindowActorChild {
       const own = field || (takes && this.dropTargetUnder(event));
       const now = Date.now();
       if (takes === this.dragTakes && own === this.dragOwn && now - (this.dragToldAt ?? 0) < LINK_TOLD) return;
+      /** @type {boolean|undefined} */
       this.dragTakes = takes;
+      /** @type {boolean|undefined} */
       this.dragOwn = own;
+      /** @type {number|undefined} */
       this.dragToldAt = now;
       this.sendAsyncMessage("MosaicPage:DragTakes", { takes, own });
     } catch {}
@@ -556,14 +580,14 @@ export class MosaicPageChild extends JSWindowActorChild {
    * @returns {boolean}
    */
   dropTargetUnder(event) {
-    const below = (node) =>
+    const below = (/** @type {Node} */ node) =>
       node.nodeType === 1
         ? node !== node.ownerDocument.documentElement && node !== node.ownerDocument.body
         : node.nodeType === 11;
     return event
       .composedPath()
       .some(
-        (node) =>
+        (/** @type {Node} */ node) =>
           below(node) && (Services.els.hasListenersFor(node, "dragover") || Services.els.hasListenersFor(node, "drop")),
       );
   }
@@ -594,7 +618,12 @@ export class MosaicPageChild extends JSWindowActorChild {
     try {
       if (!event.isTrusted || Services.cpmm.sharedData.get(VAULT_KEY) !== "locked") return;
       const input = event.composedTarget ?? event.target;
-      if (!HTMLInputElement.isInstance(input) || !isSignInField(input) || !aSite(input)) return;
+      if (
+        !(/** @type {GeckoClass<typeof HTMLInputElement>} */ (HTMLInputElement).isInstance(input)) ||
+        !isSignInField(input) ||
+        !aSite(input)
+      )
+        return;
       if (event.type === "focusin" && !this.contentWindow?.windowUtils.isHandlingUserInput) return;
       if (Date.now() - (signInOffered.get(input) ?? 0) < SIGN_IN_OFFERED_EVERY) return;
       signInOffered.set(input, Date.now());
@@ -620,7 +649,13 @@ export class MosaicPageChild extends JSWindowActorChild {
     try {
       if (!event.isTrusted || Services.cpmm.sharedData.get(VAULT_KEY) === "none") return;
       const input = event.composedTarget ?? event.target;
-      if (!HTMLInputElement.isInstance(input) || !isCodeField(input) || input.value || !aSite(input)) return;
+      if (
+        !(/** @type {GeckoClass<typeof HTMLInputElement>} */ (HTMLInputElement).isInstance(input)) ||
+        !isCodeField(input) ||
+        input.value ||
+        !aSite(input)
+      )
+        return;
       if (event.type === "focusin" && !this.contentWindow?.windowUtils.isHandlingUserInput) return;
       if (Date.now() - (codeOffered.get(input) ?? 0) < CODE_OFFERED_EVERY) return;
       const box = input.getBoundingClientRect();
@@ -651,7 +686,7 @@ export class MosaicPageChild extends JSWindowActorChild {
     try {
       const input = lazy.ContentDOMReference.resolve(field);
       if (
-        !HTMLInputElement.isInstance(input) ||
+        !(/** @type {GeckoClass<typeof HTMLInputElement>} */ (HTMLInputElement).isInstance(input)) ||
         !input.isConnected ||
         input.value ||
         !aSite(input) ||
@@ -678,7 +713,11 @@ export class MosaicPageChild extends JSWindowActorChild {
       // (From where it was clicked, in a shadow root too: the link's found
       // across them.)
       let link = null;
-      for (let node = event.composedTarget ?? event.target; node && !link; node = node.parentNode ?? node.host) {
+      for (
+        let node = /** @type {*} */ (event.composedTarget ?? event.target);
+        node && !link;
+        node = node.parentNode ?? node.host
+      ) {
         if (node.nodeType === 1 && node.matches("a[href], area[href]")) link = node;
       }
       const href = String(link?.href?.baseVal ?? link?.href ?? "").trim();
@@ -699,7 +738,7 @@ export class MosaicPageChild extends JSWindowActorChild {
    *
    * @param {{ name: string, data: * }} message
    * @returns {{ text: string, selection: string }|{ list: string, provider:
-   *   string }|{ total: number, more: boolean, matches: object[] }|boolean|number|undefined}
+   *   string }|{ total: number, more: boolean, matches: object[] }|boolean|number|void}
    *   Read's, Matched's, FindAll's, FindShow's or AskedAt's answer (ms since
    *   1970; 0: never); nothing for the rest
    */
@@ -760,6 +799,7 @@ export class MosaicPageChild extends JSWindowActorChild {
   findAll(text, list) {
     this.plainSelection();
     this.found = null;
+    /** @type {ReturnType<MosaicPageChild["findAll"]>} */
     const none = { total: 0, more: false, matches: [] };
     try {
       const win = this.contentWindow;
@@ -810,18 +850,18 @@ export class MosaicPageChild extends JSWindowActorChild {
    * @returns {{ before: string, text: string, after: string }}
    */
   aroundFound(range) {
-    const flat = (text) => text.replace(/\s+/g, " ");
+    const flat = (/** @type {string} */ text) => text.replace(/\s+/g, " ");
     let before = "";
     let after = "";
     try {
       const start = range.startContainer;
       const end = range.endContainer;
-      if (start.nodeType === 3) before = start.data.slice(0, range.startOffset);
-      if (end.nodeType === 3) after = end.data.slice(range.endOffset);
+      if (start.nodeType === 3) before = /** @type {Text} */ (start).data.slice(0, range.startOffset);
+      if (end.nodeType === 3) after = /** @type {Text} */ (end).data.slice(range.endOffset);
       // (The rest of its paragraph: the nearest thing round it that isn't
       // part of a line.)
       const win = this.contentWindow;
-      let block = start.nodeType === 1 ? start : start.parentElement;
+      let block = /** @type {Element|null} */ (start.nodeType === 1 ? start : start.parentElement);
       for (
         let up = 0;
         block?.parentElement && up < 8 && /^(inline|contents|ruby)/.test(win.getComputedStyle(block).display);
@@ -831,9 +871,11 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (block?.contains(start) && block.contains(end)) {
         const walker = this.document.createTreeWalker(block, 4 /* text */);
         walker.currentNode = start;
-        while (before.length < FOUND_BEFORE * 2 && walker.previousNode()) before = walker.currentNode.data + before;
+        while (before.length < FOUND_BEFORE * 2 && walker.previousNode())
+          before = /** @type {Text} */ (walker.currentNode).data + before;
         walker.currentNode = end;
-        while (after.length < FOUND_AFTER * 2 && walker.nextNode()) after += walker.currentNode.data;
+        while (after.length < FOUND_AFTER * 2 && walker.nextNode())
+          after += /** @type {Text} */ (walker.currentNode).data;
       }
     } catch {}
     before = flat(before).trimStart();
@@ -868,8 +910,9 @@ export class MosaicPageChild extends JSWindowActorChild {
       const win = this.contentWindow;
       if (!range || !win || range.collapsed || !range.startContainer.isConnected) return false;
       // (In a field: its own selection, its text being apart from the page's.)
+      /** @type {HTMLInputElement|null} */
       let field = null;
-      for (let node = range.startContainer; node && !field; node = node.parentNode) {
+      for (let node = /** @type {*} */ (range.startContainer); node && !field; node = node.parentNode) {
         if (node.nodeType === 1 && node.editor && /^(input|textarea)$/i.test(node.localName)) field = node;
       }
       const SC = Ci.nsISelectionController;
@@ -935,7 +978,7 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (!top) return;
       // (A page in another process is known by its site alone: shields down
       // anywhere on that site count for it.)
-      const baseDomain = (host) => {
+      const baseDomain = (/** @type {string} */ host) => {
         try {
           return Services.eTLD.getBaseDomainFromHost(host);
         } catch {
@@ -945,7 +988,8 @@ export class MosaicPageChild extends JSWindowActorChild {
       // (A private tab's sandbox's own choice first.)
       const box = principal.originAttributes.userContextId || 0;
       const own = shared.own?.[box] ?? {};
-      const isDown = (site) => (Object.hasOwn(own, site) ? !own[site] : shared.down.includes(site));
+      const isDown = (/** @type {string} */ site) =>
+        Object.hasOwn(own, site) ? !own[site] : shared.down.includes(site);
       const down = top.host
         ? isDown(top.host.replace(/^www\./, ""))
         : [...shared.down, ...Object.keys(own)].some((site) => baseDomain(site) === top.site && isDown(site));
@@ -968,8 +1012,8 @@ export class MosaicPageChild extends JSWindowActorChild {
         sandboxName: "Mosaic Browser fingerprinting",
       });
       // (SCALE's world made the first time it's needed: most frames never are.)
-      let scale = null;
-      const scaleSamples = (data, by) => {
+      let scale = /** @type {((data: Float32Array, by: number) => void)|null} */ (null);
+      const scaleSamples = (/** @type {Float32Array} */ data, /** @type {number} */ by) => {
         try {
           scale ??= Cu.evalInSandbox(
             SCALE,
@@ -998,7 +1042,7 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (this.docShell) this.docShell.allowDNSPrefetch = false;
       const win = this.contentWindow;
       if (!win) return;
-      const sandbox = Cu.Sandbox(win, {
+      const sandbox = Cu.Sandbox(/** @type {*} */ (win), {
         sandboxPrototype: win,
         wantXrays: false,
         sameZoneAs: win,
@@ -1030,7 +1074,7 @@ export class MosaicPageChild extends JSWindowActorChild {
       if (!userContextId || !Services.cpmm.sharedData.get(PRIVATE_KEY)?.contexts?.includes(userContextId)) return;
       const win = this.contentWindow;
       if (!win) return;
-      const sandbox = Cu.Sandbox(win, {
+      const sandbox = Cu.Sandbox(/** @type {*} */ (win), {
         sandboxPrototype: win,
         wantXrays: false,
         sameZoneAs: win,
@@ -1101,13 +1145,13 @@ export class MosaicPageChild extends JSWindowActorChild {
    * also handed each player that starts playing by itself. Null in our own
    * pages, or with no window.
    *
-   * @returns {Function|null} handed a number, sets the volume; handed a player,
+   * @returns {((what: number|HTMLMediaElement) => void)|null} handed a number, sets the volume; handed a player,
    *   puts it in
    */
   makeVolumeControl() {
     const win = this.contentWindow;
     if (!win || this.document?.nodePrincipal?.isSystemPrincipal) return null;
-    const sandbox = Cu.Sandbox(win, {
+    const sandbox = Cu.Sandbox(/** @type {*} */ (win), {
       sandboxPrototype: win,
       wantXrays: false,
       sameZoneAs: win,
@@ -1120,7 +1164,7 @@ export class MosaicPageChild extends JSWindowActorChild {
       (event) => {
         try {
           const el = event.composedTarget ?? event.target;
-          if (HTMLMediaElement.isInstance(el)) control(el);
+          if (/** @type {GeckoClass<typeof HTMLMediaElement>} */ (HTMLMediaElement).isInstance(el)) control(el);
         } catch {}
       },
       { capture: true, mozSystemGroup: true },
@@ -1134,12 +1178,13 @@ export class MosaicPageChild extends JSWindowActorChild {
    * @returns {HTMLMediaElement[]}
    */
   shadowMedia() {
+    /** @type {HTMLMediaElement[]} */
     const found = [];
-    const look = (root) => {
+    const look = (/** @type {Document|ShadowRoot} */ root) => {
       for (const el of root.querySelectorAll("*")) {
         const shadow = el.openOrClosedShadowRoot;
         if (!shadow) continue;
-        found.push(...shadow.querySelectorAll("audio, video"));
+        found.push(.../** @type {NodeListOf<HTMLMediaElement>} */ (shadow.querySelectorAll("audio, video")));
         look(shadow);
       }
     };
@@ -1158,6 +1203,7 @@ export class MosaicPageChild extends JSWindowActorChild {
       const utils = this.contentWindow.windowUtils;
       if (frozen) utils.suspendTimeouts();
       else utils.resumeTimeouts();
+      /** @type {boolean|undefined} */
       this.frozen = frozen;
     } catch {}
   }

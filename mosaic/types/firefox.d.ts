@@ -17,6 +17,11 @@ declare module "resource://gre/*";
 declare module "resource://autofill/*";
 declare module "resource://passwordmgr/*";
 
+// A frame's actor of ours asked for by its name is that actor, not any.
+interface WindowGlobalChild {
+  getActor(name: "MosaicPage"): import("chrome://mosaic/content/actors/MosaicPageChild.sys.mjs").MosaicPageChild;
+}
+
 // A browser window's Shell, which startShell keeps on it (window/shell.mjs).
 interface Window {
   pbShell?: MosaicShell;
@@ -28,6 +33,14 @@ interface mozIDOMWindowProxy {
 interface WindowProxy {
   pbShell?: MosaicShell;
 }
+
+// One of Firefox's DOM classes with its isInstance (true across windows and
+// compartments, where instanceof isn't). To the checker the classes are the
+// web's own (tsconfig.json: "dom"), which haven't it: said where it's used,
+// GeckoClass<typeof HTMLInputElement>.
+type GeckoClass<C extends abstract new (...args: any) => any> = C & {
+  isInstance(value: any): value is InstanceType<C>;
+};
 
 // A tab's <browser>, as far as our code goes into it. (Firefox's MozBrowser
 // isn't an Element to the checker: its base class is made as it runs.)

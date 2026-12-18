@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What a custom panel's page asks of the page the user's on
@@ -8,7 +9,16 @@
  * with its own code: the panel has no way of its own into any page.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Panels: "chrome://mosaic/content/modules/Panels.sys.mjs",
   Sandboxes: "chrome://mosaic/content/modules/Sandboxes.sys.mjs",
@@ -63,7 +73,7 @@ export class MosaicPanelParent extends JSWindowActorParent {
       read = await global
         .getActor("MosaicPage")
         .sendQuery("MosaicPage:Read")
-        .catch(() => null);
+        .catch(/** @returns {null} */ () => null);
     }
     return {
       ...page,

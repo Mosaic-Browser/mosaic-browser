@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields in the page itself: the scripts that defuse its ads (scriptlets) and styles
@@ -47,8 +48,8 @@ function sheetFor(styles) {
 
 /**
  * `css` with each selector a rule of its own (`a, b { ... }` as one rule for
- * `a` and one for `b`), so that one broken selector loses only its own rule. An
- * @ rule is kept whole.
+ * `a` and one for `b`), so that one broken selector loses only its own rule.
+ * An @ rule is kept whole.
  *
  * @param {string} css
  * @returns {string}
@@ -244,14 +245,15 @@ const PICKER_STYLE = `
 function selectorFor(el) {
   const doc = el.ownerDocument;
   const escape = doc.defaultView.CSS.escape;
-  const count = (selector) => {
+  const count = (/** @type {string} */ selector) => {
     try {
       return doc.querySelectorAll(selector).length;
     } catch {
       return Infinity;
     }
   };
-  const lasting = (name) => /^[A-Za-z_-][\w-]*$/.test(name) && name.length <= 40 && !/\d{4,}/.test(name);
+  const lasting = (/** @type {string} */ name) =>
+    /^[A-Za-z_-][\w-]*$/.test(name) && name.length <= 40 && !/\d{4,}/.test(name);
   const parts = [];
   for (
     let node = el;
@@ -311,8 +313,10 @@ class Picker {
     this.actor = actor;
     this.win = actor.contentWindow;
     this.doc = actor.document;
+    /** @type {Element[]} */
     this.chain = []; // the element clicked, then its parents
     this.at = 0; // which of them is chosen
+    /** @type {Element|null} */
     this.hovered = null;
     this.frame = 0;
     this.content = this.doc.insertAnonymousContent();
@@ -334,6 +338,7 @@ class Picker {
    * language and direction.
    */
   build() {
+    /** @type {(tag: string, className?: string, text?: string) => HTMLElement} */
     const make = (tag, className, text) => {
       const node = this.doc.createElement(tag);
       if (className) node.className = className;
@@ -352,8 +357,8 @@ class Picker {
     this.selectorText = make("div", "selector");
     this.countText = make("div", "count");
     const buttons = make("div", "buttons");
-    const button = (act, label, className = "") => {
-      const b = make("button", className, label);
+    const button = (/** @type {string} */ act, /** @type {string} */ label, className = "") => {
+      const b = /** @type {HTMLButtonElement} */ (make("button", className, label));
       b.type = "button";
       b.dataset.act = act;
       return b;
@@ -404,7 +409,8 @@ class Picker {
    * key: acted on (act, key). The wheel still scrolls the page. Scrolling or
    * resizing: the outlines placed again. The page going: the picker stopped.
    *
-   * @param {Event} event
+   * @param {KeyboardEvent & MouseEvent} event the pointer's or a key's; or the
+   *   page's own (scroll, resize, pagehide)
    */
   handleEvent(event) {
     if (event.type === "pagehide") return this.stop();
@@ -418,10 +424,12 @@ class Picker {
       if (!event.ctrlKey && !event.altKey && !event.metaKey) prevent();
       return event.type === "keydown" ? this.key(event.key) : undefined;
     }
-    const own = this.content.root.contains(event.originalTarget) ? event.originalTarget : null;
+    const own = /** @type {Element|null} */ (
+      this.content.root.contains(/** @type {Node} */ (event.originalTarget)) ? event.originalTarget : null
+    );
     if (own) {
       prevent();
-      const act = own.closest?.("[data-act]");
+      const act = /** @type {HTMLElement|null} */ (own.closest?.("[data-act]"));
       if (event.type === "click" && event.button === 0 && act && !act.classList.contains("off"))
         this.act(act.dataset.act);
       return undefined;
@@ -489,7 +497,7 @@ class Picker {
    * clicked). The last two do nothing with none chosen.
    *
    * @param {string} what
-   * @returns {Promise<void>|undefined} block's promise, for "block"
+   * @returns {Promise<void>|void} block's promise, for "block"
    */
   act(what) {
     if (what === "cancel") return this.stop();
@@ -538,6 +546,7 @@ class Picker {
    */
   place() {
     if (!this.content) return;
+    /** @type {Element[]} */
     let shown = [];
     if (this.chosen) {
       try {
@@ -591,7 +600,7 @@ class Picker {
     off(this.blockButton, true);
     const filter = await this.actor
       .sendQuery("MosaicShields:Picked", { url: this.actor.url, selector })
-      .catch(() => null)
+      .catch(/** @returns {null} */ () => null)
       .finally(() => {
         this.blocking = false;
       });
@@ -627,6 +636,15 @@ class Picker {
 }
 
 /**
+ * One of the procedural filters' rules, as Ghostery's engine gives it: what
+ * it picks out (`ast`, for Ghostery's matcher), and what's done with that:
+ * removed or changed (`directive`), or given `attribute`, which the page's
+ * styles hide.
+ *
+ * @typedef {{ ast: *, directive?: *, attribute?: string }} ProceduralRule
+ */
+
+/**
  * The shields' actor in each page and frame: puts in what the browser worked
  * out for it (styles, scriptlets, procedural filters) as it starts and as it
  * fills in, and runs the picker over it.
@@ -648,7 +666,8 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     }
     // (What the page's right-click menu is for, should it be to block it.)
     if (event.type === "contextmenu")
-      this.rightClicked = event.target?.nodeType === 1 ? Cu.getWeakReference(event.target) : null;
+      this.rightClicked =
+        /** @type {Node|null} */ (event.target)?.nodeType === 1 ? Cu.getWeakReference(event.target) : null;
     return undefined;
   }
 
@@ -679,9 +698,9 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     if (frameId !== null)
       chosen =
         [...this.document.querySelectorAll("iframe, frame, embed, object")].find(
-          (f) => f.browsingContext?.id === frameId,
+          (/** @type {HTMLIFrameElement} */ f) => f.browsingContext?.id === frameId,
         ) ?? null;
-    else if (fromMenu) chosen = this.rightClicked?.get() ?? null;
+    else if (fromMenu) chosen = /** @type {Element|null} */ (this.rightClicked?.get() ?? null);
     if (chosen && (chosen.ownerDocument !== this.document || !chosen.isConnected)) chosen = null;
     try {
       this.picker = new Picker(this, chosen);
@@ -734,7 +753,7 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     // not on every page of a site, $generichide on its searches, say. If
     // that's this page, what's kept isn't its own: taken out, and its own
     // asked for.)
-    const ask = (kept) => this.sendQuery("MosaicShields:Cosmetics", { url: this.url, kept });
+    const ask = (/** @type {boolean} */ kept) => this.sendQuery("MosaicShields:Cosmetics", { url: this.url, kept });
     const answered = ask(Boolean(shared))
       .then((answer) => {
         if (shared && answer?.varies) {
@@ -743,7 +762,11 @@ export class MosaicShieldsChild extends JSWindowActorChild {
           this.procedural = null;
           // (Its scriptlets ran already: the page's own others only.)
           return ask(false).then(
-            (own) => own && { ...own, scripts: own.scripts?.filter((script) => !shared.scripts?.includes(script)) },
+            (own) =>
+              own && {
+                ...own,
+                scripts: own.scripts?.filter((/** @type {string} */ script) => !shared.scripts?.includes(script)),
+              },
           );
         }
         if (shared && answer?.up && answer.base && !base) this.addStyles(Services.cpmm.sharedData.get(BASE_KEY));
@@ -771,13 +794,14 @@ export class MosaicShieldsChild extends JSWindowActorChild {
    * scriptlets run before any of its own scripts, as Firefox holds it for an
    * extension's. Nothing for none, or a page already loaded.
    *
-   * @param {Promise|null|undefined} promise
+   * @param {Promise<*>|null|undefined} promise
    */
   holdParser(promise) {
     if (!promise) return;
     try {
       const doc = this.document;
       if (!doc || doc.readyState === "complete") return;
+      /** @type {number|undefined} */
       let timer;
       const held = Promise.race([promise, new Promise((resolve) => (timer = setTimeout(resolve, HOLD_MOST)))]).finally(
         () => clearTimeout(timer),
@@ -798,7 +822,7 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     if (top === this.browsingContext) return false;
     const down = Services.cpmm.sharedData.get(FARBLING_KEY)?.down ?? [];
     if (!down.length) return false;
-    const baseDomain = (host) => {
+    const baseDomain = (/** @type {string} */ host) => {
       try {
         return Services.eTLD.getBaseDomainFromHost(host);
       } catch {
@@ -814,7 +838,7 @@ export class MosaicShieldsChild extends JSWindowActorChild {
         site = /^\(https?,([^,)]+)/.exec(this.document.cookieJarSettings?.partitionKey ?? "")?.[1] ?? "";
       } catch {}
     }
-    return !site || down.some((s) => baseDomain(s) === site);
+    return !site || down.some((/** @type {string} */ s) => baseDomain(s) === site);
   }
 
   /**
@@ -825,7 +849,7 @@ export class MosaicShieldsChild extends JSWindowActorChild {
    * @param {object} cosmetics as Shields.sys.mjs's cosmetics gives it
    * @param {string} cosmetics.styles
    * @param {string[]} cosmetics.scripts
-   * @param {object[]} cosmetics.extended
+   * @param {ProceduralRule[]} cosmetics.extended
    * @returns {Promise<void>|undefined} runScripts', its scriptlets yet to be compiled
    */
   apply({ styles, scripts, extended }) {
@@ -973,28 +997,30 @@ export class MosaicShieldsChild extends JSWindowActorChild {
   watchDom() {
     if (this.watching || !this.document?.documentElement) return;
     this.watching = true;
+    /** @type {Record<"classes"|"ids"|"hrefs", Set<string>>} */
     const seen = { classes: new Set(), ids: new Set(), hrefs: new Set() };
+    /** @type {Record<"classes"|"ids"|"hrefs", string[]>} */
     let pending = { classes: [], ids: [], hrefs: [] };
     let count = 0;
     let idle = 0; // looks in a row that found nothing new
     let added = new Set();
     let changed = new Set();
     let timer = null;
-    let observer = null;
+    let observer = /** @type {MutationObserver|null} */ (null);
     const win = this.contentWindow;
-    const add = (kind, value) => {
+    const add = (/** @type {"classes"|"ids"|"hrefs"} */ kind, /** @type {string|null} */ value) => {
       if (!value || seen[kind].has(value) || count >= MAX_TOKENS) return;
       seen[kind].add(value);
       count++;
       pending[kind].push(value);
     };
-    const note = (el) => {
+    const note = (/** @type {Element} */ el) => {
       if (el.nodeType !== 1) return;
       if (el.id) add("ids", el.id);
       for (const name of el.classList ?? []) add("classes", name);
       if (el.localName === "a") add("hrefs", el.getAttribute("href"));
     };
-    const scan = (root) => {
+    const scan = (/** @type {Element} */ root) => {
       if (root.nodeType !== 1 || !root.isConnected) return;
       note(root);
       for (const el of root.querySelectorAll("[id], [class], a[href]")) note(el);
@@ -1019,7 +1045,7 @@ export class MosaicShieldsChild extends JSWindowActorChild {
     };
     scan(this.document.documentElement);
     flush();
-    observer = new win.MutationObserver((records) => {
+    observer = new win.MutationObserver((/** @type {MutationRecord[]} */ records) => {
       for (const record of records) {
         if (record.type === "attributes") changed.add(record.target);
         else for (const node of record.addedNodes) added.add(node);
