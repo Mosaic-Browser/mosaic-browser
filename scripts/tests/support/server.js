@@ -316,8 +316,10 @@ function serveSignIn() {
       return;
     }
     // (Gaming mode's speed limits: a file of 8 MB sent over a second or so,
-    // quicker than the limit it's checked against; and an upload taken in,
-    // answered with how much came.)
+    // quicker than the limit it's checked against, and no quicker than
+    // it's taken, as any server's is: while the browser holds the download
+    // back nothing more is sent, so it isn't all there at once when it's
+    // let go on. And an upload taken in, answered with how much came.)
     if (request.url.startsWith('/pb-gaming-file')) {
       const chunk = Buffer.alloc(64 * 1024, 1);
       let left = 128;
@@ -326,13 +328,16 @@ function serveSignIn() {
         'Content-Length': chunk.length * left,
         'Content-Disposition': 'attachment; filename="pb-gaming.bin"',
       });
+      let held = false; // the last chunk not taken yet
+      response.on('drain', () => (held = false));
       const timer = setInterval(() => {
         if (response.destroyed || left <= 0) {
           clearInterval(timer);
           if (!response.destroyed) response.end();
           return;
         }
-        response.write(chunk);
+        if (held) return;
+        held = !response.write(chunk);
         left--;
       }, 10);
       return;

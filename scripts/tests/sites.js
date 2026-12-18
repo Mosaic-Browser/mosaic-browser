@@ -98,6 +98,7 @@ module.exports = [
       SIGN_IN.replace('127.0.0.1', 'localhost') +
       `/done';
      const FORGET_AFTER = 1500; // (Sites.sys.mjs's)
+     const FORGET_MOST = 5000; // (and the longest it puts that off, tabs closing or moving on meanwhile)
      const add = () => Services.cookies.add(site, '/', 'pb-forget', 'v', false, false, false, Date.now() + 86400000, {}, Ci.nsICookie.SAMESITE_LAX, Ci.nsICookie.SCHEME_HTTP);
      const kept = () => Services.cookies.cookieExists(site, '/', 'pb-forget', {});
      const opened = [];
@@ -114,7 +115,7 @@ module.exports = [
        // Opened and closed at once (before the debounce runs): forgotten all the same.
        const quick = await open(page);
        s.askToClose([quick]);
-       await until(() => !kept(), FORGET_AFTER + 3000).catch(() => expect(false, 'not forgotten, its tab closed soon after it opened'));
+       await until(() => !kept(), FORGET_MOST + 3000).catch(() => expect(false, 'not forgotten, its tab closed soon after it opened'));
        // Two of its tabs: one closed, the other still open, it's kept; the last closed (a few seconds on), forgotten.
        add();
        const first = await open(page);
@@ -124,7 +125,7 @@ module.exports = [
        expect(kept(), 'forgotten while one of its tabs is open');
        await wait(1500);
        s.askToClose([first]);
-       await until(() => !kept(), FORGET_AFTER + 3000).catch(() => expect(false, 'not forgotten once its last tab closed'));
+       await until(() => !kept(), FORGET_MOST + 3000).catch(() => expect(false, 'not forgotten once its last tab closed'));
      } finally {
        Sites.setForgets(site, false);
        Services.cookies.remove(site, 'pb-forget', '/', {});

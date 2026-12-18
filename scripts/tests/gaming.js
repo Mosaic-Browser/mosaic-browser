@@ -266,7 +266,7 @@ module.exports = [
        g.set('downLimit', 512);
        g.turnOn();
        await until(() => g.state().active, 8000).catch(() => expect(false, 'not making way'));
-       // (8 MB the server sends in a second or so: at 512 KB a second, some 1.5 MB in 3 seconds.)
+       // (8 MB the server sends in a second or so: at 512 KB a second, some 2 MB in 3 seconds, in a run or two with pauses between.)
        download = await Downloads.createDownload({ source: '${SIGN_IN}/pb-gaming-file?' + Date.now(), target });
        await list.add(download);
        download.start().catch(() => {});
