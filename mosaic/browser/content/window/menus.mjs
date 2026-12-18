@@ -477,7 +477,7 @@ export const part = {
       inspect: !tab.sidebarSite,
     });
     // (Extensions' items at the bottom, after a divider: extensions.mjs.)
-    /** @type {Element[]} */
+    /** @type {XULElement[]} */
     const extensionElements = [];
     const extensionItems = this.extensionMenuItems?.(popup, tab, extensionElements) ?? [];
     const shown = this.pageMenuWithExtensions?.(items, extensionItems) ?? items;

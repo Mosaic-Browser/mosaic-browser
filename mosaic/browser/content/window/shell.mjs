@@ -357,6 +357,7 @@ export class Shell {
     /** @type {number|null} */
     this.previewHideTimer = null;
     this.menu = null;
+    /** @type {OpenPrompt|null} */
     this.prompt = null;
     const view = (
       /** @type {string} */ name,

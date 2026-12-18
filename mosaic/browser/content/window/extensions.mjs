@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Extensions beside the address bar (Extensions.sys.mjs): the extensions
@@ -38,10 +39,12 @@ const widgetIdOf = (id) =>
 /**
  * A menu's items without a divider at either end, or two together.
  *
- * @param {Array<object|string>} entries "-": a divider
- * @returns {Array<object|string>}
+ * @template T
+ * @param {Array<T|string>} entries "-": a divider
+ * @returns {Array<T|string>}
  */
 function tidy(entries) {
+  /** @type {Array<T|string>} */
   const kept = [];
   for (const entry of entries) {
     if (entry === "-" && (!kept.length || kept.at(-1) === "-")) continue;
@@ -55,8 +58,8 @@ function tidy(entries) {
  * The rect of `rect` in `view` in the window.
  *
  * @param {UiView} view
- * @param {{ x: number, y: number, width: number, height: number }} rect
- * @returns {{ x: number, y: number, width: number, height: number }}
+ * @param {Rect} rect
+ * @returns {Rect}
  */
 function inWindow(view, rect) {
   const origin = view.getBounds();
@@ -67,6 +70,8 @@ function inWindow(view, rect) {
  * The Shell's part for extensions: the extensions button and its list, the
  * pinned buttons and their popups and menus, extensions' items in a page's
  * menu, where one may run (asked as it's added), and the extensions page.
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -77,12 +82,13 @@ export const part = {
    * `keptOutKind`: "tor").
    *
    * @param {MosaicTab|null} tab
-   * @returns {{ pinned: object[] }} each { id, place, name, keptOut,
-   *   keptOutKind } and how its button looks (Extensions.button)
+   * @returns {{ pinned: PinnedExtension[] }} each with how its button looks
+   *   (Extensions.button)
    */
   extensionsState(tab) {
     const running = new Map(Extensions.list(this.window).map((e) => [e.id, e]));
     const userContextId = tab?.gtab.userContextId ?? 0;
+    /** @type {PinnedExtension[]} */
     const pinned = [];
     for (const [id, place] of Object.entries(Extensions.pins())) {
       const extension = running.get(id);
@@ -134,8 +140,7 @@ export const part = {
    * pane's, which pane-bars.mjs has focused.)
    *
    * @param {UiView} view the view the button's in
-   * @param {{ x: number, y: number, width: number, height: number }} rect the
-   *   button's, in its view
+   * @param {Rect} rect the button's, in its view
    */
   openExtensions(view, rect) {
     if (!isRect(rect)) return;
@@ -156,6 +161,7 @@ export const part = {
     const pins = Extensions.pins();
     const gtab = this.focusedTab()?.gtab;
     const userContextId = gtab?.userContextId ?? 0;
+    /** @type {Array<object|string>} */
     const items = Extensions.list(this.window).map((extension) => {
       const button = Extensions.button(extension, gtab);
       const icon = Extensions.icon(extension);
@@ -251,8 +257,8 @@ export const part = {
    * without a button: its card on the extensions page.
    *
    * @param {string} id the extension's
-   * @param {{ x: number, y: number, width: number, height: number
-   *   }|null|undefined} rect its button's; not known: near the window's top right
+   * @param {Rect|null|undefined} rect its button's; not known: near the
+   *   window's top right
    * @param {object} [options]
    * @param {number} [options.button=0]
    * @param {string|null} [options.paneId=null] the pane whose bar it was
@@ -287,8 +293,7 @@ export const part = {
    *
    * @param {UiView} view
    * @param {string} id the extension's
-   * @param {{ x: number, y: number, width: number, height: number }} rect its
-   *   button's, in `view`
+   * @param {Rect} rect its button's, in `view`
    * @param {number} [button=0] 1: the middle button
    */
   runExtensionIn(view, id, rect, button = 0) {
@@ -315,7 +320,7 @@ export const part = {
    * the extension asking): from its button here, where it's pinned, else
    * from the extensions button (Extensions.hook).
    *
-   * @param {object} extension Firefox's Extension
+   * @param {FirefoxExtension} extension Firefox's Extension
    * @param {object} [options]
    * @param {boolean} [options.withoutUserInteraction=false] the extension
    *   asked, not the user: the keyboard stays where it is
@@ -346,10 +351,10 @@ export const part = {
    * shown once its page has said how big it is, its top right under the
    * right of `rect`. One at a time. (`paneId`: from that pane's bar.)
    *
-   * @param {object} extension Firefox's Extension
+   * @param {FirefoxExtension} extension Firefox's Extension
    * @param {string} url the popup's page
-   * @param {{ x: number, y: number, width: number, height: number
-   *   }|null|undefined} rect in the window; not known: near its top right
+   * @param {Rect|null|undefined} rect in the window; not known: near its top
+   *   right
    * @param {object} [options]
    * @param {boolean} [options.focus=true] false: it doesn't take the keyboard
    * @param {string|null} [options.paneId=null]
@@ -409,8 +414,7 @@ export const part = {
    * the button is (`rect`, in the window). (`id`: another spot, for another
    * panel, so moving one doesn't move the other's.)
    *
-   * @param {{ x: number, y: number, width: number, height: number
-   *   }|null|undefined} rect not a rect: near the window's top right
+   * @param {Rect|null|undefined} rect not a rect: near the window's top right
    * @param {string} [id="pb-extension-anchor"] the spot's, as an element
    * @returns {HTMLElement}
    */
@@ -437,15 +441,16 @@ export const part = {
    * right of the focused page.
    *
    * @param {string|null} id null: the extensions button
-   * @returns {{ x: number, y: number, width: number, height: number }|null}
-   *   null: no button showing, and no page
+   * @returns {Rect|null} null: no button showing, and no page
    */
   extensionButtonRect(id) {
     const group = this.activeGroup();
     const view = group?.layout.isSplit ? this.bars.get(group.layout.focusedPaneId)?.view : this.shellView;
     const doc = view?.visible ? view.frame.contentDocument : null;
     if (doc) {
-      const pinned = [...doc.querySelectorAll(".ext-pin")].find((el) => el.dataset.id === id);
+      const pinned = [...doc.querySelectorAll(".ext-pin")].find(
+        (/** @type {HTMLElement} */ el) => el.dataset.id === id,
+      );
       for (const el of [pinned, doc.getElementById("extensions")]) {
         const r = el?.getClientRects().length ? el.getBoundingClientRect() : null;
         if (r?.width) return inWindow(view, r);
@@ -471,7 +476,7 @@ export const part = {
         if (PanelUI?._getPanelAnchor && !PanelUI.pbHooked) {
           PanelUI.pbHooked = true;
           const getPanelAnchor = PanelUI._getPanelAnchor.bind(PanelUI);
-          PanelUI._getPanelAnchor = (node) =>
+          PanelUI._getPanelAnchor = (/** @type {Element|null} */ node) =>
             node && node === PanelUI.menuButton
               ? this.extensionAnchor(this.extensionButtonRect(null), "pb-notice-anchor")
               : getPanelAnchor(node);
@@ -479,12 +484,12 @@ export const part = {
         const { BrowserAddonUI } = this.window;
         if (BrowserAddonUI?.openAddonsMgr && !BrowserAddonUI.pbHooked) {
           BrowserAddonUI.pbHooked = true;
-          BrowserAddonUI.openAddonsMgr = (view) => this.openAddonsView(view);
+          BrowserAddonUI.openAddonsMgr = (/** @type {string|undefined} */ view) => this.openAddonsView(view);
         }
         if (gUnifiedExtensions?.pinToToolbar && !gUnifiedExtensions.pbHooked) {
           gUnifiedExtensions.pbHooked = true;
           const pinToToolbar = gUnifiedExtensions.pinToToolbar.bind(gUnifiedExtensions);
-          gUnifiedExtensions.pinToToolbar = (widgetId, pin) => {
+          gUnifiedExtensions.pinToToolbar = (/** @type {string} */ widgetId, /** @type {boolean} */ pin) => {
             const extension = Extensions.list(this.window).find((e) => Extensions.browserAction(e)?.id === widgetId);
             if (!extension) return pinToToolbar(widgetId, pin);
             return Extensions.pin(extension.id, pin ? "toolbar" : null);
@@ -495,7 +500,7 @@ export const part = {
       }
     };
     if (this.document.readyState === "complete") return hook();
-    const onLoad = (event) => {
+    const onLoad = (/** @type {Event} */ event) => {
       if (event.target !== this.document) return;
       this.window.removeEventListener("load", onLoad);
       this.window.setTimeout(hook, 0);
@@ -510,8 +515,7 @@ export const part = {
    * Under `rect`.
    *
    * @param {string} id the extension's
-   * @param {{ x: number, y: number, width: number, height: number }} rect in
-   *   the window
+   * @param {Rect} rect in the window
    */
   async openExtensionMenu(id, rect) {
     if (!isRect(rect)) return;
@@ -535,7 +539,7 @@ export const part = {
   async extensionOwnMenu(id) {
     const extension = Extensions.get(id);
     if (!extension) return null;
-    const addon = await AddonManager.getAddonByID(id).catch(() => null);
+    const addon = await AddonManager.getAddonByID(id).catch(/** @returns {*} */ () => null);
     const hasButton = Boolean(Extensions.button(extension, null));
     const place = Extensions.pins()[id] ?? null;
     const access = Extensions.access(id);
@@ -584,7 +588,7 @@ export const part = {
    *
    * @param {UiView} view
    * @param {string} id the extension's
-   * @param {{ x: number, y: number, width: number, height: number }} rect
+   * @param {Rect} rect
    */
   openExtensionMenuIn(view, id, rect) {
     if (isRect(rect)) this.openExtensionMenu(String(id), inWindow(view, rect));
@@ -627,7 +631,7 @@ export const part = {
       case "access-tor":
       case "access-sandbox": {
         this.closeMenu({ refocus: false });
-        const kind = type.slice("access-".length);
+        const kind = /** @type {"private"|"tor"|"sandbox"} */ (type.slice("access-".length));
         return Extensions.setAccess(menu.id, kind, !Extensions.access(menu.id)[kind]);
       }
       case "manage":
@@ -654,7 +658,7 @@ export const part = {
    *
    * @param {Element} popup Firefox's context menu for the page
    * @param {MosaicTab} tab
-   * @param {Element[]} elements filled in
+   * @param {XULElement[]} elements filled in
    * @returns {Array<object|string>} each's id "ext:<index>"; "-": a divider
    */
   extensionMenuItems(popup, tab, elements) {
@@ -664,9 +668,11 @@ export const part = {
     const allowed = Extensions.running()
       .filter((extension) => Extensions.allowedIn(extension.id, userContextId))
       .map((extension) => `${widgetIdOf(extension.id)}-menuitem-`);
+    /** @type {(el: XULElement & { menupopup?: Element }) => MenuItem|string} */
     const entryOf = (el) => {
       if (el.localName === "menuseparator") return "-";
       const type = el.getAttribute("type");
+      /** @type {MenuItem & { image: string|null, imageFallback: string|null }} */
       const entry = {
         id: `ext:${elements.push(el) - 1}`,
         label: el.getAttribute("label") || "",
@@ -678,12 +684,12 @@ export const part = {
       };
       if (el.localName === "menu") {
         const children = [...((el.menupopup ?? el.querySelector("menupopup"))?.children ?? [])];
-        entry.submenu = tidy(children.filter((child) => !child.hidden).map(entryOf));
+        entry.submenu = tidy(children.filter((/** @type {XULElement} */ child) => !child.hidden).map(entryOf));
       }
       return entry;
     };
     const top = [...popup.children].filter(
-      (el) =>
+      (/** @type {XULElement} */ el) =>
         el.classList.contains("webextension-menuitem") &&
         !el.hidden &&
         allowed.some((prefix) => el.id.startsWith(prefix)),
@@ -696,14 +702,14 @@ export const part = {
    * (its code's there then); told, as it makes them again for the menu
    * that's open (an extension's menus.refresh), to tell ours too.
    *
-   * @returns {object|null}
+   * @returns {ExtensionMenuBuilder|null}
    */
   extensionMenuBuilder() {
     const builder = ExtensionParent.apiManager.global?.gMenuBuilder ?? null;
     if (builder && !builder.pbWatched) {
       builder.pbWatched = true;
       const rebuildMenu = builder.rebuildMenu;
-      builder.rebuildMenu = function (...args) {
+      builder.rebuildMenu = function (/** @type {*[]} */ ...args) {
         const made = rebuildMenu.apply(this, args);
         try {
           this.xulMenu?.documentGlobal?.pbShell?.extensionMenuChanged?.();
@@ -734,7 +740,7 @@ export const part = {
    * it does when it's chosen from Firefox's menu (tells the extension, with
    * what the menu was for; checks or unchecks it).
    *
-   * @param {object|null} page the page menu's context, with its
+   * @param {ShellFields["pageContext"]} page the page menu's context, with its
    *   `extensionElements`
    * @param {string} type
    */
@@ -813,7 +819,7 @@ export const part = {
     const eventCallback = options.eventCallback;
     const ourOptions = {
       ...options,
-      eventCallback(topic, ...rest) {
+      eventCallback(/** @type {string} */ topic, /** @type {*[]} */ ...rest) {
         if (topic === "shown") shell.showAccessChoices(ui, choice, asked);
         if (topic === "removed") shell.hideAccessChoices();
         return eventCallback?.call(this, topic, ...rest);
@@ -821,7 +827,7 @@ export const part = {
     };
     const ourAction = {
       ...mainAction,
-      callback: (...rest) => {
+      callback: (/** @type {*[]} */ ...rest) => {
         Extensions.storeAccess(asked.id, { tor: choice.tor && !asked.never, sandbox: choice.sandbox });
         return mainAction.callback?.(...rest);
       },
@@ -836,23 +842,24 @@ export const part = {
    * private windows, and both those and Tor tabs for one that's never in
    * private windows.
    *
-   * @param {object} ui the question's customElementOptions
+   * @param {{ showIncognitoCheckbox?: boolean, onPrivateBrowsingAllowedChanged?:
+   *   (allowed: boolean) => void }} ui the question's customElementOptions
    * @param {{ private: boolean, tor: boolean, sandbox: boolean }} choice what's
    *   ticked to begin with; changed as the user ticks
-   * @param {object} asked the extension asked about (Extensions.askedAbout);
-   *   `never`: it's never in private windows
+   * @param {{ never: boolean }} asked the extension asked about
+   *   (Extensions.askedAbout); `never`: it's never in private windows
    */
   showAccessChoices(ui, choice, asked) {
     const doc = this.document;
     const notice = doc.getElementById("addon-webext-permissions-notification");
-    const list = notice?.querySelector("#addon-webext-perm-list-optional");
+    const list = /** @type {HTMLElement|null} */ (notice?.querySelector("#addon-webext-perm-list-optional"));
     if (!list) return;
     this.hideAccessChoices();
     notice.querySelector(".webext-perm-privatebrowsing")?.setAttribute("hidden", "true");
-    const add = (kind, label) => {
+    const add = (/** @type {"private"|"tor"|"sandbox"} */ kind, /** @type {string} */ label) => {
       const item = doc.createElementNS("http://www.w3.org/1999/xhtml", "li");
       item.className = "webext-perm-optional pb-access";
-      const box = doc.createElement("moz-checkbox");
+      const box = /** @type {HTMLElement & { label: string, checked: boolean }} */ (doc.createElement("moz-checkbox"));
       box.label = label;
       box.checked = choice[kind];
       box.dataset.access = kind;
@@ -867,7 +874,7 @@ export const part = {
     if (!asked.never) add("tor", t("extensions-allow-tor"));
     add("sandbox", t("extensions-allow-sandbox"));
     list.hidden = false;
-    const title = notice.querySelector("#addon-webext-perm-title-optional");
+    const title = /** @type {HTMLElement|null} */ (notice.querySelector("#addon-webext-perm-title-optional"));
     if (title) title.hidden = false;
   },
 
@@ -895,7 +902,7 @@ export const part = {
         ],
       }),
     };
-    const run = async (choice) => {
+    const run = async (/** @type {string} */ choice) => {
       if (choice !== "remove") return;
       const addon = await AddonManager.getAddonByID(id);
       if (addon && addon.permissions & AddonManager.PERM_CAN_UNINSTALL) await addon.uninstall();
@@ -905,7 +912,8 @@ export const part = {
       {
         kind: "own-dialog",
         dialog,
-        run: (choice) => run(choice).catch((error) => console.error("Mosaic Browser: removing an extension", error)),
+        run: (/** @type {string} */ choice) =>
+          run(choice).catch((error) => console.error("Mosaic Browser: removing an extension", error)),
       },
       { dialog: dialog.model() },
       at,
@@ -991,11 +999,12 @@ export const part = {
    * storage is its own). Answers whether it has one.
    *
    * @param {string} id
-   * @param {object|null} [opener=this.focusedTab()]
+   * @param {MosaicTab|null} [opener=this.focusedTab()]
    * @returns {Promise<boolean>}
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   async openExtensionOptions(id, opener = this.focusedTab()) {
-    const addon = await AddonManager.getAddonByID(String(id)).catch(() => null);
+    const addon = await AddonManager.getAddonByID(String(id)).catch(/** @returns {*} */ () => null);
     const url = addon?.isActive ? addon.optionsURL : null;
     if (!url || this.window.closed) return false;
     const open = [...this.tabs.values()].find((t) => this.urlOf(t) === url);
@@ -1055,7 +1064,7 @@ export const part = {
       case "switch":
         return this.switchExtension(tab, id, Boolean(arg));
       case "remove": {
-        const addon = await AddonManager.getAddonByID(id).catch(() => null);
+        const addon = await AddonManager.getAddonByID(id).catch(/** @returns {*} */ () => null);
         return addon ? this.askToRemoveExtension(id, addon.name) : undefined;
       }
       case "options":
@@ -1123,14 +1132,14 @@ export const part = {
    * @param {boolean} on
    */
   async switchExtension(tab, id, on) {
-    const addon = await AddonManager.getAddonByID(id).catch(() => null);
+    const addon = await AddonManager.getAddonByID(id).catch(/** @returns {*} */ () => null);
     if (!addon) return undefined;
     if (!on) return addon.disable();
     const permissions = addon.installPermissions;
     if (!addon.isWebExtension || addon.seen || !(permissions?.origins.length || permissions?.permissions.length))
       return addon.enable();
     const icon = await Extensions.decodedIcon(addon.iconURL);
-    return new Promise((resolve) => {
+    return new Promise((/** @type {(value?: *) => void} */ resolve) => {
       const info = {
         type: "sideload",
         addon,

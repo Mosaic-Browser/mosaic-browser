@@ -224,7 +224,7 @@ interface MosaicTab {
   homeInSplit: boolean | null;
   blockedPopups: BlockedPopup[];
   /** Its site's questions waiting for the prompt (permissions.mjs). */
-  asks: any[];
+  asks: SiteAsk[];
   /** Our page in it, connected (ownPageConnected). */
   page: MosaicPage | null;
   /** The pinned site it's the page of (a sidebar's only); its sandbox, and whether in the phone layout. */
@@ -303,6 +303,194 @@ interface BlockedPopup {
   reportIndex: number;
   popupWindowURISpec?: string;
   browsingContext: BrowsingContext;
+}
+
+/** What a site can ask for of the computer's: Firefox asks for them in one question. */
+type MediaKind = "camera" | "screen" | "microphone" | "speaker";
+
+/** One of a kind to choose from: a camera, a screen or window... (permissions.mjs: listItems). */
+interface MediaChoice {
+  value: string;
+  label: string;
+  /** Firefox's: "camera", "screen", "window"... */
+  type: string;
+  /** Sharing it shows more than one might think: the whole screen, the browser's own window. */
+  scary: boolean;
+  /** A screen's or window's: what it's captured as, for its picture. */
+  deviceId?: string;
+  source?: string;
+}
+
+/** Which there are of each kind a site asks for, and which is chosen ("": none yet). */
+type MediaChoices = Partial<Record<MediaKind, { items: MediaChoice[]; value: string }>>;
+
+/** One of Firefox's lists of them in its panel, and an item of one. */
+type DeviceListItem = XULElement & { scary?: boolean; deviceId?: string; mediaSource?: string };
+type DeviceList = HTMLElement & {
+  /** The speakers' (a richlistbox). */
+  itemChildren?: DeviceListItem[];
+  /** The others' (a menulist). */
+  menupopup?: { children: Iterable<DeviceListItem> };
+  value?: string;
+  selectedItem?: DeviceListItem;
+};
+
+/** An answer to one of Firefox's questions, as it gives them to its panel (PopupNotifications.show). */
+interface PromptAction {
+  label?: string;
+  accessKey?: string;
+  dismiss?: boolean;
+  callback?(state: { checkboxChecked: boolean; source: string }): any;
+}
+
+/** A site's question waiting for the prompt, in its tab (permissions.mjs: takeQuestion, askToOpen). */
+interface SiteAsk {
+  id: number;
+  /** What it asks for: Sites.sys.mjs's kinds, or "app:<scheme>". */
+  kinds: string[];
+  /** The asking site, as it's said; null: not known. */
+  site: string | null;
+  /** A link to another app's, and how it's answered. */
+  app?: { scheme: string; canRemember: boolean; answer(open: boolean, always: boolean): void };
+  /** The page asking (its window's innerWindowId), and where it is. */
+  pageId?: number | null;
+  browser?: FirefoxBrowser;
+  /** A frame of another site's that the page let ask. */
+  other?: string | null;
+  /** It can be allowed this time only, or from now on. */
+  once?: boolean;
+  /** For a camera, microphone, screen or speakers; and which there are (null: not read yet). */
+  media?: boolean;
+  choices?: MediaChoices | null;
+  /** Firefox's own answers to it, and its notification for it. */
+  mainAction?: PromptAction;
+  secondaryActions?: PromptAction[];
+  notification?: any;
+}
+
+/** The prompt that's up, or coming (this.prompt). */
+interface OpenPrompt {
+  tabId: string;
+  askId: number;
+  /** How tall it's come out; 0: not said yet. */
+  height: number;
+  width: number;
+  shown: boolean;
+  /** Its answers have started waiting to be pressed (ui/prompt.js). */
+  revealed?: boolean;
+}
+
+/** What the prompt draws (permissions.mjs: promptModel). */
+interface PromptModel {
+  /** The question's. */
+  id: number;
+  title: string;
+  buttons: { id: string; label: string; primary?: boolean; needs?: string[] }[];
+  /** A link to another app: its words, and its "Always allow". */
+  app?: boolean;
+  text?: string;
+  checkbox?: string | null;
+  /** A permission: what's asked for, and which camera, screen... */
+  lines?: { kind: string; icon: string; text: string }[];
+  choices?: { kind: string; items: MediaChoice[]; value: string }[];
+  wide?: boolean;
+  close?: boolean;
+}
+
+/** One of Firefox's extensions, running (its Extension): what's read of it here. */
+interface FirefoxExtension {
+  id: string;
+  name: string;
+  manifest?: { incognito?: string };
+  tabManager: { addActiveTabPermission(gtab: FirefoxTab): void };
+}
+
+/** Firefox's object for an extension's button (ext-browserAction.js). */
+interface ExtensionAction {
+  /** Its widget's, in Firefox's toolbar. */
+  id: string;
+  browserStyle?: boolean;
+  /** Its icon, badge and popup for each tab. */
+  action: {
+    getProperty(gtab: FirefoxTab | null, name: string): any;
+    getContextData(gtab: FirefoxTab | null): Record<string, any>;
+    getTextColor(data: Record<string, any>): number[] | null;
+    getPopupUrl(gtab: FirefoxTab): string | undefined;
+    setActiveTabForPreload(gtab: FirefoxTab | null): void;
+    dispatchClick(gtab: FirefoxTab, info: { button: number; modifiers: string[] }): void;
+    triggerClickOrPopup(gtab: FirefoxTab, info: { button: number; modifiers: string[] }): string | undefined;
+  };
+}
+
+/** How an extension's button looks in a tab (Extensions.sys.mjs: button). */
+interface ExtensionButton {
+  title: string;
+  /** For a light toolbar, and for a dark. */
+  icon: string;
+  iconDark: string;
+  badge: string;
+  /** CSS colours. */
+  badgeColor: string | null;
+  badgeTextColor: string | null;
+  enabled: boolean;
+  /** It has a popup. */
+  popup: boolean;
+}
+
+/** A pinned extension's button, as the toolbar or a pane's bar draws it (extensions.mjs: extensionsState). */
+interface PinnedExtension extends ExtensionButton {
+  id: string;
+  /** "toolbar" or "address". */
+  place: string;
+  name: string;
+  /** Not allowed in the tab's sandbox: which kind that is, as it's said ("Tor tabs") and as it's named ("tor"). */
+  keptOut: string | null;
+  keptOutKind: string | null;
+}
+
+/** An extension as the extensions page lists it (Extensions.sys.mjs: summary). */
+interface ExtensionSummary {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  icon: string;
+  on: boolean;
+  running: boolean;
+  canSwitch: boolean;
+  canRemove: boolean;
+  hasButton: boolean;
+  place: string | null;
+  /** It has an options page. */
+  options: boolean;
+  notice: { level: string; text: string } | null;
+}
+
+/** One with everything its page shows (Extensions.sys.mjs: details). */
+interface ExtensionDetails extends ExtensionSummary {
+  author: string;
+  /** "": none. */
+  homepage: string;
+  updated: number | null;
+  fullDescription: string;
+  /** In private windows: "allowed", "denied", "never" or "always". */
+  privately: string;
+  tor: boolean | null;
+  sandbox: boolean;
+  restricted: boolean | null;
+  /** "default", "on" or "off"; null: it can't be updated. */
+  updates: string | null;
+  permissions: { required: string[]; dataCollection: string | null; optional: object[] };
+}
+
+/** Firefox's maker of extensions' items in a page's menu (ext-menus.js: gMenuBuilder). */
+interface ExtensionMenuBuilder {
+  /** The menu it's made them in. */
+  xulMenu?: Element;
+  rebuildMenu(...args: any[]): any;
+  handleEvent(event: { type: string; target: Element }): void;
+  /** Ours: it tells us as it makes them again. */
+  pbWatched?: boolean;
 }
 
 /** A Firefox dialog's arguments, its property bag: here its values come as they are, not as nsIVariant. */
@@ -899,12 +1087,19 @@ interface ShellFields {
   placing?: ((tab: MosaicTab) => void) | null;
   /** The last question of where links open (links.mjs). */
   whereAsking?: Promise<any>;
-  /** An extension's pop-up that's open (extensions.mjs). */
-  extensionPopup?: any;
+  /** An extension's pop-up that's open: whose, Firefox's panel for it, and the pane whose bar it hangs from (extensions.mjs). */
+  extensionPopup?: { id: string; popup: any; paneId: string | null } | null;
+  /** The last one closed, and when (Date.now()). */
+  extensionPopupClosed?: { id: string; at: number };
+  /** Where the extensions button last pressed is, in the window, and the pane whose bar it's in. */
+  extensionsButton?: { rect: Rect; paneId: string | null };
+  /** What Firefox's own panels hang from; the prompt sliding away (permissions.mjs). */
+  promptAnchor?: HTMLElement;
+  promptHideTimer?: number | null;
   /** Where the keyboard was before the menu (menus.mjs: openMenu). */
   menuBack?: KeyboardPlace | null;
   /** What the page's menu that's open is for (menus.mjs: openPageMenu). */
-  pageContext?: { context: FirefoxPageMenu; popup: Element; extensionElements: Element[] } | null;
+  pageContext?: { context: FirefoxPageMenu; popup: Element; extensionElements: XULElement[] } | null;
   /** Follows a press handed to a view (menus.mjs: handPress). */
   handedPress?: number;
   /** Links dragged over the window (link-drops.mjs). */

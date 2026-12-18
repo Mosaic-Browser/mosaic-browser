@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A site's questions (location, notifications...), asked by our prompt
@@ -66,6 +67,7 @@ function hostOf(uri) {
 // which of Firefox's questions it is (askedFor: in whatever language it's
 // in), else the anchor and the question's English words. (Firefox's lists,
 // filled once it's asked, say for sure: mediaChoices.)
+/** @type {MediaKind[]} */
 const MEDIA_ORDER = ["camera", "screen", "microphone", "speaker"];
 /**
  * What a site wanting a camera, microphone, screen or speakers is asking for
@@ -79,11 +81,12 @@ const MEDIA_ORDER = ["camera", "screen", "microphone", "speaker"];
  * @param {string} anchorId the id of the icon Firefox would show it from
  * @param {string} message the question, as Firefox words it
  * @param {string} origin the asking site, as Firefox names it (not looked at)
- * @returns {string[]|null} of "camera", "screen", "microphone", "speaker"
+ * @returns {MediaKind[]|null}
  */
 function mediaKinds(id, anchorId, message, origin) {
   if (id !== "webRTC-shareDevices") return null;
   const words = String(message ?? "");
+  /** @type {Set<string>} */
   const kinds = new Set();
   const asked = askedFor(words);
   if (asked) {
@@ -114,6 +117,7 @@ const MEDIA_QUESTIONS = [
   "screen-and-microphone",
   "screen-and-audio-capture",
 ];
+/** @type {Localization|null} */
 let firefoxQuestions = null;
 /**
  * Which of Firefox's questions for a camera, microphone, screen or speakers
@@ -141,6 +145,7 @@ function askedFor(message) {
 
 // Firefox's lists in its panel (filled as it shows, read when it's
 // answered), for each kind: the section that's shown for it, and its list.
+/** @type {Record<string, { section: string, list: string }>} */
 const MEDIA_LISTS = {
   camera: { section: "webRTC-selectCamera", list: "webRTC-selectCamera-menulist" },
   screen: { section: "webRTC-selectWindowOrScreen", list: "webRTC-selectWindow-menulist" },
@@ -153,9 +158,9 @@ const MEDIA_LISTS = {
  * placeholder ("Select a window or screen") and separators left out.
  *
  * @param {string} kind "camera", "screen", "microphone" or "speaker"
- * @param {Element|null} list Firefox's list for it (a menulist; the speakers',
+ * @param {DeviceList|null} list Firefox's list for it (a menulist; the speakers',
  *   a richlistbox)
- * @returns {object[]} a screen's or window's with its deviceId and source too
+ * @returns {MediaChoice[]} a screen's or window's with its deviceId and source too
  */
 function listItems(kind, list) {
   if (!list) return [];
@@ -184,6 +189,7 @@ function listItems(kind, list) {
 
 // Firefox's questions our prompt asks: its notification's id, and what it's
 // for (Sites.sys.mjs's KINDS).
+/** @type {Record<string, string>} */
 const OURS = {
   geolocation: "location",
   "web-notifications": "notifications",
@@ -194,6 +200,8 @@ const OURS = {
 /**
  * What a window's Shell does for a site's questions, asked by our prompt: these
  * are added to its methods (shell.mjs).
+ *
+ * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
@@ -217,7 +225,7 @@ export const part = {
         // (Those Firefox hangs from its extensions button, at its toolbar's
         // right, their right edge under its: adding an extension, and how
         // that's going. From ours, the same way: extensions.mjs.)
-        notifications._getVisibleAnchorElement = (asked) => {
+        notifications._getVisibleAnchorElement = (/** @type {Element|null} */ asked) => {
           if (asked?.closest?.("#unified-extensions-button") && this.extensionAnchor) {
             return this.extensionAnchor(this.extensionButtonRect(null), "pb-notice-anchor");
           }
@@ -225,12 +233,12 @@ export const part = {
           return anchor;
         };
         const show = notifications.show.bind(notifications);
-        notifications.show = (...args) => this.takeQuestion(show, args);
+        notifications.show = (/** @type {*[]} */ ...args) => this.takeQuestion(show, args);
       } catch (error) {
         console.error("Mosaic Browser: prompts", error);
       }
     };
-    const onLoad = (event) => {
+    const onLoad = (/** @type {Event} */ event) => {
       if (event.target !== this.document) return;
       this.window.removeEventListener("load", onLoad);
       this.window.setTimeout(hook, 0);
@@ -249,13 +257,14 @@ export const part = {
    * waits its turn in its tab.
    *
    * @param {Function} show Firefox's own PopupNotifications.show
-   * @param {Array} args what it was called with: [browser, id, message,
+   * @param {*[]} args what it was called with: [browser, id, message,
    *   anchorId, mainAction, secondaryActions, options]
-   * @returns {object|null} Firefox's notification, as `show` gives it; null if
-   *   the question was refused here
+   * @returns {*} Firefox's notification, as `show` gives it; null if the
+   *   question was refused here
    */
   takeQuestion(show, args) {
-    const [browser, id, message, anchorId, mainAction, secondaryActions, options] = args;
+    const [browser, id, message, anchorId, mainAction, secondaryActions, options] =
+      /** @type {[FirefoxBrowser, string, string, string, PromptAction, PromptAction[], *]} */ (args);
     // (Adding an extension: where it may run asked too, extensions.mjs.)
     if (id === "addon-webext-permissions" && options?.customElementOptions && this.askExtensionAccess)
       return this.askExtensionAccess(show, args);
@@ -303,6 +312,7 @@ export const part = {
       !options.checkbox.checkedState?.disableMainAction &&
       !kinds.includes("screen") &&
       !kinds.includes("speaker");
+    /** @type {SiteAsk} */
     const ask = {
       id: Mosaic.ids.ask++, // (a number: the prompt's bridge says so)
       kinds,
@@ -329,7 +339,7 @@ export const part = {
       dismissed: true,
       neverShow: true, // (a permission's question is "persistent": shown even dismissed, otherwise)
       // (Called as Firefox calls it, on its notification.)
-      eventCallback(topic, ...rest) {
+      eventCallback(/** @type {string} */ topic, /** @type {*[]} */ ...rest) {
         // (Its tab moving to another window: it's dropped, and the site
         // asks again there if it still wants to.)
         if (topic === "swapping") return false;
@@ -353,8 +363,9 @@ export const part = {
    * it then keeps). `done()` once it's answered, or gone.
    *
    * @param {MosaicTab} tab
-   * @param {object} args the dialog's arguments, as Firefox gives them
-   *   (handler, principal, canPersistPermission, outArgs)
+   * @param {{ handler?: { type?: string }, principal?: nsIPrincipal,
+   *   canPersistPermission?: boolean, outArgs?: DialogBag }} args the dialog's
+   *   arguments, as Firefox gives them
    * @param {Function} done
    * @returns {boolean} false if it can't be asked here (no kind of link, or
    *   nowhere to answer)
@@ -389,6 +400,7 @@ export const part = {
     // a page asking again and again meanwhile isn't heard.)
     if (tab.asks.some((a) => a.app)) return refuse();
     const site = hostOf(args.principal?.URI);
+    /** @type {SiteAsk} */
     const ask = {
       id: Mosaic.ids.ask++,
       kinds: [`app:${scheme}`],
@@ -422,19 +434,20 @@ export const part = {
    * default; for a screen, nothing: one has to be chosen). False if it's
    * allowed for the site already: Firefox answered it then.
    *
-   * @param {object} ask the question (takeQuestion's)
+   * @param {SiteAsk} ask the question (takeQuestion's)
    * @returns {boolean}
    */
   mediaChoices(ask) {
     try {
       if (ask.notification.options.eventCallback.call(ask.notification, "showing")) return false;
       const doc = this.document;
+      /** @type {MediaChoices} */
       const choices = {};
       for (const kind of MEDIA_ORDER) {
         const { section, list: listId } = MEDIA_LISTS[kind];
         const shown = doc.getElementById(section);
         if (!shown || shown.hidden) continue;
-        const list = doc.getElementById(listId);
+        const list = /** @type {DeviceList|null} */ (doc.getElementById(listId));
         const items = listItems(kind, list);
         const value = kind === "screen" ? "" : String(list?.value ?? items[0]?.value ?? "");
         choices[kind] = {
@@ -468,7 +481,7 @@ export const part = {
    * filled them since), then set to what was chosen (`picks`: { [kind]:
    * value }). False if it's allowed for the site already.
    *
-   * @param {object} ask the question (takeQuestion's)
+   * @param {SiteAsk} ask the question (takeQuestion's)
    * @param {Record<string, string>} picks
    * @returns {boolean}
    * @throws {Error} if the screen or window chosen is no longer listed
@@ -479,7 +492,7 @@ export const part = {
     for (const [kind, { items, value }] of Object.entries(ask.choices ?? {})) {
       const wanted = items.some((i) => i.value === picks?.[kind]) ? picks[kind] : value;
       if (!wanted) continue;
-      const list = doc.getElementById(MEDIA_LISTS[kind].list);
+      const list = /** @type {DeviceList|null} */ (doc.getElementById(MEDIA_LISTS[kind].list));
       const item = (kind === "speaker" ? [...(list?.itemChildren ?? [])] : [...(list?.menupopup?.children ?? [])]).find(
         (i) => i.getAttribute("value") === wanted,
       );
@@ -496,7 +509,7 @@ export const part = {
    * took it back).
    *
    * @param {MosaicTab} tab the tab it waits in
-   * @param {object} ask the question (takeQuestion's or askToOpen's)
+   * @param {SiteAsk} ask the question (takeQuestion's or askToOpen's)
    */
   dropAsk(tab, ask) {
     const at = tab.asks.indexOf(ask);
@@ -514,11 +527,14 @@ export const part = {
    * can still be used while it waits. Other questions wait their turn, and
    * a tab's wait while it's out of sight. Called whenever that may have
    * changed (sendState).
+   *
+   * @returns {void}
    */
   updatePrompt() {
     if (!this.promptView || this.window.closed || this.promptHideTimer) return;
     // (The page in front's first; else the sidebar's site's, while it shows.)
-    const asking = (t) => (t && !this.asleep(t) && !this.fullscreenBrowser() && t.asks.length ? t : null);
+    const asking = (/** @type {MosaicTab|null|undefined} */ t) =>
+      t && !this.asleep(t) && !this.fullscreenBrowser() && t.asks.length ? t : null;
     const tab = asking(this.focusedTab()) ?? asking(this.sidebarShownTab?.()) ?? this.focusedTab();
     const ask = tab && !this.asleep(tab) && !this.fullscreenBrowser() ? tab.asks[0] : null;
     if (this.prompt && this.prompt.askId !== ask?.id) return this.hidePrompt();
@@ -553,9 +569,9 @@ export const part = {
    * it's always allowed; a permission allowed or blocked from now on, or
    * where Firefox can, allowed this time.
    *
-   * @param {object} ask the question (takeQuestion's or askToOpen's)
-   * @returns {object} what ui/prompt.js draws: its id (the question's), title,
-   *   buttons, and its text and checkbox or its lines and choices
+   * @param {SiteAsk} ask the question (takeQuestion's or askToOpen's)
+   * @returns {PromptModel} what ui/prompt.js draws: its id (the question's),
+   *   title, buttons, and its text and checkbox or its lines and choices
    */
   promptModel(ask) {
     if (ask.app) {
@@ -574,6 +590,7 @@ export const part = {
     }
     // (A screen: shared this time, once one's chosen.)
     const screen = Boolean(ask.choices?.screen) || ask.kinds.includes("screen");
+    /** @type {PromptModel["buttons"]} */
     const buttons = [
       {
         id: "allow",
@@ -652,20 +669,21 @@ export const part = {
    * (Moved or resized once it's in sight: its answers wait again, as
    * Firefox's panel's do, so a page can't slide one under a click.)
    *
-   * @param {{ x: number, y: number, width: number, height: number }} bounds in
-   *   the window
+   * @param {Rect} bounds in the window
    */
   setPromptBounds(bounds) {
     const before = this.promptView.getBounds();
     this.promptView.setBounds(bounds);
     const after = this.promptView.getBounds();
-    const moved = ["x", "y", "width", "height"].some((k) => before[k] !== after[k]);
+    const moved = /** @type {(keyof Rect)[]} */ (["x", "y", "width", "height"]).some((k) => before[k] !== after[k]);
     if (moved && this.prompt?.revealed) this.promptView.webContents.send("prompt:reveal");
   },
 
   /**
    * It slides back up under the toolbar, then its view is hidden and the
    * next question, if there is one, comes down.
+   *
+   * @returns {void}
    */
   hidePrompt() {
     const shown = this.prompt?.shown;
@@ -706,6 +724,7 @@ export const part = {
       return;
     }
     if (type === "choose") {
+      /** @type {Record<string, string>} */
       const picks = {};
       for (const [kind, value] of Object.entries(arg?.picks && typeof arg.picks === "object" ? arg.picks : {})) {
         if (MEDIA_LISTS[kind] && typeof value === "string") picks[kind] = value;
@@ -761,7 +780,7 @@ export const part = {
       return;
     }
     const block = ask.secondaryActions[0];
-    const act = (action, remember) => {
+    const act = (/** @type {PromptAction|undefined} */ action, /** @type {boolean} */ remember) => {
       try {
         action?.callback?.({ checkboxChecked: remember, source: "button" });
       } catch (error) {

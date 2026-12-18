@@ -249,7 +249,7 @@ export const Extensions = {
    * Firefox's Extension objects.
    *
    * @param {Window} window a browser window
-   * @returns {object[]}
+   * @returns {FirefoxExtension[]}
    */
   list(window) {
     return this.running()
@@ -260,7 +260,8 @@ export const Extensions = {
   /**
    * Every running extension, whatever window.
    *
-   * @returns {object[]} Firefox's Extension objects (none that hide themselves)
+   * @returns {FirefoxExtension[]} Firefox's Extension objects (none that hide
+   *   themselves)
    */
   running() {
     return WebExtensionPolicy.getActiveExtensions()
@@ -273,7 +274,7 @@ export const Extensions = {
    * running, or isn't an extension.
    *
    * @param {string} id
-   * @returns {object|null}
+   * @returns {FirefoxExtension|null}
    */
   get(id) {
     const extension = WebExtensionPolicy.getByID(String(id))?.extension;
@@ -284,8 +285,8 @@ export const Extensions = {
    * Firefox's object for its button (ext-browserAction.js), if it has one:
    * its `action` has the icon, badge and popup for each tab.
    *
-   * @param {object} extension Firefox's Extension
-   * @returns {object|null}
+   * @param {FirefoxExtension} extension Firefox's Extension
+   * @returns {ExtensionAction|null}
    */
   browserAction(extension) {
     try {
@@ -298,7 +299,7 @@ export const Extensions = {
   /**
    * Its own icon (its manifest's), for where it has no button.
    *
-   * @param {object} extension Firefox's Extension
+   * @param {FirefoxExtension} extension Firefox's Extension
    * @returns {string} as safeIcon gives it; the generic one if it has none
    */
   icon(extension) {
@@ -371,10 +372,10 @@ export const Extensions = {
    * for a light toolbar and one for a dark), what it's called, its badge,
    * and whether it can be pressed; null if it has none.
    *
-   * @param {object} extension Firefox's Extension
-   * @param {object|null} gtab none: as it looks where no tab says otherwise
-   * @returns {object|null} { title, icon, iconDark, badge, badgeColor,
-   *   badgeTextColor, enabled, popup }: the icons as safeIcon gives them, the
+   * @param {FirefoxExtension} extension Firefox's Extension
+   * @param {FirefoxTab|null|undefined} gtab none: as it looks where no tab says
+   *   otherwise
+   * @returns {ExtensionButton|null} the icons as safeIcon gives them, the
    *   colours CSS ones or null, `popup` whether it has one
    */
   button(extension, gtab) {
@@ -432,7 +433,7 @@ export const Extensions = {
    * Every extension installed, running or not, by name (but those that
    * hide themselves: Firefox's own), as the page lists them.
    *
-   * @returns {Promise<object[]>} each as `summary` gives it
+   * @returns {Promise<ExtensionSummary[]>} each as `summary` gives it
    */
   async installed() {
     const addons = await lazy.AddonManager.getAddonsByTypes(["extension"]);
@@ -449,8 +450,7 @@ export const Extensions = {
    * with it, if anything.
    *
    * @param {object} addon Firefox's add-on
-   * @returns {object} { id, name, version, description, icon, on, running,
-   *   canSwitch, canRemove, hasButton, place, options, notice }
+   * @returns {ExtensionSummary}
    */
   summary(addon) {
     const running = this.get(addon.id);
@@ -507,9 +507,8 @@ export const Extensions = {
    * can't be); and its permissions.
    *
    * @param {string} id
-   * @returns {Promise<object|null>} `summary`'s, and { author, homepage,
-   *   updated, fullDescription, privately, tor, sandbox, restricted, updates,
-   *   permissions }; null if there's no such extension, or it hides itself
+   * @returns {Promise<ExtensionDetails|null>} `summary`'s, and more; null if
+   *   there's no such extension, or it hides itself
    */
   async details(id) {
     const addon = await lazy.AddonManager.getAddonByID(String(id));
