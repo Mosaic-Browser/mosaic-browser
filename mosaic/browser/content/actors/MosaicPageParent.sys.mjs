@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The browser's end of MosaicPageChild: what a frame starting asks (its
@@ -8,7 +9,14 @@
  * magnet link clicked (window/downloads.mjs: offerTorrent).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Passwords: typeof import("chrome://mosaic/content/modules/Passwords.sys.mjs").Passwords,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Passwords: "chrome://mosaic/content/modules/Passwords.sys.mjs",
 });
@@ -30,19 +38,19 @@ export class MosaicPageParent extends JSWindowActorParent {
    */
   receiveMessage(message) {
     if (message.name === "MosaicPage:SignInField") {
-      lazy.Passwords.offerSignInsFor(this.browsingContext, message.data?.field, message.data?.rect).catch((error) =>
-        console.error("Mosaic Browser: a sign-in field's menu", error),
+      lazy.Passwords.offerSignInsFor(this.browsingContext, message.data?.field, message.data?.rect).catch(
+        (/** @type {*} */ error) => console.error("Mosaic Browser: a sign-in field's menu", error),
       );
       return null;
     }
     if (message.name === "MosaicPage:CodeField") {
-      lazy.Passwords.offerCodes(this.browsingContext, message.data?.field, message.data?.rect).catch((error) =>
-        console.error("Mosaic Browser: a two-factor code field", error),
+      lazy.Passwords.offerCodes(this.browsingContext, message.data?.field, message.data?.rect).catch(
+        (/** @type {*} */ error) => console.error("Mosaic Browser: a two-factor code field", error),
       );
       return null;
     }
     if (message.name === "MosaicPage:DragTakes") {
-      const browser = this.browsingContext.top.embedderElement;
+      const browser = /** @type {FirefoxBrowser|null} */ (/** @type {*} */ (this.browsingContext.top.embedderElement));
       browser?.documentGlobal?.pbShell?.noteDragTakes?.(
         browser,
         message.data?.takes === true,
@@ -51,7 +59,7 @@ export class MosaicPageParent extends JSWindowActorParent {
       return null;
     }
     if (message.name === "MosaicPage:Magnet") {
-      const browser = this.browsingContext.top.embedderElement;
+      const browser = /** @type {FirefoxBrowser|null} */ (/** @type {*} */ (this.browsingContext.top.embedderElement));
       const magnet = String(message.data?.magnet ?? "");
       // (Asked first, with the site of the frame it was clicked in: offerTorrent.)
       const from = this.manager?.documentURI?.spec ?? "";

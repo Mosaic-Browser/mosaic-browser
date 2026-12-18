@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A custom panel's page (Panels.sys.mjs: one of our panels' extensions),
@@ -28,8 +29,8 @@ export class MosaicPanelChild extends JSWindowActorChild {
     const win = this.contentWindow;
     const addonId = this.document?.nodePrincipal?.addonId ?? "";
     if (!win || !PANEL_ID.test(addonId)) return;
-    const ask = (what) =>
-      new win.Promise((resolve, reject) => {
+    const ask = (/** @type {*} */ what) =>
+      new win.Promise((/** @type {(answer: *) => void} */ resolve, /** @type {(error: Error) => void} */ reject) => {
         this.sendQuery("MosaicPanel:Ask", { what: String(what) }).then(
           (answer) => resolve(answer === null || answer === undefined ? null : Cu.cloneInto(answer, win)),
           (error) => reject(new win.Error(String(error?.message ?? error))),

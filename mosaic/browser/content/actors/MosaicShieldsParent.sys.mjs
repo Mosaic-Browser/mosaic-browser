@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The browser's end of MosaicShieldsChild: what goes into a page, from the
@@ -5,7 +6,14 @@
  * started from the window: startPicking).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Shields: typeof import("resource://mosaic/modules/Shields.sys.mjs").Shields,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Shields: "resource://mosaic/modules/Shields.sys.mjs",
 });
@@ -86,7 +94,7 @@ export class MosaicShieldsParent extends JSWindowActorParent {
       return { up: true, ...shields.cosmetics(site, null, { keep, userContextId, page }) };
     }
     if (message.name === "MosaicShields:Dom") {
-      const list = (value) =>
+      const list = (/** @type {*} */ value) =>
         Array.isArray(value) ? value.filter((v) => typeof v === "string" && v.length <= 300).slice(0, 5000) : [];
       const dom = message.data?.dom;
       return shields.cosmetics(
