@@ -78,6 +78,9 @@ const START_TIMEOUT = 60 * 1000;
 // the next starts.
 const CHECK_TIMEOUT = 5 * 60 * 1000;
 const SETTLE_TIMEOUT = 2 * 60 * 1000;
+// (How long the window's own thread did nothing at a stretch, during a
+// check, before the run says so: ms.)
+const STOOD_STILL = 3000;
 // How many times a run starts the browser again after it's gone during a
 // check: a build that falls over every time isn't started for ever.
 const MAX_RESTARTS = 3;
@@ -99,16 +102,25 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Each check: run in the window (its chrome), with `s` its Shell and
 // helpers; it throws (or returns a string, a reason) if something's wrong.
 // (Its page's script, if it has one, failing counts against it too.)
+//
+// `until` looks every 100 ms, and its limit is counted in the time the
+// window was running, not the clock's: a look and the wait after it count
+// for 200 ms at most, however long they took. On a computer busy with
+// something else (GitHub's, now and then, for half a minute at a time) the
+// window stands still or runs many times slower, and what's waited for has
+// had no more of a chance than the wait has: it isn't late.
 const PRELUDE = `
   const s = window.pbShell;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const until = async (test, ms = 10000) => {
-    const end = Date.now() + ms;
+    let left = ms;
     for (;;) {
+      const began = Date.now();
       const value = await test();
       if (value) return value;
-      if (Date.now() > end) throw new Error('timed out waiting');
+      if (left < 0) throw new Error('timed out waiting');
       await wait(100);
+      left -= Math.min(Date.now() - began, 200);
     }
   };
   const expect = (ok, what) => { if (!ok) throw new Error(what); };
@@ -243,7 +255,10 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog }) {
  *
  * @param {{ client: Marionette, home: string|null }} browser as `started` gives it
  * @param {[string, string, object?]} check its title, its script, and `content`: a script for its page first
- * @returns {Promise<string>} why it isn't ok; '' if it is
+ * @returns {Promise<string>} why it isn't ok; '' if it is. (The window's
+ *   own thread doing nothing for STOOD_STILL or more at a stretch
+ *   meanwhile is said, a line of its own: what a check that's late there
+ *   was up against.)
  */
 async function ran({ client, home }, [title, body, { content } = {}]) {
   let pageFailed = null;
@@ -262,7 +277,11 @@ async function ran({ client, home }, [title, body, { content } = {}]) {
   }
   const script = `const done = arguments[arguments.length - 1];
         const run = (window.pbRun = { settled: false });
-        (async () => { ${PRELUDE} ${body} })().then((v) => done({ ok: true, value: v ?? null }), (e) => done({ ok: false, error: String(e && e.message || e) })).finally(() => (run.settled = true));`;
+        // (The longest the window's thread went without a turn: a timer every 100 ms, and how late it came.)
+        const beat = { at: Date.now(), most: 0 };
+        const beating = setInterval(() => { beat.most = Math.max(beat.most, Date.now() - beat.at); beat.at = Date.now(); }, 100);
+        const stood = () => Math.max(beat.most, Date.now() - beat.at);
+        (async () => { ${PRELUDE} ${body} })().then((v) => done({ ok: true, value: v ?? null, stood: stood() }), (e) => done({ ok: false, error: String(e && e.message || e), stood: stood() })).finally(() => { clearInterval(beating); run.settled = true; });`;
   let result;
   try {
     result = (await client.send('WebDriver:ExecuteAsyncScript', { script, args: [] }))?.value;
@@ -272,6 +291,8 @@ async function ran({ client, home }, [title, body, { content } = {}]) {
     if (!client.closed && /^script timeout/.test(error.message) && !(await settled(client)))
       console.log(`# ${title}: still running ${SETTLE_TIMEOUT / 1000} s after it was cut off`);
   }
+  if (result?.stood >= STOOD_STILL)
+    console.log(`# the window stood still for ${(result.stood / 1000).toFixed(1)} s during: ${title}`);
   return [
     pageFailed && `its page's script failed: ${pageFailed}`,
     result?.ok ? (typeof result.value === 'string' ? result.value : null) : (result?.error ?? 'no answer'),

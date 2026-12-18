@@ -1189,7 +1189,11 @@ Each check is an entry in its file's list:
     `!el.getAnimations().length`);
   - `until(test, ms = 10000)`: calls `test` (it may be async) every 100 ms
     until it returns something truthy, and returns that; throws "timed out
-    waiting" after `ms`;
+    waiting" after `ms`. Its `ms` are counted in the time the window was
+    running: a look and the wait after it count for 200 ms at most, however
+    long they took, so a window that stood still a while (a busy computer)
+    isn't said to be late. Wait for what you need with it, not with `wait`,
+    whose pause is the clock's;
   - `expect(ok, what)`: throws `what` unless `ok`;
   - `shown(tab)`: whether a tab's page is on screen.
 
@@ -1211,6 +1215,10 @@ Each check is an entry in its file's list:
   (request.url.startsWith('/mine')) return response.end(page('<p>...</p>'));`).
 - A check may run 5 minutes at most (`CHECK_TIMEOUT`); one cut off is waited
   for, up to 2 more, before the next starts.
+- Where the window's own thread did nothing for 3 seconds or more at a
+  stretch during a check (`STOOD_STILL`), the run says so, a line of its own
+  before the check's: `# the window stood still for 6.1 s during: ...`. A
+  check that's not ok beside such a line was most likely late, not wrong.
 - Clean up what a check makes (tabs, windows, settings) unless the checks
   after it need it.
 

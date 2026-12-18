@@ -89,7 +89,8 @@ module.exports = [
        // More than fit: the rest in a menu at its end, nothing spilling.
        for (let i = 0; i < 40; i++) await add({ parentGuid: Bookmarks.bar, url: '${SIGN_IN}/done?bar-many-' + i, title: 'One of many ' + i });
        const more = doc.getElementById('bookmarks-more');
-       await until(() => !more.hidden && buttons().some((b) => b.hidden), 8000).catch(() => expect(false, 'no menu for those that don’t fit'));
+       // (Every one of them on the bar first, the last among those that don't fit: they come to it a few at a time when they're slow to be added, and its menu lists those it had as it was opened.)
+       await until(() => !more.hidden && buttons().some((b) => b.hidden && b.textContent === 'One of many 39'), 15000).catch(() => expect(false, 'no menu for those that don’t fit: ' + buttons().length + ' on the bar, ' + buttons().filter((b) => b.hidden).length + ' of them not fitting'));
        await wait(200);
        expect(list.scrollWidth <= list.clientWidth + 1 && buttons().some((b) => !b.hidden), 'it spills: ' + list.scrollWidth + ' in ' + list.clientWidth);
        click(more);
