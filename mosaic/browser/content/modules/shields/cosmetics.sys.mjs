@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: cosmetics, for a page's actor (actors/MosaicShieldsChild.sys.mjs).
@@ -17,6 +18,8 @@ const COSMETICS_KEPT = 64; // sites whose page styles and scripts are kept worke
 /**
  * Cosmetics, a part of ShieldsImpl: its methods, added to ShieldsImpl's own
  * (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- Cosmetics (actors/MosaicShieldsChild.sys.mjs) ----
@@ -129,7 +132,9 @@ export const part = {
       const pages = [`${origin}/`, `${origin}/pb-any/page?pb`].map((page) =>
         Request.fromRawDetails({ url: page, hostname, domain, sourceDomain: "", sourceHostname: "", sourceUrl: "" }),
       );
-      const varies = matches.some(({ exception }) => exception && !pages.every((page) => exception.match(page)));
+      const varies = matches.some(
+        (/** @type {{ exception: * }} */ { exception }) => exception && !pages.every((page) => exception.match(page)),
+      );
       return { base: allowGenericHides, varies };
     } catch {
       return { base: false, varies: false };

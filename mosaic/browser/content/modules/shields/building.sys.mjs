@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: the engines built from the lists' text, in a worker
@@ -7,7 +8,15 @@
 
 const { FiltersEngine } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -37,13 +46,13 @@ export function buildInWorker(lists, popups, resources) {
       worker.terminate();
       reject(new Error("the worker took too long"));
     }, WORKER_TIMEOUT);
-    worker.onmessage = ({ data }) => {
+    worker.onmessage = (/** @type {MessageEvent} */ { data }) => {
       lazy.clearTimeout(timer);
       worker.terminate();
       if (data?.error || !data?.serialized || !data?.popups) reject(new Error(data?.error ?? "no engine"));
       else resolve({ serialized: data.serialized, popups: data.popups });
     };
-    worker.onerror = (event) => {
+    worker.onerror = (/** @type {ErrorEvent} */ event) => {
       lazy.clearTimeout(timer);
       worker.terminate();
       event.preventDefault?.();

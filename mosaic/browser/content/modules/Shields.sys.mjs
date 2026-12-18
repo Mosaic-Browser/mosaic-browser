@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields, after Brave's: what the
@@ -86,7 +87,19 @@ import { part as uncloaking } from "./shields/uncloaking.sys.mjs";
 import { part as pages } from "./shields/pages.sys.mjs";
 import { part as cosmetics } from "./shields/cosmetics.sys.mjs";
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   ExtensionParent: *,
+ *   Sites: typeof import("chrome://mosaic/content/modules/Sites.sys.mjs").Sites,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   ExtensionParent: "resource://gre/modules/ExtensionParent.sys.mjs",
   Sites: "chrome://mosaic/content/modules/Sites.sys.mjs",
@@ -107,6 +120,32 @@ const FARBLING_KEY = "mosaic:farbling"; // (and the session's key for what pages
 const CHANGED_TOPIC = "mosaic-adblock-changed"; // (told: the lists, the user's filters, or an update under way, changed)
 
 /**
+ * A list as Settings > Ad blocking shows it (state): one of the catalogue's, or
+ * one the user added (`custom`, its `key` its address; `insecure`: not over
+ * https, so not used); with what's noted of it.
+ *
+ * @typedef {object} ShownList
+ * @property {string} key
+ * @property {string} name
+ * @property {string} category
+ * @property {string} about
+ * @property {string} homepage
+ * @property {{ id: string, name: string }[]} tags
+ * @property {string[]} languages
+ * @property {string} includedIn
+ * @property {boolean} on
+ * @property {boolean} custom
+ * @property {boolean} [insecure]
+ * @property {string} url
+ * @property {number} rules
+ * @property {string} version
+ * @property {number} updatedAt
+ * @property {number} changedAt
+ * @property {number} checkedAt
+ * @property {string} error
+ */
+
+/**
  * The shields themselves: the lists' engines and the user's own, their
  * fetching, building and keeping up to date, and what looks at every request
  * and page with them. One for the whole browser (Shields.instance).
@@ -120,32 +159,54 @@ class ShieldsImpl {
    */
   constructor() {
     this.dir = PathUtils.join(PathUtils.profileDir, "shields");
+    /** @type {FiltersEngine|null} */
     this.engine = null; // the lists' (ours, and those the user's added and has on)
     this.engineName = ""; // its file's name, which says which lists it's of (engineNameFor)
+    /** @type {FiltersEngine|null} */
     this.popups = null; // the lists' filters for pop-ups' (popupFilter)
+    /** @type {FiltersEngine|null} */
     this.mine = null; // the user's own filters' (loadMine)
+    /** @type {FiltersEngine|null} */
     this.minePopups = null; // and those of theirs for pop-ups
     this.mineCount = 0; // how many of the user's filters it understood
+    /** @type {string|null} */
     this.resourcesText = null; // the scriptlets (RESOURCES), as engines take them
+    /** @type {number|null} */
     this.timer = null;
+    /** @type {number|null} */
     this.rebuildTimer = null; // (rebuildSoon)
+    /** @type {PromiseWithResolvers<UpdateResult>|null} */
     this.rebuildWaiting = null;
     this.dueAt = 0; // when the next check on its own is (ms since 1970; 0: none)
+    /** @type {Promise<UpdateResult>|null} */
     this.checking = null; // a check for new versions under way, or waiting its turn (update)
+    /** @type {Promise<*>} */
     this.queue = Promise.resolve(); // the lists' fetching and building, one at a time (enqueue)
     this.updating = 0; // updates asked for and not yet done
+    /** @type {(UpdateResult & { at: number })|null} */
     this.lastCheck = null; // { at, ok, changed, failed, error }: how the last check for new versions went
+    /** @type {Map<string, Set<string>>} */
     this.allowedPages = new Map(); // where (SafeBrowsing's contextKey) → hosts whose pages the user chose to go on to there, the lists saying not to (this session)
+    /** @type {Map<number, number>} */
     this.blocked = new Map(); // tab id (Firefox's) -> how many were blocked on its page
     this.blockedPruneAt = BLOCKED_TABS;
+    /** @type {Map<string, { styles: string, scripts: string[], extended: object[] }>} */
     this.cosmeticsKept = new Map(); // hostname -> { styles, scripts, extended }, the last used last
+    /** @type {Set<string>} */
     this.cosmeticsVary = new Set(); // hostnames whose pages don't all get the same (cosmetics)
+    /** @type {Set<string>} */
     this.sharedHosts = new Set(); // those of cosmeticsKept shared with pages' processes
+    /** @type {string|null} */
     this.baseShared = null; // the lists' generic styles as they were last shared (BASE_KEY)
+    /** @type {{ engine: FiltersEngine, hides: Set<number>, csp: Set<number>, unhides: Set<number> }|null} */
     this.mineExcepted = null; // { engine, hides, csp, unhides }: the user's exceptions put into the lists' engine (exceptMine)
+    /** @type {Map<number, { filters: string[], engine: FiltersEngine }>} */
     this.sandboxElements = new Map(); // a private tab's sandbox (userContextId) -> { filters, engine }: elements blocked there, its alone (blockElement)
-    this.onRequest = (details) => this.checkRequest(details);
+    this.onRequest = (/** @type {RequestDetails} */ details) =>
+      /** @type {MosaicShields} */ (/** @type {*} */ (this)).checkRequest(details);
+    /** @type {Map<string, { cname?: string, at?: number, failed?: boolean, pending?: Promise<string> }>} */
     this.cnames = new Map(); // "<private> <sandbox> <partition> <host>" (cnameScope) -> { cname ('' for none), at, failed } or { pending }: canonicalName
+    /** @type {Map<string, { host: string, partitionKey: string }>} */
     this.pages = new Map(); // a page's address -> { host, partitionKey }: pageFacts
     const readPrefs = () => {
       this.uncloakOn = Services.prefs.getBoolPref(UNCLOAK, true);
@@ -157,7 +218,7 @@ class ShieldsImpl {
     // The session's key for what pages measure, varied per site, where
     // Firefox has no key of its own for the site
     // (actors/MosaicPageChild.sys.mjs).
-    this.farblingKey = [...crypto.getRandomValues(new Uint8Array(32))]
+    this.farblingKey = [.../** @type {Uint8Array} */ (crypto.getRandomValues(new Uint8Array(32)))]
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
     this.shareFarbling();
@@ -166,16 +227,20 @@ class ShieldsImpl {
       this.shareFarbling();
       for (const id of [...this.sandboxElements.keys()]) if (!lazy.Sandboxes.of(id)) this.sandboxElements.delete(id);
       this.forgetChoices((key) => lazy.Sandboxes.ended.has(parseInt(key, 10)));
-      this.forgetCnames((key) => lazy.Sandboxes.ended.has(parseInt(key.split(" ")[1], 10)));
+      /** @type {MosaicShields} */ (/** @type {*} */ (this)).forgetCnames((key) =>
+        lazy.Sandboxes.ended.has(parseInt(key.split(" ")[1], 10)),
+      );
     });
     // (And those in Firefox's own private windows, with the last of them.)
     Services.obs.addObserver(() => {
       this.forgetChoices((key) => key.endsWith("p"));
-      this.forgetCnames((key) => key.startsWith("1 "));
+      /** @type {MosaicShields} */ (/** @type {*} */ (this)).forgetCnames((key) => key.startsWith("1 "));
     }, "last-pb-context-exited");
     // (Uncloaking turned on or off: Tracking Protection whole again, or not.)
     Services.prefs.addObserver(UNCLOAK, () =>
-      this.update({ check: false }).catch((error) => console.error("Mosaic Browser: shields", error)),
+      /** @type {MosaicShields} */ (/** @type {*} */ (this))
+        .update({ check: false })
+        .catch((error) => console.error("Mosaic Browser: shields", error)),
     );
   }
 
@@ -199,6 +264,7 @@ class ShieldsImpl {
    */
   shareFarbling() {
     try {
+      /** @type {Record<number, Record<string, boolean>>} */
       const own = {};
       for (const [id, sandbox] of lazy.Sandboxes.live) {
         const sites = sandbox.private ? Object.entries(lazy.Sites.ownShields(id)) : [];
@@ -213,7 +279,11 @@ class ShieldsImpl {
     } catch {}
   }
 
-  /** Shields put up or down somewhere: what pages' processes have is redone. */
+  /**
+   * Shields put up or down somewhere: what pages' processes have is redone.
+   *
+   * @this {MosaicShields}
+   */
   changed() {
     this.cosmeticsChanged();
     this.shareFarbling();
@@ -225,6 +295,8 @@ class ShieldsImpl {
    * and the user's filters with them; requests looked at from then on; and the
    * lists checked, or the engine made, if that's due (updateDue: not waited
    * for).
+   *
+   * @this {MosaicShields}
    */
   async start() {
     const wanted = await this.engineNameFor(this.includedLists());
@@ -236,7 +308,7 @@ class ShieldsImpl {
         this.engineName = PathUtils.filename(file);
         this.popups = await IOUtils.read(PathUtils.join(this.dir, popupsFileFor(this.engineName)))
           .then((bytes) => FiltersEngine.deserialize(bytes))
-          .catch(() => null);
+          .catch(/** @returns {null} */ () => null);
         break;
       } catch {}
     }
@@ -273,19 +345,22 @@ class ShieldsImpl {
    * `name`; a list's tags as its keys too, `id`.) `builtin` and `added`:
    * the same, as the page had them before the catalogue.
    *
-   * @returns {Promise<object>} { enabled, autoUpdate, updateEvery, updating,
-   *   checkedAt, lastCheck, rules, categories, lists, builtin, added, filters,
-   *   filterCount, filterLines }
+   * @this {MosaicShields}
+   * @returns {Promise<Record<string, *>>} { enabled, autoUpdate, updateEvery,
+   *   updating, checkedAt, lastCheck, rules, categories, lists, builtin, added,
+   *   filters, filterCount, filterLines }: the page's to read (ui/pages/settings)
    */
   async state() {
     const noted = await this.listsNoted();
-    const of = (url) => (noted[url] && typeof noted[url] === "object" ? noted[url] : {});
+    const of = (/** @type {string} */ url) =>
+      /** @type {ListNote} */ (noted[url] && typeof noted[url] === "object" ? noted[url] : {});
     const on = this.listsOn();
-    const t = (id) => lazy.L10n.t(id);
+    const t = (/** @type {string} */ id) => lazy.L10n.t(id);
+    /** @type {Map<string, { id: string, name: string }>} */
     const tagNames = new Map();
-    const tag = (id) =>
+    const tag = (/** @type {string} */ id) =>
       tagNames.has(id) ? tagNames.get(id) : tagNames.set(id, { id, name: t(`settings-adblock-tag-${id}`) }).get(id);
-    const about = (list, n) => ({
+    const about = (/** @type {{ url: string }} */ list, /** @type {ListNote} */ n) => ({
       url: list.url,
       rules: n.rules ?? 0,
       version: n.version ?? "",
@@ -295,10 +370,11 @@ class ShieldsImpl {
       error: n.error ?? "",
     });
     // (One Safe Browsing has: as it has it.)
-    const ofList = (list) =>
+    const ofList = (/** @type {CatalogueList} */ list) =>
       Object.hasOwn(SAFE_BROWSING_HAS, list.key)
         ? lazy.SafeBrowsing.instance.listInfo(SAFE_BROWSING_HAS[list.key])
         : of(list.url);
+    /** @type {ShownList[]} */
     const lists = [
       ...LISTS.map((list) => ({
         key: list.key,
@@ -313,28 +389,30 @@ class ShieldsImpl {
         custom: false,
         ...about(list, ofList(list)),
       })),
-      ...this.addedLists().map((list) => {
-        const n = of(list.url);
-        let homepage = "";
-        try {
-          homepage = new URL(list.url).origin;
-        } catch {}
-        const insecure = !secureList(list.url);
-        return {
-          key: list.url,
-          name: n.title || webHost(list.url) || list.url,
-          category: "custom",
-          about: "",
-          homepage,
-          tags: [],
-          languages: [],
-          includedIn: "",
-          on: list.on !== false && !insecure,
-          custom: true,
-          insecure,
-          ...about(list, n),
-        };
-      }),
+      ...this.addedLists().map(
+        /** @returns {ShownList} */ (list) => {
+          const n = of(list.url);
+          let homepage = "";
+          try {
+            homepage = new URL(list.url).origin;
+          } catch {}
+          const insecure = !secureList(list.url);
+          return {
+            key: list.url,
+            name: n.title || webHost(list.url) || list.url,
+            category: "custom",
+            about: "",
+            homepage,
+            tags: [],
+            languages: [],
+            includedIn: "",
+            on: list.on !== false && !insecure,
+            custom: true,
+            insecure,
+            ...about(list, n),
+          };
+        },
+      ),
     ];
     const filters = this.myFilters();
     return {
@@ -405,7 +483,7 @@ class ShieldsImpl {
   /**
    * The userContextId of the tab a request (webRequest's `details`) is in.
    *
-   * @param {object} details
+   * @param {RequestDetails} details
    * @returns {number} 0: everyday's, or not known
    */
   contextOf(details) {
@@ -420,10 +498,18 @@ class ShieldsImpl {
   }
 }
 
+/**
+ * ShieldsImpl as the type checker's told of it (mosaic/types/shields.d.ts): its
+ * own fields and methods, before its parts' are added.
+ *
+ * @typedef {ShieldsImpl} ShieldsOwn
+ */
+
 // The rest of it (shields/): each part's methods added to its own.
 for (const part of [lists, updates, addedLists, scriptlets, myFilters, requests, uncloaking, pages, cosmetics])
   Object.defineProperties(ShieldsImpl.prototype, Object.getOwnPropertyDescriptors(part));
 
+/** @type {MosaicShields|null} */
 let instance = null;
 
 /**
@@ -443,10 +529,10 @@ export const Shields = {
    * The browser's one ShieldsImpl, made when first asked for: with its
    * parts' methods (shields/).
    *
-   * @type {ShieldsImpl & ShieldsParts}
+   * @type {MosaicShields}
    */
   get instance() {
-    instance ??= new ShieldsImpl();
+    instance ??= /** @type {*} */ (new ShieldsImpl());
     return instance;
   },
 };

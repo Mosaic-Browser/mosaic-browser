@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Building the shields' engines from the lists (shields/list-text.sys.mjs: prepare,
@@ -26,7 +27,11 @@ self.onmessage = ({ data }) => {
       enableCompression: true,
       loadCosmeticFilters: false,
     }).serialize();
-    self.postMessage({ serialized, popups: popupsSerialized }, [serialized.buffer, popupsSerialized.buffer]);
+    // (To the checker, `self` is a window, which posts otherwise: anything, here.)
+    /** @type {*} */ (self).postMessage({ serialized, popups: popupsSerialized }, [
+      serialized.buffer,
+      popupsSerialized.buffer,
+    ]);
   } catch (error) {
     self.postMessage({ error: String(error?.message ?? error) });
   }

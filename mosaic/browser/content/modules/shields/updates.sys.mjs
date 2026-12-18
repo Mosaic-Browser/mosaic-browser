@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: the lists kept up to date. Whether they're checked for new versions
@@ -33,7 +34,16 @@ import { buildInWorker, buildHere, popupsFileFor } from "./building.sys.mjs";
 
 const { FiltersEngine } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -44,6 +54,7 @@ const REFRESH = 24 * 60 * 60 * 1000; // ms: the longest the next check for new v
 // Minutes between checks for new versions of the lists, updating on their
 // own: a day, unless the user chooses otherwise (from 5 minutes to 30 days).
 const EVERY = { least: 5, usual: 24 * 60, most: 30 * 24 * 60 };
+/** @type {Record<string, number>} */
 const EVERY_UNITS = { minutes: 1, hours: 60, days: 24 * 60 }; // (minutes in each)
 const RESIZED_AFTER = 3 * 24 * 60 * 60 * 1000; // ms: a list that's come too much smaller (or bigger) to be taken (looksLikeList) ever since is taken: it's what it is now
 const RETRY = 60 * 60 * 1000; // ms: after a fetch or build that didn't work
@@ -75,6 +86,8 @@ const UPDATE_EVERY = "shieldsUpdateEvery"; // how often (minutes: EVERY)
 /**
  * The lists kept up to date, a part of ShieldsImpl: its methods, added to
  * ShieldsImpl's own (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- Keeping the lists up to date ----
@@ -171,8 +184,9 @@ export const part = {
   /**
    * `job` after whatever's fetching or building the lists now.
    *
-   * @param {() => Promise<*>} job
-   * @returns {Promise<*>} the job's own answer
+   * @template T
+   * @param {() => Promise<T>} job
+   * @returns {Promise<T>} the job's own answer
    */
   enqueue(job) {
     const run = this.queue.catch(() => {}).then(job);
@@ -193,8 +207,7 @@ export const part = {
    * @param {object} [options]
    * @param {boolean} [options.check=true]
    * @param {boolean} [options.auto=false]
-   * @returns {Promise<{ ok: boolean, changed: number, failed: number, error?:
-   *   string }>}
+   * @returns {Promise<UpdateResult>}
    */
   async update({ check = true, auto = false } = {}) {
     if (check && this.checking) return this.checking;
@@ -224,8 +237,7 @@ export const part = {
    *
    * @param {boolean} check
    * @param {boolean} [auto=false]
-   * @returns {Promise<{ ok: boolean, changed: number, failed: number, error?:
-   *   string }>} as update's
+   * @returns {Promise<UpdateResult>} as update's
    */
   async updateNow(check, auto = false) {
     try {
@@ -269,7 +281,7 @@ export const part = {
             ? withoutCnameAliases(g.text)
             : g.text;
         prepared.push(prepare(text, !lists[i].added && TRUSTED_LISTS.test(lists[i].url)));
-        await new Promise((resolve) => Services.tm.dispatchToMainThread(resolve));
+        await new Promise((resolve) => Services.tm.dispatchToMainThread(/** @type {*} */ (resolve)));
       }
       const texts = [...prepared.map((p) => p.main), BOT_CHECKS];
       const popups = prepared.map((p) => p.popups);
@@ -307,12 +319,12 @@ export const part = {
    * uncloaking, CNAME_ORIGINALS: let go of, they were fetched whole again at
    * each update, and the engine made again for them).
    *
-   * @param {Record<string, object>} noted
-   * @param {object[]} lists
+   * @param {Record<string, ListNote|number>} noted
+   * @param {IncludedList[]} lists
    * @returns {string[]}
    */
   notedToLetGo(noted, lists) {
-    const had = (url) =>
+    const had = (/** @type {string} */ url) =>
       LISTS.some((list) => list.url === url) ||
       this.addedLists().some((list) => list.url === url) ||
       lists.some((list) => list.url === url);
@@ -325,8 +337,8 @@ export const part = {
    * of it in `noted`. { text (null: none), changed, error }. (`auto`: one
    * that couldn't be had is left as it's kept until RETRY after.)
    *
-   * @param {{ url: string, added?: boolean }} list
-   * @param {Record<string, object|number>} noted as listsNoted gives it;
+   * @param {IncludedList} list
+   * @param {Record<string, ListNote|number>} noted as listsNoted gives it;
    *   changed in place
    * @param {boolean} check
    * @param {boolean} [auto=false]
@@ -336,9 +348,10 @@ export const part = {
    */
   async listText(list, noted, check, auto = false) {
     const path = await this.listPath(list.url);
-    const kept = await IOUtils.readUTF8(path).catch(() => null);
-    const was =
-      noted[list.url] && typeof noted[list.url] === "object" ? noted[list.url] : { size: Number(noted[list.url]) || 0 };
+    const kept = await IOUtils.readUTF8(path).catch(/** @returns {null} */ () => null);
+    const was = /** @type {ListNote} */ (
+      noted[list.url] && typeof noted[list.url] === "object" ? noted[list.url] : { size: Number(noted[list.url]) || 0 }
+    );
     noted[list.url] = was;
     // (One kept from before its version was noted: as it says.)
     if (kept !== null && was.version === undefined)
@@ -403,7 +416,7 @@ export const part = {
       // then, if they still are; those kept aren't let go meanwhile.)
       const spliced = await withIncludes(list.url, kept, async (href) => ({
         text: await IOUtils.readUTF8(await this.listPath(href)),
-      })).catch(() => null);
+      })).catch(/** @returns {null} */ () => null);
       return { text: spliced?.text ?? kept, changed: false, error: was.error, unincluded: true };
     }
   },

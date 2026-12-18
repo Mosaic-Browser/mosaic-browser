@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: the lists. Which go into the engine (ours the user has on, and those
@@ -25,7 +26,16 @@ const { CATEGORIES, UBLOCK_CORE, PRESETS } = ChromeUtils.importESModule(
   "chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs",
 );
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -45,6 +55,8 @@ const LEVEL = "securityLevel"; // (our store's) the security level last chosen (
 /**
  * The lists, a part of ShieldsImpl: its methods, added to ShieldsImpl's own
  * (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- The lists ----
@@ -55,7 +67,7 @@ export const part = {
    * (And AdGuard's trackers for software that uncloaks, with Tracking
    * Protection, while uncloaking's on: CNAME_ORIGINALS.)
    *
-   * @returns {object[]} the catalogue's own entries for ours, { key, url,
+   * @returns {IncludedList[]} the catalogue's own entries for ours, { key, url,
    *   companion: true } for CNAME_ORIGINALS, { url, added: true } for the user's
    */
   includedLists() {
@@ -100,7 +112,7 @@ export const part = {
     if (on && typeof on === "object" && !Array.isArray(on)) return on;
     const kept = store().getSetting(LEVEL, null);
     const chosen = this.presetLists(Object.hasOwn(PRESETS, kept) ? kept : "maximum");
-    const ours = (url) => LISTS.find((list) => sameAddress(list.url, url));
+    const ours = (/** @type {string} */ url) => LISTS.find((list) => sameAddress(list.url, url));
     const added = this.addedLists();
     for (const list of added) if (ours(list.url)) chosen[ours(list.url).key] = list.on !== false;
     if (added.some((list) => ours(list.url)))
@@ -195,8 +207,8 @@ export const part = {
    * shortly: lists turned on and off one after another (a category's, a
    * level's) wait for each other, and are built in once. How it went.
    *
-   * @returns {Promise<{ ok: boolean, changed: number, failed: number, error?:
-   *   string }>} as update's; the same for all that waited together
+   * @returns {Promise<UpdateResult>} as update's; the same for all that waited
+   *   together
    */
   rebuildSoon() {
     lazy.clearTimeout(this.rebuildTimer);
@@ -237,7 +249,7 @@ export const part = {
    * modified, rules, title, version, updatedAt, changedAt, checkedAt, error, failedAt } }. (Before, only
    * its size: { [url]: size }.)
    *
-   * @returns {Promise<Record<string, object|number>>} {} if nothing's kept
+   * @returns {Promise<Record<string, ListNote|number>>} {} if nothing's kept
    */
   async listsNoted() {
     try {
@@ -250,7 +262,7 @@ export const part = {
   /**
    * `noted` (as listsNoted gives it) written to lists.json.
    *
-   * @param {Record<string, object|number>} noted
+   * @param {Record<string, ListNote|number>} noted
    */
   async noteLists(noted) {
     await IOUtils.makeDirectory(this.dir, { ignoreExisting: true });

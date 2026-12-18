@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The filter lists Settings > Ad blocking offers (Shields.sys.mjs fetches
@@ -21,6 +22,7 @@
 // their address, Shields' ADDED_LISTS, and their own filters.)
 export const CATEGORIES = ["ads", "privacy", "social", "annoyances", "security", "other", "language", "custom"];
 
+/** @type {CatalogueList[]} */
 export const LISTS = [
   {
     key: "ublock-filters",
@@ -587,6 +589,7 @@ export const UBLOCK_CORE = ["ublock-filters", "ublock-privacy", "ublock-unbreak"
 
 // The lists each security level turns on (the rest off), with UBLOCK_CORE.
 // (None: those alone; and ad blocking itself is off in Minimum and None.)
+/** @type {Record<string, string[]>} */
 export const PRESETS = {
   maximum: [
     "adguard-base",

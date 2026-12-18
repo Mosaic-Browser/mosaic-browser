@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: the scriptlets (uBlock Origin's resources.json: code that runs in
@@ -32,7 +33,7 @@ const EDIT_INBOUND_ASK_FIRST =
  */
 function quicker(resourcesText) {
   const resources = JSON.parse(resourcesText);
-  const fn = resources.scriptlets?.find((s) => s.name === EDIT_INBOUND);
+  const fn = resources.scriptlets?.find((/** @type {{ name: string }} */ s) => s.name === EDIT_INBOUND);
   if (!fn?.body?.includes(EDIT_INBOUND_COPY)) return resourcesText;
   fn.body = fn.body.replace(EDIT_INBOUND_COPY, EDIT_INBOUND_ASK_FIRST);
   return JSON.stringify(resources);
@@ -41,6 +42,8 @@ function quicker(resourcesText) {
 /**
  * The scriptlets, a part of ShieldsImpl: its methods, added to ShieldsImpl's
  * own (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- The scriptlets ----

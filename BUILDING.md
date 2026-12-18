@@ -596,14 +596,17 @@ far: the passwords' vault, and what's built on it (`Vault`, `Passwords`,
 `Autofill`, `ChaCha20`, `passwords/`); all of `core/` (the split layout, the
 address bar's rules, commands, the context menu...); all of a window's code
 (`window/`: the Shell and its parts, from its tabs and menus to the sidebar,
-the address bar and our dialogs); and a few small ones. Most of the other
-modules (`Shields`, `Settings`, `Tor`...) and of the pages' actors haven't
-joined yet. For another to join:
+the address bar and our dialogs); the shields (`Shields`, `shields/`, their
+catalogue and their worker); and a few small ones. Most of the other modules
+(`Settings`, `Tor`, `Sessions`...) and of the pages' actors haven't joined
+yet. For another to join:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
    `const lazy = XPCOMUtils.declareLazy({ ... })`, which does the same, and
-   whose types the checker knows.
+   whose types the checker knows. Or, to leave the code as it is, a comment
+   over it says what's loaded (`shields/lists.sys.mjs`): ours by
+   `typeof import("...").Name`, Firefox's own as `*`.
 3. Where a doc comment says only `{object}`, it says what's in it: a
    `@typedef`, if it's used more than once (`VaultFile`, in
    `Vault.sys.mjs`). `{*}` is for what really may be anything: nothing done
@@ -624,7 +627,7 @@ joined yet. For another to join:
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
 | `mosaic/types/firefox.d.ts` | What Firefox's types leave out, and what we add to its things (`window.pbShell`). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
-| `mosaic/types/shields.d.ts` | `ShieldsParts`: the shields' methods that are in their parts (`modules/shields/`), added to their own as they're loaded. |
+| `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |
 

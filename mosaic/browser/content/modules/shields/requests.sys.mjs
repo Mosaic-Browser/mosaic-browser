@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: requests. Each web request looked at before it's sent (Firefox's
@@ -12,7 +13,17 @@ import { withoutRemoved } from "./tracking-links.sys.mjs";
 
 const { Request } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   WebRequest: *,
+ *   ExtensionParent: *,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   WebRequest: "resource://gre/modules/WebRequest.sys.mjs",
   ExtensionParent: "resource://gre/modules/ExtensionParent.sys.mjs",
@@ -27,6 +38,8 @@ const CNAME_UNHELD = new Set(["stylesheet", "font", "media"]);
 /**
  * Requests, a part of ShieldsImpl: its methods, added to ShieldsImpl's own
  * (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- Requests ----
@@ -65,7 +78,8 @@ export const part = {
    * would upgrade it and, it having no https, show the warning. (Secure
    * connections hold where shields are down too: this is for every site.)
    *
-   * @param {nsIChannel} subject the request (http-on-opening-request's)
+   * @param {nsISupports} subject the request (http-on-opening-request's), a
+   *   channel
    */
   leaveLocalOnHttp(subject) {
     try {
@@ -80,7 +94,7 @@ export const part = {
    * ($csp: what it may run or load), and the user's, added to its own.
    * (Added as policies of their own: all are kept to.)
    *
-   * @param {nsIChannel} subject the answer's (http-on-examine-response's and
+   * @param {nsISupports} subject the answer's channel (http-on-examine-response's and
    *   the like)
    */
   addListRules(subject) {
@@ -96,7 +110,11 @@ export const part = {
             : null;
       if (!type) return;
       const url = channel.URI.spec;
-      const page = type === "main_frame" ? url : (channel.loadInfo.browsingContext?.top?.currentURI?.spec ?? url);
+      const page =
+        type === "main_frame"
+          ? url
+          : (/** @type {CanonicalBrowsingContext|null} */ (channel.loadInfo.browsingContext?.top)?.currentURI?.spec ??
+            url);
       if (!this.upFor(page, channel.loadInfo.originAttributes.userContextId)) return;
       const request = Request.fromRawDetails({ url, type });
       for (const engine of [this.engine, this.mine]) {
@@ -109,7 +127,7 @@ export const part = {
   /**
    * The page a request is for: the top of its frames.
    *
-   * @param {object} details webRequest's
+   * @param {RequestDetails} details webRequest's
    * @returns {string} its address; '' if it can't be told
    */
   pageUrlOf(details) {
@@ -129,7 +147,7 @@ export const part = {
    * they take off; or looked at again by its host's canonical name (the answer
    * then a promise, if the name's to be looked up).
    *
-   * @param {object} details
+   * @param {RequestDetails} details
    * @returns {{ cancel?: boolean, redirectUrl?: string }|Promise<{ cancel?:
    *   boolean, redirectUrl?: string }|undefined>|undefined} { cancel: true } or {
    *   redirectUrl }; undefined: left as it is
@@ -197,8 +215,8 @@ export const part = {
    * parameters a filter takes off: $removeparam) }. The user's own
    * exceptions (@@) let it through, whatever the lists say.
    *
-   * @param {object} request the engine's (Request.fromRawDetails)
-   * @returns {{ block: boolean, redirect?: object, rewrite?: string|null,
+   * @param {EngineRequest} request the engine's (Request.fromRawDetails)
+   * @returns {{ block: boolean, redirect?: { dataUrl: string }, rewrite?: string|null,
    *   excepted?: boolean }} `excepted`: an exception, the user's or the lists',
    *   lets it through
    */
@@ -221,12 +239,16 @@ export const part = {
    * asked of their engine's exceptions alone, there being no filter of
    * theirs it would be an exception to).
    *
-   * @param {object} request the engine's (Request.fromRawDetails)
+   * @param {EngineRequest} request the engine's (Request.fromRawDetails)
    * @returns {boolean}
    */
   excepted(request) {
     try {
-      return Boolean(this.mine?.exceptions.match(request, (filter) => this.mine.isFilterExcluded(filter)));
+      return Boolean(
+        this.mine?.exceptions.match(request, (/** @type {EngineFilter} */ filter) =>
+          this.mine.isFilterExcluded(filter),
+        ),
+      );
     } catch {
       return false;
     }
