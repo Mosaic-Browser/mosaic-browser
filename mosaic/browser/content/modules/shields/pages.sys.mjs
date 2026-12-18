@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: pop-ups, and pages not to open. A pop-up the lists say not to open
@@ -12,7 +13,18 @@ import { debounce, stripTracking } from "./tracking-links.sys.mjs";
 
 const { Request } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   ExtensionParent: *,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ *   TrackingProtection: typeof import("chrome://mosaic/content/modules/TrackingProtection.sys.mjs").TrackingProtection,
+ *   setTimeout: typeof setTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   ExtensionParent: "resource://gre/modules/ExtensionParent.sys.mjs",
   SafeBrowsing: "chrome://mosaic/content/modules/SafeBrowsing.sys.mjs",
@@ -23,6 +35,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 /**
  * Pop-ups and pages not to open, a part of ShieldsImpl: its methods, added to
  * ShieldsImpl's own (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- Pop-ups, and pages not to open ----
@@ -33,7 +47,7 @@ export const part = {
    * say not to open from the page that opened it ($popup): stopped, and the
    * pop-up closed; counted on that page. Whether it was.
    *
-   * @param {object} details webRequest's, of a page's own request
+   * @param {RequestDetails} details webRequest's, of a page's own request
    * @returns {boolean}
    */
   blockPopup(details) {
@@ -68,7 +82,7 @@ export const part = {
    * Whether a pop-up (`request`, for any other request: popupFilter) is
    * to be stopped: the user's filters, then the lists.
    *
-   * @param {object} request the engine's (Request.fromRawDetails)
+   * @param {EngineRequest} request the engine's (Request.fromRawDetails)
    * @returns {boolean}
    */
   popupVerdict(request) {
@@ -103,7 +117,7 @@ export const part = {
    * the user's chosen to go on to its site); otherwise where it should
    * really go (debounced, without tracking parameters), or nothing to change.
    *
-   * @param {object} details webRequest's
+   * @param {RequestDetails} details webRequest's
    * @param {number} [userContextId=0]
    * @returns {{ cancel?: boolean, redirectUrl?: string }|undefined} { cancel:
    *   true } or { redirectUrl }, as webRequest takes them
@@ -159,7 +173,7 @@ export const part = {
   /**
    * Where a request (webRequest's `details`) is, for the user's choices to go on.
    *
-   * @param {object} details
+   * @param {RequestDetails} details
    * @returns {string} SafeBrowsing's contextKey
    */
   choicesOf(details) {

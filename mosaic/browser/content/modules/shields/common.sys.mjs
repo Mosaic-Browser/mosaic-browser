@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: what Shields.sys.mjs and its parts (this folder's) share. Our lists,
@@ -7,7 +8,14 @@
 
 const { LISTS: CATALOGUE } = ChromeUtils.importESModule("chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
 });
@@ -22,6 +30,7 @@ export const LISTS = CATALOGUE.filter((list) => list.url.startsWith("https://"))
 // Shown in the catalogue as they are, and on as they're chosen, but never
 // fetched again or put into the engine, where they'd be checked a second
 // time: hundreds of thousands of addresses, the slowest of its look-ups.
+/** @type {Record<string, string>} */
 export const SAFE_BROWSING_HAS = {
   "urlhaus-online": "urlhaus-filter-online.txt",
   "phishing-filter": "phishing-filter.txt",
@@ -114,7 +123,7 @@ export function isLocalHost(hostname) {
 /**
  * Our store (Store.sys.mjs), where the settings are kept.
  *
- * @returns {object} Store.instance
+ * @returns {typeof import("../Store.sys.mjs").Store.instance}
  */
 export const store = () => lazy.Store.instance;
 /**

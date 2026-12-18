@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: a filter list's text, read. Whether it looks like a list at all, or
@@ -16,7 +17,14 @@ import { LIST_HEADER, MIN_LIST, MOST_ADDED_LIST } from "./common.sys.mjs";
 
 const { parseFilter } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
 });
@@ -33,6 +41,7 @@ const TRUSTED_SCRIPTLET = /\+js\(\s*trusted-/i;
 // prefix alone let a list run it), from the pinned resources' own
 // requiresTrust (noteScriptlets); and a name they don't have is refused.
 // Until they've been read, every scriptlet from other lists is.
+/** @type {{ known: Set<string>, trusted: Set<string> }|null} */
 let scriptlets = null; // { known: Set, trusted: Set } of names, lower case, without ".js"
 /**
  * A scriptlet's name as it's looked up: without the quotes around it or its
@@ -56,7 +65,9 @@ const scriptletKey = (name) =>
  */
 export function noteScriptlets(resourcesText) {
   try {
+    /** @type {Set<string>} */
     const known = new Set();
+    /** @type {Set<string>} */
     const trusted = new Set();
     for (const scriptlet of JSON.parse(resourcesText).scriptlets ?? []) {
       for (const name of [scriptlet.name, ...(scriptlet.aliases ?? [])]) {
@@ -153,6 +164,7 @@ export function withoutCnameAliases(text) {
   const mailStart = lines.findIndex((l) => l.includes("CNAME mail trackers"));
   const mailEnd = lines.findIndex((l, i) => i > mailStart && l.includes("General (unsorted) url blocking"));
   if (start < 0 || end <= start || mailStart <= end || mailEnd <= mailStart) return text;
+  /** @type {string[]} */
   const kept = [];
   let aliases = false;
   lines.forEach((line, i) => {
@@ -269,6 +281,7 @@ export function updatedOf(text, header = "") {
 function holds(condition) {
   const tokens = condition.match(/!|&&|\|\||\(|\)|[\w-]+/g) ?? [];
   let at = 0;
+  /** @type {() => boolean} */
   const one = () => {
     const token = tokens[at++];
     if (token === "!") return !one();
@@ -279,6 +292,7 @@ function holds(condition) {
     }
     return UBO_ENV.has(token);
   };
+  /** @type {() => boolean} */
   const both = () => {
     let value = one();
     while (tokens[at] === "&&") {
@@ -287,6 +301,7 @@ function holds(condition) {
     }
     return value;
   };
+  /** @type {() => boolean} */
   const either = () => {
     let value = both();
     while (tokens[at] === "||") {
@@ -307,6 +322,7 @@ function holds(condition) {
  * @returns {Generator<string>} each line kept, in order
  */
 export function* linesHere(text) {
+  /** @type {boolean[]} */
   const branches = []; // (whether each `!#if` around the line holds)
   for (const line of text.split("\n")) {
     const directive = /^!#(if|else|endif)\b(.*)$/.exec(line.trim());
@@ -419,6 +435,7 @@ export function prepare(text, trusted) {
   return { main: main.join("\n"), popups: popups.join("\n") };
 }
 
+/** @type {Record<string, string>} */
 const ARGUMENT_CODES = { "%": "%25", "`": "%60", $: "%24" };
 
 /**

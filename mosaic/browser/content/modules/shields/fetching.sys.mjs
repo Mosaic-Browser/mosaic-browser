@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: a list fetched. As no one in particular (no cookies, no referrer),
@@ -10,7 +11,19 @@
 import { TRUSTED_LISTS, MOST_ADDED_LIST } from "./common.sys.mjs";
 import { linesHere } from "./list-text.sys.mjs";
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   mayFetch: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").mayFetch,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   NetUtil: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   mayFetch: "chrome://mosaic/content/modules/Icons.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -60,6 +73,14 @@ async function redirectAllowed(from, to) {
 }
 
 /**
+ * What came of asking for a list's text (anonymousText): `unchanged`, since it
+ * was last had; or its `text`, and what its server says of it (`etag`,
+ * `modified`), to ask with next time.
+ *
+ * @typedef {{ unchanged?: boolean, text?: string, etag?: string, modified?:
+ *   string }} Fetched
+ */
+/**
  * `url` fetched as no one in particular (no cookies, no referrer), within
  * FETCH_TIMEOUT. With `kept` ({ etag, modified } from the last time), only
  * if it's changed since: { unchanged: true } if it hasn't. Otherwise
@@ -76,13 +97,14 @@ async function redirectAllowed(from, to) {
  * @param {{ etag?: string, modified?: string }|null} [kept=null]
  * @param {object} [options]
  * @param {number} [options.most=MOST_ADDED_LIST] bytes
- * @returns {Promise<{ unchanged: true }|{ text: string, etag: string, modified:
- *   string }>} `etag` and `modified` '' where the server gives none
+ * @returns {Promise<Fetched>} `etag` and `modified` '' where the server gives
+ *   none
  * @throws {Said} if it can't be reached, is sent on where it may not be, isn't
  *   answered with it, or is too big or too slow
  */
 export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST } = {}) {
   let said = ""; // (why it was stopped, by us: a key of the interface's words)
+  /** @type {nsIChannel} */
   let channel;
   try {
     channel = lazy.NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true });
@@ -94,15 +116,20 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
     if (kept?.etag) channel.setRequestHeader("If-None-Match", kept.etag, false);
     if (kept?.modified) channel.setRequestHeader("If-Modified-Since", kept.modified, false);
   }
-  channel.notificationCallbacks = {
+  channel.notificationCallbacks = /** @type {nsIInterfaceRequestor & nsIChannelEventSink} */ ({
     QueryInterface: ChromeUtils.generateQI(["nsIInterfaceRequestor", "nsIChannelEventSink"]),
-    getInterface(iid) {
-      if (iid.equals(Ci.nsIChannelEventSink)) return this;
+    getInterface(/** @type {nsID} */ iid) {
+      if (iid.equals(Ci.nsIChannelEventSink)) return /** @type {*} */ (this);
       throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
     },
     // (Sent on elsewhere: not from https to http, nor from the internet to
     // this computer or its network. Refused, that place is never asked.)
-    asyncOnChannelRedirect(old, next, flags, callback) {
+    asyncOnChannelRedirect(
+      /** @type {nsIChannel} */ old,
+      /** @type {nsIChannel} */ next,
+      /** @type {number} */ flags,
+      /** @type {nsIAsyncVerifyRedirectCallback} */ callback,
+    ) {
       redirectAllowed(url, next.URI.spec).then(
         (allowed) => {
           if (allowed) channel = next;
@@ -115,7 +142,7 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
         },
       );
     },
-  };
+  });
   const timer = lazy.setTimeout(() => {
     said ||= "settings-adblock-too-slow";
     channel.cancel(Cr.NS_BINDING_ABORTED);
@@ -123,6 +150,7 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
   try {
     return await new Promise((resolve, reject) => {
       const decoder = new TextDecoder();
+      /** @type {string[]} */
       const parts = [];
       let size = 0;
       let status = 0; // (its HTTP status, if it's not one a list comes with)
@@ -131,15 +159,15 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
       let modified = "";
       channel.asyncOpen({
         QueryInterface: ChromeUtils.generateQI(["nsIStreamListener", "nsIRequestObserver"]),
-        onStartRequest(request) {
+        onStartRequest(/** @type {nsIRequest} */ request) {
           if (!(request instanceof Ci.nsIHttpChannel)) return;
           try {
             if (request.responseStatus === 304 && kept) unchanged = true;
             else if (!request.requestSucceeded) status = request.responseStatus;
-            for (const [name, set] of [
+            for (const [name, set] of /** @type {[string, (value: string) => string][]} */ ([
               ["ETag", (value) => (etag = value)],
               ["Last-Modified", (value) => (modified = value)],
-            ]) {
+            ])) {
               try {
                 set(request.getResponseHeader(name));
               } catch {}
@@ -147,7 +175,12 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
           } catch {}
           if (unchanged || status) request.cancel(Cr.NS_BINDING_ABORTED);
         },
-        onDataAvailable(request, stream, offset, count) {
+        onDataAvailable(
+          /** @type {nsIRequest} */ request,
+          /** @type {nsIInputStream} */ stream,
+          /** @type {number} */ offset,
+          /** @type {number} */ count,
+        ) {
           const chunk = new Uint8Array(lazy.NetUtil.readInputStream(stream, count));
           if (said || unchanged || status) return;
           size += count;
@@ -158,7 +191,7 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
           }
           parts.push(decoder.decode(chunk, { stream: true }));
         },
-        onStopRequest(request, result) {
+        onStopRequest(/** @type {nsIRequest} */ request, /** @type {number} */ result) {
           if (said) return reject(new Said(lazy.L10n.t(said)));
           if (unchanged) return resolve({ unchanged: true });
           if (status)
@@ -187,15 +220,15 @@ export async function anonymousText(url, kept = null, { most = MOST_ADDED_LIST }
  *
  * @param {string} url
  * @param {string} text
- * @param {(url: string, kept: null, options: { most: number }) => Promise<{
- *   text: string }>} [get=anonymousText] what has each of them
+ * @param {(url: string, kept: null, options: { most: number }) =>
+ *   Promise<Fetched>} [get=anonymousText] what has each of them
  * @returns {Promise<{ text: string, includes: number }>}
  * @throws {Said} if they're too big together, or one is a web page
  */
 export async function withIncludes(url, text, get = anonymousText) {
   const base = new URL(url);
   const folder = base.pathname.slice(0, base.pathname.lastIndexOf("/") + 1);
-  const where = (line) => {
+  const where = (/** @type {string} */ line) => {
     const include = INCLUDE.exec(line.trim());
     try {
       const sub = include && new URL(include[1], base);

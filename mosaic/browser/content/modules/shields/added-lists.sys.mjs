@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: lists the user adds, by their address. One fetched and added, or
@@ -9,7 +10,14 @@ import { LISTS, ADDED_LISTS, LISTS_ON, store, secureList, sameAddress } from "./
 
 const { LISTS: CATALOGUE } = ChromeUtils.importESModule("chrome://mosaic/content/modules/ShieldsCatalogue.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
 });
@@ -17,6 +25,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 /**
  * Lists the user adds, a part of ShieldsImpl: its methods, added to
  * ShieldsImpl's own (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- Lists the user adds ----
@@ -28,7 +38,7 @@ export const part = {
    * says why (state: `insecure`). Tried as the next update comes, and at
    * each check for new versions while it's off.
    *
-   * @param {Record<string, object|number>} noted as listsNoted gives it;
+   * @param {Record<string, ListNote|number>} noted as listsNoted gives it;
    *   changed in place
    * @param {boolean} check whether this is a check for new versions
    */

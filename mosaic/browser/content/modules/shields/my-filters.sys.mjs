@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: the user's own filters. As typed in Settings, in little engines of
@@ -11,7 +12,15 @@ import { ruleCount, prepare } from "./list-text.sys.mjs";
 
 const { FiltersEngine } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Sandboxes: "chrome://mosaic/content/modules/Sandboxes.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -24,6 +33,8 @@ const MY_FILTERS = "shieldsFilters"; // (our store's) the user's own filters, as
 /**
  * The user's own filters, a part of ShieldsImpl: its methods, added to
  * ShieldsImpl's own (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- The user's own filters ----
@@ -74,11 +85,12 @@ export const part = {
     if (!engine) return;
     const was = this.mineExcepted?.engine === engine ? this.mineExcepted : null;
     const { networkFilters = [], cosmeticFilters = [] } = this.mine?.getFilters() ?? {};
-    const hides = networkFilters.filter((f) => f.isGenericHide() || f.isSpecificHide());
-    const csp = networkFilters.filter((f) => f.isCSP() && f.isException());
-    const unhides = cosmeticFilters.filter((f) => f.isUnhide());
+    const hides = networkFilters.filter((/** @type {EngineFilter} */ f) => f.isGenericHide() || f.isSpecificHide());
+    const csp = networkFilters.filter((/** @type {EngineFilter} */ f) => f.isCSP() && f.isException());
+    const unhides = cosmeticFilters.filter((/** @type {EngineFilter} */ f) => f.isUnhide());
     if (!was && !hides.length && !csp.length && !unhides.length) return;
-    const ids = (filters) => new Set(filters.map((f) => f.getId()));
+    const ids = (/** @type {EngineFilter[]} */ filters) =>
+      /** @type {Set<number>} */ (new Set(filters.map((f) => f.getId())));
     try {
       engine.hideExceptions.update(hides, was?.hides);
       engine.csp.update(csp, was?.csp);

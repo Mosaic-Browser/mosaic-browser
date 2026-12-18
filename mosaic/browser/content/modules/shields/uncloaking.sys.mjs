@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Shields: CNAME uncloaking. A request the lists let through looked at again by
@@ -10,7 +11,16 @@ import { isLocalHost } from "./common.sys.mjs";
 
 const { Request, parseDomain } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Tor: typeof import("chrome://mosaic/content/modules/Tor.sys.mjs").Tor,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Tor: "chrome://mosaic/content/modules/Tor.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -40,6 +50,8 @@ function hostOf(url) {
 /**
  * CNAME uncloaking, a part of ShieldsImpl: its methods, added to ShieldsImpl's
  * own (../Shields.sys.mjs).
+ *
+ * @satisfies {ThisType<MosaicShields>}
  */
 export const part = {
   // ---- CNAME uncloaking ----
@@ -58,11 +70,12 @@ export const part = {
    * The host of `details`'s request (in container `context`, from page
    * `pageUrl`) if it's looked at again by its canonical name; '' if not.
    *
-   * @param {object} details webRequest's
+   * @param {RequestDetails} details webRequest's
    * @param {number} context userContextId
    * @param {string} [pageUrl] its page's address (pageUrlOf)
    * @returns {string}
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   uncloaking(details, context, pageUrl = this.pageUrlOf(details)) {
     if (!this.uncloakOn || this.proxied) return "";
     if (lazy.Tor.contexts.has(context) || lazy.Tor.ever?.has(context)) return "";
@@ -87,7 +100,7 @@ export const part = {
    * and isn't looked up a second time. Kept so too: a site can't tell by
    * how long a request takes what was looked up for another.
    *
-   * @param {object} details webRequest's
+   * @param {RequestDetails} details webRequest's
    * @param {number} context userContextId
    * @param {string} pageUrl
    * @returns {{ key: string, originAttributes: object }} `key`: what its
@@ -185,7 +198,11 @@ export const part = {
       const timer = lazy.setTimeout(() => resolve(null), CNAME_WAIT);
       const listener = {
         QueryInterface: ChromeUtils.generateQI(["nsIDNSListener"]),
-        onLookupComplete(request, record, status) {
+        onLookupComplete(
+          /** @type {nsICancelable} */ request,
+          /** @type {nsIDNSRecord} */ record,
+          /** @type {number} */ status,
+        ) {
           lazy.clearTimeout(timer);
           if (!Components.isSuccessCode(status)) return resolve(null);
           let name = "";
@@ -228,7 +245,7 @@ export const part = {
    * (`cname`): blocked, if that's another site's and the lists (or the
    * user's filters) say so; else null.
    *
-   * @param {object} details webRequest's
+   * @param {RequestDetails} details webRequest's
    * @param {string} sourceUrl the document the request is from
    * @param {string} cname '' for none
    * @returns {{ cancel?: boolean, redirectUrl?: string }|null} { cancel: true
