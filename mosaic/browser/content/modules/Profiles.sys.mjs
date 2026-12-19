@@ -1003,7 +1003,7 @@ export const Profiles = {
   /**
    * The other profiles running now.
    *
-   * @returns {object[]} each as state() gives one
+   * @returns {{ name: string }[]} each as state() gives one
    */
   runningOthers() {
     return (this.summary?.others ?? []).filter((p) => {

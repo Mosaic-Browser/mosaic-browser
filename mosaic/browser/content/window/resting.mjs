@@ -114,7 +114,7 @@ export const part = {
    * sight and not asleep, but none playing sound, pinned or kept awake, as
    * restTabs has it. (Some can only hibernate: canSleep.)
    *
-   * @returns {object[]} tabs, each with `hiddenAt`
+   * @returns {MosaicTab[]} tabs, each with `hiddenAt`
    */
   tabsToRestForGaming() {
     const shown = new Set(this.geometry.panes.map((p) => p.tabId));

@@ -697,8 +697,11 @@ interface BookmarkEntry {
   root?: boolean;
 }
 
-/** A tab with sound, as the media controls list it (Media.sys.mjs: collect). */
-interface MediaSession {
+/**
+ * A tab with sound, as the media controls list it (Media.sys.mjs: collect).
+ * (Not MediaSession, which is a page's own, and would be added to.)
+ */
+interface MosaicMediaSession {
   key: string;
   /** Its window's (Shell.uid). */
   windowId: number;

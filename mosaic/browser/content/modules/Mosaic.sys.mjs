@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Mosaic Browser in Firefox: what's the same for every window, and what starts
@@ -7,7 +8,46 @@
  * shortcuts, settings, downloads, every window's Shell) is here.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   AboutNewTab: *,
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Home: typeof import("chrome://mosaic/content/modules/Home.sys.mjs").Home,
+ *   Engines: typeof import("chrome://mosaic/content/modules/Engines.sys.mjs").Engines,
+ *   DownloadsList: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").DownloadsList,
+ *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
+ *   Extensions: typeof import("chrome://mosaic/content/modules/Extensions.sys.mjs").Extensions,
+ *   Passwords: typeof import("chrome://mosaic/content/modules/Passwords.sys.mjs").Passwords,
+ *   Settings: typeof import("chrome://mosaic/content/modules/Settings.sys.mjs").Settings,
+ *   Shields: typeof import("resource://mosaic/modules/Shields.sys.mjs").Shields,
+ *   TrackingProtection: typeof import("chrome://mosaic/content/modules/TrackingProtection.sys.mjs").TrackingProtection,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   History: typeof import("chrome://mosaic/content/modules/History.sys.mjs").History,
+ *   Bookmarks: typeof import("chrome://mosaic/content/modules/Bookmarks.sys.mjs").Bookmarks,
+ *   Notes: typeof import("chrome://mosaic/content/modules/Notes.sys.mjs").Notes,
+ *   Media: typeof import("chrome://mosaic/content/modules/Media.sys.mjs").Media,
+ *   Gaming: typeof import("chrome://mosaic/content/modules/Gaming.sys.mjs").Gaming,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
+ *   Tor: typeof import("chrome://mosaic/content/modules/Tor.sys.mjs").Tor,
+ *   Updates: typeof import("chrome://mosaic/content/modules/Updates.sys.mjs").Updates,
+ *   SiteFixes: typeof import("chrome://mosaic/content/modules/SiteFixes.sys.mjs").SiteFixes,
+ *   Drm: typeof import("chrome://mosaic/content/modules/Drm.sys.mjs").Drm,
+ *   Sites: typeof import("chrome://mosaic/content/modules/Sites.sys.mjs").Sites,
+ *   Sessions: typeof import("chrome://mosaic/content/modules/Sessions.sys.mjs").Sessions,
+ *   Profiles: typeof import("chrome://mosaic/content/modules/Profiles.sys.mjs").Profiles,
+ *   PipPlayer: typeof import("chrome://mosaic/content/modules/PipPlayer.sys.mjs").PipPlayer,
+ *   PrintLook: typeof import("chrome://mosaic/content/modules/PrintLook.sys.mjs").PrintLook,
+ *   SessionStore: *,
+ *   setTimeout: typeof setTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
@@ -439,6 +479,7 @@ export const Mosaic = {
     // Until the session the browser starts with is back (a window restored
     // after that, one reopened say, is restored as it was). Firefox says so
     // whether there was one or not.
+    /** @type {(value?: *) => void} */
     let restoredNow;
     this.startupRestored = new Promise((resolve) => (restoredNow = resolve));
     // (Sites to forget with no tab open, from before: forgotten, once the

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Downloads, as the toolbar's button, its menu and the downloads page show
@@ -16,7 +17,29 @@
  * private tab: there it's just a file).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Downloads: *,
+ *   DownloadHistory: *,
+ *   PlacesUtils: *,
+ *   DownloadsCommon: *,
+ *   DownloadIntegration: *,
+ *   DownloadPaths: *,
+ *   AsyncShutdown: *,
+ *   FileUtils: *,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Native: typeof import("chrome://mosaic/content/modules/Native.sys.mjs").Native,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Downloads: "resource://gre/modules/Downloads.sys.mjs",
   DownloadHistory: "resource://gre/modules/DownloadHistory.sys.mjs",
@@ -45,6 +68,7 @@ const HELD_BACK = "Uncommon";
 // PotentiallyUnwanted would be its address on Google's lists for downloads,
 // which a key like ours isn't given (firefox-branding.js), so not for now.
 // Google is never asked about a download.
+/** @type {Record<string, string>} */
 const VERDICT_RISKS = { Insecure: "insecure", Malware: "flagged", PotentiallyUnwanted: "flagged" };
 
 // Types of file that can run code when they're opened, or open something
@@ -107,12 +131,21 @@ export function runsCode(path) {
 }
 
 /**
+ * One of Firefox's downloads (a Download, of its DownloadCore.sys.mjs), with
+ * what's kept on it here (`pbScope`, `pbAskedAt`, `pbRisk`, `pbTorrent`).
+ * (Anything, to the checker: Firefox's types for it aren't among those it
+ * has.)
+ *
+ * @typedef {*} FirefoxDownload
+ */
+
+/**
  * Why a download waits to be kept: a
  * type that can run code, or one of those above not asked for ('type'), or
  * one that came over plain http ('insecure'); null if it needn't.
  * (`activatedAt`: askedAt's.)
  *
- * @param {object} download Firefox's Download
+ * @param {FirefoxDownload} download Firefox's Download
  * @param {number} activatedAt ms
  * @returns {string|null} 'type', 'insecure' or null
  */
@@ -134,7 +167,7 @@ function riskOf(download, activatedAt) {
  * files", for one saved: one Firefox opens itself isn't asked about); or it
  * started soon after a click or key (`activatedAt`).
  *
- * @param {object} download Firefox's Download
+ * @param {FirefoxDownload} download Firefox's Download
  * @param {number} activatedAt ms; askedAt's
  * @returns {boolean}
  */
@@ -158,11 +191,12 @@ function wasAsked(download, activatedAt) {
  * for), 0 if it can't be told (one from an extension's popup, say, which
  * has no MosaicPage).
  *
- * @param {object} download Firefox's Download
+ * @param {FirefoxDownload} download Firefox's Download
  * @returns {Promise<number>}
  */
 async function askedAt(download) {
-  const page = BrowsingContext.get(download.source?.browsingContextId ?? 0)?.top?.currentWindowGlobal;
+  const page = /** @type {CanonicalBrowsingContext} */ (BrowsingContext.get(download.source?.browsingContextId ?? 0))
+    ?.top?.currentWindowGlobal;
   if (!page) return Date.now();
   try {
     return await page.getActor("MosaicPage").sendQuery("MosaicPage:AskedAt");
@@ -174,14 +208,14 @@ async function askedAt(download) {
 /**
  * When a download started (or, for one only in history, ended), in ms.
  *
- * @param {object} d Firefox's Download
+ * @param {FirefoxDownload} d Firefox's Download
  * @returns {number} 0 if neither is known
  */
 const whenOf = (d) => d.startTime?.getTime?.() ?? (Number(d.endTime) || 0);
 /**
  * Its size: what's come so far, or the file's (one only in history).
  *
- * @param {object} d Firefox's Download
+ * @param {FirefoxDownload} d Firefox's Download
  * @returns {number} bytes; 0 if it isn't known
  */
 const sizeOf = (d) => d.totalBytes || d.target?.size || d.currentBytes || 0;
@@ -227,7 +261,7 @@ class DownloadsListImpl {
    * A download's, as it was when it started (kept: its sandbox may have
    * ended since).
    *
-   * @param {object} d Firefox's Download
+   * @param {FirefoxDownload} d Firefox's Download
    * @returns {number} its scope (scopeOf)
    */
   scopeOfDownload(d) {
@@ -245,7 +279,7 @@ class DownloadsListImpl {
     this.ids = new WeakMap(); // download -> id
     this.byId = new Map(); // id -> download
     this.nextId = 1;
-    this.downloads = []; // newest first
+    this.downloads = /** @type {FirefoxDownload[]} */ ([]); // newest first
     this.startedAt = Date.now(); // (what counts as this session's)
     this.changeTimer = null;
     this.holdBack();
@@ -266,7 +300,7 @@ class DownloadsListImpl {
   holdBack() {
     const integration = lazy.DownloadIntegration;
     const firefox = integration.shouldBlockForReputationCheck.bind(integration);
-    integration.shouldBlockForReputationCheck = async (download) => {
+    integration.shouldBlockForReputationCheck = async (/** @type {FirefoxDownload} */ download) => {
       const result = await firefox(download).catch(() => ({
         shouldBlock: false,
         verdict: Ci.nsIApplicationReputationService.VERDICT_SAFE,
@@ -291,7 +325,7 @@ class DownloadsListImpl {
       // (Without the empty file Firefox holds its name with meanwhile, which
       // looks like one that could be run: it's named as it's kept; "keep".)
       if (download.target.partFilePath) {
-        const placeholder = await IOUtils.stat(download.target.path).catch(() => null);
+        const placeholder = await IOUtils.stat(download.target.path).catch(/** @returns {null} */ () => null);
         if (placeholder?.size === 0) await IOUtils.remove(download.target.path).catch(() => {});
       }
       return { shouldBlock: true, verdict: Ci.nsIApplicationReputationService.VERDICT_UNCOMMON }; // (HELD_BACK)
@@ -335,12 +369,14 @@ class DownloadsListImpl {
       // does, if the answer's yes; told, if it's no: Updates.sys.mjs.)
       this.askingToQuit = true;
       this.askToQuit(going, data)
-        .then((quit) => {
-          this.askingToQuit = false;
-          if (!quit) return void Services.obs.notifyObservers(null, "mosaic-quit-declined");
-          confirmed = true;
-          Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | (data === "restart" ? Ci.nsIAppStartup.eRestart : 0));
-        })
+        .then(
+          /** @returns {void} */ (quit) => {
+            this.askingToQuit = false;
+            if (!quit) return void Services.obs.notifyObservers(null, "mosaic-quit-declined");
+            confirmed = true;
+            Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | (data === "restart" ? Ci.nsIAppStartup.eRestart : 0));
+          },
+        )
         .catch((error) => {
           this.askingToQuit = false;
           Services.obs.notifyObservers(null, "mosaic-quit-declined");
@@ -457,7 +493,7 @@ class DownloadsListImpl {
     // PRIVATE_WINDOW's. Firefox takes them off as its last one closes.)
     const privateList = await lazy.Downloads.getList(lazy.Downloads.PRIVATE);
     const view = {
-      onDownloadAdded: (d) => {
+      onDownloadAdded: (/** @type {FirefoxDownload} */ d) => {
         // (Whether it was asked for, as it starts: holdBack.)
         if (!d.stopped) d.pbAskedAt ??= askedAt(d);
         this.scopeOfDownload(d);
@@ -474,7 +510,7 @@ class DownloadsListImpl {
         this.downloads.splice(low, 0, d);
         this.changed();
       },
-      onDownloadChanged: (d) => {
+      onDownloadChanged: (/** @type {FirefoxDownload} */ d) => {
         // (One from a sandbox that ended while it was still coming: off the
         // list now that it's done.)
         if (d.pbForgetWhenDone && d.stopped) {
@@ -500,7 +536,7 @@ class DownloadsListImpl {
         }
         this.changed();
       },
-      onDownloadRemoved: (d) => {
+      onDownloadRemoved: (/** @type {FirefoxDownload} */ d) => {
         const at = this.downloads.indexOf(d);
         if (at >= 0) this.downloads.splice(at, 1);
         this.byId.delete(this.ids.get(d));
@@ -518,7 +554,7 @@ class DownloadsListImpl {
    * handed to the torrents (its data downloaded beside it), and its own row
    * taken off the list and out of history (its file left where it is).
    *
-   * @param {object} d Firefox's Download, finished
+   * @param {FirefoxDownload} d Firefox's Download, finished
    */
   async torrentFile(d) {
     d.pbTorrent = true;
@@ -551,7 +587,7 @@ class DownloadsListImpl {
         },
         "torrent-file",
       )
-      ?.catch?.(() => null);
+      ?.catch?.(/** @returns {null} */ () => null);
     if (answer?.choice !== "start") return;
     const bytes = await IOUtils.read(d.target.path, { maxBytes: 16 * 1024 * 1024 });
     await lazy.Torrents.instance.add({ metainfo: bytes, folder: PathUtils.parent(d.target.path) });
@@ -562,7 +598,7 @@ class DownloadsListImpl {
    * A download's id here ('d1', 'd2'...), given the first time it's asked for:
    * what the windows and the downloads page name it by (`act`).
    *
-   * @param {object} d Firefox's Download
+   * @param {FirefoxDownload} d Firefox's Download
    * @returns {string}
    */
   idOf(d) {
@@ -613,7 +649,7 @@ class DownloadsListImpl {
    * private window's was never in history: what's there of its address is
    * from elsewhere, and stays.)
    *
-   * @param {object} d Firefox's Download
+   * @param {FirefoxDownload} d Firefox's Download
    */
   async forget(d) {
     try {
@@ -632,7 +668,7 @@ class DownloadsListImpl {
    * never in it). One held back and never kept: its file goes with it, as
    * at quit.
    *
-   * @param {object} d Firefox's Download
+   * @param {FirefoxDownload} d Firefox's Download
    */
   async drop(d) {
     try {
@@ -663,7 +699,7 @@ class DownloadsListImpl {
    * 'cancelled', 'interrupted' or 'blocked'; and whether it waits to be
    * kept (dangerous).
    *
-   * @param {object} d Firefox's Download
+   * @param {FirefoxDownload} d Firefox's Download
    * @returns {string} one held back and waiting to be kept is 'completed'
    */
   stateOf(d) {
@@ -680,7 +716,7 @@ class DownloadsListImpl {
    * Whether a download waits to be kept or thrown away: Firefox held it back,
    * and what came of it is still there.
    *
-   * @param {object} d Firefox's Download
+   * @param {FirefoxDownload} d Firefox's Download
    * @returns {boolean}
    */
   dangerous(d) {
@@ -744,7 +780,7 @@ class DownloadsListImpl {
   async list({ limit = Infinity, query = "", scope = 0 } = {}) {
     await this.ready;
     const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
-    const nameOf = (d) => (d.target?.path ? PathUtils.filename(d.target.path) : "");
+    const nameOf = (/** @type {FirefoxDownload} */ d) => (d.target?.path ? PathUtils.filename(d.target.path) : "");
     const theirs = this.downloads.filter((d) => this.scopeOfDownload(d) === scope);
     const matching = words.length
       ? theirs.filter((d) =>
@@ -798,7 +834,7 @@ class DownloadsListImpl {
    *   'folder' (the downloads folder shown)
    * @param {string} id the download's (list's), or a torrent's ("t:" and its
    *   hash): passed on to Torrents
-   * @param {object|null} [shell=null] the window it was chosen in (its Shell):
+   * @param {MosaicShell|null} [shell=null] the window it was chosen in (its Shell):
    *   a file is sent to the Recycle Bin from it
    * @param {object} [options]
    * @param {number} [options.scope=0] for 'clear'
@@ -841,10 +877,14 @@ class DownloadsListImpl {
         // list. One that didn't finish has only partial data: Firefox's.)
         if (!d.succeeded) await lazy.DownloadsCommon.deleteDownloadFiles(d, 2).catch(() => {});
         // (Only ever a file: never a folder its recorded path names now.)
-        else if ((await IOUtils.stat(d.target.path).catch(() => null))?.type === "directory") return undefined;
+        else if ((await IOUtils.stat(d.target.path).catch(/** @returns {null} */ () => null))?.type === "directory")
+          return undefined;
         else if (
           (await IOUtils.exists(d.target.path).catch(() => false)) &&
-          !lazy.Native.recycle(d.target.path, shell?.window ?? Services.wm.getMostRecentWindow("navigator:browser"))
+          !lazy.Native.recycle(
+            d.target.path,
+            shell?.window ?? /** @type {Window} */ (Services.wm.getMostRecentWindow("navigator:browser")),
+          )
         )
           return undefined;
         return this.forget(d);
@@ -881,6 +921,7 @@ class DownloadsListImpl {
   }
 }
 
+/** @type {DownloadsListImpl|null} */
 let instance = null;
 
 /** The way to the one downloads list: `DownloadsList.instance`. */

@@ -1705,7 +1705,7 @@ class TorrentsImpl {
    * error 3). A tracker's warning or error (1, 2) doesn't stop it: in its
    * details.)
    *
-   * @returns {object[]} each as a download's item is (id, name, state,
+   * @returns {ListedDownload[]} each as a download's item is (id, name, state,
    *   progress, received, total, speed...), with `torrent`: { phase, peers,
    *   webseeds, uploaded, upSpeed, eta, problem }
    */

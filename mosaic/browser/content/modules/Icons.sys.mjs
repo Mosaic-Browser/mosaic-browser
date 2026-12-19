@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Site icons for the new tab page's shortcuts, saved splits and suggestions
@@ -22,7 +23,20 @@
  * if any: it isn't asked.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Decoder: typeof import("chrome://mosaic/content/modules/Decoder.sys.mjs").Decoder,
+ *   NetUtil: *,
+ *   PlacesUtils: *,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Decoder: "chrome://mosaic/content/modules/Decoder.sys.mjs",
   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
@@ -115,7 +129,7 @@ export function sizeOf(sizes) {
 export function attr(tag, name) {
   const s = String(tag ?? "");
   const want = String(name).toLowerCase();
-  const space = (c) => c === " " || c === "\t" || c === "\n" || c === "\r" || c === "\f";
+  const space = (/** @type {string} */ c) => c === " " || c === "\t" || c === "\n" || c === "\r" || c === "\f";
   let i = 1;
   while (i < s.length && !space(s[i]) && s[i] !== ">") i++; // (past the tag's name)
   while (i < s.length && s[i] !== ">") {
@@ -231,6 +245,11 @@ function addressesOf(host) {
   return new Promise((resolve) => {
     const listener = {
       QueryInterface: ChromeUtils.generateQI(["nsIDNSListener"]),
+      /**
+       * @param {nsICancelable} request
+       * @param {nsIDNSAddrRecord} record an address record, once asked to be one
+       * @param {nsresult} status
+       */
       onLookupComplete(request, record, status) {
         const addresses = [];
         if (Components.isSuccessCode(status)) {
@@ -297,6 +316,13 @@ async function refused(url, site) {
 }
 
 /**
+ * What fetchBytes answers: what came, or why nothing did.
+ *
+ * @typedef {{ bytes?: Uint8Array, url?: string, type?: string, failed?:
+ *   string, status?: number }} Fetched
+ */
+
+/**
  * A fetch for `site` (its icons; or a background picture: Home) with
  * nothing of the user's (no cookies, no referrer), given up after `timeout`
  * ms: its body (up to `max` bytes; with `partial`, its first `max` bytes if
@@ -315,13 +341,13 @@ async function refused(url, site) {
  * @param {number} [options.timeout=FETCH_TIMEOUT] ms
  * @param {boolean} [options.store=true] false: neither taken from Firefox's
  *   cache nor kept in it (a private tab's media artwork: Media.sys.mjs)
- * @returns {Promise<{ bytes: Uint8Array, url: string, type: string }|{ failed:
- *   string, status?: number }>} `type`: its content type, lowercase, without
+ * @returns {Promise<Fetched>} `type`: its content type, lowercase, without
  *   parameters ('' if not said)
  */
 export async function fetchBytes(url, max, site, { partial = false, timeout = FETCH_TIMEOUT, store = true } = {}) {
   const no = await refused(url, site);
   if (no) return { failed: no };
+  /** @type {string|null} */
   let failed = null;
   let answered = 0; // (its HTTP status, if it failed)
   // (What mayFetch found out on the internet may be this computer's or its
@@ -331,7 +357,7 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
   // it connects (local network access) refuses one that ends up here,
   // before anything's sent. No one's principal asks for it: the browser's
   // own would be let through.)
-  const marked = (request) => {
+  const marked = (/** @type {nsIChannel} */ request) => {
     request.loadInfo.parentIpAddressSpace =
       URL.parse(request.URI.spec)?.hostname === URL.parse(site)?.hostname
         ? Ci.nsILoadInfo.Unknown
@@ -347,12 +373,19 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
   );
   channel.loadFlags |= Ci.nsIRequest.LOAD_ANONYMOUS;
   if (!store) channel.loadFlags |= Ci.nsIRequest.INHIBIT_CACHING | Ci.nsIRequest.LOAD_BYPASS_CACHE;
-  channel.notificationCallbacks = {
+  channel.notificationCallbacks = /** @type {nsIInterfaceRequestor & nsIChannelEventSink} */ ({
     QueryInterface: ChromeUtils.generateQI(["nsIInterfaceRequestor", "nsIChannelEventSink"]),
+    /** @param {nsID} iid */
     getInterface(iid) {
       if (iid.equals(Ci.nsIChannelEventSink)) return this;
       throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
     },
+    /**
+     * @param {nsIChannel} from
+     * @param {nsIChannel} to
+     * @param {number} flags
+     * @param {nsIAsyncVerifyRedirectCallback} callback
+     */
     asyncOnChannelRedirect(from, to, flags, callback) {
       refused(to.URI.spec, site).then((why) => {
         if (why) failed = why;
@@ -360,19 +393,21 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
         callback.onRedirectVerifyCallback(why ? Cr.NS_ERROR_ABORT : Cr.NS_OK);
       });
     },
-  };
+  });
   const timer = lazy.setTimeout(() => {
     failed ??= "slow";
     channel.cancel(Cr.NS_BINDING_ABORTED);
   }, timeout);
   try {
     return await new Promise((resolve) => {
+      /** @type {Uint8Array[]} */
       const chunks = [];
       let size = 0;
       let type = "";
       let cut = false; // (`partial`: the rest not read)
       channel.asyncOpen({
         QueryInterface: ChromeUtils.generateQI(["nsIStreamListener", "nsIRequestObserver"]),
+        /** @param {nsIRequest} request */
         onStartRequest(request) {
           try {
             const http = request.QueryInterface(Ci.nsIHttpChannel);
@@ -389,6 +424,12 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
           } catch {}
           return undefined;
         },
+        /**
+         * @param {nsIRequest} request
+         * @param {nsIInputStream} stream
+         * @param {number} offset
+         * @param {number} count
+         */
         onDataAvailable(request, stream, offset, count) {
           const chunk = new Uint8Array(lazy.NetUtil.readInputStream(stream, count));
           if (cut || failed) return;
@@ -404,6 +445,10 @@ export async function fetchBytes(url, max, site, { partial = false, timeout = FE
           } else failed = "big";
           request.cancel(Cr.NS_BINDING_ABORTED);
         },
+        /**
+         * @param {nsIRequest} request
+         * @param {nsresult} status
+         */
         onStopRequest(request, status) {
           if (!cut && (failed || !Components.isSuccessCode(status) || !size))
             return resolve({ failed: failed ?? "failed", status: answered });
@@ -478,6 +523,7 @@ async function manifestIcons(url, site) {
   const got = await fetchText(url, MAX_MANIFEST_BYTES, /json|manifest/, site);
   if (!got) return [];
   const manifest = JSON.parse(got.text);
+  /** @type {*[]} */
   const icons = Array.isArray(manifest?.icons) ? manifest.icons : [];
   return icons
     .filter((i) => typeof i?.src === "string" && !/svg/i.test(String(i.type ?? "")) && !/\.svg(\?|$)/i.test(i.src))
@@ -494,11 +540,10 @@ async function manifestIcons(url, site) {
  * @param {string} html the page, or its start
  * @param {string} base the page's address
  * @param {(href: string) => Promise<{ url: string, size: number }[]>}
- *   [readManifest=manifestIcons] what reads the manifest's icons, given its
- *   address
+ *   readManifest what reads the manifest's icons, given its address
  * @returns {Promise<{ url: string, size: number }[]>} as the page lists them
  */
-export async function pageIcons(html, base, readManifest = manifestIcons) {
+export async function pageIcons(html, base, readManifest) {
   const end = html.search(/<\/head>/i);
   const head = end > 0 ? html.slice(0, end) : html;
   const found = [];
@@ -510,7 +555,7 @@ export async function pageIcons(html, base, readManifest = manifestIcons) {
     if (rel.includes("manifest")) {
       if (manifest) continue;
       manifest = true;
-      found.push(...(await readManifest(href).catch(() => [])));
+      found.push(...(await readManifest(href).catch(/** @returns {{ url: string, size: number }[]} */ () => [])));
     } else if (rel.includes("apple-touch-icon") || rel.includes("apple-touch-icon-precomposed")) {
       found.push({ url: href, size: sizeOf(attr(tag, "sizes")) || 180 });
     } else if (rel.includes("icon") && !/svg/i.test(attr(tag, "type")) && !/\.svg(\?|$)/i.test(href)) {
@@ -616,7 +661,7 @@ class IconsImpl {
     if (this.fetching.has(site)) return this.fetching.get(site);
     const generation = this.generation;
     const task = this.find(site)
-      .catch(() => null)
+      .catch(/** @returns {null} */ () => null)
       .then((icon) => {
         if (generation !== this.generation) return null;
         this.fetching.delete(site);
@@ -668,8 +713,10 @@ class IconsImpl {
       small = null;
     }
     // The site's own: the best it offers, tried in turn.
-    for (const candidate of await this.offered(site).catch(() => [])) {
-      const icon = await fetchIcon(candidate.url, site).catch(() => null);
+    for (const candidate of await this.offered(site).catch(
+      /** @returns {{ url: string, size: number }[]} */ () => [],
+    )) {
+      const icon = await fetchIcon(candidate.url, site).catch(/** @returns {null} */ () => null);
       if (!icon) continue;
       if ((icon.width ?? candidate.size) < LARGE) {
         small ??= icon;
@@ -680,7 +727,7 @@ class IconsImpl {
     }
     const made = small && (await safe(small));
     if (made) return made;
-    const favicon = await fetchIcon(`${site}/favicon.ico`, site).catch(() => null);
+    const favicon = await fetchIcon(`${site}/favicon.ico`, site).catch(/** @returns {null} */ () => null);
     return (favicon && (await safe(favicon))) || (svg && (await safe(svg))) || null;
   }
 
@@ -695,7 +742,9 @@ class IconsImpl {
   async offered(site) {
     if (lazy.SafeBrowsing.instance.check(`${site}/`)) return [];
     const found = [];
-    const page = await fetchText(`${site}/`, MAX_PAGE_BYTES, /^text\/html/, site, { partial: true }).catch(() => null);
+    const page = await fetchText(`${site}/`, MAX_PAGE_BYTES, /^text\/html/, site, { partial: true }).catch(
+      /** @returns {null} */ () => null,
+    );
     if (page) found.push(...(await pageIcons(page.text, page.url, (href) => manifestIcons(href, site))));
     found.push({ url: `${site}/apple-touch-icon.png`, size: 180 });
     const seen = new Set();
@@ -706,6 +755,7 @@ class IconsImpl {
   }
 }
 
+/** @type {IconsImpl|null} */
 let instance = null;
 
 /** The way to the sites' icons: `Icons.instance`. */

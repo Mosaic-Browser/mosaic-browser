@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The new tab page's own data: website shortcuts, splits saved from a tab's
@@ -6,7 +7,25 @@
  * every new tab page that's open is told whenever it changes.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Icons: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").Icons,
+ *   Decoder: typeof import("chrome://mosaic/content/modules/Decoder.sys.mjs").Decoder,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ *   keyLabel: typeof import("chrome://mosaic/content/modules/core/commands.sys.mjs").keyLabel,
+ *   PlacesUtils: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Icons: "chrome://mosaic/content/modules/Icons.sys.mjs",
@@ -109,6 +128,11 @@ function webUrl(input) {
  */
 export function readTree(raw) {
   const seen = new Set();
+  /**
+   * @param {*} node
+   * @param {number} depth
+   * @returns {import("chrome://mosaic/content/modules/core/layout.sys.mjs").TemplateSplit|number|null}
+   */
   const walk = (node, depth) => {
     if (depth > MAX_ZONES) return null;
     if (Number.isInteger(node)) {
@@ -138,14 +162,14 @@ export function readTree(raw) {
  *
  * @param {*} raw as they were read: an array, one pane for each zone
  * @param {number} zones how many the layout has
- * @param {object[]} [old=[]]
+ * @param {SessionPane[]} [old=[]]
  * @returns {SessionPane[]|null} null if
  *   it isn't one pane for each zone; a tab: { url, title, sandbox, private, tor }
  */
 export function readPanes(raw, zones, old = []) {
   if (!Array.isArray(raw) || raw.length !== zones) return null;
   return raw.map((pane, zone) => {
-    const tabs = (Array.isArray(pane?.tabs) ? pane.tabs : []).slice(0, MAX_TABS_PER_PANE).map((t) => {
+    const tabs = (Array.isArray(pane?.tabs) ? pane.tabs : []).slice(0, MAX_TABS_PER_PANE).map((/** @type {*} */ t) => {
       const sandbox = sandboxOf(t?.sandbox);
       const tor = Boolean(sandbox && t?.tor === true);
       return {
@@ -180,7 +204,7 @@ const sandboxOf = (raw) => {
  * tab with Tor's (fetched from here, not through Tor, it would ask that
  * site for its icon from the user's own address, every new tab page).
  *
- * @param {object} split a saved split, as `splits` reads it
+ * @param {SavedSplit} split a saved split, as `splits` reads it
  * @returns {string[]} not a new tab page's (it has no address)
  */
 const shownUrls = (split) =>
@@ -192,7 +216,7 @@ const shownUrls = (split) =>
 /**
  * "GitHub + YouTube", "GitHub + 2 more" (newtab.ftl).
  *
- * @param {object[]} panes as readPanes gives them
+ * @param {SessionPane[]} panes as readPanes gives them
  * @returns {string} in the interface's language
  */
 function nameFor(panes) {
@@ -226,6 +250,7 @@ const LINK_TIMEOUT = 20_000; // ms to fetch a picture from a link
 // What's made of a picture: at most 3840 px across and down; one of more
 // than so many pixels isn't decoded.
 const PICTURE = { box: 3840, maxPixels: 8192 * 8192, maxBytes: KEEP_BYTES };
+/** @type {Record<string, string>} */
 const TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -267,7 +292,7 @@ class Background {
   /**
    * `store`: where its settings are kept.
    *
-   * @param {object} store our store (Store.instance)
+   * @param {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance} store our store (Store.instance)
    */
   constructor(store) {
     this.store = store;
@@ -394,7 +419,7 @@ class Background {
       return { error: lazy.L10n.t("newtab-background-not-link") };
     }
     if (!/^https?:$/.test(url.protocol)) return { error: lazy.L10n.t("newtab-background-not-http") };
-    const unsafe = (address) => Boolean(lazy.SafeBrowsing.instance.check(address));
+    const unsafe = (/** @type {string} */ address) => Boolean(lazy.SafeBrowsing.instance.check(address));
     if (unsafe(url.href)) return { error: lazy.L10n.t("newtab-background-link-unsafe") };
     let got;
     try {
@@ -571,7 +596,7 @@ class HomeImpl {
        ORDER BY frecency DESC LIMIT :limit`,
       { limit },
     );
-    return rows.map((row) => row.getResultByName("url"));
+    return rows.map((/** @type {mozIStorageRow} */ row) => row.getResultByName("url"));
   }
 
   /**
@@ -608,7 +633,7 @@ class HomeImpl {
     // Sites (not single pages) visited most, that aren't shortcuts already.
     const have = new Set(this.shortcuts().map((s) => shownHost(s.url)));
     const suggestions = [];
-    for (const url of await this.topSites(SUGGESTIONS * 10).catch(() => [])) {
+    for (const url of await this.topSites(SUGGESTIONS * 10).catch(/** @returns {string[]} */ () => [])) {
       const host = shownHost(url);
       if (!host || have.has(host)) continue;
       have.add(host);
@@ -618,6 +643,7 @@ class HomeImpl {
     const splits = inSplit ? [] : this.splits();
     // The sites' icons, by address, for those that have one ready.
     const saved = this.savedIcons();
+    /** @type {Record<string, string>} */
     const icons = {};
     for (const url of [...this.shortcuts().map((s) => s.url), ...splits.flatMap(shownUrls)]) {
       const icon = saved.get(originOf(url));
@@ -712,7 +738,7 @@ class HomeImpl {
    * name, url }. With no name, it's called by its site. Nothing if `url` isn't
    * a web address; not added once there are MAX_SHORTCUTS.
    *
-   * @param {object} raw as the page sent it
+   * @param {{ id?: string, name?: string, url?: string }} raw as the page sent it
    */
   saveShortcut(raw) {
     const url = webUrl(raw?.url);
@@ -742,7 +768,7 @@ class HomeImpl {
   /**
    * Undoing a removal: back where it was.
    *
-   * @param {object} raw the shortcut as it was: { id, name, url }
+   * @param {{ id?: string, name?: string, url?: string }} raw the shortcut as it was
    * @param {number} index where it was in the list
    */
   restoreShortcut(raw, index) {
@@ -780,7 +806,7 @@ class HomeImpl {
    * if it wasn't saved: with as many saved as there's room for, none is
    * dropped for it.
    *
-   * @param {object} described { name, tree, panes }
+   * @param {{ name?: string, tree?: *, panes?: * }} described
    * @returns {{ error: string }|null} null: saved
    */
   saveSplit(described) {
@@ -803,8 +829,8 @@ class HomeImpl {
    * Renamed or edited on the new tab page: its name, and the pages in each
    * pane and whether its bar is pinned (its layout stays as it was).
    *
-   * @param {object} raw { id, name, panes }; without `panes`, they stay as they
-   *   were
+   * @param {{ id?: string, name?: string, panes?: * }} raw without `panes`, they
+   *   stay as they were
    */
   updateSplit(raw) {
     const list = [...this.splits()];
@@ -836,8 +862,8 @@ class HomeImpl {
   /**
    * Undoing a removal: back where it was.
    *
-   * @param {object} raw the saved split as it was: { id, name, named, tree,
-   *   panes, savedAt }
+   * @param {{ id?: string, name?: string, named?: boolean, tree?: *, panes?: *,
+   *   savedAt?: number }} raw the saved split as it was
    * @param {number} index where it was in the list
    */
   restoreSplit(raw, index) {
@@ -874,7 +900,7 @@ class HomeImpl {
    * A saved split's name, if it's one it was given (on the new tab page),
    * not the one its pages give it; else null.
    *
-   * @param {object} split as `splits` or `findSplit` gives it
+   * @param {{ name?: string, named?: boolean }} split as `splits` or `findSplit` gives it
    * @returns {string|null}
    */
   splitName(split) {
@@ -883,6 +909,7 @@ class HomeImpl {
   }
 }
 
+/** @type {HomeImpl|null} */
 let instance = null;
 
 /** The way to the new tab page's data: `Home.instance`. */
