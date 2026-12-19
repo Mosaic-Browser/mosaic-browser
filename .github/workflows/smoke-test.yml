@@ -28,6 +28,12 @@
 # GitHub's computer is a server, and the checks were written on a desktop.
 # What's made the same here, each said at its step: Windows' animations on,
 # and a stand-in for the sound device it lacks (npm test's --stand-in-sound).
+# GitHub's computer is also busier than a desktop, and now and then the
+# browser's window stands still on it for seconds. A run started by hand with
+# "freezes" ticked says what the window was doing then (npm test's --freezes),
+# and keeps what the computer itself was doing, second by second
+# (system.csv, in smoke-test-log). Only such a run: Firefox's profiler, which
+# that takes, changes how fast things happen, and some checks mind.
 #
 # What's left as it is: GitHub keeps this folder, and so the test's profile,
 # where every program of the computer may read it, which a developer's own
@@ -43,6 +49,10 @@ on:
         description: "Only these features (file names in scripts/tests/, a|b). Empty: every check."
         required: false
         default: ""
+      freezes:
+        description: "Say what the window was doing where it stood still (slower: some checks may not pass)."
+        type: boolean
+        default: false
   pull_request:
     paths: &paths
       - mosaic/**
@@ -161,6 +171,22 @@ jobs:
             vendor/downloads
           key: ${{ steps.fetched.outputs.cache-primary-key }}
 
+      # GitHub's computer is new each run, and its disk has read little yet:
+      # what's read for the first time comes slowly, seconds for one file.
+      # A minute after it starts, Firefox reads the names out of every font
+      # the computer has, on the window's own thread (gfx.font_loader.delay,
+      # gfxPlatformFontList::LoadFontInfo), and there the window stood still
+      # that long, in whichever check was running: up to 12.9 s. A developer's
+      # computer has read its fonts many times. So they're read once here,
+      # before the test, and so is the library of Windows' own media controls,
+      # which a tab's first sound loads (7.6 s there, once).
+      - name: The fonts, read once before the browser reads them
+        run: |
+          began=$(date +%s)
+          cat "$WINDIR"/Fonts/* > /dev/null 2>&1 || true
+          cat "$WINDIR"/System32/Windows.Media.MediaControl.dll > /dev/null 2>&1 || true
+          echo "$(du -sm "$WINDIR/Fonts" | cut -f1) MB of fonts read in $(( $(date +%s) - began )) s"
+
       # (The computer has no sound device: Firefox's stand-in for one. The
       # browser's own output is kept, for a check that's not ok here and ok
       # on a developer's computer.)
@@ -169,9 +195,24 @@ jobs:
         env:
           MOZ_HEADLESS: 1
           FEATURE: ${{ inputs.feature }}
+          FREEZES: ${{ inputs.freezes }}
         run: |
           mkdir -p artifacts
-          npm run coverage -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
+          # (With "freezes": the computer's own processor, memory and disk,
+          # each second, by Windows' typeperf, till the test's done.)
+          if [ "$FREEZES" = "true" ]; then
+            typeperf '\Processor(_Total)\% Processor Time' '\System\Processor Queue Length' \
+              '\Memory\Available MBytes' '\Memory\Pages Input/sec' \
+              '\PhysicalDisk(_Total)\Avg. Disk Queue Length' '\PhysicalDisk(_Total)\Avg. Disk sec/Read' \
+              '\PhysicalDisk(_Total)\Avg. Disk sec/Write' '\PhysicalDisk(_Total)\Disk Bytes/sec' \
+              '\Process(MsMpEng)\% Processor Time' -si 1 -f CSV -y -o artifacts/system.csv > /dev/null 2>&1 &
+          fi
+          status=0
+          freezes=""
+          if [ "$FREEZES" = "true" ]; then freezes="--freezes"; fi
+          npm run coverage -- --stand-in-sound $freezes --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log || status=$?
+          if [ "$FREEZES" = "true" ]; then taskkill //F //IM typeperf.exe > /dev/null 2>&1 || true; fi
+          exit $status
 
       # (On the run's page, and from a pull request's Checks tab.)
       - name: How it went
@@ -230,6 +271,7 @@ jobs:
           path: |
             artifacts/smoke-test.log
             artifacts/browser.log
+            artifacts/system.csv
             artifacts/coverage/lcov.info
             artifacts/coverage/never-ran.txt
           retention-days: 14
