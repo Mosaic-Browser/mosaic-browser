@@ -403,6 +403,13 @@ interface FirefoxExtension {
   name: string;
   manifest?: { incognito?: string };
   tabManager: { addActiveTabPermission(gtab: FirefoxTab): void };
+  /** Firefox's own word on where it may be: which windows, which sites. */
+  policy: WebExtensionPolicy;
+  baseURI: nsIURI;
+  /** Its manifest's icon nearest `size` px across: its address within it. */
+  getPreferredIcon(size: number): string;
+  /** Its keyboard shortcuts (Firefox's ExtensionShortcuts); none till it's started. */
+  shortcuts?: any;
 }
 
 /** Firefox's object for an extension's button (ext-browserAction.js). */

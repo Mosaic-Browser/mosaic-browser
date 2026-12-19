@@ -600,7 +600,7 @@ export const Mosaic = {
    * with features: its one tab, and a toolbar of its page's: Shell.popup).
    * (Every one has its sandboxed tabs watched: Sandboxes.)
    *
-   * @param {Window} window
+   * @param {MosaicWindow} window
    */
   onWindow(window) {
     lazy.Sandboxes.watch(window);

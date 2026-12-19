@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Extensions (Firefox's add-ons of the "extension" kind), as our windows
@@ -15,7 +16,33 @@
  * windows are), and it's kept out of those it isn't allowed in.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   AddonManager: *,
+ *   AddonManagerPrivate: *,
+ *   ContextualIdentityService: *,
+ *   Decoder: typeof import("chrome://mosaic/content/modules/Decoder.sys.mjs").Decoder,
+ *   ExtensionData: *,
+ *   ExtensionDNR: *,
+ *   ExtensionParent: *,
+ *   ExtensionPermissions: *,
+ *   ExtensionShortcutKeyMap: *,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
+ *   QuarantinedDomains: *,
+ *   ShortcutUtils: *,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   Sites: typeof import("chrome://mosaic/content/modules/Sites.sys.mjs").Sites,
+ *   SessionStore: *,
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   AddonManagerPrivate: "resource://gre/modules/AddonManager.sys.mjs",
@@ -55,7 +82,7 @@ const PAGE_ICON_SIZE = 64; // px, on the extensions page (shown at 32)
  * lets it on them: any extension but Firefox's own built-in ones (which
  * nothing keeps off), those Firefox recommends too (holdToRestricted).
  *
- * @param {object|null} addon AddonManager's
+ * @param {*} addon AddonManager's
  * @returns {boolean}
  */
 const mayRunRestricted = (addon) =>
@@ -64,11 +91,14 @@ const CHANGED_AFTER = 100; // ms: changes that come together (a badge counting u
 const GENERIC_ICON = "chrome://mozapps/skin/extensions/extensionGeneric.svg";
 const ICON_BOX = 64; // px: an icon decoded no larger (safeIcon)
 const ICONS_KEPT = 300; // decoded icons kept, the oldest let go
+/** @type {{ permissions: string[], origins: string[] }} */
 const PRIVATE_BROWSING = { permissions: ["internal:privateBrowsingAllowed"], origins: [] };
 // Automatic updates, as the page says them, and as Firefox has them.
+/** @type {Record<string, string>} */
 const UPDATES = { default: "AUTOUPDATE_DEFAULT", on: "AUTOUPDATE_ENABLE", off: "AUTOUPDATE_DISABLE" };
 // What the commands Firefox gives every extension with a button (or a
 // sidebar) do, where the extension doesn't say (extensions.ftl).
+/** @type {Record<string, string>} */
 const OWN_COMMANDS = {
   _execute_browser_action: "extensions-command-button",
   _execute_action: "extensions-command-button",
@@ -77,6 +107,7 @@ const OWN_COMMANDS = {
 };
 // What each kind of sandbox is called, where an extension isn't allowed
 // (kindOf).
+/** @type {Record<string, string>} */
 const KIND_NAMES = {
   tor: "extensions-kind-tor",
   private: "extensions-kind-private",
@@ -112,7 +143,7 @@ const isPanel = (id) => String(id).endsWith("@panels.mosaic") && lazy.Panels.isO
  * Whether Firefox lets `addon` be changed in the way `mask` names (one of
  * AddonManager's: "PERM_CAN_UNINSTALL", "PERM_CAN_UPGRADE"...).
  *
- * @param {object} addon Firefox's add-on
+ * @param {*} addon Firefox's add-on
  * @param {string} mask
  * @returns {boolean}
  */
@@ -121,13 +152,14 @@ const allowed = (addon, mask) => Boolean(addon.permissions & lazy.AddonManager[m
  * One of Firefox's API objects (`api`, called `name`) with only `kept` of
  * its functions: the rest refuse, and its events tell nothing.
  *
- * @param {object} api
+ * @param {Record<string, *>} api
  * @param {string} name said in what the others refuse with
  * @param {Record<string, Function>} kept the functions it has, each in place of
  *   Firefox's
- * @returns {object}
+ * @returns {Record<string, *>}
  */
 function onlyThese(api, name, kept) {
+  /** @type {Record<string, *>} */
   const only = {};
   for (const [key, value] of Object.entries(api)) {
     if (Object.hasOwn(kept, key)) only[key] = kept[key];
@@ -147,11 +179,12 @@ function onlyThese(api, name, kept) {
  */
 export const Extensions = {
   listeners: new Set(),
-  changedTimer: null,
+  changedTimer: /** @type {number|null} */ (null),
   changes: new Set(), // what's changed since they were last told: "buttons", "addons"
   hooked: new WeakSet(), // Firefox's classes for buttons we've told about our windows
   restricting: new Set(), // the prefs of extensions kept out of sandboxes (restrict)
-  prompted: [], // { browser, id, name, never, at }: extensions Firefox is asking to add (watchPrompts)
+  prompted: /** @type {*[]} */ ([]), // { browser, id, name, never, at }: extensions Firefox is asking to add (watchPrompts)
+  icons: /** @type {Map<string, string>|null} */ (null), // url -> its data: address ("" while it's decoded): safeIcon
   guarded: new Set(), // the parts of guard that are in place
 
   /**
@@ -168,7 +201,7 @@ export const Extensions = {
     // (And what container isolation doesn't keep out, before the extension's
     // listeners are set up, those Firefox primes for a background asleep
     // too: guard.)
-    api.on("startup", (_event, extension) => {
+    api.on("startup", (/** @type {*} */ _event, /** @type {*} */ extension) => {
       this.holdToRestricted(extension);
       this.guard();
       this.restrict();
@@ -178,7 +211,7 @@ export const Extensions = {
     lazy.Sites.watchExtensionsOff();
     for (const policy of WebExtensionPolicy.getActiveExtensions())
       this.holdToRestricted(policy.extension, { running: true });
-    api.on("ready", (_event, extension) => {
+    api.on("ready", (/** @type {*} */ _event, /** @type {*} */ extension) => {
       this.hook(extension);
       this.guard();
       this.restrict();
@@ -194,14 +227,14 @@ export const Extensions = {
     });
     lazy.Sandboxes.onChanged(() => this.restrict());
     this.watchPrompts();
-    const changed = (addon) => addon.type === "extension" && this.changed();
+    const changed = (/** @type {*} */ addon) => addon.type === "extension" && this.changed();
     lazy.AddonManager.addAddonListener({
       onInstalled: changed,
       onEnabled: changed,
       onDisabled: changed,
       onPropertyChanged: changed,
       onOperationCancelled: changed,
-      onUninstalled: (addon) => {
+      onUninstalled: (/** @type {*} */ addon) => {
         if (addon.type !== "extension") return;
         this.pin(addon.id, null);
         this.forgetAccess(addon.id);
@@ -324,7 +357,7 @@ export const Extensions = {
    */
   safeIcon(url) {
     if (!url || /^(chrome|resource):/i.test(url)) return url || GENERIC_ICON;
-    this.icons ??= new Map(); // url -> its data: address ("" while it's decoded)
+    this.icons ??= new Map();
     if (this.icons.has(url)) return this.icons.get(url) || GENERIC_ICON;
     this.icons.set(url, "");
     if (this.icons.size > ICONS_KEPT) this.icons.delete(this.icons.keys().next().value);
@@ -438,9 +471,9 @@ export const Extensions = {
   async installed() {
     const addons = await lazy.AddonManager.getAddonsByTypes(["extension"]);
     return addons
-      .filter((addon) => !addon.hidden)
+      .filter((/** @type {*} */ addon) => !addon.hidden)
       .sort(byName)
-      .map((addon) => this.summary(addon));
+      .map((/** @type {*} */ addon) => this.summary(addon));
   },
 
   /**
@@ -449,7 +482,7 @@ export const Extensions = {
    * can be switched or removed; its button, where pinned; what's wrong
    * with it, if anything.
    *
-   * @param {object} addon Firefox's add-on
+   * @param {*} addon Firefox's add-on
    * @returns {ExtensionSummary}
    */
   summary(addon) {
@@ -479,7 +512,7 @@ export const Extensions = {
    * What's wrong with it, or worth knowing, as the page says it: { level:
    * "error" | "warning" | "info", text }, or null.
    *
-   * @param {object} addon Firefox's add-on
+   * @param {*} addon Firefox's add-on
    * @returns {{ level: string, text: string }|null}
    */
   notice(addon) {
@@ -544,7 +577,7 @@ export const Extensions = {
    * once allowed (`optional`: each { key, type, label, granted }, which the
    * user can allow or not).
    *
-   * @param {object} addon Firefox's add-on
+   * @param {*} addon Firefox's add-on
    * @param {{ origins: string[], permissions: string[], data_collection?:
    *   string[] }} granted what it's been allowed so far
    *   (ExtensionPermissions.get)
@@ -552,6 +585,7 @@ export const Extensions = {
    *   object[] }} all empty if Firefox can't say them
    */
   permissionsOf(addon, granted) {
+    /** @type {{ origins: string[], permissions: string[], data_collection: string[] }} */
     const empty = { origins: [], permissions: [], data_collection: [] };
     const required = { ...(addon.userPermissions ?? empty) };
     const optional = { ...(addon.optionalPermissions ?? empty) };
@@ -568,7 +602,7 @@ export const Extensions = {
         { buildOptionalOrigins: true },
       );
       const allSites = granted.origins.some((o) => lazy.ExtensionData.isAllSitesPermission(o));
-      const has = (key) =>
+      const has = (/** @type {string} */ key) =>
         granted.permissions.includes(key) ||
         granted.origins.includes(key) ||
         (granted.data_collection ?? []).includes(key);
@@ -608,6 +642,7 @@ export const Extensions = {
   async setPermission(id, key, type, on) {
     const addon = await lazy.AddonManager.getAddonByID(String(id));
     if (!addon) return;
+    /** @type {{ origins: string[], permissions: string[], data_collection?: string[] }} */
     let perms = { origins: [], permissions: [] };
     if (type === "permission") perms.permissions = [String(key)];
     else if (type === "origin") perms.origins = [String(key)];
@@ -661,7 +696,7 @@ export const Extensions = {
    * processes are told of it (its "startup"); one `running` already, told
    * now. (Firefox's own built-in ones, privileged, are never kept off.)
    *
-   * @param {object} extension Firefox's Extension
+   * @param {*} extension Firefox's Extension
    * @param {object} [options]
    * @param {boolean} [options.running=false]
    */
@@ -707,14 +742,15 @@ export const Extensions = {
       : await lazy.AddonManager.getAddonsByTypes(["extension"]);
     const found = await Promise.all(
       addons
-        .filter((addon) => addon && !addon.hidden && allowed(addon, "PERM_CAN_UPGRADE"))
+        .filter((/** @type {*} */ addon) => addon && !addon.hidden && allowed(addon, "PERM_CAN_UPGRADE"))
         .map(
-          (addon) =>
+          (/** @type {*} */ addon) =>
             new Promise((resolve) => {
               addon.findUpdates(
                 {
-                  onUpdateAvailable(_addon, install) {
-                    install.promptHandler = (info) => lazy.AddonManagerPrivate.updatePromptHandler(info);
+                  onUpdateAvailable(/** @type {*} */ _addon, /** @type {*} */ install) {
+                    install.promptHandler = (/** @type {*} */ info) =>
+                      lazy.AddonManagerPrivate.updatePromptHandler(info);
                     Promise.resolve(install.install()).catch(() => {}); // (turned down: it stays as it is)
                     resolve(true);
                   },
@@ -750,7 +786,7 @@ export const Extensions = {
         id: extension.id,
         name: extension.name,
         icon: this.icon(extension),
-        commands: commands.map((command) => ({
+        commands: commands.map((/** @type {*} */ command) => ({
           name: command.name,
           description: String(
             command.description ||
@@ -779,7 +815,7 @@ export const Extensions = {
   async setShortcut(window, id, name, shortcut) {
     const extension = this.get(id);
     if (!extension?.shortcuts) return lazy.L10n.t("extensions-shortcut-not-running");
-    const command = (await extension.shortcuts.allCommands()).find((c) => c.name === name);
+    const command = (await extension.shortcuts.allCommands()).find((/** @type {*} */ c) => c.name === name);
     if (!command) return lazy.L10n.t("extensions-shortcut-no-command");
     if (shortcut === null) {
       await extension.shortcuts.resetCommand(name);
@@ -904,7 +940,8 @@ export const Extensions = {
    * none, yes.
    *
    * @param {string} id
-   * @param {object|null} sandbox its `tor` and `private` say which kind it is
+   * @param {{ tor?: boolean, private?: boolean }|null} sandbox its `tor` and
+   *   `private` say which kind it is
    * @returns {boolean}
    */
   allows(id, sandbox) {
@@ -971,7 +1008,7 @@ export const Extensions = {
    * user's choice of where it runs goes.
    */
   watchPrompts() {
-    Services.obs.addObserver((subject) => {
+    Services.obs.addObserver((/** @type {*} */ subject) => {
       const { target, info } = subject?.wrappedJSObject ?? {};
       if (!info?.addon || (info.type && info.type !== "sideload")) return;
       const now = Date.now();
@@ -1028,7 +1065,7 @@ export const Extensions = {
       try {
         // (false: Firefox's class for it isn't there yet; tried again as the
         // next extension starts.)
-        if (this[part]() !== false) this.guarded.add(part);
+        if (/** @type {*} */ (this)[part]() !== false) this.guarded.add(part);
       } catch (error) {
         this.guarded.add(part);
         console.error(`Mosaic Browser: ${doing}`, error);
@@ -1041,7 +1078,7 @@ export const Extensions = {
    * `tabId` for (none: the tab in front, as find does): one in a sandbox it
    * mayn't run in. (A tab that isn't there: Firefox's own error says so.)
    *
-   * @param {object} extension Firefox's Extension
+   * @param {*} extension Firefox's Extension
    * @param {number|null} tabId
    * @param {object} [options]
    * @param {boolean} [options.front=false] with no `tabId`, the tab in front is
@@ -1074,19 +1111,19 @@ export const Extensions = {
     if (!Find?.prototype) return false;
     const extensions = this;
     const getAPI = Find.prototype.getAPI;
-    Find.prototype.getAPI = function (context) {
+    Find.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const find = result?.find;
       const extension = this.extension ?? context?.extension;
       const tabIdOf = {
-        find: (args) => args[1]?.tabId,
-        highlightResults: (args) => args[0]?.tabId,
-        removeHighlighting: (args) => args[0],
+        find: (/** @type {*} */ args) => args[1]?.tabId,
+        highlightResults: (/** @type {*} */ args) => args[0]?.tabId,
+        removeHighlighting: (/** @type {*} */ args) => args[0],
       };
       for (const [name, tabId] of Object.entries(tabIdOf)) {
         const asked = find?.[name];
         if (typeof asked !== "function") continue;
-        find[name] = function (...args) {
+        find[name] = function (/** @type {*[]} */ ...args) {
           const id = tabId(args);
           if (extensions.keptFromTab(extension, id, { front: true }))
             return Promise.reject({ message: `Unable to search: ${id ?? ""}`.trim() });
@@ -1117,26 +1154,28 @@ export const Extensions = {
     if (!Tabs?.prototype) return false;
     const extensions = this;
     const getAPI = Tabs.prototype.getAPI;
-    Tabs.prototype.getAPI = function (context) {
+    Tabs.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const tabs = result?.tabs;
       const extension = this.extension ?? context?.extension;
       if (tabs && isPanel(extension?.id)) {
         const open = tabs.create;
         // (Its address, and whether in front: the rest as if not said, null, as Firefox has what isn't.)
-        const plain = (properties) =>
+        const plain = (/** @type {*} */ properties) =>
           Object.fromEntries(
             Object.entries(properties ?? {}).map(([key, value]) => [
               key,
               key === "url" || key === "active" ? value : null,
             ]),
           );
-        result.tabs = onlyThese(tabs, "tabs", { create: (properties) => open.call(tabs, plain(properties)) });
+        result.tabs = onlyThese(tabs, "tabs", {
+          create: (/** @type {*} */ properties) => open.call(tabs, plain(properties)),
+        });
         return result;
       }
       const create = tabs?.create;
       if (typeof create === "function") {
-        tabs.create = function (properties, ...rest) {
+        tabs.create = function (/** @type {*} */ properties, /** @type {*[]} */ ...rest) {
           const opener = properties?.openerTabId;
           if (opener != null && extensions.keptFromTab(extension, opener))
             return Promise.reject({ message: `Invalid tab ID: ${opener}` });
@@ -1145,7 +1184,7 @@ export const Extensions = {
       }
       const update = tabs?.update;
       if (typeof update === "function") {
-        tabs.update = function (tabId, properties, ...rest) {
+        tabs.update = function (/** @type {*} */ tabId, /** @type {*} */ properties, /** @type {*[]} */ ...rest) {
           const opener = (properties ?? tabId)?.openerTabId;
           if (opener != null && extensions.keptFromTab(extension, opener))
             return Promise.reject({ message: `Invalid tab ID: ${opener}` });
@@ -1164,7 +1203,7 @@ export const Extensions = {
       if (typeof event.previousTabId === "number" && extensions.keptFromTab(extension, event.previousTabId))
         event.previousTabId = undefined;
       if (Array.isArray(event.tabIds))
-        event.tabIds = event.tabIds.filter((id) => !extensions.keptFromTab(extension, id));
+        event.tabIds = event.tabIds.filter((/** @type {*} */ id) => !extensions.keptFromTab(extension, id));
       return false;
     });
     return true;
@@ -1185,7 +1224,7 @@ export const Extensions = {
     if (!Windows?.prototype) return false;
     const extensions = this;
     const getAPI = Windows.prototype.getAPI;
-    Windows.prototype.getAPI = function (context) {
+    Windows.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const windows = result?.windows;
       const extension = this.extension ?? context?.extension;
@@ -1195,7 +1234,7 @@ export const Extensions = {
       }
       const create = windows?.create;
       if (typeof create === "function") {
-        windows.create = function (createData, ...rest) {
+        windows.create = function (/** @type {*} */ createData, /** @type {*[]} */ ...rest) {
           const tabId = createData?.tabId;
           if (tabId != null && extensions.keptFromTab(extension, tabId))
             return Promise.reject({ message: `Invalid tab ID: ${tabId}` });
@@ -1217,7 +1256,7 @@ export const Extensions = {
     const { ExtensionDNR } = lazy;
     const before = ExtensionDNR.beforeWebRequestEvent;
     const extensions = this;
-    ExtensionDNR.beforeWebRequestEvent = function (channel, kind) {
+    ExtensionDNR.beforeWebRequestEvent = function (/** @type {*} */ channel, /** @type {*} */ kind) {
       const userContextId = kind === "onBeforeRequest" ? channel?.loadInfo?.originAttributes?.userContextId : 0;
       const hidden = userContextId ? extensions.hideRules(userContextId) : [];
       try {
@@ -1274,7 +1313,7 @@ export const Extensions = {
     const Cookies = api.global?.cookies ?? (api.getModule("cookies") ? api.loadModule("cookies") : null);
     if (!Cookies?.prototype) return false;
     const extensions = this;
-    const keptOut = (extension, storeId) => {
+    const keptOut = (/** @type {*} */ extension, /** @type {*} */ storeId) => {
       if (!storeId || !extension) return false;
       let userContextId = null;
       try {
@@ -1283,14 +1322,14 @@ export const Extensions = {
       return Boolean(userContextId) && !extensions.allowedIn(extension.id, userContextId);
     };
     const getAPI = Cookies.prototype.getAPI;
-    Cookies.prototype.getAPI = function (context) {
+    Cookies.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const cookies = result?.cookies;
       const { extension } = this;
       for (const name of ["get", "getAll", "set", "remove"]) {
         const asked = cookies?.[name];
         if (typeof asked !== "function") continue;
-        cookies[name] = function (details, ...rest) {
+        cookies[name] = function (/** @type {*} */ details, /** @type {*[]} */ ...rest) {
           if (keptOut(extension, details?.storeId))
             return Promise.reject({ message: `Invalid cookie store id: "${details.storeId}"` });
           return asked.call(this, details, ...rest);
@@ -1321,31 +1360,33 @@ export const Extensions = {
    * it's woken for one.
    *
    * @param {Function} Class
-   * @param {(extension: object, event: *) => boolean} hidden `event`: the first
+   * @param {(extension: *, event: *) => boolean} hidden `event`: the first
    *   thing the event tells (it may change it, to tell less)
    */
   guardEvents(Class, hidden) {
     const registrar = Class.prototype.getEventRegistrar;
     if (typeof registrar !== "function") return;
-    Class.prototype.getEventRegistrar = function (event) {
+    Class.prototype.getEventRegistrar = function (/** @type {*} */ event) {
       const register = registrar.call(this, event);
       if (typeof register !== "function") return register;
       const { extension } = this;
-      const guarded = (fire) =>
+      const guarded = (/** @type {*} */ fire) =>
         fire &&
         new Proxy(fire, {
           get(target, key) {
             const value = target[key];
             if (typeof value !== "function") return value;
             if (key !== "async" && key !== "sync" && key !== "raw") return value.bind(target);
-            return (event, ...rest) => (hidden(extension, event) ? undefined : value.call(target, event, ...rest));
+            return (/** @type {*} */ event, /** @type {*[]} */ ...rest) =>
+              hidden(extension, event) ? undefined : value.call(target, event, ...rest);
           },
         });
-      return (options, params) => {
+      return (/** @type {*} */ options, /** @type {*} */ params) => {
         const listener = register({ ...options, fire: guarded(options?.fire) }, params);
         if (typeof listener?.convert === "function") {
           const convert = listener.convert;
-          listener.convert = (fire, ...rest) => convert.call(listener, guarded(fire), ...rest);
+          listener.convert = (/** @type {*} */ fire, /** @type {*[]} */ ...rest) =>
+            convert.call(listener, guarded(fire), ...rest);
         }
         return listener;
       };
@@ -1378,14 +1419,14 @@ export const Extensions = {
     const extensions = this;
     // (By the sandbox it started in, ended since or not; one from before
     // this start, whose kind isn't known, kept out.)
-    const keptOut = (extension, id) => {
+    const keptOut = (/** @type {*} */ extension, /** @type {*} */ id) => {
       const userContextId = map.byId.get(id)?.download?.source?.userContextId;
       if (!userContextId || !extension) return false;
       const sandbox = lazy.Sandboxes.was(userContextId);
       return sandbox ? !extensions.allows(extension.id, sandbox) : lazy.Sandboxes.wasSandbox(userContextId);
     };
     const getAPI = Downloads.prototype.getAPI;
-    Downloads.prototype.getAPI = function (context) {
+    Downloads.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const downloads = result?.downloads;
       const { extension } = this;
@@ -1393,22 +1434,22 @@ export const Extensions = {
       for (const name of ["pause", "resume", "cancel", "removeFile", "open", "show", "getFileIcon"]) {
         const asked = downloads[name];
         if (typeof asked !== "function") continue;
-        downloads[name] = function (id, ...rest) {
+        downloads[name] = function (/** @type {*} */ id, /** @type {*[]} */ ...rest) {
           if (keptOut(extension, id)) return Promise.reject({ message: `Invalid download id ${id}` });
           return asked.call(this, id, ...rest);
         };
       }
       const { search, erase } = downloads;
       if (typeof search === "function") {
-        downloads.search = async function (query) {
+        downloads.search = async function (/** @type {*} */ query) {
           const found = await search.call(this, { ...query, limit: 0 });
-          const shown = found.filter((item) => !keptOut(extension, item?.id));
+          const shown = found.filter((/** @type {*} */ item) => !keptOut(extension, item?.id));
           return query?.limit ? shown.slice(0, query.limit) : shown;
         };
       }
       if (typeof erase === "function") {
         // (Those it may see, one by one: each by its id, with the rest of the query, whose unset terms Firefox needs null.)
-        downloads.erase = async function (query) {
+        downloads.erase = async function (/** @type {*} */ query) {
           const erased = [];
           for (const item of await downloads.search.call(this, query))
             erased.push(...(await erase.call(this, { ...query, id: item.id })));
@@ -1435,15 +1476,15 @@ export const Extensions = {
     if (!Sessions?.prototype) return false;
     const extensions = this;
     const store = lazy.SessionStore;
-    const allowed = (extension, state) =>
+    const allowed = (/** @type {*} */ extension, /** @type {*} */ state) =>
       !state?.userContextId || extensions.allowedIn(extension.id, state.userContextId);
     // Each closed tab's and window's id: whether the extension may see each of its tabs.
-    const closed = (extension) => {
+    const closed = (/** @type {*} */ extension) => {
       const seen = new Map();
       for (const win of store.getClosedWindowData())
         seen.set(
           win.closedId,
-          (win.tabs ?? []).map((tab) => allowed(extension, tab)),
+          (win.tabs ?? []).map((/** @type {*} */ tab) => allowed(extension, tab)),
         );
       for (const window of Services.wm.getEnumerator("navigator:browser")) {
         try {
@@ -1453,19 +1494,19 @@ export const Extensions = {
       }
       return seen;
     };
-    const hidden = (extension, sessionId) => {
+    const hidden = (/** @type {*} */ extension, /** @type {*} */ sessionId) => {
       const tabs = closed(extension).get(parseInt(sessionId, 10));
       return Boolean(tabs?.length) && !tabs.some(Boolean);
     };
     const getAPI = Sessions.prototype.getAPI;
-    Sessions.prototype.getAPI = function (context) {
+    Sessions.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const sessions = result?.sessions;
       const { extension } = this;
       if (!sessions || !extension) return result;
       const { getRecentlyClosed, restore, forgetClosedTab, forgetClosedWindow } = sessions;
       if (typeof getRecentlyClosed === "function") {
-        sessions.getRecentlyClosed = async function (filter) {
+        sessions.getRecentlyClosed = async function (/** @type {*} */ filter) {
           const all = await getRecentlyClosed.call(this, { ...filter, maxResults: null });
           const seen = closed(extension);
           const shown = [];
@@ -1473,7 +1514,7 @@ export const Extensions = {
             const tabs = seen.get(parseInt((item?.tab ?? item?.window)?.sessionId, 10));
             if (tabs?.length && !tabs.some(Boolean)) continue;
             if (tabs && Array.isArray(item.window?.tabs))
-              item.window.tabs = item.window.tabs.filter((_, i) => tabs[i] !== false);
+              item.window.tabs = item.window.tabs.filter((/** @type {*} */ _, /** @type {*} */ i) => tabs[i] !== false);
             shown.push(item);
           }
           return filter?.maxResults ? shown.slice(0, filter.maxResults) : shown;
@@ -1481,7 +1522,7 @@ export const Extensions = {
       }
       if (typeof restore === "function") {
         // (None said, or "": the newest it may see, as if the others weren't there.)
-        sessions.restore = async function (sessionId) {
+        sessions.restore = async function (/** @type {*} */ sessionId) {
           if (!sessionId) {
             const [newest] = await sessions.getRecentlyClosed.call(this, { maxResults: 1 });
             sessionId = (newest?.tab ?? newest?.window)?.sessionId;
@@ -1494,14 +1535,14 @@ export const Extensions = {
         };
       }
       if (typeof forgetClosedTab === "function") {
-        sessions.forgetClosedTab = function (windowId, sessionId) {
+        sessions.forgetClosedTab = function (/** @type {*} */ windowId, /** @type {*} */ sessionId) {
           if (hidden(extension, sessionId))
             return Promise.reject({ message: `Could not find closed tab using sessionId ${sessionId}.` });
           return forgetClosedTab.call(this, windowId, sessionId);
         };
       }
       if (typeof forgetClosedWindow === "function") {
-        sessions.forgetClosedWindow = function (sessionId) {
+        sessions.forgetClosedWindow = function (/** @type {*} */ sessionId) {
           if (hidden(extension, sessionId))
             return Promise.reject({ message: `Could not find closed window using sessionId ${sessionId}.` });
           return forgetClosedWindow.call(this, sessionId);
@@ -1525,7 +1566,7 @@ export const Extensions = {
     const api = lazy.ExtensionParent.apiManager;
     const Identities = this.apiClass("contextualIdentities");
     if (!Identities?.prototype) return false;
-    const ours = (storeId) => {
+    const ours = (/** @type {*} */ storeId) => {
       let userContextId = null;
       try {
         userContextId = api.global.getContainerForCookieStoreId(String(storeId));
@@ -1537,33 +1578,36 @@ export const Extensions = {
       } catch {}
       return lazy.Sandboxes.ours(userContextId, name);
     };
-    const invalid = (storeId) => Promise.reject({ message: `Invalid contextual identity: ${storeId}` });
+    const invalid = (/** @type {*} */ storeId) =>
+      Promise.reject({ message: `Invalid contextual identity: ${storeId}` });
     const getAPI = Identities.prototype.getAPI;
-    Identities.prototype.getAPI = function (context) {
+    Identities.prototype.getAPI = function (/** @type {*} */ context) {
       const result = getAPI.call(this, context);
       const identities = result?.contextualIdentities;
       if (!identities) return result;
       for (const name of ["get", "update", "remove"]) {
         const asked = identities[name];
         if (typeof asked !== "function") continue;
-        identities[name] = function (storeId, ...rest) {
+        identities[name] = function (/** @type {*} */ storeId, /** @type {*[]} */ ...rest) {
           return ours(storeId) ? invalid(storeId) : asked.call(this, storeId, ...rest);
         };
       }
       const { query, move, setSiteAssociation } = identities;
       if (typeof query === "function") {
-        identities.query = async function (details) {
-          return (await query.call(this, details)).filter((identity) => !ours(identity?.cookieStoreId));
+        identities.query = async function (/** @type {*} */ details) {
+          return (await query.call(this, details)).filter(
+            (/** @type {*} */ identity) => !ours(identity?.cookieStoreId),
+          );
         };
       }
       if (typeof move === "function") {
-        identities.move = function (storeIds, ...rest) {
+        identities.move = function (/** @type {*} */ storeIds, /** @type {*[]} */ ...rest) {
           const theirs = (Array.isArray(storeIds) ? storeIds : [storeIds]).find(ours);
           return theirs ? invalid(theirs) : move.call(this, storeIds, ...rest);
         };
       }
       if (typeof setSiteAssociation === "function") {
-        identities.setSiteAssociation = function (details, ...rest) {
+        identities.setSiteAssociation = function (/** @type {*} */ details, /** @type {*[]} */ ...rest) {
           return ours(details?.cookieStoreId)
             ? invalid(details.cookieStoreId)
             : setSiteAssociation.call(this, details, ...rest);
@@ -1591,7 +1635,7 @@ export const Extensions = {
    * share the classes): the popup opens from our window's button for it
    * (pbShell.openExtensionPopupFor), and our windows show the change.
    *
-   * @param {object} extension Firefox's Extension, running
+   * @param {*} extension Firefox's Extension, running
    */
   hook(extension) {
     const browserAction = this.browserAction(extension);
@@ -1600,7 +1644,7 @@ export const Extensions = {
     if (!this.hooked.has(buttons)) {
       this.hooked.add(buttons);
       const openPopup = buttons.openPopup;
-      buttons.openPopup = function (window, withoutUserInteraction = false) {
+      buttons.openPopup = function (/** @type {*} */ window, withoutUserInteraction = false) {
         if (window?.pbShell?.openExtensionPopupFor)
           return window.pbShell.openExtensionPopupFor(this.extension, { withoutUserInteraction });
         return openPopup.call(this, window, withoutUserInteraction);
@@ -1611,7 +1655,7 @@ export const Extensions = {
       this.hooked.add(action);
       const updateOnChange = action.updateOnChange;
       const extensions = this;
-      action.updateOnChange = function (target) {
+      action.updateOnChange = function (/** @type {*} */ target) {
         try {
           return updateOnChange.call(this, target);
         } finally {

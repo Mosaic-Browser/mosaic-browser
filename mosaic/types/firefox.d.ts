@@ -23,6 +23,12 @@ interface WindowGlobalChild {
   getActor(name: "MosaicPage"): import("chrome://mosaic/content/actors/MosaicPageChild.sys.mjs").MosaicPageChild;
 }
 
+// An extension's policy has its Extension, running (Firefox's own class for
+// it, which its types haven't: anything).
+interface WebExtensionPolicy {
+  readonly extension: any;
+}
+
 // A browser window's Shell, which startShell keeps on it (window/shell.mjs).
 interface Window {
   pbShell?: MosaicShell;
@@ -65,6 +71,12 @@ interface CSSStyleDeclaration {
   transition: string;
   visibility: string;
   width: string;
+}
+
+// (It gives back the view it was given, filled: Firefox's types say only "a
+// view", which has no numbers to read.)
+interface Crypto {
+  getRandomValues<T extends ArrayBufferView>(array: T): T;
 }
 
 // (Always bytes of its own, which crypto.subtle asks for: never shared ones.)
