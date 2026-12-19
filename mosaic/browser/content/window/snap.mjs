@@ -39,10 +39,12 @@ export const part = {
     if (!group || group.layout.isSplit || this.paletteOpen || this.snap) return;
     const valid = (Array.isArray(anchors) ? anchors : [])
       .filter((a) => SNAP_ANCHOR_COMMANDS.has(a?.command) && isRect(a.rect))
-      .map((a) => ({
-        command: a.command,
-        rect: { x: a.rect.x, y: a.rect.y, width: a.rect.width, height: a.rect.height },
-      }));
+      .map(
+        /** @returns {SnapAnchor} */ (a) => ({
+          command: a.command,
+          rect: { x: a.rect.x, y: a.rect.y, width: a.rect.width, height: a.rect.height },
+        }),
+      );
     if (valid.length === 0) return;
     // (Opened from the keyboard, it takes the keyboard; opened by resting the
     // pointer on the button, it leaves it where it is, the address bar say.
@@ -59,7 +61,9 @@ export const part = {
     this.snapView.webContents.send("snap:picker", {
       anchors: valid,
       focus: keyboard,
-      layouts: SNAP_LAYOUTS.map((l) => ({ id: l.id, title: l.title, zones: this.previewZones(l.tree) })),
+      layouts: SNAP_LAYOUTS.map(
+        /** @returns {SnapChoice} */ (l) => ({ id: l.id, title: l.title, zones: this.previewZones(l.tree) }),
+      ),
     });
   },
 
@@ -182,20 +186,22 @@ export const part = {
     if (snap?.mode !== "assist" || group?.id !== snap.groupId) return this.closeSnap();
     const zones = this.geometry.panes
       .filter((p) => snap.paneIds.includes(p.id))
-      .map((p) => ({ paneId: p.id, rect: insetRect(p.rect, FRAME) }));
+      .map(/** @returns {SnapZone} */ (p) => ({ paneId: p.id, rect: insetRect(p.rect, FRAME) }));
     const sources = this.stripGroups().filter((g) => g !== group && !g.layout.isSplit);
     if (zones.length === 0 || sources.length === 0) return this.closeSnap();
     const candidates = await Promise.all(
-      sources.map(async (g) => {
-        const tab = this.tabs.get(/** @type {Pane} */ (g.layout.root).active);
-        return {
-          groupId: g.id,
-          title: this.titleOf(tab) || this.displayUrl(tab) || t("prompts-new-tab-title"),
-          url: this.displayUrl(tab),
-          favicon: this.faviconOf(tab),
-          thumbnail: await this.thumbnail(tab),
-        };
-      }),
+      sources.map(
+        /** @returns {Promise<SnapCandidate>} */ async (g) => {
+          const tab = this.tabs.get(/** @type {Pane} */ (g.layout.root).active);
+          return {
+            groupId: g.id,
+            title: this.titleOf(tab) || this.displayUrl(tab) || t("prompts-new-tab-title"),
+            url: this.displayUrl(tab),
+            favicon: this.faviconOf(tab),
+            thumbnail: await this.thumbnail(tab),
+          };
+        },
+      ),
     );
     if (this.snap !== snap) return undefined;
     this.snapView.webContents.send("snap:assist", { zones, candidates });

@@ -791,6 +791,62 @@ interface Suggestions {
   pagesTimer?: number;
 }
 
+/** A tab's sandbox as it's marked and named (ui/sandbox-marks.js): which of its kind it is, its colour, a kept one's name. */
+interface SandboxMark {
+  number: number;
+  color?: string;
+  private?: boolean;
+  tor?: boolean;
+  kept?: boolean;
+  name?: string;
+}
+
+/** One of the palette's list, or of the find list in its place (palette.mjs: queryPalette; find-all.mjs). */
+interface PaletteItem {
+  /** "command", "go", "page"...; "separator" and "zoom"; the find list's "found-tab", "match" and "note". */
+  kind: string;
+  title?: string;
+  hint?: string;
+  /** What choosing it runs, goes to or opens. */
+  value?: string;
+  /** A command's, or a pane bar's button's. */
+  icon?: string;
+  /** The zoom row's: the tab in front's, in percent. */
+  zoom?: number;
+  /** A match's: the words of its line before and after it. */
+  before?: string;
+  after?: string;
+}
+
+/** A split button the snap picker opened from: which, and where it is in the window. */
+interface SnapAnchor {
+  command: string;
+  rect: Rect;
+}
+
+/** A ready-made layout as the snap picker draws it: each of its spaces, in small (snap.mjs: previewZones). */
+interface SnapChoice {
+  id: string;
+  title: string;
+  zones: Rect[];
+}
+
+/** A new space still to fill, and where it is in the window (snap.mjs: sendAssist). */
+interface SnapZone {
+  paneId: string;
+  rect: Rect;
+}
+
+/** A tab offered for a new space. */
+interface SnapCandidate {
+  groupId: string;
+  title: string;
+  url: string;
+  favicon: string | null;
+  /** A picture of its page (a data: address); null: none. */
+  thumbnail: string | null;
+}
+
 /** Snap layouts, while they're open: the picker, or tabs offered for the new panes (snap.mjs). */
 interface OpenSnap {
   mode: "picker" | "assist";

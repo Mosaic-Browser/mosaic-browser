@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A sandbox's mark (modules/Sandboxes.sys.mjs), the same wherever it's
@@ -7,6 +8,7 @@
  */
 const SandboxMarks = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  /** @type {Record<string, { outline: boolean, d: string }>} */
   const ICONS = {
     sandbox: { outline: true, d: 'M8 1.75 13.75 5v6L8 14.25 2.25 11V5zM2.25 5 8 8.25 13.75 5M8 8.25v6' },
     // (Its eyes are holes in it.)
@@ -60,8 +62,7 @@ const SandboxMarks = (() => {
    * What it's called: "Sandbox 2", "Private 1", "Tor 3"; a kept sandbox
    * (`kept`), the name the user gave it.
    *
-   * @param {{ number: number, private?: boolean, tor?: boolean, kept?: boolean,
-   *   name?: string }} sandbox
+   * @param {SandboxMark} sandbox
    * @returns {string}
    */
   const label = (sandbox) =>
@@ -75,8 +76,7 @@ const SandboxMarks = (() => {
    *
    * @param {string} title
    * @param {string|null|undefined} url '' or none: not said
-   * @param {{ number: number, private?: boolean, tor?: boolean
-   *   }|null|undefined} sandbox none: not in one
+   * @param {SandboxMark|null|undefined} sandbox none: not in one
    * @returns {string}
    */
   function tabLabel(title, url, sandbox) {
@@ -94,8 +94,7 @@ const SandboxMarks = (() => {
    * said).
    *
    * @param {HTMLElement} el
-   * @param {{ number: number, color: string, private?: boolean, tor?: boolean
-   *   }} sandbox
+   * @param {SandboxMark} sandbox
    * @param {object} [options={}]
    * @param {HTMLElement} [options.colored=el]
    * @param {boolean} [options.named=false]

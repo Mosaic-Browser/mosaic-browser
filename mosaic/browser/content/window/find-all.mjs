@@ -130,11 +130,11 @@ export const part = {
    *
    * @param {string} text what's typed
    * @param {string} scope "tabs" or "page"
-   * @returns {Promise<{ items: object[], summary: string }|null>} `summary`:
+   * @returns {Promise<{ items: PaletteItem[], summary: string }|null>} `summary`:
    *   how many in all; null: another search has been asked for since
    */
   async queryFindAll(text, scope) {
-    const none = { items: /** @type {object[]} */ ([]), summary: "" };
+    const none = { items: /** @type {PaletteItem[]} */ ([]), summary: "" };
     if (!this.paletteOpen || !this.paletteFind) return none;
     scope = scope === "page" ? "page" : "tabs";
     text = text.slice(0, TEXT_MOST);
