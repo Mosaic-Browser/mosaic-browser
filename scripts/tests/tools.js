@@ -95,6 +95,8 @@ module.exports = [
        const frame = await until(() => [...document.querySelectorAll('browser')].find((b) => b.currentURI?.spec.includes('screenshots-preview') && b.contentDocument?.querySelector('screenshots-preview')?.shadowRoot?.getElementById('download')), 20000).catch(() => null);
        expect(frame, 'no preview');
        const box = frame.closest('.dialogBox');
+       // (Marked as Firefox says the dialog has opened, which is after its page is there: once it's laid out and sized.)
+       await until(() => box?.hasAttribute('pb-screenshot-preview'), 5000).catch(() => {});
        expect(box?.hasAttribute('pb-screenshot-preview') && getComputedStyle(box).borderTopLeftRadius === '0px' && getComputedStyle(box, '::before').backgroundImage.startsWith('radial-gradient'), 'the preview isn’t drawn out of the toolbar: ' + (box && getComputedStyle(box).borderTopLeftRadius));
        const preview = frame.contentDocument.querySelector('screenshots-preview').shadowRoot;
        const part = (id) => frame.contentWindow.getComputedStyle(preview.getElementById(id).shadowRoot.querySelector('[part="button"]'));
