@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Gaming mode: while a game runs, the browser makes way for it.
@@ -45,7 +46,23 @@
  * holding unsaved work.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   Settings: typeof import("chrome://mosaic/content/modules/Settings.sys.mjs").Settings,
+ *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
+ *   Downloads: *,
+ *   setInterval: typeof setInterval,
+ *   setTimeout: typeof setTimeout,
+ *   clearInterval: typeof clearInterval,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
@@ -59,7 +76,19 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const SETTING = "gaming";
-// Each limit 0 for none.
+/**
+ * Gaming mode's settings (DEFAULTS says what each is).
+ *
+ * @typedef {{ auto: boolean, yieldCpu: boolean, efficiency: number, cpuLimit:
+ *   number, ramLimit: number, ramHard: boolean, yieldGpu: boolean, vramLimit:
+ *   number, frameRate: number, downLimit: number, upLimit: number, button:
+ *   boolean, games: string[], left: string[] }} GamingSettings
+ */
+/**
+ * Each limit 0 for none.
+ *
+ * @type {GamingSettings}
+ */
 const DEFAULTS = {
   auto: true, // on by itself, while a program fills the screen in front
   yieldCpu: true,
@@ -78,6 +107,7 @@ const DEFAULTS = {
 };
 const LISTS = ["games", "left"]; // (a program's in one at most)
 const SWITCHES = ["auto", "yieldCpu", "ramHard", "yieldGpu", "button"];
+/** @type {Record<string, number[]>} */
 const CHOICES = {
   efficiency: [0, 1, 2],
   cpuLimit: [0, 5, 10, 15, 20, 25, 30, 40, 50],
@@ -119,44 +149,52 @@ const SOUND_PATH = new Set(["main", "utility", "rdd", "socket"]);
 
 const store = () => lazy.Store.instance;
 
+/** @type {ChromeWorker|null} */
 let worker = null;
 let nextId = 1;
 const waiting = new Map();
 // The session: on (and why: "auto" for a game, "hand"), for which program
 // (and its process), and whether it's making way now (active: on, and the
 // browser not in front).
-const state = { on: false, why: null, program: "", pid: 0, since: 0, active: false };
+const state = { on: false, why: /** @type {string|null} */ (null), program: "", pid: 0, since: 0, active: false };
 let seen = 0; // when the game was last in front
 let oursInFront = false; // the browser's the program in front, as last seen
 let lookAgain = false; // asked to look while a look was going on
-let candidate = null; // a program filling the screen in front, not yet long: { pid, program, since }
+/** @type {{ pid: number, program: string, since: number }|null} */
+let candidate = null; // a program filling the screen in front, not yet long
 let snoozed = 0; // the game's process it was turned off for (not on again for it)
+/** @type {number|null} */
 let timer = null;
 let ticking = false;
 let watchers = 0;
-let last = null; // the last measure: { at, cpu: { pid: ms } }
-let readings = null; // { cpu, ram, gpu, vram, capped, rested }
+/** @type {{ at: number, cpu: Record<number, number> }|null} */
+let last = null; // the last measure (`cpu`: each process's, ms)
+/** @type {GamingReadings|null} */
+let readings = null;
+/** @type {Record<number, number>} */
 let caps = {}; // each process's share of the processor last given (hundredths of a percent)
 let applied = false; // the worker's made the processes yield
 let relieved = new Set(); // "ram", "vram": memory pressure sent, this time it's making way
 let rested = 0; // tabs put to rest, this session
 let restedTabs = new WeakSet(); // those tabs (each counted once)
 let askedToSleep = new WeakSet(); // tabs asked to sleep, this time it's making way (not asked again)
+/** @type {number|undefined} */
 let frameRateWas; // Firefox's default for layout.frame_rate, while ours is set
 let torrentsKey = "";
 const listeners = new Set();
 const downloads = {
   on: false,
-  timer: null,
-  list: null,
+  timer: /** @type {number|null} */ (null),
+  list: /** @type {*} */ (null), // Firefox's list of them all
   last: new Map(),
   budget: 0,
   at: 0,
   paused: new Set(),
   channels: new Set(),
-  observer: null,
+  observer: /** @type {((subject: nsISupports) => void)|null} */ (null),
 };
-let uploads = null; // { queue, observer, kb }
+/** @type {{ queue: nsIInputChannelThrottleQueue, observer: (subject: nsISupports) => void, kb: number }|null} */
+let uploads = null;
 
 /**
  * The worker asked to do `op` (gaming.worker.js), started the first time.
@@ -168,7 +206,7 @@ let uploads = null; // { queue, observer, kb }
 function ask(op, args = {}) {
   if (!worker) {
     worker = new ChromeWorker("chrome://mosaic/content/modules/gaming.worker.js");
-    worker.onmessage = ({ data: { id, result, error } }) => {
+    worker.onmessage = (/** @type {MessageEvent} */ { data: { id, result, error } }) => {
       const pending = waiting.get(id);
       waiting.delete(id);
       if (error) pending?.reject(new Error(error));
@@ -219,7 +257,7 @@ function programName(program) {
  * on for them, any program's that fills its screen. Never the browser's,
  * one of Windows' own, or a program left out.
  *
- * @param {object} s the settings
+ * @param {GamingSettings} s the settings
  * @param {{ program: string, ours: boolean, fullScreen: boolean }|null} win
  * @returns {{ listed: boolean }|null} null: no game
  */
@@ -234,7 +272,7 @@ export function gameInFront(s, win) {
  * Whether it looks for a game by itself: it turns on for full-screen
  * programs, or has games listed; never with no window on a screen.
  *
- * @param {object} s the settings
+ * @param {GamingSettings} s the settings
  * @returns {boolean}
  */
 const detects = (s) => (s.auto || s.games.length > 0) && !headless();
@@ -332,8 +370,9 @@ function quiet() {
  * screen for ON_AFTER (unless it was turned off for that game); while it's on for a game, when that was last in
  * front (full screen or not).
  *
- * @param {object} s the settings
- * @param {{ window: object|null }} front
+ * @param {GamingSettings} s the settings
+ * @param {{ window: { pid: number, program: string, ours: boolean,
+ *   fullScreen: boolean }|null }} front
  */
 function detect(s, front) {
   const win = front.window;
@@ -405,7 +444,7 @@ async function enforce() {
     // (With the processes there are now: one started since the last
     // measure began at the main one's lowered priority, the worker's
     // header has why, and is put right with the rest.)
-    const info = await ChromeUtils.requestProcInfo().catch(() => null);
+    const info = await ChromeUtils.requestProcInfo().catch(/** @returns {null} */ () => null);
     if (state.active)
       applied = true; // (making way again meanwhile: left as they are, for the next time)
     else await ask("restore", { self: info?.pid ?? 0, pids: info?.children.map((c) => c.pid) ?? [] });
@@ -436,7 +475,7 @@ function setFrameRate(rate) {
  * heard less than the others: each window's gamingHeardPids), each its
  * share of the processor, and tabs put to rest over the memory limits.
  *
- * @param {object} s the settings
+ * @param {GamingSettings} s the settings
  */
 async function measure(s) {
   const info = await ChromeUtils.requestProcInfo();
@@ -451,6 +490,7 @@ async function measure(s) {
   const pids = procs.map((p) => p.pid);
   const m = await ask("measure", { pids, gpu: watchers > 0 || (state.active && s.vramLimit > 0) });
   const now = Date.now();
+  /** @type {Record<number, number>} */
   const use = {};
   if (last) {
     const wall = Math.max(1, now - last.at) * m.cores;
@@ -505,8 +545,8 @@ async function measure(s) {
  *
  * @param {number} limit bytes
  * @param {Array<{ pid: number, type: string, heard: boolean }>} procs
- * @param {object} held pid -> the bytes it holds
- * @returns {object} pid -> its share, bytes
+ * @param {Record<number, number>} held pid -> the bytes it holds
+ * @returns {Record<number, number>} pid -> its share, bytes
  */
 export function ramShares(limit, procs, held) {
   const each = Math.min(RAM_FLOOR, limit / (2 * procs.length));
@@ -531,8 +571,8 @@ export function ramShares(limit, procs, held) {
  *
  * @param {number} percent
  * @param {Array<{ pid: number, type: string, heard: boolean }>} procs
- * @param {object} use each process's use, % of the processor
- * @returns {object} pid -> its cap
+ * @param {Record<number, number>} use each process's use, % of the processor
+ * @returns {Record<number, number>} pid -> its cap
  */
 function shares(percent, procs, use) {
   const floor = Math.min(0.5, percent / (4 * procs.length));
@@ -565,13 +605,14 @@ function relieve(kind) {
     Services.obs.notifyObservers(null, "memory-pressure", "heap-minimize");
     return;
   }
+  /** @type {{ shell: MosaicShell, tab: MosaicTab }[]} */
   const candidates = [];
   lazy.Mosaic.forEachShell((shell) => {
     for (const tab of shell.tabsToRestForGaming?.() ?? []) candidates.push({ shell, tab });
   });
   candidates.sort((a, b) => a.tab.hiddenAt - b.tab.hiddenAt);
   let done = 0;
-  const count = (tab) => {
+  const count = (/** @type {MosaicTab} */ tab) => {
     done++;
     if (restedTabs.has(tab)) return;
     restedTabs.add(tab);
@@ -647,7 +688,7 @@ function stopDownloadLimit() {
  * with only what it's told, a fast download ran on well past the speed
  * before it was seen to.)
  *
- * @param {object} d Firefox's Download
+ * @param {*} d Firefox's Download
  * @returns {number} bytes
  */
 function downloaded(d) {
@@ -665,7 +706,7 @@ async function throttleDownloads() {
   if (!downloads.on) return false;
   const limit = Gaming.settings().downLimit * 1024;
   const now = Date.now();
-  const going = (await downloads.list.getAll()).filter((d) => !d.stopped);
+  const going = (await downloads.list.getAll()).filter((/** @type {*} */ d) => !d.stopped);
   let used = 0;
   const bytes = new Map();
   for (const d of going) {
@@ -721,7 +762,7 @@ function startUploadLimit(kb) {
   stopUploadLimit();
   const queue = Cc["@mozilla.org/network/throttlequeue;1"].createInstance(Ci.nsIInputChannelThrottleQueue);
   queue.init(kb * 1024, kb * 1024);
-  const observer = (subject) => {
+  const observer = (/** @type {nsISupports} */ subject) => {
     try {
       subject.QueryInterface(Ci.nsIThrottledInputChannel).throttleQueue = queue;
     } catch {}
@@ -766,11 +807,12 @@ export const Gaming = {
    * Its settings, each what it's been set to, or as it starts if that isn't
    * one it can be.
    *
-   * @returns {{ auto: boolean, button: boolean, cpuLimit: number, ramLimit:
-   *   number, vramLimit: number, [setting: string]: * }} as DEFAULTS
+   * @returns {GamingSettings & Record<string, *>} as DEFAULTS (each by its
+   *   name too)
    */
   settings() {
     const kept = store().getSetting(SETTING, null);
+    /** @type {GamingSettings & Record<string, *>} */
     const s = { ...DEFAULTS, games: [], left: [] };
     if (!kept || typeof kept !== "object") return s;
     for (const key of SWITCHES) if (typeof kept[key] === "boolean") s[key] = kept[key];
@@ -890,7 +932,7 @@ export const Gaming = {
     if (!LISTS.includes(list)) return;
     this.set(
       list,
-      this.settings()[list].filter((p) => p !== String(program ?? "")),
+      this.settings()[list].filter((/** @type {string} */ p) => p !== String(program ?? "")),
     );
   },
 

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Bookmarks, for the sidebar's Bookmarks panel, the address bar's star (and
@@ -9,7 +10,18 @@
  * of their own.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   PlacesUtils: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -17,6 +29,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
+/** @type {PlacesEventType[]} */
 const CHANGES = [
   "bookmark-added",
   "bookmark-removed",
@@ -33,7 +46,7 @@ const TITLE_LENGTH = 300; // characters of a name kept
 /**
  * Firefox's bookmarks (PlacesUtils.bookmarks).
  *
- * @returns {object}
+ * @returns {*}
  */
 const bookmarks = () => lazy.PlacesUtils.bookmarks;
 
@@ -79,7 +92,7 @@ const cleanTitle = (title) =>
  * { guid, kind: 'bookmark' | 'folder' | 'separator', title, url, children,
  * parent, index } (the folder it's in, and where in it).
  *
- * @param {object} node a node of Firefox's tree
+ * @param {*} node a node of Firefox's tree
  * @param {string} parent the guid of the folder it's in
  * @param {number} index
  * @returns {BookmarkEntry}
@@ -92,7 +105,9 @@ function entryOf(node, parent, index) {
       ...place,
       kind: "folder",
       title: node.title || lazy.L10n.t("prompts-bookmarks-untitled-folder"),
-      children: (node.children ?? []).map((child, i) => entryOf(child, node.guid, i)),
+      children: (node.children ?? []).map((/** @type {*} */ child, /** @type {number} */ i) =>
+        entryOf(child, node.guid, i),
+      ),
     };
   }
   return { ...place, kind: "bookmark", title: node.title || "", url: node.uri ?? "" };
@@ -107,7 +122,9 @@ function entryOf(node, parent, index) {
 async function read(guid) {
   try {
     return (
-      (await lazy.PlacesUtils.promiseBookmarksTree(guid))?.children?.map((child, i) => entryOf(child, guid, i)) ?? []
+      (await lazy.PlacesUtils.promiseBookmarksTree(guid))?.children?.map(
+        (/** @type {*} */ child, /** @type {number} */ i) => entryOf(child, guid, i),
+      ) ?? []
     );
   } catch {
     return [];
@@ -204,7 +221,7 @@ export const Bookmarks = {
    */
   async folders() {
     const out = [{ guid: this.root, title: lazy.L10n.t("prompts-bookmarks-root"), depth: 0 }];
-    const walk = (entries, depth) => {
+    const walk = (/** @type {BookmarkEntry[]} */ entries, /** @type {number} */ depth) => {
       for (const entry of entries) {
         if (entry.kind !== "folder") continue;
         out.push({ guid: entry.guid, title: entry.title, depth });
@@ -228,9 +245,10 @@ export const Bookmarks = {
    */
   async forUrl(url) {
     if (!isWeb(url)) return null;
+    /** @type {*} */
     let found = null;
     try {
-      await bookmarks().fetch({ url }, (b) => {
+      await bookmarks().fetch({ url }, (/** @type {*} */ b) => {
         if (!found || b.dateAdded > found.dateAdded) found = b;
       });
     } catch {
@@ -295,6 +313,7 @@ export const Bookmarks = {
    *   into, or (no `parentGuid`) the one it's in
    */
   async update(guid, { title, url, parentGuid, index } = {}) {
+    /** @type {{ guid: string, title?: string, url?: string, parentGuid?: string, index?: number }} */
     const changes = { guid };
     if (title !== undefined) changes.title = cleanTitle(title);
     if (url !== undefined && isWeb(url)) changes.url = url;
@@ -327,9 +346,10 @@ export const Bookmarks = {
    * @param {string} url
    */
   async removeUrl(url) {
+    /** @type {string[]} */
     const guids = [];
     await bookmarks()
-      .fetch({ url }, (b) => guids.push(b.guid))
+      .fetch({ url }, (/** @type {{ guid: string }} */ b) => guids.push(b.guid))
       .catch(() => {});
     if (guids.length) await bookmarks().remove(guids.map((guid) => ({ guid })));
   },
@@ -371,6 +391,7 @@ export const Bookmarks = {
    * @param {() => void} callback
    */
   onChanged(callback) {
+    /** @type {number|null} */
     let timer = null;
     PlacesObservers.addListener(CHANGES, () => {
       lazy.clearTimeout(timer);

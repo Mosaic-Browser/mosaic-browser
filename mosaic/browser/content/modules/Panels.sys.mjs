@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Custom panels: the user's own pages in the sidebar, written in Settings >
@@ -28,7 +29,19 @@
  * panel, never let read pages until the user lets it.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Extension: *,
+ *   ExtensionAddonObserver: *,
+ *   AddonManager: *,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Extension: "resource://gre/modules/Extension.sys.mjs",
   ExtensionAddonObserver: "resource://gre/modules/Extension.sys.mjs",
@@ -215,6 +228,7 @@ function stamp(text) {
  * @returns {{ files: Record<string, string>, hosts: string[] }}
  */
 function pageFiles({ title, html, css, js, pageAccess = false }) {
+  /** @type {Record<string, string>} */
   const files = {};
   const v = stamp(`${html}\n${css}\n${js}\n${pageAccess === true}`);
   let n = 0;
@@ -370,7 +384,7 @@ export const Panels = {
    */
   async stop(id) {
     const stop = (async () => {
-      const extension = running.get(id) ?? (await starting.get(id)?.catch(() => null));
+      const extension = running.get(id) ?? (await starting.get(id)?.catch(/** @returns {null} */ () => null));
       running.delete(id);
       await extension?.shutdown().catch(() => {});
     })();
@@ -448,8 +462,14 @@ export const Panels = {
     const manifestText = JSON.stringify(manifest(id, title, hosts, pageAccess), null, 2);
     const before = await IOUtils.readUTF8(PathUtils.join(dir, "manifest.json")).catch(() => "");
     await IOUtils.makeDirectory(dir, { ignoreExisting: true, createAncestors: true });
-    // (Each written whole or not at all: what the user wrote first, its only
-    // copy; the manifest last, as a page without one is made again.)
+    /**
+     * One of its files written, whole or not at all: what the user wrote
+     * first, its only copy; the manifest last, as a page without one is made
+     * again.
+     *
+     * @param {string} name
+     * @param {string} text
+     */
     const write = (name, text) => {
       const path = PathUtils.join(dir, name);
       return IOUtils.writeUTF8(path, text, { tmpPath: `${path}.tmp` });
@@ -458,7 +478,7 @@ export const Panels = {
     // (Nothing but what's made here: a file put in its folder otherwise, a
     // background script say, would be part of its extension.)
     const ours = new Set(["source.json", "source.json.broken", "manifest.json", ...Object.keys(files)]);
-    for (const path of await IOUtils.getChildren(dir).catch(() => [])) {
+    for (const path of await IOUtils.getChildren(dir).catch(/** @returns {string[]} */ () => [])) {
       if (!ours.has(PathUtils.filename(path))) await IOUtils.remove(path, { recursive: true }).catch(() => {});
     }
     for (const [name, text] of Object.entries(files)) await write(name, text);
@@ -484,7 +504,7 @@ export const Panels = {
    * @param {boolean} [panel.pageAccess]
    * @param {string|null} [panel.template=null] a ready-made one's id, for a new
    *   panel: its code, title and icon, in place of those given
-   * @returns {Promise<{ id: string }|{ error: string }>}
+   * @returns {Promise<{ id?: string, error?: string }>} { id }, or { error }
    */
   async save({ id = null, title, icon, html, css, js, sleep, pageAccess, template = null }) {
     const from = !id && template ? TEMPLATES.find((t) => t.id === template) : null;
@@ -619,8 +639,8 @@ export const Panels = {
    * of the user, if it wants to): { id, title, readsPages } or { error }.
    *
    * @param {string} text
-   * @returns {Promise<{ id: string, title: string, readsPages: boolean }|{
-   *   error: string }>} readsPages: whether the file says it reads pages
+   * @returns {Promise<{ id?: string, title?: string, readsPages?: boolean,
+   *   error?: string }>} readsPages: whether the file says it reads pages
    */
   async importText(text) {
     let file;
@@ -654,8 +674,8 @@ export const Panels = {
    * The file at `path` imported (importText).
    *
    * @param {string} path
-   * @returns {Promise<{ id: string, title: string, readsPages: boolean }|{
-   *   error: string }>}
+   * @returns {Promise<{ id?: string, title?: string, readsPages?: boolean,
+   *   error?: string }>}
    */
   async importFrom(path) {
     try {

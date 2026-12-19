@@ -1,3 +1,4 @@
+// @ts-check
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -48,7 +49,15 @@
  * browser's own token (should it fail to start on some Windows).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (For the checker: Firefox's own, as anything, their
+ * types not being among those it has.)
+ *
+ * @type {{
+ *   ctypes: *,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   ctypes: "resource://gre/modules/ctypes.sys.mjs",
 });
@@ -83,12 +92,20 @@ const ADMINISTRATORS = "S-1-5-32-544";
 const RESTRICTING = ["S-1-1-0", "S-1-5-32-545", "S-1-5-12"]; // Everyone, Users, Restricted
 const LOGON_SESSION = "S-1-5-5-"; // (a logon session's SID starts so)
 
+/**
+ * Windows' functions and structures, as winapi() gives them. (They're
+ * js-ctypes', which the checker has no types for: anything.)
+ *
+ * @typedef {*} WinApi
+ */
+
+/** @type {WinApi|null} */
 let api = null;
 /**
  * Windows' functions and structures used here (advapi32's and kernel32's,
  * through ctypes), declared as they're first needed, once.
  *
- * @returns {object}
+ * @returns {WinApi}
  */
 function winapi() {
   if (api) return api;
@@ -266,7 +283,7 @@ function winapi() {
  * A SID's binary form (freed with LocalFree), from its text.
  *
  * @param {string} text S-1-...
- * @returns {object} a ctypes pointer to it
+ * @returns {*} a ctypes pointer to it
  */
 function sidOf(text) {
   const w = winapi();
@@ -278,7 +295,7 @@ function sidOf(text) {
 /**
  * A SID's text (S-1-...), from its binary form.
  *
- * @param {object} sid a ctypes pointer to it
+ * @param {*} sid a ctypes pointer to it
  * @returns {string}
  */
 function sidText(sid) {
@@ -296,7 +313,7 @@ function sidText(sid) {
  * A security descriptor from SDDL `text`, used (`use(sd)`) and freed.
  *
  * @param {string} text
- * @param {(sd: object) => *} use handed a ctypes pointer to it
+ * @param {(sd: *) => *} use handed a ctypes pointer to it
  * @returns {*} what `use` gave back
  */
 function withDescriptor(text, use) {
@@ -314,9 +331,9 @@ function withDescriptor(text, use) {
 /**
  * What the browser's token says, read into a buffer (`cls`: TOKEN_*).
  *
- * @param {object} token its handle (ctypes)
+ * @param {*} token its handle (ctypes)
  * @param {number} cls
- * @returns {object} a ctypes array of bytes
+ * @returns {*} a ctypes array of bytes
  */
 function tokenInfo(token, cls) {
   const w = winapi();
@@ -686,6 +703,9 @@ export const Confine = {
     return !this.reaches(path, sid);
   },
 
+  // The change before the next one, which waits for it (changed); null: none yet.
+  changing: /** @type {Promise<*>|null} */ (null),
+
   /**
    * A folder's permissions changed in a worker (confine.worker.js: `change`
    * is its message), one at a time: each reads them, adds to them and sets
@@ -700,7 +720,7 @@ export const Confine = {
       const worker = new ChromeWorker("chrome://mosaic/content/modules/confine.worker.js");
       try {
         return await new Promise((resolve) => {
-          worker.onmessage = (e) => resolve(e.data);
+          worker.onmessage = (/** @type {MessageEvent} */ e) => resolve(e.data);
           worker.onerror = (e) => {
             e.preventDefault();
             resolve(String(e.message));
@@ -773,6 +793,7 @@ export const Confine = {
    * @returns {Record<string, string>}
    */
   environment(folder) {
+    /** @type {Record<string, string>} */
     const env = {};
     for (const name of ["SystemRoot", "windir", "SystemDrive", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"]) {
       const value = Services.env.get(name);

@@ -597,11 +597,11 @@ far: the passwords' vault, and what's built on it (`Vault`, `Passwords`,
 address bar's rules, commands, the context menu...); all of a window's code
 (`window/`: the Shell and its parts, from its tabs and menus to the sidebar,
 the address bar and our dialogs); the shields (`Shields`, `shields/`, their
-catalogue and their worker); the pages' actors (`actors/`); and most of the
-modules that stand by themselves (`Store`, `Sessions`, `Sidebar`, `Tor`,
-tracking protection, safe browsing, importing, spell check...). The largest
-haven't joined yet (`Settings`, `Sites`, `Extensions`, `Sandboxes`,
-`Torrents`...). For another to join:
+catalogue and their worker); the pages' actors (`actors/`); and all but six
+of the modules that stand by themselves (`Mosaic`, `Store`, `Sessions`,
+`Sidebar`, `Home`, the downloads list, `Updates`, `Gaming`, `Native`...).
+The six largest haven't joined yet: `Settings`, `Sites`, `Extensions`,
+`Sandboxes`, `Torrents` and `Profiles`. For another to join:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
@@ -635,6 +635,15 @@ haven't joined yet (`Settings`, `Sites`, `Extensions`, `Sandboxes`,
    expression, never part of a `?.` chain (which would no longer stop
    where it did); and a function is typed by a comment over its `const`,
    not by a cast around it.
+9. What's one thing or another (`{ id }`, or `{ error }`) is said as one
+   object with each field optional (`Panels.save`, `Fetched` in
+   `Icons.sys.mjs`): the checker doesn't tell two apart by
+   `if (made.error)`, not being told what may be `null`.
+10. What Firefox has no types for is anything, under a name that says what
+    it is: `@typedef {*} WinApi` (js-ctypes, `Native.sys.mjs`),
+    `FirefoxDownload` (`DownloadsList.sys.mjs`). And a name of ours isn't
+    one a page has already (`MosaicMediaSession`, not `MediaSession`): the
+    two would be taken as one.
 
 | File | What it is |
 |---|---|

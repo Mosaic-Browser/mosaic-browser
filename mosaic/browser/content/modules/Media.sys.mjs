@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Every tab with sound, in every window, for the media controls
@@ -22,7 +23,20 @@
  * stands in, as for a tab whose page gives none.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Decoder: typeof import("chrome://mosaic/content/modules/Decoder.sys.mjs").Decoder,
+ *   fetchBytes: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").fetchBytes,
+ *   sizeOf: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").sizeOf,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   webSite: typeof import("chrome://mosaic/content/modules/core/url.sys.mjs").webSite,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Decoder: "chrome://mosaic/content/modules/Decoder.sys.mjs",
   fetchBytes: "chrome://mosaic/content/modules/Icons.sys.mjs",
@@ -54,18 +68,26 @@ const SOUND = new Set(["soundplaying", "muted"]);
  * least ARTWORK_BOX across, else the largest (one whose size isn't said,
  * last). Firefox's own stand-in (a file of its own) never.
  *
- * @param {object[]} artwork the media session's: { src, sizes, type } each
+ * @param {{ src?: string, sizes?: string, type?: string }[]} artwork the
+ *   media session's
  * @returns {string|null} its address
  */
 export function pickArtwork(artwork) {
   const usable = (Array.isArray(artwork) ? artwork : []).filter((a) => /^https?:\/\//i.test(String(a?.src ?? "")));
-  const rank = (a) => {
+  const rank = (/** @type {{ sizes?: string }} */ a) => {
     const size = lazy.sizeOf(a.sizes);
     if (!size) return 1e6;
     return size >= ARTWORK_BOX ? size - ARTWORK_BOX : 1e5 - size;
   };
   return usable.sort((a, b) => rank(a) - rank(b))[0]?.src ?? null;
 }
+
+/**
+ * A tab with sound: its window's Shell, our tab, and where it is (`site`: a
+ * sidebar site's id, or null).
+ *
+ * @typedef {{ shell: MosaicShell, tab: MosaicTab, site: string|null }} Sounding
+ */
 
 /**
  * The tabs with sound, and what's done with them.
@@ -77,9 +99,9 @@ export const Media = {
   seen: new Map(), // key -> when it was first listed (newest first)
   artwork: new Map(), // address -> data: address, null (none to be had), or a promise
   watchedTabs: new WeakSet(), // Firefox's tabs whose controller's been asked for
-  timer: null,
+  timer: /** @type {number|null} */ (null),
   told: "", // what was last told (as JSON), so the same isn't told again
-  list: [],
+  list: /** @type {MosaicMediaSession[]} */ ([]),
 
   /**
    * `fn()` each time the tabs with sound, or what they show, change.
@@ -97,7 +119,7 @@ export const Media = {
    * muted, and their pages moving to another process or going (once a
    * window).
    *
-   * @param {object} shell the window's Shell
+   * @param {MosaicShell} shell the window's Shell
    */
   watchWindow(shell) {
     const window = shell.window;
@@ -105,8 +127,8 @@ export const Media = {
     this.windows.add(window);
     const container = shell.gBrowser?.tabContainer;
     if (!container) return;
-    container.addEventListener("TabAttrModified", (e) => {
-      if ((e.detail?.changed ?? []).some((name) => SOUND.has(name))) this.changed();
+    container.addEventListener("TabAttrModified", (/** @type {CustomEvent} */ e) => {
+      if ((e.detail?.changed ?? []).some((/** @type {string} */ name) => SOUND.has(name))) this.changed();
     });
     for (const type of TAB_EVENTS) container.addEventListener(type, () => this.changed());
     this.changed();
@@ -128,6 +150,7 @@ export const Media = {
    * The tabs looked at now, and everyone told if what they show changed.
    */
   refresh() {
+    /** @type {MosaicMediaSession[]} */
     let list = [];
     try {
       list = this.collect();
@@ -151,9 +174,10 @@ export const Media = {
    * Each window's tabs (and sidebar sites) with sound: the window's Shell,
    * our tab, and where it is (`site`: a sidebar site's id, or null).
    *
-   * @returns {{ shell: object, tab: object, site: string|null }[]}
+   * @returns {Sounding[]}
    */
   tabs() {
+    /** @type {Sounding[]} */
     const found = [];
     lazy.Mosaic.forEachShell((shell) => {
       if (shell.window.closed || shell.abandoned) return;
@@ -168,10 +192,11 @@ export const Media = {
    * `tab`'s Firefox controller, listened to (once each: a page moved to
    * another process has a new one); null if it has none (asleep, say).
    *
-   * @param {object} tab ours
-   * @returns {object|null}
+   * @param {MosaicTab} tab ours
+   * @returns {MediaController|null}
    */
   controllerOf(tab) {
+    /** @type {MediaController|null} */
     let controller = null;
     try {
       controller = tab.gtab?.linkedBrowser?.browsingContext?.mediaController ?? null;
@@ -187,10 +212,11 @@ export const Media = {
    * What the media controls list, newest first: each tab that has a player
    * Firefox controls, or is playing sound.
    *
-   * @returns {MediaSession[]} `state`:
+   * @returns {MosaicMediaSession[]} `state`:
    *   'playing', 'paused', or 'none' (sound, with no player to control)
    */
   collect() {
+    /** @type {(MosaicMediaSession & { seen: number })[]} */
     const list = [];
     const wanted = new Set();
     const keys = new Set();
@@ -290,7 +316,7 @@ export const Media = {
     })();
     this.artwork.set(source, fetching);
     fetching
-      .catch(() => null)
+      .catch(/** @returns {null} */ () => null)
       .then((url) => {
         if (this.artwork.get(source) !== fetching) return; // (let go of meanwhile)
         this.artwork.set(source, url || null);
@@ -305,7 +331,7 @@ export const Media = {
   /**
    * What the controls list now, as last looked at.
    *
-   * @returns {MediaSession[]} as collect gives them
+   * @returns {MosaicMediaSession[]} as collect gives them
    */
   sessions() {
     return this.list;
@@ -315,7 +341,7 @@ export const Media = {
    * The tab `key` names (as collect gave it), with its window.
    *
    * @param {string} key
-   * @returns {{ shell: object, tab: object, site: string|null }|null}
+   * @returns {Sounding|null}
    */
   find(key) {
     const entry = this.list.find((e) => e.key === key);
@@ -338,7 +364,7 @@ export const Media = {
    * @param {string} key
    * @param {string} action
    * @param {number} [value]
-   * @param {object} [from=null] the Shell whose controls it came from
+   * @param {MosaicShell} [from=null] the Shell whose controls it came from
    * @returns {boolean} whether there was such a tab
    */
   act(key, action, value, from = null) {

@@ -182,8 +182,8 @@ class DecoderImpl {
    * @param {number} options.maxPixels the largest picture (width x height)
    *   that's decoded
    * @param {number} options.maxBytes the largest file of ours that's kept
-   * @returns {Promise<{ bytes: Uint8Array, type: string }|{ failed: string
-   *   }|null>}
+   * @returns {Promise<{ bytes?: Uint8Array, type?: string, failed?: string
+   *   }|null>} { bytes, type }, or { failed }
    */
   async picture(bytes, type, { box, maxPixels, maxBytes }) {
     const got = await this.pixels(bytes, type, { box, maxPixels });

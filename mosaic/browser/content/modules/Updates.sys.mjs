@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Updates: a newer Mosaic Browser, from the project's releases on GitHub
@@ -34,7 +35,23 @@
  * come before the same numbers without: 0.1b < 0.1b2 < 0.1rc < 0.1 < 0.2b.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Settings: typeof import("chrome://mosaic/content/modules/Settings.sys.mjs").Settings,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   Profiles: typeof import("chrome://mosaic/content/modules/Profiles.sys.mjs").Profiles,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   DownloadsList: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").DownloadsList,
+ *   FileUtils: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Settings: "chrome://mosaic/content/modules/Settings.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
@@ -75,7 +92,7 @@ const NOTES_MAX = 20000; // characters of a release's notes kept
  * The browser's store (Store.instance), where when the releases were last
  * looked up is kept.
  *
- * @returns {object}
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
  */
 const store = () => lazy.Store.instance;
 
@@ -83,7 +100,7 @@ const store = () => lazy.Store.instance;
  * Bytes from base64 (standard, padded or not).
  *
  * @param {string} text
- * @returns {Uint8Array} throws if it isn't base64
+ * @returns {Uint8Array<ArrayBuffer>} throws if it isn't base64
  */
 function fromBase64(text) {
   const url = String(text ?? "")
@@ -113,6 +130,23 @@ function parseVersion(text) {
 }
 
 /**
+ * A release, as it's read (Updates.read): its installer (`size`: bytes; 0
+ * if not known), its SHA256SUMS' address and its signature's, and its
+ * installer's checksum, once that's found signed (else `unsigned`).
+ *
+ * @typedef {{ version: string, page: string, installer: { name: string, url:
+ *   string, size: number }|null, sums: string|null, signature: string|null,
+ *   sha256: string|null, unsigned?: boolean }} Release
+ */
+/**
+ * What the settings page shows of the updater (Updates.state).
+ *
+ * @typedef {{ state: string, checkedAt?: number, version?: string|null,
+ *   size?: number, progress?: number, why?: string, release?: Release|null,
+ *   path?: string|null }} UpdateState
+ */
+
+/**
  * The updater, one for the whole browser: where releases are looked up and who
  * must have signed them, the state the settings page shows, and what checks for
  * a newer version, downloads it and installs it.
@@ -122,7 +156,7 @@ export const Updates = {
   // Every release, with its notes: the About section's changelog. (The
   // smoke test points it at its own.)
   CHANGELOG: `https://api.github.com/repos/${REPO}/releases?per_page=100`,
-  changelogKept: null, // { at, list }: the changelog as last looked up
+  changelogKept: /** @type {{ at: number, list: *[] }|null} */ (null), // the changelog as last looked up
   // The keys a release's SHA256SUMS must be signed by (raw Ed25519 public
   // keys, base64): the one releases are signed with, and a spare kept
   // offline, for when that one's lost or leaked (npm run signing-keys, in
@@ -143,8 +177,8 @@ export const Updates = {
   // checkedAt, why, release, path }. `state`: 'unsupported' (why: 'source',
   // 'platform'), 'idle', 'checking', 'latest', 'available', 'downloading',
   // 'ready', 'error' (why: 'offline', 'unsigned', 'unverified', 'download').
-  state: { state: "idle", checkedAt: 0 },
-  timer: null,
+  state: /** @type {UpdateState} */ ({ state: "idle", checkedAt: 0 }),
+  timer: /** @type {number|null} */ (null),
   offered: false, // (a newer version told of in a popup, this launch: offer)
 
   /**
@@ -347,7 +381,7 @@ export const Updates = {
    * Its state changed by `changes`, and the settings page told
    * (Settings.notify).
    *
-   * @param {object} changes the state's fields that change
+   * @param {Partial<UpdateState>} changes the state's fields that change
    */
   set(changes) {
     this.state = { ...this.state, ...changes };
@@ -492,7 +526,7 @@ export const Updates = {
   /**
    * The latest release, as GitHub tells it (read); null if there's none yet.
    *
-   * @returns {Promise<object|null>} what read gives, its sha256 filled in if
+   * @returns {Promise<Release|null>} what read gives, its sha256 filled in if
    *   its SHA256SUMS is signed for its version, or else unsigned: true
    */
   async latest() {
@@ -537,7 +571,7 @@ export const Updates = {
    * signed file says them, the installer's address made from ours (never
    * one the file gives). Null if there's none; one not signed, as such.
    *
-   * @returns {Promise<object|null>} as read gives it (installer.size: 0; sums
+   * @returns {Promise<Release|null>} as read gives it (installer.size: 0; sums
    *   and signature: null), with sha256, or unsigned: true
    */
   async latestFromDownloads() {
@@ -551,6 +585,7 @@ export const Updates = {
     const text = await this.readText(sums, MOST_SUMS);
     const version = this.signedVersion(text);
     if (!version) return null;
+    /** @type {Release} */
     const release = {
       version,
       page: `${this.RELEASES}/tag/v${version}`,
@@ -621,14 +656,14 @@ export const Updates = {
    * found signed) }. Null for a draft or a pre-release, or one whose
    * tag isn't a version of ours.
    *
-   * @param {object} json GitHub's answer, parsed
-   * @returns {{ version: string, page: string, installer: object|null, sums:
-   *   string|null, signature: string|null, sha256: null }|null}
+   * @param {*} json GitHub's answer, parsed
+   * @returns {Release|null}
    */
   read(json) {
     if (!json || json.draft || json.prerelease || !parseVersion(json.tag_name)) return null;
+    /** @type {*[]} */
     const assets = Array.isArray(json.assets) ? json.assets : [];
-    const from = (asset) =>
+    const from = (/** @type {*} */ asset) =>
       typeof asset?.browser_download_url === "string" && this.FROM.test(asset.browser_download_url)
         ? asset.browser_download_url
         : null;
@@ -782,7 +817,7 @@ export const Updates = {
    * @returns {Promise<boolean>}
    */
   async alone(path) {
-    const beside = await IOUtils.getChildren(PathUtils.parent(path)).catch(() => []);
+    const beside = await IOUtils.getChildren(PathUtils.parent(path)).catch(/** @returns {string[]} */ () => []);
     return beside.length === 1 && beside[0] === path;
   },
 

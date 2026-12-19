@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What the browser asks of Windows directly (through js-ctypes):
@@ -24,7 +25,15 @@
  * (and says so: null or false).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (For the checker: Firefox's own, as anything, their
+ * types not being among those it has.)
+ *
+ * @type {{
+ *   ctypes: *,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   ctypes: "resource://gre/modules/ctypes.sys.mjs",
 });
@@ -62,17 +71,25 @@ const FO_DELETE = 3;
 // before deleting for good one too big for the Recycle Bin.
 const FOF_RECYCLE = 0x0004 | 0x0010 | 0x0040 | 0x0400 | 0x4000;
 
+/**
+ * Windows' functions and the types they take, as load() gives them. (They're
+ * js-ctypes', which the checker has no types for: anything.)
+ *
+ * @typedef {*} WinApi
+ */
+
+/** @type {WinApi|null|undefined} */
 let api = undefined;
 
 /**
  * Windows' own word on a session (wtsapi32): left out where it can't be
  * had, the rest still there.
  *
- * @param {object} ctypes js-ctypes
- * @param {object} BOOL its type for a BOOL
- * @param {object} HANDLE for a HANDLE
- * @param {object} DWORD for a DWORD
- * @returns {object} { WTSQuerySessionInformationW, WTSFreeMemory }, or {}
+ * @param {*} ctypes js-ctypes
+ * @param {*} BOOL its type for a BOOL
+ * @param {*} HANDLE for a HANDLE
+ * @param {*} DWORD for a DWORD
+ * @returns {{ WTSQuerySessionInformationW?: Function, WTSFreeMemory?: Function }}
  */
 function sessionApi(ctypes, BOOL, HANDLE, DWORD) {
   try {
@@ -103,7 +120,7 @@ const WTS_SESSION_INFO_EX = 25;
 /**
  * Whether Windows says this session is locked; null if it doesn't say.
  *
- * @param {object} w Windows' functions (load())
+ * @param {WinApi} w Windows' functions (load())
  * @returns {boolean|null}
  */
 function sessionSaysLocked(w) {
@@ -142,7 +159,7 @@ function sessionSaysLocked(w) {
  * Windows' functions and the types they take (js-ctypes), loaded the first time
  * they're asked for. Null elsewhere than Windows, or if they can't be loaded.
  *
- * @returns {object|null}
+ * @returns {WinApi|null}
  */
 function load() {
   if (api !== undefined) return api;
@@ -177,7 +194,7 @@ function load() {
       { hNameMappings: ctypes.voidptr_t },
       { lpszProgressTitle: ctypes.char16_t.ptr },
     ]);
-    const protecting = (name) =>
+    const protecting = (/** @type {string} */ name) =>
       crypt32.declare(
         name,
         ctypes.winapi_abi,
@@ -367,8 +384,8 @@ export const Native = {
       if (!handle) return null;
       const point = new w.POINT();
       if (!w.GetCursorPos(point.address())) return null;
-      const address = (h) => w.ctypes.cast(h, w.ctypes.uintptr_t).value.toString();
-      const cloaked = (h) => {
+      const address = (/** @type {*} */ h) => w.ctypes.cast(h, w.ctypes.uintptr_t).value.toString();
+      const cloaked = (/** @type {*} */ h) => {
         const value = new w.ctypes.uint32_t(0);
         return w.DwmGetWindowAttribute(h, DWMWA_CLOAKED, value.address(), 4) === 0 && value.value !== 0;
       };
@@ -379,7 +396,7 @@ export const Native = {
       const [x, y] = [Number(point.x), Number(point.y)]; // (longs: Int64 objects)
       const rect = new w.RECT();
       const pid = new w.ctypes.uint32_t(0);
-      const ourPopup = (h) =>
+      const ourPopup = (/** @type {*} */ h) =>
         (Number(w.GetWindowLongPtrW(h, GWL_STYLE)) & WS_POPUP) !== 0 &&
         w.GetWindowThreadProcessId(h, pid.address()) !== 0 &&
         pid.value === Services.appinfo.processID;
@@ -745,7 +762,7 @@ function dataProtection(call, bytes, purpose, name = NAME) {
   const w = load();
   if (!w) return null;
   const { ctypes } = w;
-  const blobOf = (data) => {
+  const blobOf = (/** @type {Uint8Array} */ data) => {
     const buffer = ctypes.uint8_t.array(Math.max(data.length, 1))([...data, ...(data.length ? [] : [0])]);
     const blob = new w.DATA_BLOB();
     blob.cbData = data.length;
@@ -817,9 +834,9 @@ function setFlag(window, attribute, on) {
 /**
  * `window`'s own handle in Windows (null if it has none yet).
  *
- * @param {object} w Windows' functions (load())
+ * @param {WinApi} w Windows' functions (load())
  * @param {Window} window
- * @returns {object|null} a ctypes pointer
+ * @returns {*} a ctypes pointer, or null
  */
 function handleOf(w, window) {
   const hwnd = window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle;
