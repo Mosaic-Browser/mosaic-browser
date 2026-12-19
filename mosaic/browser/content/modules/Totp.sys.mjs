@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Two-factor codes: the six-digit (or seven, or eight) codes an
@@ -8,12 +9,20 @@
  * (Kept with its sign-in, in the vault: Passwords.sys.mjs.)
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
 });
 
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+/** @type {Record<string, string>} */
 const ALGORITHMS = { SHA1: "SHA-1", SHA256: "SHA-256", SHA512: "SHA-512" };
 const MIN_KEY_BYTES = 10; // 80 bits, the least a site gives in practice
 const MAX_KEY_BYTES = 128;
@@ -29,7 +38,7 @@ export class SetupError extends Error {}
  * A base32 key's bytes (spaces, dashes and padding ignored; any case).
  *
  * @param {string} text
- * @returns {Uint8Array|null} null if it's empty or isn't base32
+ * @returns {Uint8Array<ArrayBuffer>|null} null if it's empty or isn't base32
  */
 function base32Bytes(text) {
   const clean = String(text)
@@ -67,7 +76,14 @@ export function readSetup(text) {
   if (!given) throw new SetupError(lazy.L10n.t("passwords-setup-empty"));
   if (given.length > MAX_TEXT) throw new SetupError(lazy.L10n.t("passwords-setup-too-long-text"));
   let key = given;
-  const setup = { algorithm: "SHA1", digits: 6, period: 30, issuer: "", account: "" };
+  // (Its key last, once it's read.)
+  const setup = /** @type {ReturnType<typeof readSetup>} */ ({
+    algorithm: "SHA1",
+    digits: 6,
+    period: 30,
+    issuer: "",
+    account: "",
+  });
   if (/^otpauth:/i.test(given)) {
     let url;
     try {

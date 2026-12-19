@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The accent colour of our interface (Settings > General: one of ours,
@@ -10,7 +11,15 @@
  * name, "windows", or a colour picked (#rrggbb).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -19,13 +28,15 @@ ChromeUtils.defineESModuleGetters(lazy, {
 /**
  * Our store, where the choice is kept (Store.sys.mjs).
  *
- * @returns {object} Store.instance
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
+ *   Store.instance
  */
 const store = () => lazy.Store.instance;
 
 // Ours, each its name (its id, in settings.ftl) and [on the light theme, on
 // the dark]: clear on either, the dark's lighter (as the blue that's every
 // page's own).
+/** @type {Record<string, { name: string, light: string, dark: string }>} */
 const PRESETS = {
   blue: { name: "settings-accent-blue", light: "#2f6fde", dark: "#6ea1ff" },
   purple: { name: "settings-accent-purple", light: "#7b4fd6", dark: "#a98bfa" },
@@ -116,7 +127,7 @@ function windowsAccent() {
     () => Services.appShell.hiddenDOMWindow,
   ]) {
     try {
-      const win = get();
+      const win = /** @type {Window|null} */ (/** @type {*} */ (get()));
       const probe = win?.document?.createElementNS("http://www.w3.org/1999/xhtml", "div");
       if (!probe || !win.document.documentElement) continue;
       probe.hidden = true;
@@ -139,7 +150,7 @@ function windowsAccent() {
  * place for our pages.
  */
 export const Accent = {
-  sheet: null, // the stylesheet registered now (its URI), if any
+  sheet: /** @type {nsIURI|null} */ (null), // the stylesheet registered now (its URI), if any
 
   /** As the browser starts: the one chosen, and again whenever it changes. */
   init() {

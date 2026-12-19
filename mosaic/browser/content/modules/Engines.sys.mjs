@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The search engines the address bar searches in (core/url.js: Google,
@@ -14,7 +15,20 @@
  * way, so what's typed goes with nothing that says who's typing it.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Decoder: typeof import("chrome://mosaic/content/modules/Decoder.sys.mjs").Decoder,
+ *   SearchService: *,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Decoder: "chrome://mosaic/content/modules/Decoder.sys.mjs",
@@ -32,12 +46,14 @@ const ICONS = "searchIcons"; // (state) the engines' logos, by id
 const SUGGEST_TIMEOUT = 2500; // ms to wait for an engine's suggestions
 const SUGGEST_BYTES = 64 * 1024; // the most an engine's suggestions may be
 // What each of ours is in Firefox's list (Brave's is added as the user's own).
+/** @type {Record<string, string>} */
 const FIREFOX_NAMES = { google: "Google", bing: "Bing", duckduckgo: "DuckDuckGo", brave: "Brave Search" };
 
 /**
  * Our settings and state (`Store.instance`).
  *
- * @returns {object} the Store's instance
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
+ *   the Store's instance
  */
 const store = () => lazy.Store.instance;
 
@@ -91,7 +107,7 @@ async function anonymousFetch(address, { timeout = 10000, most = ICON_BYTES } = 
   }
 }
 
-let iconsFetching = null;
+let iconsFetching = /** @type {Promise<void>|null} */ (null);
 
 /**
  * The search engines: the one searched in, choosing another, their logos, and

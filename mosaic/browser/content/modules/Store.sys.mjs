@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What Mosaic Browser keeps of its own: its settings and its state (the new tab
@@ -15,7 +16,18 @@
  * page and the windows always show what's so.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   JSONFile: *,
+ *   FileUtils: *,
+ *   NetUtil: *,
+ *   setTimeout: typeof setTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
   FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
@@ -32,11 +44,18 @@ const READ_AGAIN_AFTER = 1000; // ms: a file there that couldn't be opened, read
 const READ_AGAIN_MAX = 60 * 1000;
 
 /**
+ * What the store keeps, and its file says: the settings and the state, each
+ * by its key.
+ *
+ * @typedef {{ settings: Record<string, *>, state: Record<string, *> }} StoreData
+ */
+
+/**
  * `data` as the store keeps it: { settings, state }, each an object ({} where
  * `data` has none).
  *
  * @param {*} data what the file says
- * @returns {{ settings: object, state: object }}
+ * @returns {StoreData}
  */
 const tidy = (data) => ({
   settings: data?.settings && typeof data.settings === "object" ? data.settings : {},
@@ -47,7 +66,7 @@ const tidy = (data) => ({
  * A JSON file at `path`, read at once; throws as it couldn't be.
  *
  * @param {string} path
- * @returns {{ settings: object, state: object }} what it says, tidied (tidy)
+ * @returns {StoreData} what it says, tidied (tidy)
  */
 function readJSON(path) {
   const stream = new FileInputStream(
@@ -98,7 +117,7 @@ class StoreImpl {
    * opened yet: it's then read again shortly (readAgain), and not written over
    * meanwhile.
    *
-   * @type {{ settings: object, state: object }}
+   * @type {StoreData}
    */
   get data() {
     // (Read at once the first time: it's small, and the windows need it as they start.)
@@ -116,7 +135,7 @@ class StoreImpl {
    * can't be opened now (another program has it open: an antivirus, a
    * backup or sync tool).
    *
-   * @returns {{ settings: object, state: object }|null}
+   * @returns {StoreData|null}
    */
   read() {
     const original = new lazy.FileUtils.File(this.file.path);
@@ -145,7 +164,7 @@ class StoreImpl {
    * or empty data in place of a good one. Else {}.
    *
    * @param {nsIFile} original the file itself (mosaic.json)
-   * @returns {{ settings: object, state: object }}
+   * @returns {StoreData}
    */
   restore(original) {
     try {
@@ -182,7 +201,7 @@ class StoreImpl {
       const now = this.file.data;
       let added = false;
       const told = [];
-      for (const kind of ["settings", "state"]) {
+      for (const kind of /** @type {("settings"|"state")[]} */ (["settings", "state"])) {
         added ||= Object.keys(now[kind]).some((key) => !(key in data[kind]));
         for (const [key, value] of Object.entries(data[kind])) {
           if (JSON.stringify(now[kind][key]) === JSON.stringify(value)) continue;
@@ -282,7 +301,7 @@ class StoreImpl {
   }
 }
 
-let instance = null;
+let instance = /** @type {StoreImpl|null} */ (null);
 
 /** Where the rest of the browser has the store from: `instance`. */
 export const Store = {

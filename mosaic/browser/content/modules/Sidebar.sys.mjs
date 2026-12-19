@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The sidebar's settings and its pinned sites, for every window (each
@@ -33,7 +34,19 @@
  * own, hidden, never in the strip; never in the session either (leaveOut).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   shownHost: typeof import("chrome://mosaic/content/modules/core/url.sys.mjs").shownHost,
+ *   SessionStore: *,
+ *   ContextualIdentityService: *,
+ *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   shownHost: "chrome://mosaic/content/modules/core/url.sys.mjs",
@@ -56,7 +69,8 @@ const SESSION_KEY = "pbSidebarSite"; // a site's tab is marked with this (its id
 /**
  * Our store (Store.sys.mjs), where the sidebar's settings and sites are kept.
  *
- * @returns {object} Store.instance
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
+ *   Store.instance
  */
 const store = () => lazy.Store.instance;
 /**
@@ -192,14 +206,17 @@ export const Sidebar = {
     const s = store();
     switch (key) {
       case "side":
-        if (SIDES.includes(value)) s.setSetting("sidebar.side", value);
+        if (SIDES.includes(/** @type {string} */ (value))) s.setSetting("sidebar.side", value);
         return;
       case "width":
         if (Number.isFinite(value))
-          s.setSetting("sidebar.width", Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value))));
+          s.setSetting(
+            "sidebar.width",
+            Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, /** @type {number} */ (value)))),
+          );
         return;
       case "peek":
-        if (PEEKS.includes(value)) s.setSetting("sidebar.peek", value);
+        if (PEEKS.includes(/** @type {string} */ (value))) s.setSetting("sidebar.peek", value);
         return;
       case "enabled":
       case "splitButton":
@@ -404,6 +421,7 @@ export const Sidebar = {
   addPanel({ id, title, icon, sleep, pageAccess = false }) {
     const sites = readEntries();
     if (sites.length >= SITES || sites.some((s) => s.id === id)) return null;
+    /** @type {SidebarSite} */
     const panel = {
       id,
       kind: "panel",
@@ -460,7 +478,7 @@ export const Sidebar = {
       const sessions = lazy.SessionStore;
       const keepOnly = sessions.keepOnlyWorthSavingTabs;
       if (typeof keepOnly !== "function") throw new Error("no keepOnlyWorthSavingTabs");
-      sessions.keepOnlyWorthSavingTabs = (state) => {
+      sessions.keepOnlyWorthSavingTabs = (/** @type {{ windows?: *[], _closedWindows?: *[] }} */ state) => {
         keepOnly.call(sessions, state);
         this.leaveOut(state);
       };
@@ -475,11 +493,11 @@ export const Sidebar = {
    * tab selected there still the same one), out of their closed tabs, and out
    * of its closed windows, those left with no tab dropped.
    *
-   * @param {object} state
+   * @param {{ windows?: *[], _closedWindows?: *[] }} state
    */
   leaveOut(state) {
-    const isSite = (tab) => Boolean(tab?.extData?.[SESSION_KEY]);
-    const fromWindow = (win) => {
+    const isSite = (/** @type {*} */ tab) => Boolean(tab?.extData?.[SESSION_KEY]);
+    const fromWindow = (/** @type {*} */ win) => {
       const tabs = Array.isArray(win?.tabs) ? win.tabs : [];
       for (let i = tabs.length - 1; i >= 0; i--) {
         if (!isSite(tabs[i])) continue;
@@ -487,7 +505,8 @@ export const Sidebar = {
         if (win.selected > i) win.selected--; // (1 and up)
       }
       if (win && !tabs.length) win.selected = 0;
-      if (Array.isArray(win?._closedTabs)) win._closedTabs = win._closedTabs.filter((closed) => !isSite(closed?.state));
+      if (Array.isArray(win?._closedTabs))
+        win._closedTabs = win._closedTabs.filter((/** @type {*} */ closed) => !isSite(closed?.state));
     };
     for (const win of state?.windows ?? []) fromWindow(win);
     for (const win of state?._closedWindows ?? []) fromWindow(win);

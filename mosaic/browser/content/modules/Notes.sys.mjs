@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The sidebar's notes: one general note, and one for each site there's a
@@ -5,7 +6,15 @@
  * soon after each change, safely (Firefox's JSONFile, as the Store's).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   JSONFile: *,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
 });
@@ -27,7 +36,9 @@ class NotesImpl {
   constructor() {
     this.file = new lazy.JSONFile({
       path: PathUtils.join(PathUtils.profileDir, "mosaic-notes.json"),
-      dataPostProcessor: (data) => ({ notes: data?.notes && typeof data.notes === "object" ? data.notes : {} }),
+      dataPostProcessor: (/** @type {*} */ data) => ({
+        notes: data?.notes && typeof data.notes === "object" ? data.notes : {},
+      }),
       saveDelayMs: 500,
     });
     this.listeners = new Set();
@@ -36,7 +47,7 @@ class NotesImpl {
   /**
    * Every note there is, by its key (the file read first, if it hasn't been).
    *
-   * @type {Record<string, object>}
+   * @type {Record<string, { text?: string, changed?: number }>}
    */
   get notes() {
     this.file.ensureDataReady();
@@ -112,7 +123,7 @@ class NotesImpl {
   }
 }
 
-let instance = null;
+let instance = /** @type {NotesImpl|null} */ (null);
 
 /** The sidebar's notes, the same for every window (`instance`). */
 export const Notes = {

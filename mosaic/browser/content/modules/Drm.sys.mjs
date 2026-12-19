@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Protected content (DRM: Netflix, Disney+, Spotify...), off until the user
@@ -50,6 +51,15 @@ export const Drm = {
    */
   init() {
     const receive = EncryptedMediaParent.prototype.receiveMessage;
+    /**
+     * Firefox's own, in its place: a page's request while protected content
+     * is off is ours to ask about; anything else is Firefox's own's.
+     *
+     * @this {{ browsingContext: CanonicalBrowsingContext }} the page's actor
+     * @param {{ data: string }} message what the page's side sent: JSON, its
+     *   `status` saying what happened
+     * @returns {Promise<*>} what Firefox's own answers, or nothing
+     */
     EncryptedMediaParent.prototype.receiveMessage = async function (message) {
       let status = "";
       try {
@@ -84,11 +94,11 @@ export const Drm = {
    * The page in `browsingContext` asked for protected content: asked, once
    * for the page, in its window.
    *
-   * @param {BrowsingContext} browsingContext the page's, or a frame's in it
+   * @param {CanonicalBrowsingContext} browsingContext the page's, or a frame's in it
    */
   async ask(browsingContext) {
     const global = browsingContext?.top?.currentWindowGlobal;
-    const browser = browsingContext?.top?.embedderElement;
+    const browser = /** @type {FirefoxBrowser|null} */ (/** @type {*} */ (browsingContext?.top?.embedderElement));
     const shell = browser?.documentGlobal?.pbShell;
     if (!global || !shell?.ask || this.asked.has(global) || this.enabled()) return;
     this.asked.add(global);

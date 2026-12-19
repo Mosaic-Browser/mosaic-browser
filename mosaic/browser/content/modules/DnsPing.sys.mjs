@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * How long a DNS provider takes to answer, and whether it checks DNSSEC
@@ -30,7 +31,7 @@ const WINDOWS_CHECKING_DISABLED = 0x2000000; // (DNS_QUERY_DNSSEC_CHECKING_DISAB
  *
  * @param {string} name
  * @param {number} [flags=0] CHECKING_DISABLED, AUTHENTIC
- * @returns {Uint8Array}
+ * @returns {Uint8Array<ArrayBuffer>}
  */
 function query(name, flags = 0) {
   const parts = name.split(".").flatMap((part) => [part.length, ...new TextEncoder().encode(part)]);
@@ -93,7 +94,7 @@ async function askComputers(asks) {
   const worker = new ChromeWorker("resource://mosaic/modules/dns-ping-worker.js");
   try {
     return await new Promise((resolve) => {
-      worker.onmessage = ({ data }) => resolve(data);
+      worker.onmessage = (/** @type {MessageEvent} */ { data }) => resolve(data);
       worker.onerror = (event) => {
         event.preventDefault();
         resolve(null);

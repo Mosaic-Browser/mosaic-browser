@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Pages from history, for the command palette and the address bar's
@@ -7,7 +8,17 @@
  * its title.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   PlacesUtils: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -18,6 +29,7 @@ const WEB = "(url BETWEEN 'http:' AND 'http;' OR url BETWEEN 'https:' AND 'https
 // Not visits of a page as the history page lists them: a page's frames
 // (TRANSITION_EMBED, TRANSITION_FRAMED_LINK), downloads, and reloads.
 const NOT_VISITS = "4, 7, 8, 9";
+/** @type {PlacesEventType[]} */
 const CHANGES = ["page-visited", "page-removed", "history-cleared", "page-title-changed"];
 const CHANGED_AFTER = 300; // ms: changes that come together are told of once
 
@@ -26,13 +38,16 @@ const CHANGED_AFTER = 300; // ms: changes that come together are told of once
  * `title`): { url, title }, the title '' where a page has none.
  *
  * @param {string} sql
- * @param {object} params what `sql` names (:limit...)
+ * @param {Record<string, *>} params what `sql` names (:limit...)
  * @returns {Promise<{ url: string, title: string }[]>}
  */
 async function query(sql, params) {
   const db = await lazy.PlacesUtils.promiseDBConnection();
   const rows = await db.executeCached(sql, params);
-  return rows.map((row) => ({ url: row.getResultByName("url"), title: row.getResultByName("title") ?? "" }));
+  return rows.map((/** @type {mozIStorageRow} */ row) => ({
+    url: row.getResultByName("url"),
+    title: row.getResultByName("title") ?? "",
+  }));
 }
 
 /**
@@ -40,7 +55,7 @@ async function query(sql, params) {
  * (`url` and `title` as named where it's used), into `params`.
  *
  * @param {string} text only its first 8 words count
- * @param {object} params the query's, added to: w0, w1...
+ * @param {Record<string, *>} params the query's, added to: w0, w1...
  * @param {string} [url="url"] the address's column
  * @param {string} [title="title"] the title's column
  * @returns {string[]} one condition a word; none for no words
@@ -81,7 +96,7 @@ export const History = {
        WHERE hidden = 0 AND last_visit_date NOT NULL AND ${WEB} AND ${where.join(" AND ")}
        ORDER BY frecency DESC LIMIT :limit`,
       params,
-    ).catch(() => []);
+    ).catch(/** @returns {{ url: string, title: string }[]} */ () => []);
   },
 
   /**
@@ -108,7 +123,7 @@ export const History = {
     const host = (slash === -1 ? typed : typed.slice(0, slash)).toLowerCase();
     if (!host || /[?#]/.test(host)) return null;
     // (As typed, and the rest of `whole`, which starts with it, case aside in its host.)
-    const filled = (whole, url) =>
+    const filled = (/** @type {string} */ whole, /** @type {string} */ url) =>
       whole.length > typed.length ? { value: typed + whole.slice(typed.length), url } : null;
     try {
       const db = await lazy.PlacesUtils.promiseDBConnection();
@@ -137,7 +152,7 @@ export const History = {
         const shown = found.startsWith(host) ? found : found.replace(/^www\./, "");
         return shown.startsWith(host) ? filled(`${shown}/`, `${prefix}${found}/`) : null;
       }
-      const reversed = (name) => `${[...name].reverse().join("")}.`;
+      const reversed = (/** @type {string} */ name) => `${[...name].reverse().join("")}.`;
       const rows = await db.executeCached(
         `SELECT url FROM moz_places
          WHERE rev_host IN (:host, :www) AND hidden = 0 AND (last_visit_date NOT NULL OR foreign_count > 0)
@@ -187,7 +202,7 @@ export const History = {
        WHERE hidden = 0 AND last_visit_date NOT NULL AND ${WEB}
        ORDER BY last_visit_date DESC LIMIT :limit`,
       { limit },
-    ).catch(() => []);
+    ).catch(/** @returns {{ url: string, title: string }[]} */ () => []);
   },
 
   /**
@@ -220,7 +235,7 @@ export const History = {
          ORDER BY at DESC LIMIT :limit`,
         params,
       );
-      return rows.map((row) => ({
+      return rows.map((/** @type {{ getResultByName(name: string): * }} */ row) => ({
         url: row.getResultByName("url"),
         title: row.getResultByName("title") ?? "",
         at: Math.floor(row.getResultByName("at") / 1000),
@@ -250,7 +265,7 @@ export const History = {
    * @param {() => void} callback
    */
   onChanged(callback) {
-    let timer = null;
+    let timer = /** @type {number|null} */ (null);
     PlacesObservers.addListener(CHANGES, () => {
       lazy.clearTimeout(timer);
       timer = lazy.setTimeout(callback, CHANGED_AFTER);

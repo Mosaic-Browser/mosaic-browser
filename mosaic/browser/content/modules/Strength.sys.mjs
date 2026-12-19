@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * How strong a primary password is, and whether it's strong enough to lock
@@ -8,7 +9,16 @@
  * least 10^10 guesses, each costing an attacker Argon2id's 64 MB.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -23,6 +33,7 @@ const IDLE_FOR = 30 * 1000; // ms the worker's kept, unasked, before it's let go
 const OURS = ["mosaic", "firefox", "mozilla", "password", "primary", "vault"];
 // zxcvbn's warnings and suggestions (their keys), as passwords.ftl says
 // them; any other, said in general (passwords-strength-guessable, -help).
+/** @type {Record<string, string>} */
 const WARNINGS = {
   straightRow: "passwords-strength-warn-keyboard",
   keyPattern: "passwords-strength-warn-keyboard",
@@ -41,6 +52,7 @@ const WARNINGS = {
   commonNames: "passwords-strength-warn-word",
   userInputs: "passwords-strength-warn-personal",
 };
+/** @type {Record<string, string>} */
 const SUGGESTIONS = {
   l33t: "passwords-strength-tip-l33t",
   reverseWords: "passwords-strength-tip-reversed",
@@ -54,9 +66,9 @@ const SUGGESTIONS = {
   longerKeyboardPattern: "passwords-strength-tip-keyboard",
 };
 
-let worker = null;
+let worker = /** @type {ChromeWorker|null} */ (null);
 let nextAsk = 1;
-let idleTimer = null;
+let idleTimer = /** @type {number|null} */ (null);
 const asked = new Map();
 
 /**
@@ -73,7 +85,7 @@ function estimate(password, userInputs) {
   lazy.clearTimeout(idleTimer);
   if (!worker) {
     worker = new ChromeWorker("resource://mosaic/modules/strength-worker.js");
-    worker.onmessage = ({ data }) => {
+    worker.onmessage = (/** @type {MessageEvent} */ { data }) => {
       const ask = asked.get(data.id);
       asked.delete(data.id);
       if (data.error) ask?.reject(new Error(data.error));

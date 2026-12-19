@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Spell check: whether what's typed into pages is checked (Firefox's
@@ -17,7 +18,18 @@
  * only: nothing of it goes anywhere.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   AddonManager: *,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -102,11 +114,18 @@ async function amo(url) {
 }
 
 /**
+ * One of Mozilla's dictionaries, as it's offered: its add-on's id, its
+ * language's code and name, and its own title.
+ *
+ * @typedef {{ guid: string, code: string, name: string, title: string }} Offered
+ */
+
+/**
  * Spell check as Settings shows and changes it (Settings.sys.mjs): on or off,
  * the languages in use, and Mozilla's dictionaries, added and removed.
  */
 export const Spelling = {
-  available: null, // Mozilla's list, once asked for (this session)
+  available: /** @type {Promise<Offered[]>|null} */ (null), // Mozilla's list, once asked for (this session)
 
   /**
    * Whether what's typed into pages is checked.
@@ -177,13 +196,14 @@ export const Spelling = {
   /**
    * The add-on each downloaded language came in: code -> its add-on.
    *
-   * @returns {Promise<Map<string, object>>} the add-on manager's add-ons
+   * @returns {Promise<Map<string, { id: string, uninstall(): Promise<void> }>>}
+   *   the add-on manager's add-ons
    */
   async addonsByLanguage() {
     const byCode = new Map();
     for (const addon of await lazy.AddonManager.getAddonsByTypes(["dictionary"])) {
       try {
-        const manifest = await (await fetch(addon.getResourceURI("manifest.json").spec)).json();
+        const manifest = /** @type {*} */ (await (await fetch(addon.getResourceURI("manifest.json").spec)).json());
         for (const code of Object.keys(manifest?.dictionaries ?? {})) byCode.set(code, addon);
       } catch {}
     }
@@ -212,8 +232,7 @@ export const Spelling = {
    * community's (Mozilla's own address for it), else the first made. Asked
    * for once a session.
    *
-   * @returns {Promise<{ guid: string, code: string, name: string, title: string
-   *   }[]>}
+   * @returns {Promise<Offered[]>}
    * @throws {Error} if Mozilla's list can't be had (amo's, in the user's
    *   language)
    */
@@ -222,10 +241,15 @@ export const Spelling = {
       (data) => {
         const byCode = new Map();
         const results = (Array.isArray(data?.results) ? data.results : []).filter(
-          (r) => r?.type === "dictionary" && typeof r.guid === "string" && typeof r.target_locale === "string",
+          (/** @type {*} */ r) =>
+            r?.type === "dictionary" && typeof r.guid === "string" && typeof r.target_locale === "string",
         );
+        // (Whether it's its community's own: true or false, counted as 1 or 0 where they're put in order.)
+        /** @type {(r: *) => *} */
         const own = (r) => r.guid === `${r.target_locale}@dictionaries.addons.mozilla.org`;
-        for (const r of results.sort((a, b) => own(b) - own(a) || (Number(a.id) || 0) - (Number(b.id) || 0))) {
+        for (const r of results.sort(
+          (/** @type {*} */ a, /** @type {*} */ b) => own(b) - own(a) || (Number(a.id) || 0) - (Number(b.id) || 0),
+        )) {
           if (byCode.has(r.target_locale)) continue;
           const title = String((r.name && (r.name["en-US"] ?? Object.values(r.name)[0])) ?? "").slice(0, 100);
           byCode.set(r.target_locale, {
@@ -243,7 +267,7 @@ export const Spelling = {
       },
     );
     const installed = this.installed();
-    const has = (code) => installed.some((c) => c === code || c.split("-")[0] === code);
+    const has = (/** @type {string} */ code) => installed.some((c) => c === code || c.split("-")[0] === code);
     const addons = await this.addonsByLanguage().catch(() => new Map());
     const ids = new Set([...addons.values()].map((a) => a.id));
     return (await this.available)

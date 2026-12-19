@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Which sites have a sign-in kept, and under which usernames, known while
@@ -24,7 +25,15 @@
 
 import { Vault } from "chrome://mosaic/content/modules/Vault.sys.mjs";
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Native: typeof import("chrome://mosaic/content/modules/Native.sys.mjs").Native,
+ *   Passwords: typeof import("chrome://mosaic/content/modules/Passwords.sys.mjs").Passwords,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Native: "chrome://mosaic/content/modules/Native.sys.mjs",
   Passwords: "chrome://mosaic/content/modules/Passwords.sys.mjs",
@@ -37,7 +46,7 @@ const BITS = 16; // a site's or an account's fingerprint, kept to its first bits
 /**
  * `bytes` as base64url text, without padding.
  *
- * @param {Uint8Array} bytes
+ * @param {Uint8Array<ArrayBuffer>} bytes
  * @returns {string}
  */
 const b64 = (bytes) => ChromeUtils.base64URLEncode(bytes, { pad: false });
@@ -46,7 +55,7 @@ const b64 = (bytes) => ChromeUtils.base64URLEncode(bytes, { pad: false });
  * that.
  *
  * @param {string} text
- * @returns {Uint8Array}
+ * @returns {Uint8Array<ArrayBuffer>}
  */
 const unb64 = (text) => new Uint8Array(ChromeUtils.base64URLDecode(String(text), { padding: "reject" }));
 
@@ -103,12 +112,12 @@ async function readJSON(path) {
  * while it's locked (mayHaveSignIns, hasAccount).
  */
 export const SignInSites = {
-  key: null, // the fingerprints' key (an HMAC key, not extractable)
-  sealed: null, // the key as Windows sealed it, written in FILE (null: not written)
-  sites: null, // fingerprints of every site with a sign-in kept (null: not known yet)
-  accounts: null, // fingerprints of every site and username kept (null: not known yet)
-  loading: null,
-  refreshing: null,
+  key: /** @type {CryptoKey|null} */ (null), // the fingerprints' key (an HMAC key, not extractable)
+  sealed: /** @type {string|null} */ (null), // the key as Windows sealed it, written in FILE (null: not written)
+  sites: /** @type {Set<number>|null} */ (null), // fingerprints of every site with a sign-in kept (null: not known yet)
+  accounts: /** @type {Set<number>|null} */ (null), // fingerprints of every site and username kept (null: not known yet)
+  loading: /** @type {Promise<void>|null} */ (null),
+  refreshing: /** @type {Promise<void>|null} */ (null),
   again: false,
 
   /**
@@ -239,7 +248,7 @@ export const SignInSites = {
   async refreshNow() {
     if (!Vault.unlocked) return;
     if (!this.key) {
-      const raw = crypto.getRandomValues(new Uint8Array(32));
+      const raw = /** @type {Uint8Array<ArrayBuffer>} */ (crypto.getRandomValues(new Uint8Array(32)));
       const sealed = lazy.Native.protect(raw, PURPOSE);
       this.key = await importKey(raw);
       this.sealed = sealed ? b64(sealed) : null;
@@ -316,7 +325,7 @@ export const SignInSites = {
  * `raw` as the fingerprints' key: an HMAC-SHA-256 key that signs, and can't be
  * taken out again.
  *
- * @param {Uint8Array} raw its 32 bytes
+ * @param {Uint8Array<ArrayBuffer>} raw its 32 bytes
  * @returns {Promise<CryptoKey>}
  */
 function importKey(raw) {
