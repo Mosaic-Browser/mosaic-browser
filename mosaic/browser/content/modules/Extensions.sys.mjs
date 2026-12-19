@@ -581,8 +581,8 @@ export const Extensions = {
    * @param {{ origins: string[], permissions: string[], data_collection?:
    *   string[] }} granted what it's been allowed so far
    *   (ExtensionPermissions.get)
-   * @returns {{ required: string[], dataCollection: string|null, optional:
-   *   object[] }} all empty if Firefox can't say them
+   * @returns {ExtensionDetails["permissions"]} all empty if Firefox can't say
+   *   them
    */
   permissionsOf(addon, granted) {
     /** @type {{ origins: string[], permissions: string[], data_collection: string[] }} */
@@ -770,8 +770,7 @@ export const Extensions = {
    * { id, name, icon, commands: [{ name, description, shortcut, taken }] },
    * `taken`: another command (any extension's) has the same one.
    *
-   * @returns {Promise<{ id: string, name: string, icon: string, commands:
-   *   object[] }[]>} only those with commands
+   * @returns {Promise<ExtensionCommands[]>} only those with commands
    */
   async shortcuts() {
     const extensions = this.running().sort(byName);

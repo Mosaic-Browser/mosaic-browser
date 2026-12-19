@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The downloads page: every download (window.downloads, from
@@ -19,6 +20,7 @@ const title = document.getElementById('title');
 const privateNote = document.getElementById('private-note');
 const confirmBox = document.getElementById('confirm');
 
+/** @type {Record<string, string>} */
 const ICONS = {
   file: '<path d="M4 1.75h5L12.25 5v8.25a1 1 0 0 1-1 1h-7.25a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z"/><path d="M9 1.75V5h3.25"/>',
   warning: '<path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.25v.01"/>',
@@ -43,6 +45,7 @@ const ICONS = {
 const svg = (name) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
 
 let limit = PAGE;
+/** @type {Promise<*>|null} */
 let fetching = null;
 let again = false;
 const opened = new Set(); // torrents whose details are open (their ids)
@@ -103,6 +106,7 @@ for (const type of ['pointerup', 'pointercancel', 'blur']) {
 }
 document.addEventListener('visibilitychange', unheld);
 
+/** @type {number|null} */
 let searchTimer = null;
 search.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -164,14 +168,15 @@ const headings = new Map(); // a day's label -> its heading
  * keyboard stays where it was.
  *
  * @param {object} now
- * @param {object[]} now.items the downloads, newest first
+ * @param {ListedDownload[]} now.items the downloads, newest first
  * @param {boolean} now.more whether there are more than were asked for
  * @param {{ number: number, tor: boolean }|null} now.private the sandbox whose
  *   own they are; null: everyone's
  */
 function render({ items, more: hasMore, private: own }) {
   renderWhose(own);
-  const focused = document.activeElement?.closest?.('[data-key]')?.dataset.key ?? null;
+  const focused =
+    /** @type {HTMLElement|null} */ (document.activeElement?.closest?.('[data-key]'))?.dataset.key ?? null;
   const parts = [];
   const ids = new Set();
   const labels = new Set();
@@ -218,15 +223,20 @@ function render({ items, more: hasMore, private: own }) {
   empty.hidden = items.length > 0;
   empty.textContent = search.value.trim() ? t('downloads-empty-search') : t('downloads-empty');
   clear.disabled = !items.some((d) => d.removable);
-  if (focused && document.activeElement?.closest?.('[data-key]')?.dataset.key !== focused)
-    list.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: false });
+  if (
+    focused &&
+    /** @type {HTMLElement|null} */ (document.activeElement?.closest?.('[data-key]'))?.dataset.key !== focused
+  )
+    /** @type {HTMLElement|null} */ (list.querySelector(`[data-key="${CSS.escape(focused)}"]`))?.focus({
+      focusVisible: false,
+    });
 }
 
 /**
  * The row for download `d`: its name, what's happened to it, and what can
  * be done with it now (open, show, keep, retry...).
  *
- * @param {object} d a download, as `downloads.list` gives it
+ * @param {ListedDownload} d a download, as `downloads.list` gives it
  * @returns {HTMLElement}
  */
 function row(d) {
@@ -259,7 +269,7 @@ function row(d) {
   name.className = 'name';
   name.textContent = d.name;
   if (opens) {
-    name.type = 'button';
+    /** @type {HTMLButtonElement} */ (name).type = 'button';
     name.title = t('downloads-open', { name: d.name });
     name.dataset.key = `open:${d.id}`;
     name.addEventListener('click', () => downloads.act('open', d.id));
@@ -281,7 +291,11 @@ function row(d) {
 
   const actions = document.createElement('div');
   actions.className = 'actions';
-  const action = (type, label, { glyph = null, risky = false, extra = '' } = {}) => {
+  const action = (
+    /** @type {string} */ type,
+    /** @type {string} */ label,
+    { glyph = null, risky = false, extra = '' } = {},
+  ) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `action${glyph ? '' : ' text'}${risky ? ' risky' : ''}${extra ? ` ${extra}` : ''}`;
@@ -376,8 +390,11 @@ function withDetails(id, was) {
  * attributes, text and children; any other is replaced by `now`. Returns
  * what's in the page now.
  *
- * @param {Node} old
- * @param {Node} now
+ * @typedef {ChildNode & { dataset?: DOMStringMap, localName?: string, checked?:
+ *   boolean }} PatchedNode a node of either kind: text, or an element (a box
+ *   to tick among them)
+ * @param {PatchedNode} old
+ * @param {PatchedNode} now
  * @returns {Node} `old`, or `now` if it took its place
  */
 function patch(old, now) {
@@ -394,9 +411,9 @@ function patch(old, now) {
     if (old.nodeValue !== now.nodeValue) old.nodeValue = now.nodeValue;
     return old;
   }
-  sameAttributes(old, now);
+  sameAttributes(/** @type {HTMLElement} */ (old), /** @type {HTMLElement} */ (now));
   if (old.localName === 'input' && old.checked !== now.checked) old.checked = now.checked;
-  patchChildren(old, [...now.childNodes]);
+  patchChildren(/** @type {Element} */ (old), [...now.childNodes]);
   return old;
 }
 
@@ -404,8 +421,8 @@ function patch(old, now) {
  * `old` given `now`'s attributes; its style (a bar's width) as a property,
  * as the page's rules allow no style attribute.
  *
- * @param {Element} old
- * @param {Element} now
+ * @param {HTMLElement} old
+ * @param {HTMLElement} now
  */
 function sameAttributes(old, now) {
   for (const { name } of [...old.attributes])
@@ -421,7 +438,7 @@ function sameAttributes(old, now) {
  * out.
  *
  * @param {Element} parent
- * @param {Node[]} nodes drawn afresh, not in the page
+ * @param {PatchedNode[]} nodes drawn afresh, not in the page
  */
 function patchChildren(parent, nodes) {
   const had = [...parent.childNodes];
@@ -462,7 +479,7 @@ const DETAILS_EVERY = 1000; // ms: asked for again at most this often
 async function fillDetails(id, box) {
   if (Date.now() - (detailsAsked.get(id) ?? 0) < DETAILS_EVERY && box.dataset.filled) return;
   detailsAsked.set(id, Date.now());
-  const info = await downloads.details(id).catch(() => null);
+  const info = await downloads.details(id).catch(/** @returns {null} */ () => null);
   if (!info) {
     box.textContent = t('downloads-details-gone');
     return;
@@ -480,15 +497,17 @@ async function fillDetails(id, box) {
  * what its trackers say.
  *
  * @param {string} id
- * @param {object} info its details (Torrents.sys.mjs: details)
+ * @param {TorrentDetails} info its details (Torrents.sys.mjs: details)
  * @param {HTMLElement} box
  */
 function drawDetails(id, info, box) {
   const coming = ['downloading', 'paused', 'finding', 'checking'].includes(info.phase);
   const size = DownloadText.size;
-  const date = (ms) => (ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
-  const percentOf = (number) => t('downloads-percent', { percent: number });
-  const percent = (part, whole) => (whole > 0 ? percentOf(Math.floor((part / whole) * 1000) / 10) : '');
+  const date = (/** @type {number} */ ms) =>
+    ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  const percentOf = (/** @type {number} */ number) => t('downloads-percent', { percent: number });
+  const percent = (/** @type {number} */ part, /** @type {number} */ whole) =>
+    whole > 0 ? percentOf(Math.floor((part / whole) * 1000) / 10) : '';
   const created = date(info.createdAt);
   const peers = info.peers && [
     t('downloads-fact-peers-value', {
@@ -556,6 +575,7 @@ function drawDetails(id, info, box) {
       dd.classList.add('selectable');
     grid.append(dt, dd);
   }
+  /** @type {HTMLElement[]} */
   const parts = [grid];
 
   if (info.files.length) {
@@ -634,7 +654,7 @@ function drawDetails(id, info, box) {
 /**
  * The line under a download: how far it's got, or what happened to it and when.
  *
- * @param {object} d a download, as `downloads.list` gives it
+ * @param {ListedDownload} d a download, as `downloads.list` gives it
  * @returns {string}
  */
 function detailOf(d) {
@@ -646,7 +666,11 @@ function detailOf(d) {
       .filter(Boolean)
       .join(' · ');
   if (d.dangerous)
-    return t({ insecure: 'downloads-insecure', flagged: 'downloads-flagged' }[d.risk] ?? 'downloads-harmful');
+    return t(
+      /** @type {Record<string, string>} */ ({ insecure: 'downloads-insecure', flagged: 'downloads-flagged' })[
+        d.risk
+      ] ?? 'downloads-harmful',
+    );
   const at = timeOf(d.startedAt);
   switch (d.state) {
     case 'progressing': {
@@ -677,7 +701,7 @@ function detailOf(d) {
 function dayOf(time) {
   const date = new Date(time);
   const today = new Date();
-  const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const start = (/** @type {Date} */ d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((start(today) - start(date)) / 86400000);
   if (days === 0) return t('downloads-today');
   if (days === 1) return t('downloads-yesterday');

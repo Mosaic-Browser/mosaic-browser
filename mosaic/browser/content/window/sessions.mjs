@@ -409,8 +409,8 @@ export const part = {
   /**
    * ...and what it lists.
    *
-   * @returns {{ closed: object[], saved: object[] }} as Sessions.closed and
-   *   Sessions.saved have them
+   * @returns {{ closed: ClosedListed[], saved: SavedListed[] }} as
+   *   Sessions.closed and Sessions.saved have them
    */
   sessionsState() {
     return { closed: Sessions.closed(), saved: Sessions.saved() };

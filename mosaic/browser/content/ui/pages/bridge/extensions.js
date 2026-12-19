@@ -14,7 +14,7 @@ const extensionsApi = (() => {
      * Every extension installed, running or not, by name, as the page lists
      * them (Extensions.sys.mjs: summary).
      *
-     * @returns {Promise<object[]>}
+     * @returns {Promise<ExtensionSummary[]>}
      */
     list: () => ipcRenderer.invoke('extensions:list'),
     /**
@@ -22,14 +22,13 @@ const extensionsApi = (() => {
      * (Extensions.sys.mjs: details).
      *
      * @param {string} id
-     * @returns {Promise<object|null>} null if there's none
+     * @returns {Promise<ExtensionDetails|null>} null if there's none
      */
     details: (id) => ipcRenderer.invoke('extensions:details', String(id)),
     /**
      * Every running extension's keyboard shortcuts (its commands), by name.
      *
-     * @returns {Promise<object[]>} each { id, name, icon, commands: [{ name,
-     *   description, shortcut, taken }] }
+     * @returns {Promise<ExtensionCommands[]>}
      */
     shortcuts: () => ipcRenderer.invoke('extensions:shortcuts'),
     /**

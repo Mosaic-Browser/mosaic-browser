@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What our pages' scripts make their pages' elements with: one found by its
@@ -6,21 +7,22 @@
  */
 
 /**
- * The page's element with the id `id`.
+ * The page's element with the id `id`: what its HTML says it is (a button, a
+ * text field), to the checker.
  *
- * @param {string} id
- * @returns {HTMLElement|null}
+ * @type {ElementById}
  */
-const $ = (id) => document.getElementById(id);
+const $ = (id) => /** @type {*} */ (document.getElementById(id));
 
 /**
  * A new `tag` element, with the class `className` (if any) and `text` as its
  * text (if given).
  *
- * @param {string} tag
+ * @template {keyof HTMLElementTagNameMap} Tag
+ * @param {Tag} tag
  * @param {string} [className] none, or '': no class
  * @param {string|null} [text=null]
- * @returns {HTMLElement}
+ * @returns {HTMLElementTagNameMap[Tag]} a button for 'button', and so on
  */
 function element(tag, className, text = null) {
   const el = document.createElement(tag);

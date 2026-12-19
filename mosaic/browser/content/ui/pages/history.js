@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The history page: the pages visited (window.browsingHistory, from
@@ -23,6 +24,7 @@ const sessionsSection = document.getElementById('sessions');
 const sessionsList = document.getElementById('sessions-list');
 const visited = document.getElementById('visited');
 
+/** @type {Record<string, string>} */
 const ICONS = {
   window: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>',
   session:
@@ -41,6 +43,7 @@ const ICONS = {
 const svg = (name) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
 
 let limit = PAGE;
+/** @type {Promise<*>|null} */
 let fetching = null;
 let again = false;
 
@@ -115,7 +118,7 @@ function focusAfter(row, container) {
       .slice(0, at)
       .reverse()
       .find((r) => r !== row);
-  (next?.querySelector('.title') ?? search).focus();
+  /** @type {HTMLElement} */ (next?.querySelector('.title') ?? search).focus();
 }
 
 /**
@@ -127,14 +130,17 @@ function focusAfter(row, container) {
  */
 function keepingFocus(container, draw) {
   const at = document.activeElement;
-  const row = at && container.contains(at) ? at.closest('[data-key]') : null;
+  const row = at && container.contains(at) ? /** @type {HTMLElement|null} */ (at.closest('[data-key]')) : null;
   const which = row ? [...row.querySelectorAll('a, button')].indexOf(at) : -1;
   draw();
   if (!row || document.activeElement === at) return;
-  const again = [...container.querySelectorAll('[data-key]')].find((r) => r.dataset.key === row.dataset.key);
-  again?.querySelectorAll('a, button')[which]?.focus({ preventScroll: true });
+  const again = /** @type {HTMLElement[]} */ ([...container.querySelectorAll('[data-key]')]).find(
+    (r) => r.dataset.key === row.dataset.key,
+  );
+  /** @type {HTMLElement|undefined} */ (again?.querySelectorAll('a, button')[which])?.focus({ preventScroll: true });
 }
 
+/** @type {number|null} */
 let searchTimer = null;
 search.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -297,7 +303,7 @@ function row(visit) {
     // (Gone at once here, every day it's under, the keyboard going on to
     // the next; the list's asked again as history says it's gone.)
     const going = [...list.querySelectorAll('.visit')].filter(
-      (other) => other.querySelector('.title')?.href === link.href,
+      (other) => /** @type {HTMLAnchorElement|null} */ (other.querySelector('.title'))?.href === link.href,
     );
     for (const other of going) other.classList.add('going');
     focusAfter(el, list);
@@ -312,6 +318,7 @@ function row(visit) {
 
 // ---- Closed, and saved sessions ----
 
+/** @type {{ closed: ClosedListed[], saved: SavedListed[] }} */
 let sessions = { closed: [], saved: [] };
 let allClosed = false; // "Show all"
 
@@ -320,7 +327,7 @@ let allClosed = false; // "Show all"
  * (`renderSessions`): none of either, if they can't be had.
  */
 async function refreshSessions() {
-  sessions = (await browsingHistory.sessions().catch(() => null)) ?? { closed: [], saved: [] };
+  sessions = (await browsingHistory.sessions().catch(/** @returns {null} */ () => null)) ?? { closed: [], saved: [] };
   renderSessions();
 }
 browsingHistory.onSessionsChanged(refreshSessions);
@@ -361,7 +368,7 @@ function renderSessions() {
 
 /** "Pages visited", over them, once there's something above. */
 function showVisitedTitle() {
-  visited.hidden = !list.children.length || (closedSection.hidden && sessionsSection.hidden);
+  visited.hidden = !list.children.length || /** @type {boolean} */ (closedSection.hidden && sessionsSection.hidden);
 }
 
 /**
@@ -407,7 +414,7 @@ function titleButton(text, tip, onClick) {
  * One closed: when, its icon (its page's; a window's), its title (opening
  * it again), its site or how many tabs, and its ×.
  *
- * @param {object} item { id, kind, title, url, tabs, closedAt }, as
+ * @param {ClosedListed} item { id, kind, title, url, tabs, closedAt }, as
  *   `browsingHistory.sessions` gives it
  * @returns {HTMLElement}
  */
@@ -458,7 +465,7 @@ function closedRow(item) {
  * many tabs and splits and when it was saved; opening it in this window,
  * renaming and deleting it.
  *
- * @param {object} session { id, name, savedAt, tabs, splits }, as
+ * @param {SavedListed} session { id, name, savedAt, tabs, splits }, as
  *   `browsingHistory.sessions` gives it
  * @returns {HTMLElement}
  */
@@ -565,7 +572,7 @@ function hostOf(url) {
  * @returns {number}
  */
 function daysAgo(time) {
-  const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const start = (/** @type {Date} */ d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   return Math.round((start(new Date()) - start(new Date(time))) / 86400000);
 }
 

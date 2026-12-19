@@ -455,6 +455,15 @@ interface PinnedExtension extends ExtensionButton {
   keptOutKind: string | null;
 }
 
+/** A running extension's keyboard shortcuts, as the extensions page lists them (Extensions.sys.mjs: shortcuts). */
+interface ExtensionCommands {
+  id: string;
+  name: string;
+  icon: string;
+  /** `taken`: another command has the same keys. */
+  commands: { name: string; description: string; shortcut: string; taken: boolean }[];
+}
+
 /** An extension as the extensions page lists it (Extensions.sys.mjs: summary). */
 interface ExtensionSummary {
   id: string;
@@ -487,7 +496,12 @@ interface ExtensionDetails extends ExtensionSummary {
   restricted: boolean | null;
   /** "default", "on" or "off"; null: it can't be updated. */
   updates: string | null;
-  permissions: { required: string[]; dataCollection: string | null; optional: object[] };
+  /** `optional`: each it can be allowed or refused, by its key and type ("permission", "origin" or "data_collection"). */
+  permissions: {
+    required: string[];
+    dataCollection: string | null;
+    optional: { key: string; type: string; label: string; granted: boolean }[];
+  };
 }
 
 /** Firefox's maker of extensions' items in a page's menu (ext-menus.js: gMenuBuilder). */
@@ -915,6 +929,35 @@ interface SessionTab {
   tor?: boolean;
 }
 
+/** A browser on this computer with something to import, or one of its profiles (Import.sys.mjs: list). */
+interface ImportSource {
+  id: string;
+  name: string;
+  /** Its profile's name, if the browser has several; else "". */
+  profile: string;
+  icon: string;
+  /** What it has: "BOOKMARKS", "HISTORY", "PASSWORDS"... */
+  kinds: string[];
+  /** Its passwords must come from a file it exports them to. */
+  passwordsFromFile: boolean;
+  /** When it was last used, in ms. */
+  used: number;
+}
+
+/** How importing one kind went: how many came, or why not (Import.sys.mjs: run). */
+interface ImportResult {
+  ok: boolean;
+  count?: number;
+  /** Passwords': how many were there already; and whether the file they came from was deleted. */
+  same?: number;
+  deleted?: boolean;
+  why?: string;
+}
+
+/** A tab or window closed lately, and a saved session, as the history page lists them (Sessions.sys.mjs: closed, saved). */
+type ClosedListed = import("chrome://mosaic/content/modules/Sessions.sys.mjs").Closed;
+type SavedListed = import("chrome://mosaic/content/modules/Sessions.sys.mjs").SavedListed;
+
 /** One of the downloads, or a torrent among them, as they're listed (DownloadsList.sys.mjs: list). */
 interface ListedDownload {
   id: string;
@@ -923,6 +966,50 @@ interface ListedDownload {
   dangerous?: boolean;
   startedAt: number;
   [field: string]: any;
+}
+
+/** Everything about a torrent, for its details on the downloads page (Torrents.sys.mjs: details). */
+interface TorrentDetails {
+  hash: string;
+  name: string;
+  /** "downloading", "paused", "finding", "checking", "seeding", "done"... */
+  phase: string;
+  /** What went wrong, in the service's words; "": nothing. */
+  problem: string;
+  /** In bytes: all of it; what's chosen of it; what's here, and left to come; what's come and gone in all. */
+  size: number;
+  selected: number;
+  have: number;
+  left: number;
+  downloaded: number;
+  uploaded: number;
+  ratio: number;
+  wasted: number;
+  /** Bytes a second. */
+  down: number;
+  up: number;
+  /** Seconds; under 0: not known. */
+  eta: number;
+  /** Null for one done with. */
+  peers: { connected: number; sending: number; getting: number; webseeds: number } | null;
+  available: number;
+  pieces: { count: number; size: number } | null;
+  folder: string;
+  path: string;
+  /** In ms; 0: not known. */
+  addedAt: number;
+  doneAt: number;
+  createdAt: number;
+  comment: string;
+  creator: string;
+  private: boolean;
+  magnet: string;
+  trackers: { host: string; seeders: number; leechers: number; result: string; ok: boolean; at: number }[];
+  /** `done`: how much of it is here, in bytes. */
+  files: { index: number; name: string; size: number; done: number; wanted: boolean }[];
+  /** Seconds. */
+  downloadingFor: number;
+  seedingFor: number;
 }
 
 /** What the browser's using, while gaming mode measures it; null: not known (Gaming.sys.mjs). */

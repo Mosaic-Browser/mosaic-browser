@@ -12,7 +12,7 @@ const downloadsApi = (() => {
      *
      * @param {string} query what's searched for; empty: all of them
      * @param {number} limit 0: 200; 10000 at most
-     * @returns {Promise<{ items: object[], more: boolean, private: { number:
+     * @returns {Promise<{ items: ListedDownload[], more: boolean, private: { number:
      *   number, tor: boolean }|null }>} `more`: whether there are more than
      *   `limit`; `private`: the sandbox whose own they are, or null
      */
@@ -32,7 +32,7 @@ const downloadsApi = (() => {
      * A torrent's details (Torrents.sys.mjs: details), and which of its files are downloaded.
      *
      * @param {string} id a torrent's id on the list ('t:' and its hash)
-     * @returns {Promise<object|null>} null if it isn't a torrent, or there's
+     * @returns {Promise<TorrentDetails|null>} null if it isn't a torrent, or there's
      *   none
      */
     details: (id) => ipcRenderer.invoke('downloads:details', String(id)),

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A page's search box that takes what's typed anywhere on the page: a

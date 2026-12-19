@@ -16,7 +16,7 @@
  * says where to look.
  */
 
-const query = /** @type {HTMLInputElement} */ (document.getElementById('query'));
+const query = document.getElementById('query');
 const results = document.getElementById('results');
 const panel = document.getElementById('palette');
 

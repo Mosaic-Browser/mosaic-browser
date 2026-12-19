@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * How a download's size and the time it has left are written, the same in
@@ -61,7 +62,7 @@ const DownloadText = {
    * going: finding its peers, how far it's got and from how many, paused,
    * seeding (and how much it's given), or why it failed.
    *
-   * @param {object} d a download as the lists have it: its `torrent` ({ phase,
+   * @param {ListedDownload} d a download as the lists have it: its `torrent` ({ phase,
    *   peers, webseeds, upSpeed, uploaded, problem }), `received`, `total`,
    *   `speed` and `state`
    * @returns {string}
