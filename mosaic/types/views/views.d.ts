@@ -1,0 +1,39 @@
+// What every view's scripts have (ui/: a page of ours and the plain scripts
+// it loads), for the type checker: scripts/types.js checks each view by
+// itself, with this and the names its own bridge gives it.
+
+/**
+ * The text of `id` in the user's language, with `args` in their places; `id`
+ * itself if it says nothing (ui/l10n.js).
+ */
+declare function t(id: string, args?: Record<string, any> | null): string;
+
+/**
+ * The text of `id` as what to put in an element: its pieces, with the nodes
+ * given as some of `args` in their places (ui/l10n.js).
+ */
+declare function tNodes(id: string, args?: Record<string, any>): (string | Node)[];
+
+/** How a page talks to what's behind it (ui/bridge/bridge.js). */
+interface MosaicBridge {
+  contextBridge: {
+    /** `api` given the page as `window[name]`, and given back (a copy, frozen). */
+    exposeInMainWorld<Api extends object>(name: string, api: Api): Readonly<Api>;
+  };
+  ipcRenderer: {
+    /** A message to what's behind the page. */
+    send(channel: string, ...args: any[]): void;
+    /** The same, answered. */
+    invoke(channel: string, ...args: any[]): Promise<any>;
+    /** Messages from it: `callback` is given an event (nothing in it), then what was sent. */
+    on(channel: string, callback: (event: {}, ...args: any[]) => void): MosaicBridge["ipcRenderer"];
+  };
+  /** Which system it's on. */
+  process: { platform: "darwin" | "win32" };
+}
+
+interface Window {
+  t: typeof t;
+  tNodes: typeof tNodes;
+  __bridge: MosaicBridge;
+}

@@ -1,8 +1,9 @@
+// @ts-check
 /**
  * @file
  * What menus and dialogs (ui/menu.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const menuApi = (() => {
   // The API the right-click menus use.
   const { contextBridge, ipcRenderer } = window.__bridge;
   /**
@@ -14,7 +15,7 @@
    */
   const send = (type, arg = null) => ipcRenderer.send('menu', type, arg);
 
-  contextBridge.exposeInMainWorld('menu', {
+  return contextBridge.exposeInMainWorld('menu', {
     /**
      * A menu or a question to show: `model` (what's in it), at `point` in the
      * window.
@@ -85,4 +86,4 @@
      */
     close: (at = null) => send('close', at && { x: Number(at.x), y: Number(at.y), button: Number(at.button) }),
   });
-}
+})();

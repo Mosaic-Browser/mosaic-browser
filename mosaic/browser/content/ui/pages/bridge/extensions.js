@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What the extensions page is given (window/extensions.mjs answers it):
@@ -6,9 +7,9 @@
  * can't be had); told when anything about them changes, and where to go
  * (an extension's card, or the shortcuts) when it's opened again.
  */
-{
+const extensionsApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('extensions', {
+  return contextBridge.exposeInMainWorld('extensions', {
     /**
      * Every extension installed, running or not, by name, as the page lists
      * them (Extensions.sys.mjs: summary).
@@ -61,4 +62,4 @@
      */
     onGo: (callback) => ipcRenderer.on('extensions:go', (_event, section) => callback(String(section ?? ''))),
   });
-}
+})();

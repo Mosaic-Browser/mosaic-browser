@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * How each page of our interface talks to what's behind it: a
@@ -24,9 +25,15 @@
  * sliders), which the pages build with createElement instead.
  */
 (() => {
+  // (The browser window the page is in. Anything, to the checker: Firefox's
+  // types don't say a page's own context has one.)
+  /** @type {*} */
   const chromeWindow =
-    window.browsingContext?.topChromeWindow ?? window.docShell?.chromeEventHandler?.documentGlobal ?? window.parent;
+    /** @type {CanonicalBrowsingContext} */ (window.browsingContext)?.topChromeWindow ??
+    /** @type {*} */ (window.docShell?.chromeEventHandler)?.documentGlobal ??
+    window.parent;
   const listeners = new Map(); // channel -> Set of callbacks
+  /** @type {[string, *[]][]} */
   const later = [];
   let flushing = false;
   // (Held until the page's own scripts have run and are listening.)
@@ -80,6 +87,7 @@
   const port = chromeWindow?.Mosaic?.connect(window, deliver) ?? null;
   if (!port) console.error('Mosaic Browser: this page has no browser behind it');
 
+  /** @type {MosaicBridge["ipcRenderer"]} */
   const ipcRenderer = Object.freeze({
     send(channel, ...args) {
       port?.send(String(channel), args);
@@ -94,13 +102,17 @@
     },
   });
 
+  /** @type {MosaicBridge["contextBridge"]} */
   const contextBridge = Object.freeze({
     exposeInMainWorld(name, api) {
-      Object.defineProperty(window, name, { value: Object.freeze({ ...api }), enumerable: true });
+      const given = Object.freeze({ ...api });
+      Object.defineProperty(window, name, { value: given, enumerable: true });
+      return given;
     },
   });
 
   // (Which system it's on, as the pages' bridges ask it.)
+  /** @type {MosaicBridge["process"]} */
   const process = Object.freeze({ platform: navigator.platform.startsWith('Mac') ? 'darwin' : 'win32' });
 
   Object.defineProperty(window, '__bridge', { value: Object.freeze({ contextBridge, ipcRenderer, process }) });

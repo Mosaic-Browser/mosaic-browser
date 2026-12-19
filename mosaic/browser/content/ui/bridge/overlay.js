@@ -1,10 +1,11 @@
+// @ts-check
 /**
  * @file
  * What the command palette (ui/overlay.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const paletteApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('palette', {
+  return contextBridge.exposeInMainWorld('palette', {
     /**
      * The palette opened: under a menu button (`options.anchor`: the button's
      * place in the window; `options.bottom`: where the pages end), or with no
@@ -35,6 +36,14 @@
      *   separator, just its kind; the zoom row, its kind and `zoom`
      */
     query: (text) => ipcRenderer.invoke('palette:query', String(text)),
+    /**
+     * What the find list shows for `text`: where it's found in the page in
+     * front, or in every open tab (window/find-all.mjs: queryFindAll).
+     *
+     * @param {string} text what's typed
+     * @param {string} scope 'tabs' or 'page'
+     * @returns {Promise<{ items: object[], summary: string }|null>}
+     */
     find: (text, scope) => ipcRenderer.invoke('palette:find', String(text), String(scope)),
     /**
      * One of the list chosen: its command run, its page gone to, its workspace,
@@ -49,4 +58,4 @@
      */
     close: () => ipcRenderer.send('palette:close'),
   });
-}
+})();

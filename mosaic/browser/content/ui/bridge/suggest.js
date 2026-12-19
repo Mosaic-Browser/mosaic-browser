@@ -1,17 +1,18 @@
+// @ts-check
 /**
  * @file
  * What the address bar's suggestions (ui/suggest.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const suggestApi = (() => {
   // The API the address bar's suggestions use.
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('suggest', {
+  return contextBridge.exposeInMainWorld('suggest', {
     /**
      * { items, typed, selected, panel: { left, top, width, height } }
      *
-     * @param {(list: { items: object[], typed: string, selected: number, panel:
-     *   object }) => void} callback items: each { kind, title, hint, text, ... };
-     *   selected: the one picked (from 0)
+     * @param {(list: { items: Suggestion[], typed: string, selected: number,
+     *   panel: { left: number, top: number, width: number, height: number } }) =>
+     *   void} callback selected: the one picked (from 0)
      */
     onShow: (callback) => ipcRenderer.on('suggest:show', (_event, list) => callback(list)),
     /**
@@ -34,4 +35,4 @@
      */
     choose: (index) => ipcRenderer.send('suggest', 'choose', Number(index)),
   });
-}
+})();

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The warning page for a site known for phishing or malware, one Google
@@ -54,6 +55,7 @@ const FLAGGED = {
   ...SHARED,
   source: source === 'google' ? 'warnings-blocked-google-source' : 'warnings-blocked-browser-source',
 };
+/** @type {Record<string, Record<string, string>>} */
 const SUSPECTED = {
   phishing: {
     ...FLAGGED,
@@ -84,6 +86,7 @@ const SUSPECTED = {
     explain: 'warnings-blocked-suspected-harmful-explain',
   },
 };
+/** @type {Record<string, Record<string, string>>} */
 const KNOWN = {
   phishing: {
     ...SHARED,

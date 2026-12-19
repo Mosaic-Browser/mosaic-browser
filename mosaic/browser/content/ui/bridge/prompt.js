@@ -1,12 +1,13 @@
+// @ts-check
 /**
  * @file
  * What a site's question (ui/prompt.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const promptBarApi = (() => {
   // The API a site's question uses (ui/prompt.*; asked and answered in
   // window/permissions.mjs). (Not window.prompt: that's taken.)
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('promptBar', {
+  return contextBridge.exposeInMainWorld('promptBar', {
     /**
      * A question to lay out (and say how tall it came out: size), then to
      * bring into sight (reveal), or put away (hide).
@@ -59,4 +60,4 @@
         picks: Object.fromEntries(Object.entries(picks ?? {}).map(([kind, value]) => [String(kind), String(value)])),
       }),
   });
-}
+})();

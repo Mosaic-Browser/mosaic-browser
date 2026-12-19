@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What the history page is given (window/pages.mjs answers it): its list,
@@ -5,9 +6,9 @@
  * lately, and saved sessions (window/sessions.mjs). (Not `history`: that's
  * the page's own window.history.)
  */
-{
+const browsingHistoryApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('browsingHistory', {
+  return contextBridge.exposeInMainWorld('browsingHistory', {
     /**
      * The pages visited, newest first, a page once a day: those whose address
      * or title has every word of `query`.
@@ -76,4 +77,4 @@
      */
     onGo: (callback) => ipcRenderer.on('history:go', (event, section) => callback(String(section ?? ''))),
   });
-}
+})();

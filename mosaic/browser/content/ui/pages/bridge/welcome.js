@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What the welcome page is given (window/welcome.mjs answers it): whether to
@@ -7,9 +8,9 @@
  * file of exported passwords picked, one of our pages opened, done); told
  * which step to show when it's opened again.
  */
-{
+const welcomeApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('welcome', {
+  return contextBridge.exposeInMainWorld('welcome', {
     /**
      * Whether to ask for a security level first (`ask`: none chosen yet, and
      * the tour not done), the levels there are with what each sets (`levels`),
@@ -62,4 +63,4 @@
      */
     onGo: (callback) => ipcRenderer.on('welcome:go', (_event, step) => callback(String(step ?? ''))),
   });
-}
+})();

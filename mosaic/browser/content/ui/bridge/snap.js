@@ -1,8 +1,9 @@
+// @ts-check
 /**
  * @file
  * What the snap layouts picker (ui/snap.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const snapApi = (() => {
   // The API of the snap layer: the layouts picker and the tab chooser that
   // fills the new spaces afterwards.
   const { contextBridge, ipcRenderer } = window.__bridge;
@@ -15,7 +16,7 @@
    */
   const send = (type, arg = null) => ipcRenderer.send('snap', type, arg);
 
-  contextBridge.exposeInMainWorld('snap', {
+  return contextBridge.exposeInMainWorld('snap', {
     /**
      * The layouts picker opened: the layouts to choose from (`data.layouts`), the
      * buttons it was opened from, which are under it (`data.anchors`), and
@@ -89,4 +90,4 @@
      */
     keep: (paneId) => send('keep', String(paneId)),
   });
-}
+})();

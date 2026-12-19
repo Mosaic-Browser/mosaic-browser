@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Suggestions under an address bar as it's typed in: what's typed, the
@@ -11,6 +12,7 @@
 const panel = document.getElementById('panel');
 const rows = document.getElementById('rows');
 
+/** @type {Record<string, string>} */
 const ICONS = {
   search: '<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/>',
   url: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.9 1.7 1.9 10.3 0 12M8 2c-1.9 1.7-1.9 10.3 0 12"/>',
@@ -42,8 +44,8 @@ function title(text, typed) {
 /**
  * A suggestion's row: what was typed standing out in it, and where it goes.
  *
- * @param {object} item a suggestion: its `kind` ('search', 'url', 'page' from
- *   history, or 'bookmark'), `title` and `hint`
+ * @param {Suggestion} item its `kind`: 'search', 'url', 'page' (from
+ *   history) or 'bookmark'
  * @param {number} i which it is in the list; 0: what's typed, as it is
  * @param {string} typed
  * @param {number} selected the index of the one picked

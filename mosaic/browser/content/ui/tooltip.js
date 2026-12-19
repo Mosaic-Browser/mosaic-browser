@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Draws a button's hint. The main process says what it is; this lays it out

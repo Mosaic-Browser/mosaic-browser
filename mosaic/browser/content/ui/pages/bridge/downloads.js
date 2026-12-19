@@ -1,10 +1,11 @@
+// @ts-check
 /**
  * @file
  * What the downloads page (pages/downloads.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
-{
+const downloadsApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('downloads', {
+  return contextBridge.exposeInMainWorld('downloads', {
     /**
      * The downloads, newest first (in a private or Tor tab's sandbox: that
      * sandbox's own): those matching `query`, `limit` of them at most.
@@ -57,4 +58,4 @@
      */
     onChanged: (callback) => ipcRenderer.on('downloads:changed', () => callback()),
   });
-}
+})();

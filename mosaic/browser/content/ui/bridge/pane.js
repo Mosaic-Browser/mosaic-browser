@@ -1,8 +1,9 @@
+// @ts-check
 /**
  * @file
  * What a pane's bar (ui/pane.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const paneApi = (() => {
   // The API a pane bar (the per-pane tab bar and address bar in a split) uses.
   const { contextBridge, ipcRenderer } = window.__bridge;
   /**
@@ -14,7 +15,7 @@
    */
   const send = (type, arg = null) => ipcRenderer.send('pane', type, arg);
 
-  contextBridge.exposeInMainWorld('pane', {
+  return contextBridge.exposeInMainWorld('pane', {
     /**
      * The pane's state, whenever it changes: everything its bar shows (its tabs,
      * the page of the one in front, its buttons).
@@ -400,4 +401,4 @@
      */
     landed: () => ipcRenderer.send('tabs:landed'),
   });
-}
+})();
