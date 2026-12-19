@@ -1140,8 +1140,8 @@ the maintainer approves the run (Settings > Actions > General, "Require
 approval for all external contributors"); read what it changes in
 `scripts/` and `.github/` first, since that's what the run runs.
 
-GitHub's computer is a server, and two things about it are made a
-desktop's for the run, in the workflow. Neither changes a check:
+GitHub's computer is a server, and three things about it are made a
+desktop's for the run, in the workflow. None changes a check:
 
 - **Windows' animations are turned on.** Off, as a server has them, pages
   are told the user wants less motion, and the new tab page's animation
@@ -1149,6 +1149,16 @@ desktop's for the run, in the workflow. Neither changes a check:
 - **A stand-in for the sound device** it doesn't have: `--stand-in-sound`
   (Firefox's own tests' device, which plays to nowhere), without which
   nothing is ever heard playing.
+- **Its fonts are read once before the test.** The computer is new each
+  run, and what its disk reads for the first time comes slowly: seconds
+  for one file. A minute after it starts, Firefox on Windows reads the
+  names out of every font there is, on the window's own thread, a little
+  at a time when there's nothing else to do (`gfx.font_loader.delay`,
+  `gfxPlatformFontList::LoadFontInfo`); there, one read took up to 12.9 s,
+  and the window stood still that long in whichever check was running a
+  minute in (the bookmarks bar's, mostly). Your computer has read its
+  fonts many times. The library of Windows' own media controls, which a
+  tab's first sound loads, is read with them (7.6 s there, once).
 
 One thing is left as it is, and is worth having. GitHub keeps the folder,
 and so the test's profile, where every program of the computer may read it
@@ -1229,6 +1239,22 @@ Each check is an entry in its file's list:
   stretch during a check (`STOOD_STILL`), the run says so, a line of its own
   before the check's: `# the window stood still for 6.1 s during: ...`. A
   check that's not ok beside such a line was most likely late, not wrong.
+  With `--freezes` the run also says what the window was doing then, a few
+  lines under that one, and says so from 1 second (`STOOD_STILL_TOLD`): Firefox's profiler runs throughout, and what it
+  noted of that stretch is read back (`scripts/tests/support/freezes.js`):
+  how long the window's thread ran for (little: it was waiting, or the
+  whole computer stood still), where it was (the function it was in first,
+  then what called it), and anything it did that took 300 ms or more.
+  Under each of those, the same as it was found most often with the places
+  in the program's own code, each a file of the program and how far into
+  it (`xul.dll+0x1a2b3c`), and the ids those files' symbols
+  are kept under: Mozilla's symbol server gives the names
+  (`symbolication.services.mozilla.com`). The profiler changes how fast
+  things happen, and a check or two may not pass with it that pass without,
+  so GitHub's run has it only when started by hand with "freezes" ticked
+  (Actions, Smoke test, Run workflow); such a run also keeps what the
+  computer itself was doing each second (its processor, memory and disk:
+  `system.csv` in `smoke-test-log`).
 - Clean up what a check makes (tabs, windows, settings) unless the checks
   after it need it.
 

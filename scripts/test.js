@@ -20,6 +20,7 @@
  *   npm test -- --only <text>   the checks whose names have it (several: a|b), and the first
  *   npm test -- --stand-in-sound on a computer with no sound device (GitHub's): Firefox's own stand-in for one
  *   npm test -- --browser-log <file> the browser's own output, and Marionette's account of each command, in that file
+ *   npm test -- --freezes       what the window was doing, told after a check during which it stood still (Firefox's profiler, running throughout)
  *
  * Each check prints "ok" or "not ok" and why; the exit code is the number
  * that weren't ok. Some need the network (example.com, the lists). If the
@@ -40,6 +41,7 @@ const { serveSignIn } = require('./tests/support/server');
 const { TEST_EXTENSIONS } = require('./tests/support/extensions');
 const FEATURES = require('./tests');
 const coverage = require('./tests/support/coverage');
+const freezes = require('./tests/support/freezes');
 
 const PORT = 2829; // (not the test build's 2828, so one can be running)
 // The profile's prefs: on its own port; its welcome had (a check shows it);
@@ -81,6 +83,8 @@ const SETTLE_TIMEOUT = 2 * 60 * 1000;
 // (How long the window's own thread did nothing at a stretch, during a
 // check, before the run says so: ms.)
 const STOOD_STILL = 3000;
+// (And with --freezes, which tells what it was doing: the shorter ones too.)
+const STOOD_STILL_TOLD = 1000;
 // How many times a run starts the browser again after it's gone during a
 // check: a build that falls over every time isn't started for ever.
 const MAX_RESTARTS = 3;
@@ -176,14 +180,14 @@ async function settled(client) {
  * The build started on profile-smoke, made new, and answering: its window's
  * chrome ready for the checks.
  *
- * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, browserLog: string|null }} options the
+ * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, browserLog: string|null, freezes: boolean }} options the
  *   program; whether it's left running after the run (`--keep`); and the
  *   folder coverage is recorded to, if it is
  * @returns {Promise<{ child: import('node:child_process').ChildProcess, client: Marionette, home: string|null,
  *   gone: Promise<{ code: number|null, signal: string|null }> }>} the browser:
  *   its process, the connection to it, its window (the run's), and its exit
  */
-async function started({ exe, keep, recordedTo, standInSound, browserLog }) {
+async function started({ exe, keep, recordedTo, standInSound, browserLog, freezes: profiled }) {
   // A new profile each time, answering on its own port. (A browser just gone
   // may hold a file of the last one a moment longer: tried again.)
   const profile = path.join(ROOT, 'profile-smoke');
@@ -241,7 +245,8 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog }) {
     const home = (await client.send('WebDriver:GetWindowHandle'))?.value ?? null;
     if (recordedTo)
       await client.send('WebDriver:ExecuteScript', { script: coverage.startScript(recordedTo), args: [] });
-    return { child, client, home, gone };
+    if (profiled) await client.send('WebDriver:ExecuteScript', { script: freezes.startScript(), args: [] });
+    return { child, client, home, gone, profiled };
   } catch (error) {
     // (Nothing left running that the run can't use.)
     client?.socket.end();
@@ -253,14 +258,15 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog }) {
 /**
  * One check run in the browser's window.
  *
- * @param {{ client: Marionette, home: string|null }} browser as `started` gives it
+ * @param {{ client: Marionette, home: string|null, profiled?: boolean }} browser as `started` gives it
  * @param {[string, string, object?]} check its title, its script, and `content`: a script for its page first
  * @returns {Promise<string>} why it isn't ok; '' if it is. (The window's
  *   own thread doing nothing for STOOD_STILL or more at a stretch
  *   meanwhile is said, a line of its own: what a check that's late there
- *   was up against.)
+ *   was up against. With --freezes, what it was doing then is told after
+ *   it: scripts/tests/support/freezes.js.)
  */
-async function ran({ client, home }, [title, body, { content } = {}]) {
+async function ran({ client, home, profiled }, [title, body, { content } = {}]) {
   let pageFailed = null;
   if (content) {
     // (In the tab in front: a session's pages are the tab it started in,
@@ -277,11 +283,12 @@ async function ran({ client, home }, [title, body, { content } = {}]) {
   }
   const script = `const done = arguments[arguments.length - 1];
         const run = (window.pbRun = { settled: false });
-        // (The longest the window's thread went without a turn: a timer every 100 ms, and how late it came.)
-        const beat = { at: Date.now(), most: 0 };
-        const beating = setInterval(() => { beat.most = Math.max(beat.most, Date.now() - beat.at); beat.at = Date.now(); }, 100);
-        const stood = () => Math.max(beat.most, Date.now() - beat.at);
-        (async () => { ${PRELUDE} ${body} })().then((v) => done({ ok: true, value: v ?? null, stood: stood() }), (e) => done({ ok: false, error: String(e && e.message || e), stood: stood() })).finally(() => { clearInterval(beating); run.settled = true; });`;
+        // (The longest the window's thread went without a turn, and when that began: a timer every 100 ms, and how late it came.)
+        const beat = { at: Date.now(), most: 0, from: 0 };
+        const turn = () => { const now = Date.now(); if (now - beat.at > beat.most) { beat.most = now - beat.at; beat.from = beat.at; } beat.at = now; };
+        const beating = setInterval(turn, 100);
+        const stood = () => { turn(); return { stood: beat.most, stoodFrom: beat.from }; };
+        (async () => { ${PRELUDE} ${body} })().then((v) => done({ ok: true, value: v ?? null, ...stood() }), (e) => done({ ok: false, error: String(e && e.message || e), ...stood() })).finally(() => { clearInterval(beating); run.settled = true; });`;
   let result;
   try {
     result = (await client.send('WebDriver:ExecuteAsyncScript', { script, args: [] }))?.value;
@@ -291,8 +298,21 @@ async function ran({ client, home }, [title, body, { content } = {}]) {
     if (!client.closed && /^script timeout/.test(error.message) && !(await settled(client)))
       console.log(`# ${title}: still running ${SETTLE_TIMEOUT / 1000} s after it was cut off`);
   }
-  if (result?.stood >= STOOD_STILL)
+  if (result?.stood >= (profiled ? STOOD_STILL_TOLD : STOOD_STILL)) {
     console.log(`# the window stood still for ${(result.stood / 1000).toFixed(1)} s during: ${title}`);
+    if (profiled && !client.closed) {
+      const told = await client
+        .send('WebDriver:ExecuteScript', {
+          script: freezes.toldScript(result.stoodFrom, result.stoodFrom + result.stood),
+          args: [],
+        })
+        .then(
+          (answer) => answer?.value,
+          (error) => [`what it was doing couldn't be read: ${error.message.split('\n')[0]}`],
+        );
+      for (const line of Array.isArray(told) ? told : []) console.log(`#   ${line}`);
+    }
+  }
   return [
     pageFailed && `its page's script failed: ${pageFailed}`,
     result?.ok ? (typeof result.value === 'string' ? result.value : null) : (result?.error ?? 'no answer'),
@@ -354,6 +374,7 @@ async function main() {
     recordedTo,
     standInSound: args.includes('--stand-in-sound'),
     browserLog,
+    freezes: args.includes('--freezes'),
   };
   const signIn = await serveSignIn();
   let browser;
