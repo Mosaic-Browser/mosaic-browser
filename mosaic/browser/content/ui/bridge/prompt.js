@@ -12,8 +12,7 @@ const promptBarApi = (() => {
      * A question to lay out (and say how tall it came out: size), then to
      * bring into sight (reveal), or put away (hide).
      *
-     * @param {(model: object) => void} callback model: { id, title, text?,
-     *   lines?, choices?, checkbox?, wide?, close?, buttons }
+     * @param {(model: PromptModel) => void} callback
      */
     onShow: (callback) => ipcRenderer.on('prompt:show', (_event, model) => callback(model)),
     /**

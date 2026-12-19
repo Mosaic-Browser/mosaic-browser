@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The command palette (Ctrl+K), which is the toolbar's menu and each pane bar's
@@ -15,10 +16,11 @@
  * says where to look.
  */
 
-const query = document.getElementById('query');
+const query = /** @type {HTMLInputElement} */ (document.getElementById('query'));
 const results = document.getElementById('results');
 const panel = document.getElementById('palette');
 
+/** @type {Record<string, string>} */
 const ICONS = {
   command: '<path d="M4 5l3 3-3 3M8.5 11H12"/>',
   go: '<path d="M3 8h10M9 4l4 4-4 4"/>',
@@ -33,6 +35,7 @@ const ICONS = {
 // The commands a browser's menu has, each with its own icon (the rest have
 // the command's). A private window's and a sandbox window's are their marks
 // (sandbox-marks.js).
+/** @type {Record<string, string>} */
 const COMMAND_ICONS = {
   'new-tab': '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M8 6.25v4.5M5.75 8.5h4.5"/>',
   'new-window':
@@ -82,6 +85,7 @@ const COMMAND_ICONS = {
   quit: '<path d="M9.5 3H12a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H9.5"/><path d="M6.5 5 3.5 8l3 3M3.5 8H10"/>',
 };
 // A pane bar's buttons that didn't fit, at the top of its menu: their own icons.
+/** @type {Record<string, string>} */
 const PANE_ACTION_ICONS = {
   extensions:
     '<path d="M6.5 2.5h3v2a1 1 0 0 0 2 0v-.5h2v3h-.5a1 1 0 0 0 0 2h.5v4h-4v-.5a1 1 0 0 0-2 0v.5h-5v-5h.5a1 1 0 0 0 0-2h-.5v-3.5h4z"/>',
@@ -92,6 +96,7 @@ const PANE_ACTION_ICONS = {
   'close-pane': '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="m6 6.5 4 3M10 6.5l-4 3"/>',
   downloads: '<path d="M8 2.5v7M5 6.5l3 3 3-3"/><path d="M3 11.5v1A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-1"/>',
 };
+/** @type {Record<string, string>} */
 const MARKS = {
   'new-private-tab': 'private',
   'new-tor-tab': 'tor',
@@ -103,6 +108,7 @@ const MARKS = {
 const FULL_SCREEN =
   '<path d="M2.5 6V3.5a1 1 0 0 1 1-1H6M10 2.5h2.5a1 1 0 0 1 1 1V6M13.5 10v2.5a1 1 0 0 1-1 1H10M6 13.5H3.5a1 1 0 0 1-1-1V10"/>';
 
+/** @type {PaletteItem[]} */
 let items = [];
 let selected = 0;
 let requestId = 0;
@@ -110,6 +116,7 @@ let answered = 0; // the last query whose items are shown
 let latest = Promise.resolve(); // (its answer, for Enter to wait on)
 // As the list of what's found in the tabs: where it looks ({ scope: 'tabs',
 // all of them, or 'page', the one in front }); null as the palette.
+/** @type {{ scope: string }|null} */
 let finding = null;
 const FIND_PAUSE = 140; // ms typing pauses before the tabs are searched
 const scopes = document.getElementById('scopes');
@@ -163,7 +170,7 @@ palette.onOpen(({ anchor, bottom, find }) => {
   showScope();
   // (The keys that go through the matches once it's closed, as the user has
   // them; none said if they have none.)
-  const key = (text) => Object.assign(document.createElement('kbd'), { textContent: text });
+  const key = (/** @type {string} */ text) => Object.assign(document.createElement('kbd'), { textContent: text });
   document
     .getElementById('step-keys')
     .replaceChildren(
@@ -215,8 +222,9 @@ function update() {
       )
     : palette.query(text);
   latest = asked
-    .catch(() => (scope ? { items: [], summary: '' } : []))
-    .then((found) => {
+    .catch(/** @returns {*} */ () => (scope ? { items: [], summary: '' } : []))
+    // (The palette's list; or the find list's { items, summary }.)
+    .then((/** @type {*} */ found) => {
       if (mine !== requestId || !found) return; // a newer query has already been sent
       answered = mine;
       items = scope ? (found.items ?? []) : found;
@@ -252,7 +260,7 @@ function pointAtPicked() {
  * buttons of its own), nor, in the find list, a tab's title over its
  * matches or a line of words.
  *
- * @param {object|undefined} item one of the list
+ * @param {PaletteItem|undefined} item one of the list
  * @returns {boolean|undefined} undefined for no item
  */
 const choosable = (item) =>
@@ -263,7 +271,7 @@ const choosable = (item) =>
  * one's: its mark, sandbox-marks.js), one of a pane bar's buttons', or its
  * kind's.
  *
- * @param {object} item { kind, icon? }
+ * @param {{ kind: string, icon?: string }} item
  * @returns {Element} an svg
  */
 function iconFor(item) {
@@ -360,7 +368,7 @@ function render() {
  * "Zoom   −  100%  +  ⛶": the tab in front's zoom, a step out or in (or back
  * to 100%, on the number), the palette staying open; and full screen.
  *
- * @param {{ kind: string, zoom: number }} item zoom: the tab's now, in percent
+ * @param {PaletteItem} item the zoom row's (`zoom`: the tab's now, in percent)
  * @returns {HTMLElement}
  */
 function zoomRow(item) {
@@ -374,10 +382,10 @@ function zoomRow(item) {
   const level = document.createElement('button');
   level.className = 'level';
   level.title = t('shell-palette-zoom-reset');
-  const show = (zoom) => (level.textContent = t('shell-percent', { value: zoom }));
+  const show = (/** @type {number} */ zoom) => (level.textContent = t('shell-percent', { value: zoom }));
   show(item.zoom);
-  const step = (n) => palette.zoom(n).then(show);
-  const button = (text, tip, run) => {
+  const step = (/** @type {number} */ n) => palette.zoom(n).then(show);
+  const button = (/** @type {string} */ text, /** @type {string} */ tip, /** @type {() => void} */ run) => {
     const b = document.createElement('button');
     b.className = 'step';
     b.title = tip;
@@ -437,7 +445,7 @@ query.addEventListener('input', update);
 
 document.addEventListener('keydown', (e) => {
   // (On the zoom row's buttons, Enter presses the button itself.)
-  if (e.key !== 'Escape' && e.target.closest?.('button')) return;
+  if (e.key !== 'Escape' && /** @type {Element} */ (e.target).closest?.('button')) return;
   if (e.key === 'ArrowDown') move(1);
   else if (e.key === 'ArrowUp') move(-1);
   else if (e.key === 'Enter') runPicked();
@@ -447,5 +455,5 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.getElementById('backdrop').addEventListener('mousedown', (e) => {
-  if (e.target.id === 'backdrop') palette.close();
+  if (/** @type {Element} */ (e.target).id === 'backdrop') palette.close();
 });

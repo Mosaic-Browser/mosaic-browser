@@ -22,18 +22,16 @@ const snapApi = (() => {
      * buttons it was opened from, which are under it (`data.anchors`), and
      * whether it takes the keyboard (`data.focus`: opened with it).
      *
-     * @param {(data: { anchors: object[], focus: boolean, layouts: object[] }) =>
-     *   void} callback anchors: each { command, rect }; layouts: each { id, title,
-     *   zones } (zones: each space's { x, y, width, height } in its picture)
+     * @param {(data: { anchors: SnapAnchor[], focus: boolean, layouts:
+     *   SnapChoice[] }) => void} callback
      */
     onPicker: (callback) => ipcRenderer.on('snap:picker', (_event, data) => callback(data)),
     /**
      * The new spaces still to fill (`data.zones`), and the other tabs to pick
      * from for them (`data.candidates`); again as each is filled or kept.
      *
-     * @param {(data: { zones: object[], candidates: object[] }) => void} callback
-     *   zones: each { paneId, rect }; candidates: each { groupId, title, url,
-     *   favicon, thumbnail }
+     * @param {(data: { zones: SnapZone[], candidates: SnapCandidate[] }) =>
+     *   void} callback
      */
     onAssist: (callback) => ipcRenderer.on('snap:assist', (_event, data) => callback(data)),
     /**

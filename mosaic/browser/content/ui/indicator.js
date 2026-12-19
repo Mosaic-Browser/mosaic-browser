@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The bar for while a screen, window or tab is shared (indicator.xhtml), in
@@ -82,7 +83,7 @@ const SharingBar = {
   // (Dragged by the user: left where it's put.)
   moved: false,
   updating: false,
-  statusBar: null,
+  statusBar: /** @type {*} */ (null), // (the system's notification area: Firefox's, on macOS)
   statusBarMenus: new Set(),
   muteToggles: Services.prefs.getBoolPref('privacy.webrtc.globalMuteToggles', false),
   hidden: Services.prefs.getBoolPref('privacy.webrtc.hideGlobalIndicator', false) || Services.appinfo.isWayland,
@@ -105,13 +106,13 @@ const SharingBar = {
    */
   setVisible(on) {
     window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).visibility = on;
-    document.documentElement.setAttribute('visible', on);
+    document.documentElement.setAttribute('visible', String(on));
   },
 
   /**
    * The screens, windows and tabs shared, newest last.
    *
-   * @returns {object[]} webrtcUI's streams
+   * @returns {*[]} webrtcUI's streams
    */
   shared() {
     return webrtcUI.getActiveStreams(false, false, true, true, true);
@@ -156,7 +157,8 @@ const SharingBar = {
     // What's shared, and with whom.
     const streams = this.shared();
     const browserWindow =
-      kind.startsWith('Window') && streams.some((s) => s.types.window && s.devices?.some((d) => d.scary));
+      kind.startsWith('Window') &&
+      streams.some((s) => s.types.window && s.devices?.some((/** @type {*} */ d) => d.scary));
     let title = 'shell-indicator-window';
     if (kind.startsWith('Screen')) title = 'shell-indicator-screen';
     else if (kind.startsWith('Browser')) title = 'shell-indicator-tab';
@@ -167,7 +169,7 @@ const SharingBar = {
       : t(title);
     // (With whom: those a screen's shared with, else those using a camera or microphone.)
     const named = streams.length ? streams : webrtcUI.getActiveStreams(true, true, false, false, false);
-    const sites = [...new Set(named.map((s) => siteOf(s.uri)).filter(Boolean))];
+    const sites = [...new Set(named.map((/** @type {*} */ s) => siteOf(s.uri)).filter(Boolean))];
     const site = sites.at(-1);
     document.getElementById('site').textContent = !site
       ? ''
@@ -231,7 +233,7 @@ const SharingBar = {
   /**
    * The newest sharing (a screen's first; else a camera's or microphone's).
    *
-   * @returns {object|null} one of webrtcUI's streams; null if nothing's shared
+   * @returns {*} one of webrtcUI's streams; null if nothing's shared
    */
   newest() {
     const streams = this.shared();
@@ -242,8 +244,8 @@ const SharingBar = {
   /**
    * Its tab to the front, in its window.
    *
-   * @param {object|null|undefined} stream one of webrtcUI's (its `browser` and
-   *   `tab`); nothing for none
+   * @param {*} stream one of webrtcUI's (its `browser` and `tab`); nothing for
+   *   none
    */
   goTo(stream) {
     const browser = stream?.browser;
@@ -285,10 +287,10 @@ const SharingBar = {
         showStreamSharingMenu(window, e, true);
       });
       addEventListener('popuphiding', (e) => {
-        if (this.isDeviceMenu(e)) e.target.replaceChildren();
+        if (this.isDeviceMenu(e)) /** @type {Element} */ (e.target).replaceChildren();
       });
       // (A tab chosen from those menus: back to it.)
-      addEventListener('command', (e) => this.goTo(e.target.stream));
+      addEventListener('command', (e) => this.goTo(/** @type {*} */ (e.target).stream));
     }
     this.update();
 
@@ -297,10 +299,14 @@ const SharingBar = {
     document.getElementById('minimize').addEventListener('click', () => window.minimize());
     document
       .getElementById('microphone-toggle')
-      .addEventListener('click', (e) => this.toggle(e.currentTarget, 'WebRTC:GlobalMicrophoneMute', 'microphone'));
+      .addEventListener('click', (e) =>
+        this.toggle(/** @type {HTMLElement} */ (e.currentTarget), 'WebRTC:GlobalMicrophoneMute', 'microphone'),
+      );
     document
       .getElementById('camera-toggle')
-      .addEventListener('click', (e) => this.toggle(e.currentTarget, 'WebRTC:GlobalCameraMute', 'camera'));
+      .addEventListener('click', (e) =>
+        this.toggle(/** @type {HTMLElement} */ (e.currentTarget), 'WebRTC:GlobalCameraMute', 'camera'),
+      );
     document.getElementById('microphone-toggle').title = toggleTitle('microphone', false);
     document.getElementById('camera-toggle').title = toggleTitle('camera', false);
     addEventListener('sizemodechange', () => {
@@ -324,7 +330,7 @@ const SharingBar = {
    * @returns {boolean}
    */
   isDeviceMenu(event) {
-    return ['Camera', 'Microphone', 'Screen'].includes(event.target.getAttribute?.('type'));
+    return ['Camera', 'Microphone', 'Screen'].includes(/** @type {Element} */ (event.target).getAttribute?.('type'));
   },
 
   /**

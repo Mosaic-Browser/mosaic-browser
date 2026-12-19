@@ -159,14 +159,14 @@ export const part = {
    * typed: the commands as a menu (MENU), the rest after, then recent pages.
    *
    * @param {string} text what's typed
-   * @returns {Promise<object[]>} its items, each with its kind ("command",
+   * @returns {Promise<PaletteItem[]>} its items, each with its kind ("command",
    *   "go", "page", "separator"...); none if the palette isn't open
    */
   async queryPalette(text) {
     if (!this.paletteOpen) return [];
     const query = text.trim().toLowerCase();
     const words = query.split(/\s+/).filter(Boolean);
-    /** @type {object[]} */
+    /** @type {PaletteItem[]} */
     const items = [];
     if (query) {
       const target = normalizeInput(text);

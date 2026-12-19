@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The snap layer: a transparent page over the whole window. It shows the snap
@@ -20,8 +21,11 @@ const anchorsEl = $('anchors');
 const CLOSE_DELAY = 350; // ms after the pointer leaves the picker and the buttons
 const ANCHOR_SLACK = 4; // px around the buttons that still counts as "on them"
 
-let mode = null; // 'picker' | 'assist' | null
+/** @type {'picker'|'assist'|'applying'|null} */
+let mode = null;
+/** @type {SnapAnchor[]} */
 let anchors = [];
+/** @type {number|null} */
 let closeTimer = null;
 
 /**
@@ -85,14 +89,14 @@ snap.onPicker((data) => {
   picker.hidden = false;
   placePicker();
   // (Opened by resting the pointer on the button: the keyboard stays where it was.)
-  if (data.focus) picker.querySelector('.zone')?.focus({ preventScroll: true });
+  if (data.focus) /** @type {HTMLElement|null} */ (picker.querySelector('.zone'))?.focus({ preventScroll: true });
 });
 
 /**
  * The snap picker's layouts, each split into the spaces a tab can go in.
  *
- * @param {object[]} layouts { id, title, zones } each; a zone: where that space
- *   is in the layout's tile ({ x, y, width, height })
+ * @param {SnapChoice[]} layouts a zone: where that space is in the layout's
+ *   tile
  */
 function renderLayouts(layouts) {
   const caption = $('caption');
@@ -146,7 +150,9 @@ function placePicker() {
 // closes a moment after it leaves both.
 document.addEventListener('pointermove', (e) => {
   if (mode !== 'picker') return;
-  const inside = picker.contains(e.target) || anchors.some((a) => within(a.rect, e.clientX, e.clientY, ANCHOR_SLACK));
+  const inside =
+    picker.contains(/** @type {Node} */ (e.target)) ||
+    anchors.some((a) => within(a.rect, e.clientX, e.clientY, ANCHOR_SLACK));
   if (inside) {
     clearTimeout(closeTimer);
     closeTimer = null;
@@ -165,7 +171,7 @@ picker.addEventListener('keydown', (e) => {
   const step = { ArrowRight: rtl() ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl() ? 1 : -1, ArrowUp: -1 }[e.key];
   if (step === undefined || i === -1) return;
   e.preventDefault();
-  zones[(i + step + zones.length) % zones.length].focus();
+  /** @type {HTMLElement} */ (zones[(i + step + zones.length) % zones.length]).focus();
 });
 
 // ---- Filling the new spaces -----------------------------------------------
@@ -176,17 +182,15 @@ snap.onAssist(({ zones, candidates }) => {
   mode = 'assist';
   assist.hidden = false;
   assist.replaceChildren(...zones.map((zone) => renderAssistZone(zone, candidates, first)));
-  if (first) assist.querySelector('.card')?.focus({ preventScroll: true });
+  if (first) /** @type {HTMLElement|null} */ (assist.querySelector('.card'))?.focus({ preventScroll: true });
 });
 
 /**
  * One space left to fill after a layout's chosen: the other open tabs to
  * put there, with their pictures, or "Keep new tab".
  *
- * @param {{ paneId: string, rect: { x: number, y: number, width: number,
- *   height: number } }} zone the space's pane, and where it is in the window
- * @param {object[]} candidates the other open tabs: { groupId, title, url,
- *   favicon, thumbnail } each
+ * @param {SnapZone} zone the space's pane, and where it is in the window
+ * @param {SnapCandidate[]} candidates the other open tabs
  * @param {boolean} animate the choosers have just come: it grows in
  * @returns {HTMLElement}
  */
@@ -260,8 +264,8 @@ document.addEventListener('pointerdown', (e) => {
     // The split button is under this layer: pass its clicks on.
     const anchor = anchors.find((a) => within(a.rect, e.clientX, e.clientY));
     if (anchor) return snap.anchor(anchor.command);
-    if (!picker.contains(e.target)) snap.close();
-  } else if (mode === 'assist' && !e.target.closest('.assist-zone')) {
+    if (!picker.contains(/** @type {Node} */ (e.target))) snap.close();
+  } else if (mode === 'assist' && !(/** @type {Element} */ (e.target).closest('.assist-zone'))) {
     snap.close(); // the spaces keep their new tabs
   }
 });
@@ -275,10 +279,10 @@ document.addEventListener('keydown', (e) => {
 
 // Arrow keys move between the tabs offered in a space.
 assist.addEventListener('keydown', (e) => {
-  const card = e.target.closest('.card');
+  const card = /** @type {Element} */ (e.target).closest('.card');
   const step = { ArrowRight: rtl() ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl() ? 1 : -1, ArrowUp: -1 }[e.key];
   if (!card || step === undefined) return;
   const cards = [...card.parentElement.children];
   e.preventDefault();
-  cards[(cards.indexOf(card) + step + cards.length) % cards.length].focus();
+  /** @type {HTMLElement} */ (cards[(cards.indexOf(card) + step + cards.length) % cards.length]).focus();
 });

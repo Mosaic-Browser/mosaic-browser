@@ -37,3 +37,10 @@ interface Window {
   tNodes: typeof tNodes;
   __bridge: MosaicBridge;
 }
+
+// An element's style has every CSS property by its name; Firefox's types have
+// only its methods. The ones the views set, beside those the modules do
+// (../firefox.d.ts).
+interface CSSStyleDeclaration {
+  animationDelay: string;
+}

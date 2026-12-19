@@ -11,8 +11,10 @@ const paletteApi = (() => {
      * place in the window; `options.bottom`: where the pages end), or with no
      * anchor, in the middle of the window.
      *
-     * @param {(options: { anchor?: object|null, bottom?: number }) => void}
-     *   callback anchor: { x, y, width, height }
+     * @param {(options: { anchor?: Rect|null, bottom?: number, find?: { scope:
+     *   string, text: string, keys: { next?: string, previous?: string } }|null
+     *   }) => void} callback find: opened as the list of what's found in the
+     *   tabs (window/palette.mjs: openPalette)
      */
     onOpen: (callback) => ipcRenderer.on('palette:open', (_event, options) => callback(options ?? {})),
     /**
@@ -32,7 +34,7 @@ const paletteApi = (() => {
      * pages.
      *
      * @param {string} text
-     * @returns {Promise<object[]>} each { kind, title, hint, value, icon? }; a
+     * @returns {Promise<PaletteItem[]>} each { kind, title, hint, value, icon? }; a
      *   separator, just its kind; the zoom row, its kind and `zoom`
      */
     query: (text) => ipcRenderer.invoke('palette:query', String(text)),
@@ -42,14 +44,14 @@ const paletteApi = (() => {
      *
      * @param {string} text what's typed
      * @param {string} scope 'tabs' or 'page'
-     * @returns {Promise<{ items: object[], summary: string }|null>}
+     * @returns {Promise<{ items: PaletteItem[], summary: string }|null>}
      */
     find: (text, scope) => ipcRenderer.invoke('palette:find', String(text), String(scope)),
     /**
      * One of the list chosen: its command run, its page gone to, its workspace,
      * session or closed tab opened. The palette closes.
      *
-     * @param {{ kind: string, value: string }} item one of those query gave
+     * @param {PaletteItem} item one of those query gave (its `kind` and `value`)
      */
     run: (item) => ipcRenderer.send('palette:run', { kind: item.kind, value: item.value }),
     /**

@@ -653,11 +653,12 @@ scripts it loads) isn't a module: its scripts share their top-level names,
 and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
-loads, in order, and the names its bridge gives it. 31 of the 81 scripts
-have `// @ts-check` so far: the bridges, `l10n.js`, `tooltips.js`, and the
-scripts of the seven smallest views (the find bar, hints, suggestions, the
-preview card, the dragged tab's copy, the blocked and error pages). What's
-different for a script that joins:
+loads, in order, and the names its bridge gives it. 36 of the 81 scripts
+have `// @ts-check` so far: the bridges, `l10n.js`, `tooltips.js`,
+`sandbox-marks.js`, and the scripts of eleven views (the find bar, hints,
+suggestions, the preview card, the dragged tab's copy, the blocked and
+error pages, the snap picker, the palette, the prompt and the sharing
+indicator). What's different for a script that joins:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
@@ -666,7 +667,8 @@ different for a script that joins:
   method of the bridge misspelled in a view, or given the wrong thing, is
   noticed. A new bridge script is written the same way.
 - **What it's sent is said once.** What the window sends a view has a name
-  in `mosaic/types/window.d.ts` (`PreviewCard`, `Suggestion`, `DrawnTab`):
+  in `mosaic/types/window.d.ts` (`PreviewCard`, `Suggestion`, `PaletteItem`,
+  `PromptModel`, `SnapChoice`):
   the window's code says it returns that, and the bridge that its callback
   is given it. A field one side renames is noticed on the other.
 - **An element looked up says what it is**, where more is read of it than
@@ -683,7 +685,7 @@ different for a script that joins:
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
-| `mosaic/types/views/views.d.ts` | What every view's scripts have: `t` and `tNodes` (`ui/l10n.js`), and the bridge they're given (`window.__bridge`: `contextBridge`, `ipcRenderer`, `process`). Not read with the modules. |
+| `mosaic/types/views/views.d.ts` | What every view's scripts have: `t` and `tNodes` (`ui/l10n.js`), the bridge they're given (`window.__bridge`: `contextBridge`, `ipcRenderer`, `process`), and the styles they set that the modules don't. Not read with the modules. |
 | `artifacts/types/views/<view>/` | Written by `scripts/types.js` as it runs, for each view: `tsconfig.json` (the root's settings, with the view's scripts as its files) and `bridge.d.ts` (the names its bridge gives it: `shell` as what `shellApi` is). |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |
 

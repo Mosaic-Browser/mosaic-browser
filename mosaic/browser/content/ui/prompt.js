@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A site's question (Shell.updatePrompt): what it wants and the answers, or
@@ -15,6 +16,7 @@ const APP_ARM_DELAY = 1000; // (a link to another app: as long as Firefox's own 
 const ARM_MOST = 20; // (early clicks put it off, but by no more than this many delays, as in Firefox)
 const panel = document.getElementById('panel');
 
+/** @type {Record<string, string>} */
 const ICONS = {
   camera: '<rect x="1.75" y="4.25" width="9" height="7.5" rx="1.5"/><path d="M10.75 7 14.25 5v6l-3.5-2"/>',
   microphone:
@@ -40,6 +42,7 @@ const ICONS = {
 const svg = (name) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
 
 // What each kind's list is called, read aloud.
+/** @type {Record<string, string>} */
 const LIST_NAMES = {
   camera: 'shell-prompt-camera',
   microphone: 'shell-prompt-microphone',
@@ -47,10 +50,12 @@ const LIST_NAMES = {
   speaker: 'shell-prompt-speakers',
 };
 
+/** @type {PromptModel|null} */
 let current = null; // the question showing
 let armedAt = Infinity; // when its answers start to count
 let armedFrom = Infinity; // when they would have, before any early clicks put it off
 let answered = false;
+/** @type {Record<string, string>} */
 let picks = {}; // which camera, screen... is chosen: { [kind]: value }
 
 /**
@@ -97,10 +102,10 @@ function report() {
 new ResizeObserver(report).observe(panel);
 
 /**
- * { title, text?, lines?: [{ kind?, icon, text }], choices?: [{ kind, items: [{ value, label, type, scary }], value }],
- *   checkbox?, close?, buttons: [{ id, label, primary?, needs?: [kind] }] }
+ * The question laid out: its title and words, what's asked for and which of
+ * each to use, its checkbox and its answers.
  *
- * @param {object} model the question, as the main process sends it
+ * @param {PromptModel} model the question, as the main process sends it
  */
 function render(model) {
   const parts = [];
@@ -175,8 +180,7 @@ function render(model) {
  * Which of a kind (`choice`): one, said; more, a list to choose from; a
  * screen's, pictures of each (screenPicker).
  *
- * @param {{ kind: string, items: object[] }} choice items: [{ value, label,
- *   type, scary }]
+ * @param {{ kind: string, items: MediaChoice[] }} choice
  * @returns {HTMLElement[]} none, with no items
  */
 function chooser(choice) {
@@ -194,6 +198,7 @@ function chooser(choice) {
   list.className = 'devices';
   list.setAttribute('role', 'radiogroup');
   list.setAttribute('aria-label', LIST_NAMES[kind] ? t(LIST_NAMES[kind]) : kind);
+  /** @type {[string|null, MediaChoice[]][]} */
   const groups =
     kind === 'screen'
       ? [
@@ -233,7 +238,9 @@ function chooser(choice) {
     e.preventDefault();
     const rows = [...list.querySelectorAll('.device')];
     const at = rows.indexOf(document.activeElement);
-    const next = rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
+    const next = /** @type {HTMLElement|undefined} */ (
+      rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]
+    );
     next?.focus();
     if (next) pick(kind, next.dataset.value);
   });
@@ -251,7 +258,8 @@ const THUMB = { width: 320, height: 200 };
 let shots = new Map(); // value -> its picture (a canvas), once taken
 let tiles = new Map(); // value -> its tile, shown or not (on the other tab)
 let shooting = 0; // which round of pictures is being taken (a new question starts another)
-let live = null; // { value, stream, video }: the chosen one, live
+/** @type {{ value: string, stream: MediaStream, video: HTMLVideoElement }|null} */
+let live = null; // the chosen one, live
 let liveRound = 0;
 
 /**
@@ -266,25 +274,24 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * there are both), the arrow keys going along them, choosing as they go. Their
  * pictures are taken once it's on the page.
  *
- * @param {object[]} items [{ value, label, type, scary, deviceId, source }]; at
- *   least one
+ * @param {MediaChoice[]} items at least one
  * @returns {HTMLElement}
  */
 function screenPicker(items) {
   const wrap = document.createElement('div');
   wrap.className = 'picker';
   // (Each tab's name as the code knows it, and as it's shown.)
-  const sections = [
+  const sections = /** @type {[string, string, MediaChoice[]][]} */ ([
     ['Windows', t('shell-prompt-windows'), items.filter((i) => i.type !== 'screen')],
     ['Screens', t('shell-prompt-screens'), items.filter((i) => i.type === 'screen')],
-  ].filter(([, , members]) => members.length);
+  ]).filter(([, , members]) => members.length);
   const grid = document.createElement('div');
   grid.className = 'tiles';
   grid.setAttribute('role', 'radiogroup');
   grid.setAttribute('aria-label', t('shell-prompt-screen-or-window'));
   tiles = new Map(items.map((item) => [item.value, tile(item)]));
-  const show = (name) => {
-    for (const tab of wrap.querySelectorAll('.tab'))
+  const show = (/** @type {string} */ name) => {
+    for (const tab of /** @type {NodeListOf<HTMLElement>} */ (wrap.querySelectorAll('.tab')))
       tab.setAttribute('aria-selected', String(tab.dataset.name === name));
     grid.replaceChildren(...sections.find(([n]) => n === name)[2].map((item) => tiles.get(item.value)));
     grid.scrollTop = 0;
@@ -320,7 +327,7 @@ function screenPicker(items) {
     e.preventDefault();
     const shown = [...grid.querySelectorAll('.tile')];
     const at = Math.max(0, shown.indexOf(document.activeElement));
-    const next = shown[Math.max(0, Math.min(shown.length - 1, at + step))];
+    const next = /** @type {HTMLElement|undefined} */ (shown[Math.max(0, Math.min(shown.length - 1, at + step))]);
     next?.focus();
     if (next) pick('screen', next.dataset.value);
   });
@@ -334,8 +341,7 @@ function screenPicker(items) {
  * taken), a tick for when it's chosen, and its name. Clicked, it's the one
  * chosen.
  *
- * @param {object} item { value, label, type }; type 'screen': a screen,
- *   anything else a window
+ * @param {MediaChoice} item type 'screen': a screen, anything else a window
  * @returns {HTMLButtonElement}
  */
 function tile(item) {
@@ -363,7 +369,7 @@ function tile(item) {
 /**
  * A screen's or window's capture, or null (gone since, or not allowed).
  *
- * @param {object} item { deviceId, source }
+ * @param {MediaChoice} item its `deviceId` and `source`
  * @param {number} frameRate frames a second
  * @returns {Promise<MediaStream|null>}
  */
@@ -388,7 +394,7 @@ const stopStream = (stream) => stream?.getTracks().forEach((t) => t.stop());
 /**
  * One picture of each, in turn.
  *
- * @param {object[]} items the screens and windows, in the order to take them
+ * @param {MediaChoice[]} items the screens and windows, in the order to take them
  */
 async function takePictures(items) {
   const round = ++shooting;
@@ -488,15 +494,15 @@ function pick(kind, value) {
  * chosen; and the warning for sharing all of a screen, or the browser.
  */
 function update() {
-  for (const row of panel.querySelectorAll('.device, .tile')) {
+  for (const row of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('.device, .tile'))) {
     const on = picks[row.dataset.kind] === row.dataset.value;
     row.setAttribute('aria-checked', String(on));
     row.tabIndex = on || !picks[row.dataset.kind] ? 0 : -1;
   }
-  for (const button of panel.querySelectorAll('.choice[data-needs]')) {
+  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (panel.querySelectorAll('.choice[data-needs]'))) {
     button.disabled = button.dataset.needs.split(' ').some((kind) => !picks[kind]);
   }
-  const warning = panel.querySelector('#warning');
+  const warning = /** @type {HTMLElement|null} */ (panel.querySelector('#warning'));
   if (!warning) return;
   const screen = current?.choices?.find((c) => c.kind === 'screen');
   const chosen = screen?.items.find((i) => i.value === picks.screen);
@@ -539,7 +545,11 @@ function choose(choice, always = false) {
 
 // Alt+Shift+A gives it the keyboard (it never takes it by itself): its
 // first answer has it, Tab goes along them, Esc is "not now".
-promptBar.onFocus(() => panel.querySelector('.choice.primary:not(:disabled), .device[tabindex="0"], .choice')?.focus());
+promptBar.onFocus(() =>
+  /** @type {HTMLElement|null} */ (
+    panel.querySelector('.choice.primary:not(:disabled), .device[tabindex="0"], .choice')
+  )?.focus(),
+);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && current) {
     e.preventDefault();
@@ -549,6 +559,6 @@ document.addEventListener('keydown', (e) => {
 
 // Pressing it doesn't take the keyboard from the page.
 document.addEventListener('mousedown', (e) => {
-  if (e.target.closest('button')) e.preventDefault();
+  if (/** @type {Element} */ (e.target).closest('button')) e.preventDefault();
 });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
