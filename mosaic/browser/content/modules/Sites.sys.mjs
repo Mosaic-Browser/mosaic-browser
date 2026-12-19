@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What sites are allowed: their permissions (camera, location...), pop-ups,
@@ -10,7 +11,24 @@
  * (shields put down for a site, sites to forget) in our store.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ *   SessionStore: *,
+ *   AsyncShutdown: *,
+ *   ContextualIdentityService: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
@@ -30,6 +48,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 // only ever refuses for good, never allows: a site asking to handle links,
 // navigator.registerProtocolHandler, its bar's "Never allow". Undone, it's
 // asked again.)
+/** @type {Record<string, { label: string, ask: string, icon: string, type: string, blockOnly?: boolean }>} */
 export const KINDS = {
   camera: {
     label: "settings-permission-camera",
@@ -87,6 +106,7 @@ export const KINDS = {
 export const isBlockOnly = (kind) => Boolean(KINDS[kind]?.blockOnly);
 // Asked about, but not kept as a permission of their own: a screen or window
 // to share is chosen each time, and speakers are allowed one by one.
+/** @type {Record<string, { label: string, ask: string, icon: string }>} */
 const ASKED = {
   screen: { label: "settings-permission-screen", ask: "settings-permission-screen-ask", icon: "screen" },
   speaker: { label: "settings-permission-speaker", ask: "settings-permission-speaker-ask", icon: "speaker" },
@@ -163,7 +183,7 @@ export function originOf(url) {
  * outside them, or as `origin` says.)
  *
  * @param {string} origin
- * @param {object|null} [attrs=null]
+ * @param {OriginAttributesDictionary|null} [attrs=null]
  * @returns {nsIPrincipal} `origin`'s; throws if it isn't one
  */
 function principal(origin, attrs = null) {
@@ -190,7 +210,7 @@ function shown(where) {
 /**
  * Our store (Store.sys.mjs), where what's ours of a site's settings is kept.
  *
- * @returns {object} Store.instance
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
  */
 const store = () => lazy.Store.instance;
 const ZOOM = "browser.content.full-zoom";
@@ -218,6 +238,7 @@ const EXTENSIONS_OFF = "extensionsOffSites"; // our store's: sites no extension 
 // opened: watchExtensionsOff); whatever was on it but ours is kept.
 const QUARANTINED = "extensions.quarantinedDomains.list";
 const COOKIE = "cookie"; // Firefox's permission: allowed, blocked, or kept till the browser closes (ACCESS_SESSION)
+/** @type {Record<string, number>} */
 const POLICIES = {
   allow: Ci.nsICookiePermission.ACCESS_ALLOW,
   block: Ci.nsICookiePermission.ACCESS_DENY,
@@ -236,13 +257,22 @@ const SANDBOX_RULES = { sandbox: "mosaic-always-sandbox", private: "mosaic-alway
 // it'd outlast it and be every tab's). userContextId -> { id, shields,
 // leave, forget, sandbox: Map(site -> what's chosen), seen: the sites to
 // forget that have had a tab of it open }.
+/**
+ * What's chosen for sites in one private tab's sandbox (`id`): of each kind,
+ * by site; and `seen`, the sites to forget that have had a tab of it open.
+ *
+ * @typedef {{ id: number, shields: Map<string, *>, leave: Map<string, *>,
+ *   forget: Map<string, *>, sandbox: Map<string, *>, seen: Set<string> }} OwnChoices
+ */
+/** @typedef {'shields'|'leave'|'forget'|'sandbox'} OwnKind */
+/** @type {Map<number, OwnChoices>} */
 const privateChoices = new Map();
 let watchingSandboxes = false;
 
 /**
  * The private sandbox `attrs` (a tab's) are of, or 0.
  *
- * @param {object|null} attrs origin attributes
+ * @param {OriginAttributesDictionary|null} attrs origin attributes
  * @returns {number} its userContextId
  */
 function privateSandbox(attrs) {
@@ -254,8 +284,8 @@ function privateSandbox(attrs) {
  * What's chosen of `kind` for `site` in that sandbox; undefined if nothing
  * (or it isn't one).
  *
- * @param {object|null} attrs a tab's origin attributes
- * @param {string} kind 'shields', 'leave', 'forget' or 'sandbox'
+ * @param {OriginAttributesDictionary|null} attrs a tab's origin attributes
+ * @param {OwnKind} kind
  * @param {string} site
  * @returns {boolean|string|null|undefined} a boolean, but for 'sandbox':
  *   'sandbox', 'private' or null
@@ -266,11 +296,11 @@ const ownChoice = (attrs, kind, site) => privateChoices.get(privateSandbox(attrs
  * `value` chosen of `kind` for `site` in that sandbox alone: its choices,
  * or null if it isn't one (then it's every tab's, as before).
  *
- * @param {object|null} attrs a tab's origin attributes
- * @param {string} kind 'shields', 'leave', 'forget' or 'sandbox'
+ * @param {OriginAttributesDictionary|null} attrs a tab's origin attributes
+ * @param {OwnKind} kind
  * @param {string} site
  * @param {boolean|string|null} value
- * @returns {object|null} the sandbox's, as privateChoices has them
+ * @returns {OwnChoices|null} the sandbox's, as privateChoices has them
  */
 function chooseOwn(attrs, kind, site, value) {
   const id = privateSandbox(attrs);
@@ -299,7 +329,7 @@ function chooseOwn(attrs, kind, site, value) {
  * Firefox's permission putting its tracker blocking down for a site: its
  * own for a private window's.
  *
- * @param {object|null} attrs a tab's origin attributes
+ * @param {OriginAttributesDictionary|null} attrs a tab's origin attributes
  * @returns {string}
  */
 const trackingType = (attrs) => (attrs?.privateBrowsingId ? "trackingprotection-pb" : "trackingprotection");
@@ -308,7 +338,7 @@ const trackingType = (attrs) => (attrs?.privateBrowsingId ? "trackingprotection-
  * (A private tab's permissions: Firefox's for the session only, never on
  * disk, as the rest of its sandbox.)
  *
- * @param {object|null} attrs a tab's origin attributes
+ * @param {OriginAttributesDictionary|null} attrs a tab's origin attributes
  * @returns {number} how long a permission set there is kept: Firefox's
  *   EXPIRE_SESSION in a private tab's sandbox, else EXPIRE_NEVER
  */
@@ -375,10 +405,11 @@ export const Sites = {
    * (`attrs`, here and below: a tab's, for what's kept in its sandbox.)
    *
    * @param {string} origin
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {Record<string, string>} {} if nothing has, or `origin` isn't one
    */
   of(origin, attrs = null) {
+    /** @type {Record<string, string>} */
     const decided = {};
     try {
       for (const perm of Services.perms.getAllForPrincipal(principal(origin, attrs))) {
@@ -397,7 +428,7 @@ export const Sites = {
    *
    * @param {string} origin
    * @param {string} kind
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {string|null}
    */
   decision(origin, kind, attrs = null) {
@@ -410,7 +441,7 @@ export const Sites = {
    * @param {string} origin
    * @param {string} kind one that isn't kept: nothing's done
    * @param {string|null} decision
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   set(origin, kind, decision, attrs = null) {
     const type = typeOfKind(kind);
@@ -433,7 +464,7 @@ export const Sites = {
    * Everything decided for `origin` undone: each permission asked again.
    *
    * @param {string} origin
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   reset(origin, attrs = null) {
     for (const kind of Object.keys(this.of(origin, attrs))) this.set(origin, kind, null, attrs);
@@ -445,7 +476,7 @@ export const Sites = {
    * Whether `site` may open pop-ups (as its https address is allowed).
    *
    * @param {string} site its host, as shown
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {boolean}
    */
   popupsAllowed(site, attrs = null) {
@@ -466,7 +497,7 @@ export const Sites = {
    *
    * @param {string} site its host, as shown
    * @param {boolean} allowed
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   allowPopups(site, allowed, attrs = null) {
     for (const origin of [`https://${site}`, `http://${site}`, `https://www.${site}`, `http://www.${site}`]) {
@@ -491,14 +522,17 @@ export const Sites = {
    * tab, what's chosen in its sandbox, else what's chosen for every tab.)
    *
    * @param {string} site
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {boolean} whether shields are up for `site` (never, where they're
    *   off for every site)
    */
   shieldsUp(site, attrs = null) {
     if (!this.reconciled) this.reconcile();
     if (store().getSetting("shieldsEnabled", true) === false) return false;
-    return ownChoice(attrs, "shields", site) ?? !store().getSetting("shieldsDown", []).includes(site);
+    return (
+      /** @type {boolean|undefined} */ (ownChoice(attrs, "shields", site)) ??
+      !store().getSetting("shieldsDown", []).includes(site)
+    );
   },
 
   /**
@@ -520,7 +554,7 @@ export const Sites = {
    *
    * @param {string} site
    * @param {boolean} up
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   setShields(site, up, attrs = null) {
     const origins = [`https://${site}`, `http://${site}`];
@@ -545,7 +579,7 @@ export const Sites = {
     }
     const sites = store()
       .getSetting("shieldsDown", [])
-      .filter((s) => s !== site);
+      .filter((/** @type {string} */ s) => s !== site);
     store().setSetting("shieldsDown", up ? sites : [...sites, site]);
     // (Firefox's tracker blocking, put down for the site too: outside
     // sandboxes, in the tab's own if it's in one, and in every container
@@ -589,7 +623,8 @@ export const Sites = {
     if (!ids) {
       ids = new Set(lazy.Sandboxes.live.keys());
       try {
-        for (const identity of lazy.ContextualIdentityService.getPublicIdentities()) ids.add(identity.userContextId);
+        for (const identity of lazy.ContextualIdentityService.getPublicIdentities())
+          /** @type {Set<number>} */ (ids).add(identity.userContextId);
       } catch {}
     }
     for (const id of ids) {
@@ -616,7 +651,7 @@ export const Sites = {
    * as chosen in its sandbox, if it was).
    *
    * @param {string} site
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {boolean}
    */
   leavesQuietly(site, attrs = null) {
@@ -631,13 +666,13 @@ export const Sites = {
    *
    * @param {string} site
    * @param {boolean} quiet
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   setLeavesQuietly(site, quiet, attrs = null) {
     if (chooseOwn(attrs, "leave", site, quiet)) return;
     const sites = store()
       .getSetting("leaveQuietlySites", [])
-      .filter((s) => s !== site);
+      .filter((/** @type {string} */ s) => s !== site);
     store().setSetting("leaveQuietlySites", quiet ? [...sites, site] : sites);
   },
 
@@ -652,6 +687,7 @@ export const Sites = {
    */
   zooms() {
     return new Promise((resolve) => {
+      /** @type {{ domain: string|null, value: * }[]} */
       const found = [];
       try {
         contentPrefs().getByName(ZOOM, loadContext(), {
@@ -673,12 +709,17 @@ export const Sites = {
    * @returns {Promise<*>} once it's done
    */
   resetZoom(domain) {
-    return new Promise((resolve) => {
+    return new Promise((/** @type {(value?: *) => void} */ resolve) => {
       try {
-        contentPrefs().removeByDomainAndName(domain, ZOOM, loadContext(), {
-          handleCompletion: resolve,
-          handleError: resolve,
-        });
+        contentPrefs().removeByDomainAndName(
+          domain,
+          ZOOM,
+          loadContext(),
+          /** @type {*} */ ({
+            handleCompletion: resolve,
+            handleError: resolve,
+          }),
+        );
       } catch {
         resolve();
       }
@@ -695,15 +736,18 @@ export const Sites = {
    * else "".
    *
    * @param {string} shownSite the site, or a host of it as shown
-   * @param {object|null} [attrs=null]
-   * @returns {object[]} { key, name, host, path, expires (0: till the browser
-   *   closes), size, secure, httpOnly, partitionedOn } each, by host then name
+   * @param {OriginAttributesDictionary|null} [attrs=null]
+   * @returns {{ key: string, name: string, host: string, path: string,
+   *   expires: number, size: number, secure: boolean, httpOnly: boolean,
+   *   partitionedOn: string }[]} by host then name (`expires` 0: till the
+   *   browser closes)
    */
   cookiesOf(shownSite, attrs = null) {
     const site = baseOf(shownSite);
     const pattern = attrs
       ? JSON.stringify({ userContextId: attrs.userContextId ?? 0, privateBrowsingId: attrs.privateBrowsingId ?? 0 })
       : NORMAL;
+    /** @type {nsICookie[]} */
     let cookies = [];
     try {
       cookies = Services.cookies.getCookiesWithOriginAttributes(pattern, site);
@@ -813,7 +857,7 @@ export const Sites = {
    * sandbox's tabs is open on it.)
    *
    * @param {string} shownSite the site, or a host of it as shown
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {boolean} whether it's one that is
    */
   forgets(shownSite, attrs = null) {
@@ -829,7 +873,7 @@ export const Sites = {
    *
    * @param {string} shownSite the site, or a host of it as shown
    * @param {boolean} forget
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   setForgets(shownSite, forget, attrs = null) {
     const site = baseOf(shownSite);
@@ -840,7 +884,7 @@ export const Sites = {
     }
     const sites = store()
       .getSetting(FORGET, [])
-      .filter((s) => s !== site);
+      .filter((/** @type {string} */ s) => s !== site);
     store().setSetting(FORGET, forget ? [...sites, site] : sites);
     if (forget && this.openSites().has(site)) this.seenOpen.add(site);
   },
@@ -852,7 +896,7 @@ export const Sites = {
    * chosen in a private tab is its sandbox's alone, and goes with it.)
    *
    * @param {string} shownSite the site, or a host of it as shown
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    * @returns {string|null}
    */
   sandboxRule(shownSite, attrs = null) {
@@ -870,7 +914,7 @@ export const Sites = {
    *
    * @param {string} shownSite the site, or a host of it as shown
    * @param {string|null} kind
-   * @param {object|null} [attrs=null]
+   * @param {OriginAttributesDictionary|null} [attrs=null]
    */
   setSandboxRule(shownSite, kind, attrs = null) {
     if (chooseOwn(attrs, "sandbox", baseOf(shownSite), kind === "sandbox" || kind === "private" ? kind : null)) return;
@@ -908,7 +952,7 @@ export const Sites = {
     const site = baseOf(shownSite);
     const sites = store()
       .getSetting(EXTENSIONS_OFF, [])
-      .filter((s) => s !== site);
+      .filter((/** @type {string} */ s) => s !== site);
     store().setSetting(EXTENSIONS_OFF, off ? [...sites, site] : sites);
     this.syncExtensionsOff([shownSite]);
   },
@@ -934,7 +978,7 @@ export const Sites = {
       .filter(Boolean);
     const theirs = listed.filter((h) => !kept.has(h));
     const ours = new Set();
-    const keep = (host) => {
+    const keep = (/** @type {string} */ host) => {
       const h = String(host ?? "")
         .toLowerCase()
         .replace(/\.$/, "");
@@ -1133,7 +1177,7 @@ export const Sites = {
         Services.perms.removePermission(perm);
       }
       this.trackingFollows(down);
-      Services.obs.addObserver((subject) => {
+      Services.obs.addObserver((/** @type {*} */ subject) => {
         const id = subject?.wrappedJSObject?.userContextId;
         if (id) this.trackingFollows(undefined, [id]);
       }, "contextual-identity-created");
@@ -1154,9 +1198,12 @@ export const Sites = {
   },
 
   seenOpen: new Set(), // sites to forget that have had a tab open, this session
-  forgetTimer: null,
-  forgetBy: null, // when the forgetting put off must be done by (FORGET_MOST)
+  forgetTimer: /** @type {number|null} */ (null),
+  forgetBy: /** @type {number|null} */ (null), // when the forgetting put off must be done by (FORGET_MOST)
   quitWatched: false,
+  // The hosts of ours on Firefox's list of those extensions are kept off (syncExtensionsOff); null: not read yet.
+  keptOffHosts: /** @type {Set<string>|null} */ (null),
+  watchingExtensionsOff: false,
 
   /**
    * Each browser window's tabs watched (Mosaic.onWindow): one closing, or
@@ -1165,7 +1212,7 @@ export const Sites = {
    * again; one only changing its address within itself, pushState or its
    * #, is the same page.) And the browser quitting: forgetOnQuit.
    *
-   * @param {Window} window a browser window
+   * @param {MosaicWindow} window a browser window
    */
   watch(window) {
     window.gBrowser?.addTabsProgressListener({
@@ -1384,17 +1431,24 @@ export const Sites = {
   // ---- The settings page's site settings ----
 
   /**
+   * Something decided for a site, as the settings page lists it: what it's
+   * kept under (`key`), its label and value; a permission's also has `kind`,
+   * `icon`, `app` and `blockOnly`.
+   *
+   * @typedef {{ type: string, key: string, [field: string]: * }} SiteItem
+   */
+
+  /**
    * Every site something's been decided for, grouped by the site as it's
    * shown, each item with what it's kept under (`key`), to change it there.
    *
-   * @returns {Promise<{ site: string, items: object[] }[]>} by site; each item
-   *   { type, key, label, value }, a permission's also { kind, icon, app,
-   *   blockOnly }
+   * @returns {Promise<{ site: string, items: SiteItem[] }[]>} by site
    */
   async siteSettings() {
     if (!this.reconciled) this.reconcile();
+    /** @type {Map<string, SiteItem[]>} */
     const sites = new Map();
-    const add = (where, item) => {
+    const add = (/** @type {*} */ where, /** @type {SiteItem} */ item) => {
       const site = shown(where);
       if (!site) return;
       if (!sites.has(site)) sites.set(site, []);
@@ -1437,7 +1491,7 @@ export const Sites = {
         rank: -0.8,
       });
     const order = Object.keys(KINDS);
-    const rank = (kind) => (order.includes(kind) ? order.indexOf(kind) : order.length);
+    const rank = (/** @type {string} */ kind) => (order.includes(kind) ? order.indexOf(kind) : order.length);
     try {
       for (const perm of Services.perms.all) {
         const origin = perm.principal?.origin;
@@ -1504,8 +1558,8 @@ export const Sites = {
    *
    * @param {string} type 'site-shields', 'site-cookie-list' and the like; any
    *   other: nothing's done
-   * @param {object} a what it's for: { key, value }, with `kind` for a
-   *   permission; or { site }
+   * @param {{ key?: string, value?: *, kind?: string, site?: string }} a what
+   *   it's for: { key, value }, with `kind` for a permission; or { site }
    * @returns {Promise<*>} a site's cookies for 'site-cookie-list', { cleared }
    *   for 'site-clear-data'; else nothing
    */

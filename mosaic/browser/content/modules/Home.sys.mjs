@@ -302,8 +302,9 @@ class Background {
   /**
    * What the page needs to know (not the picture itself).
    *
-   * @returns {{ background: object|null, frosted: boolean, blur: number }}
-   *   `background`: { source, name, updatedAt }, null for none; `blur` 0 to 100
+   * @returns {{ background: { source: string, name: string, updatedAt: number
+   *   }|null, frosted: boolean, blur: number }} `background`: null for none;
+   *   `blur` 0 to 100
    */
   info() {
     const bg = this.store.getSetting(BACKGROUND, null);

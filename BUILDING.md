@@ -591,17 +591,11 @@ isn't there, or is spelled another way; an argument left out, or in another
 one's place; a field the vault's file doesn't have.
 
 **A file at a time.** It checks the files with `// @ts-check` as their
-first line; any other is only read, for what the checked ones use of it. So
-far: the passwords' vault, and what's built on it (`Vault`, `Passwords`,
-`Autofill`, `ChaCha20`, `passwords/`); all of `core/` (the split layout, the
-address bar's rules, commands, the context menu...); all of a window's code
-(`window/`: the Shell and its parts, from its tabs and menus to the sidebar,
-the address bar and our dialogs); the shields (`Shields`, `shields/`, their
-catalogue and their worker); the pages' actors (`actors/`); and all but six
-of the modules that stand by themselves (`Mosaic`, `Store`, `Sessions`,
-`Sidebar`, `Home`, the downloads list, `Updates`, `Gaming`, `Native`...).
-The six largest haven't joined yet: `Settings`, `Sites`, `Extensions`,
-`Sandboxes`, `Torrents` and `Profiles`. For another to join:
+first line; any other is only read, for what the checked ones use of it.
+Every module of ours has it now (`modules/`, `actors/`, `window/`: `npm run
+types` ends by saying how many, 143 of 143), so a file that hasn't is a new
+one, or one whose line was taken off. For a new one to join, or what was
+done for those that have:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
@@ -644,11 +638,19 @@ The six largest haven't joined yet: `Settings`, `Sites`, `Extensions`,
     `FirefoxDownload` (`DownloadsList.sys.mjs`). And a name of ours isn't
     one a page has already (`MosaicMediaSession`, not `MediaSession`): the
     two would be taken as one.
+11. What a module keeps on itself is among its fields from the start, as
+    `null` if there's nothing yet (`Confine.changing`, `Sandboxes.saves`):
+    one only added as it runs isn't there, to the checker.
+12. What one of Firefox's hands a function of ours put in its place
+    (`Extensions.sys.mjs`: guard) is anything, said at each parameter. And
+    the formatter moves a cast that begins something in parentheses to the
+    whole of it: where that changes what's cast, what's said is said another
+    way (the parameter's type, or `firefox.d.ts`).
 
 | File | What it is |
 |---|---|
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
-| `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
+| `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets; a running extension on its policy; that `crypto.getRandomValues` gives back the view it's given), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
