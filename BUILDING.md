@@ -593,9 +593,10 @@ one's place; a field the vault's file doesn't have.
 **A file at a time.** It checks the files with `// @ts-check` as their
 first line; any other is only read, for what the checked ones use of it.
 Every module of ours has it now (`modules/`, `actors/`, `window/`: `npm run
-types` ends by saying how many, 143 of 143), so a file that hasn't is a new
-one, or one whose line was taken off. For a new one to join, or what was
-done for those that have:
+types` ends by saying how many, 143 of 143), so one that hasn't is a new
+one, or one whose line was taken off; of the views' scripts (`ui/`), the
+first have it (below). For a new one to join, or what was done for those
+that have:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
@@ -647,6 +648,34 @@ done for those that have:
     whole of it: where that changes what's cast, what's said is said another
     way (the parameter's type, or `firefox.d.ts`).
 
+**The views, each by itself.** A view (`ui/`: a page of ours with the plain
+scripts it loads) isn't a module: its scripts share their top-level names,
+and two views may each have a `render` of their own. So after the modules,
+`npm run types` checks each view as a project of its own, which it writes to
+`artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
+loads, in order, and the names its bridge gives it. 31 of the 81 scripts
+have `// @ts-check` so far: the bridges, `l10n.js`, `tooltips.js`, and the
+scripts of the seven smallest views (the find bar, hints, suggestions, the
+preview card, the dragged tab's copy, the blocked and error pages). What's
+different for a script that joins:
+
+- **Its bridge's names.** A bridge script keeps what it hands
+  `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
+  contextBridge.exposeInMainWorld('shell', { ... }); })();`), and
+  `scripts/types.js` says `shell` is that, for the views that load it: a
+  method of the bridge misspelled in a view, or given the wrong thing, is
+  noticed. A new bridge script is written the same way.
+- **What it's sent is said once.** What the window sends a view has a name
+  in `mosaic/types/window.d.ts` (`PreviewCard`, `Suggestion`, `DrawnTab`):
+  the window's code says it returns that, and the bridge that its callback
+  is given it. A field one side renames is noticed on the other.
+- **An element looked up says what it is**, where more is read of it than
+  any element has: `/** @type {HTMLInputElement} */
+  (document.getElementById('text'))`.
+- **An editor doesn't know a view's project** (they're written as the
+  checker runs), so it can't tell what a view's script has from its bridge
+  or the scripts before it: go by `npm run types`.
+
 | File | What it is |
 |---|---|
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
@@ -654,6 +683,8 @@ done for those that have:
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
+| `mosaic/types/views/views.d.ts` | What every view's scripts have: `t` and `tNodes` (`ui/l10n.js`), and the bridge they're given (`window.__bridge`: `contextBridge`, `ipcRenderer`, `process`). Not read with the modules. |
+| `artifacts/types/views/<view>/` | Written by `scripts/types.js` as it runs, for each view: `tsconfig.json` (the root's settings, with the view's scripts as its files) and `bridge.d.ts` (the names its bridge gives it: `shell` as what `shellApi` is). |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |
 
 GitHub hasn't Firefox's source, so it fetches only the types, at the commit

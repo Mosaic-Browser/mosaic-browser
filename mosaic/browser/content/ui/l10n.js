@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What a page's (or a view's) script writes, in the user's language, from
@@ -29,6 +30,7 @@
   const isolated = (args) => {
     if (!args) return undefined;
     const rtl = window.Services?.locale.isAppLocaleRTL ?? document.dir === 'rtl';
+    /** @type {Record<string, *>} */
     const out = {};
     for (const [name, value] of Object.entries(args)) {
       out[name] =
@@ -56,7 +58,9 @@
    * @returns {(string|Node)[]} for el.replaceChildren(...)
    */
   window.tNodes = (id, args = {}) => {
+    /** @type {Node[]} */
     const nodes = [];
+    /** @type {Record<string, *>} */
     const marked = {};
     for (const [name, value] of Object.entries(args)) {
       if (value instanceof Node) {

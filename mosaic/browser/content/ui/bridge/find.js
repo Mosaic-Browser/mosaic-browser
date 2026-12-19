@@ -1,12 +1,13 @@
+// @ts-check
 /**
  * @file
  * What the find bar (ui/find.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const findBarApi = (() => {
   // The API the find bar uses (ui/find.*; the browser searches:
   // window/find.mjs).
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('findBar', {
+  return contextBridge.exposeInMainWorld('findBar', {
     /**
      * Opened; with the last search, to start from, and whether every match
      * is highlighted.
@@ -73,4 +74,4 @@
     /** The hint put away, if it's one of this view's. */
     hideTip: () => ipcRenderer.send('ui:tip-hide'),
   });
-}
+})();

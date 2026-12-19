@@ -1,12 +1,13 @@
+// @ts-check
 /**
  * @file
  * What the sidebar's page (ui/sidebar.*) is given to talk to its window
  * (window/sidebar/, bookmarks.mjs): the window's state and where the
  * sidebar is, what its panels show (asked), and what it does.
  */
-{
+const sidebarApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('sidebar', {
+  return contextBridge.exposeInMainWorld('sidebar', {
     /**
      * Its state: { side, panel, panels, sites, site, host, pageUrl, out, shown, open, pinned, ... }.
      *
@@ -291,4 +292,4 @@
     /** The hint put away, if it's one of this view's. */
     hideTip: () => ipcRenderer.send('ui:tip-hide'),
   });
-}
+})();

@@ -1,17 +1,18 @@
+// @ts-check
 /**
  * @file
  * What a tab's preview card (ui/preview.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const previewApi = (() => {
   // The API of the tab hover preview card.
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('preview', {
+  return contextBridge.exposeInMainWorld('preview', {
     /**
      * What the card shows (window/previews.mjs: previewData): a tab (its title,
      * address, picture and memory) or a split (its layout, and each pane's).
      * Again as it changes while the card's up.
      *
-     * @param {(data: object) => void} callback data.kind: 'tab' or 'split'
+     * @param {(data: PreviewCard) => void} callback data.kind: 'tab' or 'split'
      */
     onShow: (callback) => ipcRenderer.on('preview:show', (_event, data) => callback(data)),
     /**
@@ -34,4 +35,4 @@
      */
     setSize: (height) => ipcRenderer.send('preview', 'size', Number(height)),
   });
-}
+})();

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Draws the copy of a dragged tab and its page; the main process moves the
@@ -6,10 +7,10 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const el = document.getElementById('ghost');
-const tab = el.querySelector('.tab');
-const icon = el.querySelector('.favicon');
+const tab = /** @type {HTMLElement} */ (el.querySelector('.tab'));
+const icon = /** @type {HTMLImageElement} */ (el.querySelector('.favicon'));
 const map = el.querySelector('.map');
-const pages = el.querySelector('.pages');
+const pages = /** @type {HTMLElement} */ (el.querySelector('.pages'));
 
 ghost.onShow((info) => {
   tab.style.width = `${info.width}px`;
@@ -20,10 +21,10 @@ ghost.onShow((info) => {
 
   el.classList.toggle('split', Boolean(info.map));
   map.replaceChildren(
-    ...(info.map ?? []).map((r) => {
+    ...(info.map ?? []).map((/** @type {Record<string, *>} */ r) => {
       const rect = document.createElementNS(SVG_NS, 'rect');
-      for (const key of ['x', 'y', 'width', 'height']) rect.setAttribute(key, r[key]);
-      rect.setAttribute('rx', 3);
+      for (const key of ['x', 'y', 'width', 'height']) rect.setAttribute(key, String(r[key]));
+      rect.setAttribute('rx', '3');
       if (r.focused) rect.classList.add('focused');
       return rect;
     }),

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The page in place of one that couldn't be loaded, or that crashed

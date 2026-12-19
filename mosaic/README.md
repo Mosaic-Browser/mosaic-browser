@@ -897,7 +897,9 @@ both addresses is two modules, each with its own state.
 - **The pages talk to the Shell through a bridge.** Each is given
   `window.shell`, `window.pane`, `window.menu`... by its part of the bridge
   (`ui/bridge/*.js`, `ui/pages/bridge/*.js`), on `ui/bridge/bridge.js`,
-  which gives it `contextBridge` and `ipcRenderer`. Messages go straight to
+  which gives it `contextBridge` and `ipcRenderer`. (Each part keeps what
+  it gives under a name too, `shellApi` for `window.shell`: the type checker
+  goes by it, BUILDING.md, Types.) Messages go straight to
   the window's Shell, but are copied and arrive a moment later, so neither
   side holds on to the other's objects.
 - **The pointer is watched through Windows** (`modules/Native.sys.mjs`), as

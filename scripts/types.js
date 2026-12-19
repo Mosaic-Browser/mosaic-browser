@@ -11,22 +11,34 @@
  * the doc comment says is taken. Only in the files that say // @ts-check at
  * their top: a file joins once it's clean.
  *
+ * Twice over: our modules together, and then each view by itself (ui/: a
+ * page with the plain scripts it loads, which share their top-level names;
+ * two views may each have a name of their own that's spelt the same, so
+ * they can't be read as one).
+ *
  * Its settings are tsconfig.json's. Written here, before it runs, to
  * artifacts/types/mosaic.d.ts: which file each of our modules is, for what
  * gets one by its address (ChromeUtils.importESModule, defineESModuleGetters);
  * and MosaicShell, a window's Shell with every part's methods, which are
  * added to it as it runs (window/shell.mjs: PARTS), and what they keep on it
- * (mosaic/types/window.d.ts).
+ * (mosaic/types/window.d.ts). And for each view, to
+ * artifacts/types/views/<view>/: its own settings (tsconfig.json's, with the
+ * view's scripts as its files), and bridge.d.ts, the names its bridge gives
+ * it (`shell`, `pane`...: what its bridge script hands exposeInMainWorld).
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const os = require('node:os');
+const { spawn, spawnSync } = require('node:child_process');
 const { ROOT, SRC, CORE } = require('./env');
 
 const CONTENT = path.join(CORE, 'browser', 'content');
 const OUT = path.join(ROOT, 'artifacts', 'types');
 const FIREFOX_TYPES = path.join(SRC, 'tools', '@types');
 const CHECKED = /^\/\/ @ts-check$/m;
+const UI = path.join(CONTENT, 'ui');
+const VIEWS_OUT = path.join(OUT, 'views');
+const UI_ADDRESS = 'chrome://mosaic/content/ui/'; // (a script named by its address: indicator.xhtml's)
 
 /**
  * Our modules, by their paths under mosaic/browser/content; not others' code
@@ -96,8 +108,100 @@ declare global {
 `;
 }
 
+/**
+ * The views: each page of ui/, with the scripts of ours it loads, in the
+ * order it loads them (not others' code, vendor/, nor Firefox's own).
+ *
+ * @returns {{ page: string, scripts: string[] }[]} paths under ui/
+ */
+function views() {
+  return fs
+    .readdirSync(UI, { recursive: true })
+    .map((file) => file.replaceAll('\\', '/'))
+    .filter((file) => /\.x?html$/.test(file))
+    .sort()
+    .map((page) => {
+      const sources = [...fs.readFileSync(path.join(UI, page), 'utf8').matchAll(/<script[^>]*\bsrc="([^"]+)"/g)];
+      const scripts = sources
+        .map(([, src]) => {
+          if (src.startsWith(UI_ADDRESS)) return src.slice(UI_ADDRESS.length);
+          return src.includes(':') ? null : path.posix.join(path.posix.dirname(page), src);
+        })
+        .filter((file) => file && !file.split('/').includes('vendor') && fs.existsSync(path.join(UI, file)));
+      return { page, scripts };
+    });
+}
+
+/**
+ * A view's settings and the names its bridge gives it, written to its own
+ * folder under artifacts/types/views.
+ *
+ * @param {{ page: string, scripts: string[] }} view
+ * @returns {string} the folder, to check as a project
+ */
+function writeView(view) {
+  const dir = path.join(VIEWS_OUT, view.page.replace(/[/.]/g, '-'));
+  const from = (file) => path.relative(dir, file).replaceAll('\\', '/');
+  // (A bridge script keeps what it hands exposeInMainWorld under a name,
+  // shellApi for `shell`: the page has it by the second.)
+  const given = view.scripts.flatMap((file) =>
+    [...fs.readFileSync(path.join(UI, file), 'utf8').matchAll(/^const (\w+)Api = /gm)].map(([, name]) => name),
+  );
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'bridge.d.ts'),
+    // (On the window too, said outright: Firefox's types let anything be read
+    // of a window, so window.shell would be anything.)
+    `// Written by scripts/types.js: what ${view.page}'s bridge gives it.\n${given.map((name) => `declare const ${name}: typeof ${name}Api;\ninterface Window {\n  ${name}: typeof ${name}Api;\n}\n`).join('')}`,
+  );
+  const settings = {
+    extends: from(path.join(ROOT, 'tsconfig.json')),
+    files: [from(path.join(FIREFOX_TYPES, 'index.d.ts')), ...view.scripts.map((file) => from(path.join(UI, file)))],
+    include: [
+      from(path.join(CORE, 'types')) + '/*.d.ts',
+      from(path.join(CORE, 'types', 'views')) + '/*.d.ts',
+      from(OUT) + '/*.d.ts',
+      './bridge.d.ts',
+    ],
+    exclude: [],
+  };
+  fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify(settings, null, 2) + '\n');
+  return dir;
+}
+
+/**
+ * The views checked, each as a project of its own, a few at a time.
+ *
+ * @param {string} checker the checker's script
+ * @param {{ page: string, scripts: string[] }[]} all
+ * @returns {Promise<string[]>} what it says is wrong, each line once (a
+ *   script several views load is read in each)
+ */
+async function checkViews(checker, all) {
+  fs.rmSync(VIEWS_OUT, { recursive: true, force: true });
+  const waiting = all.map(writeView);
+  const said = new Set();
+  const one = (dir) =>
+    new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [checker, '--project', dir, '--pretty', 'false'], { cwd: ROOT });
+      let out = '';
+      child.stdout.on('data', (data) => (out += data));
+      child.stderr.on('data', (data) => (out += data));
+      child.on('error', reject);
+      child.on('close', () => resolve(out));
+    });
+  const worker = async () => {
+    while (waiting.length) {
+      const out = await one(waiting.shift());
+      for (const line of out.split(/\r?\n/)) if (line.trim()) said.add(line);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(os.availableParallelism(), 8) }, worker));
+  return [...said].sort();
+}
+
 /** The header's: the declarations written, and the checker run. */
-function main() {
+async function main() {
   if (!fs.existsSync(FIREFOX_TYPES)) throw new Error("Firefox's types aren't in src/tools/@types: npm run sync first");
   const files = modules();
   fs.mkdirSync(OUT, { recursive: true });
@@ -105,13 +209,21 @@ function main() {
   const checker = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin', 'tsc');
   const { status } = spawnSync(process.execPath, [checker, '--project', ROOT], { cwd: ROOT, stdio: 'inherit' });
   if (status !== 0) process.exit(1);
-  const checked = files.filter((file) => CHECKED.test(fs.readFileSync(path.join(CONTENT, file), 'utf8')));
-  console.log(`ok: the types hold in ${checked.length} of our ${files.length} modules, the ones that say // @ts-check`);
+  const all = views();
+  const wrong = await checkViews(checker, all);
+  if (wrong.length) {
+    console.log(wrong.join('\n'));
+    process.exit(1);
+  }
+  const marked = (folder, list) =>
+    list.filter((file) => CHECKED.test(fs.readFileSync(path.join(folder, file), 'utf8')));
+  const scripts = [...new Set(all.flatMap((view) => view.scripts))];
+  console.log(
+    `ok: the types hold in ${marked(CONTENT, files).length} of our ${files.length} modules and ${marked(UI, scripts).length} of the ${scripts.length} scripts of our ${all.length} views, the ones that say // @ts-check`,
+  );
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error) => {
   console.error(error.message);
   process.exit(1);
-}
+});

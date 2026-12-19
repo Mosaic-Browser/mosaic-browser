@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Hints for buttons and such, shared by our UI pages (the tab strip and
@@ -15,8 +16,11 @@ const Tooltips = (() => {
   const WARM = 600; // ms after a hint goes in which the next one shows at once
   const MOVING = 100; // ms since the pointer last moved, within which it's still moving
 
-  let api = null; // { showTip(text, keys, rect), hideTip() }
+  /** @type {TipsApi|null} */
+  let api = null;
+  /** @type {Element|null} */
   let current = null; // the element the pointer is on, if it has a hint
+  /** @type {number|null} */
   let timer = null;
   let shown = false;
   let hiddenAt = -Infinity;
@@ -32,14 +36,15 @@ const Tooltips = (() => {
    * there, until it leaves, something's pressed or scrolled, or the window
    * loses the keyboard. Once, as the page loads.
    *
-   * @param {{ showTip: Function, hideTip: Function }} theApi the page's
-   *   window.shell, window.pane or the like: `showTip(text, keys, rect)`,
-   *   `hideTip()`
+   * @typedef {{ showTip: (text: string, keys: string, rect: { x: number, y:
+   *   number, width: number, height: number }) => void, hideTip: () => void }}
+   *   TipsApi
+   * @param {TipsApi} theApi the page's window.shell, window.pane or the like
    */
   function setup(theApi) {
     api = theApi;
     document.addEventListener('mouseover', (e) => {
-      const el = e.target.closest?.('[data-tip]') ?? null;
+      const el = /** @type {Element} */ (e.target).closest?.('[data-tip]') ?? null;
       if (el !== current) enter(el);
     });
     document.addEventListener('mouseleave', () => enter(null));
@@ -62,7 +67,7 @@ const Tooltips = (() => {
       true,
     );
     addEventListener('blur', () => enter(null));
-    document.addEventListener('scroll', hide, true);
+    document.addEventListener('scroll', () => hide(), true);
   }
 
   /**
@@ -104,7 +109,7 @@ const Tooltips = (() => {
    * element's gone, hidden or pressed, or has nothing to say.
    */
   function show() {
-    const el = current;
+    const el = /** @type {HTMLElement|null} */ (current);
     if (!el?.isConnected || pressed || !el.dataset.tip) return hide();
     const r = el.getBoundingClientRect();
     if (!r.width) return hide(); // not on screen (hidden, say)

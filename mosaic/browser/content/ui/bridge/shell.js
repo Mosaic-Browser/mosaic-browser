@@ -1,12 +1,13 @@
+// @ts-check
 /**
  * @file
  * What the tab strip and toolbar (ui/shell.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const shellApi = (() => {
   // The API the shell UI uses to talk to the browser. A Gecko build would
   // provide the same `window.shell` API so the UI can be shared.
   const { contextBridge, ipcRenderer, process } = window.__bridge;
-  contextBridge.exposeInMainWorld('shell', {
+  return contextBridge.exposeInMainWorld('shell', {
     platform: process.platform,
     /**
      * The window's state, whenever it changes: everything the strip and toolbar
@@ -550,4 +551,4 @@
      */
     setRatio: (splitId, ratio) => ipcRenderer.send('shell:set-ratio', String(splitId), Number(ratio)),
   });
-}
+})();

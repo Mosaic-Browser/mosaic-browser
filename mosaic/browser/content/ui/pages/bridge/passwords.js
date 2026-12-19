@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What the Passwords page is given (window/passwords.mjs answers it): the
@@ -7,9 +8,9 @@
  * answered: why not, or what came of it); told when anything changes, and
  * what to search for (or where to go) when it's opened again.
  */
-{
+const passwordsApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('passwords', {
+  return contextBridge.exposeInMainWorld('passwords', {
     /**
      * What the page shows of the vault and its settings (Passwords.sys.mjs:
      * state): whether there is one and it's locked (`status`: 'none', 'locked',
@@ -84,4 +85,4 @@
      */
     onGo: (callback) => ipcRenderer.on('passwords:go', (_event, section) => callback(String(section ?? ''))),
   });
-}
+})();

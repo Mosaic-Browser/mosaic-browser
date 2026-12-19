@@ -1,11 +1,12 @@
+// @ts-check
 /**
  * @file
  * What tooltips (ui/tooltip.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const hintApi = (() => {
   // The API of the view that draws a button's hint (ui/tooltip.*).
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('hint', {
+  return contextBridge.exposeInMainWorld('hint', {
     /**
      * `after`: text after the keys, for a notice (the full-screen one) rather
      * than a button's hint.
@@ -39,4 +40,4 @@
      */
     setSize: (width, height) => ipcRenderer.send('tip', 'size', { width: Number(width), height: Number(height) }),
   });
-}
+})();

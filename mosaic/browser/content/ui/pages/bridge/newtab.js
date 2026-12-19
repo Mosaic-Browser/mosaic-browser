@@ -1,8 +1,9 @@
+// @ts-check
 /**
  * @file
  * What the new tab page (pages/newtab.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
-{
+const homeApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
   /**
    * Something the page does, told to its window on the page's one channel
@@ -13,7 +14,7 @@
    * @param {...*} args
    */
   const send = (type, ...args) => ipcRenderer.send('home', type, ...args);
-  contextBridge.exposeInMainWorld('home', {
+  return contextBridge.exposeInMainWorld('home', {
     /**
      * What the page shows (Home.sys.mjs: view): the shortcuts, the saved splits
      * (none in a pane of a split), sites suggested, their icons, the shortcuts'
@@ -168,4 +169,4 @@
      */
     retryTor: () => send('tor-retry'),
   });
-}
+})();

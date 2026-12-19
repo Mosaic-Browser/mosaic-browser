@@ -648,7 +648,38 @@ interface DrawnTab {
   height?: number;
   /** Where on it it's held, in px. */
   grab?: { x?: number; y?: number };
+  title?: string;
+  favicon?: string | null;
+  /** A split's panes in small, in place of its icon; null: one page. */
+  map?: (Rect & { focused?: boolean })[] | null;
+  /** Its corners', in px. */
+  radius?: number;
   [drawn: string]: any;
+}
+
+/** A page as a preview card shows it (previews.mjs: previewData; ui/preview.js). */
+interface PreviewedPage {
+  title: string;
+  url: string;
+  favicon: string | null;
+  /** A picture of it (a data: address); null: none, or it's in sight already. */
+  thumbnail: string | null;
+}
+
+/** What a preview card shows: a tab's page, or a split's panes (`kind`: "split"). */
+interface PreviewCard extends Partial<PreviewedPage> {
+  kind: string;
+  /** In bytes. */
+  memory: number;
+  /** A tab's: how many other tabs share its process; whether it rests, and what it still holds. */
+  sharedWith?: number;
+  asleep?: boolean;
+  hibernating?: boolean;
+  inRam?: number;
+  /** A split's: each pane's place in the card's map, its page in front and its tabs. */
+  panes?: (PreviewedPage & { rect: Rect; tabCount: number; memory: number; rest: string | null })[];
+  /** A split's: "asleep" or "hibernating" if all its tabs are; null: awake. */
+  rest?: string | null;
 }
 
 /** A site pinned to the sidebar, or a custom panel (kind: "panel"), as it's kept (Sidebar.sys.mjs). */

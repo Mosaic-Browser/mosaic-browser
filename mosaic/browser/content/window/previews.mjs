@@ -230,7 +230,7 @@ export const part = {
    *
    * @param {MenuSubject} target as showPreview's
    * @param {boolean} capture
-   * @returns {Promise<object|null>} kind "tab" or "split", and the rest of it
+   * @returns {Promise<PreviewCard|null>}
    */
   async previewData(target, capture) {
     const subject = this.previewSubject(target);
@@ -248,6 +248,7 @@ export const part = {
       favicon: this.faviconOf(tab),
       thumbnail: withPicture ? (capture ? await this.thumbnail(tab) : (tab.thumbnail ?? null)) : null,
     });
+    /** @returns {Promise<PreviewCard>} */
     const tabCard = async (/** @type {MosaicTab} */ tab) => {
       const pid = this.pidOf(tab);
       const sharedWith = pid ? [...this.tabs.values()].filter((t) => t !== tab && this.pidOf(t) === pid).length : 0;

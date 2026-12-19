@@ -1,19 +1,20 @@
+// @ts-check
 /**
  * @file
  * What a dragged tab (ui/ghost.*) is given to talk to its window, through the bridge (bridge.js).
  */
-{
+const ghostApi = (() => {
   // The API the drag ghost (the copy of a tab that follows the pointer while
   // it's dragged) uses. It only listens.
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('ghost', {
+  return contextBridge.exposeInMainWorld('ghost', {
     /**
      * A tab's drag has begun: the copy of it to draw, `info` (the tab as it
      * looks, and the place of its page under it, empty until the pictures come).
      *
-     * @param {(info: object) => void} callback info: { title, favicon, map,
-     *   width, height, radius, grab, picture } (picture: { width, height, panes },
-     *   or null for none)
+     * @param {(info: DrawnTab & { picture: DragPicture|null }) => void} callback
+     *   info: the tab as the strip or a pane's bar drew it, and `picture`, the
+     *   shape of its page (null for none)
      */
     onShow: (callback) => ipcRenderer.on('ghost:show', (_event, info) => callback(info)),
     /**
@@ -31,4 +32,4 @@
      */
     onHide: (callback) => ipcRenderer.on('ghost:hide', () => callback()),
   });
-}
+})();

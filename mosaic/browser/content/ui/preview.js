@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The tab hover preview card. The main process sends what to show; the card
@@ -25,13 +26,13 @@ preview.onHide(() => card.classList.add('hidden'));
  * null, false or empty left out).
  *
  * @param {string} tag
- * @param {object} [props={}] properties to set (className, textContent...)
+ * @param {Record<string, *>} [props={}] properties to set (className, textContent...)
  * @param {...(Node|string|false|null|undefined)} children
  * @returns {HTMLElement}
  */
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter(Boolean));
+  node.append(.../** @type {(Node|string)[]} */ (children.filter(Boolean)));
   return node;
 }
 
@@ -40,7 +41,7 @@ function el(tag, props = {}, ...children) {
  * with no `src`.
  *
  * @param {string|null|undefined} src
- * @param {string|undefined} className
+ * @param {string} [className]
  * @returns {HTMLElement|null}
  */
 function image(src, className) {
@@ -147,7 +148,7 @@ function hibernatingLine(inRam) {
  * The card drawn from what the main process sent: a split's (`kind`: 'split'),
  * or a tab's.
  *
- * @param {object} data what `renderTab` or `renderSplit` takes, with its `kind`
+ * @param {PreviewCard} data what `renderTab` or `renderSplit` takes, with its `kind`
  */
 function render(data) {
   card.replaceChildren(...(data.kind === 'split' ? renderSplit(data) : renderTab(data)));
@@ -175,8 +176,7 @@ const restLabel = (rest) =>
  * A tab's card: its picture (if there's one), its title, its site, and its
  * memory, or that it's asleep or hibernating.
  *
- * @param {object} tab { title, url, thumbnail, memory, sharedWith, asleep,
- *   hibernating, inRam }
+ * @param {PreviewCard} tab a tab's
  * @returns {HTMLElement[]}
  */
 function renderTab(tab) {
@@ -201,8 +201,7 @@ function renderTab(tab) {
 /**
  * A split's card: its layout, each pane's page in its place, and its memory.
  *
- * @param {object} split { panes, memory, rest }; each pane: { rect, title,
- *   favicon, thumbnail, tabCount, memory, rest }
+ * @param {PreviewCard} split a split's
  * @returns {HTMLElement[]} the map, and the details under it
  */
 function renderSplit(split) {

@@ -1,10 +1,11 @@
+// @ts-check
 /**
  * @file
  * What the settings page (pages/settings.html) is given to talk to its window, through the bridge (../bridge/bridge.js).
  */
-{
+const settingsApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
-  contextBridge.exposeInMainWorld('settings', {
+  return contextBridge.exposeInMainWorld('settings', {
     /**
      * Everything the settings page shows, read afresh from where each is kept
      * (Settings.sys.mjs: state).
@@ -45,4 +46,4 @@
      */
     onGo: (callback) => ipcRenderer.on('settings:go', (event, section) => callback(String(section))),
   });
-}
+})();
