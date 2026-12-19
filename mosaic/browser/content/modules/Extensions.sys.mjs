@@ -776,6 +776,7 @@ export const Extensions = {
     const extensions = this.running().sort(byName);
     const keys = new lazy.ExtensionShortcutKeyMap();
     await keys.buildForAddonIds(extensions.map((e) => e.id));
+    /** @type {ExtensionCommands[]} */
     const list = [];
     for (const extension of extensions) {
       if (!extension.shortcuts) continue;
@@ -785,15 +786,18 @@ export const Extensions = {
         id: extension.id,
         name: extension.name,
         icon: this.icon(extension),
-        commands: commands.map((/** @type {*} */ command) => ({
-          name: command.name,
-          description: String(
-            command.description ||
-              (OWN_COMMANDS[command.name] ? lazy.L10n.t(OWN_COMMANDS[command.name]) : command.name),
-          ),
-          shortcut: command.shortcut ?? "",
-          taken: Boolean(command.shortcut) && keys.get(command.shortcut).size > 1,
-        })),
+        // (Said, as Firefox's commands have no types: what it makes of each is checked.)
+        commands: commands.map(
+          /** @returns {ExtensionCommands["commands"][number]} */ (/** @type {*} */ command) => ({
+            name: command.name,
+            description: String(
+              command.description ||
+                (OWN_COMMANDS[command.name] ? lazy.L10n.t(OWN_COMMANDS[command.name]) : command.name),
+            ),
+            shortcut: command.shortcut ?? "",
+            taken: Boolean(command.shortcut) && keys.get(command.shortcut).size > 1,
+          }),
+        ),
       });
     }
     return list;
