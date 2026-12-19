@@ -48,10 +48,10 @@ const browsingHistoryApi = (() => {
      */
     onChanged: (callback) => ipcRenderer.on('history:changed', () => callback()),
     /**
-     * { closed: [{ id, kind, title, url, tabs, closedAt }], saved: [{ id, name, savedAt, tabs, splits }] }
+     * What was closed lately, and the sessions saved (window/sessions.mjs:
+     * sessionsState).
      *
-     * @returns {Promise<{ closed: object[], saved: object[] }|null>} what was
-     *   closed lately, and the sessions saved
+     * @returns {Promise<{ closed: ClosedListed[], saved: SavedListed[] }|null>}
      */
     sessions: () => ipcRenderer.invoke('sessions:list'),
     /**

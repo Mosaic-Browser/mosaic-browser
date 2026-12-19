@@ -23,8 +23,10 @@
  * added to it as it runs (window/shell.mjs: PARTS), and what they keep on it
  * (mosaic/types/window.d.ts). And for each view, to
  * artifacts/types/views/<view>/: its own settings (tsconfig.json's, with the
- * view's scripts as its files), and bridge.d.ts, the names its bridge gives
- * it (`shell`, `pane`...: what its bridge script hands exposeInMainWorld).
+ * view's scripts as its files), bridge.d.ts, the names its bridge gives it
+ * (`shell`, `pane`...: what its bridge script hands exposeInMainWorld), and
+ * elements.d.ts, what each element its page has by an id is (a button, a
+ * text field), as its HTML says.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -154,6 +156,19 @@ function writeView(view) {
     // of a window, so window.shell would be anything.)
     `// Written by scripts/types.js: what ${view.page}'s bridge gives it.\n${given.map((name) => `declare const ${name}: typeof ${name}Api;\ninterface Window {\n  ${name}: typeof ${name}Api;\n}\n`).join('')}`,
   );
+  // (Each element the page's HTML gives an id, by what it is there: an
+  // <input id="text"> is an input wherever a script looks "text" up.)
+  const html = fs.readFileSync(path.join(UI, view.page), 'utf8');
+  const ids = new Map(
+    [...html.matchAll(/<([a-zA-Z][\w:-]*)\b[^<>]*?\sid="([^"]+)"/g)].map(([, tag, id]) => [
+      id,
+      tag.replace(/^html:/, ''),
+    ]),
+  );
+  fs.writeFileSync(
+    path.join(dir, 'elements.d.ts'),
+    `// Written by scripts/types.js: ${view.page}'s elements that have an id, each by its tag.\ninterface ViewElements {\n${[...ids].map(([id, tag]) => `  ${JSON.stringify(id)}: ElementOfTag<${JSON.stringify(tag)}>;\n`).join('')}}\n`,
+  );
   const settings = {
     extends: from(path.join(ROOT, 'tsconfig.json')),
     files: [from(path.join(FIREFOX_TYPES, 'index.d.ts')), ...view.scripts.map((file) => from(path.join(UI, file)))],
@@ -162,6 +177,7 @@ function writeView(view) {
       from(path.join(CORE, 'types', 'views')) + '/*.d.ts',
       from(OUT) + '/*.d.ts',
       './bridge.d.ts',
+      './elements.d.ts',
     ],
     exclude: [],
   };

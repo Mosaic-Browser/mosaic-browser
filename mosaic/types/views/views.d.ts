@@ -44,3 +44,22 @@ interface Window {
 interface CSSStyleDeclaration {
   animationDelay: string;
 }
+
+// A view's elements that have an id in its HTML, each by what it is there:
+// scripts/types.js writes them for each view (elements.d.ts), so that one
+// looked up by its id is the button or text field its HTML says. One with an
+// id the HTML hasn't (made as the page runs, say) is any element.
+interface ViewElements {}
+/** What an element with the tag `Tag` is. */
+type ElementOfTag<Tag extends string> = Tag extends keyof HTMLElementTagNameMap
+  ? HTMLElementTagNameMap[Tag]
+  : Tag extends keyof SVGElementTagNameMap
+    ? SVGElementTagNameMap[Tag]
+    : HTMLElement;
+/** What the element with the id `Id` is, in this view. */
+type ElementWithId<Id extends string> = Id extends keyof ViewElements ? ViewElements[Id] : HTMLElement;
+/** A view's own `$`: the element with an id (document.getElementById, in short). */
+type ElementById = <Id extends string>(id: Id) => ElementWithId<Id>;
+interface Document {
+  getElementById<Id extends keyof ViewElements>(id: Id): ViewElements[Id];
+}

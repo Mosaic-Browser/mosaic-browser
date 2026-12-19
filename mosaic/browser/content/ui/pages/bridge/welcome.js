@@ -13,10 +13,10 @@ const welcomeApi = (() => {
   return contextBridge.exposeInMainWorld('welcome', {
     /**
      * Whether to ask for a security level first (`ask`: none chosen yet, and
-     * the tour not done), the levels there are with what each sets (`levels`),
-     * and the one chosen to start with (`chosen`).
+     * the tour not done), the levels there are, by name (`levels`), and the
+     * one chosen to start with (`chosen`).
      *
-     * @returns {Promise<{ ask: boolean, levels: object, chosen: string }>}
+     * @returns {Promise<{ ask: boolean, levels: string[], chosen: string }>}
      */
     security: () => ipcRenderer.invoke('welcome:security'),
     /**
@@ -24,7 +24,7 @@ const welcomeApi = (() => {
      * profiles, if it has several), the one used last first (Import.sys.mjs:
      * list).
      *
-     * @returns {Promise<object[]>}
+     * @returns {Promise<ImportSource[]>}
      */
     sources: () => ipcRenderer.invoke('welcome:sources'),
     /**
@@ -37,8 +37,7 @@ const welcomeApi = (() => {
      * @param {{ passwordsFile?: string, deleteFile?: boolean }} [options={}]
      *   `passwordsFile`: the picked file's token; `deleteFile`: it's deleted
      *   after
-     * @returns {Promise<object>} how each kind went: kind -> { ok, count (if
-     *   it's counted), or why not }
+     * @returns {Promise<Record<string, ImportResult>|null>} how each kind went
      */
     import: (id, kinds, options = {}) => ipcRenderer.invoke('welcome:import', String(id), kinds.map(String), options),
     /**

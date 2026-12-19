@@ -1378,7 +1378,7 @@ class TorrentsImpl {
    * it. Null if there's none.
    *
    * @param {string} id "t:" and its hash
-   * @returns {Promise<Record<string, *>|null>}
+   * @returns {Promise<TorrentDetails|null>}
    */
   async details(id) {
     const hash = String(id).replace(/^t:/, "");

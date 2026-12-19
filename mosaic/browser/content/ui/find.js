@@ -8,9 +8,9 @@
 
 Tooltips.setup(findBar);
 const bar = document.getElementById('bar');
-const text = /** @type {HTMLInputElement} */ (document.getElementById('text'));
+const text = document.getElementById('text');
 const count = document.getElementById('count');
-const highlight = /** @type {HTMLInputElement} */ (document.getElementById('highlight'));
+const highlight = document.getElementById('highlight');
 
 // Opened (or opened again): it slides down from under the toolbar. `initial`
 // is the last search, if there's nothing here yet; all of it selected, ready

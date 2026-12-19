@@ -82,8 +82,7 @@ export const Import = {
    * profile's, its icon, what it has (KINDS), and whether its passwords
    * must come from a file it exports them to.
    *
-   * @returns {Promise<object[]>} each { id, name, profile, icon, kinds,
-   *   passwordsFromFile, used }
+   * @returns {Promise<ImportSource[]>}
    */
   async list() {
     const { MigrationUtils } = lazy;
@@ -139,8 +138,8 @@ export const Import = {
    * @param {object} [options={}]
    * @param {string} [options.passwordsFile=""] its path
    * @param {boolean} [options.deleteFile=false]
-   * @returns {Promise<Record<string, object>|null>} null if `id` isn't a source
-   *   last listed
+   * @returns {Promise<Record<string, ImportResult>|null>} null if `id` isn't a
+   *   source last listed
    */
   run(id, kinds, options = {}) {
     return lazy.Passwords.using(() => this.runNow(id, kinds, options));
@@ -156,14 +155,14 @@ export const Import = {
    * @param {object} [options={}]
    * @param {string} [options.passwordsFile=""] its path
    * @param {boolean} [options.deleteFile=false]
-   * @returns {Promise<Record<string, object>|null>} kind -> { ok, count or why
-   *   }
+   * @returns {Promise<Record<string, ImportResult>|null>} kind -> { ok, count
+   *   or why }
    */
   async runNow(id, kinds, { passwordsFile = "", deleteFile = false } = {}) {
     const { MigrationUtils } = lazy;
     const source = this.sources.get(id);
     if (!source) return null;
-    /** @type {Record<string, object>} */
+    /** @type {Record<string, ImportResult>} */
     const results = {};
     let wanted = KINDS.filter((kind) => kinds.includes(kind));
     const fromFile = wanted.includes("PASSWORDS") && source.migrator.showsManualPasswordImport;
@@ -278,7 +277,7 @@ export const Import = {
    * @param {Tally} tally tallyPasswords()'s
    * @param {{ name: string }} source the one imported from (its `name` is the
    *   browser's)
-   * @returns {object} { ok: true, count, same } or { ok: false, why }
+   * @returns {ImportResult} { ok: true, count, same } or { ok: false, why }
    */
   passwordsResult(tally, source) {
     const count = (/** @type {string} */ result) => tally.results.filter((row) => row.result === result).length;
@@ -299,8 +298,8 @@ export const Import = {
    *
    * @param {string} path
    * @param {boolean} deleteFile
-   * @returns {Promise<object>} { ok: true, count, same, deleted } or { ok:
-   *   false, why }
+   * @returns {Promise<ImportResult>} { ok: true, count, same, deleted } or {
+   *   ok: false, why }
    */
   async fromFile(path, deleteFile) {
     try {

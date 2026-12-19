@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The extensions page: every extension installed, a card each, which opens
@@ -15,11 +16,13 @@ const STATUS_FOR = 5000; // ms a tool's result ("Your extensions are up to date"
 const REFRESH_AFTER = 80; // ms: changes that come together are shown once
 const GENERIC_ICON = 'chrome://mozapps/skin/extensions/extensionGeneric.svg';
 // Where its button shows; how it's updated (each with its label's id).
+/** @type {[string|null, string][]} */
 const PLACES = [
   ['toolbar', 'extensions-place-toolbar'],
   ['address', 'extensions-place-address'],
   [null, 'extensions-place-list'],
 ];
+/** @type {[string|null, string][]} */
 const UPDATES = [
   ['default', 'extensions-updates-default'],
   ['on', 'extensions-updates-on'],
@@ -49,15 +52,21 @@ const KEYS = new Set([
 
 let route = 'list';
 let query = '';
+/** @type {ExtensionSummary[]} */
 let list = []; // every extension (Extensions.summary)
+/** @type {ExtensionCommands[]} */
 let shortcuts = []; // every running one's commands
 const opened = new Map(); // id -> its details, for each card open (null while they're coming)
 const notes = new Map(); // id -> what its "Check now" found, for a while
 const errors = new Map(); // "id\ncommand" -> why its new shortcut can't be had
-let recording = null; // { id, name, button }: the keys being taken for a command
-let scrollTo = null; // the card to bring into sight once it's drawn
+/** @type {{ id: string, name: string, button: HTMLElement }|null} */
+let recording = null; // the keys being taken for a command
+/** @type {string|null} */
+let toShow = null; // the card to bring into sight once it's drawn
 let refreshing = 0;
+/** @type {number|null} */
 let refreshTimer = null;
+/** @type {number|null} */
 let statusTimer = null;
 
 // ---- Where it is --------------------------------------------------------------
@@ -71,7 +80,8 @@ let statusTimer = null;
 function showRoute() {
   const hash = decodeURIComponent(location.hash.slice(1));
   route = hash === 'shortcuts' ? 'shortcuts' : 'list';
-  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.section === route);
+  for (const a of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('nav a')))
+    a.classList.toggle('on', a.dataset.section === route);
   $('list').hidden = route !== 'list';
   $('shortcuts').hidden = route !== 'shortcuts';
   const placeholder = route === 'list' ? t('extensions-search') : t('extensions-search-shortcuts');
@@ -80,7 +90,7 @@ function showRoute() {
   // (An extension's: its card, opened, in sight.)
   if (route === 'list' && hash) {
     opened.set(hash, opened.get(hash) ?? null);
-    scrollTo = hash;
+    toShow = hash;
   }
   refresh();
 }
@@ -134,7 +144,7 @@ extensions.onChanged(refreshSoon);
  *
  * @param {string} text '': none shown
  */
-function status(text) {
+function say(text) {
   const el = $('status');
   el.textContent = text;
   el.hidden = !text;
@@ -259,9 +269,12 @@ function button(text, key, act, { className = 'button' } = {}) {
  * @param {() => void} draw
  */
 function keepingFocus(draw) {
-  const key = document.activeElement?.dataset?.key;
+  const key = /** @type {HTMLElement|null} */ (document.activeElement)?.dataset?.key;
   draw();
-  if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ focusVisible: false });
+  if (key)
+    /** @type {HTMLElement|null} */ (document.querySelector(`[data-key="${CSS.escape(key)}"]`))?.focus({
+      focusVisible: false,
+    });
 }
 
 /**
@@ -293,9 +306,9 @@ function renderList() {
   $('empty').hidden = shown.length > 0;
   $('empty-text').textContent = list.length ? t('extensions-none-match', { query }) : t('extensions-none');
   $('empty-find').textContent = list.length ? t('extensions-search-amo') : t('extensions-find');
-  if (scrollTo && opened.get(scrollTo)) {
-    document.querySelector(`.card[data-id="${CSS.escape(scrollTo)}"]`)?.scrollIntoView({ block: 'center' });
-    scrollTo = null;
+  if (toShow && opened.get(toShow)) {
+    document.querySelector(`.card[data-id="${CSS.escape(toShow)}"]`)?.scrollIntoView({ block: 'center' });
+    toShow = null;
   }
 }
 
@@ -303,7 +316,7 @@ function renderList() {
  * An extension's card: its top (pressed, it opens or closes), and opened,
  * what's in it.
  *
- * @param {object} e an extension, as `extensions.list` gives it
+ * @param {ExtensionSummary} e an extension, as `extensions.list` gives it
  * @returns {HTMLElement}
  */
 function card(e) {
@@ -331,7 +344,7 @@ function card(e) {
   });
   // (Drawn again once it's done: switching on may be turned down, in its
   // question of what it may do, leaving it as it was.)
-  const flip = (on) =>
+  const flip = (/** @type {boolean} */ on) =>
     Promise.resolve(extensions.act('switch', e.id, on))
       .catch(() => {})
       .then(refresh);
@@ -350,11 +363,12 @@ function card(e) {
  * do (and what it may once allowed), who made it, and its options and
  * removing it.
  *
- * @param {object} d its details (`extensions.details`)
+ * @param {ExtensionDetails} d its details (`extensions.details`)
  * @returns {HTMLElement}
  */
 function cardBody(d) {
   const body = element('div', 'body');
+  /** @type {(type: string, arg?: *) => Promise<*>} */
   const act = (type, arg) => extensions.act(type, d.id, arg);
   if (d.hasButton) {
     body.append(
@@ -411,12 +425,17 @@ function cardBody(d) {
  * that aren't the user's to say (its maker's: never in private windows, or
  * always) can't be changed, and the line under says why.
  *
- * @param {object} d its details (`extensions.details`)
+ * @param {ExtensionDetails} d its details (`extensions.details`)
  * @returns {HTMLElement}
  */
 function placesRow(d) {
   const checks = element('div', 'checks');
-  const check = (kind, label, checked, disabled) => {
+  const check = (
+    /** @type {string} */ kind,
+    /** @type {string} */ label,
+    /** @type {boolean} */ checked,
+    /** @type {boolean} */ disabled,
+  ) => {
     const el = element('label', 'check');
     const input = document.createElement('input');
     input.type = 'checkbox';
@@ -452,7 +471,7 @@ function placesRow(d) {
  * What it may do, as Firefox says it; and what it may do once allowed,
  * each with a switch.
  *
- * @param {object} d its details (`extensions.details`)
+ * @param {ExtensionDetails} d its details (`extensions.details`)
  * @returns {HTMLElement[]}
  */
 function permissionRows(d) {
@@ -488,7 +507,7 @@ function permissionRows(d) {
  * Its version, when it was last updated, who made it, its homepage; and
  * its full description, where it says more than its card does.
  *
- * @param {object} d its details (`extensions.details`)
+ * @param {ExtensionDetails} d its details (`extensions.details`)
  * @returns {HTMLElement|DocumentFragment} a fragment (the full description's
  *   row, then the facts') when there's more to say
  */
@@ -546,8 +565,7 @@ function renderShortcuts() {
  * be had or that another command has the same, and a link back to the
  * extension's own.
  *
- * @param {object} s { id, name, icon, commands }, as `extensions.shortcuts`
- *   gives it
+ * @param {ExtensionCommands} s as `extensions.shortcuts` gives it
  * @returns {HTMLElement}
  */
 function shortcutCard(s) {
@@ -681,17 +699,17 @@ $('search').addEventListener('input', () => {
 $('check-updates').addEventListener('click', async () => {
   const check = $('check-updates');
   check.disabled = true;
-  status(t('extensions-checking'));
+  say(t('extensions-checking'));
   try {
     const found = await extensions.act('check-updates');
-    status(found ? t('extensions-updating', { count: found }) : t('extensions-up-to-date'));
+    say(found ? t('extensions-updating', { count: found }) : t('extensions-up-to-date'));
   } finally {
     check.disabled = false;
   }
 });
 $('install-file').addEventListener('click', () => extensions.act('install-file'));
 $('empty-find').addEventListener('click', () => extensions.act('find', '', list.length ? query : ''));
-for (const link of document.querySelectorAll('.nav-link'))
+for (const link of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.nav-link')))
   link.addEventListener('click', () => extensions.act(link.dataset.act));
 
 showRoute();

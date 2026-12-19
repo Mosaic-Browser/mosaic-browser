@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The welcome page: what the browser does, a step at a time: Next and Back
@@ -13,6 +14,7 @@
  * text: welcome.ftl. ($, element and svg: elements.js.)
  */
 
+/** @type {Record<string, string>} */
 const KIND_NAMES = {
   BOOKMARKS: 'welcome-kind-bookmarks',
   HISTORY: 'welcome-kind-history',
@@ -21,6 +23,7 @@ const KIND_NAMES = {
   FORMDATA: 'welcome-kind-forms',
 };
 const CHOSEN_FIRST = ['BOOKMARKS', 'HISTORY', 'PASSWORDS']; // (what's ticked as a browser's chosen)
+/** @type {Record<string, string[]>} */
 const ICONS = {
   key: ['M7.6 8.4 13.5 2.5M11.25 4.75l1.75 1.75', 'M5.5 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
   settings: [
@@ -64,6 +67,7 @@ const windowArt = (
 const lines = (x, y, widths, gap = 16) =>
   widths.map((w, i) => `<rect class="line" x="${x}" y="${y + i * gap}" width="${w}" height="8" rx="4"/>`).join('');
 
+/** @type {Record<string, string>} */
 const ART = {
   security: `
 <svg viewBox="0 0 400 280" aria-hidden="true">
@@ -309,6 +313,7 @@ const ART = {
 const WORD = /^welcome-key-/;
 // (Ctrl, Shift, Alt as the keyboards of the interface's language name them,
 // as menus and Settings do: menus.ftl.)
+/** @type {Record<string, string>} */
 const KEY_NAMES = { Ctrl: 'menus-key-ctrl', Shift: 'menus-key-shift', Alt: 'menus-key-alt' };
 const menusL10n = new Localization(['mosaic/menus.ftl'], true);
 /**
@@ -521,6 +526,7 @@ const STEPS = [
 const IMPORT = STEPS.findIndex((s) => s.id === 'import');
 
 // The security levels' words (the window gives the levels, in order).
+/** @type {Record<string, string[]>} */
 const LEVELS = {
   maximum: ['welcome-security-maximum', 'welcome-security-maximum-about'],
   balanced: ['welcome-security-balanced', 'welcome-security-balanced-about'],
@@ -532,10 +538,16 @@ let at = 0; // the step shown
 let alone = false; // importing alone (#import)
 // Asking for a security level first: { levels, chosen, busy }, or null (not
 // asked, or answered).
+/** @type {{ levels: string[], chosen: string, busy: boolean }|null} */
 let security = null;
 let direction = 'forward';
 // The import step's own: the browsers found (null while looking), the one
 // chosen, what of it, a file of its passwords, and how it went.
+/**
+ * @type {{ sources: ImportSource[]|null, chosen: ImportSource|null, kinds:
+ *   Set<string>, file: { token: string, name: string }|null, deleteFile:
+ *   boolean, running: boolean, results: Record<string, ImportResult>|null }}
+ */
 const imp = {
   sources: null,
   chosen: null,
@@ -645,7 +657,7 @@ function render() {
   // the rest, each after a dot.
   if (step.points) {
     for (const points of [step.points.filter(([keys]) => keys), step.points.filter(([keys]) => !keys)]) {
-      if (points.length) words.append(pointList(points));
+      if (points.length) words.append(pointList(/** @type {[string[]|null, string][]} */ (points)));
     }
   }
   if (step.actions) {
@@ -665,7 +677,7 @@ function render() {
   el.append(art, words);
   $('stage').replaceChildren(el);
   // (Shown once it's drawn, its styles there: never a bare page first.)
-  document.querySelector('.intro').hidden = false;
+  /** @type {HTMLElement} */ (document.querySelector('.intro')).hidden = false;
   if (step.id === 'import') renderImport();
   renderControls();
 }
@@ -699,7 +711,7 @@ function renderSecurity() {
   words.append(list);
   el.append(art, words);
   $('stage').replaceChildren(el);
-  document.querySelector('.intro').hidden = false;
+  /** @type {HTMLElement} */ (document.querySelector('.intro')).hidden = false;
   renderControls();
 }
 
@@ -804,7 +816,7 @@ document.addEventListener('keydown', (event) => {
     chooseSecurity(null);
     return void event.preventDefault();
   }
-  if (event.target.closest?.('input, select, textarea')) return;
+  if (/** @type {Element} */ (event.target).closest?.('input, select, textarea')) return;
   // (On: the right arrow, or the left in a right-to-left language.)
   const [on, back] = document.dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
   if (event.key === on && !alone) go(at + 1);
@@ -831,8 +843,7 @@ async function findSources() {
  * `source` chosen to import from: its bookmarks, history and passwords ticked
  * (those it has), and no file of passwords picked.
  *
- * @param {object} source one of `imp.sources`: { id, name, profile, icon, used,
- *   kinds, passwordsFromFile }
+ * @param {ImportSource} source one of `imp.sources`
  */
 function choose(source) {
   imp.chosen = source;
@@ -882,7 +893,9 @@ function renderImport() {
     radio.addEventListener('change', () => {
       choose(source);
       renderImport();
-      document.querySelector(`.source input[value="${CSS.escape(source.id)}"]`)?.focus();
+      /** @type {HTMLElement|null} */ (
+        document.querySelector(`.source input[value="${CSS.escape(source.id)}"]`)
+      )?.focus();
     });
     radio.value = source.id;
     const img = element('img');
@@ -905,7 +918,7 @@ function renderImport() {
       if (box.checked) imp.kinds.add(kind);
       else imp.kinds.delete(kind);
       renderImport();
-      document.querySelector(`.kinds input[data-kind="${kind}"]`)?.focus();
+      /** @type {HTMLElement|null} */ (document.querySelector(`.kinds input[data-kind="${kind}"]`))?.focus();
     });
     box.dataset.kind = kind;
     label.append(box, t(KIND_NAMES[kind]));
@@ -1031,9 +1044,8 @@ function resultsView() {
  *
  * @param {string} kind 'BOOKMARKS', 'HISTORY', 'PASSWORDS', 'PAYMENT_METHODS'
  *   or 'FORMDATA'
- * @param {object|undefined} r { ok, why, count, same, deleted }; undefined: not
- *   answered yet
- * @param {object} source the browser imported from (one of `imp.sources`)
+ * @param {ImportResult|undefined} r undefined: not answered yet
+ * @param {ImportSource} source the browser imported from (one of `imp.sources`)
  * @returns {string}
  */
 function said(kind, r, source) {
@@ -1080,7 +1092,7 @@ function goTo(step) {
 async function start() {
   const step = decodeURIComponent(location.hash.slice(1));
   if (step !== 'import') {
-    const asked = await welcome.security().catch(() => null);
+    const asked = await welcome.security().catch(/** @returns {null} */ () => null);
     if (asked?.ask && Array.isArray(asked.levels))
       security = { levels: asked.levels, chosen: asked.chosen, busy: false };
   }
