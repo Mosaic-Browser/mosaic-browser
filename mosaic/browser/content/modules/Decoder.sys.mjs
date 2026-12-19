@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Pictures from outside (a site's icon, a search engine's logo, a background
@@ -17,7 +18,15 @@
  * fails or crashes, there's no picture (it's never decoded here instead).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -29,6 +38,21 @@ const START_TIMEOUT = 15000; // ms for its process to be there
 const DECODE_TIMEOUT = 20000; // ms for a picture
 const IDLE = 2 * 60 * 1000; // ms unused before its process is closed
 const MAX_BYTES = 64 * 1024 * 1024;
+
+/**
+ * A picture decoded: its size and its pixels (RGBA).
+ *
+ * @typedef {{ width: number, height: number, pixels:
+ *   Uint8ClampedArray<ArrayBuffer>, failed?: undefined }} Decoded
+ */
+/**
+ * One that wasn't, and why ("big": larger than was asked for). (Which of
+ * the two one is, the checker can't tell by its `pixels`: said where it's
+ * known, a cast.)
+ *
+ * @typedef {{ failed: string, width?: undefined, height?: undefined,
+ *   pixels?: undefined }} NotDecoded
+ */
 
 /**
  * A promise kept `ms` ms from now.
@@ -98,8 +122,7 @@ class DecoderImpl {
    * @param {number} options.box px
    * @param {number} options.maxPixels the largest picture (width x height)
    *   that's decoded
-   * @returns {Promise<{ width?: number, height?: number, pixels?:
-   *   Uint8ClampedArray, failed?: string }|null>} its pixels, or `failed`
+   * @returns {Promise<Decoded|NotDecoded|null>} its pixels, or `failed`
    */
   async pixels(bytes, type, { box, maxPixels }) {
     if (Object.prototype.toString.call(bytes) !== "[object Uint8Array]" || !bytes.length || bytes.length > MAX_BYTES)
@@ -111,6 +134,7 @@ class DecoderImpl {
       const global = browser.browsingContext?.currentWindowGlobal;
       const actor = global?.getActor("MosaicDecoder");
       if (!actor) return null;
+      /** @type {number|undefined} */
       let timer;
       const answer = await Promise.race([
         actor.sendQuery("MosaicDecoder:Decode", { bytes, type: String(type ?? ""), box, maxPixels }),
@@ -142,7 +166,7 @@ class DecoderImpl {
   async dataUrl(bytes, type, { box, maxPixels = 4096 * 4096 }) {
     const got = await this.pixels(bytes, type, { box, maxPixels });
     if (!got?.pixels) return null;
-    const png = await encode(got, "image/png");
+    const png = await encode(/** @type {Decoded} */ (got), "image/png");
     return png && `data:image/png;base64,${bytesToBase64(png)}`;
   }
 
@@ -163,13 +187,13 @@ class DecoderImpl {
    */
   async picture(bytes, type, { box, maxPixels, maxBytes }) {
     const got = await this.pixels(bytes, type, { box, maxPixels });
-    if (!got?.pixels) return got;
+    if (!got?.pixels) return /** @type {NotDecoded|null} */ (got);
     if (seeThrough(got.pixels)) {
-      const png = await encode(got, "image/png");
+      const png = await encode(/** @type {Decoded} */ (got), "image/png");
       if (png && png.length <= maxBytes) return { bytes: png, type: "image/png" };
     }
     for (const quality of [0.9, 0.8, 0.65]) {
-      const jpeg = await encode(got, "image/jpeg", quality);
+      const jpeg = await encode(/** @type {Decoded} */ (got), "image/jpeg", quality);
       if (!jpeg) return null;
       if (jpeg.length <= maxBytes) return { bytes: jpeg, type: "image/jpeg" };
     }
@@ -181,7 +205,7 @@ class DecoderImpl {
    * however many ask at the same time). If it can't be made, everything is let
    * go of and it fails.
    *
-   * @returns {Promise<Element>} the `<browser>` its page is in
+   * @returns {Promise<TabBrowser>} the `<browser>` its page is in
    */
   start() {
     this.ready ??= this.open().catch((error) => {
@@ -299,12 +323,11 @@ function registerActor() {
  * @param {*} answer what the actor answered; expected: { width, height, pixels
  *   }
  * @param {number} box px, the most it may be across and down
- * @returns {{ width: number, height: number, pixels: Uint8ClampedArray }|null}
- *   null if it isn't
+ * @returns {Decoded|null} null if it isn't
  */
 function checked(answer, box) {
   const { width, height, pixels } = answer ?? {};
-  const fits = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
+  const fits = (/** @type {*} */ n, /** @type {number} */ most) => Number.isInteger(n) && n >= 1 && n <= most;
   if (!fits(width, box) || !fits(height, box)) return null;
   if (Object.prototype.toString.call(pixels) !== "[object Uint8ClampedArray]" || pixels.length !== width * height * 4)
     return null;
@@ -328,7 +351,7 @@ function seeThrough(pixels) {
  * @param {object} picture
  * @param {number} picture.width
  * @param {number} picture.height
- * @param {Uint8ClampedArray} picture.pixels RGBA
+ * @param {Uint8ClampedArray<ArrayBuffer>} picture.pixels RGBA
  * @param {string} type 'image/png' or 'image/jpeg'
  * @param {number} [quality] 0 to 1, for a JPEG
  * @returns {Promise<Uint8Array|null>}
@@ -344,7 +367,7 @@ async function encode({ width, height, pixels }, type, quality) {
   }
 }
 
-let instance = null;
+let instance = /** @type {DecoderImpl|null} */ (null);
 
 /** The way to the one decoder: `Decoder.instance`. */
 export const Decoder = {

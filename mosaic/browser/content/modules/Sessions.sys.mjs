@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tabs and windows closed lately, and windows saved to open again later.
@@ -15,7 +16,19 @@
  * aren't saved. Kept in our store's settings.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ *   SessionStore: *,
+ *   PrivateBrowsingUtils: *,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
@@ -55,7 +68,7 @@ const text = (value, max) =>
 /**
  * Our store (Store.instance), where the saved sessions are kept.
  *
- * @returns {object}
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
  */
 const store = () => lazy.Store.instance;
 
@@ -63,7 +76,9 @@ const store = () => lazy.Store.instance;
  * The page a closed tab was showing ({ url, title }); null for one not to
  * list (see the top).
  *
- * @param {object} state the tab's state, as Firefox's session has it
+ * @param {{ userContextId?: number, extData?: Record<string, *>, entries?:
+ *   { url?: string, title?: string }[], index?: number }} state the tab's
+ *   state, as Firefox's session has it
  * @returns {{ url: string, title: string }|null}
  */
 function pageOf(state) {
@@ -122,6 +137,20 @@ function readTabGroup(raw) {
 const tabsIn = (entries) => entries.reduce((n, e) => n + e.panes.reduce((m, p) => m + p.tabs.length, 0), 0);
 
 /**
+ * A tab or a window closed lately, as it's listed (`kind`: which; `tabs`: a
+ * window's, how many).
+ *
+ * @typedef {{ id: number, kind: string, title: string, url: string, tabs:
+ *   number, closedAt: number }} Closed
+ */
+/**
+ * A saved session as the history page lists it.
+ *
+ * @typedef {{ id: string, name: string, savedAt: number, tabs: number,
+ *   splits: number }} SavedListed
+ */
+
+/**
  * What's been closed lately (Firefox's, listed here) and the windows saved
  * (kept in our store's settings): listed, saved, renamed and removed, and
  * whoever listens told as either changes.
@@ -130,8 +159,8 @@ export const Sessions = {
   listeners: new Set(),
   // The lists as last read (null: to read again), kept till they change:
   // the palette asks for them as each key's typed.
-  closedKept: null,
-  savedKept: null,
+  closedKept: /** @type {Closed[]|null} */ (null),
+  savedKept: /** @type {SavedListed[]|null} */ (null),
 
   /** Told of what's closed, and what's saved, as they change (Mosaic.init). */
   init() {
@@ -179,8 +208,7 @@ export const Sessions = {
    *
    * @param {number} [limit=CLOSED_SHOWN] how many at most (never more than
    *   CLOSED_SHOWN)
-   * @returns {{ id: number, kind: string, title: string, url: string, tabs:
-   *   number, closedAt: number }[]} copies: the caller's to change
+   * @returns {Closed[]} copies: the caller's to change
    */
   closed(limit = CLOSED_SHOWN) {
     this.closedKept ??= this.readClosed();
@@ -191,8 +219,7 @@ export const Sessions = {
    * What's been closed, read from Firefox's session as it is now: as closed()
    * lists it, the newest CLOSED_SHOWN.
    *
-   * @returns {{ id: number, kind: string, title: string, url: string, tabs:
-   *   number, closedAt: number }[]}
+   * @returns {Closed[]}
    */
   readClosed() {
     const store = lazy.SessionStore;
@@ -246,7 +273,7 @@ export const Sessions = {
    */
   isClosedWindow(id) {
     try {
-      return lazy.SessionStore.getClosedWindowData().some((w) => w.closedId === id);
+      return lazy.SessionStore.getClosedWindowData().some((/** @type {{ closedId: number }} */ w) => w.closedId === id);
     } catch {
       return false;
     }
@@ -269,8 +296,7 @@ export const Sessions = {
   /**
    * Each as the history page lists it: { id, name, savedAt, tabs, splits }.
    *
-   * @returns {{ id: string, name: string, savedAt: number, tabs: number,
-   *   splits: number }[]} newest first; copies: the caller's to change
+   * @returns {SavedListed[]} newest first; copies: the caller's to change
    */
   saved() {
     this.savedKept ??= this.all().map((s) => ({
@@ -335,7 +361,10 @@ export const Sessions = {
       .map(readEntry)
       .filter(Boolean);
     if (!entries.length) return null;
-    const active = Math.max(0, Math.min(entries.length - 1, Number.parseInt(described.active, 10) || 0));
+    const active = Math.max(
+      0,
+      Math.min(entries.length - 1, Number.parseInt(/** @type {*} */ (described.active), 10) || 0),
+    );
     const session = {
       id: newId(),
       name: text(name, 80) || lazy.L10n.t("history-session-unnamed"),

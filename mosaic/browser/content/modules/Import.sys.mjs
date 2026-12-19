@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Importing from another browser on this computer (Chrome, Edge, Brave,
@@ -11,7 +12,18 @@
  * picks (and which can be deleted once they're in: it isn't encrypted).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   LoginHelper: *,
+ *   MigrationUtils: *,
+ *   Passwords: typeof import("chrome://mosaic/content/modules/Passwords.sys.mjs").Passwords,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   MigrationUtils: "moz-src:///browser/components/migration/MigrationUtils.sys.mjs",
@@ -24,10 +36,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
 // into forms: its history's off here, unencrypted, and Firefox refuses to
 // add to it, so it never came.)
 const KINDS = ["BOOKMARKS", "HISTORY", "PASSWORDS", "PAYMENT_METHODS"];
+/** @type {Record<string, string>} */
 const COUNTED = { BOOKMARKS: "bookmarks", HISTORY: "history", PASSWORDS: "logins", PAYMENT_METHODS: "cards" };
 const IN_VAULT = ["PASSWORDS", "PAYMENT_METHODS"]; // (what needs the vault unlocked, or made)
 
 // The browsers' names, as they call themselves.
+/** @type {Record<string, string>} */
 const NAMES = {
   chrome: "Google Chrome",
   "chrome-beta": "Google Chrome Beta",
@@ -44,6 +58,16 @@ const NAMES = {
   vivaldi: "Vivaldi",
   safari: "Safari",
 };
+
+/**
+ * What a browser's passwords come to as they're imported: how many rows it
+ * has, how many were handed to Firefox's importing, how each of those went
+ * (`result`: "added", "modified", "no_change", or an error), and `done`,
+ * which puts Firefox's own back as it was.
+ *
+ * @typedef {{ rows: number, handed: number, results: { result: string }[],
+ *   done: () => void }} Tally
+ */
 
 /**
  * What the other browsers on this computer have to bring over, and the bringing
@@ -139,6 +163,7 @@ export const Import = {
     const { MigrationUtils } = lazy;
     const source = this.sources.get(id);
     if (!source) return null;
+    /** @type {Record<string, object>} */
     const results = {};
     let wanted = KINDS.filter((kind) => kinds.includes(kind));
     const fromFile = wanted.includes("PASSWORDS") && source.migrator.showsManualPasswordImport;
@@ -159,15 +184,20 @@ export const Import = {
     if (types) {
       const tally = wanted.includes("PASSWORDS") ? this.tallyPasswords() : null;
       try {
-        await source.migrator.migrate(types, false, source.profile, (type, ok) => {
-          const kind = wanted.find((k) => MigrationUtils.resourceTypes[k] === type);
-          if (kind === "PASSWORDS" && tally) results[kind] = ok ? this.passwordsResult(tally, source) : { ok: false };
-          else if (kind)
-            results[kind] = {
-              ok: Boolean(ok),
-              count: COUNTED[kind] ? MigrationUtils.getImportedCount(COUNTED[kind]) : null,
-            };
-        });
+        await source.migrator.migrate(
+          types,
+          false,
+          source.profile,
+          (/** @type {number} */ type, /** @type {boolean} */ ok) => {
+            const kind = wanted.find((k) => MigrationUtils.resourceTypes[k] === type);
+            if (kind === "PASSWORDS" && tally) results[kind] = ok ? this.passwordsResult(tally, source) : { ok: false };
+            else if (kind)
+              results[kind] = {
+                ok: Boolean(ok),
+                count: COUNTED[kind] ? MigrationUtils.getImportedCount(COUNTED[kind]) : null,
+              };
+          },
+        );
       } catch (error) {
         console.error("Mosaic Browser: importing from another browser", error);
       } finally {
@@ -184,23 +214,44 @@ export const Import = {
    * importing, which says how each went): { rows, handed, results }, kept
    * till done().
    *
-   * @returns {{ rows: number, handed: number, results: object[], done: Function
-   *   }}
+   * @returns {Tally}
    */
   tallyPasswords() {
     const { LoginHelper, MigrationUtils } = lazy;
-    const tally = { rows: 0, handed: 0, results: [] };
+    const tally = /** @type {Tally} */ ({ rows: 0, handed: 0, results: [] }); // (its `done` below)
     const getRows = MigrationUtils.getRowsFromDBWithoutLocks;
     const ownRows = Object.hasOwn(MigrationUtils, "getRowsFromDBWithoutLocks");
     const importLogins = LoginHelper.maybeImportLogins;
+    /**
+     * Firefox's own reading of a browser's rows, in its place: its answer
+     * the same, the sign-ins' rows counted on the way.
+     *
+     * @this {*} whatever Firefox's own is called on
+     * @param {string} path the browser's database
+     * @param {string} description what's read, for Firefox's log
+     * @param {string} query its SQL
+     * @param {*[]} rest what else Firefox's own takes
+     * @returns {Promise<*>} the rows, as Firefox's own gives them
+     */
     const readRows = async function (path, description, query, ...rest) {
       const rows = await getRows.call(this, path, description, query, ...rest);
       // (Its sign-ins' rows, but for those of apps, which aren't brought over.)
       if (/^\s*SELECT\s+origin_url\b/i.test(String(query)) && Array.isArray(rows)) {
-        tally.rows += rows.filter((row) => /^(https?|ftp):/i.test(String(row.getResultByName("origin_url")))).length;
+        tally.rows += rows.filter((/** @type {mozIStorageRow} */ row) =>
+          /^(https?|ftp):/i.test(String(row.getResultByName("origin_url"))),
+        ).length;
       }
       return rows;
     };
+    /**
+     * Firefox's own importing of sign-ins, in its place: its answer the
+     * same, how many it was handed and how each went noted on the way.
+     *
+     * @this {*} whatever Firefox's own is called on
+     * @param {object[]} logins the sign-ins the browser's importer could read
+     * @param {*[]} rest what else Firefox's own takes
+     * @returns {Promise<*>} how each went, as Firefox's own says
+     */
     const importing = async function (logins, ...rest) {
       tally.handed += logins?.length ?? 0;
       const results = await importLogins.call(this, logins, ...rest);
@@ -224,12 +275,13 @@ export const Import = {
    * already); or, some not read (another browser's newer encryption) or
    * not taken, how many, and the way to have them.
    *
-   * @param {object} tally tallyPasswords()'s
-   * @param {object} source the one imported from (its `name` is the browser's)
+   * @param {Tally} tally tallyPasswords()'s
+   * @param {{ name: string }} source the one imported from (its `name` is the
+   *   browser's)
    * @returns {object} { ok: true, count, same } or { ok: false, why }
    */
   passwordsResult(tally, source) {
-    const count = (result) => tally.results.filter((row) => row.result === result).length;
+    const count = (/** @type {string} */ result) => tally.results.filter((row) => row.result === result).length;
     const came = count("added") + count("modified");
     const same = count("no_change");
     const failed =

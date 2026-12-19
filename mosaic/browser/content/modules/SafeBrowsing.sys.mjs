@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Phishing and malware protection, like Chrome's Safe Browsing: pages from
@@ -31,12 +32,30 @@
  * (pages.mjs: showClassified).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
+/**
+ * One of the lists: what it warns of and its file's name; and, once it's
+ * been read or fetched, its text (null once the maps are made of it: it's
+ * on disk), when it was fetched (ms; 0: never) and how many entries it has.
+ *
+ * @typedef {{ threat: string, file: string, text?: string|null,
+ *   fetchedAt?: number, entries?: number }} ThreatList
+ */
+
+/** @type {ThreatList[]} */
 const LISTS = [
   { threat: "phishing", file: "phishing-filter.txt" },
   { threat: "malware", file: "urlhaus-filter-online.txt" },
@@ -143,7 +162,7 @@ class SafeBrowsingImpl {
   /**
    * Where `list`'s copy is kept in the profile.
    *
-   * @param {object} list one of LISTS
+   * @param {ThreatList} list one of LISTS
    * @returns {string} the file's path
    */
   keptPath(list) {
@@ -155,7 +174,7 @@ class SafeBrowsingImpl {
    * and how many sites and pages it has, put on `list`. Empty, and due at once,
    * if there's none.
    *
-   * @param {object} list one of LISTS
+   * @param {ThreatList} list one of LISTS
    */
   async loadKept(list) {
     try {
@@ -442,7 +461,7 @@ function normalPath(path) {
     .toLowerCase();
 }
 
-let instance = null;
+let instance = /** @type {SafeBrowsingImpl|null} */ (null);
 
 /**
  * What the rest of the browser reaches the protection through: `instance`, the

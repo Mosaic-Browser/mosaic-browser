@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * In each page's process: an extension's content scripts don't go into a
@@ -23,7 +24,7 @@ const { ExtensionProcessScript } = ChromeUtils.importESModule("resource://gre/mo
  */
 function keptOut(id, userContextId) {
   if (!userContextId) return false;
-  const listed = (name) => {
+  const listed = (/** @type {string} */ name) => {
     try {
       return JSON.parse(Services.prefs.getStringPref(name, "[]")).includes(userContextId);
     } catch {
@@ -44,7 +45,8 @@ if (!ExtensionProcessScript.pbKeptOut) {
    * `window` if its extension is kept out of the page's container (keptOut);
    * any other is, as Firefox does it.
    *
-   * @param {object} contentScript Firefox's WebExtensionContentScript
+   * @param {{ extension: { id: string } }} contentScript Firefox's
+   *   WebExtensionContentScript
    * @param {Window} window the page's
    * @returns {Promise<*>} what Firefox's own answers; kept at once, with
    *   nothing, for one left out

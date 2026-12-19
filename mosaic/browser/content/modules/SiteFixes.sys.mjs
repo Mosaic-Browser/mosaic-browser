@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * What a few sites need to look and work as they do in Chrome: a stylesheet
@@ -42,9 +43,9 @@ const PICTURE_ACCEPT = "image/avif,image/webp,image/png,image/svg+xml,image/*;q=
  * pictures (`pictureHosts`), and what watches for them (watchPictures).
  */
 export const SiteFixes = {
-  sheet: null,
+  sheet: /** @type {nsIURI|null} */ (null),
   pictureHosts: new Set(),
-  pictureObserver: null,
+  pictureObserver: /** @type {((subject: nsISupports) => void)|null} */ (null),
 
   /**
    * Pages opened at `hosts` asked for as pictures (askForPicture), in place
@@ -64,7 +65,7 @@ export const SiteFixes = {
    * host under one: asked for with Firefox's Accept for a picture, not a
    * page's. (Before the request's sent: http-on-modify-request.)
    *
-   * @param {nsIChannel} subject the request, as its observer is given it
+   * @param {nsISupports} subject the request, as its observer is given it
    */
   askForPicture(subject) {
     try {

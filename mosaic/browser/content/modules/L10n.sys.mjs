@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The interface in the user's language. Our text is in Fluent files, as
@@ -92,6 +93,7 @@ const ONE_WORD = /^[\w-]*$/;
 function isolated(args) {
   if (!args) return undefined;
   const rtl = Services.locale.isAppLocaleRTL;
+  /** @type {Record<string, *>} */
   const out = {};
   for (const [name, value] of Object.entries(args)) {
     out[name] =
@@ -102,7 +104,7 @@ function isolated(args) {
   return out;
 }
 
-let all = null; // a Localization of every file, for t()
+let all = /** @type {Localization|null} */ (null); // a Localization of every file, for t()
 
 /**
  * Our brand.ftl among a language pack's files (`id`, its L10nRegistry
@@ -147,7 +149,7 @@ export const L10n = {
     }
     // (As Firefox's own new tab page puts its text among a pack's:
     // AboutNewTabResourceMapping. Gone with the pack, so its languages go.)
-    const langpack = (subject, topic) => {
+    const langpack = (/** @type {*} */ subject, /** @type {string} */ topic) => {
       try {
         const { langpackId, languages } = subject.wrappedJSObject.langpack.startupData;
         const registry = L10nRegistry.getInstance();

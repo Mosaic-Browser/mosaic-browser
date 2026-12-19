@@ -597,9 +597,11 @@ far: the passwords' vault, and what's built on it (`Vault`, `Passwords`,
 address bar's rules, commands, the context menu...); all of a window's code
 (`window/`: the Shell and its parts, from its tabs and menus to the sidebar,
 the address bar and our dialogs); the shields (`Shields`, `shields/`, their
-catalogue and their worker); the pages' actors (`actors/`); and a few small
-ones. Most of the other modules (`Settings`, `Tor`, `Sessions`...) haven't
-joined yet. For another to join:
+catalogue and their worker); the pages' actors (`actors/`); and most of the
+modules that stand by themselves (`Store`, `Sessions`, `Sidebar`, `Tor`,
+tracking protection, safe browsing, importing, spell check...). The largest
+haven't joined yet (`Settings`, `Sites`, `Extensions`, `Sandboxes`,
+`Torrents`...). For another to join:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
@@ -625,11 +627,19 @@ joined yet. For another to join:
    is said to be Firefox's, `GeckoClass<typeof HTMLInputElement>`
    (`actors/MosaicPageChild.sys.mjs`), and what it's asked of is that class
    from there on.
+7. A function of ours put in the place of one of Firefox's says what it's
+   called on, `@this` in its doc comment (`Drm.sys.mjs`, `Import.sys.mjs`):
+   without it, nothing it does with `this` is checked.
+8. A cast is a comment before something in parentheses, and the parentheses
+   stay in the code. So what's put together with a cast is the whole of an
+   expression, never part of a `?.` chain (which would no longer stop
+   where it did); and a function is typed by a comment over its `const`,
+   not by a cast around it.
 
 | File | What it is |
 |---|---|
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
-| `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
+| `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |

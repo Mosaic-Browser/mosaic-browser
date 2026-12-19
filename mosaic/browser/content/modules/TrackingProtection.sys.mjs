@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tracking protection (Settings > Ad blocking): what's done against
@@ -44,7 +45,17 @@
  *    videos and reels never load.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ *   setInterval: typeof setInterval,
+ *   clearInterval: typeof clearInterval,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Sidebar: "chrome://mosaic/content/modules/Sidebar.sys.mjs",
@@ -66,6 +77,16 @@ const FLAGS = [
   "hideReferrer",
 ];
 const MINUTES = ["thirdPartyMinutes", "firstPartyMinutes"];
+/**
+ * The options, each by its name: FLAGS' on or off, MINUTES' a number. (And
+ * by any name, for what goes through them all.)
+ *
+ * @typedef {{ enabled: boolean, blockTrackers: boolean, stripParams: boolean,
+ *   hideSearchQueries: boolean, askNotToTrack: boolean, thirdPartyCookies:
+ *   boolean, firstPartyCookies: boolean, webrtc: boolean, hideReferrer:
+ *   boolean, thirdPartyMinutes: number, firstPartyMinutes: number } &
+ *   Record<string, boolean|number>} Options
+ */
 const MOST_MINUTES = 365 * 24 * 60; // a cookie's lifetime, at most (minutes)
 const KEPT_SITES = "cookiesKept"; // our store's: sites whose cookies are never deleted by age (the user's choice)
 const ALLOWED = "cookiesAllowed"; // our store's: the origins we gave Firefox's exception allowing cookies (allowKept), to take back
@@ -92,6 +113,7 @@ const OWN_SERVERS = [
 ];
 
 // Each security level's options (Settings.applySecurityLevel).
+/** @type {Record<string, Options>} */
 const PRESETS = {
   maximum: {
     enabled: true,
@@ -153,7 +175,7 @@ const PRESETS = {
  * is set only to refuse cookies: otherwise only what we set is undone,
  * apply.)
  *
- * @param {object} o what effective() gives
+ * @param {Options} o what effective() gives
  * @returns {Record<string, boolean|number|null>} pref name -> value
  */
 function firefoxPrefs(o) {
@@ -256,7 +278,7 @@ class TrackingProtectionImpl {
     this.watching = null; // { hideSearchQueries, hideReferrer } as onModifyRequest is listening for them; null: not listening
     this.embeddedPlayers = EMBEDDED_PLAYER; // (the smoke test's own, for its check)
     this.ownServers = OWN_SERVERS; // (the same)
-    this.onModifyRequest = (subject) => {
+    this.onModifyRequest = (/** @type {nsISupports} */ subject) => {
       if (this.watching?.hideSearchQueries) this.hideSearchQuery(subject);
       if (this.watching?.hideReferrer) {
         this.referEmbeddedPlayer(subject);
@@ -295,11 +317,10 @@ class TrackingProtectionImpl {
   /**
    * The options as chosen: { enabled, blockTrackers, ..., thirdPartyMinutes, firstPartyMinutes }.
    *
-   * @returns {Record<string, boolean|number>} FLAGS: booleans; MINUTES: 0 to
-   *   MOST_MINUTES
+   * @returns {Options} FLAGS: booleans; MINUTES: 0 to MOST_MINUTES
    */
   options() {
-    const o = {};
+    const o = /** @type {*} */ ({}); // (filled by name: every one of FLAGS and MINUTES)
     for (const flag of FLAGS) o[flag] = prefs.getBoolPref(`${BRANCH}${flag}`, false);
     for (const minutes of MINUTES)
       o[minutes] = Math.min(MOST_MINUTES, Math.max(0, prefs.getIntPref(`${BRANCH}${minutes}`, 0)));
@@ -309,7 +330,7 @@ class TrackingProtectionImpl {
   /**
    * As they're in effect: all off while tracking protection itself is.
    *
-   * @returns {Record<string, boolean|number>} as options() gives them
+   * @returns {Options} as options() gives them
    */
   effective() {
     const o = this.options();
@@ -340,7 +361,7 @@ class TrackingProtectionImpl {
       if (
         name === "network.cookie.cookieBehavior" &&
         value === null &&
-        ![REJECT_FOREIGN, REJECT_ALL].includes(userValue(name))
+        ![REJECT_FOREIGN, REJECT_ALL].includes(/** @type {number} */ (userValue(name)))
       )
         continue;
       setPref(name, value);
@@ -414,6 +435,7 @@ class TrackingProtectionImpl {
   applyPreset(level) {
     const preset = PRESETS[level];
     if (!preset) return false;
+    // @ts-expect-error (true and false, taken as 1 and 0: the checker wants numbers)
     const order = Object.keys(preset).sort((a, b) => MINUTES.includes(b) - MINUTES.includes(a));
     this.together(() => {
       for (const name of order) this.set(name, preset[name]);
@@ -428,7 +450,7 @@ class TrackingProtectionImpl {
    * on another site: sent no Referer, and its document.referrer empty.
    * (Before the request's sent: http-on-modify-request.)
    *
-   * @param {nsIChannel} subject the request, as its observer is given it
+   * @param {nsISupports} subject the request, as its observer is given it
    */
   hideSearchQuery(subject) {
     try {
@@ -450,7 +472,7 @@ class TrackingProtectionImpl {
    * asked for no Referer itself. (Before the request's sent:
    * http-on-modify-request.)
    *
-   * @param {nsIChannel} subject the request, as its observer is given it
+   * @param {nsISupports} subject the request, as its observer is given it
    */
   referEmbeddedPlayer(subject) {
     try {
@@ -475,7 +497,7 @@ class TrackingProtectionImpl {
    * page asked for no Referer itself. (Before the request's sent:
    * http-on-modify-request.)
    *
-   * @param {nsIChannel} subject the request, as its observer is given it
+   * @param {nsISupports} subject the request, as its observer is given it
    */
   referOwnServer(subject) {
     try {
@@ -550,7 +572,7 @@ class TrackingProtectionImpl {
    * (Not while only third-party ones are: their own are taken then, and the
    * exception would let them have theirs inside every other site, whole.)
    *
-   * @param {object} [o=this.effective()] the options in effect
+   * @param {Options} [o=this.effective()] the options in effect
    */
   allowKept(o = this.effective()) {
     const refusing = o.firstPartyCookies && o.firstPartyMinutes === 0;
@@ -563,7 +585,8 @@ class TrackingProtectionImpl {
     const was = store.getSetting(ALLOWED, []);
     const given = new Set(Array.isArray(was) ? was.filter((origin) => typeof origin === "string") : []);
     const before = [...given].sort().join();
-    const principal = (origin) => Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
+    const principal = (/** @type {string} */ origin) =>
+      Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
     for (const origin of [...given]) {
       try {
         const p = principal(origin);
@@ -624,10 +647,11 @@ class TrackingProtectionImpl {
     this.allowKept(o);
     const pinned = this.pinnedSites();
     const verdicts = new Map(); // site -> keeps
-    const keeps = (site) =>
+    const keeps = (/** @type {string} */ site) =>
       verdicts.has(site) ? verdicts.get(site) : verdicts.set(site, this.keeps(site, pinned)).get(site);
     const now = at * 1000; // (cookies' times are in microseconds)
     let deleted = 0;
+    /** @type {nsICookie[]} */
     let cookies = [];
     try {
       cookies = Services.cookies.cookies;
@@ -651,7 +675,7 @@ class TrackingProtectionImpl {
   }
 }
 
-let instance = null;
+let instance = /** @type {TrackingProtectionImpl|null} */ (null);
 
 /**
  * What the rest of the browser reaches tracking protection by: its one

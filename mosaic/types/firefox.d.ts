@@ -16,6 +16,7 @@ declare module "resource://gre/modules/XPCOMUtils.sys.mjs" {
 declare module "resource://gre/*";
 declare module "resource://autofill/*";
 declare module "resource://passwordmgr/*";
+declare module "resource:///actors/*";
 
 // A frame's actor of ours asked for by its name is that actor, not any.
 interface WindowGlobalChild {
@@ -54,6 +55,7 @@ type TabBrowser = XULFrameElement & {
 interface CSSStyleDeclaration {
   backgroundImage: string;
   clipPath: string;
+  color: string;
   height: string;
   left: string;
   opacity: string;

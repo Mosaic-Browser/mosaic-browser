@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tor, for private tabs with Tor. Tor's own program (tor.exe, shipped beside
@@ -30,7 +31,21 @@
  * (its fingerprint), which Tor Browser makes the same for everyone.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Confine: typeof import("chrome://mosaic/content/modules/Confine.sys.mjs").Confine,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Subprocess: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ *   setInterval: typeof setInterval,
+ *   clearInterval: typeof clearInterval,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Confine: "chrome://mosaic/content/modules/Confine.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
@@ -70,6 +85,14 @@ const PROBLEM = /\[(?:err|warn)\] (.*)$/;
 const LISTENING = /\[notice\] Opened Socks listener connection \(ready\) on 127\.0\.0\.1:(\d+)\s*$/;
 
 /**
+ * Tor's program as Firefox's Subprocess started it, as far as it's used
+ * here.
+ *
+ * @typedef {{ pid: number, stdout: { readString(): Promise<string> },
+ *   wait(): Promise<{ exitCode: number }>, kill(): Promise<*> }} TorProcess
+ */
+
+/**
  * Tor for private tabs with Tor, one for the whole browser: its sandboxes, what
  * guards them, Tor's own program and its state.
  */
@@ -77,22 +100,22 @@ export const Tor = {
   contexts: new Set(), // the Tor sandboxes' userContextIds
   circuits: new Map(), // userContextId -> how many new circuits it's asked for (in the name it asks Tor with)
   lookupCircuit: 0, // (Safe Browsing's look-ups' circuit: a new one with each "New circuit")
-  process: null,
+  process: /** @type {TorProcess|null} */ (null),
   port: 0,
   stopping: false,
-  stopTimer: null,
+  stopTimer: /** @type {number|null} */ (null),
   filtering: false, // (on from the first Tor tab on, for good: see applyFilter)
   appsGuarded: false, // (likewise: guardApps)
   translationsGuarded: false, // (and guardTranslations)
-  prefsWere: null, // the HELD_PREFS' defaults as they were, while there's a Tor tab (holdPrefs)
+  prefsWere: /** @type {Record<string, *>|null} */ (null), // the HELD_PREFS' defaults as they were, while there's a Tor tab (holdPrefs)
   scripted: false, // a proxy setup script's in use: Tor tabs' requests stopped (watchProxy)
-  proxyTimer: null,
+  proxyTimer: /** @type {number|null} */ (null),
   proxyWatched: false,
   ever: new Set(), // every sandbox that was a Tor tab's, this session (ids aren't given out again)
   restarts: 0, // times it's been started again since it last connected (RESTARTS_MOST)
   state: { status: "off", progress: 0, phase: "", tag: "", problem: "" }, // status: off, starting, ready, failed
   listeners: new Set(),
-  waiting: [], // resolves of whenReady()
+  waiting: /** @type {((ready: boolean) => void)[]} */ ([]), // resolves of whenReady()
 
   // ---- Its sandboxes ----
 
@@ -263,7 +286,13 @@ export const Tor = {
     );
     const handleURI = nsContentDispatchChooser.prototype.handleURI;
     const tor = this;
-    nsContentDispatchChooser.prototype.handleURI = async function (handler, uri, principal, browsingContext, ...rest) {
+    nsContentDispatchChooser.prototype.handleURI = async function (
+      /** @type {nsIHandlerInfo} */ handler,
+      /** @type {nsIURI} */ uri,
+      /** @type {nsIPrincipal} */ principal,
+      /** @type {BrowsingContext} */ browsingContext,
+      /** @type {*[]} */ ...rest
+    ) {
       let ids = [];
       try {
         ids = [browsingContext?.top?.originAttributes?.userContextId, principal?.originAttributes?.userContextId];
@@ -292,7 +321,10 @@ export const Tor = {
     const { TranslationsParent } = ChromeUtils.importESModule("resource://gre/actors/TranslationsParent.sys.mjs");
     const translate = TranslationsParent.prototype.translate;
     const tor = this;
-    TranslationsParent.prototype.translate = async function (languagePair, ...rest) {
+    TranslationsParent.prototype.translate = async function (
+      /** @type {{ sourceLanguage?: string, targetLanguage?: string }} */ languagePair,
+      /** @type {*[]} */ ...rest
+    ) {
       let id = 0;
       try {
         id = this.browsingContext?.top?.originAttributes?.userContextId;
@@ -317,8 +349,8 @@ export const Tor = {
    *
    * @param {object} [languagePair={}] as TranslationsParent's translate is
    *   given it
-   * @param {string} languagePair.sourceLanguage
-   * @param {string} languagePair.targetLanguage
+   * @param {string} [languagePair.sourceLanguage]
+   * @param {string} [languagePair.targetLanguage]
    * @param {string} [languagePair.sourceVariant]
    * @param {string} [languagePair.targetVariant]
    * @returns {Promise<boolean>} false too if either language is missing
@@ -544,7 +576,7 @@ export const Tor = {
   files() {
     const folder = Services.dirsvc.get("GreBinD", Ci.nsIFile);
     folder.append("tor");
-    const file = (name) => {
+    const file = (/** @type {string} */ name) => {
       const f = folder.clone();
       f.append(name);
       return f;
@@ -609,7 +641,7 @@ export const Tor = {
         String(Services.appinfo.processID),
       ];
       // (The GeoIP files likewise from where it starts, where that names them in plain letters.)
-      const from = (file) => {
+      const from = (/** @type {nsIFile} */ file) => {
         try {
           const relative = file.getRelativePath(data);
           if (/^[\x20-\x7e]+$/.test(relative) && !relative.includes(":")) return relative;
@@ -627,9 +659,11 @@ export const Tor = {
         if (!confined && lazy.Confine.enabled) throw new Error("no restricted token"); // (none at all: turned off, mosaic.helpers.confined)
       } catch (error) {
         console.error("Mosaic Browser: Tor not confined, so not started", error);
-        this.notConfinedBecause = String(error?.message ?? error);
+        // (Kept for the smoke test to read, as `confined` below is: neither is among its fields above.)
+        /** @type {*} */ (this).notConfinedBecause = String(error?.message ?? error);
         throw new Error(lazy.L10n.t("prompts-tor-not-confined"));
       }
+      /** @type {TorProcess} */
       let proc;
       try {
         proc = await lazy.Subprocess.call({
@@ -643,7 +677,7 @@ export const Tor = {
       } finally {
         confined?.close();
       }
-      this.confined = Boolean(confined);
+      /** @type {*} */ (this).confined = Boolean(confined);
       this.process = proc;
       this.read(proc);
       proc.wait().then(({ exitCode }) => {
@@ -679,7 +713,7 @@ export const Tor = {
    * What Tor says as it goes: how far it's got connecting (100%: ready),
    * and what's gone wrong, if anything has.
    *
-   * @param {object} proc Tor's process (Subprocess's), its output read till it
+   * @param {TorProcess} proc Tor's process (Subprocess's), its output read till it
    *   ends
    */
   async read(proc) {

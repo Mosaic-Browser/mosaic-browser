@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The secure DNS providers Settings > Privacy and security offers
@@ -31,6 +32,15 @@ export const DEFAULT_DNS = "cloudflare-security";
 // In the order Settings shows them.
 export const DNS_GROUPS = ["security", "family", "ads", "none"];
 
+/**
+ * One of them, as the header says.
+ *
+ * @typedef {{ id: string, group: string, name: string, url: string,
+ *   at?: string, bootstrap?: boolean, country: string, blocks: string[],
+ *   unlessStrict?: boolean, safeSearch?: boolean, ecs?: boolean }} DnsProvider
+ */
+
+/** @type {DnsProvider[]} */
 export const DNS_PROVIDERS = [
   // Dangerous sites
   {
@@ -484,7 +494,7 @@ export const DNS_PROVIDERS = [
  * A provider of ours by its id.
  *
  * @param {string} id
- * @returns {object|undefined}
+ * @returns {DnsProvider|undefined}
  */
 export const dnsProvider = (id) => DNS_PROVIDERS.find((provider) => provider.id === id);
 
@@ -492,7 +502,7 @@ export const dnsProvider = (id) => DNS_PROVIDERS.find((provider) => provider.id 
  * A provider of ours by the address it's asked at.
  *
  * @param {string} url as network.trr.uri has it
- * @returns {object|undefined}
+ * @returns {DnsProvider|undefined}
  */
 export const dnsProviderAt = (url) => DNS_PROVIDERS.find((provider) => provider.url === url);
 

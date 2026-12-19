@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Firefox's picture-in-picture window, ours: in our look (ui/pip.css, over
@@ -7,7 +8,14 @@
  * draws it: the whole of it, on black.)
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker.)
+ *
+ * @type {{
+ *   Native: typeof import("chrome://mosaic/content/modules/Native.sys.mjs").Native,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Native: "chrome://mosaic/content/modules/Native.sys.mjs",
 });
@@ -29,9 +37,9 @@ export const PipPlayer = {
 
   /** As the browser starts: each player as it opens. */
   init() {
-    Services.ww.registerNotification((win, topic) => {
+    Services.ww.registerNotification((/** @type {*} */ win, topic) => {
       if (topic !== "domwindowopened") return;
-      const loaded = (event) => {
+      const loaded = (/** @type {Event} */ event) => {
         if (event.target !== win.document) return;
         win.removeEventListener("DOMContentLoaded", loaded);
         if (win.location.href === PLAYER_URI) this.adopt(win);
@@ -89,7 +97,7 @@ export const PipPlayer = {
     // Taken for square, a square video's would never be fitted.)
     const sized = win.outerWidth >= NO_SIZE && win.outerHeight >= NO_SIZE;
     let shape = sized ? win.outerWidth / win.outerHeight : null;
-    win.resizeToVideo = (rect) => {
+    win.resizeToVideo = (/** @type {{ width: number, height: number }} */ rect) => {
       const next = rect.width / rect.height;
       if (shape !== null && Number.isFinite(next) && Math.abs(next / shape - 1) < SAME_SHAPE) return;
       shape = Number.isFinite(next) ? next : null;

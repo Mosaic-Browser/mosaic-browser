@@ -681,7 +681,7 @@ export const Native = {
    *
    * @param {Uint8Array} bytes
    * @param {string} purpose
-   * @returns {Uint8Array|null}
+   * @returns {Uint8Array<ArrayBuffer>|null}
    */
   protect(bytes, purpose) {
     return dataProtection("CryptProtectData", bytes, purpose);
@@ -692,7 +692,7 @@ export const Native = {
    *
    * @param {Uint8Array} sealed
    * @param {string} purpose the one it was sealed for
-   * @returns {Uint8Array|null}
+   * @returns {Uint8Array<ArrayBuffer>|null}
    */
   unprotect(sealed, purpose) {
     return dataProtection("CryptUnprotectData", sealed, purpose);
@@ -739,7 +739,7 @@ const NAME = "Mosaic Browser";
  * @param {Uint8Array} bytes
  * @param {string} purpose
  * @param {string} [name=NAME] whose it is, mixed in before `purpose`
- * @returns {Uint8Array|null}
+ * @returns {Uint8Array<ArrayBuffer>|null}
  */
 function dataProtection(call, bytes, purpose, name = NAME) {
   const w = load();

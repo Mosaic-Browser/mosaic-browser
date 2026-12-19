@@ -103,8 +103,8 @@ function webUrl(input) {
  * numbers, each of 0..zones-1 exactly once. Null if it isn't one.
  *
  * @param {*} raw as it was read (from mosaic.json, or from a page)
- * @returns {{ dir: string, ratio: number, a: object|number, b: object|number
- *   }|null} `dir` 'row' or 'column', `ratio` kept within 0.1 to 0.9; `a` and `b`
+ * @returns {import("chrome://mosaic/content/modules/core/layout.sys.mjs").TemplateSplit|null}
+ *   `dir` 'row' or 'column', `ratio` kept within 0.1 to 0.9; `a` and `b`
  *   a split each, or a zone's number
  */
 export function readTree(raw) {
@@ -139,7 +139,7 @@ export function readTree(raw) {
  * @param {*} raw as they were read: an array, one pane for each zone
  * @param {number} zones how many the layout has
  * @param {object[]} [old=[]]
- * @returns {{ tabs: object[], active: number, sticky: boolean }[]|null} null if
+ * @returns {SessionPane[]|null} null if
  *   it isn't one pane for each zone; a tab: { url, title, sandbox, private, tor }
  */
 export function readPanes(raw, zones, old = []) {
