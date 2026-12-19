@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Torrents: magnet links and .torrent files, downloaded among the browser's
@@ -34,7 +35,30 @@
  * can give it away through Tor.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Subprocess: *,
+ *   AsyncShutdown: *,
+ *   Confine: typeof import("chrome://mosaic/content/modules/Confine.sys.mjs").Confine,
+ *   Downloads: *,
+ *   runsCode: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").runsCode,
+ *   fileIcon: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").fileIcon,
+ *   FileUtils: *,
+ *   Gaming: typeof import("chrome://mosaic/content/modules/Gaming.sys.mjs").Gaming,
+ *   mayFetch: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").mayFetch,
+ *   Native: typeof import("chrome://mosaic/content/modules/Native.sys.mjs").Native,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   NetUtil: *,
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ *   ctypes: *,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Subprocess: "resource://gre/modules/Subprocess.sys.mjs",
   AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
@@ -62,6 +86,7 @@ export const UP_LIMIT = "mosaic.torrents.upLimit";
 // peer's request for a piece while its upload limit is 0, and each torrent
 // is let go of as soon as it's all there.)
 export const DOWNLOAD_ONLY = "mosaic.torrents.downloadOnly";
+/** @type {Record<string, number>} */
 const SEEDING_RATIO = { even: 1, done: 0 };
 const FINISHED = "torrentsFinished"; // our store's: those done with, as listed
 const FINISHED_KEPT = 500;
@@ -143,7 +168,7 @@ const SEEDING_STATUSES = new Set([5, 6]);
  * The browser's store (Store.instance), where what's kept of torrents is: those
  * done with, those to be chosen, the peers' port and the folders.
  *
- * @returns {object}
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
  */
 const store = () => lazy.Store.instance;
 /**
@@ -156,13 +181,12 @@ const store = () => lazy.Store.instance;
  * @param {Uint8Array} bytes
  * @param {number} [at=0] where it starts in `bytes`
  * @param {number} [depth=0] how deep in lists and dicts it is (32 at most)
- * @returns {{ start: number, end: number, text?: Uint8Array, list?: object[],
- *   dict?: object[] }}
+ * @returns {Bencoded}
  */
 function bdecode(bytes, at = 0, depth = 0) {
   if (depth > 32 || at >= bytes.length) throw new Error("not bencoded");
   const c = bytes[at];
-  const latin1 = (part) => String.fromCharCode(...part.subarray(0, 4096));
+  const latin1 = (/** @type {Uint8Array} */ part) => String.fromCharCode(...part.subarray(0, 4096));
   if (c === 0x69) {
     const e = bytes.indexOf(0x65, at);
     if (e === -1) throw new Error("not bencoded");
@@ -219,13 +243,42 @@ function b64(bytes) {
  * listed for the downloads list along with those done with. One for the whole
  * browser (Torrents.instance).
  */
+/**
+ * A bencoded value as bdecode reads it: where it is in the bytes, and what's
+ * in it.
+ *
+ * @typedef {{ start: number, end: number, text?: Uint8Array, list?: Bencoded[],
+ *   dict?: { key: string, start: number, end: number, value: Bencoded }[] }} Bencoded
+ */
+/**
+ * A torrent as the service says it: Transmission's own fields (FIELDS), by
+ * their names.
+ *
+ * @typedef {Record<string, *>} ServiceTorrent
+ */
+/**
+ * One done with, as it's kept (FINISHED).
+ *
+ * @typedef {{ hash: string, name: string, path: string, single: boolean,
+ *   size: number, uploaded: number, magnet: string, addedAt: number, doneAt:
+ *   number, files?: { name: string, size: number }[], dir?: string, root?:
+ *   string }} FinishedTorrent
+ */
+/**
+ * The service's program as Firefox's Subprocess started it, as far as it's
+ * used here.
+ *
+ * @typedef {{ pid: number, stdout: { readString(): Promise<string> },
+ *   wait(): Promise<{ exitCode: number }>, kill(): Promise<*> }} ServiceProcess
+ */
+
 class TorrentsImpl {
   /**
    * Nothing's running yet, and nothing's known of any torrent: init starts the
    * service if one was left downloading, paused or seeding.
    */
   constructor() {
-    this.process = null;
+    this.process = /** @type {ServiceProcess|null} */ (null);
     this.starting = null;
     this.closing = null;
     this.stopping = false;
@@ -242,7 +295,9 @@ class TorrentsImpl {
     this.looked = false; // (since it started)
     this.problem = "";
     this.lastLine = ""; // what the service last wrote
-    this.kept = null; // FINISHED, read once (finished)
+    this.kept = /** @type {FinishedTorrent[]|null} */ (null); // FINISHED, read once (finished)
+    this.unwatchKept = /** @type {(() => void)|null} */ (null); // (stops being told of FINISHED changing)
+    this.localSeedsAllowed = false; // (the smoke test's: its own web seed is on this computer)
     this.gone = new Map(); // hash -> whether one done with is no longer on the disk (checkGone)
     this.goneAt = 0;
     this.checkingGone = false;
@@ -479,7 +534,7 @@ class TorrentsImpl {
    * would go on sharing with no way to stop it, and the next one started
    * would have the same files.)
    *
-   * @param {object} proc the service's process (Subprocess's)
+   * @param {ServiceProcess} proc the service's process (Subprocess's)
    */
   tieToBrowser(proc) {
     try {
@@ -709,7 +764,7 @@ class TorrentsImpl {
     this.drain(proc);
     // (Ended by itself: its torrents listed as failed, why with them, until
     // it's started again: act.)
-    proc.wait().then(({ exitCode }) => {
+    proc.wait().then((/** @type {{ exitCode: number }} */ { exitCode }) => {
       if (this.process !== proc) return;
       this.process = null;
       lazy.clearTimeout(this.pollTimer);
@@ -773,7 +828,7 @@ class TorrentsImpl {
   /**
    * What it writes (kept from filling the pipe; its last line, for why it stopped).
    *
-   * @param {object} proc the service's process, read till it ends
+   * @param {ServiceProcess} proc the service's process, read till it ends
    */
   async drain(proc) {
     try {
@@ -834,8 +889,8 @@ class TorrentsImpl {
    * words for a refusal).
    *
    * @param {string} method Transmission's: "torrent_get", "session_set"...
-   * @param {object} [params={}] what that method takes
-   * @returns {Promise<object>} {} if it gave none
+   * @param {Record<string, *>} [params={}] what that method takes
+   * @returns {Promise<Record<string, *>>} {} if it gave none
    * @throws {Error} if it doesn't answer, or refuses
    */
   async rpc(method, params = {}) {
@@ -862,6 +917,7 @@ class TorrentsImpl {
         continue;
       }
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      /** @type {*} */
       const answer = await response.json();
       if (answer.error) throw new Error(answer.error.message ?? "refused");
       return answer.result ?? {};
@@ -882,7 +938,7 @@ class TorrentsImpl {
     const only = this.downloadOnly();
     const seeding = only ? "done" : this.seeding();
     const gaming = lazy.Gaming.torrentLimits();
-    const lower = (a, b) => (a > 0 && b > 0 ? Math.min(a, b) : a || b);
+    const lower = (/** @type {number} */ a, /** @type {number} */ b) => (a > 0 && b > 0 ? Math.min(a, b) : a || b);
     const down = lower(Services.prefs.getIntPref(DOWN_LIMIT, 0), gaming?.down ?? 0);
     const up = lower(Services.prefs.getIntPref(UP_LIMIT, 0), gaming?.up ?? 0);
     await this.rpc("session_set", {
@@ -947,7 +1003,10 @@ class TorrentsImpl {
       chosen = [...(await this.foldersFromBefore())];
       store().setSetting(FOLDERS, chosen);
     }
-    return new Set([await this.folder(), ...chosen.filter((f) => typeof f === "string" && PathUtils.isAbsolute(f))]);
+    return new Set([
+      await this.folder(),
+      ...chosen.filter((/** @type {*} */ f) => typeof f === "string" && PathUtils.isAbsolute(f)),
+    ]);
   }
 
   /**
@@ -970,9 +1029,9 @@ class TorrentsImpl {
   async foldersFromBefore() {
     const folders = new Set();
     const resume = PathUtils.join(this.files().config.path, "resume");
-    for (const file of await IOUtils.getChildren(resume).catch(() => [])) {
+    for (const file of await IOUtils.getChildren(resume).catch(/** @returns {string[]} */ () => [])) {
       if (!file.endsWith(".resume")) continue;
-      const bytes = await IOUtils.read(file).catch(() => null);
+      const bytes = await IOUtils.read(file).catch(/** @returns {null} */ () => null);
       if (!bytes) continue;
       // (Bencoded: 11:destination, then its length, a colon, its UTF-8.)
       const text = new TextDecoder("latin1").decode(bytes.subarray(0, 65536));
@@ -1057,7 +1116,7 @@ class TorrentsImpl {
     if (!top.dict) return bytes;
     const text = new TextDecoder("utf-8");
     const answers = new Map();
-    const may = (node) => {
+    const may = (/** @type {Bencoded} */ node) => {
       if (!node.text) return true; // (not an address: left for the service to make of it)
       const asHttp = text.decode(node.text).replace(/^[a-z][a-z0-9+.-]*:/i, "http:");
       if (!answers.has(asHttp))
@@ -1067,13 +1126,21 @@ class TorrentsImpl {
         );
       return answers.get(asHttp);
     };
-    const raw = (node) => bytes.subarray(node.start, node.end);
-    const mark = (letter) => Uint8Array.of(letter.charCodeAt(0));
+    const raw = (/** @type {{ start: number, end: number }} */ node) => bytes.subarray(node.start, node.end);
+    const mark = (/** @type {string} */ letter) => Uint8Array.of(letter.charCodeAt(0));
+    /** @type {Uint8Array[]} */
     const parts = [mark("d")];
     let changed = false;
-    // The items of a list that stay: an address the service may ask, a
-    // list of them (a tier) with any left in it, anything else as it is.
+    /**
+     * The items of a list that stay: an address the service may ask, a list
+     * of them (a tier) with any left in it, anything else as it is.
+     *
+     * @param {Bencoded[]} list
+     * @param {number} [depth=0]
+     * @returns {Promise<Uint8Array[]>}
+     */
     const kept = async (list, depth = 0) => {
+      /** @type {Uint8Array[]} */
       const out = [];
       for (const item of list) {
         if (item.list && depth < 2) {
@@ -1150,6 +1217,7 @@ class TorrentsImpl {
    * @returns {Promise<{ name: string, duplicate: boolean }>}
    */
   async addNow({ magnet, metainfo, folder }) {
+    /** @type {Record<string, *>} */
     const params = { download_dir: folder || (await this.folder()), paused: Boolean(metainfo) };
     await this.reach(params.download_dir);
     if (metainfo) params.metainfo = b64(await this.publicOnlyFile(metainfo));
@@ -1178,7 +1246,8 @@ class TorrentsImpl {
    * downloaded or shared (the user's address seen by everyone in its swarm)
    * until the user's said so.
    *
-   * @param {object} t the torrent, as the service says it (FIELDS)
+   * @param {ServiceTorrent} t the torrent, as the service says it (FIELDS)
+   * @returns {Promise<void>}
    */
   async offerChoice(t) {
     const choosing = this.choosing.get(t.hash_string);
@@ -1215,13 +1284,18 @@ class TorrentsImpl {
    * What's asked about it: its name, folder and files (each with its path in
    * the torrent, less the folder they're all in).
    *
-   * @param {object} t the torrent, as the service says it
+   * @param {ServiceTorrent} t the torrent, as the service says it
    * @returns {{ id: string, name: string, folder: string, size: number, files:
-   *   object[], root: string }} files: [{ index, name, size }]; root: the folder
-   *   they're all in ("<name>/"), or ""
+   *   { index: number, name: string, size: number }[], root: string }} root:
+   *   the folder they're all in ("<name>/"), or ""
    */
   pending(t) {
-    const files = (t.files ?? []).map((f, index) => ({ index, name: String(f.name), size: f.length }));
+    /** @type {{ index: number, name: string, size: number }[]} */
+    const files = (t.files ?? []).map((/** @type {*} */ f, /** @type {number} */ index) => ({
+      index,
+      name: String(f.name),
+      size: f.length,
+    }));
     const root = files.length > 1 && files.every((f) => f.name.startsWith(`${t.name}/`)) ? `${t.name}/` : "";
     return {
       id: `t:${t.hash_string}`,
@@ -1247,7 +1321,8 @@ class TorrentsImpl {
   async begin(hash, { wanted = [], folder = "" } = {}) {
     const t = this.torrents.get(hash);
     if (!t) return;
-    const all = (t.files ?? []).map((_, i) => i);
+    /** @type {number[]} */
+    const all = (t.files ?? []).map((/** @type {*} */ _, /** @type {number} */ i) => i);
     const keep = new Set(wanted.map(Number).filter((i) => all.includes(i)));
     if (!keep.size) return this.discard(hash);
     // (Another folder: one the service can be let into, or it's refused,
@@ -1287,7 +1362,8 @@ class TorrentsImpl {
    */
   async setWanted(id, indexes, wanted) {
     const t = this.torrents.get(String(id).replace(/^t:/, ""));
-    const all = (t?.files ?? []).map((_, i) => i);
+    /** @type {number[]} */
+    const all = (t?.files ?? []).map((/** @type {*} */ _, /** @type {number} */ i) => i);
     const which = (Array.isArray(indexes) ? indexes : []).map(Number).filter((i) => all.includes(i));
     if (!t || !which.length) return;
     await this.rpc("torrent_set", { ids: [t.id], [wanted ? "files_wanted" : "files_unwanted"]: which });
@@ -1302,7 +1378,7 @@ class TorrentsImpl {
    * it. Null if there's none.
    *
    * @param {string} id "t:" and its hash
-   * @returns {Promise<object|null>}
+   * @returns {Promise<Record<string, *>|null>}
    */
   async details(id) {
     const hash = String(id).replace(/^t:/, "");
@@ -1388,7 +1464,7 @@ class TorrentsImpl {
       createdAt: (d.date_created || 0) * 1000,
       private: Boolean(d.is_private),
       magnet: d.magnet_link || "",
-      trackers: (d.tracker_stats ?? []).map((x) => ({
+      trackers: (d.tracker_stats ?? []).map((/** @type {*} */ x) => ({
         host: x.sitename || x.host || "",
         seeders: x.seeder_count,
         leechers: x.leecher_count,
@@ -1442,6 +1518,7 @@ class TorrentsImpl {
   async refreshNow() {
     lazy.clearTimeout(this.pollTimer);
     if (!this.process || this.stopping) return;
+    /** @type {ServiceTorrent[]} */
     let torrents = [];
     try {
       torrents = (await this.rpc("torrent_get", { fields: FIELDS })).torrents ?? [];
@@ -1541,7 +1618,7 @@ class TorrentsImpl {
    * torrent is, so one opened while the rest come is warned of too; one
    * ticked later, once it's come.
    *
-   * @param {object} t the torrent, as the service says it
+   * @param {ServiceTorrent} t the torrent, as the service says it
    */
   async markFiles(t) {
     try {
@@ -1567,7 +1644,7 @@ class TorrentsImpl {
    * Done with (done seeding, or stopped): let go of by the service, its files
    * kept, and listed from what's kept here.
    *
-   * @param {object} t the torrent, as the service says it
+   * @param {ServiceTorrent} t the torrent, as the service says it
    */
   async finish(t) {
     const pending = this.pending(t);
@@ -1617,9 +1694,8 @@ class TorrentsImpl {
    * (Read once, not each time it's listed: read again only once it's
    * changed. Not to be changed in place.)
    *
-   * @returns {object[]} those done with, as kept (FINISHED), newest first: {
-   *   hash, name, path, single, size, uploaded, magnet, addedAt, doneAt, files,
-   *   dir, root }
+   * @returns {FinishedTorrent[]} those done with, as kept (FINISHED), newest
+   *   first
    */
   finished() {
     if (!this.kept) {
@@ -1663,14 +1739,14 @@ class TorrentsImpl {
    * stays), then the folders they leave empty. (A record without its folder
    * and its files' paths, `dir` and `root`: nothing's deleted.)
    *
-   * @param {object} f one of finished()'s
+   * @param {FinishedTorrent} f one of finished()'s
    * @throws {Error} if its files couldn't be put in the Recycle Bin
    */
   async deleteFinished(f) {
     const within = f.dir;
     const relative = typeof f.root === "string" ? (f.files ?? []).map((x) => `${f.root}${x.name}`) : [];
     if (typeof within !== "string" || !within || !PathUtils.isAbsolute(within)) return;
-    const inside = (p) =>
+    const inside = (/** @type {string} */ p) =>
       p.toLowerCase().startsWith(`${within.toLowerCase()}\\`) || p.toLowerCase().startsWith(`${within.toLowerCase()}/`);
     const folders = new Set();
     const files = [];
@@ -1685,7 +1761,7 @@ class TorrentsImpl {
       const path = PathUtils.join(within, ...parts);
       if (!inside(path)) continue;
       for (const file of [path, `${path}.part`]) {
-        const info = await IOUtils.stat(file).catch(() => null);
+        const info = await IOUtils.stat(file).catch(/** @returns {null} */ () => null);
         if (info?.type === "regular") files.push(file);
       }
       for (let folder = PathUtils.parent(path); folder && inside(folder); folder = PathUtils.parent(folder))
@@ -1693,7 +1769,10 @@ class TorrentsImpl {
     }
     // (To the Recycle Bin, as a download's are, all at once: nothing deleted
     // for good on what a record says. Not gone there: nothing more's done.)
-    if (files.length && !lazy.Native.recycle(files, Services.wm.getMostRecentWindow("navigator:browser")))
+    if (
+      files.length &&
+      !lazy.Native.recycle(files, /** @type {Window} */ (Services.wm.getMostRecentWindow("navigator:browser")))
+    )
       throw new Error("not put in the Recycle Bin");
     // (Deepest first; one with anything left in it isn't removed.)
     for (const folder of [...folders].sort((a, b) => b.length - a.length)) await IOUtils.remove(folder).catch(() => {});
@@ -1743,9 +1822,13 @@ class TorrentsImpl {
         id: `t:${t.hash_string}`,
         name: shown(t.name),
         state:
-          { failed: "interrupted", seeding: "completed", done: "completed", paused: "paused", choosing: "paused" }[
-            phase
-          ] ?? "progressing",
+          /** @type {Record<string, string>} */ ({
+            failed: "interrupted",
+            seeding: "completed",
+            done: "completed",
+            paused: "paused",
+            choosing: "paused",
+          })[phase] ?? "progressing",
         dangerous: false,
         risk: null,
         progress: phase === "downloading" || phase === "checking" ? t.percent_done : null,
@@ -1801,6 +1884,7 @@ class TorrentsImpl {
    * @param {string} type "choose", "pause", "resume", "retry", "stop-seeding",
    *   "cancel", "remove", "delete", "open", "show" or "copy"
    * @param {string} id
+   * @returns {Promise<*>} nothing meant for the caller
    */
   async act(type, id) {
     const hash = String(id).replace(/^t:/, "");
@@ -1945,6 +2029,7 @@ class TorrentsImpl {
   }
 }
 
+/** @type {TorrentsImpl|null} */
 let instance = null;
 
 /** What the rest of the browser reaches torrents by: its one instance. */

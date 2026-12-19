@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Sandboxes: tabs with sign-ins of their own (a second Amazon account beside
@@ -45,7 +46,28 @@
  * and a colour where a sandbox has its number.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   AsyncShutdown: *,
+ *   ContextualIdentityService: *,
+ *   DownloadHistory: *,
+ *   DownloadIntegration: *,
+ *   DownloadLegacyTransfer: *,
+ *   DownloadStore: *,
+ *   DownloadsList: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").DownloadsList,
+ *   Tor: typeof import("chrome://mosaic/content/modules/Tor.sys.mjs").Tor,
+ *   SessionStore: *,
+ *   Sites: typeof import("chrome://mosaic/content/modules/Sites.sys.mjs").Sites,
+ *   Sqlite: *,
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 const SAVE_NOTED_FOR = 10 * 60 * 1000; // ms a save from a sandbox is waited for (its file picker may be up a while)
 
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -80,6 +102,7 @@ const named = (name) => String(name ?? "").startsWith(NAME);
 const KEPT_NAME = "Mosaic Browser kept: ";
 // Their colours, each by the name Firefox keeps for its container: none a
 // sandbox's, a private tab's or one with Tor's, nor the accent.
+/** @type {Record<string, string>} */
 const KEPT_COLORS = { turquoise: "#1fc8b4", green: "#6cc644", pink: "#f76ad0", orange: "#ff8f4c" };
 const KEPT_MOST = 12; // kept sandboxes there can be
 const KEPT_NAME_MOST = 30; // characters of a kept sandbox's name
@@ -179,18 +202,26 @@ export const Sandboxes = {
   live: new Map(), // userContextId -> { userContextId, number, color, private, tor }
   listeners: new Set(), // told at once of each one made or ended (onChanged)
   former: new Set(), // ids of sandboxes left from before the browser started
-  closed: [], // { url, closedAt, userContextId, private, tor } of sandboxes' tabs closed, newest last
+  // Sandboxes' tabs closed, newest last.
+  closed:
+    /** @type {{ url: string, closedAt: number, userContextId: number, private: boolean, tor: boolean }[]} */ ([]),
   hsts: new Map(), // userContextId -> Map of the sites that first asked for https only while in it: "<origin> <attributes>" -> { site, attributes }
   ended: new Map(), // userContextId -> the sandbox, of those ended this session (null: one from before)
-  keptById: null, // userContextId -> a kept sandbox, as kept() reads them from Firefox's containers; null: to be read again
+  // userContextId -> a kept sandbox, as kept() reads them from Firefox's containers; null: to be read again.
+  keptById:
+    /** @type {Map<number, { userContextId: number, name: string, color: string, colorName: string, kept: boolean }>|null} */ (
+      null
+    ),
   sitePrefs: new Map(), // site -> { users: Set of userContextIds that loaded it, before: { pref: value, null for none }, changed }
   sitePrefsDone: Promise.resolve(), // (what's read and put back of them, one after another)
   COLORS, // (a private one's, one with Tor's, or a sandbox's: COLORS.private, COLORS.tor, COLORS.sandbox)
-  endTimer: null,
+  endTimer: /** @type {number|null} */ (null),
   endWaits: 0,
   tracesRead: false, // (not written until what's there's been taken in)
-  tracesOnDisk: undefined, // (what was last written: null for no file)
-  tracesWritten: Promise.resolve(),
+  tracesOnDisk: /** @type {string|null|undefined} */ (undefined), // (what was last written: null for no file)
+  tracesWritten: /** @type {Promise<*>} */ (Promise.resolve()),
+  // Saves noted (noteSave), each for a while; null: none yet.
+  saves: /** @type {{ url: string, userContextId: number, at: number }[]|null} */ (null),
 
   /**
    * As the browser starts, before any window: what's kept in sandboxes left
@@ -256,7 +287,7 @@ export const Sandboxes = {
     if (!this.former.size) return;
     for (const window of Services.wm.getEnumerator("navigator:browser")) {
       if (window.closed || !window.gBrowser) continue;
-      const tabs = window.gBrowser.tabs.filter((t) => this.former.has(t.userContextId));
+      const tabs = window.gBrowser.tabs.filter((/** @type {FirefoxTab} */ t) => this.former.has(t.userContextId));
       for (const tab of tabs)
         window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
     }
@@ -276,8 +307,8 @@ export const Sandboxes = {
    * @param {object} saved
    * @param {number[]} [saved.ids=[]] userContextIds of sandboxes open or ended
    *   then
-   * @param {Record<string, object[]>} [saved.hsts={}] by userContextId: [{
-   *   site, attributes }]
+   * @param {Record<string, { site?: string, attributes?: * }[]>}
+   *   [saved.hsts={}] by userContextId
    * @param {Record<string, object>} [saved.prefs={}] by site: { pref: what it
    *   was before, null for none }
    */
@@ -381,7 +412,7 @@ export const Sandboxes = {
       }
     }
     this.tracesRead = true;
-    const object = (o) => (o && typeof o === "object" ? o : {});
+    const object = (/** @type {*} */ o) => (o && typeof o === "object" ? o : {});
     this.fromBefore({ hsts: object(traces?.hsts), prefs: object(traces?.prefs) });
     this.save();
   },
@@ -417,10 +448,11 @@ export const Sandboxes = {
     this.tracesOnDisk = traces;
     const path = PathUtils.join(PathUtils.profileDir, TRACES);
     this.tracesWritten = this.tracesWritten
-      .then(() =>
-        traces
-          ? IOUtils.writeUTF8(path, traces, { tmpPath: path + ".tmp" })
-          : IOUtils.remove(path, { ignoreAbsent: true }),
+      .then(
+        /** @returns {Promise<*>} */ () =>
+          traces
+            ? IOUtils.writeUTF8(path, traces, { tmpPath: path + ".tmp" })
+            : IOUtils.remove(path, { ignoreAbsent: true }),
       )
       .catch((error) => {
         if (this.tracesOnDisk === traces) this.tracesOnDisk = undefined;
@@ -559,7 +591,7 @@ export const Sandboxes = {
    */
   keptColor() {
     const used = this.kept().map((k) => k.colorName);
-    const count = (name) => used.filter((u) => u === name).length;
+    const count = (/** @type {string} */ name) => used.filter((u) => u === name).length;
     return Object.keys(KEPT_COLORS).reduce((least, name) => (count(name) < count(least) ? name : least));
   },
 
@@ -661,7 +693,9 @@ export const Sandboxes = {
     if (!kept) return false;
     for (const window of Services.wm.getEnumerator("navigator:browser")) {
       if (window.closed || !window.gBrowser) continue;
-      for (const tab of window.gBrowser.tabs.filter((t) => t.userContextId === kept.userContextId))
+      for (const tab of window.gBrowser.tabs.filter(
+        (/** @type {FirefoxTab} */ t) => t.userContextId === kept.userContextId,
+      ))
         window.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true, skipSessionStore: true });
     }
     this.ended.set(kept.userContextId, null);
@@ -773,7 +807,7 @@ export const Sandboxes = {
       const store = lazy.SessionStore;
       const keepOnly = Object.getPrototypeOf(store).keepOnlyWorthSavingTabs;
       if (typeof keepOnly !== "function") throw new Error("no keepOnlyWorthSavingTabs");
-      store.keepOnlyWorthSavingTabs = (state) => {
+      store.keepOnlyWorthSavingTabs = (/** @type {*} */ state) => {
         keepOnly.call(store, state);
         this.leaveOut(state);
       };
@@ -785,11 +819,11 @@ export const Sandboxes = {
   /**
    * `state` (a session, as written) less sandboxes' tabs.
    *
-   * @param {object} state Firefox's session state, changed in place
+   * @param {*} state Firefox's session state, changed in place
    */
   leaveOut(state) {
-    const sandboxed = (tab) => this.isSandbox(tab?.userContextId);
-    const fromWindow = (win) => {
+    const sandboxed = (/** @type {*} */ tab) => this.isSandbox(tab?.userContextId);
+    const fromWindow = (/** @type {*} */ win) => {
       const tabs = Array.isArray(win?.tabs) ? win.tabs : [];
       for (let i = tabs.length - 1; i >= 0; i--) {
         if (!sandboxed(tabs[i])) continue;
@@ -798,16 +832,18 @@ export const Sandboxes = {
       }
       if (win && !tabs.length) win.selected = 0;
       if (Array.isArray(win?._closedTabs))
-        win._closedTabs = win._closedTabs.filter((closed) => !sandboxed(closed?.state));
+        win._closedTabs = win._closedTabs.filter((/** @type {*} */ closed) => !sandboxed(closed?.state));
     };
     for (const win of state?.windows ?? []) fromWindow(win);
     for (const win of state?._closedWindows ?? []) fromWindow(win);
     // (Nor a sandbox's cookies: Firefox keeps its session cookies there,
     // its own for each container.)
     if (Array.isArray(state?.cookies))
-      state.cookies = state.cookies.filter((cookie) => !this.wasSandbox(cookie?.originAttributes?.userContextId));
+      state.cookies = state.cookies.filter(
+        (/** @type {*} */ cookie) => !this.wasSandbox(cookie?.originAttributes?.userContextId),
+      );
     if (Array.isArray(state?._closedWindows))
-      state._closedWindows = state._closedWindows.filter((win) => win.tabs?.length);
+      state._closedWindows = state._closedWindows.filter((/** @type {*} */ win) => win.tabs?.length);
   },
 
   /**
@@ -820,7 +856,7 @@ export const Sandboxes = {
       const { FormHistoryParent } = ChromeUtils.importESModule("resource://gre/actors/FormHistoryParent.sys.mjs");
       const receive = FormHistoryParent.prototype.receiveMessage;
       const sandboxes = this;
-      FormHistoryParent.prototype.receiveMessage = function (message) {
+      FormHistoryParent.prototype.receiveMessage = function (/** @type {{ name?: string }} */ message) {
         if (
           message?.name === "FormHistory:FormSubmitEntries" &&
           sandboxes.isSandbox(this.browsingContext?.originAttributes?.userContextId)
@@ -849,7 +885,7 @@ export const Sandboxes = {
       const { AutoCompleteParent } = ChromeUtils.importESModule("moz-src:///toolkit/actors/AutoCompleteParent.sys.mjs");
       const receive = AutoCompleteParent.prototype.receiveMessage;
       const sandboxes = this;
-      AutoCompleteParent.prototype.receiveMessage = function (message) {
+      AutoCompleteParent.prototype.receiveMessage = function (/** @type {{ name?: string }} */ message) {
         if (
           message?.name === "AutoComplete:StartSearch" &&
           sandboxes.isPrivate(this.browsingContext?.originAttributes?.userContextId)
@@ -875,7 +911,7 @@ export const Sandboxes = {
       for (const name of ["addDownloadToHistory", "updateMetaData"]) {
         const firefox = history[name];
         if (typeof firefox !== "function") throw new Error(`no ${name}`);
-        history[name] = (download, ...rest) =>
+        history[name] = (/** @type {*} */ download, /** @type {*[]} */ ...rest) =>
           this.wasSandbox(download?.source?.userContextId)
             ? Promise.resolve()
             : firefox.call(history, download, ...rest);
@@ -898,7 +934,7 @@ export const Sandboxes = {
       const integration = lazy.DownloadIntegration;
       const firefox = integration.shouldPersistDownload;
       if (typeof firefox !== "function") throw new Error("no shouldPersistDownload");
-      integration.shouldPersistDownload = function (download) {
+      integration.shouldPersistDownload = function (/** @type {*} */ download) {
         return !sandboxes.wasSandbox(download?.source?.userContextId) && firefox.call(this, download);
       };
       if (integration._store) integration._store.onsaveitem = integration.shouldPersistDownload.bind(integration);
@@ -928,7 +964,7 @@ export const Sandboxes = {
       const integration = lazy.DownloadIntegration;
       const firefox = integration.downloadDone;
       if (typeof firefox !== "function") throw new Error("no downloadDone");
-      integration.downloadDone = function (download) {
+      integration.downloadDone = function (/** @type {*} */ download) {
         if (!sandboxes.wasSandbox(download?.source?.userContextId)) return firefox.call(this, download);
         // (Private to it, but not opened from a temporary file, made read-only: it's where it was saved.)
         const source = Object.create(download.source, { isPrivate: { value: true } });
@@ -959,19 +995,19 @@ export const Sandboxes = {
       if (typeof firefox !== "function" || typeof transfer._nsITransferInitInternal !== "function")
         throw new Error("no nsITransfer.init");
       transfer.init = function (
-        source,
-        original,
-        target,
-        name,
-        mime,
-        start,
-        temp,
-        cancelable,
-        isPrivate,
-        classification,
-        referrer,
-        openList,
-        filesFolder,
+        /** @type {nsIURI} */ source,
+        /** @type {nsIURI} */ original,
+        /** @type {nsIURI} */ target,
+        /** @type {string} */ name,
+        /** @type {nsIMIMEInfo} */ mime,
+        /** @type {number} */ start,
+        /** @type {nsIFile} */ temp,
+        /** @type {nsICancelable} */ cancelable,
+        /** @type {boolean} */ isPrivate,
+        /** @type {number} */ classification,
+        /** @type {nsIReferrerInfo} */ referrer,
+        /** @type {boolean} */ openList,
+        /** @type {nsIFile} */ filesFolder,
       ) {
         const userContextId = sandboxes.saveFor(source?.spec, original?.spec) || sandboxes.saveInFront();
         if (!userContextId) return firefox.apply(this, arguments);
@@ -1012,9 +1048,10 @@ export const Sandboxes = {
         "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
       );
       const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
-      const saving = []; // the screenshots being saved now: { url, userContextId }, each one's picture and its tab's sandbox
+      /** @type {{ url: string, userContextId: number }[]} */
+      const saving = []; // the screenshots being saved now: each one's picture and its tab's sandbox
       const create = Downloads.createDownload;
-      Downloads.createDownload = (properties) => {
+      Downloads.createDownload = (/** @type {*} */ properties) => {
         const shot = saving.find((s) => s.url === properties?.source?.url);
         return create.call(
           Downloads,
@@ -1022,7 +1059,12 @@ export const Sandboxes = {
         );
       };
       const download = ScreenshotsUtils.downloadScreenshot;
-      ScreenshotsUtils.downloadScreenshot = async function (title, blobURL, browser, ...rest) {
+      ScreenshotsUtils.downloadScreenshot = async function (
+        /** @type {string} */ title,
+        /** @type {string} */ blobURL,
+        /** @type {*} */ browser,
+        /** @type {*[]} */ ...rest
+      ) {
         const userContextId = Number(browser?.browsingContext?.originAttributes?.userContextId) || 0;
         if (!blobURL || !userContextId || !Sandboxes.isSandbox(userContextId))
           return download.call(this, title, blobURL, browser, ...rest);
@@ -1084,7 +1126,7 @@ export const Sandboxes = {
    */
   saveInFront() {
     try {
-      const window = Services.wm.getMostRecentWindow("navigator:browser");
+      const window = /** @type {MosaicWindow} */ (Services.wm.getMostRecentWindow("navigator:browser"));
       const tabs = [window?.gBrowser?.selectedTab, window?.pbShell?.focusedTab?.()?.gtab];
       for (const tab of tabs) {
         const userContextId = Number(tab?.userContextId) || 0;
@@ -1108,10 +1150,10 @@ export const Sandboxes = {
       const data = await IOUtils.readJSON(path);
       if (!Array.isArray(data?.list)) return;
       const dropped = data.list.filter(
-        (d) => this.isSandbox(d?.source?.userContextId) || this.leftOver(d?.source?.userContextId),
+        (/** @type {*} */ d) => this.isSandbox(d?.source?.userContextId) || this.leftOver(d?.source?.userContextId),
       );
       if (!dropped.length) return;
-      data.list = data.list.filter((d) => !dropped.includes(d));
+      data.list = data.list.filter((/** @type {*} */ d) => !dropped.includes(d));
       for (const d of dropped) {
         if (typeof d?.target?.partFilePath === "string")
           await IOUtils.remove(d.target.partFilePath, { ignoreAbsent: true }).catch(() => {});
@@ -1173,6 +1215,7 @@ export const Sandboxes = {
       entry = { users: new Set(), before: null, changed: false };
       this.sitePrefs.set(site, entry);
       this.afterSitePrefs(async () => {
+        /** @type {Record<string, *>} */
         const before = {};
         for (const name of SITE_PREFS) before[name] = await this.sitePref(site, name);
         entry.before ??= before; // (unless what it was the last time's been taken in since: fromBefore)
@@ -1187,15 +1230,24 @@ export const Sandboxes = {
    * window's, which Firefox doesn't keep): noted, to be put back.
    */
   watchSitePrefs() {
-    const changed = (site, isPrivate) => {
+    const changed = (/** @type {string} */ site, /** @type {boolean} */ isPrivate) => {
       const entry = this.sitePrefs.get(site);
       if (isPrivate || !entry?.users.size || entry.changed) return;
       entry.changed = true;
       this.save();
     };
     const observer = {
-      onContentPrefSet: (site, _name, _value, isPrivate) => changed(site, isPrivate),
-      onContentPrefRemoved: (site, _name, isPrivate) => changed(site, isPrivate),
+      onContentPrefSet: (
+        /** @type {string} */ site,
+        /** @type {string} */ _name,
+        /** @type {*} */ _value,
+        /** @type {boolean} */ isPrivate,
+      ) => changed(site, isPrivate),
+      onContentPrefRemoved: (
+        /** @type {string} */ site,
+        /** @type {string} */ _name,
+        /** @type {boolean} */ isPrivate,
+      ) => changed(site, isPrivate),
     };
     try {
       for (const name of SITE_PREFS) contentPrefs().addObserverForName(name, observer);
@@ -1222,7 +1274,7 @@ export const Sandboxes = {
    * (Unless another sandbox has loaded it by then: as that one ends.)
    *
    * @param {string} site
-   * @param {{ users: Set<number>, before: object|null, changed: boolean }}
+   * @param {{ users: Set<number>, before: Record<string, *>|null, changed: boolean }}
    *   entry what's kept of it in `sitePrefs`
    */
   putBackSite(site, entry) {
@@ -1232,7 +1284,7 @@ export const Sandboxes = {
         const value = entry.before?.[name];
         if (value === undefined || (await this.sitePref(site, name)) === value) continue; // (not known, or as it was)
         await new Promise((resolve) => {
-          const done = { handleCompletion: resolve, handleError: () => {} };
+          const done = /** @type {*} */ ({ handleCompletion: resolve, handleError: () => {} });
           if (value === null) contentPrefs().removeByDomainAndName(site, name, Cu.createLoadContext(), done);
           else contentPrefs().set(site, name, value, Cu.createLoadContext(), done);
         });
@@ -1253,6 +1305,7 @@ export const Sandboxes = {
    */
   sitePref(site, name) {
     return new Promise((resolve) => {
+      /** @type {*} */
       let value = null;
       contentPrefs().getByDomainAndName(site, name, Cu.createLoadContext(), {
         handleResult: (pref) => (value = pref.value),
@@ -1276,10 +1329,12 @@ export const Sandboxes = {
   /**
    * Every browser window's tab closing, pop-ups' too (Mosaic.onWindow).
    *
-   * @param {Window} window
+   * @param {MosaicWindow} window
    */
   watch(window) {
-    window.gBrowser?.tabContainer.addEventListener("TabClose", (event) => this.tabClosed(event.target));
+    window.gBrowser?.tabContainer.addEventListener("TabClose", (/** @type {Event} */ event) =>
+      this.tabClosed(/** @type {FirefoxTab} */ (event.target)),
+    );
     window.addEventListener("unload", () => this.endSoon(), { once: true });
   },
 
@@ -1289,7 +1344,7 @@ export const Sandboxes = {
    * newest CLOSED_KEPT), and its sandbox ends soon if that was its last tab
    * (endSoon). Any other's: nothing.
    *
-   * @param {Element} gtab
+   * @param {FirefoxTab} gtab
    */
   tabClosed(gtab) {
     const userContextId = gtab.userContextId;
@@ -1516,8 +1571,8 @@ export const Sandboxes = {
     } catch {
       return;
     }
-    const name = (attribute) => attribute.split("=")[0].trim().toLowerCase();
-    const value = (attribute) => attribute.slice(attribute.indexOf("=") + 1).trim();
+    const name = (/** @type {string} */ attribute) => attribute.split("=")[0].trim().toLowerCase();
+    const value = (/** @type {string} */ attribute) => attribute.slice(attribute.indexOf("=") + 1).trim();
     const now = Date.now();
     const lines = header.split("\n").map((line) => {
       const [pair, ...attributes] = line.split(";");
@@ -1732,7 +1787,7 @@ export const Sandboxes = {
       const domain = String(data ?? "").toLowerCase();
       for (const [site, entry] of this.sitePrefs) {
         if (entry.before && domain && (site === domain || site.endsWith(`.${domain}`)))
-          entry.before = Object.fromEntries(SITE_PREFS.map((name) => [name, null]));
+          entry.before = Object.fromEntries(SITE_PREFS.map(/** @returns {[string, null]} */ (name) => [name, null]));
       }
       this.save();
       this.closed = this.closed.filter((closed) => {

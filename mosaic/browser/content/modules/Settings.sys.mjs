@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page (ui/pages/settings.*): every setting there is, read and
@@ -13,7 +14,39 @@
  * per site; ours (ad blocking put down for a site) are in our store.
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   Home: typeof import("chrome://mosaic/content/modules/Home.sys.mjs").Home,
+ *   Sites: typeof import("chrome://mosaic/content/modules/Sites.sys.mjs").Sites,
+ *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
+ *   Engines: typeof import("chrome://mosaic/content/modules/Engines.sys.mjs").Engines,
+ *   DownloadsList: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").DownloadsList,
+ *   Icons: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").Icons,
+ *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
+ *   Drm: typeof import("chrome://mosaic/content/modules/Drm.sys.mjs").Drm,
+ *   Gaming: typeof import("chrome://mosaic/content/modules/Gaming.sys.mjs").Gaming,
+ *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
+ *   Accent: typeof import("chrome://mosaic/content/modules/Accent.sys.mjs").Accent,
+ *   Updates: typeof import("chrome://mosaic/content/modules/Updates.sys.mjs").Updates,
+ *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
+ *   Spelling: typeof import("chrome://mosaic/content/modules/Spelling.sys.mjs").Spelling,
+ *   Shields: typeof import("resource://mosaic/modules/Shields.sys.mjs").Shields,
+ *   TrackingProtection: typeof import("chrome://mosaic/content/modules/TrackingProtection.sys.mjs").TrackingProtection,
+ *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Sanitizer: *,
+ *   AddonManager: *,
+ *   ShellService: *,
+ *   setTimeout: typeof setTimeout,
+ *   clearTimeout: typeof clearTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
@@ -60,6 +93,7 @@ const { COMMANDS, setCustomKeys, whyNot } = ChromeUtils.importESModule(
 // settings page groups the commands (each group's name: its id, in
 // settings.ftl); any not named here, under More.
 const SHORTCUTS = "shortcuts";
+/** @type {[string, string[]][]} */
 const SHORTCUT_GROUPS = [
   [
     "settings-shortcuts-tabs",
@@ -167,6 +201,7 @@ const HOLD_KEYS_FOR = 2 * 60 * 1000; // ms at most that shortcuts are held off w
 
 // The theme: Firefox's own built-in themes (the browser's look; sites are
 // asked for the same: layout.css.prefers-color-scheme.content-override 2).
+/** @type {Record<string, string>} */
 const THEMES = {
   system: "default-theme@mozilla.org",
   light: "firefox-compact-light@mozilla.org",
@@ -177,8 +212,11 @@ const STARTUP = ["restore", "newtab"];
 // volume (percent), and the key held for it over a pane's tabs that scroll.
 const VOLUME_STEPS = [1, 2, 5, 10, 20, 25];
 const VOLUME_STEP = 5;
+/** @type {('ctrl'|'shift'|'alt')[]} */
 const VOLUME_KEYS = ["ctrl", "shift", "alt"];
+/** @type {('after'|'next'|'end')[]} */
 const OPENED_TABS = ["after", "next", "end"]; // where a tab opened from another goes (openedTabs): the first, to start with
+/** @type {('pane'|'split')[]} */
 const PEEK_IN_SPLIT = ["pane", "split"]; // what a link's peek is over in a split (peekInSplit: window/peek.mjs): the first, to start with
 const EXTERNAL_LINKS = ["normal", "sandbox", "private", "tor", "ask"]; // where links from other apps open (externalLinks: window/links.mjs): the first, to start with
 const MEDIA_PLACES = ["strip", "sidebar", "off"];
@@ -265,6 +303,7 @@ const ALSO_OFF = ["privacy.baselineFingerprintingProtection", "privacy.fingerpri
 // has no setting (sandboxes, the vault's encryption, the community lists of
 // dangerous sites, downloads held back, cookies kept apart) is the same in
 // every one.
+/** @type {Record<string, { shieldsEnabled: boolean, httpsOnly: boolean, googleSafeBrowsing: boolean, fingerprinting: string, secureDns: string, dnsStrict: boolean }>} */
 const SECURITY_LEVELS = {
   maximum: {
     shieldsEnabled: true,
@@ -303,7 +342,7 @@ const SECURITY_LEVELS = {
 /**
  * Our store (Store.instance), where the settings of ours are kept.
  *
- * @returns {object}
+ * @returns {typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store.instance}
  */
 const store = () => lazy.Store.instance;
 const prefs = Services.prefs;
@@ -332,6 +371,7 @@ function levelInForce() {
   const level = store().getSetting("securityLevel", null);
   const chosen = Object.hasOwn(SECURITY_LEVELS, level) ? SECURITY_LEVELS[level] : null;
   if (!chosen) return null;
+  /** @type {Record<string, *>} */
   const now = {
     shieldsEnabled: store().getSetting("shieldsEnabled", true) !== false,
     httpsOnly: prefs.getBoolPref("dom.security.https_only_mode", true),
@@ -339,11 +379,12 @@ function levelInForce() {
     fingerprinting: fingerprintingChoice(),
     secureDns: secureDnsChoice(),
   };
-  if (Object.keys(now).some((key) => now[key] !== chosen[key])) return null;
+  if (Object.keys(now).some((key) => now[key] !== /** @type {Record<string, *>} */ (chosen)[key])) return null;
   if (chosen.secureDns !== "off" && dnsStrict() !== chosen.dnsStrict) return null;
   return level;
 }
 
+/** @type {number|null} */
 let notifyTimer = null;
 
 /**
@@ -703,7 +744,7 @@ export const Settings = {
   /**
    * A setting changed on the page. `shell`: the window the page is in.
    *
-   * @param {object|null} shell the window's Shell; null: none (only a setting
+   * @param {MosaicShell|null} shell the window's Shell; null: none (only a setting
    *   that's a window's own needs it)
    * @param {string} key the setting's name; one unknown: nothing's done
    * @param {*} value one that can't be its value: nothing's done
@@ -775,8 +816,8 @@ export const Settings = {
         if (!Object.hasOwn(THEMES, value)) return undefined;
         prefs.setIntPref("layout.css.prefers-color-scheme.content-override", 2);
         return lazy.AddonManager.getAddonByID(THEMES[value])
-          .then((theme) => theme?.enable())
-          .catch((error) => console.error("Mosaic Browser: theme", error));
+          .then((/** @type {*} */ theme) => theme?.enable())
+          .catch((/** @type {*} */ error) => console.error("Mosaic Browser: theme", error));
       case "accent":
         return lazy.Accent.set(value);
       case "downloadsPinned":
@@ -853,11 +894,17 @@ export const Settings = {
    * Every command and its keys, by group, as the Keyboard shortcuts page
    * shows them: [{ name, commands: [{ id, title, keys, defaults }] }].
    *
-   * @returns {{ name: string, commands: object[] }[]}
+   * @returns {{ name: string, commands: { id: string, title: string, keys:
+   *   string[], defaults: string[] }[] }[]}
    */
   shortcuts() {
     const named = new Set(SHORTCUT_GROUPS.flatMap(([, ids]) => ids));
-    const shown = (c) => ({ id: c.id, title: c.title, keys: [...c.keys], defaults: [...c.defaultKeys] });
+    const shown = (/** @type {typeof COMMANDS[number]} */ c) => ({
+      id: c.id,
+      title: c.title,
+      keys: [...c.keys],
+      defaults: [...c.defaultKeys],
+    });
     const byId = new Map(COMMANDS.map((c) => [c.id, c]));
     const groups = SHORTCUT_GROUPS.map(([name, ids]) => ({
       name: lazy.L10n.t(name),
@@ -897,10 +944,11 @@ export const Settings = {
         if (other.keys.includes(combo)) conflicts.push({ combo, id: other.id, title: other.title });
     }
     if (conflicts.length && !take) return { conflicts };
+    /** @type {Record<string, string[]>} */
     const custom = { ...store().getSetting(SHORTCUTS, {}) };
     for (const { combo, id: otherId } of conflicts) {
       const other = COMMANDS.find((c) => c.id === otherId);
-      const left = (custom[otherId] ?? other.keys).filter((k) => k !== combo);
+      const left = (custom[otherId] ?? other.keys).filter((/** @type {string} */ k) => k !== combo);
       custom[otherId] = left;
       if (left.join() === other.defaultKeys.join()) delete custom[otherId];
     }
@@ -926,7 +974,7 @@ export const Settings = {
     const chosen = Object.hasOwn(SECURITY_LEVELS, level) ? SECURITY_LEVELS[level] : null;
     if (!chosen) return false;
     for (const key of ["shieldsEnabled", "httpsOnly", "googleSafeBrowsing", "fingerprinting", "secureDns"])
-      this.set(null, key, chosen[key]);
+      this.set(null, key, /** @type {Record<string, *>} */ (chosen)[key]);
     if (chosen.secureDns !== "off") this.setDnsStrict(chosen.dnsStrict);
     lazy.Shields.instance.applyPreset(level);
     lazy.TrackingProtection.instance.applyPreset(level);
@@ -1015,7 +1063,7 @@ export const Settings = {
   /**
    * What the page asks to be done: `arg` as each needs. Some answer.
    *
-   * @param {object} shell the Shell of the window the page is in
+   * @param {MosaicShell} shell the Shell of the window the page is in
    * @param {string} type what to do ("clear-data", "shortcut-set"...); one
    *   unknown: nothing's done
    * @param {*} arg an object, for those that take one
@@ -1305,7 +1353,8 @@ export const Settings = {
    *
    * @param {Window} window the browser window the picker's over
    * @param {string} title the picker's
-   * @returns {Promise<{ path: string }|{ share: boolean }|null>}
+   * @returns {Promise<{ path?: string, share?: boolean }|null>} { path }, or
+   *   { share }
    */
   pickFolderOrShare(window, title) {
     const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);

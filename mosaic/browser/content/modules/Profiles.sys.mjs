@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Profiles: each a folder of its own, everything in it apart from the
@@ -20,7 +21,21 @@
  * -profile, which isn't one of an install's: isEnabled).
  */
 
-const lazy = {};
+/**
+ * Loaded when first used. (Their types, for the checker: ours as they are;
+ * Firefox's own as anything, their types not being among those it has.)
+ *
+ * @type {{
+ *   SelectableProfileService: *,
+ *   ProfilesDatastoreService: *,
+ *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
+ *   AsyncShutdown: *,
+ *   WinTaskbarJumpList: *,
+ *   setTimeout: typeof setTimeout,
+ * }}
+ */
+const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   SelectableProfileService: "resource:///modules/profiles/SelectableProfileService.sys.mjs",
   ProfilesDatastoreService: "moz-src:///toolkit/profile/ProfilesDatastoreService.sys.mjs",
@@ -105,22 +120,26 @@ export function initialOf(name) {
  * from other apps handed from one to another.
  */
 export const Profiles = {
-  service: null, // (a stand-in for Firefox's, for the smoke tests)
+  service: /** @type {*} */ (null), // (a stand-in for Firefox's, for the smoke tests)
   /** @type {ProfilesSummary|null} */
   summary: null, // what's shown (state()), once it's been read
   listeners: new Set(),
   pictures: new Map(), // a picture avatar's file name → its data: URL
-  reading: null,
-  jumpListOff: null, // (true or false: the jump list to be turned off, or on again, as the browser quits: syncJumpList)
+  reading: /** @type {Promise<*>|null} */ (null),
+  readAt: 0, // when they were last read (refresh)
+  jumpListOff: /** @type {boolean|null} */ (null), // (true or false: the jump list to be turned off, or on again, as the browser quits: syncJumpList)
   jumpListWaiting: false,
-  deletedId: undefined, // (this profile's id once it's being deleted: deleteCurrent)
-  metaWritten: null, // (the META file's last write, done or still under way: writeMeta waits for it)
+  jumpListTasksWaiting: false, // (its tasks to be made ours once it's started: syncJumpListTasks)
+  jumpListTasksTries: 0,
+  deletedId: /** @type {number|undefined} */ (undefined), // (this profile's id once it's being deleted: deleteCurrent)
+  metaWritten: /** @type {Promise<*>|null} */ (null), // (the META file's last write, done or still under way: writeMeta waits for it)
 
   /**
    * Firefox's profile service (SelectableProfileService), or the smoke tests'
-   * stand-in for it (`service`).
+   * stand-in for it (`service`). (Anything, to the checker: Firefox's types
+   * for it aren't among those it has.)
    *
-   * @type {object}
+   * @type {*}
    */
   get sps() {
     return this.service ?? lazy.SelectableProfileService;
@@ -155,7 +174,7 @@ export const Profiles = {
    * button too: the browser's own put themselves there (window/profiles.mjs).
    */
   watchOtherWindows() {
-    Services.ww.registerNotification((subject, topic) => {
+    Services.ww.registerNotification((/** @type {*} */ subject, topic) => {
       if (topic !== "domwindowopened") return;
       subject.addEventListener(
         "load",
@@ -336,7 +355,8 @@ export const Profiles = {
       };
     }
     const all = await sps.getAllProfiles();
-    const shown = await Promise.all(all.map((p) => this.describe(p, meta)));
+    /** @type {ShownProfile[]} */
+    const shown = await Promise.all(all.map((/** @type {*} */ p) => this.describe(p, meta)));
     const current =
       shown.find((p) => p.id === sps.currentProfile.id) ?? (await this.describe(sps.currentProfile, meta));
     const others = shown.filter((p) => p.id !== current.id).sort((a, b) => a.name.localeCompare(b.name));
@@ -349,9 +369,9 @@ export const Profiles = {
    * id), its picture if it has one, its folder, and whether it's had a taskbar
    * button of its own.
    *
-   * @param {object} profile one of Firefox's (a SelectableProfile)
-   * @param {{ version: number, profiles: Record<string, object> }} meta as
-   *   readMeta gives it
+   * @param {*} profile one of Firefox's (a SelectableProfile)
+   * @param {{ version: number, profiles: Record<string, Record<string, *>> }}
+   *   meta as readMeta gives it
    * @returns {Promise<ShownProfile>}
    */
   async describe(profile, meta) {
@@ -373,7 +393,7 @@ export const Profiles = {
   /**
    * A picture avatar's file, as a data: URL (each read once).
    *
-   * @param {object} profile one of Firefox's (a SelectableProfile)
+   * @param {*} profile one of Firefox's (a SelectableProfile)
    * @returns {Promise<string|null>} null if its file can't be read
    */
   async pictureOf(profile) {
@@ -406,7 +426,7 @@ export const Profiles = {
    * folders, avatar file and shortcut by its id. An empty one if there's none,
    * or it can't be read.
    *
-   * @returns {Promise<{ version: number, profiles: Record<string, object> }>}
+   * @returns {Promise<{ version: number, profiles: Record<string, Record<string, *>> }>}
    */
   async readMeta() {
     const path = this.metaPath;
@@ -441,7 +461,7 @@ export const Profiles = {
    * The META file read, changed and written (writeMeta, which sees that only
    * one's doing so at a time).
    *
-   * @param {Record<string, object|null>} changes as writeMeta's
+   * @param {Record<string, Record<string, *>|null>} changes as writeMeta's
    */
   async writeMetaNow(changes) {
     const path = this.metaPath;
@@ -452,7 +472,7 @@ export const Profiles = {
       else delete meta.profiles[id];
     }
     const all = await this.sps.getAllProfiles();
-    const ids = new Set(all.map((p) => String(p.id)));
+    const ids = new Set(all.map((/** @type {*} */ p) => String(p.id)));
     for (const id of Object.keys(meta.profiles)) if (!ids.has(id)) delete meta.profiles[id];
     for (const profile of all) {
       const entry = (meta.profiles[String(profile.id)] ??= {});
@@ -494,7 +514,7 @@ export const Profiles = {
    * what it's drawn from ({ color, picture }), kept; the file it had, if it
    * was one of ours, deleted.
    *
-   * @param {object} profile one of Firefox's (a SelectableProfile)
+   * @param {*} profile one of Firefox's (a SelectableProfile)
    * @param {Uint8Array|null} png the avatar's PNG bytes
    * @param {{ color: string, picture: boolean }} look
    */
@@ -502,7 +522,9 @@ export const Profiles = {
     const old = profile.hasCustomAvatar ? profile.getAvatarPath() : null;
     await this.writeMeta({ [profile.id]: { color: look.color, picture: Boolean(look.picture) } });
     if (!png) return;
-    await profile.setAvatar(new File([png], "avatar.png", { type: "image/png" }));
+    await profile.setAvatar(
+      new File([/** @type {Uint8Array<ArrayBuffer>} */ (png)], "avatar.png", { type: "image/png" }),
+    );
     await this.writeMeta(); // (its new file's name, for the uninstaller)
     if (old && PathUtils.parent(old) === PathUtils.join(this.groupsDir, "avatars") && old !== profile.getAvatarPath()) {
       this.pictures.delete(PathUtils.filename(old));
@@ -604,9 +626,10 @@ export const Profiles = {
    * and shortcuts (null: that one, or no profiles). One that's had a button
    * of its own keeps it, the first now too: pinned, it still lights up.
    *
-   * @param {object|null} [summary=this.summary] as state() gives it
+   * @param {ProfilesSummary|null} [summary=this.summary] as state() gives it
    * @returns {string|null}
    */
+  // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
   taskbarGroup(summary = this.summary) {
     const current = summary?.current;
     if (!summary?.available || current?.id == null) return null;
@@ -639,7 +662,7 @@ export const Profiles = {
    * shortcut of the program the install's id, gives a profile's pinned one
    * its own back from there (shared.nsh: FixShortcutAppModelIDs).
    *
-   * @param {object} summary as state() gives it
+   * @param {ProfilesSummary} summary as state() gives it
    */
   async syncShortcut(summary) {
     const shell = this.shellService;
@@ -708,7 +731,7 @@ export const Profiles = {
    * quits, once Firefox's jump list has stopped: changed while it runs, it
    * would clear the first profile's list.
    *
-   * @param {object} summary as state() gives it
+   * @param {ProfilesSummary} summary as state() gives it
    */
   syncJumpList(summary) {
     const current = summary?.current;
@@ -739,7 +762,7 @@ export const Profiles = {
    * (Firefox's list, built from its tasks' arguments, once it's started:
    * browser-idle-startup.)
    *
-   * @param {object|null} summary as state() gives it; null: no profile's path
+   * @param {ProfilesSummary|null} summary as state() gives it; null: no profile's path
    *   in the tasks
    */
   syncJumpListTasks(summary) {
@@ -788,17 +811,17 @@ export const Profiles = {
    * number after it if one with a lower id, and a shortcut, has a name that
    * makes the same ("Mosaic Browser (Work) (2).lnk").
    *
-   * @param {object} profile as state() gives one
-   * @param {object} summary as state() gives it
+   * @param {ShownProfile} profile as state() gives one
+   * @param {ProfilesSummary} summary as state() gives it
    * @returns {string}
    */
   shortcutName(profile, summary) {
     const brand = lazy.L10n.t("settings-about-name");
-    const clean = (text) =>
+    const clean = (/** @type {*} */ text) =>
       String(text ?? "")
         .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "")
         .trim();
-    const base = (p) =>
+    const base = (/** @type {ShownProfile} */ p) =>
       `${clean(brand) || "Mosaic Browser"} (${clean(p.name).slice(0, SHORTCUT_NAME_MAX) || lazy.L10n.t("prompts-profile-unnamed")})`;
     const mine = base(profile).toLowerCase();
     const all = [summary?.current, ...(summary?.others ?? [])].filter((p) => p && p.id != null);
@@ -816,7 +839,7 @@ export const Profiles = {
     const handler = {
       QueryInterface: ChromeUtils.generateQI(["nsICommandLineHandler"]),
       helpInfo: "",
-      handle: (cmdLine) => {
+      handle: (/** @type {nsICommandLine} */ cmdLine) => {
         try {
           this.handleTask(cmdLine);
         } catch (error) {
@@ -834,10 +857,12 @@ export const Profiles = {
         }
       },
     };
-    const factory = {
-      QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),
-      createInstance: (iid) => handler.QueryInterface(iid),
-    };
+    const factory = /** @type {nsIFactory} */ (
+      /** @type {*} */ ({
+        QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),
+        createInstance: (/** @type {nsID} */ iid) => handler.QueryInterface(iid),
+      })
+    );
     Components.manager
       .QueryInterface(Ci.nsIComponentRegistrar)
       .registerFactory(
@@ -860,7 +885,7 @@ export const Profiles = {
   handleTask(cmdLine) {
     const chosen = OUR_TASKS.filter((task) => cmdLine.handleFlag(task.flag, false));
     if (!chosen.length) return;
-    const run = (shell) => {
+    const run = (/** @type {MosaicShell} */ shell) => {
       shell.window.focus();
       for (const task of chosen) shell.runCommand?.(task.command);
     };
@@ -870,7 +895,7 @@ export const Profiles = {
       run(shell);
       return;
     }
-    const started = (win) => {
+    const started = (/** @type {*} */ win) => {
       Services.obs.removeObserver(started, "browser-delayed-startup-finished");
       const first = win?.pbShell && !win.pbShell.popup ? win.pbShell : lazy.Mosaic.frontShell();
       if (first) run(first);
@@ -885,7 +910,7 @@ export const Profiles = {
    * is off, there's none), with a private tab before it and Tor's after.
    * Whether any changed.
    *
-   * @param {object[]} tasks Firefox's list of them, changed in place
+   * @param {*[]} tasks Firefox's list of them, changed in place
    * @returns {boolean}
    */
   ownTasks(tasks) {
@@ -938,6 +963,7 @@ export const Profiles = {
     const shell = lazy.Mosaic.frontShell();
     if (!running.length || !shell?.askForLinkProfile) return;
     cmdLine.handleFlag("osint", false);
+    /** @type {string[]} */
     const urls = [];
     let arg;
     while ((arg = cmdLine.handleFlagWithParam("url", false))) {
@@ -980,6 +1006,7 @@ export const Profiles = {
     const place = lazy.Mosaic.store.getSetting("externalLinks", "normal");
     if (!["sandbox", "private", "tor", "ask"].includes(place)) return;
     cmdLine.handleFlag("osint", false);
+    /** @type {string[]} */
     const urls = [];
     let arg;
     while ((arg = cmdLine.handleFlagWithParam("url", false))) {
@@ -990,12 +1017,14 @@ export const Profiles = {
       }
     }
     if (!urls.length) return;
-    const started = (win) => {
+    const started = (/** @type {*} */ win) => {
       Services.obs.removeObserver(started, "browser-delayed-startup-finished");
       const shell = win?.pbShell && !win.pbShell.popup ? win.pbShell : lazy.Mosaic.frontShell();
       shell
         ?.openFirstLinks?.(urls)
-        .catch((error) => console.error("Mosaic Browser: a link from another app, as the browser starts", error));
+        .catch((/** @type {*} */ error) =>
+          console.error("Mosaic Browser: a link from another app, as the browser starts", error),
+        );
     };
     Services.obs.addObserver(started, "browser-delayed-startup-finished");
   },
@@ -1003,7 +1032,7 @@ export const Profiles = {
   /**
    * The other profiles running now.
    *
-   * @returns {{ name: string }[]} each as state() gives one
+   * @returns {ShownProfile[]} each as state() gives one
    */
   runningOthers() {
     return (this.summary?.others ?? []).filter((p) => {
@@ -1025,10 +1054,12 @@ export const Profiles = {
    *   was run in
    */
   openHere(urls, where = null) {
-    const line = Cu.createCommandLine(
-      urls.flatMap((url) => ["-url", url]),
-      where,
-      Ci.nsICommandLine.STATE_REMOTE_AUTO,
+    const line = /** @type {nsICommandLine} */ (
+      Cu.createCommandLine(
+        urls.flatMap((url) => ["-url", url]),
+        where,
+        Ci.nsICommandLine.STATE_REMOTE_AUTO,
+      )
     );
     Cc["@mozilla.org/browser/final-clh;1"].getService(Ci.nsICommandLineHandler).handle(line);
   },
@@ -1043,7 +1074,7 @@ export const Profiles = {
   async heir() {
     const current = this.sps.currentProfile;
     if (!current) return null;
-    return (await this.sps.getAllProfiles()).find((p) => p.id !== current.id) ?? null;
+    return (await this.sps.getAllProfiles()).find((/** @type {*} */ p) => p.id !== current.id) ?? null;
   },
 
   /**
@@ -1053,7 +1084,7 @@ export const Profiles = {
    * (Read again meanwhile, it isn't made a shortcut again, nor given the
    * jump list's tasks or the default: deletedId.)
    *
-   * @param {object|null} heir one of Firefox's (as heir() gives); null: none
+   * @param {*} heir one of Firefox's (as heir() gives); null: none
    *   opened
    */
   async deleteCurrent(heir) {
