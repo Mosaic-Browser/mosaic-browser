@@ -115,7 +115,7 @@ export const part = {
                 unchecked: ["menus-site-unchecked", "info", "menus-site-unchecked-more"],
                 dangerous: ["menus-site-dangerous", "warning", "menus-site-dangerous-more"],
               }[security];
-    /** @type {(object|string)[]} */
+    /** @type {MenuEntry[]} */
     const items = [
       { id: "about", label: t(about[0]), icon: about[1], disabled: true, strong: true },
       { id: "about-more", label: t(about[2]), icon: "", disabled: true },
@@ -475,13 +475,15 @@ export const part = {
     if (!popups.length) return;
     const origin = view.getBounds();
     const site = webSite(this.urlOf(tab));
-    /** @type {(object|string)[]} */
-    const items = popups.map((p, i) => ({
-      id: "open",
-      arg: String(i),
-      label: p.popupWindowURISpec ? shortUrl(p.popupWindowURISpec) : t("menus-popups-unnamed"),
-      icon: "popup",
-    }));
+    /** @type {MenuEntry[]} */
+    const items = popups.map(
+      /** @returns {MenuEntry} */ (p, i) => ({
+        id: "open",
+        arg: String(i),
+        label: p.popupWindowURISpec ? shortUrl(p.popupWindowURISpec) : t("menus-popups-unnamed"),
+        icon: "popup",
+      }),
+    );
     if (site) items.push("-", { id: "allow", label: t("menus-popups-allow", { site }), icon: "check" });
     const point = { x: endX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "popups", tabId: tab.id, site, popups }, { items }, point);

@@ -24,7 +24,7 @@ const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10
  * @property {boolean} [checked]
  * @property {boolean} [strong] in bold
  * @property {boolean} [danger] in red
- * @property {(MenuItem|string)[]} [submenu]
+ * @property {MenuEntry[]} [submenu]
  */
 /**
  * Items before they're a menu (build), what isn't offered in its place false
@@ -70,6 +70,7 @@ const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10
  *   inPictureInPicture: boolean }} MediaFlags
  */
 
+/** @type {"-"} A menu's divider, as ui/menu.js reads it. */
 const SEPARATOR = "-";
 const QUOTE_LENGTH = 28; // characters of a selection quoted in a label
 const SUGGESTIONS = 4; // spelling suggestions offered at most
@@ -79,10 +80,10 @@ const SUGGESTIONS = 4; // spelling suggestions offered at most
  *
  * @param {(MenuGroup|false|null|undefined|0|"")[]} groups a group, or an item in
  *   one, that's false (or null) is left out
- * @returns {(MenuItem|string)[]} items, SEPARATOR between groups
+ * @returns {MenuEntry[]} items, SEPARATOR between groups
  */
 function build(groups) {
-  /** @type {(MenuItem|string)[]} */
+  /** @type {MenuEntry[]} */
   const items = [];
   for (const group of groups) {
     const present = /** @type {MenuItem[]} */ ((group || []).filter(Boolean));
@@ -214,15 +215,19 @@ function editingGroups(params, extraPaste = null) {
   const suggestions = params.dictionarySuggestions.slice(0, SUGGESTIONS);
   return [
     params.codes?.length &&
-      params.codes.map((c) => ({
-        id: "fill-code",
-        arg: c.guid,
-        label: L10n.t("menus-edit-fill-code"),
-        hint: c.username,
-        icon: "key",
-      })),
+      params.codes.map(
+        /** @returns {MenuItem} */ (c) => ({
+          id: "fill-code",
+          arg: c.guid,
+          label: L10n.t("menus-edit-fill-code"),
+          hint: c.username,
+          icon: "key",
+        }),
+      ),
     params.misspelledWord && [
-      ...suggestions.map((word) => ({ id: "replace-word", arg: word, label: word, strong: true })),
+      ...suggestions.map(
+        /** @returns {MenuItem} */ (word) => ({ id: "replace-word", arg: word, label: word, strong: true }),
+      ),
       !suggestions.length && { id: "no-suggestions", label: L10n.t("menus-edit-no-suggestions"), disabled: true },
       { id: "add-word", label: L10n.t("menus-edit-add-word"), icon: "dictionary" },
     ],
@@ -263,12 +268,14 @@ function editingGroups(params, extraPaste = null) {
  * in there (several at once, kept for the site); and the settings' own.
  *
  * @param {Spelling} spell
- * @returns {(MenuItem|string)[]}
+ * @returns {MenuEntry[]}
  */
 function spellMenu({ enabled, languages, choose }) {
   const choices =
     enabled && choose
-      ? languages.map((l) => ({ id: "spell-language", arg: l.code, label: l.name, checked: l.checked }))
+      ? languages.map(
+          /** @returns {MenuItem} */ (l) => ({ id: "spell-language", arg: l.code, label: l.name, checked: l.checked }),
+        )
       : [];
   return [
     { id: "spell-toggle", label: L10n.t("menus-edit-spell-toggle"), checked: enabled },
@@ -307,7 +314,7 @@ function spellMenu({ enabled, languages, choose }) {
  * @param {boolean} [options.blockElement=false] whether what was right-clicked
  *   can be blocked (a site's page, shields up)
  * @param {boolean} [options.inspect=true]
- * @returns {(MenuItem|string)[]} the menu's items, SEPARATOR between groups
+ * @returns {MenuEntry[]} the menu's items, SEPARATOR between groups
  */
 function pageMenuItems(
   params,
@@ -510,7 +517,7 @@ function newTabs() {
 /**
  * The + button's menu: the new tabs there are (newTabs).
  *
- * @returns {(MenuItem|string)[]}
+ * @returns {MenuEntry[]}
  */
 function newTabMenuItems() {
   return build([newTabs()]);
@@ -522,7 +529,7 @@ function newTabMenuItems() {
  *
  * @param {object} options
  * @param {boolean} options.maximized
- * @returns {(MenuItem|string)[]}
+ * @returns {MenuEntry[]}
  */
 function stripMenuItems({ maximized }) {
   return build([
@@ -542,7 +549,7 @@ function stripMenuItems({ maximized }) {
  *
  * @param {FieldParams} params
  * @param {string} clipboardText
- * @returns {(MenuItem|string)[]}
+ * @returns {MenuEntry[]}
  */
 function fieldMenuItems(params, clipboardText) {
   const target = clipboardText.trim() ? normalizeInput(clipboardText) : null;

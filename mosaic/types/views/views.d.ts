@@ -44,6 +44,7 @@ interface Window {
 interface CSSStyleDeclaration {
   animationDelay: string;
   background: string;
+  maxHeight: string;
   paddingInlineStart: string;
 }
 

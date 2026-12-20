@@ -39,12 +39,11 @@ const widgetIdOf = (id) =>
 /**
  * A menu's items without a divider at either end, or two together.
  *
- * @template T
- * @param {Array<T|string>} entries "-": a divider
- * @returns {Array<T|string>}
+ * @param {MenuEntry[]} entries "-": a divider
+ * @returns {MenuEntry[]}
  */
 function tidy(entries) {
-  /** @type {Array<T|string>} */
+  /** @type {MenuEntry[]} */
   const kept = [];
   for (const entry of entries) {
     if (entry === "-" && (!kept.length || kept.at(-1) === "-")) continue;
@@ -155,32 +154,34 @@ export const part = {
    * Each running extension (its icon, name, and where it's pinned: two
    * buttons, the toolbar and the address bar), and "Manage extensions".
    *
-   * @returns {{ items: Array<object|string>, wide: boolean }} the menu's model
+   * @returns {{ items: MenuEntry[], wide: boolean }} the menu's model
    */
   extensionsModel() {
     const pins = Extensions.pins();
     const gtab = this.focusedTab()?.gtab;
     const userContextId = gtab?.userContextId ?? 0;
-    /** @type {Array<object|string>} */
-    const items = Extensions.list(this.window).map((extension) => {
-      const button = Extensions.button(extension, gtab);
-      const icon = Extensions.icon(extension);
-      const allowed = Extensions.allowedIn(extension.id, userContextId);
-      return {
-        kind: "extension",
-        id: extension.id,
-        name: extension.name,
-        icon: button?.icon ?? icon,
-        iconDark: button?.iconDark ?? icon,
-        badge: button?.badge ?? "",
-        hasButton: Boolean(button),
-        enabled: allowed && (button ? button.enabled : true),
-        place: pins[extension.id] ?? null,
-        // (Not allowed in the tab in front: says so.)
-        keptOut: allowed ? null : Extensions.kindOf(userContextId),
-        keptOutKind: allowed ? null : Extensions.sandboxKind(userContextId),
-      };
-    });
+    /** @type {MenuEntry[]} */
+    const items = Extensions.list(this.window).map(
+      /** @returns {MenuEntry} */ (extension) => {
+        const button = Extensions.button(extension, gtab);
+        const icon = Extensions.icon(extension);
+        const allowed = Extensions.allowedIn(extension.id, userContextId);
+        return {
+          kind: "extension",
+          id: extension.id,
+          name: extension.name,
+          icon: button?.icon ?? icon,
+          iconDark: button?.iconDark ?? icon,
+          badge: button?.badge ?? "",
+          hasButton: Boolean(button),
+          enabled: allowed && (button ? button.enabled : true),
+          place: pins[extension.id] ?? null,
+          // (Not allowed in the tab in front: says so.)
+          keptOut: allowed ? null : Extensions.kindOf(userContextId),
+          keptOutKind: allowed ? null : Extensions.sandboxKind(userContextId),
+        };
+      },
+    );
     if (!items.length) items.push({ id: "none", label: t("extensions-menu-none"), icon: "puzzle", disabled: true });
     items.push("-", { id: "manage", label: t("extensions-menu-manage"), icon: "puzzle" });
     return { items, wide: true };
@@ -533,7 +534,7 @@ export const part = {
    * one of its extensions right-clicked there): its name, and its items.
    *
    * @param {string} id the extension's
-   * @returns {Promise<{ name: string, items: Array<object|string> }|null>}
+   * @returns {Promise<{ name: string, items: MenuEntry[] }|null>}
    *   null: there's no such extension running
    */
   async extensionOwnMenu(id) {
@@ -545,6 +546,7 @@ export const part = {
     const access = Extensions.access(id);
     const never = extension.manifest?.incognito === "not_allowed";
     const canPrivate = Boolean(addon && addon.permissions & AddonManager.PERM_CAN_CHANGE_PRIVATEBROWSING_ACCESS);
+    /** @type {MenuEntry[]} */
     const items = [
       {
         id: "pin-toolbar",
@@ -659,7 +661,7 @@ export const part = {
    * @param {Element} popup Firefox's context menu for the page
    * @param {MosaicTab} tab
    * @param {XULElement[]} elements filled in
-   * @returns {Array<object|string>} each's id "ext:<index>"; "-": a divider
+   * @returns {MenuEntry[]} each's id "ext:<index>"; "-": a divider
    */
   extensionMenuItems(popup, tab, elements) {
     const builder = this.extensionMenuBuilder();
@@ -668,7 +670,7 @@ export const part = {
     const allowed = Extensions.running()
       .filter((extension) => Extensions.allowedIn(extension.id, userContextId))
       .map((extension) => `${widgetIdOf(extension.id)}-menuitem-`);
-    /** @type {(el: XULElement & { menupopup?: Element }) => MenuItem|string} */
+    /** @type {(el: XULElement & { menupopup?: Element }) => MenuEntry} */
     const entryOf = (el) => {
       if (el.localName === "menuseparator") return "-";
       const type = el.getAttribute("type");
@@ -726,13 +728,13 @@ export const part = {
    * A page's menu with its own items on top, and extensions' at the bottom,
    * after a divider.
    *
-   * @param {Array<object|string>} items
-   * @param {Array<object|string>} extensionItems
-   * @returns {Array<object|string>}
+   * @param {MenuEntry[]} items
+   * @param {MenuEntry[]} extensionItems
+   * @returns {MenuEntry[]}
    */
   pageMenuWithExtensions(items, extensionItems) {
     if (!extensionItems.length) return items;
-    return [...items, ...(items.at(-1) === "-" ? [] : ["-"]), ...extensionItems];
+    return [...items, ...(items.at(-1) === "-" ? [] : /** @satisfies {MenuEntry[]} */ (["-"])), ...extensionItems];
   },
 
   /**

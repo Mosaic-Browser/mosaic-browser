@@ -654,14 +654,14 @@ and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
 loads, in order, the names its bridge gives it, and what each element its
-HTML gives an id is. 65 of the 81 scripts have `// @ts-check` so far: the
+HTML gives an id is. 68 of the 81 scripts have `// @ts-check` so far: the
 bridges, `l10n.js`, `tooltips.js`, `sandbox-marks.js`, `download-text.js`,
-the pages' `elements.js` and `search-box.js`, and the scripts of eighteen
-views (the find bar, hints, suggestions, the preview card, the dragged
-tab's copy, the snap picker, the palette, the prompt, the sharing
-indicator, and the blocked, error, history, welcome, extensions,
-downloads, settings, passwords and new tab pages). What's different for a
-script that joins:
+`avatar.js`, `media-rows.js`, the pages' `elements.js` and
+`search-box.js`, and the scripts of nineteen views (the menus, the find
+bar, hints, suggestions, the preview card, the dragged tab's copy, the snap
+picker, the palette, the prompt, the sharing indicator, and the blocked,
+error, history, welcome, extensions, downloads, settings, passwords and new
+tab pages). What's different for a script that joins:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
@@ -679,8 +679,20 @@ script that joins:
   added to `Settings.sys.mjs`'s `state` is added there, and only then can
   the page read it. The Passwords page's are in
   `mosaic/types/passwords.d.ts` (`VaultState`, `ListedLogin`,
-  `ListedAutofill`), the new tab page's `HomePageData`. What a page keeps
-  for itself as it's used (a draft being typed) is a `@typedef` in its own
+  `ListedAutofill`), the new tab page's `HomePageData`. What a menu
+  shows is `MenuModel` (`mosaic/types/menus.d.ts`): a tab's menu
+  (`TabMenuModel`), a question (`DialogModel`), or a list of entries
+  (`MenuEntry[]`: items, dividers, and the rows of a download, an
+  extension, a profile or a tab with sound, told apart by their `kind`).
+  `openMenu` takes only that, so a list of entries put together before
+  it's sent says what it is (`/** @type {MenuEntry[]} */ const items =
+  [...]`): with nothing said, the checker takes its `"-"` and its rows'
+  `kind` for any text, and the list isn't one. Entries made one for each
+  of something say so as well (`things.map(/** @returns {MenuEntry} */
+  (thing) => ({ ... }))`), or a field misspelled in one isn't noticed. A
+  download as it's listed, in the menu and on its page, is
+  `ListedDownload`, field by field. What a page keeps for
+  itself as it's used (a draft being typed) is a `@typedef` in its own
   script.
 - **An element looked up by its id is what the view's HTML says it is.**
   `scripts/types.js` reads each view's HTML, so
@@ -705,6 +717,7 @@ script that joins:
 |---|---|
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
 | `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets; a running extension on its policy; that `crypto.getRandomValues` gives back the view it's given), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
+| `mosaic/types/menus.d.ts` | What the menus' view draws, as `openMenu` is given it (`MenuModel`): a tab's menu (`TabMenuModel`), and a list's entries (`MenuEntry`: an item, a divider, or the row of a download, an extension, a profile or a tab with sound); and a tab with sound as the media controls show it, in the menu and in the sidebar (`MediaRow`). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded; and what the Passwords page is sent: the vault's state and settings (`VaultState`), a sign-in as it's listed (`ListedLogin`: not its password), and the addresses and cards kept (`ListedAutofill`). |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/settings.d.ts` | `SettingsState`: everything the settings page shows, by section, as `Settings.sys.mjs` reads it and the page's scripts draw it; and its parts' shapes (the sidebar's settings, ad blocking's and tracking protection's state, a panel as it's listed, a release in the changelog). |

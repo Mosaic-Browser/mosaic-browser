@@ -524,7 +524,7 @@ interface DialogBag {
 interface TabDialog {
   id?: number;
   /** The dialog as it's drawn. */
-  model(): Record<string, any>;
+  model(): DialogModel;
   /** null: no. */
   answer(result: any): void;
   /** It waits for its tab to show, rather than being answered at once while it doesn't. */
@@ -1020,12 +1020,42 @@ type SavedListed = import("chrome://mosaic/content/modules/Sessions.sys.mjs").Sa
 
 /** One of the downloads, or a torrent among them, as they're listed (DownloadsList.sys.mjs: list). */
 interface ListedDownload {
+  /** A torrent's: "t:" and its hash. */
   id: string;
   name: string;
+  /** "progressing", "paused", "completed", "interrupted"...; "gone": done, and its file's no longer there. */
   state: string;
-  dangerous?: boolean;
+  dangerous: boolean;
+  /** Why it's held as dangerous ("type", "insecure", "flagged"...); null: it isn't. */
+  risk: string | null;
+  /** 0 to 1; null: it isn't coming, or how much of it there is isn't known. */
+  progress: number | null;
+  /** In bytes; `speed`: a second. */
+  received: number;
+  total: number;
+  speed: number;
+  /** Where it's from: its site as it's shown, and its address ("": not one to show). */
+  host: string;
+  url: string;
+  /** Its file's icon, once it's all here. */
+  icon: string | null;
   startedAt: number;
-  [field: string]: any;
+  /** It can be taken off the list (one still coming is cancelled first). */
+  removable: boolean;
+  /** A torrent's own (Torrents.sys.mjs: items). */
+  torrent?: {
+    /** "downloading", "paused", "finding", "choosing", "checking", "seeding", "done", "failed". */
+    phase: string;
+    peers: number;
+    webseeds: number;
+    /** In bytes; `upSpeed`: a second. */
+    uploaded: number;
+    upSpeed: number;
+    /** Seconds; under 0: not known. */
+    eta: number;
+    /** What went wrong, in the service's words; "": nothing. */
+    problem: string;
+  };
 }
 
 /** Everything about a torrent, for its details on the downloads page (Torrents.sys.mjs: details). */
@@ -1208,15 +1238,25 @@ interface DialogModel {
     needsFile?: boolean;
   }[];
   /** A list to choose one of, and the one chosen to begin with; what's said if there are none. */
-  choices?: { id: string; label: string }[];
+  choices?: { id: string; label: string; detail?: string; depth?: number }[];
   chosen?: string | null;
   empty?: string;
   /** Files to tick (a torrent's), and those ticked to begin with (null: all); where they'd be saved. */
   files?: { id: string; name: string; size: number }[];
   picked?: string[] | null;
   folder?: string;
-  /** A profile's look, to choose. */
-  look?: Record<string, any>;
+  /** A profile's look, to choose: its colours (and their names), the one chosen ("picture": its picture), and the picture. */
+  look?: {
+    label: string;
+    chosen: string;
+    colors: string[];
+    names?: string[];
+    picture?: string | null;
+    pictureLabel?: string;
+    noPicture?: boolean;
+    /** false: no avatar beside the title. */
+    preview?: boolean;
+  };
   /** Some to pick one of, each a click. */
   pick?: {
     id: string;
@@ -1230,6 +1270,9 @@ interface DialogModel {
   /** At a point in the window, the window not dimmed; and it doesn't take the keyboard. */
   anchored?: boolean;
   unasked?: boolean;
+  /** Its middle at the point, not its top; a press beside it doesn't close it. */
+  middle?: boolean;
+  stays?: boolean;
 }
 
 /** A question about keeping a sign-in, as the menu that's open (passwords.mjs: openLoginDialog). */

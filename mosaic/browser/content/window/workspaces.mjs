@@ -282,7 +282,7 @@ export const part = {
     if (!isRect(rect) || this.popup) return;
     const origin = view.getBounds();
     const current = this.workspaceOf();
-    /** @type {(MenuItem|string)[]} */
+    /** @type {MenuEntry[]} */
     const items = this.workspaces.map((w) => {
       const count = this.stripGroups(w.id).reduce((n, g) => n + g.layout.tabs().length, 0);
       return {

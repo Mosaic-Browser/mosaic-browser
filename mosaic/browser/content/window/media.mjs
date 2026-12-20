@@ -72,8 +72,7 @@ export const part = {
    * The tabs with sound, as this window's controls show them: each with
    * whether it's in another window.
    *
-   * @returns {object[]} { key, title, artist, site, artwork, icon, state,
-   *   keys, volume, muted, elsewhere } each (ui/media-rows.js)
+   * @returns {MediaRow[]} as ui/media-rows.js draws them
    */
   mediaSessions() {
     return Mosaic.media.sessions().map((s) => ({
@@ -173,10 +172,10 @@ export const part = {
   /**
    * The media list's model: a row for each tab with sound; null if none has.
    *
-   * @returns {{ items: object[], wide: boolean }|null}
+   * @returns {{ items: MenuMediaRow[], wide: boolean }|null}
    */
   mediaModel() {
-    const items = this.mediaSessions().map((s) => ({ kind: "media", ...s }));
+    const items = this.mediaSessions().map(/** @returns {MenuMediaRow} */ (s) => ({ kind: "media", ...s }));
     return items.length ? { items, wide: true } : null;
   },
 

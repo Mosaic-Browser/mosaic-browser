@@ -879,13 +879,15 @@ export const part = {
     const items = [
       { id: "about", label: t("passwords-codes-fill"), icon: "", disabled: true, strong: true },
       // (One of another origin of the site's, a subdomain's, say: whose it is, beside it.)
-      ...codes.map((c) => ({
-        id: "fill",
-        arg: c.guid,
-        label: c.username || t("passwords-no-username"),
-        hint: c.host || "",
-        icon: "key",
-      })),
+      ...codes.map(
+        /** @returns {MenuEntry} */ (c) => ({
+          id: "fill",
+          arg: c.guid,
+          label: c.username || t("passwords-no-username"),
+          hint: c.host || "",
+          icon: "key",
+        }),
+      ),
     ];
     this.openMenu({ kind: "codes", browsingContext, field }, { items, unasked: true }, point);
   },
@@ -1094,16 +1096,19 @@ export const part = {
     }
     const signIns = await Mosaic.passwords.signInsFor(menu.browsingContext).catch(/** @returns {never[]} */ () => []);
     if (this.window.closed || (this.menu && this.menu !== menu)) return this.signInsMenuClosed(menu);
+    /** @type {MenuEntry[]} */
     const items = [
       this.signInsHeading(menu),
       ...(signIns.length
-        ? signIns.map((s) => ({
-            id: "fill",
-            arg: s.guid,
-            label: s.username || t("passwords-no-username"),
-            hint: s.host || "",
-            icon: "key",
-          }))
+        ? signIns.map(
+            /** @returns {MenuEntry} */ (s) => ({
+              id: "fill",
+              arg: s.guid,
+              label: s.username || t("passwords-no-username"),
+              hint: s.host || "",
+              icon: "key",
+            }),
+          )
         : [{ id: "none", label: t("passwords-field-none"), icon: "", disabled: true }]),
       "-",
       { id: "manage", label: t("passwords-field-manage"), icon: "settings" },

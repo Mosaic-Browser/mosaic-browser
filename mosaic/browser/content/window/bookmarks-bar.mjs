@@ -47,9 +47,10 @@ const label = (text) => {
  * submenu; "Empty" for one with nothing in it.
  *
  * @param {BookmarkEntry[]} entries as Bookmarks reads them
- * @returns {Array<object|string>} '-': a separator
+ * @returns {MenuEntry[]} '-': a separator
  */
 function folderItems(entries) {
+  /** @type {MenuEntry[]} */
   const items = [];
   for (const entry of entries.filter(shows)) {
     if (entry.kind === "separator") {
@@ -281,6 +282,7 @@ export const part = {
    */
   openBookmarksBarMenu(point) {
     const front = this.focusedTab();
+    /** @type {MenuEntry[]} */
     const items = [
       {
         id: "add-page",

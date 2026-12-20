@@ -92,7 +92,7 @@ export const part = {
    *
    * @param {number} [scope=this.downloadsScope()] whose downloads
    *   (downloadsScope)
-   * @returns {Promise<{ items: (object|string)[], wide: boolean }>} the
+   * @returns {Promise<{ items: MenuEntry[], wide: boolean }>} the
    *   menu's model
    */
   // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
@@ -101,7 +101,7 @@ export const part = {
     const list = (await Mosaic.downloads.list({ limit: RECENT_DOWNLOADS, scope })).filter(
       (d) => d.state === "progressing" || d.dangerous || now - d.startedAt < RECENT_FOR,
     );
-    /** @type {(object|string)[]} */
+    /** @type {MenuEntry[]} */
     const items = list.map((d) => ({ kind: "download", ...d }));
     if (!items.length) items.push({ id: "none", label: t("downloads-menu-none"), icon: "download", disabled: true });
     items.push(

@@ -147,14 +147,23 @@ export const part = {
    * The profile menu's items: this profile (to edit), the others (to open),
    * adding one, the passwords and a private window.
    *
-   * @returns {{ items: (object|string)[] }}
+   * @returns {{ items: MenuEntry[] }}
    */
   profilesModel() {
     const { current, others } = Profiles.summary;
+    /** @type {MenuEntry[]} */
     const items = [
       { kind: "profile-card", id: "edit", label: current.name, ...looks(current), hint: t("menus-profile-edit") },
       "-",
-      ...others.map((p) => ({ kind: "profile", id: "open", arg: String(p.id), label: p.name, ...looks(p) })),
+      ...others.map(
+        /** @returns {MenuEntry} */ (p) => ({
+          kind: "profile",
+          id: "open",
+          arg: String(p.id),
+          label: p.name,
+          ...looks(p),
+        }),
+      ),
       { id: "add", label: t("menus-profile-add"), icon: "person-add" },
       "-",
       { id: "passwords", label: t("menus-profile-passwords"), icon: "key" },

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A profile's avatar (window/profiles.mjs), round: its picture, or its

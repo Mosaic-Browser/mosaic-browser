@@ -20,16 +20,17 @@ const menuApi = (() => {
      * A menu or a question to show: `model` (what's in it), at `point` in the
      * window.
      *
-     * @param {(model: object, point: { x: number, y: number, area: object }) =>
-     *   void} callback model: a tab menu's state, { items } or { dialog };
-     *   point.area: what of the window is on its screen ({ x, y, width, height })
+     * @param {(model: MenuModel, point: { x: number, y: number, area: { x: number,
+     *   y: number, width: number, height: number } }) => void} callback model: a
+     *   tab menu's state, { items } or { dialog }; point.area: what of the window
+     *   is on its screen
      */
     onOpen: (callback) => ipcRenderer.on('menu:open', (_event, model, point) => callback(model, point)),
     /**
      * The menu that's open has changed (a tab's sound, the downloads as they
      * come, what a question has to choose among): its `model` again.
      *
-     * @param {(model: object) => void} callback
+     * @param {(model: MenuModel) => void} callback
      */
     onUpdate: (callback) => ipcRenderer.on('menu:update', (_event, model) => callback(model)),
     /**
@@ -38,7 +39,7 @@ const menuApi = (() => {
      * bookmarks bar; an extension's, in the extensions list): `model`
      * ({ items }), at `point` in the window.
      *
-     * @param {(model: object, point: { x: number, y: number }) => void} callback
+     * @param {(model: { items: MenuEntry[] }, point: { x: number, y: number }) => void} callback
      */
     onLayer: (callback) => ipcRenderer.on('menu:layer', (_event, model, point) => callback(model, point)),
     /**

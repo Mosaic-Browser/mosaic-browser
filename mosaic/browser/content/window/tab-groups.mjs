@@ -346,6 +346,7 @@ export const part = {
       id,
       rect: { x: origin.x + rect.x, y: origin.y + rect.y, width: rect.width, height: rect.height },
     };
+    /** @type {MenuEntry[]} */
     const items = [
       { id: "edit", label: t("menus-tab-group-edit"), icon: "rename" },
       { id: "new-tab", label: t("menus-tab-group-new-tab"), icon: "new-tab" },
