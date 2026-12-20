@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: tracking protection (modules/TrackingProtection.sys.mjs).
@@ -12,8 +13,11 @@
  */
 function renderTracking() {
   const tr = state.tracking;
-  for (const control of $('tracking-options').querySelectorAll('[data-setting]')) control.disabled = !tr.enabled;
-  for (const input of document.querySelectorAll('input[data-minutes]')) {
+  for (const control of /** @type {NodeListOf<HTMLInputElement>} */ (
+    $('tracking-options').querySelectorAll('[data-setting]')
+  ))
+    control.disabled = !tr.enabled;
+  for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[data-minutes]'))) {
     const kind = input.dataset.minutes === 'thirdPartyMinutes' ? tr.thirdPartyCookies : tr.firstPartyCookies;
     if (document.activeElement !== input) input.value = String(kind.minutes);
     input.max = String(tr.mostMinutes);
@@ -40,7 +44,7 @@ function renderTracking() {
 }
 
 // A lifetime typed in: kept if it's whole minutes in range, or as it was.
-for (const input of document.querySelectorAll('input[data-minutes]')) {
+for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[data-minutes]'))) {
   input.addEventListener('change', () => {
     const minutes = Number(input.value);
     if (!input.checkValidity() || !Number.isInteger(minutes)) {
@@ -71,7 +75,9 @@ $('tracking-kept-form').addEventListener('submit', async (event) => {
     note.textContent = typed ? t('settings-tracking-kept-not-a-site') : '';
     return input.focus();
   }
-  const result = await settings.act('tracking-keep-site', { site: host, keep: true }).catch(() => null);
+  const result = await settings
+    .act('tracking-keep-site', { site: host, keep: true })
+    .catch(/** @returns {null} */ () => null);
   if (!result?.ok) {
     note.textContent = t('settings-tracking-kept-not-a-site');
     return;

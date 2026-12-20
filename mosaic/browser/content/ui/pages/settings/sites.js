@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: site settings. The sites something's kept for, and one
@@ -8,7 +9,7 @@
 /**
  * What's been decided for each site, in a word or two.
  *
- * @param {object} item one thing kept for a site: { type, value, label... }
+ * @param {SiteItem} item one thing kept for a site: { type, value, label... }
  * @returns {string} '' for a type that isn't known
  */
 function summary(item) {
@@ -46,7 +47,7 @@ function summary(item) {
  * (the window asks first).
  *
  * @param {HTMLElement} card
- * @param {object[]} list of state.keptSandboxes: { id, name, color, sites }
+ * @param {SettingsState["keptSandboxes"]} list of state.keptSandboxes
  */
 function fillKept(card, list) {
   card.replaceChildren();
@@ -59,7 +60,7 @@ function fillKept(card, list) {
       el('div', 'name', k.name),
       el('div', 'about', k.sites.length ? k.sites.join(', ') : t('settings-kept-no-sites')),
     );
-    const button = (label, act) => {
+    const button = (/** @type {string} */ label, /** @type {string} */ act) => {
       const b = el('button', 'button', t(label));
       b.type = 'button';
       b.setAttribute('aria-label', `${t(label)}: ${k.name}`);
@@ -96,7 +97,7 @@ function renderSites() {
     row.append(el('span', 'site-icon', site[0] ?? '?'), text, chevron());
     card.append(row);
   }
-  if (focused) card.querySelector(`a[href="${CSS.escape(focused)}"]`)?.focus();
+  if (focused) /** @type {HTMLElement|null} */ (card.querySelector(`a[href="${CSS.escape(focused)}"]`))?.focus();
   if (route.section === 'sites' && route.sub) renderSite(route.sub);
 }
 
@@ -104,7 +105,9 @@ function renderSites() {
 // what any site has (ad blocking, pop-ups) though it's as it is for all.
 // What's been put back as it was stays shown while the site is (`shown`),
 // so the rows don't move from under the pointer.
+/** @type {{ site: string|null, items: Map<string, SiteItem> }} */
 let shown = { site: null, items: new Map() };
+/** @type {Record<string, boolean|string|number>} */
 const DEFAULTS = {
   shields: true,
   popups: false,
@@ -120,7 +123,7 @@ const DEFAULTS = {
  * What tells one thing kept for a site from the others: its type and, if it has
  * one, its kind.
  *
- * @param {object} item one thing kept for a site: { type, kind... }
+ * @param {SiteItem} item one thing kept for a site: { type, kind... }
  * @returns {string} "type:kind" ("type:" with no kind)
  */
 const itemId = (item) => `${item.type}:${item.kind ?? ''}`;
@@ -149,7 +152,8 @@ function renderSite(site) {
   for (const [id, item] of now) shown.items.set(id, item);
   $('site-name').textContent = site;
   const card = $('site-card');
-  const focused = document.activeElement?.closest('#site-card [data-item]')?.dataset.item;
+  const focused = /** @type {HTMLElement|null} */ (document.activeElement?.closest('#site-card [data-item]'))?.dataset
+    .item;
   card.replaceChildren();
   const order = ['shields', 'popups', 'cookies', 'forget', 'sandbox', 'extensions', 'leave', 'permission', 'zoom'];
   const items = [...shown.items.values()].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
@@ -161,10 +165,9 @@ function renderSite(site) {
     card.append(row);
   }
   if (focused)
-    card
-      .querySelector(`[data-item="${CSS.escape(focused)}"]`)
-      ?.querySelector('input, select, button')
-      ?.focus();
+    /** @type {HTMLElement|null} */ (
+      card.querySelector(`[data-item="${CSS.escape(focused)}"]`)?.querySelector('input, select, button')
+    )?.focus();
   $('site-reset').disabled = now.size === 0;
   // (The saved sandboxes that are for it.)
   const tied = (state.keptSandboxes ?? []).filter((k) => k.sites.includes(site));
@@ -246,7 +249,8 @@ function renderSiteFilters(site) {
   if (!mine.length) return;
   $('site-filters-lead').textContent = t('settings-site-filters-lead', { site });
   const card = $('site-filters-card');
-  const focused = document.activeElement?.closest('#site-filters-card [data-line]')?.dataset.line;
+  const focused = /** @type {HTMLElement|null} */ (document.activeElement?.closest('#site-filters-card [data-line]'))
+    ?.dataset.line;
   card.replaceChildren();
   for (const { line, kind } of mine) {
     const row = el('div', 'row');
@@ -281,7 +285,8 @@ function renderSiteFilters(site) {
     row.append(text, remove);
     card.append(row);
   }
-  if (focused) card.querySelector(`[data-line="${CSS.escape(focused)}"] button`)?.focus();
+  if (focused)
+    /** @type {HTMLElement|null} */ (card.querySelector(`[data-line="${CSS.escape(focused)}"] button`))?.focus();
 }
 
 // One site's cookies (outside sandboxes and private tabs), each to delete:
@@ -296,7 +301,7 @@ let cookiesFor = null;
  */
 async function renderCookies(site) {
   cookiesFor = site;
-  const cookies = await settings.act('site-cookie-list', { site }).catch(() => []);
+  const cookies = await settings.act('site-cookie-list', { site }).catch(/** @returns {*[]} */ () => []);
   if (cookiesFor !== site) return;
   const card = $('site-cookies');
   card.replaceChildren();
@@ -358,12 +363,13 @@ $('site-clear-data').addEventListener('click', async () => {
  * A row for one thing kept for a site (`item`): a switch, a choice, or its
  * zoom, and what changing it does.
  *
- * @param {object} item { type, key, kind, label... }
- * @param {boolean|string|number} value what's kept for it now, or what every
+ * @param {SiteItem} item { type, key, kind, label... }
+ * @param {*} value a boolean, a string or a number, as its type has: what's kept for it now, or what every
  *   site has (`DEFAULTS`)
  * @returns {HTMLElement} an empty one for a type that isn't known
  */
 function siteRow(item, value) {
+  /** @type {(type: string, v?: *) => Promise<*>} (no value: as every site has it) */
   const act = (type, v) => settings.act(type, { key: item.key, kind: item.kind, value: v });
   const text = el('div', 'text');
   const name = el('div', 'name');
@@ -377,16 +383,16 @@ function siteRow(item, value) {
       const toggle = el('input', 'toggle');
       toggle.type = 'checkbox';
       toggle.checked = Boolean(value);
-      name.textContent = {
+      name.textContent = /** @type {Record<string, string>} */ ({
         shields: t('settings-site-shields-name'),
         popups: t('settings-site-popups-name'),
         leave: t('settings-site-leave-name'),
-      }[item.type];
-      about.textContent = {
+      })[item.type];
+      about.textContent = /** @type {Record<string, string>} */ ({
         shields: value ? t('settings-site-shields-on') : t('settings-site-shields-off'),
         popups: value ? t('settings-site-popups-on') : t('settings-site-popups-off'),
         leave: value ? t('settings-site-leave-on') : t('settings-site-leave-off'),
-      }[item.type];
+      })[item.type];
       toggle.addEventListener('change', () => act(`site-${item.type}`, toggle.checked));
       row.append(text, toggle);
       return row;
@@ -417,11 +423,11 @@ function siteRow(item, value) {
       const row = el('div', 'row');
       name.textContent = t('settings-site-sandbox-name');
       about.textContent =
-        {
+        /** @type {Record<string, string>} */ ({
           none: t('settings-site-sandbox-none-about'),
           sandbox: t('settings-site-sandbox-sandbox-about'),
           private: t('settings-site-sandbox-private-about'),
-        }[value] ?? '';
+        })[value] ?? '';
       const select = el('select', 'select');
       select.setAttribute('aria-label', t('settings-site-sandbox-name'));
       for (const [v, label] of [
@@ -439,11 +445,11 @@ function siteRow(item, value) {
       const row = el('div', 'row');
       name.textContent = t('settings-site-cookies-name');
       about.textContent =
-        {
+        /** @type {Record<string, string>} */ ({
           allow: t('settings-site-cookies-allow-about'),
           session: t('settings-site-cookies-session-about'),
           block: t('settings-site-cookies-block-about'),
-        }[value] ?? '';
+        })[value] ?? '';
       const select = el('select', 'select');
       select.setAttribute('aria-label', t('settings-site-cookies-name'));
       for (const [v, label] of [

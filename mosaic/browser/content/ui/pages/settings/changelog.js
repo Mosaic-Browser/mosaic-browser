@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: every release's notes (About: What's new), from the
@@ -36,8 +37,9 @@ async function loadChangelog({ fresh = false } = {}) {
   $('changelog-retry').hidden = true;
   status.hidden = false;
   status.textContent = t('settings-changelog-loading');
-  const answer = await settings.act('changelog', { fresh }).catch(() => null);
+  const answer = await settings.act('changelog', { fresh }).catch(/** @returns {null} */ () => null);
   changelogLoading = false;
+  /** @type {ChangelogRelease[]|null} */
   const releases = Array.isArray(answer?.releases) ? answer.releases : null;
   if (!releases) {
     status.textContent = t('settings-changelog-failed');
@@ -51,7 +53,7 @@ async function loadChangelog({ fresh = false } = {}) {
   // (A newer one is marked so, linked to, and open, only once the update
   // check's found it signed: anyone in the releases' account could put one
   // there, its notes saying to fetch it by hand.)
-  const verified = (r) =>
+  const verified = (/** @type {ChangelogRelease} */ r) =>
     ['available', 'downloading', 'ready'].includes(lastUpdate?.state) && lastUpdate?.version === r.version;
   $('changelog-list').replaceChildren(
     ...releases.map((r, i) => {
@@ -71,8 +73,7 @@ async function loadChangelog({ fresh = false } = {}) {
  * newer one, its date, and its notes (links in them only to the releases' own
  * GitHub pages), with a link to its page there.
  *
- * @param {object} release { version, date (ms), notes (Markdown), page, current
- *   }
+ * @param {ChangelogRelease} release
  * @param {object} options
  * @param {boolean} options.open its notes showing
  * @param {boolean} options.newer marked as newer than this copy

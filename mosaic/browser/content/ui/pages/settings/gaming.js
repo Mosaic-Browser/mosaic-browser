@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: Gaming mode's section (Gaming.sys.mjs), past what its
@@ -32,8 +33,8 @@ function renderGaming() {
   $('gaming-turn-on').hidden = g.on || !g.windows;
   $('gaming-turn-off').hidden = !g.on;
   $('gaming-windows-only').hidden = g.windows;
-  document.querySelector('[data-setting="gaming.efficiency"]').disabled = !g.yieldCpu; // (it's how far "Let the game go first" goes)
-  document.querySelector('[data-setting="gaming.ramHard"]').disabled = !g.ramLimit; // (there's no limit to hold it to)
+  /** @type {HTMLInputElement} */ (document.querySelector('[data-setting="gaming.efficiency"]')).disabled = !g.yieldCpu; // (it's how far "Let the game go first" goes)
+  /** @type {HTMLInputElement} */ (document.querySelector('[data-setting="gaming.ramHard"]')).disabled = !g.ramLimit; // (there's no limit to hold it to)
   renderGamingList('games', g.games, 'settings-gaming-remove', 'settings-gaming-remove-label', 'gaming-remove-game');
   renderGamingList(
     'left',
@@ -88,7 +89,7 @@ function renderGamingList(list, programs, text, label, act) {
 // without .exe; a whole path does too), or its file picked.
 for (const form of [$('gaming-games-form'), $('gaming-left-form')]) {
   const list = form.dataset.list;
-  const input = $(`gaming-${list}-program`);
+  const input = /** @type {HTMLInputElement} */ ($(`gaming-${list}-program`));
   const note = $(`gaming-${list}-note`);
   /**
    * What adding said: the list drawn again, or why it wasn't added.
@@ -107,10 +108,10 @@ for (const form of [$('gaming-games-form'), $('gaming-left-form')]) {
     event.preventDefault();
     const program = input.value.trim();
     if (!program) return input.focus();
-    added(await settings.act('gaming-add-program', { list, program }).catch(() => null));
+    added(await settings.act('gaming-add-program', { list, program }).catch(/** @returns {null} */ () => null));
   });
   $(`gaming-${list}-choose`).addEventListener('click', async () =>
-    added(await settings.act('gaming-pick-program', { list }).catch(() => null)),
+    added(await settings.act('gaming-pick-program', { list }).catch(/** @returns {null} */ () => null)),
   );
   input.addEventListener('input', () => {
     input.removeAttribute('aria-invalid');

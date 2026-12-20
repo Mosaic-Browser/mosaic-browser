@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: the accent colour (General). Ours as swatches, Windows'
@@ -9,8 +10,10 @@
 // chosen ringed. (modules/Accent.sys.mjs.)
 const accentEl = $('accent');
 const HEX = /^#[0-9a-f]{6}$/i;
+/** @type {number|null} */
 let picking = null; // (a colour being picked: sent a moment after it last moved)
-let opened = null; // { value, accent, sent }: the colour well's colour, and the accent chosen, as its dialog opened; whether one's been sent since
+/** @type {{ value: string, accent: string, sent: boolean }|null} */
+let opened = null; // the colour well's colour, and the accent chosen, as its dialog opened; whether one's been sent since
 
 /**
  * A swatch that chooses the accent `value` when it's clicked, called `name`;
@@ -82,8 +85,9 @@ function renderAccent() {
     own.append(input);
     accentEl.append(windows, own);
   }
-  for (const b of accentEl.querySelectorAll('button[data-value]'))
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (accentEl.querySelectorAll('button[data-value]')))
     b.setAttribute('aria-checked', String(b.dataset.value === accent));
+  /** @type {HTMLElement} */
   const own = accentEl.querySelector('.own');
   const picked = HEX.test(accent ?? '');
   own.classList.toggle('picked', picked);

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: updates (About). Checking, a newer release offered,
@@ -8,6 +9,7 @@
 // Updates (the About section): checking, a newer release offered,
 // downloading it, ready to install (the browser's Updates.sys.mjs), or why
 // there's none.
+/** @type {UpdateState|null} */
 let lastUpdate = null; // (the update check as last told: renderUpdate)
 
 /**
@@ -16,8 +18,7 @@ let lastUpdate = null; // (the update check as last told: renderUpdate)
  * buttons that go with each. (The changelog, if it's shown, is drawn again when
  * a newer release is found.)
  *
- * @param {object} update the update check as Updates.sys.mjs tells it: { state,
- *   version, size, progress, checkedAt, why }
+ * @param {UpdateState} update the update check as Updates.sys.mjs tells it
  */
 function renderUpdate(update) {
   const was = lastUpdate;
@@ -27,12 +28,12 @@ function renderUpdate(update) {
     loadChangelog();
   const { state: s, version, size, progress, checkedAt, why } = update;
   const checked = checkedAt ? 'settings-update-checked' : '';
-  const ids = {
+  const ids = /** @type {Record<string, string[]>} */ ({
     unsupported: [
-      {
+      /** @type {Record<string, string>} */ ({
         source: 'settings-update-unsupported-source',
         platform: 'settings-update-unsupported-platform',
-      }[why] ?? 'settings-update-unsupported',
+      })[why] ?? 'settings-update-unsupported',
       'settings-update-unsupported-about',
     ],
     idle: ['settings-update-idle', checked],
@@ -44,19 +45,19 @@ function renderUpdate(update) {
     downloading: ['settings-update-downloading', progress ? 'settings-percent' : ''],
     ready: ['settings-update-ready', 'settings-update-ready-about'],
     latest: ['settings-update-latest', checked],
-    error: {
+    error: /** @type {Record<string, string[]>} */ ({
       incomplete: ['settings-update-incomplete', 'settings-update-incomplete-about'],
       unverified: ['settings-update-unverified', 'settings-update-unverified-about'],
       unsigned: ['settings-update-unsigned', 'settings-update-unsigned-about'],
       download: ['settings-update-download-failed', 'settings-update-download-failed-about'],
-    }[why] ?? ['settings-update-failed', 'settings-update-failed-about'],
-  }[s] ?? ['', ''];
+    })[why] ?? ['settings-update-failed', 'settings-update-failed-about'],
+  })[s] ?? ['', ''];
   const args = { version: version ?? '', size: size ?? 0, value: progress ?? 0, when: checkedAt ? ago(checkedAt) : '' };
   const [stateText, aboutText] = ids.map((id) => (id ? t(id, args) : ''));
   $('update-state').textContent = stateText;
   $('update-about').textContent = aboutText;
   $('update-progress').hidden = s !== 'downloading';
-  $('update-progress').firstElementChild.style.width = `${progress ?? 0}%`;
+  /** @type {HTMLElement} */ ($('update-progress').firstElementChild).style.width = `${progress ?? 0}%`;
   $('update-check').hidden =
     !['idle', 'latest', 'error', 'checking'].includes(s) || (s === 'error' && why === 'download');
   $('update-check').disabled = s === 'checking';

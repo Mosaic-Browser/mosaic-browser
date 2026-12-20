@@ -10,7 +10,7 @@ const settingsApi = (() => {
      * Everything the settings page shows, read afresh from where each is kept
      * (Settings.sys.mjs: state).
      *
-     * @returns {Promise<object>}
+     * @returns {Promise<SettingsState>}
      */
     get: () => ipcRenderer.invoke('settings:get'),
     /**

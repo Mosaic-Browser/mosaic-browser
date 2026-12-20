@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: ad blocking (modules/Shields.sys.mjs). The overview, the
@@ -12,6 +13,7 @@
 // its lists, searched and shown the same way; Custom's has the lists added
 // by address, to add and remove, and the user's own filters. While the
 // settings are searched, every list is (so "EasyList" finds it).
+/** @type {Record<string, string>} */
 const CATEGORY_ICONS = {
   ads: 'M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM2.75 13.25l10.5-10.5',
   privacy:
@@ -214,7 +216,7 @@ function noLists() {
  * typed in its name, what it's for, its tags (with their # or without),
  * its languages or its address.
  *
- * @param {object} list one of state.adblock.lists
+ * @param {ShownList} list one of state.adblock.lists
  * @param {{ text: string, show: string }} view what's typed, and 'all', 'on' or
  *   'off' (one of `listViews`)
  * @returns {boolean}
@@ -236,6 +238,7 @@ function listMatches(list, view) {
 }
 
 // The languages a list is for, by their names in the page's language.
+/** @type {Intl.DisplayNames|null} */
 let languageNames = null;
 /**
  * The languages a list is for (`codes`), by their names in the page's language,
@@ -279,7 +282,7 @@ function dateTime(time) {
  * beside this one), its tags, and its switch; one added by address, its
  * address and Remove.
  *
- * @param {object} list one of state.adblock.lists
+ * @param {ShownList} list one of state.adblock.lists
  * @param {boolean} withCategory its category's name said too (on the overview)
  * @returns {HTMLElement}
  */
@@ -361,8 +364,8 @@ function listRow(list, withCategory) {
  * while the settings are searched. Coming to a page, its heading has the
  * focus; back, the category it was.
  *
- * @param {{ section: string, sub: string }|undefined} previous the route left,
- *   when it's the address that changed; undefined: the focus stays where it is
+ * @param {{ section: string, sub: string }} [previous] the route left, when
+ *   it's the address that changed; none: the focus stays where it is
  */
 function showAdblockPage(previous) {
   const id = route.section === 'adblock' && !query ? route.sub : '';
@@ -387,7 +390,9 @@ function showAdblockPage(previous) {
   if (route.section !== 'adblock' || previous?.section !== 'adblock' || previous.sub === route.sub) return;
   if (open) $('adblock-page-name').focus({ preventScroll: true });
   else if (previous.sub)
-    document.querySelector(`#adblock-categories a[href="#adblock/${CSS.escape(previous.sub)}"]`)?.focus();
+    /** @type {HTMLElement|null} */ (
+      document.querySelector(`#adblock-categories a[href="#adblock/${CSS.escape(previous.sub)}"]`)
+    )?.focus();
 }
 
 /**
@@ -403,11 +408,11 @@ function showChoice(segmented, value) {
 }
 
 // Each search over the lists: as typed (Esc empties it), and All, On or Off.
-for (const [view, find, show] of [
+for (const [view, find, show] of /** @type {['main'|'page', string, string][]} */ ([
   ['main', 'adblock-find', 'adblock-show'],
   ['page', 'adblock-page-find', 'adblock-page-show'],
-]) {
-  const input = $(find);
+])) {
+  const input = /** @type {HTMLInputElement} */ ($(find));
   input.addEventListener('input', () => {
     listViews[view].text = input.value;
     renderAdblockLists();
@@ -422,7 +427,9 @@ for (const [view, find, show] of [
   const segmented = $(show);
   showChoice(segmented, 'all');
   segmented.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-value]');
+    const button = /** @type {HTMLElement|null} */ (
+      /** @type {Element} */ (event.target).closest('button[data-value]')
+    );
     if (!button) return;
     showChoice(segmented, button.dataset.value);
     listViews[view].show = button.dataset.value;
@@ -437,7 +444,7 @@ for (const [view, find, show] of [
 const levels = $('security-level');
 let choosingLevel = false;
 levels.addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-value]');
+  const button = /** @type {HTMLElement|null} */ (/** @type {Element} */ (event.target).closest('button[data-value]'));
   if (!button || choosingLevel) return;
   choosingLevel = true;
   try {
@@ -449,7 +456,7 @@ levels.addEventListener('click', async (event) => {
 levels.addEventListener('keydown', (event) => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   const buttons = [...levels.querySelectorAll('button')];
-  const at = buttons.indexOf(document.activeElement);
+  const at = buttons.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
   const forward = getComputedStyle(levels).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   buttons[(at + (event.key === forward ? 1 : -1) + buttons.length) % buttons.length].focus();
   event.preventDefault();

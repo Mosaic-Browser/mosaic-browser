@@ -63,3 +63,9 @@ type ElementById = <Id extends string>(id: Id) => ElementWithId<Id>;
 interface Document {
   getElementById<Id extends keyof ViewElements>(id: Id): ViewElements[Id];
 }
+
+/**
+ * The code editor (ui/vendor/codemirror.js: others' code, bundled, not
+ * checked), in the views that load it: anything.
+ */
+declare const CodeMirror: any;

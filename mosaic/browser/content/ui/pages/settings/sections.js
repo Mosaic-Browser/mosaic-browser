@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: its sections. The one the address's fragment names shown,
@@ -22,7 +23,7 @@ function showRoute() {
   route = parseRoute();
   if (query) clearSearch();
   for (const s of document.querySelectorAll('section')) s.classList.toggle('shown', s.id === route.section);
-  for (const a of document.querySelectorAll('nav a')) {
+  for (const a of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('nav a'))) {
     const on = a.dataset.section === route.section;
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
@@ -70,7 +71,7 @@ const narrow = matchMedia('(max-width: 760px)');
  * sections just icons), it says its name when pointed at, too.
  */
 function nameIcons() {
-  for (const a of document.querySelectorAll('nav a')) {
+  for (const a of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('nav a'))) {
     const name = t(a.querySelector('span').dataset.l10nId); // (its text, which may not be in it yet)
     a.setAttribute('aria-label', name);
     if (narrow.matches) a.title = name;

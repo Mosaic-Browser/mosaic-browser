@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: keyboard shortcuts. Every command and its keys, by group;
@@ -11,11 +12,18 @@
 // this page; Backspace takes it away, Esc leaves it. Add takes another for
 // the command; one changed can go back to its own. Keys another command
 // has are asked about first: taken from it, or not.
-let recording = null; // { id, index }: the keys being taken (index null: another one)
-let shortcutNote = null; // { id, text, conflicts?, keys? }: said under a command, until the next change
-let shortcutFocus = null; // { id, what }: what to focus once the list is drawn again
+/** @type {{ id: string, index: number|null }|null} */
+let recording = null; // the keys being taken (index null: another one)
+/**
+ * @type {{ id: string, text?: string, keys?: string[], conflicts?: { combo:
+ *   string, id: string, title: string }[] }|null}
+ */
+let shortcutNote = null; // said under a command, until the next change
+/** @type {{ id: string, what: string }|null} */
+let shortcutFocus = null; // what to focus once the list is drawn again
 
 // KeyboardEvent.code -> the key as shortcuts are written (core/commands.sys.mjs).
+/** @type {Record<string, string>} */
 const KEY_NAMES = {
   ArrowLeft: 'Left',
   ArrowRight: 'Right',
@@ -135,7 +143,9 @@ function renderShortcuts() {
   box.replaceChildren(...groups);
   $('shortcuts-reset').disabled = !changed;
   if (shortcutFocus) {
-    box.querySelector(`[data-command="${CSS.escape(shortcutFocus.id)}"] [data-what="${shortcutFocus.what}"]`)?.focus();
+    /** @type {HTMLElement|null} */ (
+      box.querySelector(`[data-command="${CSS.escape(shortcutFocus.id)}"] [data-what="${shortcutFocus.what}"]`)
+    )?.focus();
     shortcutFocus = null;
   }
   if (query) search();
@@ -265,7 +275,9 @@ function startRecording(id, index, chip) {
   chip.replaceChildren(el('span', '', t('settings-shortcut-press')));
   chip.focus();
   const row = chip.closest('.row');
-  const about = row.querySelector('.text .about') ?? row.querySelector('.text').appendChild(el('div', 'about'));
+  const about =
+    row.querySelector('.text .about') ??
+    /** @type {Element} */ (row.querySelector('.text').appendChild(el('div', 'about')));
   about.className = 'about';
   about.textContent = t('settings-shortcut-recording');
 }
@@ -331,5 +343,5 @@ window.addEventListener(
 window.addEventListener('blur', () => stopRecording());
 window.addEventListener('pagehide', () => stopRecording());
 document.addEventListener('click', (event) => {
-  if (recording && !event.target.closest('.key.recording')) stopRecording();
+  if (recording && !(/** @type {Element} */ (event.target).closest('.key.recording'))) stopRecording();
 });

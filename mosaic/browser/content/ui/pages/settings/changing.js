@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: a setting changed by its control (data-setting), something
@@ -6,18 +7,28 @@
  */
 
 document.addEventListener('change', (event) => {
-  const control = event.target.closest('[data-setting]');
-  const group = event.target.closest('[role="radiogroup"][data-setting]');
-  if (group && event.target.type === 'radio') return settings.set(group.dataset.setting, event.target.value);
+  // (A box to tick, a field or a list: each read as a field.)
+  const control = /** @type {HTMLInputElement|null} */ (
+    /** @type {Element} */ (event.target).closest('[data-setting]')
+  );
+  const group = /** @type {HTMLElement|null} */ (
+    /** @type {Element} */ (event.target).closest('[role="radiogroup"][data-setting]')
+  );
+  if (group && /** @type {HTMLInputElement} */ (event.target).type === 'radio')
+    return settings.set(group.dataset.setting, /** @type {HTMLInputElement} */ (event.target).value);
   if (!control || control.type === 'range') return;
   if (control.classList.contains('duration')) return changeDuration(control);
   if (control.type === 'checkbox') return settings.set(control.dataset.setting, control.checked);
   if (control.tagName === 'SELECT') return settings.set(control.dataset.setting, control.value);
 });
 
-for (const segmented of document.querySelectorAll('.segmented[data-setting]')) {
+for (const segmented of /** @type {NodeListOf<HTMLElement>} */ (
+  document.querySelectorAll('.segmented[data-setting]')
+)) {
   segmented.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-value]');
+    const button = /** @type {HTMLElement|null} */ (
+      /** @type {Element} */ (event.target).closest('button[data-value]')
+    );
     if (!button) return;
     for (const b of segmented.querySelectorAll('button')) b.setAttribute('aria-checked', String(b === button));
     settings.set(segmented.dataset.setting, button.dataset.value);
@@ -36,7 +47,7 @@ function arrowsMove(segmented) {
   segmented.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     const buttons = [...segmented.querySelectorAll('button')];
-    const at = buttons.indexOf(document.activeElement);
+    const at = buttons.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
     const forward = getComputedStyle(segmented).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     const next = buttons[(at + (event.key === forward ? 1 : -1) + buttons.length) % buttons.length];
     next.focus();
@@ -47,25 +58,27 @@ function arrowsMove(segmented) {
 
 // The blur slider: the new tab page follows it as it's dragged.
 let sliding = false;
+/** @type {number|null} */
 let blurTimer = null;
-const blur = $('blur');
-blur.addEventListener('pointerdown', () => (sliding = true));
+const blurSlider = $('blur');
+blurSlider.addEventListener('pointerdown', () => (sliding = true));
 window.addEventListener('pointerup', () => (sliding = false));
-blur.addEventListener('input', () => {
-  $('blur-value').textContent = blurText(Number(blur.value));
+blurSlider.addEventListener('input', () => {
+  $('blur-value').textContent = blurText(Number(blurSlider.value));
   if (blurTimer) return;
   blurTimer = setTimeout(() => {
     blurTimer = null;
-    settings.set('newtab.blur', Number(blur.value));
+    settings.set('newtab.blur', Number(blurSlider.value));
   }, BLUR_EVERY);
 });
-blur.addEventListener('change', () => settings.set('newtab.blur', Number(blur.value)));
+blurSlider.addEventListener('change', () => settings.set('newtab.blur', Number(blurSlider.value)));
 
 // Buttons and links that do something; then everything read afresh, as
 // what was done may have changed it (the default browser, say). Why one
 // couldn't be done, said under it.
 document.addEventListener('click', async (event) => {
-  const control = event.target.closest('[data-act]');
+  // (A button, or a link: read as a button.)
+  const control = /** @type {HTMLButtonElement|null} */ (/** @type {Element} */ (event.target).closest('[data-act]'));
   if (!control) return;
   event.preventDefault();
   if (control.disabled) return;
@@ -94,7 +107,7 @@ function showActError(control, error) {
   let note = text.querySelector('.act-error');
   if (!error) return note?.remove();
   if (!note) {
-    note = text.appendChild(el('div', 'about error act-error'));
+    note = /** @type {Element} */ (text.appendChild(el('div', 'about error act-error')));
     note.setAttribute('role', 'alert');
   }
   note.textContent = error;

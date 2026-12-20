@@ -386,7 +386,7 @@ class TrackingProtectionImpl {
   /**
    * What Settings shows.
    *
-   * @returns {object} the flags as booleans, thirdPartyCookies and
+   * @returns {TrackingState} the flags as booleans, thirdPartyCookies and
    *   firstPartyCookies as { on, minutes }, keptSites and mostMinutes
    */
   state() {

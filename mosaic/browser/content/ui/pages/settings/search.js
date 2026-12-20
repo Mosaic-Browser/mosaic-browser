@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: its search. Every row whose words include all those typed,
@@ -76,7 +77,7 @@ function search() {
       const heading = headingOf(card);
       const around = `${title} ${fold(heading?.textContent ?? '')}`;
       let inCard = 0;
-      for (const row of card.querySelectorAll(':scope > .row')) {
+      for (const row of /** @type {NodeListOf<HTMLElement>} */ (card.querySelectorAll(':scope > .row'))) {
         const text = `${around} ${fold(`${row.textContent} ${row.dataset.keywords ?? ''}`)}`;
         const match = !row.hidden && !row.classList.contains('empty') && words.every((w) => text.includes(w));
         row.classList.toggle('hidden-by-search', !match);
@@ -103,7 +104,9 @@ function search() {
 /** The first heading that shows, to go right under the search box. */
 function markFirst() {
   for (const h of document.querySelectorAll('h2.first')) h.classList.remove('first');
-  [...document.querySelectorAll('section.shown h2')].find((h) => h.offsetParent !== null)?.classList.add('first');
+  [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('section.shown h2'))]
+    .find((h) => h.offsetParent !== null)
+    ?.classList.add('first');
 }
 
 /**
@@ -133,8 +136,9 @@ function mark(root, words) {
   const targets = root.matches('h2') ? [root] : root.querySelectorAll('.name, .about');
   for (const target of targets) {
     const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    /** @type {Text[]} */
     const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
+    while (walker.nextNode()) nodes.push(/** @type {Text} */ (walker.currentNode));
     for (const node of nodes) {
       const text = node.nodeValue;
       // (Folded a character at a time, where each came from kept: folding

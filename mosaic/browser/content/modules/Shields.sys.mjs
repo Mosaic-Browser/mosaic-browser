@@ -346,9 +346,7 @@ class ShieldsImpl {
    * the same, as the page had them before the catalogue.
    *
    * @this {MosaicShields}
-   * @returns {Promise<Record<string, *>>} { enabled, autoUpdate, updateEvery,
-   *   updating, checkedAt, lastCheck, rules, categories, lists, builtin, added,
-   *   filters, filterCount, filterLines }: the page's to read (ui/pages/settings)
+   * @returns {Promise<AdblockState>} the page's to read (ui/pages/settings)
    */
   async state() {
     const noted = await this.listsNoted();
