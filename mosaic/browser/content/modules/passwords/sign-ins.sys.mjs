@@ -69,8 +69,7 @@ export const part = {
    * last changed; whether its password is weak, and how many other sites
    * have the same one. (Not its password: reveal.)
    *
-   * @returns {Promise<object[]>} each { guid, origin, site, username, created,
-   *   used, changed, weak, reused, code }; none while it's locked
+   * @returns {Promise<ListedLogin[]>} none while it's locked
    */
   async list() {
     if (!Vault.unlocked) return [];

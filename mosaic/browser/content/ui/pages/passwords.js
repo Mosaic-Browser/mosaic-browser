@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The Passwords page: every sign-in kept in the vault, a row each, which
@@ -18,10 +19,45 @@
  * $, element and svg: elements.js.)
  */
 
+/**
+ * What's typed of a sign-in: the opened row's (it has a `guid`, and what it
+ * `was`), or the one being added (it has an `origin`).
+ *
+ * @typedef {object} LoginDraft
+ * @property {string} [guid] the opened sign-in's; the one being added has none
+ * @property {string} [origin] the site of the one being added
+ * @property {string} username
+ * @property {string} password
+ * @property {boolean} shown whether the password is shown
+ * @property {string} problem why it couldn't be kept; '': nothing to say
+ * @property {{ username: string, password: string }} [was] the opened one's, as
+ *   they're kept
+ * @property {string} [setup] a two-factor code's setup key, while one's being
+ *   added: as it's typed
+ * @property {string} [setupProblem] why that one couldn't be kept
+ */
+/**
+ * An address or a card, where the page takes either: read as having the
+ * fields of both (which it has, its `kind` says).
+ *
+ * @typedef {ListedAddress & ListedCard} ListedRecord
+ */
+/**
+ * The address or card opened, or being added.
+ *
+ * @typedef {object} RecordDraft
+ * @property {string} kind 'address' or 'card'
+ * @property {string|null} guid null: one being added
+ * @property {ListedRecord} [item] the one opened, as it's kept
+ * @property {Record<string, *>} fields its fields, as they're typed
+ * @property {string} problem why it couldn't be kept; '': nothing to say
+ */
+
 const STATUS_FOR = 6000; // ms what was just done ("Password copied") shows
 const REFRESH_AFTER = 80; // ms: changes that come together are shown once
 // How long the computer's idle, or the browser's unused, before it locks
 // (minutes; 0: never for that), as it's said.
+/** @type {[number, () => string][]} */
 const AUTO_LOCK = [
   [1, () => t('passwords-lock-minutes', { count: 1 })],
   [5, () => t('passwords-lock-minutes', { count: 5 })],
@@ -31,6 +67,7 @@ const AUTO_LOCK = [
   [240, () => t('passwords-lock-hours', { count: 4 })],
   [0, () => t('passwords-lock-never')],
 ];
+/** @type {Record<string, string[]>} */
 const ICONS = {
   copyUser: [
     'M8 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM3.75 13.25c.5-2.25 2.2-3.5 4.25-3.5s3.75 1.25 4.25 3.5',
@@ -63,19 +100,32 @@ const ICONS = {
 
 let route = 'list';
 let query = '';
+/** @type {VaultState|null} */
 let state = null; // the vault and its settings (Passwords.state)
+/** @type {ListedLogin[]} */
 let logins = []; // every sign-in kept (Passwords.list), by site
+/** @type {ListedAutofill} */
 let autofill = { addresses: [], cards: [] }; // the addresses and cards kept (Autofill.list)
+/** @type {RecordDraft|null} */
 let record = null; // the address or card opened, or being added: { kind, guid, item, fields, problem }
+/** @type {string|null} */
 let openGuid = null; // the row opened
+/** @type {LoginDraft|null} */
 let draft = null; // what's being typed into the opened row: { guid, username, password, shown, problem, setup?, setupProblem? }
+/** @type {{ guid: string, code: string, until: number, period: number }|null} */
 let live = null; // the opened row's two-factor code: { guid, code, until (ms), period (ms) }
+/** @type {number|null} */
 let liveTimer = null;
+/** @type {LoginDraft|null} */
 let adding = null; // the one being added, as it's typed: { origin, username, password, shown, problem }
+/** @type {string|null} */
 let recoveryCode = null; // a recovery key just made: shown once
-let scrollTo = null; // the row to bring into sight once it's drawn
+/** @type {string|null} */
+let toShow = null; // the row to bring into sight once it's drawn
 let refreshing = 0;
+/** @type {number|null} */
 let refreshTimer = null;
+/** @type {number|null} */
 let statusTimer = null;
 
 // ---- Where it is --------------------------------------------------------------
@@ -94,7 +144,8 @@ function showRoute() {
     route = 'list';
   } else route = ['addresses', 'cards', 'checkup', 'settings'].includes(hash) ? hash : 'list';
   if (record && record.kind !== { addresses: 'address', cards: 'card' }[route]) record = null;
-  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.section === route);
+  for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('nav a')))
+    a.classList.toggle('on', a.dataset.section === route);
   refresh();
 }
 window.addEventListener('hashchange', showRoute);
@@ -172,7 +223,7 @@ $('status').hidden = false;
  *
  * @param {string} text '': nothing said
  */
-function status(text) {
+function say(text) {
   const el = $('status');
   el.textContent = text ?? '';
   clearTimeout(statusTimer);
@@ -188,20 +239,38 @@ function status(text) {
  * @param {() => void} draw
  */
 function keepFocus(container, draw) {
-  const was = document.activeElement;
+  // (Read as a text field: its caret is asked for only if it has one.)
+  const was = /** @type {HTMLInputElement|null} */ (document.activeElement);
   const inside = was && was !== document.body && container.contains(was);
+  /**
+   * What tells a control from the others: its tag, row, part, name and text.
+   *
+   * @param {HTMLElement} el
+   * @returns {string}
+   */
   const keyOf = (el) =>
     [
       el.tagName,
-      el.closest('[data-guid]')?.dataset.guid ?? '',
+      /** @type {HTMLElement|null} */ (el.closest('[data-guid]'))?.dataset.guid ?? '',
       el.dataset.part ?? '',
       el.getAttribute('aria-label') ?? '',
       el.textContent,
     ].join('\n');
+  /**
+   * `container`'s controls that are alike by that (`key`), in their order.
+   *
+   * @param {string} key
+   * @returns {HTMLInputElement[]}
+   */
   const alike = (key) =>
-    [...container.querySelectorAll('button, input, select, a, [tabindex]')].filter((el) => keyOf(el) === key);
+    [
+      .../** @type {NodeListOf<HTMLInputElement>} */ (
+        container.querySelectorAll('button, input, select, a, [tabindex]')
+      ),
+    ].filter((el) => keyOf(el) === key);
   const key = inside ? keyOf(was) : null;
   const index = key ? alike(key).indexOf(was) : -1;
+  /** @type {[number, number]|null} */
   const caret = inside && typeof was.selectionStart === 'number' ? [was.selectionStart, was.selectionEnd] : null;
   draw();
   if (!key || was.isConnected) return;
@@ -311,7 +380,7 @@ function date(ms, id, never) {
  * What's wrong with a sign-in's password, said short (its row's flag) or
  * long (opened, and the checkup).
  *
- * @param {object} login a sign-in, as `passwords.list` gives it
+ * @param {ListedLogin} login a sign-in, as `passwords.list` gives it
  * @param {boolean} [long=false]
  * @returns {string} '' if nothing is
  */
@@ -327,7 +396,7 @@ function weakness(login, long = false) {
  * Whether sign-in `login`'s site, address or username has what's searched for
  * (in any case); always, when nothing is.
  *
- * @param {object} login a sign-in, as `passwords.list` gives it
+ * @param {ListedLogin} login a sign-in, as `passwords.list` gives it
  * @returns {boolean}
  */
 function matches(login) {
@@ -390,7 +459,7 @@ function render() {
   );
   $('search').placeholder = searching;
   $('search').setAttribute('aria-label', searching);
-  $('search').closest('.search').hidden = !(unlocked && route !== 'settings');
+  /** @type {HTMLElement} */ ($('search').closest('.search')).hidden = !(unlocked && route !== 'settings');
   // (Locked: nothing of them left in the page, not even hidden.)
   if (!unlocked)
     for (const id of ['logins', 'adding', 'checkup-cards', 'addresses-body', 'cards-body']) $(id).replaceChildren();
@@ -416,9 +485,9 @@ function renderList() {
     $('adding').hidden = !adding;
     $('adding').replaceChildren(...(adding ? [addCard()] : []));
   });
-  if (scrollTo) {
-    document.querySelector(`[data-guid="${CSS.escape(scrollTo)}"]`)?.scrollIntoView({ block: 'center' });
-    scrollTo = null;
+  if (toShow) {
+    document.querySelector(`[data-guid="${CSS.escape(toShow)}"]`)?.scrollIntoView({ block: 'center' });
+    toShow = null;
   }
 }
 
@@ -427,7 +496,7 @@ function renderList() {
  * wrong with its password, and buttons to copy its two-factor code, its
  * username and its password. Opened, what's in it (`loginBody`).
  *
- * @param {object} login a sign-in, as `passwords.list` gives it
+ * @param {ListedLogin} login a sign-in, as `passwords.list` gives it
  * @returns {HTMLElement}
  */
 function loginRow(login) {
@@ -465,7 +534,7 @@ function loginRow(login) {
  * Opened: its username and password (shown or not, made up, changed), its
  * site, its dates, what's wrong with it; deleting it.
  *
- * @param {object} login the sign-in opened (`draft`: what's typed of it)
+ * @param {ListedLogin} login the sign-in opened (`draft`: what's typed of it)
  * @returns {HTMLElement}
  */
 function loginBody(login) {
@@ -498,7 +567,7 @@ function loginBody(login) {
   const remove = button(
     t('passwords-delete'),
     async () => {
-      if (await passwords.act('remove', login.guid)) status(t('passwords-deleted-login', { site: login.site }));
+      if (await passwords.act('remove', login.guid)) say(t('passwords-deleted-login', { site: login.site }));
     },
     'button danger',
   );
@@ -518,7 +587,7 @@ function loginBody(login) {
  * none, added from what its site gave (the setup key, or the otpauth://
  * link its QR code holds), typed or pasted here.
  *
- * @param {object} login the sign-in opened
+ * @param {ListedLogin} login the sign-in opened
  * @returns {HTMLElement}
  */
 function codeRow(login) {
@@ -551,7 +620,7 @@ function codeRow(login) {
       button(t('passwords-code-add'), () => {
         draft.setup = '';
         render();
-        document.querySelector('[data-part="setup"]')?.focus();
+        /** @type {HTMLElement|null} */ (document.querySelector('[data-part="setup"]'))?.focus();
       }),
     );
   const box = element('div', 'code-add');
@@ -575,7 +644,7 @@ function codeRow(login) {
       delete draft.setup;
       delete draft.setupProblem;
       forgetCode();
-      status(t('passwords-code-kept', { site: login.site }));
+      say(t('passwords-code-kept', { site: login.site }));
     },
     'button primary',
   );
@@ -627,7 +696,7 @@ const spaced = (code) =>
  * @param {string} guid the sign-in's
  */
 async function fetchCode(guid) {
-  const now = await passwords.act('code', guid).catch(() => null);
+  const now = await passwords.act('code', guid).catch(/** @returns {null} */ () => null);
   if (openGuid !== guid) return;
   live = now ? { guid, code: now.code, until: Date.now() + now.remaining, period: now.period } : null;
   clearInterval(liveTimer);
@@ -664,9 +733,9 @@ function tick() {
 /**
  * One of a draft's fields; a password's shown or not, and can be made up.
  *
- * @param {object} target the draft (`draft`, or `adding`), changed as it's
+ * @param {LoginDraft} target the draft (`draft`, or `adding`), changed as it's
  *   typed
- * @param {string} key which of its fields ('origin', 'username', 'password')
+ * @param {'origin'|'username'|'password'} key which of its fields ('origin', 'username', 'password')
  * @param {object} options
  * @param {string} options.label what a screen reader says it is
  * @param {boolean} [options.secret=false] a password
@@ -692,12 +761,13 @@ function field(target, key, { label, secret = false, placeholder = '' }) {
     // (Its own Save, in its row of actions: not another button of the same
     // look in between, a two-factor code's Add.)
     if (event.key === 'Enter')
-      box.closest('.body, .card')?.querySelector('.row.actions .button.primary:not(:disabled)')?.click();
+      /** @type {HTMLElement|null} */ (
+        box.closest('.body, .card')?.querySelector('.row.actions .button.primary:not(:disabled)')
+      )?.click();
     if (event.key === 'Escape')
-      box
-        .closest('.body, .card')
-        ?.querySelector('[data-cancel], .row.actions .button:not(.primary):not(.danger)')
-        ?.click();
+      /** @type {HTMLElement|null} */ (
+        box.closest('.body, .card')?.querySelector('[data-cancel], .row.actions .button:not(.primary):not(.danger)')
+      )?.click();
   });
   box.append(input);
   if (secret) {
@@ -708,11 +778,11 @@ function field(target, key, { label, secret = false, placeholder = '' }) {
         () => {
           target.shown = !target.shown;
           render();
-          document
-            .querySelector(
+          /** @type {HTMLElement|null} */ (
+            document.querySelector(
               `${target.guid ? `[data-guid="${CSS.escape(target.guid)}"]` : '#adding'} [data-part="${key}"]`,
             )
-            ?.focus();
+          )?.focus();
         },
       ),
       iconButton('generate', t('passwords-generate'), async () => {
@@ -730,10 +800,12 @@ function field(target, key, { label, secret = false, placeholder = '' }) {
  * (Save, once something's changed: without drawing it all again as it's typed.)
  *
  * @param {HTMLElement} box the field typed in
- * @param {object} target its draft
+ * @param {LoginDraft} target its draft
  */
 function syncSave(box, target) {
-  const save = box.closest('.body, .card')?.querySelector('.row.actions .button.primary');
+  const save = /** @type {HTMLButtonElement|null} */ (
+    box.closest('.body, .card')?.querySelector('.row.actions .button.primary')
+  );
   if (!save || !target) return;
   save.disabled = target.guid
     ? target.username === target.was.username && target.password === target.was.password
@@ -773,7 +845,7 @@ async function toggleOpen(guid) {
  * The opened row's username and password kept as typed (`draft`): said so, and
  * the row closed; or why not, shown in it.
  *
- * @param {object} login the sign-in opened
+ * @param {ListedLogin} login the sign-in opened
  */
 async function saveDraft(login) {
   const problem = await passwords.act('edit', { guid: login.guid, username: draft.username, password: draft.password });
@@ -781,7 +853,7 @@ async function saveDraft(login) {
     draft.problem = problem;
     return render();
   }
-  status(t('passwords-saved-login', { site: login.site }));
+  say(t('passwords-saved-login', { site: login.site }));
   openGuid = null;
   draft = null;
   refresh();
@@ -806,7 +878,7 @@ function actSaying(type, arg = null) {
  */
 async function copy(guid, what) {
   if (!(await passwords.act('copy', { guid, what }))) return;
-  status(
+  say(
     what === 'password'
       ? t('passwords-copied-password')
       : what === 'code'
@@ -852,7 +924,7 @@ function addCard() {
         draft.problem = problem;
         return render();
       }
-      status(t('passwords-added-login'));
+      say(t('passwords-added-login'));
       if (adding === draft) adding = null;
       refresh();
     },
@@ -869,14 +941,14 @@ $('add').addEventListener('click', () => {
     const kind = route === 'cards' ? 'card' : 'address';
     record = { kind, guid: null, fields: {}, problem: '' };
     render();
-    document.querySelector('.adding-record input')?.focus();
+    /** @type {HTMLElement|null} */ (document.querySelector('.adding-record input'))?.focus();
     return;
   }
   openGuid = null;
   draft = null;
   adding = { origin: query.includes('.') ? query : '', username: '', password: '', shown: false, problem: '' };
   render();
-  document.querySelector('#adding [data-part="origin"]')?.focus();
+  /** @type {HTMLElement|null} */ (document.querySelector('#adding [data-part="origin"]'))?.focus();
 });
 
 $('search').addEventListener('input', () => {
@@ -908,6 +980,7 @@ const CARD_FIELDS = [
   ['month', 'passwords-card-month', 'numeric'],
   ['year', 'passwords-card-year', 'numeric'],
 ];
+/** @type {Record<string, string>} */
 const NETWORKS = {
   visa: 'Visa',
   mastercard: 'Mastercard',
@@ -923,7 +996,7 @@ const NETWORKS = {
 /**
  * A card's expiry as "MM/YY"; '' without both its month and its year.
  *
- * @param {object} card a card, as `passwords.autofill` gives it
+ * @param {ListedCard} card a card, as `passwords.autofill` gives it
  * @returns {string}
  */
 const expiry = (card) =>
@@ -932,7 +1005,7 @@ const expiry = (card) =>
  * An address in a line: its street's first line, city, postal code and country,
  * those it has.
  *
- * @param {object} a an address, as `passwords.autofill` gives it
+ * @param {ListedAddress} a an address, as `passwords.autofill` gives it
  * @returns {string}
  */
 const addressLine = (a) => [a.street.split('\n')[0], a.city, a.postal, a.country].filter(Boolean).join(', ');
@@ -940,7 +1013,7 @@ const addressLine = (a) => [a.street.split('\n')[0], a.city, a.postal, a.country
  * What a card's called: its network, if it's one known (NETWORKS), and its last
  * four digits.
  *
- * @param {object} c a card, as `passwords.autofill` gives it
+ * @param {ListedCard} c a card, as `passwords.autofill` gives it
  * @returns {string}
  */
 const cardTitle = (c) =>
@@ -952,7 +1025,7 @@ const cardTitle = (c) =>
  * Whether any of an address's or a card's fields has what's searched for (in
  * any case); always, when nothing is.
  *
- * @param {object} item an address or a card, as `passwords.autofill` gives it
+ * @param {ListedRecord} item an address or a card, as `passwords.autofill` gives it
  * @returns {boolean}
  */
 function matchesRecord(item) {
@@ -972,7 +1045,8 @@ function matchesRecord(item) {
  */
 function renderAutofill(kind) {
   const card = kind === 'card';
-  const all = card ? autofill.cards : autofill.addresses;
+  // (Either list, its rows read alike: ListedRecord.)
+  const all = /** @type {ListedRecord[]} */ (card ? autofill.cards : autofill.addresses);
   const found = all.filter(matchesRecord);
   const title = card
     ? all.length
@@ -982,6 +1056,7 @@ function renderAutofill(kind) {
       ? 'passwords-addresses-title-count'
       : 'passwords-addresses-title';
   $(card ? 'cards-title' : 'addresses-title').textContent = t(title, { count: all.length });
+  /** @type {HTMLElement[]} */
   const parts = [];
   const adding = record?.kind === kind && !record.guid;
   if (adding) parts.push(recordEditor(record, true));
@@ -1004,9 +1079,9 @@ function renderAutofill(kind) {
   }
   const body = $(card ? 'cards-body' : 'addresses-body');
   keepFocus(body, () => body.replaceChildren(...parts));
-  if (scrollTo) {
-    document.querySelector(`[data-guid="${CSS.escape(scrollTo)}"]`)?.scrollIntoView({ block: 'center' });
-    scrollTo = null;
+  if (toShow) {
+    document.querySelector(`[data-guid="${CSS.escape(toShow)}"]`)?.scrollIntoView({ block: 'center' });
+    toShow = null;
   }
 }
 
@@ -1015,7 +1090,7 @@ function renderAutofill(kind) {
  * it opens or closes). Opened, its fields to change (`recordEditor`).
  *
  * @param {string} kind 'address' or 'card'
- * @param {object} item the address or card, as `passwords.autofill` gives it
+ * @param {ListedRecord} item the address or card, as `passwords.autofill` gives it
  * @returns {HTMLElement}
  */
 function recordRow(kind, item) {
@@ -1076,8 +1151,7 @@ function recordRow(kind, item) {
  * Its fields, to change (or, `adding`, fill in), and keeping, cancelling or
  * deleting it.
  *
- * @param {object} draft the one opened or being added (`record`): { kind, guid,
- *   item, fields, problem }
+ * @param {RecordDraft} draft the one opened or being added (`record`)
  * @param {boolean} adding
  * @returns {HTMLElement}
  */
@@ -1135,7 +1209,7 @@ function recordEditor(draft, adding) {
           const label = card ? draft.item.last4 : draft.item.name || '';
           if (await passwords.act(card ? 'remove-card' : 'remove-address', { guid: draft.guid, label })) {
             record = null;
-            status(card ? t('passwords-card-deleted') : t('passwords-address-deleted'));
+            say(card ? t('passwords-card-deleted') : t('passwords-address-deleted'));
           }
         },
         'button danger',
@@ -1156,7 +1230,7 @@ function recordEditor(draft, adding) {
  * The address or card kept as its fields say (a new one, without a `guid`):
  * said so, and closed; or why not, shown in it.
  *
- * @param {object} draft the one opened or being added (`record`)
+ * @param {RecordDraft} draft the one opened or being added (`record`)
  */
 async function saveRecord(draft) {
   const card = draft.kind === 'card';
@@ -1165,7 +1239,7 @@ async function saveRecord(draft) {
     draft.problem = problem;
     return render();
   }
-  status(card ? t('passwords-card-saved') : t('passwords-address-saved'));
+  say(card ? t('passwords-card-saved') : t('passwords-address-saved'));
   record = null;
   refresh();
 }
@@ -1199,7 +1273,7 @@ function renderCheckup() {
  * (or, with none, that there are none), then each of them: what's wrong with
  * it, its site opened to change it there, and its row in the list to edit it.
  *
- * @param {object[]} list the sign-ins it's about
+ * @param {ListedLogin[]} list the sign-ins it's about
  * @param {string} kind 'weak' or 'reused'
  * @param {string} title
  * @param {string} about
@@ -1245,11 +1319,11 @@ function summaryCard(list, kind, title, about) {
 async function goTo(guid) {
   query = '';
   $('search').value = '';
-  scrollTo = guid;
+  toShow = guid;
   openGuid = null;
   if (location.hash) location.hash = '';
   await toggleOpen(guid);
-  scrollTo = guid;
+  toShow = guid;
   renderList();
 }
 
@@ -1263,13 +1337,20 @@ async function goTo(guid) {
  * exporting; and clearing. Which of them there are goes by the vault's state.
  */
 function renderSettings() {
+  /** @type {HTMLElement[]} */
   const cards = [];
   const vault = state?.status ?? 'none';
   const unlocked = vault === 'unlocked';
 
   cards.push(element('h3', 'card-title', t('passwords-settings-saving')));
   const saving = element('div', 'card');
-  // (Switched off by the guard: not back on till it's put right.)
+  /**
+   * Whether a switch can't be flipped: one the guard switched off, which isn't
+   * back on till what's wrong is put right.
+   *
+   * @param {boolean} on whether it's on
+   * @returns {boolean}
+   */
   const held = (on) => Boolean(state?.broken) && !on;
   saving.append(
     row(
@@ -1295,7 +1376,16 @@ function renderSettings() {
       ),
     ),
   );
+  /** @type {Partial<VaultState["autofill"]>} */
   const auto = state?.autofill ?? {};
+  /**
+   * One of the addresses' and cards' settings: its row, with its switch.
+   *
+   * @param {'addressCapture'|'addresses'|'cards'} setting
+   * @param {string} label
+   * @param {string} about
+   * @returns {HTMLElement}
+   */
   const autofillToggle = (setting, label, about) =>
     row(
       label,
@@ -1386,7 +1476,7 @@ function renderSettings() {
           async (on, input) => {
             input.disabled = true;
             const problem = await actSaying('windows', on);
-            if (problem) status(problem);
+            if (problem) say(problem);
             refresh();
           },
           !state.hello && !state.ways?.windows,
@@ -1405,7 +1495,7 @@ function renderSettings() {
       buttons.append(
         button(t('passwords-copy'), async () => {
           await passwords.act('copy-secret', recoveryCode);
-          status(t('passwords-copied-recovery'));
+          say(t('passwords-copied-recovery'));
         }),
         button(
           t('passwords-done'),
@@ -1447,7 +1537,7 @@ function renderSettings() {
         t('passwords-settings-primary-about'),
         button(t('passwords-change'), async () => {
           const said = await actSaying('change-password');
-          if (said) status(said);
+          if (said) say(said);
         }),
       ),
     );
@@ -1457,9 +1547,15 @@ function renderSettings() {
   if (vault !== 'unreadable') {
     cards.push(element('h3', 'card-title', t('passwords-settings-files')));
     const files = element('div', 'card');
+    /**
+     * What a button does that asks for `type` and says what came of it.
+     *
+     * @param {string} type as `passwords.act` takes it
+     * @returns {() => Promise<void>}
+     */
     const act = (type) => async () => {
       const said = await actSaying(type);
-      if (said) status(said);
+      if (said) say(said);
     };
     if (vault !== 'none')
       files.append(
@@ -1496,7 +1592,7 @@ function renderSettings() {
           t('passwords-clear'),
           async () => {
             const said = await actSaying('clear');
-            if (said) status(said);
+            if (said) say(said);
           },
           'button danger',
         ),
@@ -1519,6 +1615,7 @@ function renderSettings() {
 function minutesSelect(minutes, label, act) {
   const select = element('select', 'select');
   select.setAttribute('aria-label', label);
+  /** @type {[number, () => string][]} */
   const options = AUTO_LOCK.some(([m]) => m === minutes)
     ? AUTO_LOCK
     : [...AUTO_LOCK, [minutes, () => t('passwords-lock-minutes', { count: minutes })]];
@@ -1555,7 +1652,7 @@ for (const [id, type] of [
 ]) {
   $(id).addEventListener('click', async () => {
     const said = await actSaying(type);
-    if (said) status(said);
+    if (said) say(said);
     refresh();
   });
 }
@@ -1569,8 +1666,8 @@ const narrow = matchMedia('(max-width: 760px)');
  * as tooltips; wide, none.
  */
 function nameIcons() {
-  for (const el of document.querySelectorAll('nav a, #lock')) {
-    const id = el.querySelector('span[data-l10n-id]')?.dataset.l10nId;
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('nav a, #lock'))) {
+    const id = /** @type {HTMLElement|null} */ (el.querySelector('span[data-l10n-id]'))?.dataset.l10nId;
     if (narrow.matches && id) el.title = t(id);
     else el.removeAttribute('title');
   }

@@ -535,7 +535,7 @@ export const part = {
               ? { kind: "private", color: Mosaic.sandboxes.COLORS.private, number: 0 }
               : null;
           if (privately)
-            return {
+            return /** @satisfies {HomePageData} */ ({
               shortcuts: [],
               splits: [],
               inSplit,
@@ -544,8 +544,8 @@ export const part = {
               animated: home.animated(),
               privately,
               tor: box?.tor ? Mosaic.tor.info() : null,
-            };
-          /** @type {Record<string, *>} */
+            });
+          /** @type {HomePageData} */
           const view = { ...(await home.view(inSplit)), privately, tor: null };
           if (!tab.customizeOnOpen) return view;
           tab.customizeOnOpen = false;

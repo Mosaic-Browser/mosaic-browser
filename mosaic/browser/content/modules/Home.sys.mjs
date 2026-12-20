@@ -507,8 +507,7 @@ class HomeImpl {
    * from the page loads as an address typed. Web addresses only; anything
    * else in the list left out.)
    *
-   * @returns {{ id: string, name: string, url: string }[]} the website
-   *   shortcuts, in their order
+   * @returns {HomeShortcut[]} the website shortcuts, in their order
    */
   shortcuts() {
     const kept = this.store.getSetting(SHORTCUTS, []);
@@ -626,9 +625,7 @@ class HomeImpl {
    * saved splits aren't offered (opening one there would nest splits).
    *
    * @param {boolean} inSplit
-   * @returns {Promise<object>} { shortcuts, maxShortcuts, shortcutsLayout,
-   *   splits, inSplit, suggestions, icons, keys, sandboxColors, animated,
-   *   background, frosted, blur }
+   * @returns {Promise<HomeView>}
    */
   async view(inSplit) {
     // Sites (not single pages) visited most, that aren't shortcuts already.

@@ -22,7 +22,7 @@ const homeApi = (() => {
      * tab, none of those: which kind it is (`privately`), and one with Tor's,
      * how Tor's getting on (`tor`).
      *
-     * @returns {Promise<object>}
+     * @returns {Promise<HomePageData>}
      */
     get: () => ipcRenderer.invoke('home:get'),
     /**
@@ -35,7 +35,7 @@ const homeApi = (() => {
     /**
      * In a private tab with Tor: how Tor's getting on ({ status, progress, phase, problem }).
      *
-     * @param {(info: object) => void} callback called each time Tor's state
+     * @param {(info: TorInfo) => void} callback called each time Tor's state
      *   changes
      */
     onTor: (callback) => ipcRenderer.on('home:tor', (_event, info) => callback(info)),
@@ -79,8 +79,7 @@ const homeApi = (() => {
      * given) the pages in each pane and whether its bar is pinned. Its layout
      * stays as it was.
      *
-     * @param {{ id: string, name: string, panes?: object[] }} split each pane {
-     *   tabs, active, sticky }
+     * @param {{ id: string, name: string, panes?: SessionPane[] }} split
      */
     updateSplit: (split) => send('split-update', split),
     /**
@@ -92,14 +91,14 @@ const homeApi = (() => {
     /**
      * Undoing a removal: the item as it was, and where.
      *
-     * @param {{ id: string, name: string, url: string }} shortcut
+     * @param {HomeShortcut} shortcut
      * @param {number} index its place in the list
      */
     restoreShortcut: (shortcut, index) => send('shortcut-restore', shortcut, Number(index)),
     /**
      * Undoing a saved split's removal: `split` as it was, back at `index`.
      *
-     * @param {object} split a saved split, as `get` gave it
+     * @param {SavedSplit} split a saved split, as `get` gave it
      * @param {number} index its place in the list
      */
     restoreSplit: (split, index) => send('split-restore', split, Number(index)),

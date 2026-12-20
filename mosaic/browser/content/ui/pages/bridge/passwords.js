@@ -18,7 +18,7 @@ const passwordsApi = (() => {
      * itself, whether sign-ins are offered for keeping and filled in, and the
      * sites they're never offered for.
      *
-     * @returns {Promise<object>}
+     * @returns {Promise<VaultState>}
      */
     state: () => ipcRenderer.invoke('passwords:state'),
     /**
@@ -26,14 +26,14 @@ const passwordsApi = (() => {
      * whether its password is weak or used elsewhere too, and whether it has a
      * two-factor code. None while the vault's locked.
      *
-     * @returns {Promise<object[]>}
+     * @returns {Promise<ListedLogin[]>}
      */
     list: () => ipcRenderer.invoke('passwords:list'),
     /**
      * The addresses and payment cards kept (of a card's number, its last four
      * digits only). None while the vault's locked.
      *
-     * @returns {Promise<{ addresses: object[], cards: object[] }>}
+     * @returns {Promise<ListedAutofill>}
      */
     autofill: () => ipcRenderer.invoke('passwords:autofill'),
     /**
