@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page (modules/Settings.sys.mjs keeps them): one section at a
@@ -12,20 +13,20 @@
  * one using what those before it define as it loads (and any of them once the
  * page has): base.js, values.js, accent.js, controls.js, dns.js, durations.js,
  * changing.js, clear-data.js, panels.js, adblock.js, tracking.js,
- * spellcheck.js, sites.js, updates.js, changelog.js, shortcuts.js, sections.js,
- * search.js, and start.js, which starts the page.
+ * spellcheck.js, sites.js, gaming.js, updates.js, changelog.js, shortcuts.js,
+ * sections.js, search.js, and start.js, which starts the page.
  *
  * Here, what they all share: an element found by its id, one made, a chevron
  * drawn; the sections, the times, and the state as last told.
  */
 
 /**
- * The element with this id.
+ * The element with this id: what the page's HTML says it is (a button, a text
+ * field...).
  *
- * @param {string} id
- * @returns {HTMLElement|null}
+ * @type {ElementById}
  */
-const $ = (id) => document.getElementById(id);
+const $ = (id) => /** @type {*} */ (document.getElementById(id));
 
 const SECTIONS = [
   'general',
@@ -44,12 +45,16 @@ const SECTIONS = [
 ];
 const BLUR_EVERY = 80; // ms: the new tab page follows the slider this often
 const DAY = 24 * 60 * 60 * 1000;
+/** @type {Record<string, number>} */
 const SINCE = { hour: 60 * 60 * 1000, day: DAY, week: 7 * DAY, month: 28 * DAY };
+/** @type {Record<string, number>} */
 const UNIT_MS = { seconds: 1000, minutes: 60 * 1000, hours: 60 * 60 * 1000, days: DAY }; // (as core/rest-times.js has them; and days)
 // Times kept within more than their number field says, in ms (as
 // Shields.sys.mjs has them): one past is shown as the nearest that can be.
+/** @type {Record<string, number[]>} */
 const DURATION_LIMITS = { adblockUpdateEvery: [5 * UNIT_MS.minutes, 30 * DAY] };
 
+/** @type {SettingsState|null} */
 let state = null;
 let route = { section: 'general', sub: '' };
 let query = '';
@@ -57,10 +62,11 @@ let query = '';
 /**
  * A new `tag` element, with its class and its text if they're given.
  *
- * @param {string} tag
+ * @template {keyof HTMLElementTagNameMap} Tag
+ * @param {Tag} tag
  * @param {string} [className='']
  * @param {string} [text='']
- * @returns {HTMLElement}
+ * @returns {HTMLElementTagNameMap[Tag]} a button for 'button', and so on
  */
 function el(tag, className = '', text = '') {
   const node = document.createElement(tag);

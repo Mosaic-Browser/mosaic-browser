@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: secure DNS (Privacy). The providers by what they block,
@@ -54,7 +55,7 @@ function renderDns() {
  * A secure DNS provider's row: its name, what it blocks, then where it's at (its
  * plain address, or the name it's asked by) and its country.
  *
- * @param {object} provider one of DnsProviders.sys.mjs's
+ * @param {DnsProvider} provider one of DnsProviders.sys.mjs's
  * @param {boolean} isDefault
  * @returns {HTMLElement}
  */
@@ -148,7 +149,7 @@ function dnsChecks(id, name) {
  * @param {string} check.text the button's
  * @param {string} check.label the button's, for a screen reader
  * @param {string} check.about its tooltip
- * @param {Function} check.say what's said of what came back, and whether it's bad
+ * @param {(result: *) => [string, boolean]} check.say what's said of what came back, and whether it's bad
  * @returns {HTMLElement[]}
  */
 function dnsCheck(id, { act, text, label, about, say }) {
@@ -164,7 +165,7 @@ function dnsCheck(id, { act, text, label, about, say }) {
     found.classList.remove('bad');
     found.textContent = '…';
     const address = id === 'custom' ? $('dns-own-address').value : '';
-    const result = await settings.act(act, { id, address }).catch(() => null);
+    const result = await settings.act(act, { id, address }).catch(/** @returns {null} */ () => null);
     button.disabled = false;
     if (id === 'custom' && address !== $('dns-own-address').value) {
       found.textContent = '';
@@ -189,7 +190,7 @@ function dnsCheck(id, { act, text, label, about, say }) {
 $('dns-own-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const input = $('dns-own-address');
-  const result = await settings.act('dns-own', { address: input.value }).catch(() => null);
+  const result = await settings.act('dns-own', { address: input.value }).catch(/** @returns {null} */ () => null);
   markInvalid(input, !result?.ok);
   $('dns-own-note').textContent = result?.ok ? '' : t('settings-dns-own-wrong');
   if (!result?.ok) return input.focus();

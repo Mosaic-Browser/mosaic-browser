@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: clear browsing data (Privacy). What to clear, since when,
@@ -9,7 +10,7 @@
  *
  * @returns {HTMLInputElement[]}
  */
-const clearBoxes = () => [...document.querySelectorAll('[data-clear]')];
+const clearBoxes = () => [.../** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('[data-clear]'))];
 /** Clear is usable only while something's ticked to clear. */
 function clearReady() {
   $('clear-now').disabled = !clearBoxes().some((b) => b.checked);

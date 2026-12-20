@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: custom panels (modules/Panels.sys.mjs). The list, the
@@ -94,12 +95,14 @@ function importRow() {
 
 // The editor: one panel's name, icon, how it runs and code, as it was
 // opened (panelShown), changed here till it's saved.
-const codeAreas = ['html', 'css', 'js'].map((code) => $(`panel-${code}`));
+const codeAreas = ['html', 'css', 'js'].map((code) => /** @type {HTMLTextAreaElement} */ ($(`panel-${code}`)));
 const codeEditors = new Map(); // 'html', 'css' or 'js' -> { view, host, extensions }, once made (makeCodeEditors)
+/** @type {string|null} */
 let panelShown = null; // its id
 let panelChanged = false;
 let panelNoteAfterOpening = ''; // (what to say once it's open: it was just imported)
-let deleteArmed = null; // { id, timer }: Delete pressed once for panel `id`: pressed again in a moment, it deletes
+/** @type {{ id: string, timer: number }|null} */
+let deleteArmed = null; // Delete pressed once for panel `id`: pressed again in a moment, it deletes
 $('panel-heading').textContent = t('settings-panel-heading');
 $('panel-delete').textContent = t('settings-panel-delete');
 
@@ -130,7 +133,7 @@ async function openPanelEditor(id) {
   panelChanged = false;
   $('panel-note').textContent = panelNoteAfterOpening;
   panelNoteAfterOpening = '';
-  const panel = await settings.act('panel-get', { id }).catch(() => null);
+  const panel = await settings.act('panel-get', { id }).catch(/** @returns {null} */ () => null);
   if (panelShown !== id) return;
   if (!panel) {
     $('panel-heading').textContent = t('settings-panel-not-found');
@@ -168,7 +171,7 @@ function showRuns(keepRunning) {
  * @param {string} code 'html', 'css' or 'js'
  */
 function showCode(code) {
-  for (const tab of document.querySelectorAll('.code-tabs button'))
+  for (const tab of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.code-tabs button')))
     tab.setAttribute('aria-selected', String(tab.dataset.code === code));
   for (const area of codeAreas) area.hidden = codeEditors.size > 0 || area.dataset.code !== code;
   for (const [kind, { view, host }] of codeEditors) {
@@ -185,7 +188,7 @@ function showCode(code) {
  * @param {string} text
  */
 function setCode(code, text) {
-  $(`panel-${code}`).value = text;
+  /** @type {HTMLTextAreaElement} */ ($(`panel-${code}`)).value = text;
   const editor = codeEditors.get(code);
   if (editor) editor.view.setState(CodeMirror.EditorState.create({ doc: text, extensions: editor.extensions }));
 }
@@ -250,6 +253,7 @@ function makeCodeEditors() {
       borderRadius: '6px',
     },
   });
+  /** @type {Record<string, () => *>} */
   const languages = { html: () => CM.html(), css: () => CM.css(), js: () => CM.javascript() };
   for (const area of codeAreas) {
     const code = area.dataset.code;
@@ -261,7 +265,7 @@ function makeCodeEditors() {
       theme,
       CM.placeholder(area.placeholder),
       CM.EditorView.contentAttributes.of({ 'aria-label': area.getAttribute('aria-label') }),
-      CM.EditorView.updateListener.of((update) => {
+      CM.EditorView.updateListener.of((/** @type {*} */ update) => {
         if (!update.docChanged) return;
         area.value = update.state.doc.toString();
         area.dispatchEvent(new Event('input'));
@@ -303,7 +307,9 @@ async function savePanel() {
       id: panelShown,
       title: $('panel-name').value,
       icon: $('panel-icon').value,
-      keepRunning: $('panel-runs').querySelector('[aria-checked="true"]')?.dataset.value === 'running',
+      keepRunning:
+        /** @type {HTMLElement|null} */ ($('panel-runs').querySelector('[aria-checked="true"]'))?.dataset.value ===
+        'running',
       pageAccess: $('panel-access').checked,
       html: $('panel-html').value,
       css: $('panel-css').value,
@@ -321,7 +327,7 @@ async function savePanel() {
   return true;
 }
 
-for (const tab of document.querySelectorAll('.code-tabs button'))
+for (const tab of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.code-tabs button')))
   tab.addEventListener('click', () => showCode(tab.dataset.code));
 for (const input of [$('panel-name'), $('panel-icon'), ...codeAreas]) input.addEventListener('input', changedPanel);
 $('panel-access').addEventListener('change', changedPanel);

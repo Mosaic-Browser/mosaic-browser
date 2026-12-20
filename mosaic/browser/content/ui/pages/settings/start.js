@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page, started, once every script before this one has loaded:

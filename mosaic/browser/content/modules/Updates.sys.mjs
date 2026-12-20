@@ -467,8 +467,7 @@ export const Updates = {
    *
    * @param {object} [options={}]
    * @param {boolean} [options.fresh=false]
-   * @returns {Promise<Array<{ version: string, date: number|null, page: string,
-   *   notes: string, current: boolean }>>}
+   * @returns {Promise<ChangelogRelease[]>}
    */
   async changelog({ fresh = false } = {}) {
     const kept = this.changelogKept;

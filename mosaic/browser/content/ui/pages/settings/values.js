@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: each setting's value in the state, by the name its control
@@ -7,6 +8,8 @@
 /**
  * Each setting's value in the state (as `settings.get()` gives it), by the name
  * its control has (data-setting): what the control shows.
+ *
+ * @type {Record<string, (s: SettingsState) => *>}
  */
 const VALUES = {
   theme: (s) => s.general.theme,

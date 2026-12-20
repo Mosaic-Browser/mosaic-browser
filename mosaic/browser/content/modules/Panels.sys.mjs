@@ -573,8 +573,7 @@ export const Panels = {
   /**
    * For Settings: each panel. (The ready-made ones to start from: TEMPLATES.)
    *
-   * @returns {object[]} each { id, title, icon, keepRunning, shown, pageAccess
-   *   }
+   * @returns {ListedPanel[]}
    */
   list() {
     return lazy.Sidebar.allPanels().map(({ id, title, icon, sleep, shown, pageAccess }) => ({

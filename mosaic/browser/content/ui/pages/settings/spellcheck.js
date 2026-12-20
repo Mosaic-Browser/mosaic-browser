@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: spell check's languages (Languages). Those there are,
@@ -57,12 +58,14 @@ function renderLanguages() {
  * @param {() => void} draw
  */
 function keepingFocus(box, draw) {
-  const had = box.contains(document.activeElement) ? document.activeElement.dataset?.key : null;
+  const had = box.contains(document.activeElement)
+    ? /** @type {HTMLElement} */ (document.activeElement).dataset?.key
+    : null;
   draw();
   if (!had) return;
-  (
+  /** @type {HTMLElement|null} */ (
     box.querySelector(`[data-key="${CSS.escape(had)}"]:not(:disabled)`) ??
-    box.querySelector('[data-key]:not(:disabled)')
+      box.querySelector('[data-key]:not(:disabled)')
   )?.focus();
 }
 
@@ -70,6 +73,7 @@ function keepingFocus(box, draw) {
 // each added (downloaded) from its button. While the list's coming, or
 // once it couldn't be had, that's said whatever's typed; and "Add
 // languages…" is back, to try again.
+/** @type {OfferedDictionary[]|null} */
 let offered = null;
 let offeredProblem = ''; // (why Mozilla's list couldn't be had)
 $('spell-add').addEventListener('click', async () => {

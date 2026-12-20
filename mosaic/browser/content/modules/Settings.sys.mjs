@@ -626,9 +626,9 @@ export const Settings = {
   /**
    * Everything the settings page shows, read afresh from where each is kept.
    *
-   * @returns {Promise<object>} by section: general, tabs, privacy, sidebar,
-   *   gaming, shortcuts, keyNames, sites, languages, adblock, tracking,
-   *   panels, downloads, newtab, about
+   * @returns {Promise<SettingsState>} by section: general, tabs, privacy,
+   *   sidebar, gaming, shortcuts, keyNames, sites, languages, adblock,
+   *   tracking, panels, downloads, newtab, about
    */
   async state() {
     const s = store();

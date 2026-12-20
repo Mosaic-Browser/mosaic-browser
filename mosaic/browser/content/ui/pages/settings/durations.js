@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The settings page: a time kept in milliseconds, shown and changed as a number
@@ -30,8 +31,10 @@ function unitsFor(control, count) {
     option.setAttribute('data-l10n-args', JSON.stringify({ count }));
 }
 document.addEventListener('input', (event) => {
-  const control = event.target.closest('.duration[data-setting]');
-  if (control) unitsFor(control, Number(event.target.value));
+  const control = /** @type {HTMLElement|null} */ (
+    /** @type {Element} */ (event.target).closest('.duration[data-setting]')
+  );
+  if (control) unitsFor(control, Number(/** @type {HTMLInputElement} */ (event.target).value));
 });
 
 /**
