@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A tab's media controls, as the media list under the media button (ui/menu.js)
@@ -17,7 +18,14 @@
  */
 const MediaRows = (() => {
   const SEEK = 10; // s: how far back and forward go (keep in sync with Media.sys.mjs, and the 10 in their icons)
+  /**
+   * An icon, as HTML: an svg of `paths`.
+   *
+   * @param {string} paths what's inside the svg (one of GLYPHS)
+   * @returns {string}
+   */
   const svg = (paths) => `<svg viewBox="0 0 16 16" aria-hidden="true">${paths}</svg>`;
+  /** @type {Record<string, string>} */
   const GLYPHS = {
     previous: '<path d="M4 3.5v9"/><path d="M12.5 3.5 6.5 8l6 4.5z"/>',
     next: '<path d="M12 3.5v9"/><path d="M3.5 3.5 9.5 8l-6 4.5z"/>',
@@ -37,7 +45,7 @@ const MediaRows = (() => {
    * The line under what's playing: who (its artist), the site, and the window,
    * if it's another.
    *
-   * @param {object} s a tab's media, as the window lists it
+   * @param {MediaRow} s a tab's media, as the window lists it
    * @returns {string}
    */
   const detailOf = (s) => [s.artist, s.site, s.elsewhere ? t('shell-media-elsewhere') : ''].filter(Boolean).join(' · ');
@@ -64,10 +72,7 @@ const MediaRows = (() => {
   /**
    * A new row for a tab's media, drawn as `s` has it.
    *
-   * @param {object} s { key, title, artist, site, artwork, icon, state
-   *   ('playing', 'paused', or 'none': sound with no player to control: a call,
-   *   a game), keys: { previous, next, back, forward }, volume, muted,
-   *   elsewhere }
+   * @param {MediaRow} s
    * @param {(action: string, value?: number) => void} send what was done:
    *   'show', 'play', 'pause', 'previous', 'next', 'back', 'forward' (SEEK
    *   seconds), 'mute', or 'volume' with its level (0 to 1)
@@ -121,16 +126,16 @@ const MediaRows = (() => {
    * the keyboard or is being dragged, unless it's elsewhere now).
    *
    * @param {HTMLElement} row as make made it
-   * @param {object} s as make takes it
+   * @param {MediaRow} s as make takes it
    */
   function update(row, s) {
-    const main = row.querySelector('.media-main');
+    const main = /** @type {HTMLElement} */ (row.querySelector('.media-main'));
     row.classList.toggle('playing', s.state === 'playing');
     row.classList.toggle('no-player', s.state === 'none');
     main.querySelector('.title').textContent = s.title;
     main.querySelector('.detail').textContent = detailOf(s);
     main.title = t('shell-media-show');
-    const art = main.querySelector('.art');
+    const art = /** @type {HTMLElement} */ (main.querySelector('.art'));
     const picture = s.artwork || s.icon || '';
     if (art.dataset.src !== picture) {
       art.dataset.src = picture;
@@ -148,15 +153,23 @@ const MediaRows = (() => {
         art.replaceChildren(img);
       } else art.innerHTML = svg(GLYPHS.note);
     }
+    /** @type {Partial<MediaRow["keys"]>} */
     const keys = s.keys ?? {};
+    /**
+     * A button named by `id`'s text: its tooltip, and what a screen reader says.
+     *
+     * @param {HTMLElement} el
+     * @param {string} id a message's (shell.ftl)
+     * @param {Record<string, *>} [args]
+     */
     const label = (el, id, args) => {
       el.title = t(id, args);
       el.setAttribute('aria-label', el.title);
     };
-    const previous = row.querySelector('.previous');
-    const next = row.querySelector('.next');
-    const back = row.querySelector('.back');
-    const forward = row.querySelector('.forward');
+    const previous = /** @type {HTMLElement} */ (row.querySelector('.previous'));
+    const next = /** @type {HTMLElement} */ (row.querySelector('.next'));
+    const back = /** @type {HTMLElement} */ (row.querySelector('.back'));
+    const forward = /** @type {HTMLElement} */ (row.querySelector('.forward'));
     previous.hidden = !keys.previous;
     next.hidden = !keys.next;
     back.hidden = !keys.back || s.state === 'none';
@@ -165,7 +178,7 @@ const MediaRows = (() => {
     label(next, 'shell-media-next');
     label(back, 'shell-media-back', { seconds: SEEK });
     label(forward, 'shell-media-forward', { seconds: SEEK });
-    const toggle = row.querySelector('.toggle');
+    const toggle = /** @type {HTMLElement} */ (row.querySelector('.toggle'));
     toggle.hidden = s.state === 'none';
     const playing = s.state === 'playing';
     const action = playing ? 'pause' : 'play';
@@ -192,7 +205,7 @@ const MediaRows = (() => {
     row.classList.toggle('muted', muted);
     row.querySelector('input').style.setProperty('--fill', `${level}%`);
     row.querySelector('.level').textContent = t('shell-percent', { value: level });
-    const mute = row.querySelector('.mute');
+    const mute = /** @type {HTMLElement} */ (row.querySelector('.mute'));
     const glyph = muted || level === 0 ? 'muted' : level < 50 ? 'low' : 'high';
     if (mute.dataset.glyph !== glyph) {
       mute.dataset.glyph = glyph;

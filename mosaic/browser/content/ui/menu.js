@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The right-click menus. A tab's (pin, sleep, volume, save split, close)
@@ -6,6 +7,23 @@
  * of its own (an extension's several items, under its name), opening beside
  * it as the pointer rests on it, or with the right arrow key. The main
  * process carries out whatever is chosen.
+ */
+
+/**
+ * An item's button, with its submenu's entries kept on it, if it has one.
+ *
+ * @typedef {HTMLButtonElement & { submenu?: MenuEntry[] }} ItemButton
+ */
+/**
+ * An entry's element, with what it was made from kept on it (as JSON).
+ *
+ * @typedef {HTMLElement & { entry?: string }} EntryElement
+ */
+/**
+ * A submenu's box (or the menu over the others'), with the item it's from kept
+ * on it.
+ *
+ * @typedef {HTMLDivElement & { opener?: HTMLElement|null }} Submenu
  */
 
 const panel = document.getElementById('panel');
@@ -20,6 +38,7 @@ const rtl = () => document.dir === 'rtl'; // laid out right to left (its languag
 const SUBMENU_AFTER = 200; // ms the pointer rests on an item before its submenu opens (or another's closes)
 const CHEVRON = '<path d="m6.25 4 4 4-4 4"/>';
 
+/** @type {Record<string, string>} */
 const ICONS = {
   pin: '<path d="M5.5 2h5l-.6 4.2L12 8.5H4l2.1-2.3z"/><path d="M8 8.5V14"/>',
   unpin: '<path d="M5.5 2h5l-.6 4.2L12 8.5H4l2.1-2.3z"/><path d="M8 8.5V14M2.5 2.5l11 11"/>',
@@ -163,7 +182,9 @@ const svg = (paths, turns = false) =>
 const STOPS =
   '.item:not(:disabled), .volume input, .download .action, .extension .action, .media .control:not([hidden]), .media input';
 
+/** @type {MenuModel|null} */
 let model = null;
+/** @type {{ x: number, y: number, area?: { x: number, y: number, width: number, height: number }|null }|null} */
 let openedAt = null; // the point it was opened at
 
 /**
@@ -222,7 +243,7 @@ window.addEventListener('focus', () => {
 for (const type of ['keydown', 'keypress', 'keyup']) {
   window.addEventListener(
     type,
-    (e) => {
+    (/** @type {KeyboardEvent} */ e) => {
       if ((e.key !== 'Enter' && e.key !== ' ') || !tooSoon()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -262,11 +283,11 @@ menu.onOpen((next, point) => {
     // (One a page can bring up by itself, `unasked`: the keyboard on the
     // question, not on an answer, so keys meant for the page answer nothing.)
     if (model.dialog.unasked) return panel.focus({ focusVisible: false });
-    (
+    /** @type {HTMLElement|null} */ (
       panel.querySelector('.dialog-field input') ??
-      panel.querySelector('.dialog-choice input') ??
-      panel.querySelector('.dialog-pick') ??
-      panel.querySelector('.dialog-button.primary')
+        panel.querySelector('.dialog-choice input') ??
+        panel.querySelector('.dialog-pick') ??
+        panel.querySelector('.dialog-button.primary')
     )?.focus();
     return;
   }
@@ -276,7 +297,7 @@ menu.onOpen((next, point) => {
   // (One a page brought up: the keyboard on the menu, not its first item,
   // so a key meant for the page chooses nothing; down goes to it.)
   if (model.unasked) return panel.focus({ focusVisible: false });
-  panel.querySelector(STOPS)?.focus({ focusVisible: false });
+  /** @type {HTMLElement|null} */ (panel.querySelector(STOPS))?.focus({ focusVisible: false });
 });
 
 // A question for the user ("Leave site?", a page's alert(), signing in to a
@@ -288,6 +309,7 @@ menu.onOpen((next, point) => {
 // Enter. Esc, or a click outside it (not one that `stays`), is the same as not
 // answering. What's filled in, chosen and ticked goes with the answer. `anchored`: placed as a
 // menu is, from `point` (under a page's field), not centred across it.
+/** @type {string|null} */
 let dialogChoice = null; // the one chosen among `choices`, kept as they change
 /**
  * The question in the model (`model.dialog`) drawn in the panel: its title and
@@ -394,8 +416,7 @@ function renderDialog() {
  * row of its own, its avatar and name (and a hint): picking one answers
  * 'pick', it chosen.
  *
- * @param {object[]} picks each { id, label, hint? } with how its avatar looks
- *   ({ initial, color, picture })
+ * @param {DialogModel["pick"]} picks each with how its avatar looks
  * @returns {HTMLElement}
  */
 function pickList(picks) {
@@ -478,18 +499,27 @@ function fileList(files, picked = null) {
  * what's ticked changes.
  */
 function syncFiles() {
-  const inputs = [...panel.querySelectorAll('.dialog-file input')];
+  const inputs = [.../** @type {NodeListOf<HTMLInputElement>} */ (panel.querySelectorAll('.dialog-file input'))];
   if (!inputs.length) return;
   const ticked = inputs.filter((i) => i.checked);
-  const all = panel.querySelector('.dialog-files-head .all');
+  const all = /** @type {HTMLInputElement} */ (panel.querySelector('.dialog-files-head .all'));
   all.checked = ticked.length === inputs.length;
   all.indeterminate = ticked.length > 0 && ticked.length < inputs.length;
+  /**
+   * How much the files of `list` come to.
+   *
+   * @param {HTMLInputElement[]} list their boxes
+   * @returns {number} bytes
+   */
   const size = (list) => list.reduce((sum, i) => sum + Number(i.dataset.size || 0), 0);
   panel.querySelector('.dialog-files-head .total').textContent = t('shell-menu-files-chosen', {
     chosen: DownloadText.size(size(ticked)),
     total: DownloadText.size(size(inputs)),
   });
-  for (const button of panel.querySelectorAll('.dialog-button[data-needs-file]')) button.disabled = !ticked.length;
+  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    panel.querySelectorAll('.dialog-button[data-needs-file]')
+  ))
+    button.disabled = !ticked.length;
 }
 
 // How strong what's typed into `input` is, shown under it as it's typed:
@@ -524,6 +554,7 @@ function strengthMeter(input) {
   input.setAttribute('aria-describedby', said.id);
   meter.append(bars, said);
   let asked = 0;
+  /** @type {number|null} */
   let timer = null;
   input.addEventListener('input', () => {
     clearTimeout(timer);
@@ -535,7 +566,7 @@ function strengthMeter(input) {
     }
     timer = setTimeout(async () => {
       const ask = ++asked;
-      const result = await menu.strength(text).catch(() => null);
+      const result = await menu.strength(text).catch(/** @returns {null} */ () => null);
       if (ask !== asked || !result) return;
       meter.dataset.score = String(result.score);
       const strength = t(STRENGTHS[result.score]);
@@ -556,7 +587,7 @@ function renderChoices() {
   if (!list || !model?.dialog?.choices) return;
   const { choices, empty } = model.dialog;
   if (!choices.some((c) => c.id === dialogChoice)) dialogChoice = null;
-  const focused = document.activeElement?.closest('.dialog-choice')?.dataset.id;
+  const focused = /** @type {HTMLElement|null} */ (document.activeElement?.closest('.dialog-choice'))?.dataset.id;
   list.replaceChildren(
     ...(choices.length
       ? choices.map((c) => {
@@ -592,19 +623,24 @@ function renderChoices() {
           }),
         ]),
   );
-  if (focused) list.querySelector(`[data-id="${CSS.escape(focused)}"] input`)?.focus();
+  if (focused)
+    /** @type {HTMLElement|null} */ (list.querySelector(`[data-id="${CSS.escape(focused)}"] input`))?.focus();
   syncButtons();
 }
 
 /** Buttons that need something chosen wait for it. */
 function syncButtons() {
-  for (const button of panel.querySelectorAll('.dialog-button[data-needs-choice]')) button.disabled = !dialogChoice;
+  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    panel.querySelectorAll('.dialog-button[data-needs-choice]')
+  ))
+    button.disabled = !dialogChoice;
 }
 
 // How a profile looks (window/profiles.mjs: askProfileLook): a colour, its
 // name's first letter on it, or a picture, which is picked from a file
 // (answered as 'picture', then asked again with it); `preview` showing it,
 // with the name as it's typed (`nameInput`).
+/** @type {string|null} */
 let dialogLook = null;
 /**
  * The row a profile's look is chosen in: a swatch for each colour, and one for
@@ -612,8 +648,7 @@ let dialogLook = null;
  * again with it). What's chosen is kept in `dialogLook`, and shown in
  * `preview`, with the first letter of the name as it's typed.
  *
- * @param {object} look { label, chosen, colors, names?, picture?, pictureLabel,
- *   noPicture? }
+ * @param {DialogModel["look"]} look
  * @param {HTMLInputElement|null|undefined} nameInput the field the profile's
  *   name is typed in
  * @param {HTMLElement|null} preview the avatar beside the title; null: none
@@ -630,6 +665,14 @@ function lookRow(look, nameInput, preview) {
   row.className = 'swatches';
   row.setAttribute('role', 'radiogroup');
   row.setAttribute('aria-label', look.label);
+  /**
+   * A swatch added to the row: `id` the look it chooses, `name` what it's
+   * called.
+   *
+   * @param {string} id a colour, or 'picture'
+   * @param {string} name
+   * @returns {HTMLButtonElement}
+   */
   const swatch = (id, name) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -641,8 +684,9 @@ function lookRow(look, nameInput, preview) {
     row.append(button);
     return button;
   };
+  /** The swatches and the preview, as what's chosen now. */
   const sync = () => {
-    for (const s of row.children) {
+    for (const s of /** @type {HTMLCollectionOf<HTMLElement>} */ (row.children)) {
       const on = s.dataset.look === dialogLook;
       s.setAttribute('aria-checked', String(on));
       s.tabIndex = on ? 0 : -1;
@@ -679,7 +723,8 @@ function lookRow(look, nameInput, preview) {
   nameInput?.addEventListener('input', sync);
   box.append(label, row);
   sync();
-  if (![...row.children].some((s) => s.dataset.look === dialogLook)) row.firstElementChild.tabIndex = 0;
+  if (![.../** @type {HTMLCollectionOf<HTMLElement>} */ (row.children)].some((s) => s.dataset.look === dialogLook))
+    /** @type {HTMLElement} */ (row.firstElementChild).tabIndex = 0;
   return box;
 }
 
@@ -691,12 +736,18 @@ function lookRow(look, nameInput, preview) {
  * @param {string} id
  */
 function answer(id) {
-  const button = panel.querySelector(`.dialog-button[data-id="${CSS.escape(id)}"]`);
+  const button = /** @type {HTMLButtonElement|null} */ (
+    panel.querySelector(`.dialog-button[data-id="${CSS.escape(id)}"]`)
+  );
   if (button?.disabled) return;
+  /** @type {Record<string, string>} */
   const fields = {};
-  for (const input of panel.querySelectorAll('.dialog-field input')) fields[input.dataset.id] = input.value;
-  const quiet = Boolean(panel.querySelector('.dialog-check input')?.checked);
-  const files = [...panel.querySelectorAll('.dialog-file input')].filter((i) => i.checked).map((i) => i.dataset.id);
+  for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (panel.querySelectorAll('.dialog-field input')))
+    fields[input.dataset.id] = input.value;
+  const quiet = Boolean(/** @type {HTMLInputElement|null} */ (panel.querySelector('.dialog-check input'))?.checked);
+  const files = [.../** @type {NodeListOf<HTMLInputElement>} */ (panel.querySelectorAll('.dialog-file input'))]
+    .filter((i) => i.checked)
+    .map((i) => i.dataset.id);
   menu.choose(id, JSON.stringify({ quiet, fields, choice: dialogChoice, files, look: dialogLook }));
 }
 
@@ -729,6 +780,7 @@ window.addEventListener('resize', () => {
 // keeping the keyboard where it was. (Not while a button's pressed, until
 // after its click, so the row it's in isn't drawn again under it.)
 let pressed = false;
+/** @type {MenuModel|null} */
 let held = null;
 panel.addEventListener('pointerdown', () => (pressed = true));
 /**
@@ -757,7 +809,7 @@ menu.onUpdate((next) => {
  * was: a question's choices, a tab menu's volume, or a list's items (placed
  * again, as its size may have changed).
  *
- * @param {object} next its model now, as menu.onUpdate gives it
+ * @param {MenuModel} next its model now, as menu.onUpdate gives it
  */
 function update(next) {
   if (next?.dialog && model?.dialog) {
@@ -766,13 +818,15 @@ function update(next) {
   }
   model = next;
   if (!model.items) return updateVolume();
-  const focused = document.activeElement?.dataset?.key;
+  const focused = /** @type {HTMLElement|null} */ (document.activeElement)?.dataset?.key;
   const visible = Boolean(document.activeElement?.matches(':focus-visible'));
   updateItems();
   place(openedAt);
   // (Not from a submenu, or the menu over it, the keyboard still there.)
   if (focused && !panel.contains(document.activeElement) && !document.activeElement?.closest?.('.submenu'))
-    panel.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ focusVisible: visible });
+    /** @type {HTMLElement|null} */ (panel.querySelector(`[data-key="${CSS.escape(focused)}"]`))?.focus({
+      focusVisible: visible,
+    });
 }
 
 /**
@@ -782,7 +836,7 @@ function update(next) {
  * lost to the refresh, nor the keyboard there.
  */
 function updateItems() {
-  const old = [...panel.children];
+  const old = /** @type {EntryElement[]} */ ([...panel.children]);
   const next = model.items.map(entryElement);
   next.forEach((el, i) => {
     const was = old[i];
@@ -820,8 +874,8 @@ const partsOf = (row) => [...row.querySelectorAll('button')].map((b) => `${b.dat
 /**
  * `old` made as `next` is: its attributes, and its text, in place.
  *
- * @param {Element} old
- * @param {Element} next
+ * @param {HTMLElement} old
+ * @param {HTMLElement} next
  */
 function morph(old, next) {
   if (old.isEqualNode(next) || old.localName === 'img') return; // (a picture: as it's loaded, or stood in for)
@@ -839,7 +893,7 @@ function morph(old, next) {
   was.forEach((n, i) => {
     if (n.nodeType !== Node.ELEMENT_NODE) {
       if (n.nodeValue !== now[i].nodeValue) n.nodeValue = now[i].nodeValue;
-    } else morph(n, now[i]);
+    } else morph(/** @type {HTMLElement} */ (n), /** @type {HTMLElement} */ (now[i]));
   });
 }
 
@@ -871,14 +925,14 @@ menu.onClose(() => {
  * @param {string|null} [options.arg=null] sent with `id` when it's chosen
  * @param {string|null} [options.image=null] its address
  * @param {string} [options.imageFallback='search'] one of ICONS' names
- * @param {(object|string)[]|null} [options.submenu=null] entries, as a menu's
- *   items ('-': a separator)
+ * @param {MenuEntry[]|null} [options.submenu=null] entries, as a menu's items
+ *   ('-': a separator)
  * @param {string|null} [options.swatch=null] a tab group's colour, shown as a
  *   dot where the icon would be
  * @param {string|null} [options.guid=null] a bookmark's or a folder's, in the
  *   bookmarks bar's menus: the middle button opens a bookmark in a tab behind,
  *   a right-click opens its own menu
- * @returns {HTMLButtonElement}
+ * @returns {ItemButton}
  */
 function item(
   id,
@@ -898,7 +952,7 @@ function item(
     guid = null,
   } = {},
 ) {
-  const button = document.createElement('button');
+  const button = /** @type {ItemButton} */ (document.createElement('button'));
   button.className = `item${danger ? ' danger' : ''}${strong ? ' strong' : ''}`;
   button.setAttribute('role', checked === null ? 'menuitem' : 'menuitemcheckbox');
   if (checked !== null) button.setAttribute('aria-checked', String(checked));
@@ -918,7 +972,7 @@ function item(
         : '';
   button.innerHTML = `${lead}<span class="label"></span>${tail}`;
   if (image) {
-    const img = button.querySelector('.image');
+    const img = /** @type {HTMLImageElement} */ (button.querySelector('.image'));
     img.addEventListener(
       'error',
       () => {
@@ -1003,6 +1057,7 @@ function volumeRow() {
  */
 function render() {
   const split = Boolean(model.split);
+  /** @type {HTMLElement[]} */
   const parts = [];
   if (model.pinned !== null) {
     parts.push(
@@ -1020,7 +1075,7 @@ function render() {
       item('workspace', t('shell-menu-to-workspace'), 'window', {
         submenu: [
           ...others,
-          ...(others.length ? ['-'] : []),
+          .../** @type {MenuEntry[]} */ (others.length ? ['-'] : []),
           { id: 'to-new-workspace', label: t('shell-menu-new-workspace'), icon: 'new-tab' },
         ],
       }),
@@ -1139,6 +1194,7 @@ function render() {
   if (model.split) parts.push(separator(), item('save-split', t('shell-menu-save-split'), 'save'));
   // ('close' is the menu itself going away: menu.close)
   // Closing several: each only where it would close something (main/window/tabs.js).
+  /** @type {Partial<TabMenuModel["close"]>} */
   const close = model.close ?? {};
   parts.push(
     separator(),
@@ -1166,11 +1222,11 @@ function renderItems() {
  * made from kept on it, so one that hasn't changed is kept as the list is drawn
  * again (updateItems).
  *
- * @param {object|string} entry '-': a separator
- * @returns {HTMLElement}
+ * @param {MenuEntry} entry '-': a separator
+ * @returns {EntryElement}
  */
 function entryElement(entry) {
-  const el = entryElementOf(entry);
+  const el = /** @type {EntryElement} */ (entryElementOf(entry));
   el.entry = JSON.stringify(entry); // (what it was made from: updateItems)
   return el;
 }
@@ -1179,7 +1235,7 @@ function entryElement(entry) {
  * The element for one of a menu's entries: a separator ('-'), a download's or
  * an extension's row, a profile's card or row, or an item.
  *
- * @param {object|string} entry by its `kind`; none: an item ({ id, label, icon,
+ * @param {MenuEntry} entry by its `kind`; none: an item ({ id, label, icon,
  *   ... }: item's options)
  * @returns {HTMLElement}
  */
@@ -1204,8 +1260,7 @@ function entryElementOf(entry) {
  * large, its name, and editing it; the others each a row, its avatar for
  * an icon.
  *
- * @param {object} entry { id, label, hint, arg } with how its avatar looks ({
- *   initial, color, picture })
+ * @param {MenuProfileRow} entry with how its avatar looks
  * @returns {HTMLButtonElement}
  */
 function profileCard(entry) {
@@ -1225,8 +1280,7 @@ function profileCard(entry) {
  * Another profile's row in the profile's menu: its avatar for an icon, and its
  * name.
  *
- * @param {object} entry { id, label, arg } with how its avatar looks ({
- *   initial, color, picture })
+ * @param {MenuProfileRow} entry with how its avatar looks
  * @returns {HTMLButtonElement}
  */
 function profileRow(entry) {
@@ -1239,14 +1293,18 @@ function profileRow(entry) {
 
 // ---- Submenus ----
 
+/** @type {Submenu[]} */
 const submenus = []; // those open, outermost first (the first is at depth 1)
+/** @type {number|null} */
 let restTimer = null;
 // A menu over those open, they staying as they are beneath it (a bookmark's
 // own, right-clicked in a folder's menu on the bookmarks bar; an extension's,
 // in the extensions list): kept with the submenus, after theirs, with its own
 // submenus after it. What's chosen in it goes as 'layer' ({ id, arg }); put
 // away by itself (Esc, a press on the menus beneath), as 'layer-close'.
+/** @type {Submenu|null} */
 let layer = null;
+/** @type {HTMLElement|null} */
 let layerFrom = null; // the item right-clicked for it, lit while it's open
 let eaten = false; // a press on the menus beneath put it away: its click does nothing more
 
@@ -1269,9 +1327,12 @@ menu.onLayer((next, point) => {
   // (Deeper than the item it's from, closed: another folder's, say. The
   // window has this one in place of any before it.)
   const from = layerFrom?.isConnected ? layerFrom : null;
-  closeSubmenus(from ? Number(from.closest('[data-depth]').dataset.depth) + 1 : submenus.length + 1, { quiet: true });
+  closeSubmenus(
+    from ? Number(/** @type {HTMLElement} */ (from.closest('[data-depth]')).dataset.depth) + 1 : submenus.length + 1,
+    { quiet: true },
+  );
   if (layer) closeSubmenus(Number(layer.dataset.depth), { quiet: true });
-  const sub = document.createElement('div');
+  const sub = /** @type {Submenu} */ (document.createElement('div'));
   sub.className = 'submenu layer';
   sub.dataset.depth = String(submenus.length + 1);
   sub.setAttribute('role', 'menu');
@@ -1284,7 +1345,7 @@ menu.onLayer((next, point) => {
   document.body.classList.add('layered');
   sub.style.maxHeight = `${area().height - 2 * EDGE}px`;
   place(point, sub);
-  sub.querySelector(STOPS)?.focus({ focusVisible: false });
+  /** @type {HTMLElement|null} */ (sub.querySelector(STOPS))?.focus({ focusVisible: false });
 });
 
 /**
@@ -1292,19 +1353,19 @@ menu.onLayer((next, point) => {
  * there's no room), its first item level with it; those deeper than its
  * menu closed first.
  *
- * @param {HTMLElement} opener the item it opens from (one with a `submenu`)
+ * @param {ItemButton} opener the item it opens from (one with a `submenu`)
  * @param {object} [options]
  * @param {boolean} [options.focus=false] the keyboard to its first item
  */
 function openSubmenu(opener, { focus = false } = {}) {
   if (opener.disabled || !opener.submenu || !opener.closest('[data-depth]')) return;
-  const depth = Number(opener.closest('[data-depth]').dataset.depth);
+  const depth = Number(/** @type {HTMLElement} */ (opener.closest('[data-depth]')).dataset.depth);
   if (opener.getAttribute('aria-expanded') === 'true') {
-    if (focus) submenus[depth]?.querySelector('.item:not(:disabled)')?.focus();
+    if (focus) /** @type {HTMLElement|null} */ (submenus[depth]?.querySelector('.item:not(:disabled)'))?.focus();
     return;
   }
   closeSubmenus(depth + 1);
-  const sub = document.createElement('div');
+  const sub = /** @type {Submenu} */ (document.createElement('div'));
   sub.className = `submenu${opener.closest('.layer, .of-layer') ? ' of-layer' : ''}`;
   sub.dataset.depth = String(depth + 1);
   sub.setAttribute('role', 'menu');
@@ -1328,7 +1389,8 @@ function openSubmenu(opener, { focus = false } = {}) {
   const y = Math.max(b.top, Math.min(at.top - 6, b.bottom - height)); // (its padding and border: its first item level with the opener)
   sub.style.left = `${x}px`;
   sub.style.top = `${y}px`;
-  if (focus) sub.querySelector('.item:not(:disabled)')?.focus({ focusVisible: false });
+  if (focus)
+    /** @type {HTMLElement|null} */ (sub.querySelector('.item:not(:disabled)'))?.focus({ focusVisible: false });
 }
 
 /**
@@ -1357,8 +1419,8 @@ function closeSubmenus(depth = 1, { quiet = false } = {}) {
 // with one open, that closes. (After a moment, so passing over on the way to
 // a submenu doesn't change it.) Not in those beneath the menu over them.
 document.addEventListener('mouseover', (e) => {
-  const button = e.target.closest?.('.item');
-  const level = e.target.closest?.('[data-depth]');
+  const button = /** @type {ItemButton|null} */ (/** @type {Element} */ (e.target).closest?.('.item'));
+  const level = /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest?.('[data-depth]'));
   if (!button || !level) return;
   if (layer && Number(level.dataset.depth) < Number(layer.dataset.depth)) return;
   clearTimeout(restTimer);
@@ -1372,8 +1434,8 @@ document.addEventListener('mouseover', (e) => {
  * coming), opening it once it's here; and buttons for what else can be done.
  * A file that could harm the computer says so, and is kept or deleted.
  *
- * @param {object} d a download, as the downloads list has it ({ id, name,
- *   state, icon, dangerous, progress, torrent, ... })
+ * @param {MenuDownloadRow} d a download, as the downloads list has it ({ id,
+ *   name, state, icon, dangerous, progress, torrent, ... })
  * @returns {HTMLElement}
  */
 function downloadRow(d) {
@@ -1390,14 +1452,15 @@ function downloadRow(d) {
       ? '<img class="file-icon" alt="" draggable="false">'
       : svg(ICONS.file);
   main.innerHTML = `${icon}<span class="text"><span class="name"></span><span class="detail"></span></span>`;
-  if (d.icon && !d.dangerous) main.querySelector('.file-icon').src = d.icon;
+  if (d.icon && !d.dangerous) /** @type {HTMLImageElement} */ (main.querySelector('.file-icon')).src = d.icon;
   main.querySelector('.name').textContent = d.name;
   main.querySelector('.detail').textContent = downloadDetail(d);
   if (d.state === 'progressing') {
     const bar = document.createElement('span');
     bar.className = `bar${d.progress === null ? ' unknown' : ''}`;
     bar.append(document.createElement('span'));
-    if (d.progress !== null) bar.firstChild.style.width = `${Math.round(d.progress * 100)}%`;
+    if (d.progress !== null)
+      /** @type {HTMLElement} */ (bar.firstChild).style.width = `${Math.round(d.progress * 100)}%`;
     main.querySelector('.text').append(bar);
   }
   if (opens) {
@@ -1407,6 +1470,17 @@ function downloadRow(d) {
 
   const actions = document.createElement('div');
   actions.className = 'actions';
+  /**
+   * A button added to its row: `type` what's told to the window when it's
+   * pressed, `label` what it says (or, with an icon, its tooltip).
+   *
+   * @param {string} type
+   * @param {string} label
+   * @param {object} [options]
+   * @param {string|null} [options.icon=null] one of ICONS' names; none: its
+   *   label, as text
+   * @param {boolean} [options.risky=false] one to think twice about
+   */
   const action = (type, label, { icon = null, risky = false } = {}) => {
     const button = document.createElement('button');
     button.className = `action${icon ? '' : ' text'}${risky ? ' risky' : ''}`;
@@ -1473,8 +1547,7 @@ const GENERIC_EXTENSION = 'chrome://mozapps/skin/extensions/extensionGeneric.svg
  * the address bar, each lit while it's there (a click pins it there, or back
  * off). A right-click: its own menu.
  *
- * @param {object} e { id, name, icon, iconDark, enabled, hasButton, keptOut,
- *   place }
+ * @param {MenuExtensionRow} e
  * @returns {HTMLElement}
  */
 function extensionRow(e) {
@@ -1484,7 +1557,7 @@ function extensionRow(e) {
   main.className = 'item extension-main';
   main.dataset.key = `run:${e.id}`;
   main.innerHTML = '<img class="ext-icon" alt="" draggable="false"><span class="label"></span>';
-  const img = main.querySelector('.ext-icon');
+  const img = /** @type {HTMLImageElement} */ (main.querySelector('.ext-icon'));
   img.addEventListener('error', () => (img.src = GENERIC_EXTENSION), { once: true });
   img.src = (matchMedia('(prefers-color-scheme: dark)').matches ? e.iconDark : e.icon) || GENERIC_EXTENSION;
   main.querySelector('.label').textContent = e.name;
@@ -1502,6 +1575,15 @@ function extensionRow(e) {
   main.addEventListener('click', () => menu.choose('run', e.id));
   const actions = document.createElement('div');
   actions.className = 'actions';
+  /**
+   * A button added to its row that pins it somewhere, lit while it's there.
+   *
+   * @param {string} type what's told to the window when it's pressed
+   * @param {string} label what pinning it there is called
+   * @param {string} unpin what taking it back off is called
+   * @param {string} icon one of ICONS' names
+   * @param {boolean} on whether it's pinned there
+   */
   const pin = (type, label, unpin, icon, on) => {
     const button = document.createElement('button');
     button.className = `action${on ? ' on' : ''}`;
@@ -1543,15 +1625,17 @@ function extensionRow(e) {
  * The line under a download in the downloads menu: how far it's got, or
  * what happened to it.
  *
- * @param {object} d a download, as the downloads list has it
+ * @param {MenuDownloadRow} d a download, as the downloads list has it
  * @returns {string}
  */
 function downloadDetail(d) {
   if (d.torrent) return DownloadText.torrent(d);
   if (d.dangerous)
     return t(
-      { insecure: 'shell-menu-download-insecure', flagged: 'shell-menu-download-flagged' }[d.risk] ??
-        'shell-menu-download-harmful',
+      /** @type {Record<string, string>} */ ({
+        insecure: 'shell-menu-download-insecure',
+        flagged: 'shell-menu-download-flagged',
+      })[d.risk] ?? 'shell-menu-download-harmful',
     );
   switch (d.state) {
     case 'progressing': {
@@ -1582,7 +1666,7 @@ function downloadDetail(d) {
  * its speaker. Nothing in a menu without one.
  */
 function updateVolume() {
-  const row = panel.querySelector('.volume');
+  const row = /** @type {HTMLElement|null} */ (panel.querySelector('.volume'));
   if (!row || !model) return;
   const level = Math.round(model.volume * 100);
   const slider = row.querySelector('input');
@@ -1637,12 +1721,16 @@ function place(point, el = panel) {
 // press going no further, as in Firefox's.)
 document.addEventListener('mousedown', (e) => {
   eaten = false;
-  if (layer && e.target.closest?.('#panel, .submenu') && !e.target.closest('.layer, .of-layer')) {
+  if (
+    layer &&
+    /** @type {Element} */ (e.target).closest?.('#panel, .submenu') &&
+    !(/** @type {Element} */ (e.target).closest('.layer, .of-layer'))
+  ) {
     e.preventDefault();
     eaten = true;
     return closeSubmenus(Number(layer.dataset.depth));
   }
-  if (e.target.closest?.('#panel, .submenu')) return;
+  if (/** @type {Element} */ (e.target).closest?.('#panel, .submenu')) return;
   if (model?.dialog?.stays) e.preventDefault();
   menu.close({ x: e.clientX, y: e.clientY, button: e.button });
 });
@@ -1676,7 +1764,7 @@ document.addEventListener('keydown', (e) => {
   // or right in a right-to-left language), back to the item it's from; the
   // other arrow, on one with a submenu, into it. In the menu over the others,
   // Esc alone puts it away, back to the item right-clicked.)
-  const level = document.activeElement?.closest?.('[data-depth]') ?? panel;
+  const level = /** @type {Submenu} */ (document.activeElement?.closest?.('[data-depth]') ?? panel);
   const depth = Number(level.dataset.depth);
   const [back, into] = rtl() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
   if ((e.key === 'Escape' || (e.key === back && level !== layer)) && depth > 0) {
@@ -1686,9 +1774,9 @@ document.addEventListener('keydown', (e) => {
     opener?.focus();
     return undefined;
   }
-  if (e.key === into && document.activeElement?.submenu) {
+  if (e.key === into && /** @type {ItemButton|null} */ (document.activeElement)?.submenu) {
     e.preventDefault();
-    return openSubmenu(document.activeElement, { focus: true });
+    return openSubmenu(/** @type {ItemButton} */ (document.activeElement), { focus: true });
   }
   if (e.key === 'Escape') return menu.close();
   // Enter in a question answers it with its first (primary) answer, from
@@ -1699,46 +1787,54 @@ document.addEventListener('keydown', (e) => {
     model?.dialog &&
     e.key === 'Enter' &&
     !model.dialog.unasked &&
-    !e.target.closest('.dialog-button, .dialog-pick, .swatch')
+    !(/** @type {Element} */ (e.target).closest('.dialog-button, .dialog-pick, .swatch'))
   ) {
     e.preventDefault();
-    const primary = panel.querySelector('.dialog-button.primary');
+    const primary = /** @type {HTMLElement|null} */ (panel.querySelector('.dialog-button.primary'));
     if (primary) answer(primary.dataset.id);
     return;
   }
   // A profile's colours: left and right choose the one beside. (The
   // picture before there is one: only gone to, for Enter or Space to pick
   // one from a file.)
-  if (model?.dialog && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest('.swatch')) {
+  if (
+    model?.dialog &&
+    (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+    /** @type {Element} */ (e.target).closest('.swatch')
+  ) {
     e.preventDefault();
-    const swatches = [...panel.querySelectorAll('.swatch')];
-    const at = swatches.indexOf(document.activeElement);
+    const swatches = [.../** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('.swatch'))];
+    const at = swatches.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     const next = swatches[(at + (e.key === into ? 1 : -1) + swatches.length) % swatches.length];
     next?.focus();
     if (next && (next.dataset.look !== 'picture' || next.querySelector('img'))) next.click();
     return;
   }
   // A question's answers, side by side: left and right move between them.
-  if (model?.dialog && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest('.dialog-button')) {
+  if (
+    model?.dialog &&
+    (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+    /** @type {Element} */ (e.target).closest('.dialog-button')
+  ) {
     e.preventDefault();
-    const buttons = [...panel.querySelectorAll('.dialog-button')];
-    const at = buttons.indexOf(document.activeElement);
+    const buttons = [.../** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('.dialog-button'))];
+    const at = buttons.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     buttons[(at + (e.key === into ? 1 : -1) + buttons.length) % buttons.length]?.focus();
     return;
   }
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   // (Profiles to pick one of: up and down move between them.)
-  if (model?.dialog && e.target.closest('.dialog-pick')) {
+  if (model?.dialog && /** @type {Element} */ (e.target).closest('.dialog-pick')) {
     e.preventDefault();
-    const picks = [...panel.querySelectorAll('.dialog-pick')];
-    const at = picks.indexOf(document.activeElement);
+    const picks = [.../** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('.dialog-pick'))];
+    const at = picks.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     picks[(at + (e.key === 'ArrowDown' ? 1 : -1) + picks.length) % picks.length]?.focus();
     return;
   }
   if (model?.dialog) return; // (a question's fields and choices move as they do)
   e.preventDefault();
-  const stops = [...level.querySelectorAll(STOPS)];
-  const at = stops.indexOf(document.activeElement);
+  const stops = [.../** @type {NodeListOf<HTMLElement>} */ (level.querySelectorAll(STOPS))];
+  const at = stops.indexOf(/** @type {HTMLElement} */ (document.activeElement));
   const next = stops[(at + (e.key === 'ArrowDown' ? 1 : -1) + stops.length) % stops.length];
   next?.focus();
 });

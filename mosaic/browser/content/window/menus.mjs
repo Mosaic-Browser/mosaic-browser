@@ -203,7 +203,7 @@ export const part = {
    * (`focus`: false for one that's to leave the keyboard where it is.)
    *
    * @param {OpenMenu|AskMenu} menu kept as this.menu while it's open
-   * @param {object} model
+   * @param {MenuModel} model
    * @param {{ x: number, y: number }} point
    * @param {object} [options]
    * @param {boolean} [options.focus=true]
@@ -570,7 +570,7 @@ export const part = {
    * volume, and the ways to close.
    *
    * @param {MenuSubject} subject
-   * @returns {object|null} null: it has no tabs any more
+   * @returns {TabMenuModel|null} null: it has no tabs any more
    */
   tabMenuModel(subject) {
     const tabs = this.menuTabs(subject);
@@ -627,8 +627,7 @@ export const part = {
    * null, others: the groups of its workspace it can go into }.
    *
    * @param {MosaicGroup} group the entry
-   * @returns {{ in: object|null, others: object[] }} each of the others { id,
-   *   name, color }
+   * @returns {TabMenuModel["tabGroups"]}
    */
   tabGroupChoices(group) {
     const state = this.tabGroupsState?.() ?? [];

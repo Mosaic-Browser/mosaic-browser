@@ -189,22 +189,24 @@ export const part = {
   /**
    * The gaming button's menu's items (openGamingMenu).
    *
-   * @returns {{ items: Array<object|string> }}
+   * @returns {{ items: MenuEntry[] }}
    */
   gamingModel() {
     const now = Mosaic.gaming.state();
     const words = this.gamingWords();
     const measuring = t("shell-gaming-measuring");
-    const readings = this.gamingReadings().map((row) => ({
-      id: `reading-${row.id}`,
-      label: row.label,
-      hint: row.value
-        ? row.limit
-          ? t("shell-gaming-of-limit", { value: row.value, limit: row.limit })
-          : row.value
-        : measuring,
-      disabled: true,
-    }));
+    const readings = this.gamingReadings().map(
+      /** @returns {MenuEntry} */ (row) => ({
+        id: `reading-${row.id}`,
+        label: row.label,
+        hint: row.value
+          ? row.limit
+            ? t("shell-gaming-of-limit", { value: row.value, limit: row.limit })
+            : row.value
+          : measuring,
+        disabled: true,
+      }),
+    );
     const rested = now.readings?.rested
       ? [
           {

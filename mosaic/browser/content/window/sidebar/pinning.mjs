@@ -140,6 +140,7 @@ export const part = {
     const loaded = this.sidebarTabs.has(siteId);
     // (A custom panel's: what it is, and where it's written.)
     if (site.kind === "panel") {
+      /** @type {MenuEntry[]} */
       const panelItems = [
         { id: "show", label: t("sidebar-menu-open"), icon: "globe" },
         { id: "reload", label: t("sidebar-menu-reload"), icon: "reload", disabled: !loaded },
@@ -153,6 +154,7 @@ export const part = {
       ];
       return this.openMenu({ kind: "sidebar-site", sidebar: true, siteId }, { items: panelItems }, point);
     }
+    /** @type {MenuEntry[]} */
     const items = [
       { id: "show", label: t("sidebar-menu-open"), icon: "globe" },
       { id: "reload", label: t("sidebar-menu-reload"), icon: "reload", disabled: !loaded },
@@ -174,12 +176,14 @@ export const part = {
               id: "open-split",
               label: t("sidebar-menu-open-split"),
               icon: "split",
-              submenu: SPLIT_SIDES.map((side) => ({
-                id: "open-split",
-                arg: side,
-                label: t(`menus-page-split-${side}`),
-                icon: `split-${side}`,
-              })),
+              submenu: SPLIT_SIDES.map(
+                /** @returns {MenuEntry} */ (side) => ({
+                  id: "open-split",
+                  arg: side,
+                  label: t(`menus-page-split-${side}`),
+                  icon: `split-${side}`,
+                }),
+              ),
             },
           ]),
       { id: "copy", label: t("sidebar-menu-copy"), icon: "copy" },

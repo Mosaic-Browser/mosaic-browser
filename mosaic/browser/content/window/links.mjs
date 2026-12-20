@@ -187,7 +187,7 @@ export const part = {
    * nothing else of ours is open over it; and again, once it's gone, if
    * something else takes its place.
    *
-   * @param {object} model as ask's
+   * @param {DialogModel} model as ask's
    * @param {string} about as ask's
    * @returns {Promise<DialogAnswer|null>} as ask's; null: cancelled, or the window's
    *   closed

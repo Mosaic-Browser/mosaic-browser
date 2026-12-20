@@ -155,7 +155,7 @@ export const part = {
    * zoom out, and back to 100% (off at 100%).
    *
    * @param {MosaicTab} tab
-   * @returns {{ items: (MenuItem|string)[] }}
+   * @returns {{ items: MenuEntry[] }}
    */
   zoomMenuModel(tab) {
     const percent = this.zoomOf(tab);

@@ -594,6 +594,7 @@ export const part = {
     if (!isRect(rect) || !state) return;
     const origin = view.getBounds();
     const point = { x: origin.x + rect.x, y: origin.y + rect.y + rect.height + 4 };
+    /** @type {MenuEntry[]} */
     const items = state.translated
       ? [
           {

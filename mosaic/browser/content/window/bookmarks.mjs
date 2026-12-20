@@ -174,7 +174,7 @@ export const part = {
    * over a folder's menu on the bookmarks bar, bookmarks-bar.mjs).
    *
    * @param {BookmarkEntry} entry as openBookmarkMenu's
-   * @returns {(object|string)[]}
+   * @returns {MenuEntry[]}
    */
   bookmarkMenuItems(entry) {
     const folder = entry.kind === "folder";
@@ -183,11 +183,11 @@ export const part = {
           { id: "new-folder", label: t("menus-bookmark-new-folder"), icon: "new-folder" },
           ...(entry.root
             ? []
-            : [
+            : /** @satisfies {MenuEntry[]} */ ([
                 { id: "rename", label: t("menus-bookmark-rename"), icon: "file" },
                 "-",
                 { id: "delete", label: t("menus-bookmark-delete-folder"), icon: "trash", danger: true },
-              ]),
+              ])),
         ]
       : [
           { id: "open", label: t("menus-bookmark-open"), icon: "globe" },
@@ -202,12 +202,14 @@ export const part = {
             id: "open-split",
             label: t("menus-bookmark-open-split"),
             icon: "split",
-            submenu: SPLIT_SIDES.map((side) => ({
-              id: "open-split",
-              arg: side,
-              label: t(`menus-page-split-${side}`),
-              icon: `split-${side}`,
-            })),
+            submenu: SPLIT_SIDES.map(
+              /** @returns {MenuEntry} */ (side) => ({
+                id: "open-split",
+                arg: side,
+                label: t(`menus-page-split-${side}`),
+                icon: `split-${side}`,
+              }),
+            ),
           },
           "-",
           { id: "edit", label: t("menus-bookmark-edit"), icon: "file" },
