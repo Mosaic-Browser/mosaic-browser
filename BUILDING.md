@@ -654,13 +654,14 @@ and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
 loads, in order, the names its bridge gives it, and what each element its
-HTML gives an id is. 63 of the 81 scripts have `// @ts-check` so far: the
+HTML gives an id is. 65 of the 81 scripts have `// @ts-check` so far: the
 bridges, `l10n.js`, `tooltips.js`, `sandbox-marks.js`, `download-text.js`,
-the pages' `elements.js` and `search-box.js`, and the scripts of sixteen
+the pages' `elements.js` and `search-box.js`, and the scripts of eighteen
 views (the find bar, hints, suggestions, the preview card, the dragged
 tab's copy, the snap picker, the palette, the prompt, the sharing
 indicator, and the blocked, error, history, welcome, extensions,
-downloads and settings pages). What's different for a script that joins:
+downloads, settings, passwords and new tab pages). What's different for a
+script that joins:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
@@ -676,7 +677,11 @@ downloads and settings pages). What's different for a script that joins:
   renames is noticed on the other. Everything the settings page shows is
   `SettingsState` (`mosaic/types/settings.d.ts`), by section: a setting
   added to `Settings.sys.mjs`'s `state` is added there, and only then can
-  the page read it.
+  the page read it. The Passwords page's are in
+  `mosaic/types/passwords.d.ts` (`VaultState`, `ListedLogin`,
+  `ListedAutofill`), the new tab page's `HomePageData`. What a page keeps
+  for itself as it's used (a draft being typed) is a `@typedef` in its own
+  script.
 - **An element looked up by its id is what the view's HTML says it is.**
   `scripts/types.js` reads each view's HTML, so
   `document.getElementById('text')` is a text field where the HTML has
@@ -700,10 +705,10 @@ downloads and settings pages). What's different for a script that joins:
 |---|---|
 | `tsconfig.json` | The checker's settings. As strict as Firefox is with its own code, and with `noImplicitAny`: without it, a misspelled method of one of our objects is let through. Whether something may be `null` isn't checked (`strictNullChecks`). |
 | `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets; a running extension on its policy; that `crypto.getRandomValues` gives back the view it's given), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
-| `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded. |
+| `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded; and what the Passwords page is sent: the vault's state and settings (`VaultState`), a sign-in as it's listed (`ListedLogin`: not its password), and the addresses and cards kept (`ListedAutofill`). |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/settings.d.ts` | `SettingsState`: everything the settings page shows, by section, as `Settings.sys.mjs` reads it and the page's scripts draw it; and its parts' shapes (the sidebar's settings, ad blocking's and tracking protection's state, a panel as it's listed, a release in the changelog). |
-| `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
+| `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; what a new tab page is sent (`HomePageData`) and how Tor's getting on; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
 | `mosaic/types/views/views.d.ts` | What every view's scripts have: `t` and `tNodes` (`ui/l10n.js`), the bridge they're given (`window.__bridge`: `contextBridge`, `ipcRenderer`, `process`), what an element with an id is (`ElementById`, filled in for each view as it's checked), the code editor's library where a view loads it (`CodeMirror`: anything, as it's others' code), and the styles they set that the modules don't. Not read with the modules. |
 | `artifacts/types/views/<view>/` | Written by `scripts/types.js` as it runs, for each view: `tsconfig.json` (the root's settings, with the view's scripts as its files), `bridge.d.ts` (the names its bridge gives it: `shell` as what `shellApi` is) and `elements.d.ts` (each element its HTML gives an id, by its tag). |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |

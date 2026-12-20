@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The new tab page: a clock, website shortcuts and saved splits. Its data
@@ -7,17 +8,25 @@
  */
 
 /**
- * The page's element with the id `id`.
+ * A part of the page, as fractions of the whole: where one of a saved layout's
+ * panes goes.
  *
- * @param {string} id
- * @returns {HTMLElement|null}
+ * @typedef {{ x: number, y: number, w: number, h: number }} Zone
  */
-const $ = (id) => document.getElementById(id);
+
+/**
+ * The page's element with the id `id`: what its HTML says it is (a button, a
+ * text field), to the checker.
+ *
+ * @type {ElementById}
+ */
+const $ = (id) => /** @type {*} */ (document.getElementById(id));
 document.title = t('newtab-title');
 const shortcutsEl = $('shortcuts');
 const splitsEl = $('splits');
 const UNDO_TIME = 5000; // ms a removal can be undone for
 
+/** @type {Record<string, string>} */
 const ICONS = {
   plus: '<path d="M8 3v10M3 8h10"/>',
   edit: '<path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/>',
@@ -34,7 +43,10 @@ const ICONS = {
  */
 const svg = (name) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
 
-let data = { shortcuts: [], splits: [], inSplit: false, suggestions: [] };
+// (Till the browser's answered, this much of it.)
+let data = /** @type {HomePageData} */ ({ shortcuts: [], splits: [], inSplit: false, suggestions: [] });
+// (`item`: a shortcut or a saved split, as `kind` says.)
+/** @type {{ kind?: string, item?: *, index?: number, timer: number }|null} */
 let undo = null; // the last removal, while it can be undone: { kind, item, index, timer }
 
 // ---- Clock -------------------------------------------------------------------
@@ -68,6 +80,7 @@ async function load() {
 // saved splits: its mark, what's private there and what isn't, and (one
 // with Tor) how Tor's getting on (modules/Tor.sys.mjs); in a plain private
 // tab, Tor to be had in it.
+/** @type {Record<string, { title: string, points: string[][] }>} */
 const PRIVATE = {
   private: {
     title: 'newtab-private-title',
@@ -87,6 +100,7 @@ const PRIVATE = {
     ],
   },
 };
+/** @type {string|null} */
 let privateKind = null; // the kind the page's drawn for
 
 /**
@@ -129,8 +143,7 @@ function renderPrivate() {
  * apart here in three steps. (The first, before Tor's said anything, is
  * already ours.)
  *
- * @param {object} tor how Tor's getting on ({ status, progress, phase, tag,
- *   problem })
+ * @param {TorInfo} tor how Tor's getting on
  * @returns {string} '' when there's nothing to say
  */
 function torPhase(tor) {
@@ -146,15 +159,18 @@ function torPhase(tor) {
  * or not able to (what to do, and trying again; what went wrong, as Tor
  * said it, under Details).
  *
- * @param {object|null} tor { status, progress, phase, problem }; null: nothing
- *   shown
+ * @param {TorInfo|null} tor null: nothing shown
  */
 function showTor(tor) {
   const el = $('tor');
   el.hidden = !tor;
   if (!tor) return;
   el.dataset.status = tor.status;
-  const status = { ready: 'newtab-tor-ready', failed: 'newtab-tor-failed', off: 'newtab-tor-off' }[tor.status];
+  const status = /** @type {Record<string, string>} */ ({
+    ready: 'newtab-tor-ready',
+    failed: 'newtab-tor-failed',
+    off: 'newtab-tor-off',
+  })[tor.status];
   $('tor-text').textContent = status ? t(status) : t('newtab-tor-connecting', { progress: tor.progress });
   $('tor-phase').textContent =
     tor.status === 'starting' ? torPhase(tor) : tor.status === 'failed' ? t('newtab-tor-failed-about') : '';
@@ -180,6 +196,7 @@ $('tor-retry').addEventListener('click', () => window.home?.retryTor());
 // The tiles and cards are built again only when they've changed: an icon
 // that's come since (they're fetched as the page asks for them, so they
 // come one after another as the browser starts) is put in its place alone.
+/** @type {string|null} */
 let rendered = null; // what the tiles and cards were built from
 
 /**
@@ -217,7 +234,9 @@ function reveal() {
     document.body.classList.add('still', 'ready');
     return;
   }
-  document.querySelectorAll('.shortcut, .split-card').forEach((el, i) => el.style.setProperty('--i', i));
+  /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.shortcut, .split-card')).forEach((el, i) =>
+    el.style.setProperty('--i', String(i)),
+  );
   document.body.classList.add('entering');
   // A frame drawn without it first, so the fade has somewhere to start from.
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
@@ -303,6 +322,13 @@ function squareIcon(img) {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, size, size);
     const { data: px } = ctx.getImageData(0, 0, size, size);
+    /**
+     * How solid the pixel at (`x`, `y`) is.
+     *
+     * @param {number} x
+     * @param {number} y
+     * @returns {number} 0 (see-through) to 255
+     */
     const alphaAt = (x, y) => px[(y * size + x) * 4 + 3];
     return [
       [1, 1],
@@ -320,7 +346,7 @@ function squareIcon(img) {
  * fade in where the letter was.
  */
 function refreshIcons() {
-  for (const shown of document.querySelectorAll('[data-site]')) {
+  for (const shown of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-site]'))) {
     const { site, icon } = shown.dataset;
     if (iconOf(site) === icon) continue;
     const fresh = siteIcon(site);
@@ -382,9 +408,15 @@ function renderShortcuts() {
     a.append(icon, name, actions);
     // (Opened elsewhere by the browser, in this tab's sandbox if it's in one:
     // Firefox's own would open it in none.)
+    /**
+     * The shortcut opened in a new window or a tab behind, if the click asks
+     * for that (not one on its own buttons).
+     *
+     * @param {MouseEvent} e
+     */
     const elsewhere = (e) => {
       const where = e.shiftKey ? 'window' : e.ctrlKey || e.metaKey || e.button === 1 ? 'tab' : null;
-      if (!where || e.target.closest('.actions')) return;
+      if (!where || /** @type {Element} */ (e.target).closest('.actions')) return;
       e.preventDefault();
       home.openShortcut(s.url, where);
     };
@@ -427,13 +459,17 @@ function layOutShortcuts() {
 }
 
 const shortcutDialog = $('shortcut-dialog');
-const shortcutForm = shortcutDialog.querySelector('form');
+// (Its fields, by their names.)
+const shortcutForm = /** @type {HTMLFormElement & { elements: { name: HTMLInputElement, url: HTMLInputElement } }} */ (
+  shortcutDialog.querySelector('form')
+);
+/** @type {HomeShortcut|null} */
 let editing = null; // the shortcut being edited (null: a new one)
 
 /**
  * The shortcut dialog, for `shortcut` (or a new one, for null).
  *
- * @param {{ id: string, name: string, url: string }|null} shortcut
+ * @param {HomeShortcut|null} shortcut
  */
 function editShortcut(shortcut) {
   editing = shortcut;
@@ -471,11 +507,13 @@ shortcutDialog.addEventListener('close', () => {
 // in from a page becomes a new shortcut. A shortcut dragged out is a link,
 // as any page's is: let go near a page's edge it opens beside it, on a row
 // of tabs a new tab there (window/link-drops.mjs).
+/** @type {string|null} */
 let draggedId = null;
+/** @type {{ tile: HTMLElement, after: boolean }|null} */
 let dropTarget = null;
 
 shortcutsEl.addEventListener('dragstart', (e) => {
-  const tile = e.target.closest('.shortcut[data-id]');
+  const tile = /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest('.shortcut[data-id]'));
   if (!tile) return;
   draggedId = tile.dataset.id;
   e.dataTransfer.setData('text/x-mosaic-shortcut', draggedId);
@@ -492,7 +530,7 @@ shortcutsEl.addEventListener('dragover', (e) => {
   if (!types.includes('text/x-mosaic-shortcut') && !types.includes('text/uri-list')) return;
   e.preventDefault();
   e.dataTransfer.dropEffect = types.includes('text/x-mosaic-shortcut') ? 'move' : 'copy';
-  const tile = e.target.closest('.shortcut[data-id]');
+  const tile = /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest('.shortcut[data-id]'));
   clearDropTarget();
   if (!tile || tile.dataset.id === draggedId) return;
   const r = tile.getBoundingClientRect();
@@ -501,7 +539,7 @@ shortcutsEl.addEventListener('dragover', (e) => {
   tile.classList.add(dropTarget.after ? 'drop-after' : 'drop-before');
 });
 shortcutsEl.addEventListener('dragleave', (e) => {
-  if (!shortcutsEl.contains(e.relatedTarget)) clearDropTarget();
+  if (!shortcutsEl.contains(/** @type {Node} */ (e.relatedTarget))) clearDropTarget();
 });
 shortcutsEl.addEventListener('drop', (e) => {
   e.preventDefault();
@@ -509,7 +547,7 @@ shortcutsEl.addEventListener('drop', (e) => {
   clearDropTarget();
   if (draggedId) {
     if (!target) return;
-    const next = target.after ? target.tile.nextElementSibling : target.tile;
+    const next = /** @type {HTMLElement|null} */ (target.after ? target.tile.nextElementSibling : target.tile);
     home.moveShortcut(draggedId, next?.dataset.id ?? null);
     return;
   }
@@ -517,7 +555,9 @@ shortcutsEl.addEventListener('drop', (e) => {
   // already, and isn't added again; moved, if it's over a place.)
   if (e.dataTransfer.types.includes('text/x-mosaic-shortcut')) {
     const id = e.dataTransfer.getData('text/x-mosaic-shortcut');
-    const next = target && (target.after ? target.tile.nextElementSibling : target.tile);
+    const next = /** @type {HTMLElement|null} */ (
+      target && (target.after ? target.tile.nextElementSibling : target.tile)
+    );
     if (id && target && data.shortcuts.some((s) => s.id === id)) home.moveShortcut(id, next?.dataset.id ?? null);
     return;
   }
@@ -545,12 +585,21 @@ splitsEl.addEventListener('dragstart', (e) => e.preventDefault());
 /**
  * Where each pane of a saved layout goes, as fractions of the whole.
  *
- * @param {object} tree a saved split's layout: { dir, ratio, a, b }, down to
+ * @param {Template} tree a saved split's layout: { dir, ratio, a, b }, down to
  *   panes' numbers
- * @returns {{ x: number, y: number, w: number, h: number }[]} by pane's number
+ * @returns {Zone[]} by pane's number
  */
 function zoneRects(tree) {
+  /** @type {Zone[]} */
   const rects = [];
+  /**
+   * `node`'s panes given their places within `r`: a pane all of it, a split
+   * its two sides' shares.
+   *
+   * @param {Template} node
+   * @param {Zone} r
+   * @returns {void}
+   */
   const walk = (node, r) => {
     if (typeof node === 'number') return void (rects[node] = r);
     if (node.dir === 'row') {
@@ -584,7 +633,7 @@ const percent = (v) => `${(v * 100).toFixed(3)}%`;
  * width and height).
  *
  * @param {HTMLElement} el
- * @param {{ x: number, y: number, w: number, h: number }} r
+ * @param {Zone} r
  * @returns {CSSStyleDeclaration} `el`'s style
  */
 const place = (el, r) =>
@@ -594,8 +643,7 @@ const place = (el, r) =>
  * A private tab's colour, one with Tor's, or a sandbox's (as on tabs:
  * modules/Sandboxes.sys.mjs).
  *
- * @param {object} tab one of a saved split's pages ({ url, title, sandbox,
- *   private, tor })
+ * @param {SessionTab} tab one of a saved split's pages
  * @returns {string} a CSS colour
  */
 const sandboxColor = (tab) => {
@@ -609,8 +657,7 @@ const sandboxColor = (tab) => {
  * (../sandbox-marks.js).
  *
  * @param {HTMLElement} el what's coloured for it
- * @param {object} tab one of a saved split's pages ({ url, title, sandbox,
- *   private, tor })
+ * @param {SessionTab} tab one of a saved split's pages
  * @returns {HTMLElement} the mark, to put in `el`
  */
 function sandboxMark(el, tab) {
@@ -707,14 +754,18 @@ function renderSplits() {
 }
 
 const splitDialog = $('split-dialog');
-const splitForm = splitDialog.querySelector('form');
+// (Its field, by its name.)
+const splitForm = /** @type {HTMLFormElement & { elements: { name: HTMLInputElement } }} */ (
+  splitDialog.querySelector('form')
+);
+/** @type {SavedSplit|null} */
 let editingSplit = null;
 
 /**
  * Its name, and for each pane its pages (it needs at least one; an empty
  * address opens a new tab there) and whether its bar is pinned.
  *
- * @param {object} split a saved split ({ id, name, tree, panes })
+ * @param {SavedSplit} split a saved split
  */
 function editSplit(split) {
   editingSplit = split;
@@ -738,6 +789,11 @@ function editSplit(split) {
     const pin = document.createElement('button');
     pin.type = 'button';
     pin.className = 'pin';
+    /**
+     * The pane's Pin button, saying whether its bar is pinned.
+     *
+     * @param {boolean} pinned
+     */
     const showPin = (pinned) => {
       pin.setAttribute('aria-pressed', String(pinned));
       pin.innerHTML = svg('pin');
@@ -778,7 +834,7 @@ function editSplit(split) {
  *
  * @param {string} url '': a new tab
  * @param {HTMLElement} rows its pane's rows, which it's to go in
- * @param {object|null} [tab=null] the page as it was saved; null: one added now
+ * @param {SessionTab|null} [tab=null] the page as it was saved; null: one added now
  * @returns {HTMLElement}
  */
 function pageRow(url, rows, tab = null) {
@@ -815,14 +871,16 @@ function pageRow(url, rows, tab = null) {
  * @param {HTMLElement} rows a pane's rows in the edit dialog
  */
 function updateRemovable(rows) {
-  const buttons = rows.querySelectorAll('.page-row button');
+  const buttons = /** @type {NodeListOf<HTMLButtonElement>} */ (rows.querySelectorAll('.page-row button'));
   for (const b of buttons) b.disabled = buttons.length === 1;
 }
 
 // The dialogs' Cancel and Delete close them as clicked. (Not submit buttons:
 // Enter in a field is Save, the form's only one.)
 for (const dialog of [shortcutDialog, splitDialog]) {
-  for (const b of dialog.querySelectorAll('.buttons button[type="button"]'))
+  for (const b of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    dialog.querySelectorAll('.buttons button[type="button"]')
+  ))
     b.addEventListener('click', () => dialog.close(b.value));
 }
 
@@ -834,7 +892,7 @@ splitDialog.addEventListener('close', () => {
   } else if (splitDialog.returnValue === 'save') {
     const panes = [...splitDialog.querySelectorAll('.pane-edit')].map((section, zone) => {
       const old = split.panes[zone];
-      const rows = [...section.querySelectorAll('.page-row')];
+      const rows = [.../** @type {NodeListOf<HTMLElement>} */ (section.querySelectorAll('.page-row'))];
       const urls = rows.map((row) => row.querySelector('input').value.trim());
       return {
         // Pages left as they were keep their titles; each keeps its sandbox.
@@ -860,7 +918,9 @@ splitDialog.addEventListener('close', () => {
 // the original, never the original: modules/Home.sys.mjs), shown once it's
 // decoded so it fades in whole.
 const wallpaper = $('wallpaper');
+/** @type {number|null} */
 let wallpaperVersion = null; // which picture is up (its updatedAt), or null
+/** @type {string|null} */
 let wallpaperUrl = null;
 
 /**
@@ -881,7 +941,7 @@ async function showBackground() {
   }
   const image = await window.home?.backgroundImage();
   if (!image || wallpaperVersion !== version) return;
-  const url = URL.createObjectURL(new Blob([image.bytes], { type: image.type }));
+  const url = URL.createObjectURL(new Blob([/** @type {BlobPart} */ (image.bytes)], { type: image.type }));
   const img = new Image();
   img.src = url;
   await img.decode().catch(() => {});
@@ -914,7 +974,7 @@ const customizeDialog = $('customize-dialog');
  */
 function fillCustomize() {
   const bg = data.background;
-  const preview = customizeDialog.querySelector('.bg-preview img');
+  const preview = /** @type {HTMLImageElement} */ (customizeDialog.querySelector('.bg-preview img'));
   if (bg && wallpaperUrl) preview.src = wallpaperUrl;
   else preview.removeAttribute('src');
   customizeDialog.querySelector('.bg-name').textContent = !bg
@@ -929,7 +989,7 @@ function fillCustomize() {
   if (document.activeElement !== blurSlider) blurSlider.value = String(data.blur ?? 0);
   showBlurLevel();
   const { align = 'center', perRow = 0 } = data.shortcutsLayout ?? {};
-  for (const b of $('shortcuts-align').querySelectorAll('[data-align]'))
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ ($('shortcuts-align').querySelectorAll('[data-align]')))
     b.setAttribute('aria-checked', String(b.dataset.align === align));
   // (In the language's own digits: the root's lang is the app's once the page is translated.)
   for (const o of $('per-row').options)
@@ -948,14 +1008,17 @@ $('customize').addEventListener('click', openCustomize);
 /**
  * Picking or fetching a picture takes a moment; meanwhile its buttons rest.
  *
- * @param {() => Promise<object>} task answers { ok } or { error }
+ * @param {() => Promise<{ ok?: boolean, error?: string, cancelled?: boolean }>} task answers { ok }, or { error }:
+ *   why not
  * @returns {Promise<boolean>} whether it was set (if not, the dialog says why,
  *   when there's a reason)
  */
 async function setBackground(task) {
   const error = customizeDialog.querySelector('.bg-error');
   error.textContent = '';
-  const buttons = customizeDialog.querySelectorAll('.bg-actions button, .link-row button');
+  const buttons = /** @type {NodeListOf<HTMLButtonElement>} */ (
+    customizeDialog.querySelectorAll('.bg-actions button, .link-row button')
+  );
   for (const b of buttons) b.disabled = true;
   try {
     const result = await task();
@@ -1048,7 +1111,7 @@ function setShortcutsLayout(change) {
   home.setShortcutsLayout(data.shortcutsLayout);
 }
 $('shortcuts-align').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-align]');
+  const b = /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest('[data-align]'));
   if (b) setShortcutsLayout({ align: b.dataset.align });
 });
 $('per-row').addEventListener('change', () => setShortcutsLayout({ perRow: Number($('per-row').value) }));
@@ -1072,7 +1135,7 @@ const toast = $('toast');
  * it isn't in the list.
  *
  * @param {string} kind 'split', or 'shortcut'
- * @param {object} item the shortcut or saved split, as in `data`
+ * @param {HomeShortcut|SavedSplit} item the shortcut or saved split, as in `data`
  */
 function remove(kind, item) {
   const list = kind === 'split' ? data.splits : data.shortcuts;
@@ -1084,7 +1147,7 @@ function remove(kind, item) {
   clearTimeout(undo?.timer);
   undo = { kind, item, index, timer: setTimeout(dismissUndo, UNDO_TIME) };
   toast.querySelector('.message').textContent = t('newtab-removed', { name: item.name });
-  toast.querySelector('.undo').hidden = false;
+  /** @type {HTMLElement} */ (toast.querySelector('.undo')).hidden = false;
   toast.hidden = false;
 }
 
@@ -1097,7 +1160,7 @@ function notice(text) {
   clearTimeout(undo?.timer);
   undo = { timer: setTimeout(dismissUndo, UNDO_TIME) };
   toast.querySelector('.message').textContent = text;
-  toast.querySelector('.undo').hidden = true;
+  /** @type {HTMLElement} */ (toast.querySelector('.undo')).hidden = true;
   toast.hidden = false;
 }
 
@@ -1156,7 +1219,7 @@ document.addEventListener('paste', (e) => {
  */
 function showKeys() {
   for (const [command, label] of Object.entries(data.keys ?? {})) {
-    const hint = document.querySelector(`[data-keys-for="${command}"]`);
+    const hint = /** @type {HTMLElement|null} */ (document.querySelector(`[data-keys-for="${command}"]`));
     if (!hint) continue;
     hint.hidden = !label;
     if (!label) continue;

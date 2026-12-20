@@ -929,6 +929,66 @@ interface SessionTab {
   tor?: boolean;
 }
 
+/** A website shortcut on the new tab page (Home.sys.mjs: shortcuts). */
+interface HomeShortcut {
+  id: string;
+  name: string;
+  url: string;
+}
+/** What a new tab page shows (Home.sys.mjs: view). */
+interface HomeView {
+  shortcuts: HomeShortcut[];
+  /** How many there's room for. */
+  maxShortcuts: number;
+  /** `align`: "left", "center" or "right"; `perRow`: 0 (as many as fit) or 2 to 12. */
+  shortcutsLayout: { align: string; perRow: number };
+  /** None in a pane of a split. */
+  splits: SavedSplit[];
+  inSplit: boolean;
+  /** Sites visited most that aren't shortcuts yet. */
+  suggestions: { name: string; url: string }[];
+  /** The sites' icons that are ready, by address: each a data: address. */
+  icons: Record<string, string>;
+  /** The footer's hints: each command's keys as they are now; "": it has none. */
+  keys: { palette: string; split: string };
+  /** A private tab's colour, one with Tor's and a sandbox's. */
+  sandboxColors: { private: string; tor: string; sandbox: string };
+  /** Whether the page fades in as it opens. */
+  animated: boolean;
+  /** What's known of the background picture; null: none. */
+  background: { source: string; name: string; updatedAt: number } | null;
+  frosted: boolean;
+  /** 0 to 100. */
+  blur: number;
+}
+/** How Tor's getting on (Tor.sys.mjs: info). */
+interface TorInfo {
+  /** "off", "starting", "ready" or "failed". */
+  status: string;
+  /** 0 to 100. */
+  progress: number;
+  /** Tor's own words for where it's got. */
+  phase: string;
+  tag: string;
+  /** Why it failed, or what's going wrong. */
+  problem: string;
+}
+/** What a private tab's new tab page has of `HomeView`: nothing of the user's sites. */
+type HomeViewPrivately = "shortcuts" | "splits" | "inSplit" | "suggestions" | "icons" | "animated";
+/**
+ * What a new tab page is sent (window/pages.mjs: "home:get"): what it shows
+ * and, in a private tab, only so much of that (the lists empty) with which
+ * kind of private tab it is.
+ */
+interface HomePageData extends Pick<HomeView, HomeViewPrivately>, Partial<Omit<HomeView, HomeViewPrivately>> {
+  /** A private tab's: which kind ("tor" or "private"), its colour and its sandbox's number; null: not a private tab. */
+  privately: { kind: string; color: string; number: number } | null;
+  /** In a private tab with Tor; null in any other. */
+  tor: TorInfo | null;
+  /** Opened for Customize (from settings): it opens once the page is drawn. */
+  customize?: boolean;
+}
+
 /** A browser on this computer with something to import, or one of its profiles (Import.sys.mjs: list). */
 interface ImportSource {
   id: string;

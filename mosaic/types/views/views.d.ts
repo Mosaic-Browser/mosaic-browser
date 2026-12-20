@@ -43,6 +43,8 @@ interface Window {
 // (../firefox.d.ts).
 interface CSSStyleDeclaration {
   animationDelay: string;
+  background: string;
+  paddingInlineStart: string;
 }
 
 // A view's elements that have an id in its HTML, each by what it is there:

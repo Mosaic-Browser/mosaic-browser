@@ -789,8 +789,7 @@ export const Tor = {
    * progress (0 to 100), phase and tag (Tor's words for where it's got), and
    * problem (why it failed, or what's going wrong).
    *
-   * @returns {{ status: string, progress: number, phase: string, tag: string,
-   *   problem: string }}
+   * @returns {TorInfo}
    */
   info() {
     return { ...this.state };

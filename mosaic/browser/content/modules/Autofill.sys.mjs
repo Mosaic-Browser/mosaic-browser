@@ -636,34 +636,38 @@ export const Autofill = {
    * addresses, cards }, a card with the last four digits of its number only.
    * Both empty while the vault's locked.
    *
-   * @returns {Promise<{ addresses: object[], cards: object[] }>} an address: {
-   *   guid, name, organization, street, city, region, postal, country, tel,
-   *   email, used }; a card: { guid, name, last4, network, month, year, used }
+   * @returns {Promise<ListedAutofill>}
    */
   async list() {
     if (!Vault.unlocked) return { addresses: [], cards: [] };
-    const addresses = (await this.addresses.getAll()).map((/** @type {AutofillRecord} */ a) => ({
-      guid: a.guid,
-      name: a.name ?? "",
-      organization: a.organization ?? "",
-      street: a["street-address"] ?? "",
-      city: a["address-level2"] ?? "",
-      region: a["address-level1"] ?? "",
-      postal: a["postal-code"] ?? "",
-      country: a.country ?? "",
-      tel: a.tel ?? "",
-      email: a.email ?? "",
-      used: a.timeLastUsed,
-    }));
-    const cards = (await this.cards.getAll()).map((/** @type {AutofillRecord} */ c) => ({
-      guid: c.guid,
-      name: c["cc-name"] ?? "",
-      last4: String(c["cc-number"] ?? "").slice(-4),
-      network: c["cc-type"] ?? "",
-      month: c["cc-exp-month"] ?? "",
-      year: c["cc-exp-year"] ?? "",
-      used: c.timeLastUsed,
-    }));
+    /** @type {ListedAddress[]} */
+    const addresses = (await this.addresses.getAll()).map(
+      /** @type {(a: AutofillRecord) => ListedAddress} */ (a) => ({
+        guid: a.guid,
+        name: a.name ?? "",
+        organization: a.organization ?? "",
+        street: a["street-address"] ?? "",
+        city: a["address-level2"] ?? "",
+        region: a["address-level1"] ?? "",
+        postal: a["postal-code"] ?? "",
+        country: a.country ?? "",
+        tel: a.tel ?? "",
+        email: a.email ?? "",
+        used: a.timeLastUsed,
+      }),
+    );
+    /** @type {ListedCard[]} */
+    const cards = (await this.cards.getAll()).map(
+      /** @type {(c: AutofillRecord) => ListedCard} */ (c) => ({
+        guid: c.guid,
+        name: c["cc-name"] ?? "",
+        last4: String(c["cc-number"] ?? "").slice(-4),
+        network: c["cc-type"] ?? "",
+        month: c["cc-exp-month"] ?? "",
+        year: c["cc-exp-year"] ?? "",
+        used: c.timeLastUsed,
+      }),
+    );
     return { addresses, cards };
   },
 
