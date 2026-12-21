@@ -654,14 +654,14 @@ and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
 loads, in order, the names its bridge gives it, and what each element its
-HTML gives an id is. 68 of the 81 scripts have `// @ts-check` so far: the
+HTML gives an id is. 69 of the 81 scripts have `// @ts-check` so far: the
 bridges, `l10n.js`, `tooltips.js`, `sandbox-marks.js`, `download-text.js`,
 `avatar.js`, `media-rows.js`, the pages' `elements.js` and
-`search-box.js`, and the scripts of nineteen views (the menus, the find
-bar, hints, suggestions, the preview card, the dragged tab's copy, the snap
-picker, the palette, the prompt, the sharing indicator, and the blocked,
-error, history, welcome, extensions, downloads, settings, passwords and new
-tab pages). What's different for a script that joins:
+`search-box.js`, and the scripts of twenty views (the menus, the sidebar,
+the find bar, hints, suggestions, the preview card, the dragged tab's copy,
+the snap picker, the palette, the prompt, the sharing indicator, and the
+blocked, error, history, welcome, extensions, downloads, settings,
+passwords and new tab pages). What's different for a script that joins:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
@@ -691,7 +691,10 @@ tab pages). What's different for a script that joins:
   of something say so as well (`things.map(/** @returns {MenuEntry} */
   (thing) => ({ ... }))`), or a field misspelled in one isn't noticed. A
   download as it's listed, in the menu and on its page, is
-  `ListedDownload`, field by field. What a page keeps for
+  `ListedDownload`, field by field. The sidebar's are in
+  `mosaic/types/sidebar.d.ts`: its state (`SidebarViewState`), and what
+  its panels list (`ListedWindow` and its tabs, `ListedVisit`,
+  `GamingPanel`). What a page keeps for
   itself as it's used (a draft being typed) is a `@typedef` in its own
   script.
 - **An element looked up by its id is what the view's HTML says it is.**
@@ -719,6 +722,7 @@ tab pages). What's different for a script that joins:
 | `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets; a running extension on its policy; that `crypto.getRandomValues` gives back the view it's given), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
 | `mosaic/types/menus.d.ts` | What the menus' view draws, as `openMenu` is given it (`MenuModel`): a tab's menu (`TabMenuModel`), and a list's entries (`MenuEntry`: an item, a divider, or the row of a download, an extension, a profile or a tab with sound); and a tab with sound as the media controls show it, in the menu and in the sidebar (`MediaRow`). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded; and what the Passwords page is sent: the vault's state and settings (`VaultState`), a sign-in as it's listed (`ListedLogin`: not its password), and the addresses and cards kept (`ListedAutofill`). |
+| `mosaic/types/sidebar.d.ts` | What the sidebar's view is sent: its state (`SidebarViewState`: how it's set, its panels, each pinned site as its icon shows it, the site's page showing), and what its own panels list: every window's tabs (`ListedWindow`, `ListedEntry`, `ListedPane`, `ListedTab`), a page visited (`ListedVisit`) and what gaming mode's doing (`GamingPanel`). |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/settings.d.ts` | `SettingsState`: everything the settings page shows, by section, as `Settings.sys.mjs` reads it and the page's scripts draw it; and its parts' shapes (the sidebar's settings, ad blocking's and tracking protection's state, a panel as it's listed, a release in the changelog). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; what a new tab page is sent (`HomePageData`) and how Tor's getting on; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |

@@ -9,15 +9,15 @@ const sidebarApi = (() => {
   const { contextBridge, ipcRenderer } = window.__bridge;
   return contextBridge.exposeInMainWorld('sidebar', {
     /**
-     * Its state: { side, panel, panels, sites, site, host, pageUrl, out, shown, open, pinned, ... }.
+     * Its state: whether it's out, how it's set, its panels and pinned sites, the site showing, the page in front.
      *
-     * @param {(state: object) => void} callback
+     * @param {(state: SidebarViewState) => void} callback
      */
     onState: (callback) => ipcRenderer.on('sidebar:state', (_event, state) => callback(state)),
     /**
-     * Where it is in the window (null: closed): { side, rail, panel, content, handle, progress, open, docked, peeking }.
+     * Where it is in the window (null: closed): its icons, its panel and the gap it's dragged by, each as far as it's slid out.
      *
-     * @param {(geometry: object|null) => void} callback
+     * @param {(geometry: SidebarGeometry|null) => void} callback
      */
     onGeometry: (callback) => ipcRenderer.on('sidebar:geometry', (_event, geometry) => callback(geometry)),
     /**
@@ -35,9 +35,9 @@ const sidebarApi = (() => {
     /**
      * What its panels show.
      *
-     * @returns {Promise<object[]>} the Bookmarks panel's: ours at the top, then
-     *   Firefox's own folders that have anything; each { guid, kind, title, parent,
-     *   index, ... }, a folder's with its `children`
+     * @returns {Promise<BookmarkEntry[]>} the Bookmarks panel's: ours at the top,
+     *   then Firefox's own folders that have anything; a folder's with its
+     *   `children`
      */
     bookmarks: () => ipcRenderer.invoke('sidebar:bookmarks'),
     /**
@@ -49,8 +49,7 @@ const sidebarApi = (() => {
      * @param {string} text '': all of history
      * @param {number|null} before a number (the last one listed's time): a page
      *   more than last time; null: no more than last time
-     * @returns {Promise<{ url: string, title: string, at: number }[]>} at: ms
-     *   since 1970
+     * @returns {Promise<ListedVisit[]>}
      */
     history: (text, before) =>
       ipcRenderer.invoke('sidebar:history', {
@@ -63,24 +62,22 @@ const sidebarApi = (() => {
      * `query`, if it's said.
      *
      * @param {string} query
-     * @returns {Promise<object[]>} each { id, name, state, ... }, as the
-     *   downloads menu and page have them
+     * @returns {Promise<ListedDownload[]>} as the downloads menu and page have
+     *   them
      */
     downloads: (query) => ipcRenderer.invoke('sidebar:downloads', String(query ?? '')),
     /**
      * Every window's tabs, as the Tabs panel lists them: this window first, each
      * with its strip's entries (a tab, or a split with each pane's tabs).
      *
-     * @returns {Promise<object[]>} each window's { id, title, kind, count,
-     *   entries }
+     * @returns {Promise<ListedWindow[]>}
      */
     tabs: () => ipcRenderer.invoke('sidebar:tabs'),
     /**
      * The Media panel's list: every tab with sound, in every window, newest
      * first (window/media.mjs: mediaSessions).
      *
-     * @returns {Promise<object[]>} each { key, title, artist, site, artwork,
-     *   icon, state, keys, volume, muted, elsewhere }
+     * @returns {Promise<MediaRow[]>}
      */
     media: () => ipcRenderer.invoke('sidebar:media'),
     /**
@@ -104,7 +101,8 @@ const sidebarApi = (() => {
      * (window/gaming.mjs: gamingPanel). Asking keeps the readings measured a
      * while.
      *
-     * @returns {Promise<object|null>}
+     * @returns {Promise<GamingPanel|null>} null: there's no gaming mode in this
+     *   window
      */
     gaming: () => ipcRenderer.invoke('sidebar:gaming'),
     /**
@@ -246,8 +244,9 @@ const sidebarApi = (() => {
      * A bookmark or a folder right-clicked in the Bookmarks panel: its menu,
      * there.
      *
-     * @param {object} entry { guid, kind: 'bookmark' or 'folder', title, parent }
-     *   with a bookmark's `url`, or a folder's `root` (one of Firefox's own)
+     * @param {BookmarkEntry} entry its guid, kind ('bookmark' or 'folder'), title
+     *   and parent, with a bookmark's `url`, or a folder's `root` (one of
+     *   Firefox's own)
      * @param {{ x: number, y: number }} point where, in this view
      */
     bookmarkMenu: (entry, point) => ipcRenderer.send('sidebar:bookmark-menu', entry, point),
