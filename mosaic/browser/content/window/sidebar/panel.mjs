@@ -314,7 +314,7 @@ export const part = {
    * sides, its panes numbered in order, as the layout's template has it)
    * and each of its panes' tabs (stacked: one showing, the rest behind).
    *
-   * @returns {object[]} a window each: { id, title, kind, count, entries }
+   * @returns {ListedWindow[]} a window each
    */
   everyWindowsTabs() {
     const shells = [this, ...[...Mosaic.shells].filter((s) => s !== this && !s.window.closed)];

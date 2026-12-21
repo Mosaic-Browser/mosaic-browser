@@ -216,7 +216,7 @@ export const History = {
    * @param {string} [options.text=""]
    * @param {number|null} [options.before=null]
    * @param {number} [options.limit=200]
-   * @returns {Promise<{ url: string, title: string, at: number }[]>} [] if
+   * @returns {Promise<ListedVisit[]>} [] if
    *   history can't be read
    */
   async visits({ text = "", before = null, limit = 200 } = {}) {
@@ -235,11 +235,13 @@ export const History = {
          ORDER BY at DESC LIMIT :limit`,
         params,
       );
-      return rows.map((/** @type {{ getResultByName(name: string): * }} */ row) => ({
-        url: row.getResultByName("url"),
-        title: row.getResultByName("title") ?? "",
-        at: Math.floor(row.getResultByName("at") / 1000),
-      }));
+      return rows.map(
+        /** @type {(row: { getResultByName(name: string): * }) => ListedVisit} */ (row) => ({
+          url: row.getResultByName("url"),
+          title: row.getResultByName("title") ?? "",
+          at: Math.floor(row.getResultByName("at") / 1000),
+        }),
+      );
     } catch (error) {
       console.error("Mosaic Browser: the history page's list", error);
       return [];

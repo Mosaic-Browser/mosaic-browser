@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The sidebar (window/sidebar/): its panels' icons at the window's side
@@ -9,12 +10,11 @@
 Tooltips.setup(sidebar); // our hints for buttons (tooltips.js)
 
 /**
- * The page's element with id `id`.
+ * The page's element with id `id`, as its HTML has it.
  *
- * @param {string} id
- * @returns {HTMLElement|null}
+ * @type {ElementById}
  */
-const $ = (id) => document.getElementById(id);
+const $ = (id) => /** @type {*} */ (document.getElementById(id));
 const railEl = $('rail');
 const panelEl = $('panel');
 const handle = $('handle');
@@ -41,6 +41,7 @@ const body = $('body');
  */
 const SVG = (paths, cls = '') =>
   `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 16 16" aria-hidden="true">${paths}</svg>`;
+/** @type {Record<string, string>} */
 const GLYPHS = {
   bookmarks: '<path d="M4.5 2.5h7a1 1 0 0 1 1 1v10l-4.5-3-4.5 3v-10a1 1 0 0 1 1-1z"/>',
   history: '<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.8"/><path d="M2.5 2.75v2.5H5M8 5.25V8l2 1.5"/>',
@@ -72,9 +73,59 @@ const GLYPHS = {
   media: MediaRows.GLYPHS.note,
 };
 
+/**
+ * A panel's body, once it's made: `fill()` asks for what it shows and draws
+ * it again; the Notes panel's `hostChanged()`: the page in front is on
+ * another site now.
+ *
+ * @typedef {{ fill: () => (void|Promise<void>), hostChanged?: () => void }} Mounted
+ */
+/**
+ * A button in a panel's header: its hint (sidebar.ftl's id), its icon (one
+ * of GLYPHS), and what it does (`el`: the button).
+ *
+ * @typedef {{ id: string, tip: string, glyph: string, run: (el: HTMLElement) => void }} PanelAction
+ */
+/**
+ * One of those buttons, with what it does kept on it.
+ *
+ * @typedef {HTMLButtonElement & { run?: PanelAction["run"] }} ActionButton
+ */
+/**
+ * One of the sidebar's own panels.
+ *
+ * @typedef {{ title: string, mount: (into: HTMLElement) => Mounted, actions: PanelAction[] }} OwnPanel
+ */
+/**
+ * A list of rows (list()), with what's kept on it while a button's held down
+ * in it: that one is (`held`), what to draw once it's let go (`later`), and
+ * how, if not by redraw (`redrawWith`).
+ *
+ * @typedef {HTMLUListElement & { held?: boolean, later?: ((into?: DocumentFragment) => void)|null,
+ *   redrawWith?: typeof keepRows }} RowList
+ */
+/**
+ * A row of a list kept in place as it changes (keepRows): what its buttons
+ * and a click on it do, as text, which says whether it can be.
+ *
+ * @typedef {HTMLElement & { shape?: string }} KeptRow
+ */
+/**
+ * A node of a row, as morphRow changes it in place: text, or an element,
+ * whose own things are read of it only where it's one.
+ *
+ * @typedef {Node & Partial<HTMLElement>} RowNode
+ */
+/**
+ * One of a row's buttons: its icon (one of GLYPHS), its hint, what it does.
+ *
+ * @typedef {{ glyph: string, tip: string, run: () => void }} RowAct
+ */
+
 // What the sidebar has of its own: its title, its icon, what's in its
 // header (their text: sidebar.ftl's ids), and how its body's made (mount:
 // { fill }, filled again as what it shows changes).
+/** @type {Record<string, OwnPanel>} */
 const PANELS = {
   bookmarks: {
     title: 'sidebar-bookmarks',
@@ -105,10 +156,14 @@ const PANELS = {
   },
 };
 
+/** @type {SidebarViewState|null} */
 let state = null;
+/** @type {SidebarGeometry|null} */
 let geometry = null;
+/** @type {string|null} */
 let shown = null; // the panel the body's drawn for
 let shownElsewhere = false; // and whether it was drawn as in another window (a custom panel's)
+/** @type {Mounted|null} */
 let current = null; // its { fill }, while it shows
 
 /**
@@ -225,10 +280,11 @@ sidebar.onChanged((kind) => {
 });
 
 sidebar.onFocus(() => {
-  const target =
+  const target = /** @type {HTMLElement|null} */ (
     (state?.open && body.querySelector('input, textarea, .row')) ||
-    document.querySelector('.rail-button.chosen') ||
-    document.querySelector('.rail-button:not([hidden])');
+      document.querySelector('.rail-button.chosen') ||
+      document.querySelector('.rail-button:not([hidden])')
+  );
   target?.focus();
 });
 
@@ -254,13 +310,17 @@ function renderRailToggle() {
  * `items` as children of `container`, each made once (`make(item)`) and kept,
  * brought up to date (`update(el, item)`), in order.
  *
+ * @template {{ id: string }} Item
+ * @template {HTMLElement} El
  * @param {Element} container
- * @param {object[]} items each with an `id`, which its element is found by
- * @param {(item: object) => HTMLElement} make
- * @param {(el: HTMLElement, item: object) => void} update
+ * @param {Item[]} items each with an `id`, which its element is found by
+ * @param {(item: Item) => El} make
+ * @param {(el: El, item: Item) => void} update
  */
 function sync(container, items, make, update) {
-  const byId = new Map([...container.children].map((el) => [el.dataset.id, el]));
+  const byId = new Map(
+    /** @type {El[]} */ ([...container.children]).map(/** @returns {[string, El]} */ (el) => [el.dataset.id, el]),
+  );
   const wanted = items.map((item) => {
     const el = byId.get(item.id) ?? make(item);
     el.dataset.id = item.id;
@@ -304,11 +364,12 @@ function renderRail() {
   sync(sitesEl, state.sites, makeSiteButton, updateSiteButton);
   // (Moved by the keyboard: it keeps it.)
   if (movedSite) {
-    sitesEl.querySelector(`[data-id="${CSS.escape(movedSite)}"]`)?.focus();
+    /** @type {HTMLElement|null} */ (sitesEl.querySelector(`[data-id="${CSS.escape(movedSite)}"]`))?.focus();
     movedSite = null;
   }
 }
 
+/** @type {string|null} A pinned site's id, just moved by the keyboard. */
 let movedSite = null;
 
 /**
@@ -317,7 +378,7 @@ let movedSite = null;
  * or moved by Alt+Up and Alt+Down, it goes to another place among the sites.
  * Empty still: updateSiteButton fills it in.
  *
- * @param {object} site the state's entry for it (not used here)
+ * @param {SidebarSiteSummary} site the state's entry for it (not used here)
  * @returns {HTMLElement}
  */
 function makeSiteButton(site) {
@@ -365,7 +426,9 @@ function makeSiteButton(site) {
     if (!id) return;
     e.preventDefault();
     if (id === button.dataset.id) return; // (back where it was)
-    const order = [...sitesEl.children].map((el) => el.dataset.id).filter((x) => x !== id);
+    const order = /** @type {HTMLElement[]} */ ([...sitesEl.children])
+      .map((el) => el.dataset.id)
+      .filter((x) => x !== id);
     let index = order.indexOf(button.dataset.id);
     if (button.classList.contains('drop-after')) index += 1;
     sidebar.moveSite(id, Math.max(0, index));
@@ -374,7 +437,7 @@ function makeSiteButton(site) {
   button.addEventListener('keydown', (e) => {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
-    const order = [...sitesEl.children].map((el) => el.dataset.id);
+    const order = /** @type {HTMLElement[]} */ ([...sitesEl.children]).map((el) => el.dataset.id);
     const at = order.indexOf(button.dataset.id);
     const to = e.key === 'ArrowUp' ? at - 1 : at + 1;
     if (at === -1 || to < 0 || to >= order.length) return;
@@ -389,8 +452,7 @@ function makeSiteButton(site) {
  * sandbox dot, asleep or not, chosen or not, and its hint and label.
  *
  * @param {HTMLElement} button one of makeSiteButton's
- * @param {object} site the state's entry for it: { id, title, icon, badge,
- *   sandbox, loaded }
+ * @param {SidebarSiteSummary} site the state's entry for it
  */
 function updateSiteButton(button, site) {
   const img = button.querySelector('img');
@@ -400,10 +462,10 @@ function updateSiteButton(button, site) {
     button.querySelector('svg')?.remove();
     img.src = site.icon;
   }
-  const badge = button.querySelector('.badge');
+  const badge = /** @type {HTMLElement} */ (button.querySelector('.badge'));
   badge.textContent = site.badge;
   badge.hidden = !site.badge;
-  button.querySelector('.sandbox').hidden = !site.sandbox;
+  /** @type {HTMLElement} */ (button.querySelector('.sandbox')).hidden = !site.sandbox;
   button.classList.toggle('asleep', !site.loaded);
   button.classList.toggle('chosen', state.open && state.panel === `site:${site.id}`);
   button.setAttribute('aria-pressed', String(button.classList.contains('chosen')));
@@ -458,6 +520,7 @@ function renderHeader() {
     titleEl.textContent = t(PANELS[state.panel]?.title ?? 'sidebar-title');
   }
   // (What the panel has of its own: a site's, its menu.)
+  /** @type {PanelAction[]} */
   const actions = site
     ? [
         {
@@ -472,6 +535,7 @@ function renderHeader() {
     actionsEl,
     actions,
     (action) => {
+      /** @type {ActionButton} */
       const button = document.createElement('button');
       button.className = 'icon-button';
       button.innerHTML = SVG(GLYPHS[action.glyph]);
@@ -626,9 +690,10 @@ function searchField(placeholder) {
  * A panel's list of rows, empty. It notes a button pressed in it (`held`), so
  * redraw and keepRows wait until it's let go.
  *
- * @returns {HTMLUListElement}
+ * @returns {RowList}
  */
 function list() {
+  /** @type {RowList} */
   const ul = document.createElement('ul');
   ul.className = 'list';
   ul.addEventListener('pointerdown', () => (ul.held = true));
@@ -641,7 +706,7 @@ function list() {
  * they were. Not while a button's held down in it (a click's press and its
  * release on the same row): once it's let go.
  *
- * @param {HTMLUListElement} ul one of list()'s
+ * @param {RowList} ul one of list()'s
  * @param {() => void} build adds the rows to `ul`, which is empty then
  */
 function redraw(ul, build) {
@@ -650,13 +715,14 @@ function redraw(ul, build) {
     return;
   }
   const scroll = ul.scrollTop;
+  /** @type {*} (Whichever of the list's has the keyboard: a row, or a button in one.) */
   const focused = ul.contains(document.activeElement) ? document.activeElement : null;
-  const key = focused?.closest('[data-key]')?.dataset.key;
+  const key = /** @type {HTMLElement|null} */ (focused?.closest('[data-key]'))?.dataset.key;
   const button = focused && key ? [...focused.closest('[data-key]').querySelectorAll('button')].indexOf(focused) : -1;
   ul.replaceChildren();
   build();
   ul.scrollTop = scroll;
-  const again = key && ul.querySelector(`[data-key="${CSS.escape(key)}"]`);
+  const again = /** @type {HTMLElement|null} */ (key && ul.querySelector(`[data-key="${CSS.escape(key)}"]`));
   if (again) (again.querySelectorAll('button')[button] ?? again).focus();
 }
 
@@ -667,7 +733,7 @@ function redraw(ul, build) {
  * place, so a button under the pointer isn't drawn again under it (it
  * flickered) and the keyboard stays where it was.
  *
- * @param {HTMLUListElement} ul one of list()'s
+ * @param {RowList} ul one of list()'s
  * @param {(into: DocumentFragment) => void} build adds the rows to `into`
  */
 function keepRows(ul, build) {
@@ -677,15 +743,19 @@ function keepRows(ul, build) {
   }
   const fresh = document.createDocumentFragment();
   build(fresh);
-  const old = new Map([...ul.children].filter((el) => el.dataset.key).map((el) => [el.dataset.key, el]));
-  const next = [...fresh.children].map((el) => {
+  const old = new Map(
+    /** @type {KeptRow[]} */ ([...ul.children])
+      .filter((el) => el.dataset.key)
+      .map(/** @returns {[string, KeptRow]} */ (el) => [el.dataset.key, el]),
+  );
+  const next = /** @type {KeptRow[]} */ ([...fresh.children]).map((el) => {
     const was = el.dataset.key && old.get(el.dataset.key);
     if (!was || was.shape !== el.shape) return el;
     morphRow(was, el);
     return was;
   });
   const kept = new Set(next);
-  for (const el of [...ul.children]) if (!kept.has(el)) el.remove();
+  for (const el of /** @type {KeptRow[]} */ ([...ul.children])) if (!kept.has(el)) el.remove();
   next.forEach((el, i) => {
     if (ul.children[i] !== el) ul.insertBefore(el, ul.children[i] ?? null);
   });
@@ -696,10 +766,10 @@ function keepRows(ul, build) {
  * width, as a property: the page's rules allow no style attribute), text and
  * children. A picture that couldn't be loaded keeps what stands in for it.
  *
- * @param {Node} old what's in the list
- * @param {Node} now what it should be
- * @returns {Node} what's in the list after: `old`, or `now` where it had to
- *   take its place
+ * @param {RowNode} old what's in the list
+ * @param {RowNode} now what it should be
+ * @returns {RowNode} what's in the list after: `old`, or `now` where it had
+ *   to take its place
  */
 function morphRow(old, now) {
   if (old.dataset?.failed && old.dataset.failed === now.getAttribute?.('src')) return old;
@@ -734,7 +804,7 @@ function morphRow(old, now) {
  */
 const letGo = () =>
   setTimeout(() => {
-    for (const ul of document.querySelectorAll('ul.list')) {
+    for (const ul of /** @type {NodeListOf<RowList>} */ (document.querySelectorAll('ul.list'))) {
       if (!ul.held) continue;
       ul.held = false;
       const build = ul.later;
@@ -759,8 +829,7 @@ window.addEventListener('blur', (e) => e.target === window && letGo()); // (let 
  * @param {string} [details.detail=''] the line under its name
  * @param {string} [details.end='']
  * @param {string} [details.tip=''] its hint
- * @param {{ glyph: string, tip: string, run: Function }[]} [details.acts=[]]
- *   its buttons
+ * @param {RowAct[]} [details.acts=[]] its buttons
  * @returns {HTMLLIElement}
  */
 function row({ key = '', icon, glyph, name, detail = '', end = '', tip = '', acts = [] }) {
@@ -828,7 +897,7 @@ function row({ key = '', icon, glyph, name, detail = '', end = '', tip = '', act
 function glyphEl(name) {
   const span = document.createElement('span');
   span.innerHTML = SVG(GLYPHS[name] ?? GLYPHS.globe, 'icon');
-  return span.firstChild;
+  return /** @type {SVGElement} */ (span.firstChild);
 }
 
 /**
@@ -839,6 +908,12 @@ function glyphEl(name) {
  * @param {string} url
  */
 function opens(li, url) {
+  /**
+   * Where a click or a key press (`e`) opens it, by what's held with it.
+   *
+   * @param {{ button?: number, ctrlKey: boolean, metaKey: boolean, shiftKey: boolean }} e
+   * @returns {string} 'current', 'tab' or 'background'
+   */
   const where = (e) => (e.button === 1 || e.ctrlKey || e.metaKey ? 'background' : e.shiftKey ? 'tab' : 'current');
   li.addEventListener('click', (e) => sidebar.open(url, where(e)));
   li.addEventListener('auxclick', (e) => e.button === 1 && sidebar.open(url, 'background'));
@@ -854,6 +929,12 @@ function opens(li, url) {
 function dayOf(time) {
   const date = new Date(time);
   const today = new Date();
+  /**
+   * When `d`'s day started.
+   *
+   * @param {Date} d
+   * @returns {number} ms since 1970
+   */
   const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((start(today) - start(date)) / 86400000);
   if (days === 0) return t('sidebar-today');
@@ -893,10 +974,13 @@ function mountBookmarks(into) {
   const search = searchField(t('sidebar-bookmarks-search'));
   const ul = list();
   into.append(search, ul);
+  /** @type {BookmarkEntry[]} */
   let entries = [];
+  /** @type {BookmarkEntry|null} The one being dragged. */
   let dragged = null;
   search.addEventListener('input', draw);
 
+  /** The bookmarks asked for and drawn again. */
   async function fill() {
     const got = await sidebar.bookmarks();
     if (shown !== 'bookmarks' || !ul.isConnected) return;
@@ -904,14 +988,25 @@ function mountBookmarks(into) {
     draw();
   }
 
+  /** The rows drawn again, as they are now. */
   function draw() {
     redraw(ul, drawRows);
   }
 
+  /**
+   * The rows: the bookmarks that have every word searched for, in one list;
+   * or, with nothing searched, the folders and what's in those that are open.
+   */
   function drawRows() {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length) {
+      /** @type {BookmarkEntry[]} */
       const found = [];
+      /**
+       * The bookmarks among `items` and in their folders that match, added to `found`.
+       *
+       * @param {BookmarkEntry[]} items
+       */
       const walk = (items) => {
         for (const e of items) {
           if (e.kind === 'folder') walk(e.children ?? []);
@@ -928,6 +1023,12 @@ function mountBookmarks(into) {
       ul.append(note('empty', t('sidebar-bookmarks-empty')));
       return;
     }
+    /**
+     * A row for each of `items`, and under an open folder its own, a step in.
+     *
+     * @param {BookmarkEntry[]} items
+     * @param {number} depth how far in they are, from 0
+     */
     const level = (items, depth) => {
       for (const e of items) {
         if (e.kind === 'separator') {
@@ -945,10 +1046,24 @@ function mountBookmarks(into) {
     level(entries, 0);
   }
 
+  /**
+   * A row set in, as far as it's deep in folders.
+   *
+   * @param {HTMLElement} li
+   * @param {number} depth
+   */
   function indent(li, depth) {
     if (depth) li.style.paddingInlineStart = `${8 + depth * 18}px`;
   }
 
+  /**
+   * A folder's row: a click opens it in place or closes it, a right-click
+   * shows its menu, and bookmarks are dragged into it.
+   *
+   * @param {BookmarkEntry} e
+   * @param {number} depth
+   * @returns {HTMLLIElement}
+   */
   function folderRow(e, depth) {
     const li = row({ key: e.guid, glyph: 'folder', name: e.title });
     li.classList.add('folder');
@@ -959,9 +1074,10 @@ function mountBookmarks(into) {
     button.className = 'toggle';
     button.setAttribute('aria-expanded', String(openFolders.has(e.guid)));
     button.append(glyphEl('chevron'), ...li.childNodes);
-    button.firstChild.classList.add('chevron');
+    /** @type {Element} */ (button.firstChild).classList.add('chevron');
     li.append(button);
     indent(li, depth);
+    /** The folder opened, or closed if it's open. */
     const toggle = () => {
       if (openFolders.has(e.guid)) openFolders.delete(e.guid);
       else openFolders.add(e.guid);
@@ -980,6 +1096,13 @@ function mountBookmarks(into) {
     return li;
   }
 
+  /**
+   * A bookmark's row: it opens its page, and a right-click shows its menu.
+   *
+   * @param {BookmarkEntry} e
+   * @param {number} depth
+   * @returns {HTMLLIElement}
+   */
   function bookmarkRow(e, depth) {
     const li = row({ key: e.guid, icon: `page-icon:${e.url}`, name: e.title || e.url, tip: e.url });
     indent(li, depth);
@@ -998,7 +1121,12 @@ function mountBookmarks(into) {
     return li;
   }
 
-  // Dragged into a folder, or before or after another.
+  /**
+   * A row that can be dragged: into a folder, or before or after another.
+   *
+   * @param {HTMLElement} li
+   * @param {BookmarkEntry} e
+   */
   function draggable(li, e) {
     li.draggable = true;
     li.addEventListener('dragstart', (ev) => {
@@ -1015,7 +1143,21 @@ function mountBookmarks(into) {
     });
   }
 
+  /**
+   * A row that one dragged can be dropped on: before or after it, or, on a
+   * folder's middle (anywhere on one of Firefox's own), into it.
+   *
+   * @param {HTMLElement} li
+   * @param {BookmarkEntry} e
+   * @param {boolean} isFolder
+   */
   function dragTarget(li, e, isFolder) {
+    /**
+     * Where a drop at `ev` would put it.
+     *
+     * @param {DragEvent} ev
+     * @returns {'into'|'before'|'after'}
+     */
     const where = (ev) => {
       const r = li.getBoundingClientRect();
       const y = (ev.clientY - r.top) / r.height;
@@ -1063,13 +1205,16 @@ function mountHistory(into) {
   const search = searchField(t('sidebar-history-search'));
   const ul = list();
   into.append(search, ul);
+  /** @type {ListedVisit[]} */
   let items = [];
+  /** @type {number|null} */
   let timer = null;
   search.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(fill, 150);
   });
 
+  /** The pages that match what's searched asked for, and drawn again. */
   async function fill() {
     const got = await sidebar.history(search.value, null);
     if (shown !== 'history' || !ul.isConnected) return;
@@ -1077,7 +1222,7 @@ function mountHistory(into) {
     draw();
   }
 
-  // (All of it again, a page longer: window/sidebar/.)
+  /** "Show more": all of it again, a page longer (window/sidebar/). */
   async function more() {
     const got = await sidebar.history(search.value, items.at(-1)?.at ?? null);
     if (shown !== 'history' || !ul.isConnected) return;
@@ -1085,15 +1230,18 @@ function mountHistory(into) {
     draw();
   }
 
+  /** The rows drawn again, as they are now. */
   function draw() {
     redraw(ul, drawRows);
   }
 
+  /** The rows: each page under its day's heading, and "Show more" if there may be more. */
   function drawRows() {
     if (!items.length) {
       ul.append(note('empty', t(search.value.trim() ? 'sidebar-history-none-match' : 'sidebar-history-empty')));
       return;
     }
+    /** @type {string|null} */
     let day = null;
     for (const item of items) {
       const label = dayOf(item.at);
@@ -1143,22 +1291,35 @@ function mountDownloads(into) {
   ul.redrawWith = keepRows;
   into.append(ul);
 
+  /** The downloads asked for and drawn again. */
   async function fill() {
     const got = await sidebar.downloads('');
     if (shown !== 'downloads' || !ul.isConnected) return;
     draw(Array.isArray(got) ? got : []);
   }
 
+  /**
+   * The rows drawn again for `items`, those that are as they were kept in place.
+   *
+   * @param {ListedDownload[]} items
+   */
   function draw(items) {
     keepRows(ul, (to) => drawRows(items, to));
   }
 
+  /**
+   * A row for each of `items`, added to `to`.
+   *
+   * @param {ListedDownload[]} items
+   * @param {DocumentFragment} to
+   */
   function drawRows(items, to) {
     if (!items.length) {
       to.append(note('empty', t('sidebar-downloads-empty')));
       return;
     }
     for (const d of items) {
+      /** @type {RowAct[]} */
       const acts = [];
       // (A torrent: paused and resumed, its seeding stopped.)
       if (d.torrent && d.state === 'progressing')
@@ -1179,6 +1340,7 @@ function mountDownloads(into) {
         acts.push({ glyph: 'folder', tip: t('sidebar-download-show'), run: () => sidebar.download('show', d.id) });
       if (d.removable)
         acts.push({ glyph: 'close', tip: t('sidebar-download-remove'), run: () => sidebar.download('remove', d.id) });
+      /** @type {KeptRow} */
       const li = row({ key: d.id, icon: d.icon, glyph: 'file', name: d.name || d.host, detail: detailOf(d), acts });
       if (d.dangerous) li.querySelector('.detail')?.classList.add('danger');
       if (d.state === 'progressing' && Number.isFinite(d.progress)) {
@@ -1231,15 +1393,17 @@ function mountDownloads(into) {
  * came from once it's done, or how it ended; a torrent's own line; a dangerous
  * one's warning.
  *
- * @param {object} d a download, as the window lists it
+ * @param {ListedDownload} d a download, as the window lists it
  * @returns {string}
  */
 function detailOf(d) {
   if (d.torrent) return DownloadText.torrent(d);
   if (d.dangerous)
     return t(
-      { insecure: 'sidebar-download-insecure', flagged: 'sidebar-download-flagged' }[d.risk] ??
-        'sidebar-download-harmful',
+      /** @type {Record<string, string>} */ ({
+        insecure: 'sidebar-download-insecure',
+        flagged: 'sidebar-download-flagged',
+      })[d.risk] ?? 'sidebar-download-harmful',
     );
   switch (d.state) {
     case 'progressing':
@@ -1268,7 +1432,7 @@ function detailOf(d) {
  * its panes numbered in order) as rectangles in their places and sizes, those
  * in `filled` filled in.
  *
- * @param {object|number} tree a pane's number, or a split of two: { dir, ratio,
+ * @param {Template} tree a pane's number, or a split of two: { dir, ratio,
  *   a, b }
  * @param {number[]} filled the numbers of the panes filled in
  * @param {object} [options]
@@ -1279,7 +1443,14 @@ function detailOf(d) {
 function layoutGlyph(tree, filled, { width = 16, height = 12 } = {}) {
   const NS = 'http://www.w3.org/2000/svg';
   const gap = 1.5;
+  /** @type {{ x: number, y: number, w: number, h: number }[]} Each pane's, by its number. */
   const rects = [];
+  /**
+   * `node`'s panes given their rectangles, within `r`.
+   *
+   * @param {Template} node
+   * @param {{ x: number, y: number, w: number, h: number }} r
+   */
   const walk = (node, r) => {
     if (typeof node === 'number') {
       rects[node] = r;
@@ -1307,11 +1478,11 @@ function layoutGlyph(tree, filled, { width = 16, height = 12 } = {}) {
   svg.classList.add('layout');
   rects.forEach((r, zone) => {
     const rect = document.createElementNS(NS, 'rect');
-    rect.setAttribute('x', r.x);
-    rect.setAttribute('y', r.y);
-    rect.setAttribute('width', Math.max(0.5, r.w));
-    rect.setAttribute('height', Math.max(0.5, r.h));
-    rect.setAttribute('rx', 1);
+    rect.setAttribute('x', String(r.x));
+    rect.setAttribute('y', String(r.y));
+    rect.setAttribute('width', String(Math.max(0.5, r.w)));
+    rect.setAttribute('height', String(Math.max(0.5, r.h)));
+    rect.setAttribute('rx', '1');
     if (filled.includes(zone)) rect.classList.add('on');
     svg.append(rect);
   });
@@ -1332,9 +1503,11 @@ function mountTabs(into) {
   const search = searchField(t('sidebar-tabs-search'));
   const ul = list();
   into.append(search, ul);
+  /** @type {ListedWindow[]} */
   let windows = [];
   search.addEventListener('input', draw);
 
+  /** Every window's tabs asked for and drawn again. */
   async function fill() {
     const got = await sidebar.tabs();
     if (shown !== 'tabs' || !ul.isConnected) return;
@@ -1342,12 +1515,24 @@ function mountTabs(into) {
     draw();
   }
 
+  /** The rows drawn again, as they are now. */
   function draw() {
     redraw(ul, drawRows);
   }
 
+  /**
+   * The rows: each window's tabs under its heading (with more than one
+   * window), a split's under its own row; only those that match, if
+   * something's searched.
+   */
   function drawRows() {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    /**
+     * Whether `text` has every word searched for.
+     *
+     * @param {string} text
+     * @returns {boolean}
+     */
     const matches = (text) => words.every((word) => text.toLowerCase().includes(word));
     let any = false;
     for (const w of windows) {
@@ -1379,8 +1564,19 @@ function mountTabs(into) {
     if (!any) ul.append(note('empty', t(words.length ? 'sidebar-tabs-none-match' : 'sidebar-tabs-empty')));
   }
 
-  // A tab: in a split, under it, with where its pane is (the first of a
-  // pane's tabs), or a line down from that (those stacked behind it).
+  /**
+   * A tab: in a split, under it, with where its pane is (the first of a
+   * pane's tabs), or a line down from that (those stacked behind it).
+   *
+   * @param {ListedWindow} w its window
+   * @param {ListedTab} tab
+   * @param {object} [options]
+   * @param {boolean} [options.pinned=false]
+   * @param {ListedEntry|null} [options.split=null] the split it's in
+   * @param {ListedPane|null} [options.pane=null] and its pane there
+   * @param {boolean} [options.stacked=false] behind another of its pane's
+   * @returns {HTMLLIElement}
+   */
   function tabRow(w, tab, { pinned = false, split = null, pane = null, stacked = false } = {}) {
     const li = row({
       key: `${w.id}:${tab.id}`,
@@ -1417,8 +1613,14 @@ function mountTabs(into) {
     return li;
   }
 
-  // A split as a whole: its layout (the focused pane filled), its name, and
-  // how many panes and tabs; a click shows it.
+  /**
+   * A split as a whole: its layout (the focused pane filled), its name, and
+   * how many panes and tabs; a click shows it.
+   *
+   * @param {ListedWindow} w its window
+   * @param {ListedEntry} e
+   * @returns {HTMLLIElement}
+   */
   function splitRow(w, e) {
     const tabs = e.panes.reduce((n, p) => n + p.tabs.length, 0);
     const li = row({
@@ -1471,19 +1673,30 @@ function mountMedia(into) {
   box.className = 'media-list';
   into.append(box);
 
+  /** The tabs with sound asked for and drawn again. */
   async function fill() {
     const got = await sidebar.media();
     if (shown !== 'media' || !box.isConnected) return;
     draw(Array.isArray(got) ? got : []);
   }
 
+  /**
+   * A row for each of `sessions`, in order: one that was there is kept and
+   * brought up to date.
+   *
+   * @param {MediaRow[]} sessions
+   */
   function draw(sessions) {
     if (!sessions.length) {
       if (!box.querySelector('.empty')) box.replaceChildren(note('empty', t('sidebar-media-empty')));
       return;
     }
     box.querySelector('.empty')?.remove();
-    const rows = new Map([...box.querySelectorAll('.media')].map((el) => [el.dataset.key, el]));
+    const rows = new Map(
+      /** @type {HTMLElement[]} */ ([...box.querySelectorAll('.media')]).map(
+        /** @returns {[string, HTMLElement]} */ (el) => [el.dataset.key, el],
+      ),
+    );
     const wanted = sessions.map((s) => {
       const had = rows.get(s.key);
       if (had) {
@@ -1515,8 +1728,19 @@ function mountMedia(into) {
  * @returns {{ fill: () => Promise<void> }} `fill()`: asked for and drawn again
  */
 function mountGaming(into) {
+  /**
+   * A new element with class `className`, added to `parent`.
+   *
+   * @template {keyof HTMLElementTagNameMap} Tag
+   * @param {Tag} tag
+   * @param {string} className
+   * @param {Element} parent
+   * @returns {HTMLElementTagNameMap[Tag]}
+   */
   const part = (tag, className, parent) =>
-    parent.appendChild(Object.assign(document.createElement(tag), { className }));
+    /** @type {*} */ (
+      parent.appendChild(Object.assign(/** @type {HTMLElement} */ (document.createElement(tag)), { className }))
+    );
   const box = part('div', 'gaming', into);
   const card = part('div', 'gaming-card', box);
   part('span', 'gaming-icon', card).append(glyphEl('gaming'));
@@ -1535,6 +1759,7 @@ function mountGaming(into) {
   toggle.addEventListener('click', () => sidebar.gamingAct(on ? 'off' : 'on'));
   leave.addEventListener('click', () => sidebar.gamingAct('leave-out'));
 
+  /** What gaming mode's doing asked for and drawn again. */
   async function fill() {
     const got = await sidebar.gaming();
     if (shown !== 'gaming' || !box.isConnected || !got) return;
@@ -1595,11 +1820,19 @@ function mountNotes(into) {
   const status = note('note-saved', '');
   switcher.append(general, forSite);
   into.append(switcher, area, status);
+  /** @type {string|null} Which note the field has: '' (the general one), a site's host; null: none yet. */
   let key = null;
+  /** @type {number|null} */
   let timer = null;
   let dirty = false; // (typed in since it was last saved or filled)
 
+  /**
+   * Which note is chosen now: the page in front's site's host, or '' (the general one).
+   *
+   * @returns {string}
+   */
   const keyNow = () => (noteForSite && state?.host ? state.host : '');
+  /** The two buttons and the field's placeholder, for the page in front. */
   function renderSwitch() {
     const host = state?.host ?? '';
     forSite.textContent = host || t('sidebar-notes-this-site');
@@ -1611,6 +1844,7 @@ function mountNotes(into) {
       noteForSite && host ? t('sidebar-notes-site-placeholder', { host }) : t('sidebar-notes-placeholder');
   }
 
+  /** The note chosen read again, unless what's typed in it isn't saved yet. */
   async function fill() {
     renderSwitch();
     const want = keyNow();
@@ -1632,6 +1866,7 @@ function mountNotes(into) {
     key = want;
   }
 
+  /** What's typed kept, if anything was since it was last saved. */
   function save() {
     clearTimeout(timer);
     timer = null;

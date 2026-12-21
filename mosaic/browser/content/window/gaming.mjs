@@ -307,7 +307,7 @@ export const part = {
    * Asking keeps the readings measured a while (PANEL_WATCH_FOR): the panel
    * asks again as they change, while it shows.
    *
-   * @returns {object}
+   * @returns {GamingPanel}
    */
   gamingPanel() {
     this.window.clearTimeout(this.panelWatchTimer);

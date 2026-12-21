@@ -76,40 +76,43 @@ export const part = {
     const site = this.sidebarSiteTab();
     const focused = this.focusedTab();
     const host = focused ? shownHost(this.urlOf(focused)) : "";
-    this.sidebarView.webContents.send("sidebar:state", {
-      out: this.sidebarOut(),
-      shown: Boolean(this.sidebar.shown),
-      peeking: Boolean(this.sidebar.peeking),
-      split: Boolean(this.sidebar.split), // (its own button atop its icons)
-      open: Boolean(this.sidebar.open) && this.sidebarOut(),
-      pinned: settings.pinned,
-      side: settings.side,
-      width: settings.width, // (its panel's, as set: in a narrow window, it's narrower)
-      panel: this.sidebar.panel,
-      panels: this.ownSidebarPanels(),
-      sites: Sidebar.sites().map((s) => this.sidebarSiteSummary(s)),
-      site: site
-        ? {
-            ...this.navState(site),
-            title: this.titleOf(site),
-            loading: this.showsLoading(site),
-            where: this.sidebarSiteWhere(site),
-          }
-        : null,
-      elsewhere: this.sidebarShowsElsewhere(),
-      // (Notes for the site of the page in front: its host, if it can have one.)
-      host: Mosaic.notes.canKeep(host) ? host : "",
-      pageUrl: focused ? this.urlOf(focused) : "",
-      pageTitle: focused ? this.titleOf(focused) : "",
-      sizes: {
-        rail: RAIL,
-        header: HEADER,
-        radius: RADIUS,
-        gap: GAP,
-        minWidth: Sidebar.MIN_WIDTH,
-        maxWidth: Sidebar.MAX_WIDTH,
-      },
-    });
+    this.sidebarView.webContents.send(
+      "sidebar:state",
+      /** @satisfies {SidebarViewState} */ ({
+        out: this.sidebarOut(),
+        shown: Boolean(this.sidebar.shown),
+        peeking: Boolean(this.sidebar.peeking),
+        split: Boolean(this.sidebar.split), // (its own button atop its icons)
+        open: Boolean(this.sidebar.open) && this.sidebarOut(),
+        pinned: settings.pinned,
+        side: settings.side,
+        width: settings.width, // (its panel's, as set: in a narrow window, it's narrower)
+        panel: this.sidebar.panel,
+        panels: this.ownSidebarPanels(),
+        sites: Sidebar.sites().map((s) => this.sidebarSiteSummary(s)),
+        site: site
+          ? {
+              ...this.navState(site),
+              title: this.titleOf(site),
+              loading: this.showsLoading(site),
+              where: this.sidebarSiteWhere(site),
+            }
+          : null,
+        elsewhere: this.sidebarShowsElsewhere(),
+        // (Notes for the site of the page in front: its host, if it can have one.)
+        host: Mosaic.notes.canKeep(host) ? host : "",
+        pageUrl: focused ? this.urlOf(focused) : "",
+        pageTitle: focused ? this.titleOf(focused) : "",
+        sizes: {
+          rail: RAIL,
+          header: HEADER,
+          radius: RADIUS,
+          gap: GAP,
+          minWidth: Sidebar.MIN_WIDTH,
+          maxWidth: Sidebar.MAX_WIDTH,
+        },
+      }),
+    );
   },
 
   /**
@@ -117,8 +120,7 @@ export const part = {
    * emoji or letters).
    *
    * @param {SidebarSite} site a pinned site or custom panel (Sidebar.sys.mjs)
-   * @returns {object} { id, title, url, panel, icon, badge, loaded, mobile,
-   *   sandbox, sleep }
+   * @returns {SidebarSiteSummary}
    */
   sidebarSiteSummary(site) {
     const tab =
