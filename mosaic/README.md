@@ -1524,8 +1524,8 @@ user's.
   (commands by id, settings by name) are explained by the table's own
   comment, not one each.
 - **Types** are the doc comments', and `npm run types` holds the code to them
-  in the files that start with `// @ts-check` (`BUILDING.md`, Types: how a
-  file joins).
+  in every module and view's script, each starting with `// @ts-check`
+  (`BUILDING.md`, Types).
 - **Line endings** are LF everywhere (`.gitattributes`).
 - **Testing**: the repository's `npm test` (`BUILDING.md` says what it goes
   through, and how to add a check); `window.pbShell` is a window's Shell, for

@@ -3,8 +3,8 @@
 # without the slips ESLint looks for (npm run lint), every script and module
 # parsing, with every name it uses there, and our preference file as Firefox
 # reads it (npm run check), the rules that need no Firefox doing as they should
-# (npm run unit), and the types holding in the files that ask for it (npm run
-# types). Seconds each; only npm's packages are needed, and for the last,
+# (npm run unit), and the types holding in every module and view's script (npm
+# run types). Seconds each; only npm's packages are needed, and for the last,
 # Firefox's own types. What they can't find is still the smoke test's (npm
 # test), which needs a build (smoke-test.yml, and BUILDING.md: Working on it).
 #
@@ -51,7 +51,7 @@ jobs:
             what: The rules that need no browser do as they should
             script: unit
           - name: types
-            what: The types hold, in the files that ask
+            what: The types hold, in every module and view's script
             script: types
     steps:
       # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0.)

@@ -590,13 +590,13 @@ what would otherwise only be found by running that very line: a method that
 isn't there, or is spelled another way; an argument left out, or in another
 one's place; a field the vault's file doesn't have.
 
-**A file at a time.** It checks the files with `// @ts-check` as their
-first line; any other is only read, for what the checked ones use of it.
-Every module of ours has it now (`modules/`, `actors/`, `window/`: `npm run
-types` ends by saying how many, 143 of 143), and so has every script of
-the views (`ui/`: 81 of 81, below), so one that hasn't is a new one, or
-one whose line was taken off. For a new one to join, or what was done for
-those that have:
+**Every file, by its first line.** It checks the files with `// @ts-check`
+as their first line; any other would only be read, for what the checked
+ones use of it. Every module of ours has it (`modules/`, `actors/`,
+`window/`: 143) and every script of the views (`ui/`: 81, below), and
+`npm run types` begins by seeing that they all do: one that hasn't (a new
+one, or one whose line was taken off or moved down) is named, and nothing's
+checked until it has. For a new one, or what was done for those that have:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes

@@ -8,8 +8,10 @@
  * is, taking the types from its doc comments, and what Firefox has from
  * Firefox's own types (src/tools/@types). It says where a name isn't there on
  * what it's asked of, a call is missing something, or what's given isn't what
- * the doc comment says is taken. Only in the files that say // @ts-check at
- * their top: a file joins once it's clean.
+ * the doc comment says is taken. Only in the files that say // @ts-check as
+ * their first line, which every module and every view's script of ours does:
+ * one that doesn't is said, and nothing's checked until it does (a new one
+ * starts with the line; BUILDING.md, Types, says what it may need).
  *
  * Twice over: our modules together, and then each view by itself (ui/: a
  * page with the plain scripts it loads, which share their top-level names;
@@ -37,7 +39,7 @@ const { ROOT, SRC, CORE } = require('./env');
 const CONTENT = path.join(CORE, 'browser', 'content');
 const OUT = path.join(ROOT, 'artifacts', 'types');
 const FIREFOX_TYPES = path.join(SRC, 'tools', '@types');
-const CHECKED = /^\/\/ @ts-check$/m;
+const CHECKED = /^\/\/ @ts-check\r?\n/; // (the first line: the checker takes no notice of it further down)
 const UI = path.join(CONTENT, 'ui');
 const VIEWS_OUT = path.join(OUT, 'views');
 const UI_ADDRESS = 'chrome://mosaic/content/ui/'; // (a script named by its address: indicator.xhtml's)
@@ -219,26 +221,49 @@ async function checkViews(checker, all) {
   return [...said].sort();
 }
 
-/** The header's: the declarations written, and the checker run. */
+/**
+ * Those of `list` the checker would only read, not check: the ones that don't
+ * say // @ts-check as their first line.
+ *
+ * @param {string} folder what `list`'s paths are under
+ * @param {string[]} list
+ * @returns {string[]} their paths from the repository's root
+ */
+function unchecked(folder, list) {
+  return list
+    .filter((file) => !CHECKED.test(fs.readFileSync(path.join(folder, file), 'utf8')))
+    .map((file) => path.relative(ROOT, path.join(folder, file)).replaceAll('\\', '/'));
+}
+
+/**
+ * The header's: every module and view's script seen to ask for the check,
+ * the declarations written, and the checker run.
+ */
 async function main() {
   if (!fs.existsSync(FIREFOX_TYPES)) throw new Error("Firefox's types aren't in src/tools/@types: npm run sync first");
   const files = modules();
+  const all = views();
+  const scripts = [...new Set(all.flatMap((view) => view.scripts))];
+  const left = [...unchecked(CONTENT, files), ...unchecked(UI, scripts)];
+  if (left.length) {
+    const one = left.length === 1;
+    console.log(
+      `not checked: ${one ? "this doesn't" : "these don't"} say // @ts-check as ${one ? 'its' : 'their'} first line, so nothing in ${one ? 'it' : 'them'} would be held to its types:\n${left.map((file) => `  ${file}`).join('\n')}\nPut the line there, and run this again (BUILDING.md, Types).`,
+    );
+    process.exit(1);
+  }
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'mosaic.d.ts'), declarations(files));
   const checker = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin', 'tsc');
   const { status } = spawnSync(process.execPath, [checker, '--project', ROOT], { cwd: ROOT, stdio: 'inherit' });
   if (status !== 0) process.exit(1);
-  const all = views();
   const wrong = await checkViews(checker, all);
   if (wrong.length) {
     console.log(wrong.join('\n'));
     process.exit(1);
   }
-  const marked = (folder, list) =>
-    list.filter((file) => CHECKED.test(fs.readFileSync(path.join(folder, file), 'utf8')));
-  const scripts = [...new Set(all.flatMap((view) => view.scripts))];
   console.log(
-    `ok: the types hold in ${marked(CONTENT, files).length} of our ${files.length} modules and ${marked(UI, scripts).length} of the ${scripts.length} scripts of our ${all.length} views, the ones that say // @ts-check`,
+    `ok: the types hold in our ${files.length} modules and the ${scripts.length} scripts of our ${all.length} views`,
   );
 }
 
