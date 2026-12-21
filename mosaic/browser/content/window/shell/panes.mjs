@@ -197,13 +197,16 @@ export const part = {
     for (const leaving of this.paneMotion?.leaving ?? []) this.placeLeaving(leaving);
     this.placeSidebar?.();
     this.placeHanging?.();
-    this.shellView.webContents.send("shell:slide", {
-      slide: this.slideOffset(),
-      pageRadius: this.pageRadius(),
-      moving: this.movingPanes(),
-      notch: this.sidebarNotch?.() ?? null,
-      uncovered: this.sidebarUncovered?.() ?? null,
-    });
+    this.shellView.webContents.send(
+      "shell:slide",
+      /** @satisfies {SlideStep} */ ({
+        slide: this.slideOffset(),
+        pageRadius: this.pageRadius(),
+        moving: this.movingPanes(),
+        notch: this.sidebarNotch?.() ?? null,
+        uncovered: this.sidebarUncovered?.() ?? null,
+      }),
+    );
   },
 
   /**
@@ -364,12 +367,11 @@ export const part = {
    * What shows of each pane that's moving, and how opaque it is, for the
    * UI's outlines; leaving ones too (`leaving`), from where they were.
    *
-   * @returns {{ id: string, rect: Rect, opacity: number, leaving?: boolean
-   *   }[]|null} a leaving one's with `leaving: true`; null with nothing in motion
+   * @returns {MovingPane[]|null} a leaving one's with `leaving: true`; null with nothing in motion
    */
   movingPanes() {
     if (!this.paneMotion) return null;
-    /** @type {{ id: string, rect: Rect, opacity: number, leaving?: boolean }[]} */
+    /** @type {MovingPane[]} */
     const moving = this.geometry.panes
       .filter((p) => this.paneMotion.panes.has(p.id))
       .map((p) => {

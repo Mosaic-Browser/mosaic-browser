@@ -593,10 +593,10 @@ one's place; a field the vault's file doesn't have.
 **A file at a time.** It checks the files with `// @ts-check` as their
 first line; any other is only read, for what the checked ones use of it.
 Every module of ours has it now (`modules/`, `actors/`, `window/`: `npm run
-types` ends by saying how many, 143 of 143), so one that hasn't is a new
-one, or one whose line was taken off; of the views' scripts (`ui/`), the
-first have it (below). For a new one to join, or what was done for those
-that have:
+types` ends by saying how many, 143 of 143), and so has every script of
+the views (`ui/`: 81 of 81, below), so one that hasn't is a new one, or
+one whose line was taken off. For a new one to join, or what was done for
+those that have:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
@@ -654,19 +654,8 @@ and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
 loads, in order, the names its bridge gives it, and what each element its
-HTML gives an id is. 79 of the 81 scripts have `// @ts-check` so far: the
-bridges, `l10n.js`, `tooltips.js`, `sandbox-marks.js`, `download-text.js`,
-`avatar.js`, `media-rows.js`, the pages' `elements.js` and
-`search-box.js`, the scripts of twenty views (the menus, the sidebar, the
-find bar, hints, suggestions, the preview card, the dragged tab's copy, the
-snap picker, the palette, the prompt, the sharing indicator, and the
-blocked, error, history, welcome, extensions, downloads, settings,
-passwords and new tab pages), and ten of the window's and the pane
-bars' own (`address-bar.js`, `tab-drag.js`, `bookmarks-bar.js`,
-`reorder.js`, `tab-motion.js`, `tab-scroll.js`, `tab-previews.js`,
-`downloads-button.js`, `extension-buttons.js`, `wheel-steps.js`). Not
-yet: `shell.js` and `pane.js`. What's different for a script that
-joins:
+HTML gives an id is. All 81 scripts of the 22 views have `// @ts-check`,
+and a new one starts with it. What's different for a view's script:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
@@ -709,9 +698,17 @@ joins:
   completed with an `AddressCompletion`. A tab's drag is told to a row
   of tabs as the window keeps it: what's dragged (`DragPayload`), what
   kind of thing that is (`DragInfo`) and what its copy shows
-  (`DrawnTab`); the row answers where it goes with a `DropAnswer`. What
-  a page keeps for itself as it's used (a draft being typed) is a
-  `@typedef` in its own script.
+  (`DrawnTab`); the row answers where it goes with a `DropAnswer`.
+  Everything the window's own view shows is `WindowViewState`, and a
+  pane's bar `PaneViewState` (`mosaic/types/shell-state.d.ts`): what
+  `sendState` sends is checked against them where it's sent, so a field
+  added to the state is added there, and only then can `shell.js` or
+  `pane.js` read it. Their parts have names too: a tab as a row shows it
+  (`ShownTab`), the strip's entry for a tab or a split (`StripEntry`), a
+  tab group's label (`ShownTabGroup`), a split's panes and dividers as
+  they're outlined (`FramedPane`, `ShownDivider`, `MovingPane`) and a
+  step of the pages' slide (`SlideStep`). What a page keeps for itself as
+  it's used (a draft being typed) is a `@typedef` in its own script.
 - **An element looked up by its id is what the view's HTML says it is.**
   `scripts/types.js` reads each view's HTML, so
   `document.getElementById('text')` is a text field where the HTML has
@@ -737,6 +734,7 @@ joins:
 | `mosaic/types/firefox.d.ts` | What Firefox's types leave out (`GeckoClass`: a DOM class with its `isInstance`; its modules and actors imported by name; the styles our code sets; a running extension on its policy; that `crypto.getRandomValues` gives back the view it's given), and what we add to its things (`window.pbShell`; a frame's actor of ours, asked for by its name). |
 | `mosaic/types/menus.d.ts` | What the menus' view draws, as `openMenu` is given it (`MenuModel`): a tab's menu (`TabMenuModel`), and a list's entries (`MenuEntry`: an item, a divider, or the row of a download, an extension, a profile or a tab with sound); and a tab with sound as the media controls show it, in the menu and in the sidebar (`MediaRow`). |
 | `mosaic/types/passwords.d.ts` | `MosaicPasswords`: Passwords' own methods and its parts', as they're put together when it's loaded; and what the Passwords page is sent: the vault's state and settings (`VaultState`), a sign-in as it's listed (`ListedLogin`: not its password), and the addresses and cards kept (`ListedAutofill`). |
+| `mosaic/types/shell-state.d.ts` | What a window tells its own view and each pane's bar, everything they show: the window's state (`WindowViewState`: the strip's entries, `StripEntry`; its tab groups, `ShownTabGroup`; the split in front's panes and dividers; the toolbar's buttons) and a pane's (`PaneViewState`: its tabs, `ShownTab`); and a step of the pages' slide (`SlideStep`). |
 | `mosaic/types/sidebar.d.ts` | What the sidebar's view is sent: its state (`SidebarViewState`: how it's set, its panels, each pinned site as its icon shows it, the site's page showing), and what its own panels list: every window's tabs (`ListedWindow`, `ListedEntry`, `ListedPane`, `ListedTab`), a page visited (`ListedVisit`) and what gaming mode's doing (`GamingPanel`). |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/settings.d.ts` | `SettingsState`: everything the settings page shows, by section, as `Settings.sys.mjs` reads it and the page's scripts draw it; and its parts' shapes (the sidebar's settings, ad blocking's and tracking protection's state, a panel as it's listed, a release in the changelog). |

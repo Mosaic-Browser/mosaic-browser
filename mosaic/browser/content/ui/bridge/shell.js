@@ -14,8 +14,8 @@ const shellApi = (() => {
      * show (the strip's entries, the page in front, the panes and their dividers,
      * the buttons).
      *
-     * @param {(state: object) => void} callback state: { groups, tabGroups,
-     *   panes, dividers, nav, engine, ... } (window/shell/state.mjs: sendState)
+     * @param {(state: WindowViewState) => void} callback
+     *   (window/shell/state.mjs: sendState)
      */
     onState: (callback) => ipcRenderer.on('shell:state', (_event, state) => callback(state)),
     /**
@@ -40,8 +40,7 @@ const shellApi = (() => {
     /**
      * Where a step of the slide put the pages.
      *
-     * @param {(step: object) => void} callback step: { slide, pageRadius, moving,
-     *   notch, uncovered }
+     * @param {(step: SlideStep) => void} callback
      */
     onSlide: (callback) => ipcRenderer.on('shell:slide', (_event, step) => callback(step)),
     /**
@@ -92,7 +91,8 @@ const shellApi = (() => {
      * split). `anchors`: the buttons it opens from, which stay under it and are
      * passed its presses.
      *
-     * @param {{ command: string, rect: object, keyboard?: boolean }[]} anchors
+     * @param {{ command: string, rect: { x: number, y: number, width: number,
+     *   height: number }, keyboard?: boolean }[]} anchors
      *   command: the button's; rect: where it is in this view ({ x, y, width,
      *   height }); keyboard: opened from the keyboard, which the picker takes
      */

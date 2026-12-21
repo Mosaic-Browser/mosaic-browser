@@ -20,7 +20,7 @@ const paneApi = (() => {
      * The pane's state, whenever it changes: everything its bar shows (its tabs,
      * the page of the one in front, its buttons).
      *
-     * @param {(state: object) => void} callback state: { tabs, nav, engine, ... }
+     * @param {(state: PaneViewState) => void} callback
      *   (window/shell/state.mjs: paneState)
      */
     onState: (callback) => ipcRenderer.on('pane:state', (_event, state) => callback(state)),

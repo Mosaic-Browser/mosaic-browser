@@ -173,14 +173,14 @@ export const part = {
    * One entry in the tab strip.
    *
    * @param {MosaicGroup} group
-   * @returns {object} { id, tabId, active, pinned, title, url, favicon, ... };
-   *   `split`: a split's map and titles, null for a lone tab
+   * @returns {StripEntry} `split`: a split's map and titles, null for a lone
+   *   tab
    */
   groupSummary(group) {
     const layout = group.layout;
     const lead = this.tabs.get(layout.focusedPane.active);
     const tabs = layout.tabs().map((id) => this.tabs.get(id));
-    /** @type {{ split: object|null, loading: boolean, [field: string]: * }} */
+    /** @type {StripEntry} */
     const summary = {
       id: group.id,
       tabId: layout.isSplit ? null : lead.id,
@@ -222,7 +222,7 @@ export const part = {
    *
    * @param {MosaicGroup} group
    * @param {Pane} pane
-   * @returns {object} { focused, sticky, tabs, nav, ... }
+   * @returns {PaneViewState}
    */
   paneState(group, pane) {
     return {
@@ -230,23 +230,25 @@ export const part = {
       sticky: Boolean(this.bars.get(pane.id)?.sticky),
       scrollableTabs: this.store.getSetting("scrollableTabs", false),
       volumeKey: Settings.volumeKey(), // (held, the wheel over a sound icon turns the volume, not the row)
-      tabs: pane.tabs.map((id) => {
-        const t = this.tabs.get(id);
-        return {
-          id,
-          title: this.titleOf(t),
-          url: this.displayUrl(t),
-          favicon: this.faviconOf(t),
-          loading: this.showsLoading(t),
-          active: id === pane.active,
-          asleep: this.asleep(t),
-          hibernating: t.hibernating,
-          audible: t.gtab.soundPlaying && !t.gtab.muted,
-          capturing: t.gtab.hasAttribute("sharing"),
-          muted: t.gtab.muted,
-          sandbox: this.markOf(t),
-        };
-      }),
+      tabs: pane.tabs.map(
+        /** @returns {ShownTab} */ (id) => {
+          const t = this.tabs.get(id);
+          return {
+            id,
+            title: this.titleOf(t),
+            url: this.displayUrl(t),
+            favicon: this.faviconOf(t),
+            loading: this.showsLoading(t),
+            active: id === pane.active,
+            asleep: this.asleep(t),
+            hibernating: t.hibernating,
+            audible: t.gtab.soundPlaying && !t.gtab.muted,
+            capturing: t.gtab.hasAttribute("sharing"),
+            muted: t.gtab.muted,
+            sandbox: this.markOf(t),
+          };
+        },
+      ),
       nav: this.navState(this.tabs.get(pane.active)),
       engine: Mosaic.engines.info(),
       downloads: Mosaic.downloads?.summary(this.downloadsScope?.(this.tabs.get(pane.active)) ?? 0) ?? null,
@@ -290,49 +292,52 @@ export const part = {
     if (!group || this.window.closed || !this.shown) return;
     const focused = this.focusedTab();
     const tabGroups = this.tabGroupsState?.() ?? []; // (first: it keeps their entries together)
-    this.shellView.webContents.send("shell:state", {
-      gap: GAP,
-      split: group.layout.isSplit,
-      groups: this.stripGroups().map((g) => this.groupSummary(g)),
-      tabGroups,
-      workspace: this.workspaceState?.() ?? null,
-      panes: this.geometry.panes.map((p) => ({
-        id: p.id,
-        rect: p.rect,
-        focused: p.id === group.layout.focusedPaneId,
-        loading: this.showsLoading(this.tabs.get(p.tabId)),
-        sandbox: this.markOf(this.tabs.get(p.tabId))?.color ?? null,
-      })),
-      dividers: this.geometry.dividers,
-      moving: this.movingPanes(),
-      popup: this.popup,
-      windowKind: this.windowKindState(),
-      bookmarksBar: this.bookmarksBarShown?.() ?? false,
-      slide: this.slideOffset(),
-      pageRadius: this.pageRadius(),
-      nav: focused && this.navState(focused),
-      engine: Mosaic.engines.info(),
-      update: null,
-      profile: this.profileState?.() ?? null,
-      media: this.mediaState?.() ?? null, // (the media button, beside the profile's: ../media.mjs)
-      gaming: this.gamingState?.() ?? null, // (the gaming button, left of the media button's, while gaming mode's on: ../gaming.mjs)
-      downloads: Mosaic.downloads?.summary(this.downloadsScope?.(focused) ?? 0) ?? null,
-      downloadsPinned: this.downloadsPinned?.() ?? false,
-      extensions: this.extensionsState?.(focused) ?? null,
-      buttonOrder: this.buttonOrder?.("toolbar") ?? null,
-      screenshotButton: this.screenshotPlace?.() ?? "off", // (../tools.mjs: in the toolbar, at the address bar's end, or off)
-      sidebar: this.sidebarOn?.()
-        ? {
-            side: Mosaic.sidebar.settings().side,
-            peek: this.sidebarPeeks(),
-            shown: Boolean(this.sidebar.shown),
-            out: this.sidebarOut(),
-          }
-        : null, // (null: none here, nor its button)
-      notch: this.sidebarNotch?.() ?? null, // (its button in a split, the pane there bending round it)
-      uncovered: this.sidebarUncovered?.() ?? null, // (what of the window the sidebar isn't over: the panes' outlines cut to it)
-      touring: this.touringNow?.() ?? false, // (the welcome tour in front: the window's own controls put away)
-    });
+    this.shellView.webContents.send(
+      "shell:state",
+      /** @satisfies {WindowViewState} */ ({
+        gap: GAP,
+        split: group.layout.isSplit,
+        groups: this.stripGroups().map((g) => this.groupSummary(g)),
+        tabGroups,
+        workspace: this.workspaceState?.() ?? null,
+        panes: this.geometry.panes.map((p) => ({
+          id: p.id,
+          rect: p.rect,
+          focused: p.id === group.layout.focusedPaneId,
+          loading: this.showsLoading(this.tabs.get(p.tabId)),
+          sandbox: this.markOf(this.tabs.get(p.tabId))?.color ?? null,
+        })),
+        dividers: this.geometry.dividers,
+        moving: this.movingPanes(),
+        popup: this.popup,
+        windowKind: this.windowKindState(),
+        bookmarksBar: this.bookmarksBarShown?.() ?? false,
+        slide: this.slideOffset(),
+        pageRadius: this.pageRadius(),
+        nav: focused && this.navState(focused),
+        engine: Mosaic.engines.info(),
+        update: null,
+        profile: this.profileState?.() ?? null,
+        media: this.mediaState?.() ?? null, // (the media button, beside the profile's: ../media.mjs)
+        gaming: this.gamingState?.() ?? null, // (the gaming button, left of the media button's, while gaming mode's on: ../gaming.mjs)
+        downloads: Mosaic.downloads?.summary(this.downloadsScope?.(focused) ?? 0) ?? null,
+        downloadsPinned: this.downloadsPinned?.() ?? false,
+        extensions: this.extensionsState?.(focused) ?? null,
+        buttonOrder: this.buttonOrder?.("toolbar") ?? null,
+        screenshotButton: this.screenshotPlace?.() ?? "off", // (../tools.mjs: in the toolbar, at the address bar's end, or off)
+        sidebar: this.sidebarOn?.()
+          ? {
+              side: Mosaic.sidebar.settings().side,
+              peek: this.sidebarPeeks(),
+              shown: Boolean(this.sidebar.shown),
+              out: this.sidebarOut(),
+            }
+          : null, // (null: none here, nor its button)
+        notch: this.sidebarNotch?.() ?? null, // (its button in a split, the pane there bending round it)
+        uncovered: this.sidebarUncovered?.() ?? null, // (what of the window the sidebar isn't over: the panes' outlines cut to it)
+        touring: this.touringNow?.() ?? false, // (the welcome tour in front: the window's own controls put away)
+      }),
+    );
     // (Another tab's downloads in front now, a private tab's or the rest:
     // the sidebar's list is theirs.)
     const scope = this.downloadsScope?.(focused) ?? 0;
