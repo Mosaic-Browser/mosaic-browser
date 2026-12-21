@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A row of tabs that scrolls sideways when it has more than fit: the mouse
@@ -26,6 +27,7 @@ const TabScroll = {
     const EDGE = 32; // px from an end of the row where dragging scrolls it
     const FADE = 24; // px of an end that fades; a tab brought into view stays clear of it
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    /** @type {number|null} */
     let target = null; // where it's scrolling to (a `pos` value); null while it's still
     let frame = 0;
 

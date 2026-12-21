@@ -729,9 +729,7 @@ class DownloadsListImpl {
    * waits to be kept.
    *
    * @param {number} [scope=0]
-   * @returns {{ count: number, active: number, progress: number|null,
-   *   attention: boolean }} `progress` 0 to 1, null if nothing's coming or a size
-   *   isn't known
+   * @returns {DownloadsSummary}
    */
   summary(scope = 0) {
     const recent = this.downloads.filter((d) => whenOf(d) >= this.startedAt && this.scopeOfDownload(d) === scope);

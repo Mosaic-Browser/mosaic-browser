@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The mouse wheel turned over something that goes up and down in steps (a
@@ -11,6 +12,12 @@ const WheelSteps = (() => {
   let rest = 0;
   let restAt = -Infinity;
 
+  /**
+   * How many steps the wheel's turning at `e` makes.
+   *
+   * @param {WheelEvent} e
+   * @returns {number} 1 (up), -1 (down), or 0 (none yet)
+   */
   return (e) => {
     const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? 800 : 1;
     const delta = e.deltaY * unit;

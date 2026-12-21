@@ -371,9 +371,7 @@ const shellApi = (() => {
      * and what's done there (`type`: 'open', 'folder', 'other', 'more', 'menu',
      * 'bar-menu', 'move'; `arg`: which, and where).
      *
-     * @param {(shown: { items: object[], other: boolean }) => void} callback
-     *   items: each { guid, kind, title, url }; other: whether "Bookmarks" has
-     *   anything
+     * @param {(shown: BookmarksBarShown) => void} callback
      */
     onBookmarksBar: (callback) => ipcRenderer.on('shell:bookmarks-bar', (_event, shown) => callback(shown)),
     /**
@@ -417,9 +415,7 @@ const shellApi = (() => {
     /**
      * How the downloads are doing, as they come, for the button.
      *
-     * @param {(summary: { count: number, active: number, progress: number|null,
-     *   attention: boolean }) => void} callback progress: 0 to 1, null if it isn't
-     *   known
+     * @param {(summary: DownloadsSummary) => void} callback
      */
     onDownloads: (callback) => ipcRenderer.on('shell:downloads', (_event, summary) => callback(summary)),
     /**
@@ -454,8 +450,8 @@ const shellApi = (() => {
      * The pinned extensions' buttons, as they change: which there are, where each
      * is pinned and how it looks for the tab in front.
      *
-     * @param {(state: { pinned: object[] }) => void} callback pinned: each { id,
-     *   place, name, keptOut, keptOutKind, ... } with how its button looks
+     * @param {(state: { pinned: PinnedExtension[] }) => void} callback pinned:
+     *   each with how its button looks
      */
     onExtensions: (callback) => ipcRenderer.on('shell:extensions', (_event, state) => callback(state)),
     /**

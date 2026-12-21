@@ -162,12 +162,20 @@ export const part = {
     }
     if (this.window.closed || turn !== this.bookmarksBarTurn) return;
     this.bookmarksBar = read;
-    this.shellView.webContents.send("shell:bookmarks-bar", {
-      items: read.items
-        .filter(shows)
-        .map((e) => ({ guid: e.guid, kind: e.kind, title: e.title ?? "", url: e.url ?? "" })),
-      other: read.other.some(shows),
-    });
+    this.shellView.webContents.send(
+      "shell:bookmarks-bar",
+      /** @satisfies {BookmarksBarShown} */ ({
+        items: read.items.filter(shows).map(
+          /** @returns {BookmarkEntry} */ (e) => ({
+            guid: e.guid,
+            kind: e.kind,
+            title: e.title ?? "",
+            url: e.url ?? "",
+          }),
+        ),
+        other: read.other.some(shows),
+      }),
+    );
   },
 
   /**

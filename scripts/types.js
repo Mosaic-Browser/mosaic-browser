@@ -154,7 +154,10 @@ function writeView(view) {
     path.join(dir, 'bridge.d.ts'),
     // (On the window too, said outright: Firefox's types let anything be read
     // of a window, so window.shell would be anything.)
-    `// Written by scripts/types.js: what ${view.page}'s bridge gives it.\n${given.map((name) => `declare const ${name}: typeof ${name}Api;\ninterface Window {\n  ${name}: typeof ${name}Api;\n}\n`).join('')}`,
+    // (And under one name, ViewBridge, for a script more than one view
+    // loads, which is handed the bridge of whichever it's in: window.shell
+    // in the window's, window.pane in a pane's bar.)
+    `// Written by scripts/types.js: what ${view.page}'s bridge gives it.\n${given.map((name) => `declare const ${name}: typeof ${name}Api;\ninterface Window {\n  ${name}: typeof ${name}Api;\n}\n`).join('')}type ViewBridge = ${given.map((name) => `typeof ${name}Api`).join(' & ') || '{}'};\n`,
   );
   // (Each element the page's HTML gives an id, by what it is there: an
   // <input id="text"> is an input wherever a script looks "text" up.)

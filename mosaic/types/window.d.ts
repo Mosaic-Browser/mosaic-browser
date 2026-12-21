@@ -1018,6 +1018,25 @@ interface ImportResult {
 type ClosedListed = import("chrome://mosaic/content/modules/Sessions.sys.mjs").Closed;
 type SavedListed = import("chrome://mosaic/content/modules/Sessions.sys.mjs").SavedListed;
 
+/** How the downloads are doing, for their button (DownloadsList.sys.mjs: summary). */
+interface DownloadsSummary {
+  /** How many there have been this session, and how many are coming now. */
+  count: number;
+  active: number;
+  /** How far those coming have got together, 0 to 1; null: none's coming, or a size isn't known. */
+  progress: number | null;
+  /** One waits to be kept or discarded. */
+  attention: boolean;
+}
+
+/** What's on the bookmarks bar (window/bookmarks-bar.mjs: sendBookmarksBar). */
+interface BookmarksBarShown {
+  /** Its folder's entries, in order. */
+  items: BookmarkEntry[];
+  /** Whether "Bookmarks", ours, has anything: its folder's at the bar's end then. */
+  other: boolean;
+}
+
 /** One of the downloads, or a torrent among them, as they're listed (DownloadsList.sys.mjs: list). */
 interface ListedDownload {
   /** A torrent's: "t:" and its hash. */
