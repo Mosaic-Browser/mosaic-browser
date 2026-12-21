@@ -654,19 +654,19 @@ and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
 loads, in order, the names its bridge gives it, and what each element its
-HTML gives an id is. 77 of the 81 scripts have `// @ts-check` so far: the
+HTML gives an id is. 79 of the 81 scripts have `// @ts-check` so far: the
 bridges, `l10n.js`, `tooltips.js`, `sandbox-marks.js`, `download-text.js`,
 `avatar.js`, `media-rows.js`, the pages' `elements.js` and
 `search-box.js`, the scripts of twenty views (the menus, the sidebar, the
 find bar, hints, suggestions, the preview card, the dragged tab's copy, the
 snap picker, the palette, the prompt, the sharing indicator, and the
 blocked, error, history, welcome, extensions, downloads, settings,
-passwords and new tab pages), and eight of the window's and the pane
-bars' own (`bookmarks-bar.js`, `reorder.js`, `tab-motion.js`,
-`tab-scroll.js`, `tab-previews.js`, `downloads-button.js`,
-`extension-buttons.js`, `wheel-steps.js`). Not yet: `shell.js`,
-`pane.js`, `tab-drag.js` and `address-bar.js`. What's different for a
-script that joins:
+passwords and new tab pages), and ten of the window's and the pane
+bars' own (`address-bar.js`, `tab-drag.js`, `bookmarks-bar.js`,
+`reorder.js`, `tab-motion.js`, `tab-scroll.js`, `tab-previews.js`,
+`downloads-button.js`, `extension-buttons.js`, `wheel-steps.js`). Not
+yet: `shell.js` and `pane.js`. What's different for a script that
+joins:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
@@ -703,9 +703,15 @@ script that joins:
   `ListedDownload`, field by field. The sidebar's are in
   `mosaic/types/sidebar.d.ts`: its state (`SidebarViewState`), and what
   its panels list (`ListedWindow` and its tabs, `ListedVisit`,
-  `GamingPanel`). What a page keeps for
-  itself as it's used (a draft being typed) is a `@typedef` in its own
-  script.
+  `GamingPanel`). What an address bar shows for its tab is `NavState`
+  (with the engine, `EngineInfo`, and where the screenshot button is, all
+  it reads of its page's state: `AddressBarState`), and what's typed is
+  completed with an `AddressCompletion`. A tab's drag is told to a row
+  of tabs as the window keeps it: what's dragged (`DragPayload`), what
+  kind of thing that is (`DragInfo`) and what its copy shows
+  (`DrawnTab`); the row answers where it goes with a `DropAnswer`. What
+  a page keeps for itself as it's used (a draft being typed) is a
+  `@typedef` in its own script.
 - **An element looked up by its id is what the view's HTML says it is.**
   `scripts/types.js` reads each view's HTML, so
   `document.getElementById('text')` is a text field where the HTML has

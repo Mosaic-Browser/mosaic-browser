@@ -634,6 +634,15 @@ interface DragPayload {
   grab: { x?: number; y?: number };
 }
 
+/** What kind of thing is dragged, for the space a row of tabs opens for it (moving.mjs). */
+interface DragInfo {
+  pinned: boolean;
+  sandboxed: boolean;
+  /** A whole split; a whole tab group. */
+  split: boolean;
+  tabGroup: boolean;
+}
+
 /** What a drag is over: a row of tabs, or a page it would split (zone). */
 interface DropTarget {
   view?: UiView;
@@ -655,6 +664,9 @@ interface DropPlace {
   paneId?: string;
   beforeTabId?: string | null;
 }
+
+/** Where a row of tabs says what's let go on it goes (ui/tab-drag.js): among its own, or into the split it was held on. */
+type DropAnswer = DropPlace | { kind: "split"; groupId: string };
 
 /** A dragged tab as the UI drew it, for its copy at the pointer (ui/ghost.js). */
 interface DrawnTab {
@@ -803,6 +815,56 @@ interface Suggestions {
   cancelled: boolean;
   debounce?: number;
   pagesTimer?: number;
+}
+
+/** What an address bar shows for its tab (shell/state.mjs: navState; ui/address-bar.js). */
+interface NavState {
+  /** Its address, as it's shown. */
+  url: string;
+  /** Its site (its registrable domain), which the address bar never cuts into; "": none. */
+  site: string;
+  /** How safe its connection is: "secure", "onion", "insecure", "local", "file", "other" or "dangerous"; none: nothing to say. */
+  security?: string | null;
+  /** How many pop-ups it wasn't let open. */
+  blockedPopups: number;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  /** In %. */
+  zoom: number;
+  loading: boolean;
+  sandbox: SandboxMark | null;
+  /** null: it can't be bookmarked; false: it isn't, or that isn't known yet. */
+  bookmarked: boolean | null;
+  /** Reader view: "on", or that it can be read so; null: it can't. */
+  reader: string | null;
+  /** Its language and the user's, if it's in another (or translated); null: nothing to offer. */
+  translate: { from: string; to: string; fromName: string; toName: string; translated: boolean } | null;
+}
+
+/** The search engine in use (Engines.sys.mjs: info). */
+interface EngineInfo {
+  id: string;
+  name: string;
+  /** Its logo's address; null: not ready to show yet. */
+  icon: string | null;
+}
+
+/** What of its page's state an address bar reads: the window's, or a pane's bar's. */
+interface AddressBarState {
+  /** The tab in front's; none: there's none yet. */
+  nav?: NavState | null;
+  engine: EngineInfo;
+  /** Where the screenshot button is: "toolbar", "address" or "off". */
+  screenshotButton: string;
+}
+
+/** What the text typed in an address bar is completed with (address-bar.mjs); `value` and `url` null: nothing. */
+interface AddressCompletion {
+  /** What was typed, that it's for. */
+  typed: string;
+  /** The text completed, and where that goes. */
+  value: string | null;
+  url: string | null;
 }
 
 /** A tab's sandbox as it's marked and named (ui/sandbox-marks.js): which of its kind it is, its colour, a kept one's name. */
@@ -1154,7 +1216,7 @@ interface TabDrag {
   moving: MosaicShell | null;
   opacity: number;
   payload: DragPayload;
-  info: { pinned: boolean; sandboxed: boolean; split: boolean; tabGroup: boolean };
+  info: DragInfo;
   over: DropTarget | null;
   timer: number | null;
   /** Where the pointer was at the last frame that followed it. */

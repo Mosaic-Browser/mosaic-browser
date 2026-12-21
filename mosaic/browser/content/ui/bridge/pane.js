@@ -228,8 +228,8 @@ const paneApi = (() => {
      * typed is to be completed too (the answer comes to onCompletion).
      *
      * @param {string} text
-     * @param {{ x: number, y: number, width: number, height: number }|undefined}
-     *   rect where the address bar is in this view (not needed to put them away)
+     * @param {{ x: number, y: number, width: number, height: number }} [rect]
+     *   where the address bar is in this view (not needed to put them away)
      * @param {boolean} [complete=false]
      */
     suggest: (text, rect, complete = false) =>
@@ -237,17 +237,14 @@ const paneApi = (() => {
     /**
      * What the text typed is completed with (asked with suggest's `complete`).
      *
-     * @param {(completion: { typed: string, value: string|null, url: string|null
-     *   }) => void} callback typed: what it's for; value: the text completed; url:
-     *   where that goes; both null for none
+     * @param {(completion: AddressCompletion) => void} callback
      */
     onCompletion: (callback) => ipcRenderer.on('pane:completion', (_event, completion) => callback(completion)),
     /**
      * The suggestions shown now, for the arrow keys to pick among ([] once
      * they're put away; `instant`: without shrinking back).
      *
-     * @param {(items: object[], instant: boolean) => void} callback items: each {
-     *   kind, title, hint, text, ... }
+     * @param {(items: Suggestion[], instant: boolean) => void} callback
      */
     onSuggestions: (callback) =>
       ipcRenderer.on('pane:suggestions', (_event, items, instant) => callback(items, Boolean(instant))),
@@ -340,10 +337,9 @@ const paneApi = (() => {
      * A tab's drag begun: what the copy that follows the pointer shows, and what's
      * dragged.
      *
-     * @param {object} ghost what the copy that follows the pointer shows: {
-     *   title, favicon, map, height, radius, width, grab }
-     * @param {object} payload what's dragged: { tabId }, with `grab` ({ x, y }):
-     *   where on it it's held
+     * @param {DrawnTab} ghost what the copy that follows the pointer shows
+     * @param {DragPayload} payload what's dragged: { tabId }, with `grab` ({ x,
+     *   y }): where on it it's held
      */
     dragStarted: (ghost, payload) => ipcRenderer.send('tabs:drag-start', ghost, payload),
     /**
@@ -358,9 +354,8 @@ const paneApi = (() => {
      * A dragged tab is over this bar (from here, or from elsewhere): where, as it
      * moves, and what kind it is, for the space that opens for it.
      *
-     * @param {(x: number, y: number, info: { pinned: boolean, sandboxed: boolean,
-     *   split: boolean, tabGroup: boolean }) => void} callback x, y: the pointer,
-     *   in this view
+     * @param {(x: number, y: number, info: DragInfo) => void} callback x, y: the
+     *   pointer, in this view
      */
     onDragOver: (callback) => ipcRenderer.on('tabs:drag-over', (_event, x, y, info) => callback(x, y, info)),
     /**
@@ -373,9 +368,8 @@ const paneApi = (() => {
      * A dragged tab was let go over this bar: the page says where it goes
      * (dropTab).
      *
-     * @param {(payload: object, from: { x: number, y: number }) => void} callback
-     *   payload: { groupId, tabId, split, tabGroupId, grab }; from: where its copy
-     *   was let go, in this view (its top left)
+     * @param {(payload: DragPayload, from: { x: number, y: number }) => void}
+     *   callback from: where its copy was let go, in this view (its top left)
      */
     onDropHere: (callback) => ipcRenderer.on('tabs:drop-here', (_event, payload, from) => callback(payload, from)),
     /**
@@ -388,9 +382,10 @@ const paneApi = (() => {
     /**
      * Where the tab let go here (onDropHere) goes, among this pane's tabs.
      *
-     * @param {object} payload as onDropHere gave it
-     * @param {{ kind: string, beforeTabId: string|null }} target kind: 'pane';
-     *   beforeTabId: the tab it goes in front of (null: at the end)
+     * @param {DragPayload|{ link: boolean }} payload as onDropHere gave it; a link
+     *   let go there (the browser reads it itself): { link: true }
+     * @param {DropAnswer} target kind: 'pane'; beforeTabId: the tab it goes in
+     *   front of (null: at the end)
      */
     dropTab: (payload, target) => ipcRenderer.send('tabs:drop', payload, target),
     /**

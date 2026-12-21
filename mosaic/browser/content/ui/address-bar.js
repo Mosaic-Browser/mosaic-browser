@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The address bar, as the window's toolbar (ui/shell.js) and each pane's bar
@@ -27,6 +28,25 @@
  * page to change too; renderEngine() and renderSite(), for each state.
  */
 /**
+ * A page's address bar, as AddressBar.setup hands it back: for the page to
+ * change, and to draw again.
+ *
+ * @typedef {object} AddressBarHandle
+ * @property {boolean} editing something's typed and left there
+ * @property {*} editedFor what that belongs to (`editKey`'s), while it is
+ * @property {string} typed what was typed, before a suggestion was picked
+ * @property {{ key: string, text: string, loading: boolean }|null} pending
+ *   what was entered, until its page is there: for which tab and page
+ *   (`editKey`'s, as text), and whether that's started loading
+ * @property {AddressCompletion|null} [completion] what the browser completed
+ *   what's typed with, filled in after it
+ * @property {boolean} [completing] what's typed can be completed (typed at
+ *   the field's end)
+ * @property {() => void} renderEngine the engine's button drawn for the state
+ * @property {() => void} renderSite the page's site, and the buttons at the
+ *   bar's end, drawn for the state
+ */
+/**
  * What sets a page's address bar to work (the toolbar's and each pane bar's):
  * `setup`.
  */
@@ -36,10 +56,10 @@ const AddressBar = {
    * it, suggestions, completion, typing, Esc and Enter, all told to the browser
    * through `api`. Once, as the page loads.
    *
-   * @param {object} api the page's window.shell or window.pane
+   * @param {ViewBridge} api the page's window.shell or window.pane
    * @param {object} options
-   * @param {() => (object|null)} options.state the page's state now (its `nav`
-   *   and `engine`)
+   * @param {() => (AddressBarState|null)} options.state the page's state now
+   *   (its `nav` and `engine`)
    * @param {() => *} options.editKey what typing belongs to (the tab shown and
    *   its page)
    * @param {number} options.trail px left between the address's text and the
@@ -48,16 +68,20 @@ const AddressBar = {
    *   (true) or lost it (false)
    * @param {(wasEditing: boolean) => void} options.onEscape Esc with nothing
    *   left to put away
-   * @returns {{ editing: boolean, editedFor: *, typed: string, pending:
-   *   object|null, renderEngine: Function, renderSite: Function }} the bar, for
-   *   the page to change and to draw again
+   * @returns {AddressBarHandle} the bar, for the page to change and to draw
+   *   again
    */
   setup(api, { state, editKey, trail, onTyping = () => {}, onEscape }) {
-    const $ = (id) => document.getElementById(id);
+    /**
+     * The page's element with id `id`, as its HTML has it.
+     *
+     * @type {ElementById}
+     */
+    const $ = (id) => /** @type {*} */ (document.getElementById(id));
     const address = $('address');
     const form = $('address-form');
     const engineButton = $('engine');
-    const engineLogo = engineButton.querySelector('.logo');
+    const engineLogo = /** @type {HTMLImageElement} */ (engineButton.querySelector('.logo'));
     const display = $('address-display');
     const popupsButton = $('popups-blocked');
     const zoomButton = $('zoom');
@@ -68,10 +92,17 @@ const AddressBar = {
     const sandboxChip = $('sandbox-chip');
     const end = $('address-end');
     const clearButton = $('clear-address');
+    /**
+     * Where `el` is in the page.
+     *
+     * @param {Element} el
+     * @returns {{ x: number, y: number, width: number, height: number }}
+     */
     const box = (el) => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     };
+    /** @type {AddressBarHandle} */
     const bar = { editing: false, editedFor: null, typed: '', pending: null, renderEngine, renderSite };
 
     // ---- The engine (or site) button ----
@@ -85,6 +116,7 @@ const AddressBar = {
       else api.openEngineMenu(box(engineButton), bar.editing ? address.value : '');
     });
 
+    /** The engine's button, for the state: its logo (the search glass until there's one). */
     function renderEngine() {
       const engine = state()?.engine;
       if (!engine) return;
@@ -124,6 +156,12 @@ const AddressBar = {
       api.screenshotMenu(box(screenshotButton));
     });
 
+    /**
+     * The page's site and the bar's buttons, for the state: how safe the
+     * connection is, the address with its host standing out, what was entered
+     * until its page is there, and the buttons at the end (pop-ups, the
+     * sandbox, zoom, reader view, translation, the star, the screenshot).
+     */
     function renderSite() {
       const nav = state()?.nav;
       // What was entered stays (not the old page's site) until the page
@@ -149,6 +187,7 @@ const AddressBar = {
         display.dataset.rest = rest;
         engineButton.dataset.tip = t('shell-address-site-info');
         // (Its name says what it shows, too: "Not secure", "Dangerous".)
+        /** @type {Record<string, string>} */
         const named = {
           secure: 'shell-address-site-secure',
           onion: 'shell-address-site-onion',
@@ -229,13 +268,15 @@ const AddressBar = {
       fitHost(); // (with the room that leaves)
     }
 
-    // A host too long for the address bar loses its start, not its end (as
-    // in Chrome): the end is the site it's really on, which a look-alike
-    // start ("accounts.google.com.something-else...") mustn't push out of
-    // sight. The rest of the address goes then.
+    /**
+     * A host too long for the address bar loses its start, not its end (as
+     * in Chrome): the end is the site it's really on, which a look-alike
+     * start ("accounts.google.com.something-else...") mustn't push out of
+     * sight. The rest of the address goes then.
+     */
     function fitHost() {
-      const hostEl = display.querySelector('.host');
-      const restEl = display.querySelector('.rest');
+      const hostEl = /** @type {HTMLElement} */ (display.querySelector('.host'));
+      const restEl = /** @type {HTMLElement} */ (display.querySelector('.rest'));
       const host = display.dataset.host ?? '';
       hostEl.textContent = host;
       restEl.textContent = display.dataset.rest ?? '';
@@ -256,9 +297,15 @@ const AddressBar = {
       hostEl.textContent = site;
     }
 
-    // `host` (as shown, its port too) as the labels before its site and the
-    // site itself (with the port); no site known (an IP address, a single
-    // name): the whole of it is the site.
+    /**
+     * `host` (as shown, its port too) as the labels before its site and the
+     * site itself (with the port); no site known (an IP address, a single
+     * name): the whole of it is the site.
+     *
+     * @param {string} host
+     * @param {string} site its registrable domain; '': not known
+     * @returns {{ labels: string[], site: string }}
+     */
     function hostParts(host, site) {
       const colon = host.lastIndexOf(':');
       const port = colon > host.lastIndexOf(']') && colon !== -1 ? host.slice(colon) : '';
@@ -269,13 +316,18 @@ const AddressBar = {
     }
     new ResizeObserver(() => fitHost()).observe(display);
 
-    // An address as the site shows it: its host (without "www.", and as the
-    // address really has it, so a look-alike's shows as such) and the rest
-    // (none for just "/"). Not on the web: all of it, from its start (its
-    // scheme), as the rest is, and cut at its end: its end is anything a page
-    // made it ("data:...#accounts.google.com"), not a site. (No more than
-    // could be shown: one could be megabytes.)
     const MAX_SHOWN = 512;
+    /**
+     * An address as the site shows it: its host (without "www.", and as the
+     * address really has it, so a look-alike's shows as such) and the rest
+     * (none for just "/"). Not on the web: all of it, from its start (its
+     * scheme), as the rest is, and cut at its end: its end is anything a page
+     * made it ("data:...#accounts.google.com"), not a site. (No more than
+     * could be shown, MAX_SHOWN: one could be megabytes.)
+     *
+     * @param {string} url
+     * @returns {{ host: string, rest: string }}
+     */
     function splitAddress(url) {
       try {
         const u = new URL(url);
@@ -297,8 +349,10 @@ const AddressBar = {
     // ("suggesting" in the page's CSS). When they go, it stays joined while
     // the panel shrinks back into it (unless they just went, `instant`).
     const UNJOIN = 140; // ms into the panel's 180ms shrink (ui/suggest.css)
+    /** @type {Suggestion[]} */
     let suggestions = []; // as shown now ([] while none are)
     let picked = 0;
+    /** @type {number|null} */
     let unjoinTimer = null;
     // For screen readers: the list is in a view of its own (ui/suggest.*),
     // so the one picked is said from here.
@@ -327,8 +381,8 @@ const AddressBar = {
     document.addEventListener('keydown', (e) => {
       if (e.defaultPrevented || e.isComposing || e.key.length !== 1) return;
       if ((e.ctrlKey || e.metaKey || e.altKey) && !e.getModifierState('AltGraph')) return;
-      if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-      if (e.key === ' ' && e.target.closest?.('button')) return;
+      if (/** @type {Element} */ (e.target).closest?.('input, textarea, select, [contenteditable]')) return;
+      if (e.key === ' ' && /** @type {Element} */ (e.target).closest?.('button')) return;
       e.preventDefault();
       api.typeIntoHome(e.key);
     });
@@ -372,6 +426,7 @@ const AddressBar = {
     // as that press isn't about typing. Without a press, it's kept.
     const RESTORED_WAIT = 150; // ms for the press that brought the keyboard back to arrive
     let regaining = false; // (the window's focus comes just before the address bar's)
+    /** @type {number|null} */
     let restored = null; // timer while it's not yet clear
     window.addEventListener('focus', () => {
       regaining = true;
@@ -419,7 +474,11 @@ const AddressBar = {
       }
     }
 
-    // (Not text carried on from the new tab page: its focus can come after it.)
+    /**
+     * The address bar has the keyboard to type with: all of it selected,
+     * unless something typed was left in it. (Not text carried on from the
+     * new tab page: its focus can come after it.)
+     */
     function settleFocus() {
       form.classList.remove('restoring');
       clearTimeout(restored);
@@ -453,16 +512,36 @@ const AddressBar = {
     // (`bar.completion`: { typed, value, url }). Only for text typed at the
     // field's end: not as it's deleted, pasted, or put together by an input
     // method, nor with the caret anywhere else.
+    /**
+     * Whether what was just typed (`e`: the field's input) can be completed:
+     * text typed at the field's end.
+     *
+     * @param {Event & Partial<InputEvent>} e
+     * @returns {boolean}
+     */
     const completable = (e) =>
       !e.isComposing &&
       // (No kind said: typed on the new tab page, and carried on here.)
       (e.inputType === 'insertText' || e.inputType === undefined) &&
       address.selectionStart === address.value.length &&
       address.selectionEnd === address.value.length;
+    /**
+     * Whether `completion` completes `typed`: it starts so, and goes on.
+     *
+     * @param {AddressCompletion|null|undefined} completion
+     * @param {string} typed
+     * @returns {boolean}
+     */
     const fits = (completion, typed) =>
       Boolean(completion?.value) &&
       completion.value.length > typed.length &&
       completion.value.toLowerCase().startsWith(typed.toLowerCase());
+    /**
+     * The rest of `completion` filled in after `typed`, selected.
+     *
+     * @param {string} typed
+     * @param {AddressCompletion} completion
+     */
     function fillIn(typed, completion) {
       address.value = typed + completion.value.slice(typed.length);
       address.setSelectionRange(typed.length, address.value.length);
