@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Resting on a tab shows its preview card (drawn by the browser in a view of
@@ -20,7 +21,7 @@ const TabPreviews = {
    * one's up or just went, and never while a tab's pressed or dragged. Once, as
    * the page loads.
    *
-   * @param {object} api the page's window.shell or window.pane (showPreview,
+   * @param {ViewBridge} api the page's window.shell or window.pane (showPreview,
    *   hidePreview, onPreviewCancel)
    * @returns {{ enter: (id: string, el: HTMLElement) => void, leave: () =>
    *   void, hideNow: (options?: { instant?: boolean }) => void }} `enter`: the
@@ -31,14 +32,21 @@ const TabPreviews = {
     const DELAY = 500; // ms resting on a tab before its card appears
     const LINGER = 120; // ms after leaving a tab before the card goes
     const RETURN = 400; // ms after a card went in which a new one appears at once
+    /** @type {number|null} */
     let timer = null;
+    /** @type {number|null} */
     let hideTimer = null;
     let shown = false;
     let hiddenAt = 0;
 
-    // Where the tab takes the pointer: itself, and the gap below it its
-    // ::after reaches into (the strip's, shell.css), as far as its row goes.
-    // The card hangs below that, so it never covers what's still the tab.
+    /**
+     * Where the tab takes the pointer: itself, and the gap below it its
+     * ::after reaches into (the strip's, shell.css), as far as its row goes.
+     * The card hangs below that, so it never covers what's still the tab.
+     *
+     * @param {HTMLElement} el the tab's
+     * @returns {{ x: number, y: number, width: number, height: number }}
+     */
     const reachOf = (el) => {
       const r = el.getBoundingClientRect();
       const after = getComputedStyle(el, '::after');
@@ -48,7 +56,12 @@ const TabPreviews = {
       return { x: r.left, y: r.top, width: r.width, height: bottom - r.top };
     };
 
-    // `instant`: gone at once, not faded out.
+    /**
+     * The card goes now: a press or a drag (instantly), a menu.
+     *
+     * @param {object} [options]
+     * @param {boolean} [options.instant=false] gone at once, not faded out
+     */
     const hideNow = ({ instant = false } = {}) => {
       clearTimeout(timer);
       clearTimeout(hideTimer);
@@ -69,7 +82,12 @@ const TabPreviews = {
     });
 
     return {
-      // The pointer came onto tab `id` (its element `el`).
+      /**
+       * The pointer came onto tab `id` (its element `el`).
+       *
+       * @param {string} id
+       * @param {HTMLElement} el
+       */
       enter(id, el) {
         if (TabDrag.busy()) return;
         clearTimeout(hideTimer);
@@ -84,7 +102,7 @@ const TabPreviews = {
           instant ? 0 : DELAY,
         );
       },
-      // It left (the card goes in a moment, unless it's onto another tab).
+      /** It left (the card goes in a moment, unless it's onto another tab). */
       leave() {
         clearTimeout(timer);
         clearTimeout(hideTimer);

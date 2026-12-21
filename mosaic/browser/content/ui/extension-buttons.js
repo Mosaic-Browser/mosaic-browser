@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Extensions beside the address bar, in the window's toolbar (ui/shell.js)
@@ -28,7 +29,7 @@ const ExtensionButtons = {
    * drawn for each state the browser sends, their clicks told to it.
    *
    * @param {object} options
-   * @param {object} options.api the page's window.shell or window.pane
+   * @param {ViewBridge} options.api the page's window.shell or window.pane
    * @param {HTMLElement} options.button the extensions button
    * @param {HTMLElement|null} options.row where those pinned to the toolbar go
    *   (hidden while there are none)
@@ -36,14 +37,22 @@ const ExtensionButtons = {
    *   those pinned there go in `row`
    * @param {() => void} [options.onPlaced] one came to the address bar's end,
    *   went from it or moved there
-   * @returns {(state: object|null) => void} render: the pinned buttons drawn
-   *   for a state ({ pinned }); nothing for none
+   * @returns {(state: { pinned: PinnedExtension[] }|null) => void} render: the
+   *   pinned buttons drawn for a state; nothing for none
    */
   setup({ api, button, row, addressEnd, onPlaced = () => {} }) {
     const GENERIC = 'chrome://mozapps/skin/extensions/extensionGeneric.svg';
     const dark = matchMedia('(prefers-color-scheme: dark)');
+    /** @type {Map<string, HTMLButtonElement>} */
     const els = new Map(); // id -> its button
+    /** @type {{ pinned: PinnedExtension[] }|null} The state last drawn. */
     let last = null;
+    /**
+     * Where `el` is in the page.
+     *
+     * @param {Element} el
+     * @returns {{ x: number, y: number, width: number, height: number }}
+     */
     const box = (el) => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
@@ -54,6 +63,13 @@ const ExtensionButtons = {
       api.openExtensions(box(button));
     });
 
+    /**
+     * A pinned extension's button, empty still (render fills it in): a click
+     * runs it, the middle button too, and a right-click opens its menu.
+     *
+     * @param {string} id the extension's
+     * @returns {HTMLButtonElement}
+     */
     function create(id) {
       const el = document.createElement('button');
       el.type = 'button';
@@ -81,8 +97,14 @@ const ExtensionButtons = {
       return el;
     }
 
-    // `list` in `target`, after what's there of its own, in order (moved
-    // only if they aren't: a button under the pointer stays hovered).
+    /**
+     * `list` in `target`, after what's there of its own, in order (moved
+     * only if they aren't: a button under the pointer stays hovered).
+     *
+     * @param {HTMLElement|null} target
+     * @param {HTMLElement[]} list
+     * @returns {boolean} whether any moved
+     */
     function place(target, list) {
       if (!target) return false;
       const now = [...target.children].filter((el) => el.classList.contains('ext-pin'));
@@ -96,6 +118,12 @@ const ExtensionButtons = {
       return true;
     }
 
+    /**
+     * The pinned extensions' buttons for `state`: made, taken away, put where
+     * each is pinned, and drawn (icon, badge, hint; dimmed if it's kept out).
+     *
+     * @param {{ pinned: PinnedExtension[] }|null} state none: nothing's done
+     */
     function render(state) {
       if (!state) return;
       last = state;
@@ -108,7 +136,9 @@ const ExtensionButtons = {
         el.remove();
         els.delete(id);
       }
+      /** @type {HTMLElement[]} */
       const inRow = [];
+      /** @type {HTMLElement[]} */
       const inAddress = [];
       for (const p of pinned) {
         let el = els.get(p.id);
@@ -123,7 +153,7 @@ const ExtensionButtons = {
           img.dataset.src = src;
           img.src = src;
         }
-        const badge = el.querySelector('.ext-badge');
+        const badge = /** @type {HTMLElement} */ (el.querySelector('.ext-badge'));
         badge.hidden = !p.badge;
         badge.textContent = p.badge ?? '';
         badge.style.backgroundColor = p.badgeColor ?? '';

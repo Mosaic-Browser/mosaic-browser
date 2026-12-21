@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Tabs arriving in a row of tabs and leaving it: the window's tab strip
@@ -44,6 +45,11 @@ const TabMotion = {
    * @param {() => void} callback called once
    */
   onEnd(el, callback) {
+    /**
+     * An animation ended: if it's the tab's own, `callback` is called, once.
+     *
+     * @param {AnimationEvent} e
+     */
     const handler = (e) => {
       if (e.target !== el) return;
       el.removeEventListener('animationend', handler);

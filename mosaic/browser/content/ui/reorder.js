@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Buttons in a row that can be dragged into another order: the ones beside
@@ -7,6 +8,21 @@
  * stays (Esc puts it back). A press that doesn't move is a click, as ever,
  * and a drag isn't one. The order is kept by the browser (onReorder) and
  * comes back to every bar with its state (apply).
+ */
+/**
+ * A press on one of a row's buttons; and, once it's picked up (`lifted`),
+ * what the row was then.
+ *
+ * @typedef {object} ReorderPress
+ * @property {HTMLButtonElement} button
+ * @property {number} x where it was pressed, across the page
+ * @property {number} pointerId
+ * @property {boolean} lifted moved far enough to be a drag
+ * @property {HTMLElement[]} [items] the buttons that show, in order
+ * @property {number} [from] its place among them
+ * @property {number} [to] and the one it would have, let go now
+ * @property {DOMRect[]} [rects] where each of them was
+ * @property {number} [gap] the row's, between two buttons, px
  */
 const Reorder = (() => {
   const THRESHOLD = 5; // px sideways before a press becomes a drag
@@ -20,11 +36,12 @@ const Reorder = (() => {
    * @param {(ids: string[]) => void} onReorder
    */
   function setup(row, onReorder) {
+    /** @type {ReorderPress|null} */
     let press = null;
 
     row.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || press) return;
-      const button = e.target.closest('button');
+      const button = /** @type {HTMLButtonElement|null} */ (/** @type {Element} */ (e.target).closest('button'));
       if (!button || button.parentElement !== row || button.hidden) return;
       press = { button, x: e.clientX, pointerId: e.pointerId, lifted: false };
     });
@@ -40,6 +57,12 @@ const Reorder = (() => {
       follow(dx);
     });
 
+    /**
+     * The press is over: let go (`e`: a pointerup), or taken away. One that
+     * was picked up is dropped, or put back.
+     *
+     * @param {PointerEvent} [e]
+     */
     const finish = (e) => {
       if (!press || (e && e.pointerId !== press.pointerId)) return;
       const done = press;
@@ -49,7 +72,11 @@ const Reorder = (() => {
     row.addEventListener('pointerup', finish);
     row.addEventListener('pointercancel', finish);
     row.addEventListener('lostpointercapture', finish);
-    // (A press let go of off the row, before it was picked up: over.)
+    /**
+     * A press let go of off the row, before it was picked up: over.
+     *
+     * @param {PointerEvent} e
+     */
     const forget = (e) => {
       if (press && !press.lifted && e.pointerId === press.pointerId) press = null;
     };
@@ -67,9 +94,15 @@ const Reorder = (() => {
       true,
     );
 
-    // Picked up: where each visible button is now, to make way from.
+    /**
+     * Picked up: where each visible button is now, to make way from.
+     *
+     * @param {PointerEvent} e the move that made the press a drag
+     */
     function lift(e) {
-      const items = [...row.children].filter((el) => el.tagName === 'BUTTON' && !el.hidden);
+      const items = /** @type {HTMLElement[]} */ ([...row.children]).filter(
+        (el) => el.tagName === 'BUTTON' && !el.hidden,
+      );
       press.lifted = true;
       press.items = items;
       press.from = items.indexOf(press.button);
@@ -85,14 +118,30 @@ const Reorder = (() => {
       document.body.classList.add('reordering');
     }
 
-    // The button under the pointer (kept within the row); the others step
-    // aside for where it would go.
+    /**
+     * The button under the pointer (kept within the row); the others step
+     * aside for where it would go.
+     *
+     * @param {number} dx how far the pointer is from where it pressed, px
+     */
     function follow(dx) {
       const { items, rects, from, gap } = press;
       // (Measured along the row from its start: rightwards, or leftwards in
       // a right-to-left row, where `s` turns them round.)
       const s = document.dir === 'rtl' ? -1 : 1;
+      /**
+       * Where `r` starts, along the row.
+       *
+       * @param {DOMRect} r
+       * @returns {number}
+       */
       const start = (r) => (s > 0 ? r.left : -r.right);
+      /**
+       * Where `r` ends, along the row.
+       *
+       * @param {DOMRect} r
+       * @returns {number}
+       */
       const end = (r) => (s > 0 ? r.right : -r.left);
       const first = start(rects[0]) - start(rects[from]);
       const last = end(rects[rects.length - 1]) - end(rects[from]);
@@ -117,9 +166,14 @@ const Reorder = (() => {
       });
     }
 
-    // Let go ('up'), or put back (Esc: 'escape', with the button still held;
-    // or 'cancel'): the buttons settle where they belong, the one that moved
-    // sliding into its place.
+    /**
+     * Let go ('up'), or put back (Esc: 'escape', with the button still held;
+     * or 'cancel'): the buttons settle where they belong, the one that moved
+     * sliding into its place.
+     *
+     * @param {ReorderPress} press the press that ended, picked up
+     * @param {'up'|'escape'|'cancel'} how
+     */
     function drop({ button, items, rects, from, to }, how) {
       if (how !== 'up') to = from;
       const before = rects[from].left + (parseFloat(/-?[\d.]+/.exec(button.style.transform)?.[0]) || 0);
@@ -130,7 +184,7 @@ const Reorder = (() => {
         order.splice(to, 0, button);
         // Hidden buttons keep their places among the rest.
         let next = 0;
-        const all = [...row.children].filter((el) => el.tagName === 'BUTTON');
+        const all = /** @type {HTMLElement[]} */ ([...row.children]).filter((el) => el.tagName === 'BUTTON');
         const placed = all.map((el) => (items.includes(el) ? order[next++] : el));
         for (const el of placed) row.append(el);
         onReorder(placed.map((el) => el.id));
@@ -147,10 +201,20 @@ const Reorder = (() => {
       // The click a drag ends with isn't one (nor the one when it's let go
       // of after Esc). A cancelled one ends with none.
       if (how === 'cancel') return;
+      /**
+       * A click that isn't one: nothing hears of it.
+       *
+       * @param {Event} e
+       */
       const swallow = (e) => {
         e.preventDefault();
         e.stopPropagation();
       };
+      /**
+       * Clicks heard again, a moment on (once the drag's own has been).
+       *
+       * @returns {number} the timer's id
+       */
       const unswallow = () => setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
       window.addEventListener('click', swallow, { capture: true, once: true });
       if (how === 'up') unswallow();
@@ -169,6 +233,12 @@ const Reorder = (() => {
   function apply(row, order) {
     if (!Array.isArray(order) || dragging.has(row)) return;
     const buttons = [...row.children].filter((el) => el.tagName === 'BUTTON');
+    /**
+     * A button's place in `order`; one it doesn't name: after them, as it is.
+     *
+     * @param {Element} el
+     * @returns {number}
+     */
     const rank = (el) => {
       const at = order.indexOf(el.id);
       return at === -1 ? order.length + buttons.indexOf(el) : at;

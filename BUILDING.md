@@ -654,21 +654,30 @@ and two views may each have a `render` of their own. So after the modules,
 `npm run types` checks each view as a project of its own, which it writes to
 `artifacts/types/views/<view>/` as it runs: the scripts the view's HTML
 loads, in order, the names its bridge gives it, and what each element its
-HTML gives an id is. 69 of the 81 scripts have `// @ts-check` so far: the
+HTML gives an id is. 77 of the 81 scripts have `// @ts-check` so far: the
 bridges, `l10n.js`, `tooltips.js`, `sandbox-marks.js`, `download-text.js`,
 `avatar.js`, `media-rows.js`, the pages' `elements.js` and
-`search-box.js`, and the scripts of twenty views (the menus, the sidebar,
-the find bar, hints, suggestions, the preview card, the dragged tab's copy,
-the snap picker, the palette, the prompt, the sharing indicator, and the
+`search-box.js`, the scripts of twenty views (the menus, the sidebar, the
+find bar, hints, suggestions, the preview card, the dragged tab's copy, the
+snap picker, the palette, the prompt, the sharing indicator, and the
 blocked, error, history, welcome, extensions, downloads, settings,
-passwords and new tab pages). What's different for a script that joins:
+passwords and new tab pages), and eight of the window's and the pane
+bars' own (`bookmarks-bar.js`, `reorder.js`, `tab-motion.js`,
+`tab-scroll.js`, `tab-previews.js`, `downloads-button.js`,
+`extension-buttons.js`, `wheel-steps.js`). Not yet: `shell.js`,
+`pane.js`, `tab-drag.js` and `address-bar.js`. What's different for a
+script that joins:
 
 - **Its bridge's names.** A bridge script keeps what it hands
   `exposeInMainWorld` under a name (`const shellApi = (() => { ... return
   contextBridge.exposeInMainWorld('shell', { ... }); })();`), and
   `scripts/types.js` says `shell` is that, for the views that load it: a
   method of the bridge misspelled in a view, or given the wrong thing, is
-  noticed. A new bridge script is written the same way.
+  noticed. A new bridge script is written the same way. A script that
+  more than one view loads, and that's handed the bridge of whichever it's
+  in (`ExtensionButtons.setup({ api: window.shell, ... })` in the window,
+  `window.pane` in a pane's bar), says it's a `ViewBridge`: the view's own
+  bridge, by a name every view has. What it uses of it has to be in both.
 - **What it's sent is said once.** What the window sends a view has a name
   in `mosaic/types/window.d.ts` (`PreviewCard`, `Suggestion`, `PaletteItem`,
   `PromptModel`, `SnapChoice`, `ExtensionDetails`, `TorrentDetails`): the
@@ -727,7 +736,7 @@ passwords and new tab pages). What's different for a script that joins:
 | `mosaic/types/settings.d.ts` | `SettingsState`: everything the settings page shows, by section, as `Settings.sys.mjs` reads it and the page's scripts draw it; and its parts' shapes (the sidebar's settings, ad blocking's and tracking protection's state, a panel as it's listed, a release in the changelog). |
 | `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; what a new tab page is sent (`HomePageData`) and how Tor's getting on; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
 | `mosaic/types/views/views.d.ts` | What every view's scripts have: `t` and `tNodes` (`ui/l10n.js`), the bridge they're given (`window.__bridge`: `contextBridge`, `ipcRenderer`, `process`), what an element with an id is (`ElementById`, filled in for each view as it's checked), the code editor's library where a view loads it (`CodeMirror`: anything, as it's others' code), and the styles they set that the modules don't. Not read with the modules. |
-| `artifacts/types/views/<view>/` | Written by `scripts/types.js` as it runs, for each view: `tsconfig.json` (the root's settings, with the view's scripts as its files), `bridge.d.ts` (the names its bridge gives it: `shell` as what `shellApi` is) and `elements.d.ts` (each element its HTML gives an id, by its tag). |
+| `artifacts/types/views/<view>/` | Written by `scripts/types.js` as it runs, for each view: `tsconfig.json` (the root's settings, with the view's scripts as its files), `bridge.d.ts` (the names its bridge gives it: `shell` as what `shellApi` is; and `ViewBridge`, that bridge by a name every view has) and `elements.d.ts` (each element its HTML gives an id, by its tag). |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |
 
 GitHub hasn't Firefox's source, so it fetches only the types, at the commit

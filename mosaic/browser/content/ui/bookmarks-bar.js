@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The bookmarks bar, under the toolbar (window/bookmarks-bar.mjs says what's
@@ -31,7 +32,9 @@ const BookmarksBar = (() => {
    */
   const send = (type, arg) => api.bookmarksBar(type, arg);
 
+  /** @type {BookmarkEntry[]} */
   let items = []; // what's on it: { guid, kind: 'bookmark' | 'folder' | 'separator', title, url }
+  /** @type {string[]} */
   let hidden = []; // those that don't fit (their guids), in the menu at its end
   let fitting = 0;
 
@@ -57,8 +60,7 @@ const BookmarksBar = (() => {
    * site's icon, its name and its hint; a folder's with a folder's icon and its
    * name), or a line for a separator.
    *
-   * @param {{ guid: string, kind: string, title: string, url: string }} entry
-   *   kind: 'bookmark', 'folder' or 'separator'
+   * @param {BookmarkEntry} entry with its title and, a bookmark's, its address
    * @returns {HTMLElement}
    */
   function itemElement(entry) {
@@ -101,8 +103,7 @@ const BookmarksBar = (() => {
    * Drawn again: `shown.items`, and `shown.other` (whether "Bookmarks" has
    * anything, for its folder at the end).
    *
-   * @param {{ items: object[], other: boolean }} shown items: each { guid,
-   *   kind, title, url }
+   * @param {BookmarksBarShown} shown
    */
   function render(shown) {
     items = Array.isArray(shown?.items) ? shown.items : [];
@@ -121,11 +122,16 @@ const BookmarksBar = (() => {
   function fit() {
     cancelAnimationFrame(fitting);
     fitting = 0;
-    const all = [...list.querySelectorAll('.bm, .bm-separator')];
+    const all = /** @type {HTMLElement[]} */ ([...list.querySelectorAll('.bm, .bm-separator')]);
     for (const el of all) el.hidden = false;
     more.hidden = true;
     hidden = [];
     if (bar.hidden || !all.length) return;
+    /**
+     * Whether what shows is wider than the bar.
+     *
+     * @returns {boolean}
+     */
     const over = () => list.scrollWidth > list.clientWidth + 1;
     if (!over()) return;
     more.hidden = false;
@@ -175,7 +181,8 @@ const BookmarksBar = (() => {
    * @param {Event} e
    * @returns {HTMLElement|null} null: not on one
    */
-  const itemAt = (e) => e.target.closest?.('.bm[data-guid]') ?? null;
+  const itemAt = (e) =>
+    /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest?.('.bm[data-guid]') ?? null);
 
   list.addEventListener('click', (e) => {
     const el = itemAt(e);
@@ -203,6 +210,7 @@ const BookmarksBar = (() => {
 
   // ---- Dragged ----
 
+  /** @type {string|null} */
   let dragging = null; // the one of the bar's being dragged (its guid)
 
   /** The marks of where a drop would go, taken off. */
@@ -216,12 +224,14 @@ const BookmarksBar = (() => {
    * { other: true } (into "Bookmarks"), or { end: true } (the bar's end).
    *
    * @param {DragEvent} e
-   * @returns {{ el: HTMLElement, at: string }|{ other: boolean }|{ end: boolean
-   *   }}
+   * @returns {{ el?: HTMLElement, at?: string, other?: boolean, end?: boolean }}
+   *   one of those three
    */
   function dropPlace(e) {
-    if (e.target.closest?.('#bookmarks-other')) return { other: true };
-    const shown = [...list.querySelectorAll('.bm, .bm-separator')].filter((el) => !el.hidden);
+    if (/** @type {Element} */ (e.target).closest?.('#bookmarks-other')) return { other: true };
+    const shown = /** @type {HTMLElement[]} */ ([...list.querySelectorAll('.bm, .bm-separator')]).filter(
+      (el) => !el.hidden,
+    );
     for (const el of shown) {
       const r = el.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right) continue;
@@ -259,12 +269,12 @@ const BookmarksBar = (() => {
     if (place.other) other.classList.add('drop-into');
     else if (place.el && place.el.dataset.guid !== dragging) place.el.classList.add(`drop-${place.at}`);
     else if (place.end)
-      [...list.querySelectorAll('.bm, .bm-separator')]
+      /** @type {HTMLElement[]} */ ([...list.querySelectorAll('.bm, .bm-separator')])
         .filter((el) => !el.hidden)
         .at(-1)
         ?.classList.add('drop-after');
   });
-  bar.addEventListener('dragleave', (e) => !bar.contains(e.relatedTarget) && clearMarks());
+  bar.addEventListener('dragleave', (e) => !bar.contains(/** @type {Node|null} */ (e.relatedTarget)) && clearMarks());
   bar.addEventListener('drop', (e) => {
     const guid = e.dataTransfer.getData(DRAG_TYPE);
     clearMarks();

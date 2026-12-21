@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * The downloads button, in the window's toolbar (ui/shell.js) and a pane's
@@ -22,14 +23,20 @@ const DownloadsButton = {
    * download arrives).
    *
    * @param {HTMLElement} button
-   * @param {object} api the page's window.shell or window.pane
+   * @param {ViewBridge} api the page's window.shell or window.pane
    * @param {() => (boolean|undefined)} pinned whether the button is pinned
    *   (always there), from the page's state
-   * @returns {(summary: object|null) => void} render: the button drawn for a
-   *   summary ({ count, active, progress, attention }); nothing for none
+   * @returns {(summary: DownloadsSummary|null) => void} render: the button
+   *   drawn for a summary; nothing for none
    */
   setup(button, api, pinned) {
+    /** @type {DownloadsSummary|null} The summary last drawn. */
     let last = null;
+    /**
+     * Where the button is in the page.
+     *
+     * @returns {{ x: number, y: number, width: number, height: number }}
+     */
     const box = () => {
       const r = button.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
@@ -40,6 +47,12 @@ const DownloadsButton = {
       api.openDownloadsButtonMenu(box());
     });
 
+    /**
+     * The button for `summary`: there or not, its ring and its hint; it
+     * bounces as a download arrives.
+     *
+     * @param {DownloadsSummary|null} summary none: nothing's done
+     */
     const render = (summary) => {
       if (!summary) return;
       const before = last;

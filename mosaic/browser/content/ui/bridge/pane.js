@@ -178,9 +178,7 @@ const paneApi = (() => {
      * How the downloads are doing, as they come, for the button (those of the
      * pane's tab in front: a private tab's are its own).
      *
-     * @param {(summary: { count: number, active: number, progress: number|null,
-     *   attention: boolean }) => void} callback progress: 0 to 1, null if it isn't
-     *   known
+     * @param {(summary: DownloadsSummary) => void} callback
      */
     onDownloads: (callback) => ipcRenderer.on('pane:downloads', (_event, summary) => callback(summary)),
     /**
@@ -220,8 +218,8 @@ const paneApi = (() => {
      * The pinned extensions' buttons, as they change: which there are, where each
      * is pinned and how it looks for this pane's tab.
      *
-     * @param {(state: { pinned: object[] }) => void} callback pinned: each { id,
-     *   place, name, keptOut, keptOutKind, ... } with how its button looks
+     * @param {(state: { pinned: PinnedExtension[] }) => void} callback pinned:
+     *   each with how its button looks
      */
     onExtensions: (callback) => ipcRenderer.on('pane:extensions', (_event, state) => callback(state)),
     /**
