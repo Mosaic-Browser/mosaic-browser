@@ -144,7 +144,7 @@ export const Engines = {
    *
    * @param {{ id: string, name: string }} [engine=url.searchEngine()] one of
    *   ENGINES; the one searched in if none is given
-   * @returns {{ id: string, name: string, icon: string|null }}
+   * @returns {EngineInfo}
    */
   info(engine = url.searchEngine()) {
     const icons = store().getState(ICONS, {});

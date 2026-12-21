@@ -144,10 +144,7 @@ export const part = {
    * view, translation).
    *
    * @param {MosaicTab} tab
-   * @returns {{ url: string, canGoBack: boolean, canGoForward: boolean, zoom:
-   *   number, loading: boolean, [shown: string]: * }} `zoom` in %; `site`,
-   *   `security`, `blockedPopups`, `sandbox`, `bookmarked`, `reader` and
-   *   `translate` too
+   * @returns {NavState}
    */
   navState(tab) {
     const browser = tab.gtab.linkedBrowser;

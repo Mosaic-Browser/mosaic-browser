@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Dragging tabs, shared by the tab strip (shell.js) and the pane bars
@@ -17,6 +18,60 @@
  * the row finds out from its next state.
  */
 
+/**
+ * Entries of a row a dragged tab can be held on, instead of placed beside
+ * (the strip's splits): `at(x, info, naturalRect)` gives the entry it's over,
+ * if any (naturalRect: where an entry would be without the space open for the
+ * tab); `target(entry)` describes letting go there, for the browser;
+ * `onChange(entry or null)` hears when the one it's held on changes.
+ *
+ * @typedef {object} TabDragHold
+ * @property {(x: number, info: Partial<DragInfo>, naturalRect: (el: Element) => DOMRect) => (HTMLElement|null)} at
+ * @property {(entry: HTMLElement) => DropAnswer} target
+ * @property {(entry: HTMLElement|null) => void} onChange
+ */
+/**
+ * What a row of tabs gives TabDrag.setup.
+ *
+ * @typedef {object} TabDragOptions
+ * @property {ViewBridge} api the page's window.shell or window.pane
+ * @property {HTMLElement} zone where the pointer must be to place a tab among
+ *   the others
+ * @property {HTMLElement} list the element holding the tabs
+ * @property {(before: HTMLElement|null, group: string|null) => DropAnswer} target
+ *   a drop in front of tab element `before` (null: at the end), into tab
+ *   group `group`, described for the browser
+ * @property {() => void} [onChange] tabs started or stopped moving about
+ * @property {(x: number, y: number) => void} [onOver] every move of a drag
+ *   over this page
+ * @property {(moving: boolean) => void} [onMoving] a drag from or over it
+ *   started or ended (markMoving)
+ * @property {boolean} [sections] pinned tabs (class "pinned") come first, and
+ *   a tab can only go among its own kind
+ * @property {TabDragHold} [hold] while a tab's held on an entry, no space
+ *   opens and the entry has the class "held"
+ * @property {(before: HTMLElement|null, previous: HTMLElement|null, x: number,
+ *   info: Partial<DragInfo>) => (string|null)} [groupAt] the tab group (an id,
+ *   or null) a tab let go in front of `before` (after `previous`) goes into,
+ *   with the pointer at `x` (as the row is shown); the space opened for it has
+ *   the class "grouped" and that group's colour then
+ * @property {(id: string) => string} [groupColor] a tab group's colour
+ * @property {(before: HTMLElement|null, info: Partial<DragInfo>) =>
+ *   (HTMLElement|null)} [beforeFor] the element it really goes in front of (a
+ *   whole tab group's label, dragged: before another group, not into it)
+ */
+/**
+ * What a pressed tab says of itself once its drag starts: what it is, for
+ * the browser, and what the copy that follows the pointer shows.
+ *
+ * @typedef {{ payload: Partial<DragPayload>, ghost: DrawnTab }} TabDescription
+ */
+/**
+ * The space open for a tab dragged over a row: its element, the tab it's in
+ * front of (null: at the end), and the tab group it's shown as part of.
+ *
+ * @typedef {{ el: HTMLElement, before: HTMLElement|null, group: string|null }} TabSlot
+ */
 const TabDrag = (() => {
   const DRAG_DISTANCE = 6; // px the pointer must move, pressed, before a tab drag starts
   const SLOT_CLOSE = 240; // ms; must outlast the .tab-slot transition in the page's CSS
@@ -31,14 +86,17 @@ const TabDrag = (() => {
    */
   const rtl = () => document.dir === 'rtl'; // the tabs running from the right
 
+  /** @type {ViewBridge|null} */
   let api = null; // window.shell or window.pane
+  /** @type {HTMLElement|null} */
   let zone = null; // where the pointer must be to place a tab among the others
+  /** @type {HTMLElement|null} */
   let list = null; // the element holding the tabs
   /**
    * A drop in front of a tab, described for the main process: the page's own
    * `target(before, group)`, once setup's been given it (null until then).
    *
-   * @returns {object|null}
+   * @type {(before: HTMLElement|null, group: string|null) => (DropAnswer|null)}
    */
   let target = () => null;
   /**
@@ -46,22 +104,36 @@ const TabDrag = (() => {
    * once setup's been given one (nothing until then).
    */
   let changed = () => {};
+  /** @type {TabDragOptions["onOver"]|null} */
   let onOver = null;
+  /** @type {TabDragOptions["onMoving"]|null} */
   let onMoving = null;
+  /** @type {TabDragHold|null} */
   let hold = null; // { at, target, onChange }: entries a tab can be held on, instead of placed beside (see setup)
+  /** @type {HTMLElement|null} */
   let held = null; // the entry it's held on now
   let sections = false; // the row has pinned tabs first (the strip), kept apart from the rest
+  /** @type {Partial<DragInfo>} */
   let dragInfo = {}; // about the tab being dragged over here: { pinned, sandboxed, split, tabGroup }
+  /** @type {TabDragOptions["groupAt"]|null} */
   let groupAt = null; // (before, previous, x, info): the tab group a tab let go there goes into (see setup)
+  /** @type {TabDragOptions["beforeFor"]|null} */
   let beforeFor = null; // (before, info): where it really goes, given the entry it's in front of
+  /** @type {TabDragOptions["groupColor"]|null} */
   let groupColor = null; // (id): a tab group's colour
 
+  /** @type {{ el: HTMLElement, describe: () => (TabDescription|null), x: number, y: number, pointerId: number }|null} */
   let pressed = null; // { el, describe, x, y, pointerId } until the pointer has moved far enough
+  /** @type {{ el: HTMLElement, released: boolean }|null} */
   let dragged = null; // { el, released } a tab from here being dragged, until it's dealt with
+  /** @type {{ x: number, y: number }|null} */
   let lastPoint = null; // where the pointer last was over this page during a drag
+  /** @type {TabSlot|null} */
   let slot = null; // { el, before } the space open for a tab dragged over here
+  /** @type {{ payload: DragPayload, from: { x: number, y: number }, beforeId: string|null, slot: HTMLElement|null, timer: number }|null} */
   let landing = null; // { payload, from, beforeId, slot, timer } from a drop here until it shows
   const LINK_GONE = 250; // ms with no link dragged over the row before its space closes
+  /** @type {number|null} */
   let linkLeft = null; // the timer that closes it
 
   /**
@@ -92,10 +164,10 @@ const TabDrag = (() => {
    * (And tab groups' labels, which a tab can go before; not the tabs of a
    * folded group.)
    *
-   * @returns {Element[]} the row's tabs, in order
+   * @returns {HTMLElement[]} the row's tabs, in order
    */
   const tabsIn = () =>
-    [...list.children].filter(
+    /** @type {HTMLElement[]} */ ([...list.children]).filter(
       (c) =>
         (c.classList.contains('tab') || c.classList.contains('tab-group-label')) &&
         !c.classList.contains('leaving') &&
@@ -114,45 +186,6 @@ const TabDrag = (() => {
   };
 
   /**
-   * `zone` and `list` as above; `target(before)` describes a drop in front
-   * of tab element `before` (null: at the end) for the main process.
-   * `onChange` hears when tabs start or stop moving about; `onOver(x, y)`
-   * hears every move of a drag over this page; `onMoving(moving)` when a drag
-   * from or over it starts or ends (markMoving). `sections`: pinned tabs
-   * (class "pinned") come first, and a tab can only go among its own kind.
-   * `hold`: entries a dragged tab can be held on rather than placed beside
-   * (the strip's splits): `at(x, info, naturalRect)` gives the entry it's
-   * over, if any (naturalRect: where an entry would be without the space
-   * open for the tab, which moves the entries after it); while it's held
-   * there, no space opens and the entry has the class "held";
-   * `onChange(entry or null)` hears when that changes; `target(entry)`
-   * describes letting go there. `groupAt(before, previous, x, info)`: the
-   * tab group (an id, or null) a tab let go in front of `before` (after
-   * `previous`) goes into, with the pointer at `x` (as the row is shown); the
-   * space opened for it has the class "grouped" and that group's colour then
-   * (`groupColor(id)`); `target(before, group)` is told it. `beforeFor(before,
-   * info)`: the element it really goes in front of (a whole tab group's
-   * label, dragged: before another group, not into it).
-   *
-   * @param {object} options
-   * @param {object} options.api the page's window.shell or window.pane
-   * @param {Element} options.zone
-   * @param {Element} options.list
-   * @param {(before: Element|null, group: string|null) => object}
-   *   options.target
-   * @param {() => void} [options.onChange]
-   * @param {(x: number, y: number) => void} [options.onOver]
-   * @param {(moving: boolean) => void} [options.onMoving]
-   * @param {boolean} [options.sections]
-   * @param {{ at: Function, target: Function, onChange: Function }}
-   *   [options.hold]
-   * @param {(before: Element|null, previous: Element|null, x: number, info:
-   *   object) => (string|null)} [options.groupAt]
-   * @param {(id: string) => string} [options.groupColor]
-   * @param {(before: Element|null, info: object) => (Element|null)}
-   *   [options.beforeFor]
-   */
-  /**
    * The row's document marked while a tab's dragged from it or over it
    * (tab-moving): its loading rings, redrawn on every frame (their dashes
    * move), are still meanwhile, so the drag gets every frame. The page hears
@@ -167,6 +200,13 @@ const TabDrag = (() => {
     onMoving?.(moving);
   }
 
+  /**
+   * A row of tabs set to work for dragging: tabs dragged over it (from here
+   * or another window) open a space where they'd go, and are put there when
+   * they're let go; so are links. Once, as the page loads.
+   *
+   * @param {TabDragOptions} options
+   */
   function setup(options) {
     ({ api, zone, list, target } = options);
     changed = options.onChange ?? changed;
@@ -255,11 +295,11 @@ const TabDrag = (() => {
    *
    * @param {PointerEvent} e
    * @param {HTMLElement} el the tab (or tab group's label) pressed
-   * @param {() => ({ payload: object, ghost: object }|null)} describe null: no
-   *   drag after all
+   * @param {() => (TabDescription|null)} describe null: no drag after all
    */
   function press(e, el, describe) {
-    if (e.button !== 0 || e.target.closest('button') || el.classList.contains('leaving')) return;
+    if (e.button !== 0 || /** @type {Element} */ (e.target).closest('button') || el.classList.contains('leaving'))
+      return;
     pressed = { el, describe, x: e.clientX, y: e.clientY, pointerId: e.pointerId };
   }
 
@@ -319,7 +359,11 @@ const TabDrag = (() => {
     own.released = true;
     markMoving();
     own.el.removeEventListener('lostpointercapture', lostCapture);
-    // Letting go of a dragged tab isn't a click on it.
+    /**
+     * Letting go of a dragged tab isn't a click on it: nothing else hears it.
+     *
+     * @param {Event} e
+     */
     const swallow = (e) => e.stopImmediatePropagation();
     own.el.addEventListener('click', swallow, { capture: true, once: true });
     setTimeout(() => own.el.removeEventListener('click', swallow, { capture: true }));
@@ -347,7 +391,7 @@ const TabDrag = (() => {
    * The tab being dragged, if it's from here and one of `tabs` (null
    * otherwise).
    *
-   * @param {Element[]} tabs
+   * @param {HTMLElement[]} tabs
    * @returns {HTMLElement|null}
    */
   const ownTab = (tabs) => (dragged && tabs.includes(dragged.el) ? dragged.el : null);
@@ -358,7 +402,8 @@ const TabDrag = (() => {
    *
    * @param {number} x in the page, px
    * @param {number} y
-   * @returns {{ before: Element|null }|null}
+   * @returns {{ before: HTMLElement|null, group?: string|null }|null} (`group`:
+   *   filled in by who asks, with the tab group it would go into)
    */
   function pointAt(x, y) {
     const tabs = tabsIn();
@@ -391,14 +436,20 @@ const TabDrag = (() => {
    * Keeps a place among the dragged tab's own kind: a pinned one no further
    * than the end of the pinned tabs, others no earlier than just after them.
    *
-   * @param {Element|null} before the tab it would go in front of; null: at the
-   *   end
-   * @param {Element[]} tabs the row's tabs, in order
-   * @returns {Element|null} the tab it goes in front of, kept to its section
-   *   (`before` itself in a row without sections)
+   * @param {HTMLElement|null} before the tab it would go in front of; null: at
+   *   the end
+   * @param {HTMLElement[]} tabs the row's tabs, in order
+   * @returns {HTMLElement|null} the tab it goes in front of, kept to its
+   *   section (`before` itself in a row without sections)
    */
   function inSection(before, tabs) {
     if (!sections) return before;
+    /**
+     * Whether `t` is a pinned tab.
+     *
+     * @param {Element|null} t
+     * @returns {boolean}
+     */
     const pinned = (t) => t?.classList.contains('pinned');
     const firstUnpinned = tabs.find((t) => !pinned(t)) ?? null;
     if (dragInfo.pinned) return pinned(before) ? before : firstUnpinned;
@@ -418,8 +469,8 @@ const TabDrag = (() => {
     if (!slot || !(slot.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return r;
     const shift =
       slot.el.getBoundingClientRect().width +
-      parseFloat(getComputedStyle(list).columnGap || 0) +
-      parseFloat(getComputedStyle(slot.el).marginInlineEnd || 0);
+      parseFloat(getComputedStyle(list).columnGap || '0') +
+      parseFloat(getComputedStyle(slot.el).marginInlineEnd || '0');
     return new DOMRect(rtl() ? r.x + shift : r.x - shift, r.y, r.width, r.height);
   }
 
@@ -428,7 +479,7 @@ const TabDrag = (() => {
    * the one before loses it, and the page's `hold.onChange` hears. Nothing if
    * it's the same as before.
    *
-   * @param {Element|null} el null: held on none
+   * @param {HTMLElement|null} el null: held on none
    */
   function setHeld(el) {
     if (el === held) return;
@@ -471,7 +522,7 @@ const TabDrag = (() => {
   /**
    * The tab group a tab let go in front of `before` goes into (groupAt).
    *
-   * @param {Element|null} before null: at the end
+   * @param {HTMLElement|null} before null: at the end
    * @param {number} x the pointer, in the page, px
    * @returns {string|null} its id; null: none (or the row has no tab groups)
    */
@@ -485,8 +536,7 @@ const TabDrag = (() => {
   /**
    * The space opened, as part of tab group `group` (or none).
    *
-   * @param {{ el: HTMLElement, before: Element|null, group: string|null }} open
-   *   the space (`slot`)
+   * @param {TabSlot} open the space (`slot`)
    * @param {string|null} group its id
    */
   function showGroup(open, group) {
@@ -518,8 +568,8 @@ const TabDrag = (() => {
   /**
    * Let go over this page. `from` is where the ghost of the tab was, here.
    *
-   * @param {object} payload what was dragged, as the row it came from described
-   *   it
+   * @param {DragPayload} payload what was dragged, as the row it came from
+   *   described it
    * @param {{ x: number, y: number }} from in the page, px
    */
   function drop(payload, from) {
@@ -569,12 +619,12 @@ const TabDrag = (() => {
     if (!el) return null;
     if (!el.dataset.labelOf) return el.dataset.id ?? null;
     if (!dragged || el.dataset.first !== dragged.el.dataset.id) return el.dataset.first ?? null;
-    let next = el.nextElementSibling;
+    let next = /** @type {HTMLElement|null} */ (el.nextElementSibling);
     while (
       next &&
       (!next.classList.contains('tab') || next === dragged.el || next.classList.contains('leaving') || !next.dataset.id)
     )
-      next = next.nextElementSibling;
+      next = /** @type {HTMLElement|null} */ (next.nextElementSibling);
     return next?.dataset.id ?? null;
   }
 
@@ -588,8 +638,8 @@ const TabDrag = (() => {
    * of what was dropped, if it's more than one (a whole tab group's).
    *
    * @param {string[]} ids
-   * @param {(payload: object) => (string|null)} idOf
-   * @param {((payload: object, id: string) => string)|null} [lastOf=null]
+   * @param {(payload: DragPayload) => (string|null)} idOf
+   * @param {((payload: DragPayload, id: string) => string)|null} [lastOf=null]
    * @returns {string|null}
    */
   function arriving(ids, idOf, lastOf = null) {
@@ -610,7 +660,7 @@ const TabDrag = (() => {
    */
   function leaveBehind(el, playExit) {
     if (!el.isConnected) return;
-    const copy = el.cloneNode(true);
+    const copy = /** @type {HTMLElement} */ (el.cloneNode(true));
     copy.classList.remove('focused', 'active', 'landing', 'handle');
     copy.removeAttribute('data-id');
     copy.inert = true; // (not for the keyboard, nor read out)
@@ -662,6 +712,7 @@ const TabDrag = (() => {
       ],
       reduceMotion.matches ? { duration: 1 } : LANDING,
     );
+    /** It's there (or was stopped on its way): a tab like the others again. */
     const done = () => {
       el.classList.remove('landing');
       changed();

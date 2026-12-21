@@ -150,10 +150,9 @@ const shellApi = (() => {
      * A drag has begun here, of a tab, a split or a tab group: the browser runs
      * it from now, a copy of the tab following the pointer.
      *
-     * @param {object} ghost what the copy shows: { title, favicon, map, height,
-     *   radius, width, grab }
-     * @param {object} payload what's dragged: { groupId, tabId }, a split's {
-     *   groupId, split: true } or a tab group's { tabGroupId, groupId }; with
+     * @param {DrawnTab} ghost what the copy shows
+     * @param {DragPayload} payload what's dragged: { groupId, tabId }, a split's
+     *   { groupId, split: true } or a tab group's { tabGroupId, groupId }; with
      *   `grab` ({ x, y }): where on it it's held
      */
     dragStarted: (ghost, payload) => ipcRenderer.send('tabs:drag-start', ghost, payload),
@@ -169,9 +168,8 @@ const shellApi = (() => {
      * A dragged tab is over the strip (from here, or from another window): where,
      * as it moves, and what kind it is, for the space that opens for it.
      *
-     * @param {(x: number, y: number, info: { pinned: boolean, sandboxed: boolean,
-     *   split: boolean, tabGroup: boolean }) => void} callback x, y: the pointer,
-     *   in this view
+     * @param {(x: number, y: number, info: DragInfo) => void} callback x, y: the
+     *   pointer, in this view
      */
     onDragOver: (callback) => ipcRenderer.on('tabs:drag-over', (_event, x, y, info) => callback(x, y, info)),
     /**
@@ -184,9 +182,8 @@ const shellApi = (() => {
      * A dragged tab was let go over the strip: the page says where it goes
      * (dropTab).
      *
-     * @param {(payload: object, from: { x: number, y: number }) => void} callback
-     *   payload: { groupId, tabId, split, tabGroupId, grab }; from: where its copy
-     *   was let go, in this view (its top left)
+     * @param {(payload: DragPayload, from: { x: number, y: number }) => void}
+     *   callback from: where its copy was let go, in this view (its top left)
      */
     onDropHere: (callback) => ipcRenderer.on('tabs:drop-here', (_event, payload, from) => callback(payload, from)),
     /**
@@ -200,8 +197,9 @@ const shellApi = (() => {
      * Where the tab let go here (onDropHere) goes: into the strip, or into a
      * split it was held on.
      *
-     * @param {object} payload as onDropHere gave it
-     * @param {object} target { kind: 'strip', beforeGroupId, tabGroup } (before
+     * @param {DragPayload|{ link: boolean }} payload as onDropHere gave it; a link
+     *   let go there (the browser reads it itself): { link: true }
+     * @param {DropAnswer} target { kind: 'strip', beforeGroupId, tabGroup } (before
      *   that entry, or at the end; into that tab group, or none), or { kind:
      *   'split', groupId } (into that split's focused pane)
      */
@@ -464,8 +462,8 @@ const shellApi = (() => {
      * (`complete`: what's typed is to be completed too, the answer coming to onCompletion: { typed, value, url }.)
      *
      * @param {string} text
-     * @param {{ x: number, y: number, width: number, height: number }|undefined}
-     *   rect where the address bar is in this view (not needed to put them away)
+     * @param {{ x: number, y: number, width: number, height: number }} [rect]
+     *   where the address bar is in this view (not needed to put them away)
      * @param {boolean} [complete=false]
      */
     suggest: (text, rect, complete = false) =>
@@ -473,17 +471,14 @@ const shellApi = (() => {
     /**
      * What the text typed is completed with (asked with suggest's `complete`).
      *
-     * @param {(completion: { typed: string, value: string|null, url: string|null
-     *   }) => void} callback typed: what it's for; value: the text completed; url:
-     *   where that goes; both null for none
+     * @param {(completion: AddressCompletion) => void} callback
      */
     onCompletion: (callback) => ipcRenderer.on('shell:completion', (_event, completion) => callback(completion)),
     /**
      * The suggestions shown now, for the arrow keys to pick among ([] once
      * they're put away; `instant`: without shrinking back).
      *
-     * @param {(items: object[], instant: boolean) => void} callback items: each {
-     *   kind, title, hint, text, ... }
+     * @param {(items: Suggestion[], instant: boolean) => void} callback
      */
     onSuggestions: (callback) =>
       ipcRenderer.on('shell:suggestions', (_event, items, instant) => callback(items, Boolean(instant))),

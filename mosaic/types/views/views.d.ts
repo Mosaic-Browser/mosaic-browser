@@ -38,6 +38,12 @@ interface Window {
   __bridge: MosaicBridge;
 }
 
+// A view's own window is the browser's own (not a page's): its browsing
+// context has the window it's in.
+interface BrowsingContext {
+  topChromeWindow?: Window;
+}
+
 // An element's style has every CSS property by its name; Firefox's types have
 // only its methods. The ones the views set, beside those the modules do
 // (../firefox.d.ts).
