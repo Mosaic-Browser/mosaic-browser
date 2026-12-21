@@ -10,8 +10,9 @@
  * what it's asked of, a call is missing something, or what's given isn't what
  * the doc comment says is taken. Only in the files that say // @ts-check as
  * their first line, which every module and every view's script of ours does:
- * one that doesn't is said, and nothing's checked until it does (a new one
- * starts with the line; BUILDING.md, Types, says what it may need).
+ * one that doesn't (or that takes it back with // @ts-nocheck below it) is
+ * said, and nothing's checked until it does (a new one starts with the line;
+ * BUILDING.md, Types, says what it may need).
  *
  * Twice over: our modules together, and then each view by itself (ui/: a
  * page with the plain scripts it loads, which share their top-level names;
@@ -40,6 +41,7 @@ const CONTENT = path.join(CORE, 'browser', 'content');
 const OUT = path.join(ROOT, 'artifacts', 'types');
 const FIREFOX_TYPES = path.join(SRC, 'tools', '@types');
 const CHECKED = /^\/\/ @ts-check\r?\n/; // (the first line: the checker takes no notice of it further down)
+const TAKEN_BACK = /^\s*\/\/+\s*@ts-nocheck\b/m; // (a line the checker takes for "not this file", whatever its first says)
 const UI = path.join(CONTENT, 'ui');
 const VIEWS_OUT = path.join(OUT, 'views');
 const UI_ADDRESS = 'chrome://mosaic/content/ui/'; // (a script named by its address: indicator.xhtml's)
@@ -223,7 +225,7 @@ async function checkViews(checker, all) {
 
 /**
  * Those of `list` the checker would only read, not check: the ones that don't
- * say // @ts-check as their first line.
+ * say // @ts-check as their first line, or that say // @ts-nocheck anywhere.
  *
  * @param {string} folder what `list`'s paths are under
  * @param {string[]} list
@@ -231,7 +233,10 @@ async function checkViews(checker, all) {
  */
 function unchecked(folder, list) {
   return list
-    .filter((file) => !CHECKED.test(fs.readFileSync(path.join(folder, file), 'utf8')))
+    .filter((file) => {
+      const text = fs.readFileSync(path.join(folder, file), 'utf8');
+      return !CHECKED.test(text) || TAKEN_BACK.test(text);
+    })
     .map((file) => path.relative(ROOT, path.join(folder, file)).replaceAll('\\', '/'));
 }
 
@@ -248,7 +253,7 @@ async function main() {
   if (left.length) {
     const one = left.length === 1;
     console.log(
-      `not checked: ${one ? "this doesn't" : "these don't"} say // @ts-check as ${one ? 'its' : 'their'} first line, so nothing in ${one ? 'it' : 'them'} would be held to its types:\n${left.map((file) => `  ${file}`).join('\n')}\nPut the line there, and run this again (BUILDING.md, Types).`,
+      `not checked: ${one ? "this doesn't" : "these don't"} say // @ts-check as ${one ? 'its' : 'their'} first line (or ${one ? 'takes' : 'take'} it back with // @ts-nocheck), so nothing in ${one ? 'it' : 'them'} would be held to its types:\n${left.map((file) => `  ${file}`).join('\n')}\nPut the line there, exactly so, with no // @ts-nocheck after it, and run this again (BUILDING.md, Types).`,
     );
     process.exit(1);
   }

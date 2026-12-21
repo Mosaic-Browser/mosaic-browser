@@ -595,8 +595,9 @@ as their first line; any other would only be read, for what the checked
 ones use of it. Every module of ours has it (`modules/`, `actors/`,
 `window/`: 143) and every script of the views (`ui/`: 81, below), and
 `npm run types` begins by seeing that they all do: one that hasn't (a new
-one, or one whose line was taken off or moved down) is named, and nothing's
-checked until it has. For a new one, or what was done for those that have:
+one, or one whose line was taken off, moved down, misspelled, or taken
+back with a `// @ts-nocheck` below it) is named, and nothing's checked
+until it has. For a new one, or what was done for those that have:
 
 1. Put `// @ts-check` at its top, and run `npm run types`.
 2. `const lazy = {}` with `ChromeUtils.defineESModuleGetters` becomes
