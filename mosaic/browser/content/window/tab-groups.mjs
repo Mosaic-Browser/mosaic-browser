@@ -130,8 +130,7 @@ export const part = {
    * The strip's: the workspace in front's groups, each { id, name, color
    * (its value), colorName, collapsed, count (its tabs) }.
    *
-   * @returns {{ id: string, name: string, color: string, colorName: string,
-   *   colorLabel: string, collapsed: boolean, count: number, fresh: boolean }[]}
+   * @returns {ShownTabGroup[]}
    */
   tabGroupsState() {
     this.tidyTabGroups();

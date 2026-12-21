@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * Renders the tab strip, toolbar and pane frames from the state the main
@@ -6,12 +7,31 @@
  */
 
 /**
- * The page's element with id `id`.
+ * An entry's element in the strip, with what its labels for screen readers
+ * were last worded from (renderTabs: `labelKey`).
  *
- * @param {string} id
- * @returns {HTMLElement|null}
+ * @typedef {HTMLElement & { labelKey?: string }} StripTabEl
  */
-const $ = (id) => document.getElementById(id);
+/**
+ * A tab group's label in the strip, with the timer that ends its folding
+ * (renderTabGroups: `foldTimer`).
+ *
+ * @typedef {HTMLElement & { foldTimer?: number }} TabGroupLabelEl
+ */
+/**
+ * A pane whose outline is drawn: one of the state's, or one leaving the
+ * split (`leaving`), which has no sandbox said.
+ *
+ * @typedef {{ id: string, rect: Rect, focused: boolean, loading: boolean,
+ *   sandbox?: string|null, leaving?: boolean }} DrawnFrame
+ */
+
+/**
+ * The page's element with id `id`, as its HTML has it.
+ *
+ * @type {ElementById}
+ */
+const $ = (id) => /** @type {*} */ (document.getElementById(id));
 // macOS keeps its own window buttons, at the left; the CSS makes room for them.
 document.documentElement.classList.toggle('mac', shell.platform === 'darwin');
 Tooltips.setup(shell); // our hints for buttons (tooltips.js)
@@ -19,10 +39,14 @@ const tabsEl = $('tabs');
 const panesEl = $('panes');
 const address = $('address');
 
+/** @type {Map<string, StripTabEl>} */
 const tabEls = new Map();
+/** @type {Map<string, HTMLElement>} */
 const frameEls = new Map();
+/** @type {Map<string, HTMLElement>} */
 const dividerEls = new Map();
 
+/** @type {WindowViewState|null} */
 let state = null;
 const TOURED_FOR = 900; // ms the window's controls take to come back after the welcome tour
 
@@ -159,7 +183,7 @@ function renderProfile() {
   const profile = state.profile;
   profileButton.hidden = !profile;
   if (profile) {
-    Avatar.paint(profileButton.querySelector('.avatar'), profile);
+    Avatar.paint(/** @type {HTMLElement} */ (profileButton.querySelector('.avatar')), profile);
     profileButton.setAttribute('aria-label', t('shell-profile-label', { name: profile.name }));
     profileButton.dataset.tip = t('shell-profile-tip', { name: profile.name });
   }
@@ -281,12 +305,12 @@ const AUDIO_ICONS = `
  * private tab's mask, and its number, in its colour (ui/sandbox-marks.js).
  *
  * @param {HTMLElement} el the tab's element
- * @param {object|null} sandbox the tab's sandbox, as the state gives it; none:
- *   no mark
+ * @param {SandboxMark|null} sandbox the tab's sandbox, as the state gives it;
+ *   none: no mark
  */
 function showSandbox(el, sandbox) {
   el.classList.toggle('sandboxed', Boolean(sandbox));
-  if (sandbox) SandboxMarks.show(el.querySelector('.sandbox'), sandbox, { colored: el });
+  if (sandbox) SandboxMarks.show(/** @type {HTMLElement} */ (el.querySelector('.sandbox')), sandbox, { colored: el });
 }
 
 /**
@@ -344,7 +368,7 @@ function createTabEl(id) {
     previews.hideNow({ instant: true });
   });
   el.addEventListener('click', (e) => {
-    if (e.button === 0 && !e.target.closest('button')) shell.activateGroup(id);
+    if (e.button === 0 && !(/** @type {Element} */ (e.target).closest('button'))) shell.activateGroup(id);
   });
   el.addEventListener('contextmenu', (e) => {
     e.preventDefault();
@@ -354,12 +378,12 @@ function createTabEl(id) {
   el.querySelector('.audio').addEventListener('click', () => shell.toggleMute(id));
   // The wheel over it turns the entry's volume up or down (by the step in
   // Settings), the level shown in a hint there.
-  el.querySelector('.audio').addEventListener(
+  /** @type {HTMLElement} */ (el.querySelector('.audio')).addEventListener(
     'wheel',
     (e) => {
       e.preventDefault();
       const steps = WheelSteps(e);
-      const r = e.currentTarget.getBoundingClientRect();
+      const r = /** @type {Element} */ (e.currentTarget).getBoundingClientRect();
       if (steps) shell.stepVolume(id, steps, { x: r.x, y: r.y, width: r.width, height: r.height });
     },
     { passive: false },
@@ -370,7 +394,8 @@ function createTabEl(id) {
     if (e.button === 1) shell.closeGroup(id);
   });
   el.addEventListener('dblclick', (e) => {
-    if (el.classList.contains('handle') && !e.target.closest('button')) shell.windowControl('maximize');
+    if (el.classList.contains('handle') && !(/** @type {Element} */ (e.target).closest('button')))
+      shell.windowControl('maximize');
   });
   el.querySelector('.close').addEventListener('click', () => shell.closeGroup(id));
   return el;
@@ -383,6 +408,7 @@ function createTabEl(id) {
 // Clicking the label folds its tabs away behind it (it then says how many)
 // or back; its menu, right-clicking it; dragging it moves the whole group.
 
+/** @type {Map<string, TabGroupLabelEl>} */
 const tabGroupEls = new Map(); // tab group id -> its label
 /**
  * Where `el` is in the page, as the plain box the browser is sent (a menu or a
@@ -415,6 +441,7 @@ function createTabGroupEl(id) {
   el.dataset.labelOf = id;
   el.innerHTML =
     '<span class="dot" aria-hidden="true"></span><span class="name" dir="auto"></span><span class="count" aria-hidden="true"></span>';
+  /** @type {{ x: number, y: number }|null} */
   let pressedAt = null;
   el.addEventListener('pointerdown', (e) => {
     pressedAt = { x: e.clientX, y: e.clientY };
@@ -442,7 +469,7 @@ function createTabGroupEl(id) {
  * under its label, once it's drawn.
  */
 function renderTabGroups() {
-  const groups = new Map((state.tabGroups ?? []).map((g) => [g.id, g]));
+  const groups = new Map((state.tabGroups ?? []).map(/** @returns {[string, ShownTabGroup]} */ (g) => [g.id, g]));
   for (const [id, el] of tabGroupEls) {
     if (groups.has(id) && state.groups.some((e) => e.tabGroup === id)) continue;
     tabGroupEls.delete(id);
@@ -494,9 +521,8 @@ function renderTabGroups() {
  *
  * @param {string} id
  * @param {HTMLElement} el its label (not used)
- * @returns {{ payload: { tabGroupId: string, groupId: string }, ghost: object
- *   }|null} for TabDrag.press; `groupId`: the group's first entry; null if the
- *   group's gone
+ * @returns {TabDescription|null} for TabDrag.press; its payload: { tabGroupId,
+ *   groupId }, `groupId` the group's first entry; null if the group's gone
  */
 function describeTabGroupDrag(id, el) {
   const g = state.tabGroups?.find((x) => x.id === id);
@@ -546,18 +572,19 @@ function formatCount(n) {
  * the space opened for a tab being dragged in, tab-drag.js).
  *
  * @param {Element} container the row of tabs
- * @returns {Element[]}
+ * @returns {HTMLElement[]}
  */
 function liveTabs(container) {
-  return [...container.children].filter((c) => c.classList.contains('tab') && !c.classList.contains('leaving'));
+  return /** @type {HTMLElement[]} */ ([...container.children]).filter(
+    (c) => c.classList.contains('tab') && !c.classList.contains('leaving'),
+  );
 }
 
 /**
  * A split's miniature: its panes drawn into `svg` (unless they're as before).
  *
  * @param {SVGElement} svg the entry's `.map`
- * @param {object[]} rects its panes: { x, y, width, height, focused, sandbox }
- *   each (sandbox: its colour, if it's in one)
+ * @param {MapPane[]} rects its panes (sandbox: its colour, if it's in one)
  */
 function renderMap(svg, rects) {
   const key = JSON.stringify(rects);
@@ -566,11 +593,11 @@ function renderMap(svg, rects) {
   svg.replaceChildren(
     ...rects.map((r) => {
       const rect = document.createElementNS(SVG_NS, 'rect');
-      rect.setAttribute('x', r.x);
-      rect.setAttribute('y', r.y);
-      rect.setAttribute('width', r.width);
-      rect.setAttribute('height', r.height);
-      rect.setAttribute('rx', 3);
+      rect.setAttribute('x', String(r.x));
+      rect.setAttribute('y', String(r.y));
+      rect.setAttribute('width', String(r.width));
+      rect.setAttribute('height', String(r.height));
+      rect.setAttribute('rx', '3');
       if (r.focused) rect.classList.add('focused');
       if (r.sandbox) {
         rect.classList.add('sandboxed');
@@ -609,9 +636,11 @@ function renderTabs() {
   // If tabs swap places (pinning one sends it to the front), they slide to
   // their new places: note where they are now.
   const before = reordering(arriving)
-    ? new Map([...tabEls.values()].map((el) => [el, el.getBoundingClientRect().left]))
+    ? new Map(
+        [...tabEls.values()].map(/** @returns {[HTMLElement, number]} */ (el) => [el, el.getBoundingClientRect().left]),
+      )
     : null;
-  const tabGroups = new Map((state.tabGroups ?? []).map((g) => [g.id, g]));
+  const tabGroups = new Map((state.tabGroups ?? []).map(/** @returns {[string, ShownTabGroup]} */ (g) => [g.id, g]));
   const locale = appLocale();
   // (Taken once, and kept up as tabs are put in their places.)
   const live = liveTabs(tabsEl);
@@ -679,9 +708,9 @@ function renderTabs() {
         el.querySelector('.close').setAttribute('aria-label', t('shell-tab-close-tab'));
       }
     }
-    if (tab.split) renderMap(el.querySelector('.map'), tab.split.map);
+    if (tab.split) renderMap(/** @type {SVGElement} */ (el.querySelector('.map')), tab.split.map);
 
-    const icon = el.querySelector('.favicon');
+    const icon = /** @type {HTMLImageElement} */ (el.querySelector('.favicon'));
     if (tab.favicon && icon.dataset.src !== tab.favicon) {
       icon.dataset.src = tab.favicon;
       icon.src = tab.favicon;
@@ -769,6 +798,15 @@ const strip = $('tabstrip');
  *   y2): how far along (0 to 1) at time `x` (0 to 1)
  */
 const cubicBezier = (x1, y1, x2, y2) => {
+  /**
+   * One coordinate of the curve at `t` (0 to 1), its two control points at `a`
+   * and `b`.
+   *
+   * @param {number} a
+   * @param {number} b
+   * @param {number} t
+   * @returns {number}
+   */
   const curve = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
   return (x) => {
     let lo = 0;
@@ -791,9 +829,12 @@ const MOTION = {
 };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+/** @type {HTMLElement|null} */
 let highlightTab = null; // the tab element the highlight is on (or heading to)
+/** @type {{ left: number, width: number }|null} */
 let shown = null; // { left, width } as currently drawn
 let drawnAs = ''; // what the highlight's styles were last set from (drawHighlight)
+/** @type {{ from: { left: number, width: number }, start: number, duration: number, ease: (x: number) => number }|null} */
 let slide = null; // { from, start, duration, ease } while moving to a new tab
 let looping = false;
 
@@ -897,6 +938,12 @@ function drawRing(ring, d, box = null, head = 0, foot = 0, transform = null) {
     for (const p of ring.querySelectorAll('path')) p.removeAttribute('d');
     return;
   }
+  /**
+   * `v` px, moved to the nearest whole pixel of the screen.
+   *
+   * @param {number} v
+   * @returns {number}
+   */
   const snap = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio;
   const [x0, x3] = [snap(box.left - RING_REACH), snap(box.right + RING_REACH)];
   const [x1, x2] = [snap(box.left + RING_REACH), snap(box.right - RING_REACH)];
@@ -909,7 +956,7 @@ function drawRing(ring, d, box = null, head = 0, foot = 0, transform = null) {
     [x0, y1, x1 - x0, y2 - y1],
     [x2, y1, x3 - x2, y2 - y1],
   ];
-  ring.querySelectorAll('.ring-strip').forEach((svg, i) => {
+  /** @type {NodeListOf<SVGElement>} */ (ring.querySelectorAll('.ring-strip')).forEach((svg, i) => {
     const [x, y] = rects[i];
     const [width, height] = [Math.max(0, rects[i][2]), Math.max(0, rects[i][3])];
     svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
@@ -966,6 +1013,16 @@ function traceCardRing() {
   const R = card.right;
   const B = card.bottom;
   const convex = r + o; // rounded corners, seen from outside, grow by o
+  /**
+   * A quarter turn of `radius` to (`x`, `y`), for the path: clockwise if
+   * `sweep` is 1, the other way if 0.
+   *
+   * @param {number} radius
+   * @param {number} sweep
+   * @param {number} x
+   * @param {number} y
+   * @returns {string}
+   */
   const arc = (radius, sweep, x, y) => `A ${radius} ${radius} 0 0 ${sweep} ${x} ${y}`;
 
   const d = [
@@ -1135,11 +1192,9 @@ shell.onWindowState(({ maximized, active, fullscreen }) => {
  *
  * @param {string} id
  * @param {HTMLElement} el its element
- * @returns {{ payload: object, ghost: { title: string, favicon: string|null,
- *   map: object[]|null, height: number, radius: number } }|null} for
- *   TabDrag.press; payload: { groupId, tabId }, or { groupId, split: true } for a
- *   split; null: no drag (the entry's gone, or it's the lone tab, which moves the
- *   window instead)
+ * @returns {TabDescription|null} for TabDrag.press; its payload: { groupId,
+ *   tabId }, or { groupId, split: true } for a split; null: no drag (the entry's
+ *   gone, or it's the lone tab, which moves the window instead)
  */
 function describeDrag(id, el) {
   const group = state.groups.find((g) => g.id === id);
@@ -1155,7 +1210,10 @@ function describeDrag(id, el) {
     payload: group.split ? { groupId: id, split: true } : { groupId: id, tabId: group.tabId },
     ghost: {
       title: el.querySelector('.title').textContent,
-      favicon: el.classList.contains('has-icon') && !group.loading ? el.querySelector('.favicon').src : null,
+      favicon:
+        el.classList.contains('has-icon') && !group.loading
+          ? /** @type {HTMLImageElement} */ (el.querySelector('.favicon')).src
+          : null,
       map: group.split?.map ?? null,
       height: parseFloat(root.getPropertyValue('--tab-height')),
       radius: parseFloat(root.getPropertyValue('--radius')),
@@ -1170,6 +1228,7 @@ function describeDrag(id, el) {
 // pane. Not a whole split being dragged: that only goes in the strip.
 const SPRING_DELAY = 600; // ms held on a split's entry before it opens
 const HOLD_EDGE = 0.2; // of an entry's width, at either side, that opens a space instead
+/** @type {number|null} */
 let springTimer = null;
 
 TabDrag.setup({
@@ -1182,8 +1241,7 @@ TabDrag.setup({
    * @param {HTMLElement|null} before the tab or tab group label it's let go in
    *   front of; null: at the end
    * @param {string|null} tabGroup the tab group it goes into, if any
-   * @returns {{ kind: string, beforeGroupId: string|null, tabGroup: string|null
-   *   }} the drop, for the browser (kind 'strip')
+   * @returns {DropAnswer} the drop, for the browser (kind 'strip')
    */
   target: (before, tabGroup) => ({
     kind: 'strip',
@@ -1199,8 +1257,7 @@ TabDrag.setup({
    *   end
    * @param {HTMLElement|null} previous what it's let go after
    * @param {number} x the pointer, in the page, px
-   * @param {object} info about what's dragged: { pinned, sandboxed, split,
-   *   tabGroup }
+   * @param {Partial<DragInfo>} info about what's dragged
    * @returns {string|null} the tab group's id; null: into none
    */
   groupAt(before, previous, x, info) {
@@ -1223,8 +1280,7 @@ TabDrag.setup({
    *
    * @param {HTMLElement|null} before the tab or label the pointer puts it in
    *   front of
-   * @param {object} info about what's dragged: { pinned, sandboxed, split,
-   *   tabGroup }
+   * @param {Partial<DragInfo>} info about what's dragged
    * @returns {HTMLElement|null} what it really goes in front of: that group's
    *   label, for a whole group over one of another's tabs
    */
@@ -1242,15 +1298,16 @@ TabDrag.setup({
      * or tab group dragged.
      *
      * @param {number} x the pointer, in the page, px
-     * @param {object} info about what's dragged: { pinned, sandboxed, split,
-     *   tabGroup }
+     * @param {Partial<DragInfo>} info about what's dragged
      * @param {(el: Element) => DOMRect} naturalRect where an entry would be
      *   without the space open for the tab
-     * @returns {Element|null}
+     * @returns {HTMLElement|null}
      */
     at(x, info, naturalRect) {
       if (info?.split || info?.tabGroup) return null;
-      for (const el of tabsEl.querySelectorAll('.tab[data-id]:not(.leaving)')) {
+      for (const el of /** @type {NodeListOf<HTMLElement>} */ (
+        tabsEl.querySelectorAll('.tab[data-id]:not(.leaving)')
+      )) {
         const group = state.groups.find((g) => g.id === el.dataset.id);
         if (!group?.split || group.active) continue;
         const r = naturalRect(el);
@@ -1263,7 +1320,7 @@ TabDrag.setup({
      * split.
      *
      * @param {HTMLElement} el
-     * @returns {{ kind: string, groupId: string }} kind 'split'
+     * @returns {DropAnswer} kind 'split'
      */
     target: (el) => ({ kind: 'split', groupId: el.dataset.id }),
     /**
@@ -1309,8 +1366,8 @@ new ResizeObserver(() => state && updateHandle()).observe(tabsEl);
 /**
  * The strip entry a dragged tab or split becomes here.
  *
- * @param {object} payload what was dragged: { groupId, tabId }, or { groupId,
- *   split } or { groupId, tabGroupId }
+ * @param {DragPayload} payload what was dragged: { groupId, tabId }, or {
+ *   groupId, split } or { groupId, tabGroupId }
  * @returns {string|null} its id; null if the tab isn't an entry of its own here
  */
 function droppedEntryId(payload) {
@@ -1327,11 +1384,11 @@ function droppedEntryId(payload) {
  * Delete closes a tab; the menu key or Shift+F10 opens its menu (its
  * contextmenu, at it). A folded group's tabs aren't stops.
  *
- * @returns {Element[]} the tabs and group labels the keyboard can go to, in
- *   order
+ * @returns {HTMLElement[]} the tabs and group labels the keyboard can go to,
+ *   in order
  */
 const stripStops = () =>
-  [...tabsEl.children].filter(
+  /** @type {HTMLElement[]} */ ([...tabsEl.children]).filter(
     (c) =>
       ((c.classList.contains('tab') && c.dataset.id) || c.classList.contains('tab-group-label')) &&
       !c.classList.contains('leaving') &&
@@ -1343,15 +1400,17 @@ const stripStops = () =>
  * keyboard's on, the selected tab, or the first. Every other tab and label is
  * out of the Tab order.
  *
- * @param {Element|null} [to=null] the tab or label the keyboard's moving to
- * @returns {Element|undefined} the stop; undefined if the strip has none
+ * @param {HTMLElement|null} [to=null] the tab or label the keyboard's moving to
+ * @returns {HTMLElement|undefined} the stop; undefined if the strip has none
  */
 function roveStrip(to = null) {
   const stops = stripStops();
-  const inside = document.activeElement?.closest?.('#tabs .tab, #tabs .tab-group-label');
+  const inside = /** @type {HTMLElement|null} */ (
+    document.activeElement?.closest?.('#tabs .tab, #tabs .tab-group-label')
+  );
   const stop =
     to ?? (stops.includes(inside) ? inside : (stops.find((c) => c.classList.contains('focused')) ?? stops[0]));
-  for (const c of tabsEl.querySelectorAll('.tab, .tab-group-label')) {
+  for (const c of /** @type {NodeListOf<HTMLElement>} */ (tabsEl.querySelectorAll('.tab, .tab-group-label'))) {
     const index = c === stop ? 0 : -1;
     if (c.tabIndex !== index) c.tabIndex = index;
   }
@@ -1359,12 +1418,13 @@ function roveStrip(to = null) {
 }
 
 tabsEl.addEventListener('keydown', (e) => {
-  const el = e.target;
+  const el = /** @type {HTMLElement} */ (e.target);
   if (!el.matches?.('.tab, .tab-group-label') || e.altKey || e.ctrlKey || e.metaKey) return;
   const stops = stripStops();
   const i = stops.indexOf(el);
   const rtl = document.dir === 'rtl';
   const label = el.dataset.labelOf;
+  /** @type {HTMLElement|null|undefined} */
   let to = null;
   switch (e.key) {
     case 'ArrowLeft':
@@ -1453,6 +1513,7 @@ function renderToolbar() {
 }
 
 // The tab shown and its page: what's typed in the address bar belongs to them.
+/** @type {Map<string, { url: string, text: string }>} */
 const drafts = new Map(); // what was typed for tabs not shown now: group id → { url, text }
 /**
  * The tab shown and its page's address: what's typed in the address bar belongs
@@ -1479,6 +1540,7 @@ $('reload').setAttribute('aria-label', $('reload').dataset.tip);
 // own two split buttons.)
 const SNAP_HOVER_DELAY = 450; // ms
 const splitButton = $('split');
+/** @type {number|null} */
 let snapTimer = null;
 splitButton.addEventListener('click', () => shell.command('split-right'));
 splitButton.addEventListener('mouseenter', () => {
@@ -1528,6 +1590,7 @@ function renderSidebarButton() {
 }
 const SIDEBAR_EDGE = 8; // px of the window's side (its gutter); keep in sync with --gutter
 const SIDEBAR_PEEK_AFTER = 250; // ms resting there
+/** @type {number|null} */
 let sidebarPeek = null;
 /**
  * The wait for the sidebar's icons to peek out called off: the pointer's no
@@ -1557,7 +1620,7 @@ document.addEventListener('mouseout', (e) => !e.relatedTarget && stopSidebarPeek
 
 // The menu button: the command palette, opened under it as a menu.
 $('palette').addEventListener('click', (e) => {
-  const r = e.currentTarget.getBoundingClientRect();
+  const r = /** @type {Element} */ (e.currentTarget).getBoundingClientRect();
   shell.openMenu({ x: r.left, y: r.top, width: r.width, height: r.height });
 });
 
@@ -1568,7 +1631,7 @@ const addressBar = AddressBar.setup(shell, {
   /**
    * The window's state now, for the address bar (null before the first's come).
    *
-   * @returns {object|null}
+   * @returns {WindowViewState|null}
    */
   state: () => state,
   editKey,
@@ -1609,21 +1672,21 @@ function place(el, rect, origin) {
 // pages), what shows of each and how opaque it is: its outline goes round
 // that, rather than where it's going, and fades with it. One leaving is in
 // the list (`leaving`) but no longer in the state's panes.
+/** @type {MovingPane[]|null} */
 let moving = null;
 /**
  * What shows of pane `id` and how opaque it is, while it slides in or out or is
  * uncovered (its entry in `moving`), if it's moving.
  *
  * @param {string} id
- * @returns {object|undefined} { id, rect, opacity, leaving }; undefined if it's
- *   still
+ * @returns {MovingPane|undefined} undefined if it's still
  */
 const movingPane = (id) => moving?.find((m) => m.id === id);
 /**
  * Where `pane`'s outline goes: round what shows of it while it's moving,
  * otherwise where the state says it is.
  *
- * @param {object} pane one of the state's panes, or one leaving
+ * @param {DrawnFrame} pane one of the state's panes, or one leaving
  * @returns {{ x: number, y: number, width: number, height: number }} in the
  *   window
  */
@@ -1668,7 +1731,10 @@ function placeFrames() {
   const origin = panesEl.getBoundingClientRect();
   const leaving = (moving ?? [])
     .filter((m) => m.leaving)
-    .map((m) => ({ id: m.id, rect: m.rect, focused: false, loading: false, leaving: true }));
+    .map(
+      /** @returns {DrawnFrame} */ (m) => ({ id: m.id, rect: m.rect, focused: false, loading: false, leaving: true }),
+    );
+  /** @type {DrawnFrame[]} */
   const panes = state.split ? [...state.panes, ...leaving] : [];
   sync(
     frameEls,
@@ -1742,8 +1808,8 @@ function uncoveredPart(rect) {
  *
  * @param {HTMLElement} el the pane's frame
  * @param {{ x: number, y: number, width: number, height: number }} rect
- * @param {object|null} notch the state's `notch` ({ side, size, bend, ... });
- *   null: no corner cut from this pane
+ * @param {SidebarNotch|null} notch the state's `notch`; null: no corner cut
+ *   from this pane
  */
 function shapeFrame(el, rect, notch) {
   const { width, height } = rect;
@@ -1757,7 +1823,7 @@ function shapeFrame(el, rect, notch) {
   // from it, to over its bottom ones.)
   const radius = pageRadius + 1;
   drawRing(
-    el.querySelector('.loading-ring'),
+    /** @type {HTMLElement} */ (el.querySelector('.loading-ring')),
     paneOutline(width, height, 1, radius, notch),
     { left: 1, top: 1, right: width - 1, bottom: height - 1 },
     (notch ? notch.size : 0) + radius,
@@ -1775,7 +1841,7 @@ function shapeFrame(el, rect, notch) {
  * @param {number} height px
  * @param {number} inset px
  * @param {number} radius px
- * @param {object|null} notch { side, size, bend, ... }; null: all four corners
+ * @param {SidebarNotch|null} notch null: all four corners
  * @returns {string} the path's `d`
  */
 function paneOutline(width, height, inset, radius, notch) {
@@ -1820,6 +1886,7 @@ function paneOutline(width, height, inset, radius, notch) {
  */
 function roundedOutline(points) {
   const n = points.length;
+  /** @type {string[]} */
   const d = [];
   points.forEach(([x, y, radius], i) => {
     const [px, py] = points[(i + n - 1) % n];
@@ -1880,8 +1947,8 @@ let pageRadius = 8; // (the pages' corners, as they are now: RADIUS in window/co
  * How far the pages have slid over the toolbar and how round their corners are
  * now (`step`), for the outlines and dividers to move and round off with them.
  *
- * @param {object} step { slide, pageRadius }, px: a step of the slide, or the
- *   state
+ * @param {{ slide: number, pageRadius: number }} step px: a step of the slide,
+ *   or the state
  */
 function showSlide(step) {
   pageRadius = step.pageRadius;
@@ -1901,13 +1968,14 @@ shell.onSlide((step) => {
 /**
  * Keyed reconcile: create missing elements, update all, drop stale ones.
  *
+ * @template Item
  * @param {Map<string, HTMLElement>} cache the elements there are, by key; kept
  *   up to date
- * @param {object[]} items what there should be one of each for
- * @param {(item: object) => string} key
- * @param {(item: object) => HTMLElement} create the new element; put in #panes
+ * @param {Item[]} items what there should be one of each for
+ * @param {(item: Item) => string} key
+ * @param {(item: Item) => HTMLElement} create the new element; put in #panes
  *   here
- * @param {(el: HTMLElement, item: object) => void} update
+ * @param {(el: HTMLElement, item: Item) => void} update
  */
 function sync(cache, items, key, create, update) {
   const seen = new Set();
@@ -1940,13 +2008,20 @@ function sync(cache, items, key, create, update) {
 function startResize(event, splitId) {
   if (event.button !== 0) return;
   event.preventDefault();
-  const el = event.currentTarget;
+  const el = /** @type {HTMLElement} */ (event.currentTarget);
   el.setPointerCapture(event.pointerId);
   el.classList.add('dragging');
   const dir = state.dividers.find((d) => d.splitId === splitId)?.dir;
   document.body.classList.add(`resizing-${dir}`);
 
+  /** @type {number|null} */
   let pending = null;
+  /**
+   * The pointer moved, the divider held: the ratio it asks for is sent on the
+   * next frame (the last asked for, if it moves again before then).
+   *
+   * @param {PointerEvent} e
+   */
   const move = (e) => {
     const divider = state.dividers.find((d) => d.splitId === splitId);
     if (!divider) return;
@@ -1965,6 +2040,7 @@ function startResize(event, splitId) {
     }
     pending = ratio;
   };
+  /** The divider let go (or the press lost): it's followed no more. */
   const end = () => {
     el.classList.remove('dragging');
     document.body.classList.remove(`resizing-${dir}`);

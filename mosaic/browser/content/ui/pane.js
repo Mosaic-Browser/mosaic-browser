@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file
  * A pane bar: one pane's tabs and address bar. It appears when the pointer
@@ -5,18 +6,19 @@
  */
 
 /**
- * The element with this id.
+ * The page's element with id `id`, as its HTML has it.
  *
- * @param {string} id
- * @returns {HTMLElement|null}
+ * @type {ElementById}
  */
-const $ = (id) => document.getElementById(id);
+const $ = (id) => /** @type {*} */ (document.getElementById(id));
 Tooltips.setup(pane); // our hints for buttons (tooltips.js)
 const bar = $('bar');
 const tabsEl = $('tabs');
 const address = $('address');
+/** @type {Map<string, HTMLElement>} */
 const tabEls = new Map();
 
+/** @type {PaneViewState|null} */
 let state = null;
 
 pane.onState((next) => {
@@ -142,7 +144,7 @@ function createTabEl(id) {
     previews.hideNow({ instant: true });
   });
   el.addEventListener('click', (e) => {
-    if (e.button === 0 && !e.target.closest('button')) pane.activateTab(id);
+    if (e.button === 0 && !(/** @type {Element} */ (e.target).closest('button'))) pane.activateTab(id);
   });
   el.addEventListener('mouseenter', () => previews.enter(id, el));
   el.addEventListener('mouseleave', () => previews.leave());
@@ -159,14 +161,14 @@ function createTabEl(id) {
   // The wheel over it turns the tab's volume up or down (by the step in
   // Settings), the level shown in a hint there. Where the row of tabs
   // scrolls, the wheel scrolls it, unless the key chosen in Settings is held.
-  el.querySelector('.audio').addEventListener(
+  /** @type {HTMLElement} */ (el.querySelector('.audio')).addEventListener(
     'wheel',
     (e) => {
       if (bar.classList.contains('scroll-tabs') && !keyHeld(e, state?.volumeKey)) return; // (on to the row)
       e.preventDefault();
       e.stopPropagation();
       const steps = WheelSteps(e);
-      const r = e.currentTarget.getBoundingClientRect();
+      const r = /** @type {Element} */ (e.currentTarget).getBoundingClientRect();
       if (steps) pane.stepVolume(id, steps, { x: r.x, y: r.y, width: r.width, height: r.height });
     },
     { passive: false },
@@ -186,16 +188,18 @@ function createTabEl(id) {
  */
 function roveTabs(to = null) {
   const tabs = liveTabs(tabsEl);
-  const inside = document.activeElement?.closest?.('#tabs .tab');
+  const inside = /** @type {HTMLElement|null} */ (document.activeElement?.closest?.('#tabs .tab'));
   const stop = to ?? (tabs.includes(inside) ? inside : (tabs.find((c) => c.classList.contains('active')) ?? tabs[0]));
-  for (const c of tabsEl.querySelectorAll('.tab')) c.tabIndex = c === stop ? 0 : -1;
+  for (const c of /** @type {NodeListOf<HTMLElement>} */ (tabsEl.querySelectorAll('.tab')))
+    c.tabIndex = c === stop ? 0 : -1;
 }
 
 tabsEl.addEventListener('keydown', (e) => {
-  const el = e.target;
+  const el = /** @type {HTMLElement} */ (e.target);
   if (!el.matches?.('.tab') || e.altKey || e.ctrlKey || e.metaKey) return;
   const tabs = liveTabs(tabsEl);
   const i = tabs.indexOf(el);
+  /** @type {HTMLElement|null|undefined} */
   let to = null;
   switch (e.key) {
     case 'ArrowLeft':
@@ -247,7 +251,9 @@ let tabsRendered = false;
  * @returns {HTMLElement[]}
  */
 function liveTabs(container) {
-  return [...container.children].filter((c) => c.classList.contains('tab') && !c.classList.contains('leaving'));
+  return /** @type {HTMLElement[]} */ ([...container.children]).filter(
+    (c) => c.classList.contains('tab') && !c.classList.contains('leaving'),
+  );
 }
 
 /**
@@ -270,6 +276,7 @@ function renderTabs() {
   );
   if (arriving && tabEls.has(arriving)) TabDrag.leaveBehind(tabEls.get(arriving), TabMotion.exit);
 
+  /** @type {HTMLElement|null} */
   let opened = null; // a tab that's just come in, opened behind the one shown
   state.tabs.forEach((tab, i) => {
     let el = tabEls.get(tab.id);
@@ -295,11 +302,12 @@ function renderTabs() {
     el.classList.toggle('capturing', Boolean(tab.capturing));
     el.classList.toggle('muted', tab.muted);
     el.classList.toggle('sandboxed', Boolean(tab.sandbox));
-    if (tab.sandbox) SandboxMarks.show(el.querySelector('.sandbox'), tab.sandbox, { colored: el });
+    if (tab.sandbox)
+      SandboxMarks.show(/** @type {HTMLElement} */ (el.querySelector('.sandbox')), tab.sandbox, { colored: el });
     el.querySelector('.audio').setAttribute('aria-label', t(tab.muted ? 'shell-tab-unmute' : 'shell-tab-mute'));
     el.setAttribute('aria-selected', String(tab.active));
 
-    const icon = el.querySelector('.favicon');
+    const icon = /** @type {HTMLImageElement} */ (el.querySelector('.favicon'));
     if (tab.favicon && icon.dataset.src !== tab.favicon) {
       icon.dataset.src = tab.favicon;
       icon.src = tab.favicon;
@@ -336,6 +344,7 @@ function renderTabs() {
 
 // ---- Scrollable tabs ------------------------------------------------------
 
+/** @type {string|null|undefined} */
 let revealedTabId = null;
 
 /**
@@ -418,7 +427,7 @@ $('close-pane').addEventListener('click', () => pane.closePane());
 // The menu: the command palette, for this pane's tab, opened under the button
 // (with the bar's buttons that didn't fit at its top: fitBar).
 $('menu').addEventListener('click', (e) => {
-  const r = e.currentTarget.getBoundingClientRect();
+  const r = /** @type {Element} */ (e.currentTarget).getBoundingClientRect();
   pane.openMenu({ x: r.left, y: r.top, width: r.width, height: r.height }, menuActions());
 });
 
@@ -434,9 +443,8 @@ $('menu').addEventListener('click', (e) => {
  *
  * @param {string} id
  * @param {HTMLElement} el its element in the row
- * @returns {{ payload: { tabId: string }, ghost: object }|null} what it is, for
- *   the main process, and how the copy under the pointer looks (tab-drag.js);
- *   null if the tab's gone
+ * @returns {TabDescription|null} what it is, for the main process, and how the
+ *   copy under the pointer looks (tab-drag.js); null if the tab's gone
  */
 function describeDrag(id, el) {
   const tab = state.tabs.find((t) => t.id === id);
@@ -446,7 +454,10 @@ function describeDrag(id, el) {
     payload: { tabId: id },
     ghost: {
       title: el.querySelector('.title').textContent,
-      favicon: el.classList.contains('has-icon') && !tab.loading ? el.querySelector('.favicon').src : null,
+      favicon:
+        el.classList.contains('has-icon') && !tab.loading
+          ? /** @type {HTMLImageElement} */ (el.querySelector('.favicon')).src
+          : null,
       map: null,
       height: el.offsetHeight,
       radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
@@ -463,7 +474,7 @@ TabDrag.setup({
    * `before` (null: at the end).
    *
    * @param {HTMLElement|null} before
-   * @returns {{ kind: string, beforeTabId: string|null }} kind: 'pane'
+   * @returns {DropAnswer} kind: 'pane'
    */
   target: (before) => ({ kind: 'pane', beforeTabId: before?.dataset.id ?? null }),
   onChange: updateFades,
@@ -509,6 +520,7 @@ function renderNav() {
   addressBar.renderSite();
 }
 
+/** @type {Map<string, { url: string, text: string }>} */
 const drafts = new Map(); // what was typed for the pane's tabs not shown now: tab id → { url, text }
 /**
  * The pane's tab shown and its page's address: what's typed belongs to them,
@@ -544,6 +556,7 @@ const MIN_ADDRESS = 160; // px
 const EXPAND_BELOW = 200; // px: narrower than this, it opens across the bar to be typed in
 const navRow = $('nav-row');
 const addressForm = $('address-form');
+/** @type {{ id: string, el?: HTMLElement, only?: () => boolean }[]} */
 const STEPS = [
   { id: 'address-icons' },
   { id: 'forward', el: $('forward'), only: () => $('forward').disabled },
@@ -555,6 +568,7 @@ const STEPS = [
   { id: 'close-pane', el: $('close-pane') },
   { id: 'downloads', el: $('downloads') },
 ];
+/** @type {string[]} */
 let overflowed = [];
 
 /**
@@ -569,6 +583,11 @@ function fitBar() {
   bar.classList.remove('address-icons-hidden', 'address-expands');
   for (const step of STEPS) step.el?.classList.remove('overflowed');
   overflowed = [];
+  /**
+   * Whether the address bar has the room it needs.
+   *
+   * @returns {boolean}
+   */
   const roomy = () => addressForm.getBoundingClientRect().width >= MIN_ADDRESS;
   for (const step of STEPS) {
     if (roomy()) break;
@@ -606,7 +625,7 @@ const addressBar = AddressBar.setup(pane, {
   /**
    * The pane's state as it was last sent (null before the first).
    *
-   * @returns {object|null}
+   * @returns {PaneViewState|null}
    */
   state: () => state,
   editKey,
