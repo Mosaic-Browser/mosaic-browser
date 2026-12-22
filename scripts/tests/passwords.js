@@ -1,13 +1,38 @@
 /**
  * @file
- * The checks of passwords (in order: each goes on from the vault, sign-ins and
- * pages the ones before made): the vault, saving and filling sign-ins, the
+ * The checks of passwords (in order: some go on from the page the one before
+ * opened; the vault, each has as it needs it: READY_VAULT): the vault, saving and filling sign-ins, the
  * Passwords page, two-factor codes, cards and addresses, Windows Hello, the
  * recovery key, backups. Run by scripts/test.js (its header has how), in the
  * order scripts/tests/index.js lists the files; each is [title, body] or
  * [title, body, { content }].
  */
 const { SIGN_IN_PORT, SIGN_IN } = require('./support/common');
+
+// The vault as a check needs it, whatever the ones before it left (one of them
+// not ok, or the check run alone): made if there's none, its primary password
+// the checks' own again if one left another; open, or locked (`locked`); with
+// alice's sign-in in it, if that's asked for (`alice`), or as it is.
+const READY_VAULT = `const readyVault = async ({ alice = false, locked = false } = {}) => {
+       const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
+       const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
+       const { SignInSites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/SignInSites.sys.mjs');
+       const PRIMARY = 'a long primary password for the checks';
+       const LEFT = ['another long primary password for the checks', 'velvet-Quasar-plinth-81'];
+       // (As it's wanted already: not opened for nothing.)
+       if (locked && (await Vault.status()) === 'locked' && (!alice || (await SignInSites.hasAccount('${SIGN_IN}', 'alice')))) return;
+       if ((await Vault.status()) === 'none') await Passwords.createVault(PRIMARY);
+       if (!Vault.unlocked) await Vault.unlock(PRIMARY).catch(() => {});
+       for (const other of LEFT) if (!Vault.unlocked) await Vault.unlock(other).catch(() => {});
+       expect(Vault.unlocked, 'the vault opens with none of the checks’ passwords');
+       if (!(await Vault.checkPassword(PRIMARY)))
+         for (const other of LEFT) if (await Vault.checkPassword(other)) await Vault.changePassword(other, PRIMARY);
+       if (alice && !(await Passwords.list()).some((l) => l.username === 'alice')) {
+         expect(!(await Passwords.add({ origin: '${SIGN_IN}', username: 'alice', password: 'Tr1cky-Pass-99!' })), 'alice’s sign-in not added');
+         await SignInSites.refresh();
+       }
+       if (locked) await Vault.lock();
+     };`;
 
 module.exports = [
   [
@@ -64,7 +89,8 @@ module.exports = [
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      Services.prefs.clearUserPref('signon.autofillForms');
      expect((await Passwords.state()).filling === false, 'filling on their own, as it starts');
-     expect(!Vault.unlocked, 'unlocked (the check before locks it)');
+     ${READY_VAULT}
+     await readyVault({ alice: true, locked: true });
      const tab = s.newTopTab();
      const fields = () => tab.gtab.linkedBrowser.contentTitle;
      const load = async (url) => {
@@ -157,7 +183,8 @@ module.exports = [
   [
     'the vault’s file: one made now is version 3; a file of another version isn’t opened, and is left as it is',
     `const { Vault, VaultError } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
-     await Vault.lock();
+     ${READY_VAULT}
+     await readyVault({ locked: true });
      const now = await IOUtils.readUTF8(Vault.path);
      const file = JSON.parse(now);
      expect(file.format === 'Mosaic Browser vault' && file.version === 3, 'a vault made now: ' + file.format + ' ' + file.version);
@@ -182,6 +209,8 @@ module.exports = [
     'passwords: another site (localhost, not 127.0.0.1) open, the vault locked; nothing of the saved passwords kept beside the vault, only which sites have sign-ins (fingerprints under a key Windows seals); the file read again as the browser starts, and one of another version left unread',
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { SignInSites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/SignInSites.sys.mjs');
+     ${READY_VAULT}
+     await readyVault({ alice: true, locked: true });
      expect(!Vault.unlocked && SignInSites.sites?.size > 0 && SignInSites.sealed, 'no fingerprints of the sites: ' + SignInSites.sites?.size + ' ' + Boolean(SignInSites.sealed));
      const path = PathUtils.join(PathUtils.profileDir, 'sign-in-sites.json');
      const kept = await IOUtils.readJSON(path);
@@ -216,6 +245,14 @@ module.exports = [
      const here = 'http://localhost:` +
       SIGN_IN_PORT +
       `';
+     ${READY_VAULT}
+     await readyVault({ alice: true, locked: true });
+     // (The page the check before opened, or, if it didn't, opened now.)
+     if (s.urlOf(s.focusedTab()) !== here + '/login?report') {
+       s.load(s.newTopTab(), here + '/login?report');
+       await until(() => s.urlOf(s.focusedTab()) === here + '/login?report' && !s.focusedTab().gtab.hasAttribute('busy') && s.focusedTab().gtab.linkedBrowser.contentTitle.startsWith('fields:'), 15000);
+       await wait(500);
+     }
      expect(!Vault.unlocked && SignInSites.sites?.size > 0 && SignInSites.accounts?.size > 0, 'no fingerprints of the sites and accounts: ' + SignInSites.sites?.size + ' ' + SignInSites.accounts?.size);
      const file = await IOUtils.readUTF8(PathUtils.join(PathUtils.profileDir, 'sign-in-sites.json'));
      expect(!/127[.]0[.]0[.]1|localhost|alice/.test(file), 'the fingerprints file names a site or an account');
@@ -228,9 +265,10 @@ module.exports = [
       `', 'alice')) === true && (await SignInSites.hasAccount('` +
       SIGN_IN +
       `', ' Alice ')) === true, 'alice not known');
-     expect((await SignInSites.hasAccount('` +
+     const others = [await SignInSites.hasAccount('` +
       SIGN_IN +
-      `', 'bob')) === false && (await SignInSites.hasAccount(here, 'alice')) === false, 'bob, or alice elsewhere, known');
+      `', 'bob'), await SignInSites.hasAccount(here, 'alice')];
+     expect(others.every((known) => known === false), 'bob, or alice elsewhere, known: ' + others.join() + ', of ' + JSON.stringify(kept.accounts) + ', now ' + JSON.stringify([...(SignInSites.accounts ?? [])]));
      const asked = () => s.menu?.kind === 'ask' && s.menu.about === 'vault-unlock';
      const offered = () => s.menu?.kind === 'signins';
      // (Its username field: the page's first thing.)
@@ -277,7 +315,9 @@ module.exports = [
   ],
   [
     'passwords: locked, its sign-in page open again',
-    `const tab = s.newTopTab();
+    `${READY_VAULT}
+     await readyVault({ alice: true, locked: true });
+     const tab = s.newTopTab();
      s.load(tab, '` +
       SIGN_IN +
       `/login');
@@ -330,8 +370,10 @@ module.exports = [
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { Autofill } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Autofill.sys.mjs');
+     Services.prefs.setBoolPref('signon.rememberSignons', true); // (Marionette has it off)
      Services.prefs.setBoolPref('signon.autofillForms', true);
-     if ((await Vault.status()) === 'locked') await Vault.unlock('a long primary password for the checks');
+     ${READY_VAULT}
+     await readyVault({ alice: true });
      const opened = [];
      const fields = (tab) => tab.gtab.linkedBrowser.contentTitle;
      const loaded = (tab) => until(() => !tab.gtab.hasAttribute('busy') && fields(tab).startsWith('fields:'), 15000);
@@ -400,6 +442,8 @@ module.exports = [
   [
     'the Passwords page: locked, nothing of them in it, and unlocking asks in the window (a wrong password told so); unlocked, each sign-in, its password there once opened; deleting one asks first',
     `const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
+     ${READY_VAULT}
+     await readyVault({ alice: true, locked: true });
      s.openPasswordsPage();
      const tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.endsWith('/passwords.html') && t.page?.window.document.readyState === 'complete'));
      const doc = tab.page.window.document;
@@ -445,10 +489,8 @@ module.exports = [
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { readSetup, codeAt } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Totp.sys.mjs');
-     // (Its own, run alone: npm test -- --only.)
-     if ((await Vault.status()) === 'none') await Passwords.createVault('a long primary password for the checks');
-     if ((await Vault.status()) === 'locked') await Vault.unlock('a long primary password for the checks');
-     expect(Vault.unlocked, 'no vault (the checks before)');
+     ${READY_VAULT}
+     await readyVault();
      const KEY = 'JBSWY3DPEHPK3PXPJBSWY3DP';
      const site = '` +
       SIGN_IN +
@@ -594,8 +636,8 @@ module.exports = [
      const sb = SafeBrowsing.instance;
      const sbDir = sb.dir;
      try {
-       if ((await Vault.status()) === 'locked') await Vault.unlock(PRIMARY);
-       expect(Vault.unlocked, 'no vault (the checks before)');
+       ${READY_VAULT}
+       await readyVault();
        step = 'a recovery key';
        const had = (await Vault.ways()).recovery;
        for (const wrong of ['', 'not the primary password']) {
@@ -673,8 +715,10 @@ module.exports = [
     'passwords: exporting to a CSV file asks for the primary password even unlocked (a wrong one told so); clearing deletes the vault, and the sites never to save for, once given the primary password and CLEAR',
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
-     if ((await Vault.status()) === 'locked') await Vault.unlock('a long primary password for the checks');
-     expect(Vault.unlocked, 'no vault (the checks before)');
+     ${READY_VAULT}
+     await readyVault();
+     // (Its one password the only one: any an earlier check left, let go.)
+     for (const left of await Passwords.list()) await Passwords.remove(left.guid);
      expect(!(await Passwords.add({ origin: 'example.com', username: 'carol', password: 'Export-Me-77!' })), 'not added');
      Passwords.setSavingFor('https://never.example.org', false);
      const csv = PathUtils.join(PathUtils.profileDir, 'exported.csv');
@@ -792,8 +836,11 @@ module.exports = [
      const dialog = () => s.menuView.frame.contentDocument;
      const press = (label) => [...dialog().querySelectorAll('.dialog-button')].find((b) => b.textContent === label).click();
      const fill = (values) => [...dialog().querySelectorAll('.dialog-field input')].forEach((input, i) => (input.value = values[i] ?? ''));
-     if ((await Vault.status()) === 'locked') await Vault.unlock(PRIMARY);
-     expect(Vault.unlocked, 'no vault (the checks before)');
+     ${READY_VAULT}
+     await readyVault();
+     // (Something kept in it, for the old key to be tried on.)
+     if (!Vault.ids().length) expect(!(await Passwords.add({ origin: 'https://hardened.example', username: 'hal', password: 'Kept-For-The-Key-9!' })), 'nothing to keep in it');
+     await Vault.finishSaving();
      const tab = s.focusedTab();
      const before = JSON.parse(await IOUtils.readUTF8(Vault.path));
      expect(before.version === 3 && Object.keys(before.records).every((name) => /^[A-Za-z0-9_-]{43}$/.test(name)), 'the file names its records: ' + Object.keys(before.records).slice(0, 2).join(', '));
@@ -852,8 +899,9 @@ module.exports = [
      const told = (about, said) => until(() => s.menu?.about === about && dialog().querySelector('.dialog-text')?.textContent.includes(said));
      const refusal = (doing) => doing.then(() => '', (e) => e.message);
      const kept = async () => (await Services.logins.searchLoginsAsync({ origin: SITE }))[0]?.password;
-     if ((await Vault.status()) === 'locked') await Vault.unlock(PRIMARY);
-     expect(Vault.unlocked && !(await Vault.ways()).recovery, 'no vault, or it has a recovery key already (the checks before)');
+     ${READY_VAULT}
+     await readyVault();
+     expect(!(await Vault.ways()).recovery, 'it has a recovery key already (the checks before)');
      expect(!(await Passwords.add({ origin: SITE, username: 'rita', password: 'Kept-Through-It-7!' })), 'no sign-in to keep');
      const tidy = async () => {
        if (s.menu) s.closeMenu();
@@ -946,7 +994,8 @@ module.exports = [
      const told = (about, said) => until(() => s.menu?.about === about && dialog().querySelector('.dialog-text')?.textContent.includes(said));
      const refusal = (doing) => doing.then(() => '', (e) => e.message);
      const kept = async () => (await Services.logins.searchLoginsAsync({ origin: SITE }))[0]?.password;
-     if ((await Vault.status()) === 'locked') await Vault.unlock(PRIMARY);
+     ${READY_VAULT}
+     await readyVault();
      expect(Vault.unlocked && !(await Vault.ways()).recovery, 'no vault, or it has a recovery key already (the checks before)');
      expect(!(await Passwords.add({ origin: SITE, username: 'rita', password: 'Kept-Through-It-7!' })), 'no sign-in to keep');
      const tidy = async () => {
@@ -1020,7 +1069,8 @@ module.exports = [
      };
      // (The browser unused for that many minutes, as the vault sees it: it looks every few seconds.)
      const unusedFor = (minutes) => (Vault.lastUsed = Date.now() - minutes * 60 * 1000 - 1000);
-     expect(await unlocked(), 'no vault (the checks before)');
+     ${READY_VAULT}
+     await readyVault();
      let tab = null;
      try {
        for (const name of SETTINGS) store.setSetting(name, undefined);
@@ -1629,7 +1679,8 @@ module.exports = [
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const pw = 'a long primary password for the checks';
      const was = Vault.unlocked;
-     await Vault.unlock(pw);
+     ${READY_VAULT}
+     await readyVault();
      try {
      // (A rotation would drop a recovery key the later checks may rely on.)
      if ((await Vault.ways()).recovery) return;
@@ -1677,7 +1728,8 @@ module.exports = [
      const pw = 'a long primary password for the checks';
      const was = Vault.unlocked;
      const asked = Vault.alwaysAsk();
-     await Vault.unlock(pw);
+     ${READY_VAULT}
+     await readyVault();
      Passwords.setAlwaysAsk(true);
      try {
      Passwords.holdForPage(() => true, 'smoke-front');
@@ -1723,7 +1775,8 @@ module.exports = [
      const path = PathUtils.join(PathUtils.profileDir, 'autofill-profiles.json');
      const aside = PathUtils.join(PathUtils.profileDir, 'autofill-profiles.unmoved.json');
      const was = Vault.unlocked;
-     await Vault.unlock(pw);
+     ${READY_VAULT}
+     await readyVault();
      try {
      await IOUtils.writeUTF8(path, '{"addresses": [');
      await Autofill.moveFromFirefox();
@@ -1743,7 +1796,8 @@ module.exports = [
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
      const pw = 'a long primary password for the checks';
      const was = Vault.unlocked;
-     await Vault.unlock(pw);
+     ${READY_VAULT}
+     await readyVault();
      let guid = null;
      try {
      const has = Passwords.store._store.data.logins.some((r) => !r.deleted && r.pbTotp);
@@ -1764,7 +1818,8 @@ module.exports = [
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const pw = 'a long primary password for the checks';
      const was = Vault.unlocked;
-     await Vault.unlock(pw);
+     ${READY_VAULT}
+     await readyVault();
      const before = new Set(s.tabs.values());
      let added = null;
      if (!(await Passwords.list()).length) {

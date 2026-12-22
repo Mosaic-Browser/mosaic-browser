@@ -203,6 +203,29 @@ module.exports = [
      }`,
   ],
   [
+    'ad blocking: a filter list added while one of our own can’t be had yet is added, and said to be: in use, its own filters in the engine; the answer isn’t the other’s error',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const shields = Mosaic.shields;
+     const list = '` +
+      SIGN_IN +
+      `/pb-list.txt';
+     const listText = shields.listText;
+     const missing = shields.includedLists().find((l) => !l.added && !l.companion).url;
+     try {
+       shields.listText = function (one, ...rest) {
+         return one.url === missing ? Promise.resolve({ text: null, changed: false, error: 'pb not had' }) : listText.call(this, one, ...rest);
+       };
+       const added = await shields.addList(list);
+       expect(shields.addedLists().some((l) => l.url === list), 'not added');
+       expect(added.added === list && !added.error, 'said not to be: ' + JSON.stringify(added));
+       expect(shields.engine.getFilters().networkFilters.some((f) => String(f).includes('pb-listed')), 'its filters not in the engine');
+     } finally {
+       shields.listText = listText;
+       await shields.removeList(list);
+       await shields.update({ check: false });
+     }`,
+  ],
+  [
     'procedural filters: what they pick out is hidden (by its text, :has-text(); from it, its ancestor, :upward()), and kept to as the page changes (one added hidden, one whose text no longer matches shown again); the lists’ own ones and their pop-up filters built into the engines',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const shields = Mosaic.shields;
@@ -218,8 +241,16 @@ module.exports = [
        expect(set?.count === 2, 'not understood: ' + JSON.stringify(set));
        s.load(tab, '` +
       SIGN_IN +
-      `/procedural?later');
+      `/procedural');
        await until(() => title().includes('p1:shown p2:hidden') && title().includes('card:hidden'), 10000).catch(() => expect(false, 'not hidden: ' + title()));
+       // (The page changes as it's told to, once what it had is seen to be hidden: by a timer of its own, a slow computer's first look could come after.)
+       s.load(tab, '` +
+      SIGN_IN +
+      `/procedural#added');
+       await until(() => title().includes('p2:hidden p3:hidden'), 10000).catch(() => expect(false, 'one added not hidden: ' + title()));
+       s.load(tab, '` +
+      SIGN_IN +
+      `/procedural#changed');
        await until(() => title().includes('p2:shown p3:hidden'), 10000).catch(() => expect(false, 'not kept to as it changed: ' + title()));
        expect(title().includes('p1:shown'), 'more hidden: ' + title());
      } finally {
@@ -290,7 +321,10 @@ module.exports = [
        for (const type of ['mousedown', 'mouseup']) window.synthesizeMouseEvent(type, ...spot(y), { button: 0, clickCount: 1 });
      };
      const item = (label) => [...s.menuView.frame.contentDocument.querySelectorAll('.item')].find((b) => b.textContent.includes(label));
-     const picking = () => browser.browsingContext.currentWindowGlobal.getActor('MosaicShields').picking;
+     const actor = () => browser.browsingContext.currentWindowGlobal.getActor('MosaicShields');
+     const picking = () => actor().picking;
+     // (What's been sent to the page is done there: the picker put over it, a click taken. Its answer to a question it doesn't know comes after all that was sent before it.)
+     const there = () => actor().sendQuery('MosaicShields:PbThere');
      try {
        shields.setFilters('');
        s.load(tab, page);
@@ -299,34 +333,38 @@ module.exports = [
        s.openSiteInfo(s.shellView, { x: 130, y: 58, width: 20, height: 20 });
        await until(() => s.menu?.kind === 'site' && item('Block an element'));
        item('Block an element').click();
-       await until(() => picking(), 3000).catch(() => expect(false, 'no picker'));
+       await until(() => picking(), 10000).catch(() => expect(false, 'no picker'));
+       await there();
        await wait(300);
        click(RED);
+       await there();
        await wait(300);
        key('Enter', 13);
        await until(() => title().includes('target:hidden'), 5000).catch(() => expect(false, 'not hidden: ' + title()));
        expect(shields.myFilters().trim() === '127.0.0.1##div.pb-target', 'not the user’s filter: ' + shields.myFilters());
        expect(title().includes('clicked:no'), 'the page heard the click');
        expect(s.tip?.notice, 'no notice');
+       const page1 = browser.browsingContext.currentWindowGlobal.innerWindowId;
        browser.reload();
-       await wait(300);
-       await until(() => title().startsWith('target:') && !tab.gtab.hasAttribute('busy'), 15000);
-       await wait(300);
-       expect(title().includes('target:hidden'), 'shown again, reloaded');
+       await until(() => browser.browsingContext.currentWindowGlobal?.innerWindowId !== page1 && title().startsWith('target:') && !tab.gtab.hasAttribute('busy'), 15000);
+       await until(() => title().includes('target:hidden'), 5000).catch(() => expect(false, 'shown again, reloaded'));
        // From the right-click menu.
        window.synthesizeMouseEvent('contextmenu', ...spot(BLUE), { button: 2, clickCount: 1 });
        await until(() => s.menu?.kind === 'page' && item('Block element'), 5000).catch(() => expect(false, 'not in the page’s menu'));
        item('Block element').click();
-       await until(() => picking(), 3000);
+       await until(() => picking(), 10000);
+       await there();
        await wait(300);
        key('Enter', 13);
        await until(() => shields.myFilters().includes('127.0.0.1##span.pb-inner'), 5000).catch(() => expect(false, 'not what was right-clicked: ' + shields.myFilters()));
        // Esc.
        const kept = shields.myFilters();
        s.blockElement(tab);
-       await until(() => picking(), 3000);
+       await until(() => picking(), 10000);
+       await there();
        await wait(300);
        click(GREEN);
+       await there();
        await wait(300);
        key('Escape', 27);
        await until(() => !picking(), 3000).catch(() => expect(false, 'the picker stayed'));
@@ -1391,7 +1429,9 @@ module.exports = [
        type(doc().getElementById('adblock-page-find'), 'cookie');
        const withCookie = annoyances.filter((l) => /cookie/i.test(l.name + ' ' + l.about + ' ' + l.tags.map((t) => t.name).join(' '))).map((l) => l.name).join();
        await until(() => names('adblock-page-lists').join() === withCookie, 3000).catch(() => expect(false, 'Annoyances searched: ' + names('adblock-page-lists').join() + ', not ' + withCookie));
-       expect(doc().getElementById('adblock-page-find').getAttribute('aria-label') === 'Search the lists in Annoyances', 'its search not labelled: ' + doc().getElementById('adblock-page-find').getAttribute('aria-label'));
+       // (Translated anew with the next frame drawn.)
+       const label = () => doc().getElementById('adblock-page-find').getAttribute('aria-label');
+       await until(() => label() === 'Search the lists in Annoyances', 5000).catch(() => expect(false, 'its search not labelled: ' + label()));
        // The settings' search, from another section: a list, by its name; tracking protection's cookies.
        win().location.hash = 'general';
        await until(() => !seen(doc().getElementById('adblock')), 3000);

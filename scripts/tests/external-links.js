@@ -54,14 +54,16 @@ module.exports = [
        const up = () => s.menu?.about === 'external-link' && !doc.getElementById('panel').hidden;
        const press = (x, y, button = 0) => doc.body.dispatchEvent(new doc.defaultView.MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: x, clientY: y, button }));
        const focused = doc.activeElement;
+       const still = doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches;
        let nudges = 0;
        doc.addEventListener('animationstart', (e) => (nudges += e.animationName === 'dialog-nudge'));
        for (const button of [0, 1, 2]) {
          expect(!press(40, s.window.innerHeight - 40, button), 'a press beside it takes the keyboard from it');
+         // (Each seen before the next, which would start it afresh: it starts with the next frame drawn.)
+         if (!still) await until(() => nudges === button + 1, 10000).catch(() => expect(false, 'not nudged (button ' + button + '): ' + nudges));
          await wait(350);
          expect(up() && doc.activeElement === focused, 'a press beside it (button ' + button + ') closed it');
        }
-       expect(nudges === 3 || doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches, 'not nudged: ' + nudges);
        const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
        const handed = [];
        const own = { moveWithPress: Native.moveWithPress, mainButtonHeld: Native.mainButtonHeld, cursorIn: Native.cursorIn };

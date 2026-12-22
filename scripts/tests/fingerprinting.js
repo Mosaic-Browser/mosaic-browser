@@ -105,11 +105,17 @@ module.exports = [
        return JSON.parse(browser.contentTitle.slice(3));
      };
      const MEASURES = ['pixels', 'picture', 'glPixels', 'audio', 'workletTone'];
+     const varyAnew = (host) => new Promise((resolve) => Services.clearData.deleteDataFromSite(host, {}, true, Ci.nsIClearDataService.CLEAR_FINGERPRINTING_PROTECTION_STATE, resolve));
      try {
        const at = {};
        for (const level of ['standard', 'strict', 'off']) {
          Mosaic.settings.set(s, 'fingerprinting', level);
          at[level] = { a: await read(A), again: await read(A), b: await read(B) };
+         // (What an AudioWorklet hears comes out alike on two sites about once in 2,200, audio about once in 19,000: alike, the other site's is made anew, once.)
+         if (level !== 'off' && MEASURES.some((key) => at[level].a[key] === at[level].b[key])) {
+           await varyAnew('localhost');
+           at[level].b = await read(B);
+         }
        }
        for (const level of ['standard', 'strict']) {
          const { a, again, b } = at[level];
@@ -138,7 +144,7 @@ module.exports = [
        // (Two variations of audio come out alike about once in 19,000: alike, it's cleared once more.)
        let anew = false;
        for (let i = 0; i < 2 && !anew; i++) {
-         await new Promise((resolve) => Services.clearData.deleteDataFromSite('127.0.0.1', {}, true, Ci.nsIClearDataService.CLEAR_FINGERPRINTING_PROTECTION_STATE, resolve));
+         await varyAnew('127.0.0.1');
          const after = await read(A);
          expect(after.pixels !== before.pixels, 'the canvas not varied anew as the site’s variation was cleared: ' + before.pixels);
          anew = after.audio !== before.audio;

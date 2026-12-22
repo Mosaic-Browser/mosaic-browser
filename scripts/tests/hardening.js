@@ -603,6 +603,6 @@ module.exports = [
     `let enabled = false;
      try { enabled = Services.appinfo.QueryInterface(Ci.nsICrashReporter).crashReporterEnabled; } catch {}
      expect(!enabled, 'the crash reporter is still enabled');
-     await until(async () => !(await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'minidumps'))), 'the profile still has a minidumps folder');`,
+     await until(async () => !(await IOUtils.exists(PathUtils.join(PathUtils.profileDir, 'minidumps'))), 10000).catch(() => expect(false, 'the profile still has a minidumps folder'));`,
   ],
 ];

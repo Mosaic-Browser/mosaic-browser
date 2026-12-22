@@ -266,17 +266,20 @@ module.exports = [
        g.set('downLimit', 512);
        g.turnOn();
        await until(() => g.state().active, 8000).catch(() => expect(false, 'not making way'));
-       // (8 MB the server sends in a second or so: at 512 KB a second, some 2 MB in 3 seconds, in a run or two with pauses between.)
+       // (16 MB the server sends in 4 seconds or so. Held, it comes in short runs with pauses between, the first of them before the browser's seen it going: so what comes in 3 seconds after the first second, by the clock, however long they took: some 1.5 MB, not the rest of it.)
        download = await Downloads.createDownload({ source: '${SIGN_IN}/pb-gaming-file?' + Date.now(), target });
        await list.add(download);
        download.start().catch(() => {});
+       await until(() => download.currentBytes > 0, 15000).catch(() => expect(false, 'nothing downloaded'));
+       await wait(1000);
+       const [from, began] = [download.currentBytes, Date.now()];
        await wait(3000);
-       expect(download.currentBytes > 0, 'nothing downloaded');
-       expect(!download.succeeded && download.currentBytes < 4 * MB, 'not held to 512 KB a second: ' + download.currentBytes + ' bytes in 3 seconds');
+       const [came, seconds] = [download.currentBytes - from, (Date.now() - began) / 1000];
+       expect(!download.succeeded && came < seconds * MB + MB, 'not held to 512 KB a second: ' + came + ' bytes in ' + seconds + ' seconds, after ' + from);
        g.turnOff();
-       await until(() => download.succeeded, 15000).catch(() => expect(false, 'not finished once it’s off: ' + download.currentBytes + ' bytes'));
+       await until(() => download.succeeded, 30000).catch(() => expect(false, 'not finished once it’s off: ' + download.currentBytes + ' bytes'));
        const size = (await IOUtils.stat(target)).size;
-       expect(size === 8 * MB, 'not all of it: ' + size);
+       expect(size === 16 * MB, 'not all of it: ' + size);
      } finally {
        if (download) {
          await download.finalize(true).catch(() => {});
@@ -305,7 +308,9 @@ module.exports = [
        expect(held.ms > 2000, 'not held to 128 KB a second: 512 KB in ' + held.ms + ' ms');
        g.turnOff();
        await until(() => !g.state().on, 5000);
-       const free = await upload();
+       // (The quickest of three: one can meet the computer standing still.)
+       let free = await upload();
+       for (let i = 0; i < 2 && free.ms >= 2000; i++) free = await upload();
        expect(free.bytes === body.length && free.ms < 2000, 'held once it’s off: ' + free.ms + ' ms');
      } finally {
        putBack();

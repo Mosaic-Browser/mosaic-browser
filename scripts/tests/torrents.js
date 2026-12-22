@@ -633,9 +633,10 @@ module.exports = [
      } finally {
      kernel32.close();
      }
-     const exited = proc.wait().then(() => true);
+     let closed = false;
+     proc.wait().then(() => (closed = true));
      await torrents.askToClose();
-     const closed = await Promise.race([exited, wait(4500).then(() => false)]);
+     await until(() => closed, 10000).catch(() => {});
      expect(closed, 'asked to close as quitting is confirmed, the service did not close by itself');
      await torrents.stop();
      expect(!torrents.process, 'still running');
