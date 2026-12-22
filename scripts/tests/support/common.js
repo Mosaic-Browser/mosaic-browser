@@ -5,6 +5,7 @@
  */
 const SIGN_IN_PORT = 2830; // the test's server (sign-in pages and the rest the checks load)
 const SIGN_IN = 'http://127.0.0.1:' + SIGN_IN_PORT;
+const SITES_PORT = 2832; // the internet's sites stood in for (sites.js): a proxy the browser's sent to for them
 // A release of ours, as the update check's own test has it (served by the
 // test's server, server.js, with its checksums: right, and wrong).
 const FAKE_INSTALLER = 'mosaic-browser-999.0.0.en-US.win64.installer.exe';
@@ -15,4 +16,13 @@ const SIGNER = require('node:crypto').generateKeyPairSync('ed25519');
 const NOT_SIGNER = require('node:crypto').generateKeyPairSync('ed25519');
 const SIGNER_PUBLIC = Buffer.from(SIGNER.publicKey.export({ format: 'jwk' }).x, 'base64url').toString('base64');
 
-module.exports = { SIGN_IN_PORT, SIGN_IN, FAKE_INSTALLER, FAKE_INSTALLER_BODY, SIGNER, NOT_SIGNER, SIGNER_PUBLIC };
+module.exports = {
+  SITES_PORT,
+  SIGN_IN_PORT,
+  SIGN_IN,
+  FAKE_INSTALLER,
+  FAKE_INSTALLER_BODY,
+  SIGNER,
+  NOT_SIGNER,
+  SIGNER_PUBLIC,
+};

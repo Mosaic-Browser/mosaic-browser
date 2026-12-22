@@ -9,8 +9,9 @@
  *
  * The checks are in scripts/tests/, a file for each feature, run in the
  * order scripts/tests/index.js lists them. The test's own web server
- * (127.0.0.1:2830: sign-in pages and the rest the checks load) and the
- * extensions written into the profile are in scripts/tests/support/.
+ * (127.0.0.1:2830: sign-in pages and the rest the checks load), the sites of
+ * the internet it stands in for (example.com, the filter lists: sites.js) and
+ * the extensions written into the profile are in scripts/tests/support/.
  *
  *   npm test                    the artifact build
  *   npm test -- dev             another build (obj-dev)
@@ -18,12 +19,13 @@
  *   npm test -- --exe <path>    another program: a package's, unpacked (its mosaic.exe)
  *   npm test -- --feature <name> one feature's checks (its file's name; several: a|b), and the first (the window coming up)
  *   npm test -- --only <text>   the checks whose names have it (several: a|b), and the first
+ *   npm test -- --real-sites    the internet's own sites and filter lists, not the test's stand-ins for them
  *   npm test -- --stand-in-sound on a computer with no sound device (GitHub's): Firefox's own stand-in for one
  *   npm test -- --browser-log <file> the browser's own output, and Marionette's account of each command, in that file
  *   npm test -- --freezes       what the window was doing, told after a check during which it stood still (Firefox's profiler, running throughout)
  *
  * Each check prints "ok" or "not ok" and why; the exit code is the number
- * that weren't ok. Some need the network (example.com, the lists). If the
+ * that weren't ok. If the
  * browser goes during a check (a crash), the rest of that feature's checks
  * are not ok, not run, and the build is started again for the features
  * after it.
@@ -38,10 +40,12 @@ const { spawn } = require('node:child_process');
 const { ROOT, SRC } = require('./env');
 const { Marionette } = require('./drive');
 const { serveSignIn } = require('./tests/support/server');
+const { serveSites } = require('./tests/support/sites');
 const { TEST_EXTENSIONS } = require('./tests/support/extensions');
 const FEATURES = require('./tests');
 const coverage = require('./tests/support/coverage');
 const freezes = require('./tests/support/freezes');
+const front = require('./tests/support/front');
 
 const PORT = 2829; // (not the test build's 2828, so one can be running)
 // The profile's prefs: on its own port; its welcome had (a check shows it);
@@ -180,14 +184,16 @@ async function settled(client) {
  * The build started on profile-smoke, made new, and answering: its window's
  * chrome ready for the checks.
  *
- * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, browserLog: string|null, freezes: boolean }} options the
- *   program; whether it's left running after the run (`--keep`); and the
- *   folder coverage is recorded to, if it is
+ * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, browserLog: string|null, freezes: boolean,
+ *   sites: Awaited<ReturnType<typeof serveSites>>|null }} options the program;
+ *   whether it's left running after the run (`--keep`); the folder coverage
+ *   is recorded to, if it is; and the internet's sites stood in for (null:
+ *   its own)
  * @returns {Promise<{ child: import('node:child_process').ChildProcess, client: Marionette, home: string|null,
  *   gone: Promise<{ code: number|null, signal: string|null }> }>} the browser:
  *   its process, the connection to it, its window (the run's), and its exit
  */
-async function started({ exe, keep, recordedTo, standInSound, browserLog, freezes: profiled }) {
+async function started({ exe, keep, recordedTo, standInSound, browserLog, freezes: profiled, sites }) {
   // A new profile each time, answering on its own port. (A browser just gone
   // may hold a file of the last one a moment longer: tried again.)
   const profile = path.join(ROOT, 'profile-smoke');
@@ -212,6 +218,7 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog, freeze
     path.join(profile, 'user.js'),
     prefs.map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(''),
   );
+  sites?.seed(profile);
   for (const [name, files] of Object.entries(TEST_EXTENSIONS)) {
     const dir = path.join(profile, 'test-extensions', name);
     fs.mkdirSync(dir, { recursive: true });
@@ -245,6 +252,12 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog, freeze
     const home = (await client.send('WebDriver:GetWindowHandle'))?.value ?? null;
     if (recordedTo)
       await client.send('WebDriver:ExecuteScript', { script: coverage.startScript(recordedTo), args: [] });
+    await client.send('WebDriver:ExecuteScript', { script: front.startScript(), args: [] });
+    if (sites) {
+      const ready = (await client.send('WebDriver:ExecuteAsyncScript', { script: sites.startScript(), args: [] }))
+        ?.value;
+      if (!ready?.ok) throw new Error(`the test's own sites couldn't be put in: ${ready?.error}`);
+    }
     if (profiled) await client.send('WebDriver:ExecuteScript', { script: freezes.startScript(), args: [] });
     return { child, client, home, gone, profiled };
   } catch (error) {
@@ -368,6 +381,7 @@ async function main() {
     fs.mkdirSync(path.dirname(browserLog), { recursive: true });
     fs.writeFileSync(browserLog, '');
   }
+  const sites = args.includes('--real-sites') ? null : await serveSites();
   const options = {
     exe,
     keep: args.includes('--keep'),
@@ -375,6 +389,7 @@ async function main() {
     standInSound: args.includes('--stand-in-sound'),
     browserLog,
     freezes: args.includes('--freezes'),
+    sites,
   };
   const signIn = await serveSignIn();
   let browser;
@@ -382,6 +397,7 @@ async function main() {
     browser = await started(options);
   } catch (error) {
     signIn.close();
+    sites?.close();
     throw error;
   }
   let failed = 0;
@@ -453,6 +469,7 @@ async function main() {
       );
     }
     signIn.close();
+    sites?.close();
     if (options.keep) {
       await client.send('WebDriver:DeleteSession').catch(() => {});
       client.socket.end();
