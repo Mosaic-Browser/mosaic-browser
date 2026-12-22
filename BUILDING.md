@@ -555,7 +555,7 @@ usable while they do.
 
 Ports: 2828 is a build driven by hand (`--marionette`), 2829 the smoke
 test's own build, 2830 the smoke test's own web server, 2831
-`npm run pages`.
+`npm run pages`, 2832 the sites the smoke test stands in for.
 
 ## Profiles
 
@@ -785,7 +785,7 @@ control (Marionette, on port 2829, so a build being driven on 2828 can stay
 open), runs each check in the browser window itself, and quits. Each check
 prints `ok - <title>` or `not ok - <title>: <why>`; it ends with
 `all <n> ok` or `<n> of <total> not ok`, and the exit code is how many
-weren't ok. A few checks need the network (example.com, the filter lists).
+weren't ok.
 
 If the browser goes during a check (a crash, mostly), the run carries on.
 That check is `not ok` with the browser's exit code, and so is the rest of
@@ -795,9 +795,29 @@ don't). Then the build is started again on a new profile, a line starting
 such exit in one run it isn't started again, and the checks left are
 counted not ok, not run.
 
-Everything else they need is served by the test itself, on
+What the checks load is served by the test itself, on
 http://127.0.0.1:2830 (sign-in, card, update, torrent and other pages:
-`serveSignIn` in `scripts/tests/support/server.js`). Its profile has had its welcome (one
+`serveSignIn` in `scripts/tests/support/server.js`).
+
+The internet's sites they use are stood in for too
+(`scripts/tests/support/sites.js`): example.com and example.org, Firefox's
+phishing test page, every filter list of the catalogue, and Mozilla's list
+of dictionaries. A check says whether the browser works, not whether a site
+does today: a slow list server used to fail checks with nothing wrong. The
+browser still goes to `https://example.com/`, over https: requests for those
+names are sent to the test (127.0.0.1:2832), which answers with a certificate
+made for the run, trusted in the test's profile alone. One file is still
+fetched, on a computer's first run: the scriptlets, pinned by their hash and
+kept in `artifacts/smoke-cache/`.
+
+That a real list still reads as it did, or a real site still answers, it
+can't say. For that, now and then (`shields` above all), the real ones:
+
+```bash
+MOZ_HEADLESS=1 npm test -- --real-sites --feature shields
+```
+
+Its profile has had its welcome (one
 check shows it), and imports only from Firefox's testing importer: the
 other browsers on the computer, and what's in them, are left alone.
 Downloads go into the profile, not your Downloads folder.
@@ -865,6 +885,9 @@ MOZ_HEADLESS=1 npm test -- --exe src/obj-dev/dist/bin/mosaic.exe   # the dev bui
 MOZ_HEADLESS=1 npm test -- --keep                  # leave the browser running after, to look at
 MOZ_HEADLESS=1 npm test -- --exe <folder>/mosaic/mosaic.exe   # an unpacked package's program
 ```
+
+(Left by `--keep`, it no longer has the sites the test stood in for:
+example.com and the rest don't load in it. With `--real-sites` they do.)
 
 A build left by `--keep` is driven on port 2829: `MARIONETTE_PORT=2829 node
 scripts/drive.js ...` (PowerShell: `$env:MARIONETTE_PORT = 2829` first).
@@ -1332,6 +1355,15 @@ Each check is an entry in its file's list:
   adding it (`'` + SIGN_IN + `/otp'`), as above. A check that needs a page
   of its own adds a route to `serveSignIn` in `support/server.js` (`if
   (request.url.startsWith('/mine')) return response.end(page('<p>...</p>'));`).
+  One that needs a site of the internet uses `https://example.com/` or
+  `https://example.org/`, which the test stands in for; another name goes
+  into `support/sites.js` first, never to the real site.
+- A check goes by what happens, not by how long it takes: `until` it has,
+  not `wait` and then look. What's moving is measured once it's still
+  (`!element.getAnimations().length`): an animation goes on only as frames
+  are drawn, and a busy computer draws few. To see how one does there, run
+  it with few: `['layout.frame_rate', 4],` in `USER_PREFS` (`scripts/test.js`)
+  for the run.
 - A check may run 5 minutes at most (`CHECK_TIMEOUT`); one cut off is waited
   for, up to 2 more, before the next starts.
 - Where the window's own thread did nothing for 3 seconds or more at a
@@ -2795,9 +2827,9 @@ mosaic/
   of the browser closed before starting it again? A browser that's still
   running (a window on another desktop, say) keeps the old code. For a
   profile outside this folder, start it once with `-purgecaches`.
-- **The smoke test can't start: port 2830 in use** (`EADDRINUSE`): a test run
+- **The smoke test can't start: port 2830 or 2832 in use** (`EADDRINUSE`): a test run
   that was stopped left `node scripts/test.js` running, holding its web
-  server's port. Stop that node process, and only it:
+  servers' ports. Stop that node process, and only it:
 
   ```powershell
   Get-NetTCPConnection -LocalPort 2830 -State Listen | Select-Object OwningProcess
