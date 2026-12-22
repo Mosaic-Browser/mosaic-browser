@@ -263,7 +263,13 @@ export const part = {
       const missing = lists.flatMap((list, i) => (!got[i].text && !list.added && !list.companion ? [i] : []));
       const named = missing.length ? `${name} without ${missing.join(",")}` : name;
       const result = missing.length
-        ? { ok: false, changed: 0, failed, error: lazy.L10n.t("settings-adblock-builtin-missing") }
+        ? {
+            ok: false,
+            changed: 0,
+            failed,
+            missing: missing.length,
+            error: lazy.L10n.t("settings-adblock-builtin-missing"),
+          }
         : { ok: true, changed: 0, failed };
       const changed = got.filter((g) => g.changed).length;
       if (!changed && this.engine && this.popups && this.engineName === named) return result;

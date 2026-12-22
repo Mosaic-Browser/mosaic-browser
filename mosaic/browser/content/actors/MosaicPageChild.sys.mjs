@@ -107,6 +107,11 @@ const FARBLE = `((seed, scaleSamples) => {
   // float32 holds it, which a smaller one may not.)
   const audioRandom = random(0xa0d10);
   const audioScale = 1 + (audioRandom() < 0.5 ? -1 : 1) * (1 + audioRandom()) * 1e-6;
+  // (What a worklet hears goes through a gain, which the engine keeps as a
+  // float32 itself: as near to 1 as the scale above, there are 28 of those, and
+  // two sites had the same one time in 23. Up to a ten-thousandth either way,
+  // which is no more to be heard, there are some 2,500.)
+  const gainScale = 1 + (audioRandom() < 0.5 ? -1 : 1) * (1e-6 + audioRandom() * 1e-4);
   const apply = Reflect.apply;
   const page = window.wrappedJSObject;
   // (Each method named as the one it replaces, with as many arguments, and
@@ -166,7 +171,7 @@ const FARBLE = `((seed, scaleSamples) => {
     },
   }.getFloatTimeDomainData);
   // And an AudioWorklet's (its processor reads its inputs' samples as they
-  // are): what's connected to one goes through a gain of the same scale.
+  // are): what's connected to one goes through a gain of its own scale.
   // (Connected as asked first, so whatever's wrong throws as it would, then
   // moved behind the gain.)
   const audioNode = page.AudioNode.prototype;
@@ -185,7 +190,7 @@ const FARBLE = `((seed, scaleSamples) => {
         let gain = mine.get(at);
         if (!gain) {
           gain = destination.context.createGain();
-          gain.gain.value = audioScale;
+          gain.gain.value = gainScale;
           apply(connect, gain, [destination, 0, at]);
           mine.set(at, gain);
         }

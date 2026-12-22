@@ -96,6 +96,8 @@ interface UpdateResult {
   /** Lists that changed; lists that couldn't be had. */
   changed: number;
   failed: number;
+  /** Of our own lists, those not had yet: the engine's made without them. */
+  missing?: number;
   error?: string;
 }
 

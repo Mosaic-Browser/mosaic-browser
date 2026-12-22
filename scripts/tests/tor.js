@@ -429,6 +429,23 @@ module.exports = [
      }`,
   ],
   [
+    'Tor stopped while it’s still being started is stopped: its program, once there is one, ended, not left running unseen',
+    `const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
+     expect(Tor.info().status === 'off' && !Tor.process && !Tor.contexts.size, 'Tor is running already: ' + Tor.info().status);
+     try {
+     Tor.start();
+     expect(Tor.info().status === 'starting' && !Tor.process, 'not still being started: ' + Tor.info().status);
+     Tor.stop();
+     await until(() => Tor.info().status === 'off', 20000).catch(() => expect(false, 'not off: ' + JSON.stringify(Tor.info())));
+     // (Its program came a moment after it was said to be off, and stayed.)
+     await wait(3000);
+     expect(!Tor.process && Tor.info().status === 'off', 'its program is running: ' + JSON.stringify(Tor.info()));
+     } finally {
+     Tor.stop();
+     await until(() => Tor.info().status === 'off' && !Tor.process, 10000);
+     }`,
+  ],
+  [
     "audit: tor: a bootstrap line's tag is kept with its phase",
     `const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
      const was = { ...Tor.state };

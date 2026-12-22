@@ -113,7 +113,9 @@ export const part = {
       this.tell();
     }
     const result = await this.update({ check: false });
-    return result.ok ? { added: url } : { error: result.error };
+    // (One of ours still to come isn't this one not added: the engine's made
+    // without that one meanwhile, and with this.)
+    return result.ok || result.missing ? { added: url } : { error: result.error };
   },
 
   /**
