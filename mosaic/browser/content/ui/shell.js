@@ -509,8 +509,10 @@ function renderTabGroups() {
     if (first && el.nextElementSibling !== first) tabsEl.insertBefore(el, first);
     if (g.fresh && !freshAsked.has(g.id)) {
       freshAsked.add(g.id);
-      // (Asked once it's in its place: under its label.)
-      setTimeout(() => el.isConnected && shell.editTabGroup(g.id, boxOf(el)), MOTION.select.duration);
+      // (Asked once it's in its place: under its label, which comes to it a
+      // moment after the tabs have, or later on a computer slow to draw.)
+      const ask = () => el.isConnected && shell.editTabGroup(g.id, boxOf(el));
+      setTimeout(() => Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(ask), MOTION.select.duration);
     }
   }
 }

@@ -679,6 +679,8 @@ export const Tor = {
       }
       /** @type {*} */ (this).confined = Boolean(confined);
       this.process = proc;
+      // (Stopped while it was being started: ended, now there's something to end.)
+      if (this.stopping) proc.kill().catch(() => {});
       this.read(proc);
       proc.wait().then(({ exitCode }) => {
         if (this.process !== proc) return;
@@ -705,7 +707,9 @@ export const Tor = {
       console.error("Mosaic Browser: starting Tor", error);
       this.process = null;
       this.port = 0; // (its port no more: nothing of a Tor tab's is sent there)
-      this.set({ status: "failed", progress: 0, phase: "", tag: "", problem: String(error?.message ?? error) });
+      if (this.stopping && !this.contexts.size)
+        this.set({ status: "off", progress: 0, phase: "", tag: "", problem: "" });
+      else this.set({ status: "failed", progress: 0, phase: "", tag: "", problem: String(error?.message ?? error) });
     }
   },
 
@@ -768,12 +772,17 @@ export const Tor = {
 
   /**
    * Tor stopped: its state is "off" once its program has ended (at once if it
-   * wasn't running). Started again by itself if a Tor tab's opened meanwhile.
+   * wasn't running; while it's being started, once it has been and is ended).
+   * Started again by itself if a Tor tab's opened meanwhile.
    */
   stop() {
     lazy.clearTimeout(this.stopTimer);
     this.stopTimer = null;
     const proc = this.process;
+    if (!proc && this.state.status === "starting") {
+      this.stopping = true; // (start ends it, once there's a program to end)
+      return;
+    }
     if (!proc) {
       if (this.state.status !== "off") this.set({ status: "off", progress: 0, phase: "", tag: "", problem: "" });
       return;
