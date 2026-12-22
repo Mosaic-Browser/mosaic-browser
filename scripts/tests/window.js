@@ -565,7 +565,7 @@ module.exports = [
          const selected = tabs.querySelector('.tab.focused')?.getBoundingClientRect();
          return selected && selected.left >= row.left - 1 && selected.right <= row.right + 1;
        };
-       await until(() => !tabs.querySelector('.entering') && inSight(), 10000).catch(() => expect(false, 'the selected tab out of sight'));
+       await until(() => !tabs.querySelector('.entering') && inSight(), 30000).catch(() => expect(false, 'the selected tab out of sight'));
        const row = tabs.getBoundingClientRect();
        const plus = doc.getElementById('new-tab').getBoundingClientRect();
        const controls = doc.getElementById('window-controls').getBoundingClientRect();
@@ -588,23 +588,32 @@ module.exports = [
        s.orderGroups();
        s.sendState();
      };
+     const opened = [];
+     try {
      const plain = s.newTopTab();
+     opened.push(plain);
      pin(plain);
      s.runCommand('new-private-tab');
      await until(() => s.sandboxOf(s.focusedTab())?.private);
      const boxed = s.focusedTab();
+     opened.push(boxed);
      pin(boxed);
      const elOf = (tab) => ui.querySelector('.tab[data-id="' + s.groupForTab(tab.id).id + '"]');
      await until(() => elOf(boxed)?.classList.contains('pinned') && elOf(boxed).classList.contains('sandboxed') && elOf(plain)?.classList.contains('pinned'));
-     await wait(400);
+     // (Come to their widths, however long that takes a slow machine to draw.)
+     await until(() => [plain, boxed].every((tab) => !elOf(tab).getAnimations().length), 10000).catch(() => expect(false, 'still moving'));
      const el = elOf(boxed);
      const box = el.getBoundingClientRect();
      const mark = el.querySelector('.sandbox').getBoundingClientRect();
      expect(mark.width > 0 && mark.right <= box.right - 4 && mark.left >= box.left, 'its mark doesn’t fit: tab ' + Math.round(box.left) + '..' + Math.round(box.right) + ', mark ' + Math.round(mark.left) + '..' + Math.round(mark.right));
      expect(Math.round(elOf(plain).getBoundingClientRect().width) === 40, 'a plain pinned tab isn’t 40px');
-     for (const tab of [plain, boxed]) s.groupForTab(tab.id).pinned = false;
-     s.askToClose([plain]);
-     s.askToClose([boxed]);`,
+     } finally {
+     for (const tab of opened) {
+       if (!s.tabs.has(tab.id)) continue;
+       s.groupForTab(tab.id).pinned = false;
+       s.askToClose([tab]);
+     }
+     }`,
   ],
   [
     'windows: a page’s pop-up is one of ours (our title bar, its tab, its page’s address not to be typed in; no new tab, sidebar or buttons), the size its page asked for, still its opener’s; a new tab or a link from it (privately too) opens in the window behind',
@@ -716,13 +725,23 @@ module.exports = [
        const doc = s.shellView.frame.contentDocument;
        const form = doc.getElementById('address-form');
        const display = doc.getElementById('address-display');
+       // (Fitted as the bar's told its size has changed, with the next frame: so is an observer of the check's own, put on it now, after the bar's. Again, if the tab's own address came back meanwhile.)
        const shown = async (host, site, width) => {
-         form.classList.add('site');
-         display.dataset.host = host;
-         display.dataset.site = site;
-         display.dataset.rest = '';
-         display.style.width = width + 'px';
-         await wait(150);
+         for (let i = 0; i < 5; i++) {
+           form.classList.add('site');
+           display.dataset.host = host;
+           display.dataset.site = site;
+           display.dataset.rest = '';
+           display.style.width = width + 'px';
+           await new Promise((resolve) => {
+             const fitted = new doc.defaultView.ResizeObserver(() => {
+               fitted.disconnect();
+               resolve();
+             });
+             fitted.observe(display);
+           });
+           if (display.dataset.host === host) break;
+         }
          return display.querySelector('.host').textContent;
        };
        try {

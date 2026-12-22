@@ -20,7 +20,8 @@ module.exports = [
      sb.sites.set(host, 'phishing');
      try {
        s.navigate('https://' + host + '/');
-       await until(() => s.focusedTab().failedThreat === 'phishing', 10000);
+       // (Noted a moment before the warning page is there.)
+       await until(() => s.focusedTab().failedThreat === 'phishing' && s.focusedTab().gtab.linkedBrowser.documentURI?.spec.includes('/blocked.html'), 10000).catch(() => expect(false, 'no warning page: ' + s.focusedTab().failedThreat));
        expect(s.securityOfTab(s.focusedTab()) === 'dangerous', 'not shown as dangerous');
        s.leaveWarning(s.focusedTab(), 'back');
        await until(() => s.urlOf(s.focusedTab()) === before, 10000);
@@ -340,7 +341,9 @@ module.exports = [
        const url = asked.url;
        const askedRow = card('family').querySelector('input[value="cira-family"]').closest('.row');
        const found = async (check, path, wanted, bad) => {
-         asked.url = 'http://127.0.0.1:2830/' + path;
+         asked.url = '` +
+      SIGN_IN +
+      `/' + path;
          const button = askedRow.querySelector('[data-check="' + check + '"]');
          button.click();
          const said = button.previousElementSibling;

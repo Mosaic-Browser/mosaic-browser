@@ -279,11 +279,16 @@ module.exports = [
        expect(row.querySelector('.back').getBoundingClientRect().width < row.querySelector('.toggle').getBoundingClientRect().width, 'back isn’t smaller than play');
        expect(row.querySelector('.forward').getAttribute('aria-label') === 'Forward 10 seconds', 'its label: ' + row.querySelector('.forward').getAttribute('aria-label'));
        const at = () => Number(/^at:(\\d+)/.exec(s.titleOf(tab))?.[1] ?? NaN);
+       // (Paused meanwhile: playing on, it's further than where it's sent back to by the time a slow computer looks.)
+       row.querySelector('.toggle').click();
+       await until(() => entry()?.state === 'paused' && row.querySelector('.toggle').dataset.action === 'play', 10000).catch(() => expect(false, 'pause didn’t pause it, to go on in it'));
        row.querySelector('.forward').click();
        await until(() => at() >= 10, 10000).catch(() => expect(false, 'forward didn’t go on 10 seconds: ' + s.titleOf(tab)));
        const ahead = at();
        row.querySelector('.back').click();
        await until(() => at() <= ahead - 9, 10000).catch(() => expect(false, 'back didn’t go back 10 seconds from ' + ahead + ': ' + s.titleOf(tab)));
+       row.querySelector('.toggle').click();
+       await until(() => entry()?.state === 'playing', 10000).catch(() => expect(false, 'play didn’t play it on'));
        row.querySelector('.next').click();
        await until(() => s.titleOf(tab) === 'next', 10000).catch(() => expect(false, 'next didn’t reach the page: ' + s.titleOf(tab)));
        row.querySelector('.previous').click();

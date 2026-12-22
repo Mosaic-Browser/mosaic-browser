@@ -306,20 +306,25 @@ module.exports = [
      const closing = s.tabs.get(s.geometry.panes[0].tabId).gtab;
      const going = document.getElementById(closing.linkedPanel);
      const panel = document.getElementById(s.tabs.get(s.geometry.panes[1].tabId).gtab.linkedPanel);
+     // (As the shell places each page, every step of it, and slowed, so a
+     // computer that stands still for a moment doesn't miss the steps between.)
      const frames = [];
-     let watching = true;
-     const look = () => {
+     const place = s.placePanel;
+     s.placePanel = function (...args) {
+       const result = place.apply(this, args);
+       if (s.paneMotion) s.paneMotion.duration = 1500;
        frames.push({ width: panel.style.width, clip: panel.style.clipPath, goingLeft: going.style.left, goingOpacity: going.style.opacity, open: closing.isConnected });
-       if (watching) window.requestAnimationFrame(look);
+       return result;
      };
-     s.askToClosePane();
-     await until(() => !g.layout.isSplit && s.geometry.panes.length === 1);
-     window.requestAnimationFrame(look);
-     await wait(450);
-     watching = false;
+     try {
+       s.askToClosePane();
+       await until(() => !g.layout.isSplit && s.geometry.panes.length === 1);
+       await until(() => !s.paneMotion && !closing.isConnected, 10000).catch(() => expect(false, s.paneMotion ? 'it never stopped moving' : 'the closed pane’s tab is still open'));
+     } finally {
+       s.placePanel = place;
+     }
      expect(s.urlOf(s.focusedTab()).endsWith('newtab.html'), "the other pane didn’t stay");
      expect(frames.some((f) => f.open && Number(f.goingOpacity) < 1 && Number(f.goingOpacity) > 0) && new Set(frames.filter((f) => f.open).map((f) => f.goingLeft)).size > 2, 'the closed pane didn’t slide and fade out (' + frames.length + ' frames)');
-     expect(!closing.isConnected, 'the closed pane’s tab is still open');
      expect(frames.some((f) => f.clip), 'the other pane wasn’t uncovered (' + frames.length + ' frames)');
      expect(!frames.at(-1).clip, 'the other pane is still cut short');
      expect(new Set(frames.map((f) => f.width)).size === 1, 'its page changed size as it was uncovered: ' + JSON.stringify(frames));`,

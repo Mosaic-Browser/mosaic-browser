@@ -182,8 +182,7 @@ const PARTS_SCRIPT = [
 // each in its own, would differ unvaried); whether there's WebCodecs; our
 // audio functions' lengths, and an error's stack from one; a tone rendered
 // and added up; and what an AudioWorklet hears of a constant 0.5, and of a
-// tone, added up (one sample alone comes out only some 25 ways varied, so
-// two sites' are often alike), and disconnecting from it twice.
+// tone, added up, and disconnecting from it twice.
 const FP_SCRIPT = [
   'said.touchPoints = navigator.maxTouchPoints; said.touchEvents = typeof TouchEvent !== "undefined"; said.doNotTrack = navigator.doNotTrack; said.privacyControl = navigator.globalPrivacyControl;',
   'try { const gl = document.createElement("canvas").getContext("webgl"); const ext = gl && gl.getExtension("WEBGL_debug_renderer_info"); said.webgl = gl ? [gl.getParameter(gl.RENDERER), ext && gl.getParameter(ext.UNMASKED_VENDOR_WEBGL), ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)] : null; said.maxTexture = gl && gl.getParameter(gl.MAX_TEXTURE_SIZE); } catch (e) { said.webgl = "error " + e.message; }',
@@ -322,7 +321,7 @@ function serveSignIn() {
     // let go on. And an upload taken in, answered with how much came.)
     if (request.url.startsWith('/pb-gaming-file')) {
       const chunk = Buffer.alloc(64 * 1024, 1);
-      let left = 128;
+      let left = 256;
       response.writeHead(200, {
         'Content-Type': 'application/octet-stream',
         'Content-Length': chunk.length * left,
@@ -809,8 +808,8 @@ function serveSignIn() {
       ? "<script>setInterval(() => { document.title = 'fields:' + document.getElementById('user').value + '|' + document.getElementById('pass').value; }, 100);</script>"
       : '';
     if (request.url.startsWith('/adblock-doc')) return response.end(page('<p>A page a filter says not to open.</p>'));
-    // (Procedural filters': posts, whose title says which show; with
-    // ?later, one added and one's text changed as it goes.)
+    // (Procedural filters': posts, whose title says which show; one added as
+    // its address goes to #added, and one's text changed as it goes to #changed.)
     if (request.url.startsWith('/procedural')) {
       return response.end(
         '<!doctype html><meta charset="utf-8"><title>procedural:</title><body>' +
@@ -818,8 +817,8 @@ function serveSignIn() {
           '<div class="card" id="card"><b>Card</b><div class="inner"><i class="pb-badge">ad</i></div></div>' +
           '<script>const shown = (id) => { const e = document.getElementById(id); return e ? (getComputedStyle(e).display !== "none" ? "shown" : "hidden") : "none"; }; ' +
           'setInterval(() => { document.title = "procedural: p1:" + shown("p1") + " p2:" + shown("p2") + " p3:" + shown("p3") + " card:" + shown("card"); }, 100); ' +
-          'if (location.search.includes("later")) { setTimeout(() => { const d = document.createElement("div"); d.className = "post"; d.id = "p3"; d.textContent = "Sponsored again"; document.body.append(d); }, 800); ' +
-          'setTimeout(() => { document.getElementById("p2").textContent = "Just a post"; }, 1600); }</script></body>',
+          'addEventListener("hashchange", () => { if (location.hash === "#added") { const d = document.createElement("div"); d.className = "post"; d.id = "p3"; d.textContent = "Sponsored again"; document.body.append(d); } ' +
+          'if (location.hash === "#changed") document.getElementById("p2").textContent = "Just a post"; });</script></body>',
       );
     }
     // (Pop-ups': a page opening three, two of them one a filter names, one

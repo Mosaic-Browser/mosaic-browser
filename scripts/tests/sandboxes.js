@@ -275,11 +275,12 @@ module.exports = [
   [
     'private and sandbox windows: new tabs in one shared private sandbox, or each in its own; tabs moved between windows keep theirs',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const opened = async (command) => {
+     // (Its kind, and its first tab, come once it's loaded: a slow one's on the screen before that.)
+     const opened = async (command, kind) => {
        const before = new Set(Mosaic.shells);
        s.runCommand(command);
        let shell = null;
-       await until(() => (shell = [...Mosaic.shells].find((x) => !before.has(x) && x.shown)), 20000);
+       await until(() => (shell = [...Mosaic.shells].find((x) => !before.has(x) && x.shown && x.kind === kind && x.focusedTab())), 20000).catch(() => expect(false, 'no ' + kind + ' window'));
        return shell;
      };
      const marked = (shell) => !shell.shellView.frame.contentDocument.getElementById('window-kind').hidden;
@@ -287,7 +288,7 @@ module.exports = [
      let b = null;
      try {
        // A private window: its first tab and its new ones share one private sandbox.
-       p = await opened('new-private-window');
+       p = await opened('new-private-window', 'private');
        const p1 = p.focusedTab();
        const shared = p1.gtab.userContextId;
        expect(p.kind === 'private' && shared && Mosaic.sandboxes.of(shared)?.private && p.isNewTabPage(p1), 'the private window’s first tab isn’t private: ' + JSON.stringify({ kind: p.kind, shared, sandbox: Mosaic.sandboxes.of(shared), url: p.urlOf(p1), tabs: p.tabs.size }));
@@ -295,7 +296,7 @@ module.exports = [
        expect(p2.gtab.userContextId === shared, 'a new tab in the private window isn’t in its sandbox');
        await until(() => marked(p));
        // A sandbox window: each new tab in a sandbox of its own.
-       b = await opened('new-sandbox-window');
+       b = await opened('new-sandbox-window', 'sandbox');
        const b1 = b.focusedTab();
        const b2 = b.newTopTab();
        const [x1, x2] = [b1.gtab.userContextId, b2.gtab.userContextId];
@@ -1072,6 +1073,7 @@ module.exports = [
      try {
      w = s.window.OpenBrowserWindow({ private: true });
      const p = await until(() => w.pbShell && w.pbShell.shown && w.pbShell, 20000);
+     await w.delayedStartupPromise;
      const tab = p.newTopTab();
      await until(() => tab.page, 15000);
      expect(Mosaic.isPage(p.urlOf(tab), Mosaic.NEW_TAB_URL), 'not our new tab page: ' + p.urlOf(tab));

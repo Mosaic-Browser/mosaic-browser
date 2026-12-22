@@ -392,25 +392,32 @@ module.exports = [
      const doc = view.frame.contentDocument;
      const chosen = [];
      s.handlePromptMessage = (type, arg) => { if (type === 'choose') chosen.push(arg); };
+     // (By a clock of the check's own: by the computer's, a click a moment late on a busy one is no longer too soon.)
+     const clock = doc.defaultView.Date;
+     const real = clock.now;
+     let now = real.call(clock);
+     clock.now = () => now;
      try {
      view.webContents.send('prompt:show', { id: 987002, title: 'Test wants to', lines: [], buttons: [{ id: 'allow', label: 'Allow', primary: true }], close: true });
      const button = await until(() => doc.querySelector('.choice.primary'), 5000);
      view.webContents.send('prompt:reveal');
+     await until(() => doc.body.classList.contains('open'), 5000);
      const inactive = doc.documentElement.matches(':-moz-window-inactive');
      button.click();
-     await wait(300);
+     now += 300;
      button.click();
-     await wait(350);
+     now += 350;
      button.click();
      // (An answer reaches the window a moment after the click.)
-     await wait(50);
+     await wait(200);
      expect(chosen.length === 0, 'answered too soon');
-     await wait(750);
+     now += 750;
      button.click();
-     await until(() => chosen.length, 1000).catch(() => {});
+     await until(() => chosen.length, inactive ? 1000 : 10000).catch(() => {});
      if (inactive) expect(chosen.length === 0, 'answered in an inactive window');
      else expect(chosen.length === 1 && chosen[0].choice === 'allow', 'not answered once it waited: ' + JSON.stringify(chosen));
      } finally {
+     clock.now = real;
      delete s.handlePromptMessage;
      view.webContents.send('prompt:hide');
      view.setVisible(false);

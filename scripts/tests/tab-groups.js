@@ -18,6 +18,8 @@ module.exports = [
      const tabEl = (entry) => doc.querySelector('.tab[data-id="' + entry.id + '"]');
      const before = s.groups.length;
      const opened = [];
+     // (A tab come to its width, and its place, however long that takes a slow machine to draw.)
+     const still = (el) => until(() => !el().getAnimations().length, 10000).catch(() => expect(false, 'still moving: ' + el().className));
      try {
        for (let i = 0; i < 4; i++) opened.push(s.newTopTab());
        const entries = opened.map((tab) => s.groupForTab(tab.id));
@@ -67,12 +69,14 @@ module.exports = [
        label(id).dispatchEvent(new view.MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }));
        await until(() => s.tabGroupOf(id).collapsed && label(id).classList.contains('collapsed'), 5000).catch(() => expect(false, 'not folded'));
        expect(s.activeGroupId === c.id, 'the one in front still in it: ' + s.activeGroupId);
-       await wait(500);
+       await until(() => tabEl(a).classList.contains('folded'), 5000).catch(() => {});
+       await still(() => tabEl(a));
        expect(tabEl(a).classList.contains('folded') && tabEl(a).getBoundingClientRect().width < 1, 'its tabs not folded away: ' + tabEl(a).getBoundingClientRect().width);
        expect(label(id).querySelector('.count').textContent === '3', 'its count: ' + label(id).querySelector('.count').textContent);
        s.activateGroup(b.id);
        await until(() => !s.tabGroupOf(id).collapsed, 5000).catch(() => expect(false, 'not unfolded for its tab in front'));
-       await wait(500);
+       await until(() => !tabEl(a).classList.contains('folded'), 5000).catch(() => {});
+       await still(() => tabEl(a));
        expect(tabEl(a).getBoundingClientRect().width > 40, 'its tabs not back');
 
        // Dragged over the strip: among its tabs, the space is in it; just after
