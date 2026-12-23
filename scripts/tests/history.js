@@ -5,6 +5,7 @@
  * is [title, body] or [title, body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -145,6 +146,83 @@ module.exports = [
      } finally {
      if (tab) s.askToClose([tab]);
      await PlacesUtils.history.remove([url, other]).catch(() => {});
+     }`,
+  ],
+  [
+    'names: on the history page, a page’s title, a closed tab’s or a saved session’s name too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start; a closed window’s, among our words, runs the interface’s way',
+    `${NAMES}
+     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+     const urls = FOUR.map((_, i) => 'https://example.com/?pb-history-names=' + i);
+     let page = null;
+     try {
+       for (const [i, title] of FOUR.entries()) await PlacesUtils.history.insert({ url: urls[i], title, visits: [{ date: new Date() }] });
+       s.runCommand('history');
+       page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.endsWith('/history.html') && t.page?.window.document.readyState === 'complete'));
+       const doc = page.page.window.document;
+       await bothWays(doc, () => keepsNames('the pages visited', doc, '#list a.title'));
+       // What’s closed and saved, its rows as the page makes them (in a place of the check’s own: the page’s lists are drawn again as they change).
+       const w = page.page.window.wrappedJSObject;
+       const into = (o) => w.JSON.parse(JSON.stringify(o));
+       const box = doc.createElement('div');
+       box.id = 'pb-names';
+       doc.getElementById('list').before(box);
+       const now = Date.now();
+       for (const title of FOUR) box.append(w.closedRow(into({ id: 1, kind: 'tab', title, url: urls[0], tabs: 1, closedAt: now })), w.sessionRow(into({ id: 's', name: title, savedAt: now, tabs: 3, splits: 0 })));
+       await bothWays(doc, async () => {
+         await keepsNames('the closed tabs', doc, '#pb-names .closed .title');
+         await keepsNames('the saved sessions', doc, '#pb-names .session .title');
+       });
+       expect(!w.closedRow(into({ id: 2, kind: 'window', title: SHORT.rtl, url: '', tabs: 4, closedAt: now })).querySelector('.title').dir, 'a closed window’s runs its own way');
+     } finally {
+       if (page) s.askToClose([page]);
+       await PlacesUtils.history.remove(urls).catch(() => {});
+     }`,
+  ],
+  [
+    'names: on the history page, a closed window’s title among our words too long keeps its beginning whichever way it’s written and the interface runs, our words before it in sight',
+    `${NAMES}
+     s.runCommand('history');
+     const page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.endsWith('/history.html') && t.page?.window.document.readyState === 'complete'));
+     try {
+       const doc = page.page.window.document;
+       const w = page.page.window.wrappedJSObject;
+       // (Its rows as the page makes them, in a place of the check's own.)
+       const box = doc.createElement('div');
+       box.id = 'pb-among';
+       doc.getElementById('list').before(box);
+       for (const title of [LONG.ltr, LONG.rtl]) box.append(w.closedRow(w.JSON.parse(JSON.stringify({ id: 1, kind: 'window', title, url: '', tabs: 4, closedAt: Date.now() }))));
+       expect(box.querySelector('.title').textContent === 'Window: ' + LONG.ltr, 'a closed window’s title: ' + box.querySelector('.title').textContent);
+       await bothWays(doc, async () => {
+         for (const title of [LONG.ltr, LONG.rtl]) await keepsBeginning('a closed window', doc, '#pb-among .title', title);
+       });
+     } finally {
+       s.askToClose([page]);
+     }`,
+  ],
+  [
+    'names: on the history page, the site beside a page’s title, or a closed tab’s, too long keeps its beginning whichever way the interface runs, a short one is beside the title; how many tabs runs the interface’s way',
+    `${NAMES}
+     s.runCommand('history');
+     const page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.endsWith('/history.html') && t.page?.window.document.readyState === 'complete'));
+     try {
+       const doc = page.page.window.document;
+       const w = page.page.window.wrappedJSObject;
+       const into = (o) => w.JSON.parse(JSON.stringify(o));
+       // (Its rows as the page makes them, in a place of the check's own.)
+       const box = doc.createElement('div');
+       box.id = 'pb-sites';
+       doc.getElementById('list').before(box);
+       const site = Array(6).fill('garden-planning-and-research').join('.') + '.example.com';
+       const closed = (kind, url) => w.closedRow(into({ id: 1, kind, title: SHORT.ltr, url, tabs: 4, closedAt: Date.now() }));
+       for (const url of ['https://' + site + '/', 'https://example.com/']) box.append(w.row(into({ url, title: SHORT.ltr, at: Date.now() })), closed('tab', url));
+       await bothWays(doc, async () => {
+         await keepsBeginning('the sites', doc, '#pb-sites .host', site, 2);
+         await keepsNames('the sites', doc, '#pb-sites .host', ['example.com']);
+       });
+       const count = closed('window', '').querySelector('.host');
+       expect(count.textContent === '4 tabs' && !count.dir, 'how many tabs runs its own way: ' + count.textContent);
+     } finally {
+       s.askToClose([page]);
      }`,
   ],
 ];

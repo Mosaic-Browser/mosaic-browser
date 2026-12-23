@@ -490,6 +490,7 @@ function renderHeader() {
   const siteId = siteOf(state.panel);
   const site = siteId && state.sites.find((s) => s.id === siteId);
   document.body.classList.toggle('site', Boolean(site));
+  titleEl.dir = ''; // (our words, or a host)
   siteNav.hidden = !site;
   if (site) {
     const nav = state.site;
@@ -500,6 +501,7 @@ function renderHeader() {
     const insecure = Boolean(nav?.security) && nav.security !== 'secure' && nav.security !== 'onion';
     const elsewhere = Boolean(where?.elsewhere && where.host);
     titleEl.textContent = elsewhere ? where.host : nav?.title || site.title;
+    if (!elsewhere) titleEl.dir = 'auto'; // (its page's name runs its own way, so one too long keeps its beginning)
     titleEl.classList.toggle('elsewhere', elsewhere);
     titleEl.classList.toggle('insecure', insecure);
     const said = [
@@ -826,13 +828,20 @@ window.addEventListener('blur', (e) => e.target === window && letGo()); // (let 
  * @param {string} [details.glyph] the one of GLYPHS shown without a picture, or
  *   when it can't be loaded; a globe by default
  * @param {string} details.name
- * @param {string} [details.detail=''] the line under its name
+ * @param {boolean} [details.isName=true] it's a name (a page's, a file's, the
+ *   user's own), not our words: it runs its own way, right to left or left to
+ *   right, so one too long keeps its beginning
+ * @param {string|HTMLElement} [details.detail=''] the line under its name, in our
+ *   words (an element: with a site among them)
+ * @param {string} [details.address=''] a web address there instead (or its
+ *   site), which runs left to right whatever the interface does, so one too
+ *   long keeps its beginning
  * @param {string} [details.end='']
  * @param {string} [details.tip=''] its hint
  * @param {RowAct[]} [details.acts=[]] its buttons
  * @returns {HTMLLIElement}
  */
-function row({ key = '', icon, glyph, name, detail = '', end = '', tip = '', acts = [] }) {
+function row({ key = '', icon, glyph, name, isName = true, detail = '', address = '', end = '', tip = '', acts = [] }) {
   const li = document.createElement('li');
   li.className = 'row';
   li.tabIndex = 0;
@@ -856,12 +865,14 @@ function row({ key = '', icon, glyph, name, detail = '', end = '', tip = '', act
   text.className = 'text';
   const nameEl = document.createElement('span');
   nameEl.className = 'name';
+  if (isName) nameEl.dir = 'auto';
   nameEl.textContent = name;
   text.append(nameEl);
-  if (detail) {
+  if (address || detail) {
     const detailEl = document.createElement('span');
     detailEl.className = 'detail';
-    detailEl.textContent = detail;
+    if (address) detailEl.dir = 'ltr';
+    detailEl.append(address || detail);
     text.append(detailEl);
   }
   li.append(text);
@@ -1065,7 +1076,7 @@ function mountBookmarks(into) {
    * @returns {HTMLLIElement}
    */
   function folderRow(e, depth) {
-    const li = row({ key: e.guid, glyph: 'folder', name: e.title });
+    const li = row({ key: e.guid, glyph: 'folder', name: e.title, isName: !e.root });
     li.classList.add('folder');
     li.classList.toggle('open', openFolders.has(e.guid));
     // (Opened and closed by a button in it, saying which it is; the row stays one of the list's.)
@@ -1253,7 +1264,7 @@ function mountHistory(into) {
         key: `${label}\n${item.url}`,
         icon: `page-icon:${item.url}`,
         name: item.title || item.url,
-        detail: hostOf(item.url),
+        address: hostOf(item.url),
         end: timeOf(item.at),
         tip: item.url,
         acts: [{ glyph: 'close', tip: t('sidebar-history-remove'), run: () => sidebar.removeHistory(item.url) }],
@@ -1394,7 +1405,7 @@ function mountDownloads(into) {
  * one's warning.
  *
  * @param {ListedDownload} d a download, as the window lists it
- * @returns {string}
+ * @returns {string|HTMLElement}
  */
 function detailOf(d) {
   if (d.torrent) return DownloadText.torrent(d);
@@ -1410,10 +1421,15 @@ function detailOf(d) {
       return d.total > 0
         ? t('sidebar-download-progress', { received: DownloadText.size(d.received), total: DownloadText.size(d.total) })
         : DownloadText.size(d.received);
-    case 'completed':
-      return d.host
-        ? t('sidebar-download-done', { size: DownloadText.size(d.total), host: d.host })
-        : DownloadText.size(d.total);
+    case 'completed': {
+      const size = DownloadText.size(d.total);
+      const host = DownloadText.site(d.host);
+      if (!host) return size;
+      const line = document.createElement('span');
+      line.className = 'with-name';
+      line.append(...tNodes('sidebar-download-done', { size, host }));
+      return line;
+    }
     case 'cancelled':
       return t('sidebar-download-cancelled');
     case 'gone':
@@ -1582,7 +1598,7 @@ function mountTabs(into) {
       key: `${w.id}:${tab.id}`,
       icon: tab.icon,
       name: tab.title,
-      detail: hostOf(tab.url) || tab.url,
+      address: hostOf(tab.url) || tab.url,
       tip: tab.url,
       acts: [{ glyph: 'close', tip: t('sidebar-tabs-close'), run: () => sidebar.tab(w.id, tab.id, 'close') }],
     });
@@ -1627,6 +1643,7 @@ function mountTabs(into) {
       key: `${w.id}:split:${e.id}`,
       glyph: 'tabs',
       name: e.name || t('sidebar-tabs-split'),
+      isName: Boolean(e.name),
       detail: t('sidebar-tabs-split-detail', { panes: e.panes.length, tabs }),
       acts: [{ glyph: 'close', tip: t('sidebar-tabs-close-split'), run: () => sidebar.tab(w.id, e.id, 'close-group') }],
     });

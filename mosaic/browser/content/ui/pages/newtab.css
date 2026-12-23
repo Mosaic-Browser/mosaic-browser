@@ -1063,6 +1063,7 @@ img.arrived {
   min-width: 0;
   overflow: hidden;
   font-weight: 600;
+  text-align: match-parent; /* (at the card's start, whichever way it runs itself: dir="auto") */
   white-space: nowrap;
   text-overflow: ellipsis;
 }

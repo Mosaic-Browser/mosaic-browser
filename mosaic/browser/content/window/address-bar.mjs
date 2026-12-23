@@ -67,7 +67,7 @@ export const part = {
     const current = Mosaic.engines.current().id;
     const items = Mosaic.engines
       .list()
-      .map((e) => ({ id: "engine", arg: e.id, label: e.name, image: e.icon, checked: e.id === current }));
+      .map((e) => ({ id: "engine", arg: e.id, label: e.name, isName: true, image: e.icon, checked: e.id === current }));
     const point = { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "engine", view, text: String(text ?? "").slice(0, 2000) }, { items }, point);
   },

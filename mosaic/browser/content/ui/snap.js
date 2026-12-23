@@ -245,6 +245,7 @@ function renderAssistZone(zone, candidates, animate) {
       title.append(icon);
     }
     const text = document.createElement('span');
+    text.dir = 'auto'; // (it runs its own way, so one too long keeps its beginning)
     text.textContent = c.title;
     title.append(text);
 

@@ -8,6 +8,7 @@
  * lists the files; each is [title, body] or [title, body, { content }].
  */
 const { SIGN_IN_PORT, SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -505,6 +506,52 @@ module.exports = [
      } finally {
      s.finishDialog(tab, dialog, null, { aborted: true });
      if (s.menu) s.closeMenu({ refocus: false });
+     }`,
+  ],
+  [
+    'names: in a site’s question, a camera’s, a microphone’s or a window’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start, one alone under the words above it; a screen’s, our own words, runs the interface’s way',
+    `${NAMES}
+     await until(() => !s.prompt, 5000);
+     const view = s.promptView;
+     const doc = view.frame.contentDocument;
+     s.handlePromptMessage = () => {}; // (its own height told, for a question that isn’t the window’s)
+     let id = 987010;
+     const show = async (width, lines, choices) => {
+       view.setBounds({ x: 200, y: 60, width, height: 600 });
+       view.webContents.send('prompt:show', { id: ++id, wide: width > 500, title: 'Names test ' + id, lines, choices, buttons: [{ id: 'allow', label: 'Allow', primary: true }], close: true });
+       await until(() => doc.getElementById('panel').textContent.includes('Names test ' + id), 5000);
+       view.webContents.send('prompt:reveal');
+     };
+     try {
+       view.setVisible(true);
+       for (const written of ['ltr', 'rtl']) {
+         await show(
+           440,
+           [{ kind: 'camera', icon: 'camera', text: 'Your camera' }, { kind: 'microphone', icon: 'microphone', text: 'Your microphone' }, { kind: 'speaker', icon: 'speaker', text: 'Your speakers' }],
+           [{ kind: 'camera', items: FOUR.map((label, i) => ({ value: 'c' + i, label })), value: 'c0' }, { kind: 'microphone', items: [{ value: 'm', label: LONG[written] }], value: 'm' }, { kind: 'speaker', items: [{ value: 's', label: SHORT[written] }], value: 's' }],
+         );
+         await bothWays(doc, async (way) => {
+           await keepsNames('the cameras', doc, '.device .name');
+           await keepsNames('the one microphone', doc, '.device-one .name', [LONG[written]]);
+           await keepsNames('the one speaker', doc, '.device-one .name', [SHORT[written]]);
+           for (const one of doc.querySelectorAll('.device-one')) {
+             const range = doc.createRange();
+             range.selectNodeContents(one.parentElement.querySelector('.want').lastChild);
+             const [words, name] = [range.getBoundingClientRect(), one.querySelector('.name').getBoundingClientRect()];
+             const off = way === 'rtl' ? words.right - name.right : name.left - words.left;
+             expect(Math.abs(off) < 2, 'one device, ' + way + ', isn’t under the words above it: ' + Math.round(off));
+           }
+         });
+       }
+       await show(600, [{ kind: 'screen', icon: 'screen', text: 'Your screen' }], [{ kind: 'screen', items: [...FOUR.map((label, i) => ({ value: 'w' + i, label, type: 'window' })), { value: '0', label: 'Entire screen', type: 'screen' }], value: '' }]);
+       await bothWays(doc, () => keepsNames('the windows', doc, '.tile .name'));
+       [...doc.querySelectorAll('.tab')].find((el) => el.dataset.name === 'Screens').click();
+       const screen = [...doc.querySelectorAll('.tile .name')].find((el) => el.textContent === 'Entire screen');
+       expect(screen && !screen.dir, 'a screen’s name runs its own way, or isn’t there');
+     } finally {
+       delete s.handlePromptMessage;
+       view.webContents.send('prompt:hide');
+       view.setVisible(false);
      }`,
   ],
 ];

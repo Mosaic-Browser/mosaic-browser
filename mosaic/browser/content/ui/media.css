@@ -92,6 +92,7 @@
 }
 .media .title {
   font-weight: 600;
+  text-align: match-parent; /* (at the row's start, whichever way it runs itself: dir="auto") */
 }
 .media .detail {
   color: var(--muted);

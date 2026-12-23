@@ -4,6 +4,8 @@
  * scripts/test.js (its header has how), in the order scripts/tests/index.js
  * lists the files; each is [title, body] or [title, body, { content }].
  */
+const { NAMES } = require('./support/names');
+
 module.exports = [
   [
     'the welcome: its seventeen steps, each with its picture and its words; a new profile’s first window has it, till it’s finished, the window’s controls put away and every shortcut off meanwhile; first a security level (Maximum chosen; Skip takes it, Continue the one chosen; each sets Settings’ own as it says), then Next, Back and the dots go through its steps; its import step finds the browsers on this computer and imports from one; finished, the controls and shortcuts back, and never again; the menu’s Import from another browser is that step alone, its tab closed once done',
@@ -163,5 +165,25 @@ module.exports = [
      const listing = Import.list();
      expect(Import.sources === before && (before.size === 0 || Import.sources.size === before.size), 'cleared while it lists');
      await listing;`,
+  ],
+  [
+    'names: importing, a browser’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     const { Import } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Import.sys.mjs');
+     const list = Import.list;
+     // (Opened in a new tab page’s place: one of its own, so that closing it doesn’t close the window’s last.)
+     const front = s.newTopTab();
+     let tab = null;
+     try {
+       await until(() => s.urlOf(front)?.endsWith('/newtab.html'));
+       Import.list = async () => FOUR.map((name, i) => ({ id: 'pb-names-' + i, name, profile: '', icon: '', kinds: ['BOOKMARKS'], passwordsFromFile: false, used: Date.now() }));
+       s.openWelcomePage('import');
+       tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/welcome.html') && t.page?.window.document.querySelector('.source')), 10000);
+       const doc = tab.page.window.document;
+       await bothWays(doc, () => keepsNames('the browsers', doc, '.source .name'));
+     } finally {
+       Import.list = list;
+       s.askToClose([...new Set([front, tab])].filter((t) => t && s.tabs.has(t.id)));
+     }`,
   ],
 ];

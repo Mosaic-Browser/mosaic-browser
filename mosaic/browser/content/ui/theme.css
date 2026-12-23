@@ -1,9 +1,9 @@
 /* The colours every view and page of ours starts from, light and dark (the
    window's own: its toolbar, bars and panels), and which way the interface
-   runs. Each view's page links this before its own stylesheet, which sets
-   only what's its own, and what it has differently. Our pages in tabs go on
-   from pages/page.css. (The accent is the user's: Accent.sys.mjs puts theirs
-   over the one here.) */
+   runs, a name among our words too. Each view's page links this before its
+   own stylesheet, which sets only what's its own, and what it has
+   differently. Our pages in tabs go on from pages/page.css. (The accent is
+   the user's: Accent.sys.mjs puts theirs over the one here.) */
 
 /* Which way the interface runs: 1 left to right, -1 right to left (its
    language's way), for what moves along it; and the side its ends are on. */
@@ -46,4 +46,21 @@
     --danger: #ff8a80;
     color-scheme: dark;
   }
+}
+
+/* Our words with a name among them ("Window: ..."), or a site (a download's
+   "4.8 MB · ..."), on one line, inside what shows them: the words run the
+   interface's way, and the name, an element of its own (dir="auto"; a site's
+   "ltr"), its own. Too long together, it's the name that's cut, at its end;
+   the words round it stay. */
+.with-name {
+  display: flex;
+  align-items: baseline;
+  white-space: pre; /* (the spaces beside the name) */
+}
+.with-name > :is(.name, .site) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

@@ -7,6 +7,7 @@
  * body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -422,6 +423,27 @@ module.exports = [
        if (s.menu) s.closeMenu({ refocus: false });
        Sites.setExtensionsOff('example.com', false);
        await (await AddonManager.getAddonByID(ID))?.uninstall();
+       s.askToClose([tab]);
+     }`,
+  ],
+  [
+    'names: on the extensions page, an extension’s, or what it says of itself, too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     s.runCommand('extensions');
+     const tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/extensions.html') && t.page?.window.document.readyState === 'complete'));
+     try {
+       const doc = tab.page.window.document;
+       const w = tab.page.window.wrappedJSObject;
+       // (Cards as the page makes them.)
+       const box = doc.createElement('div');
+       box.id = 'pb-names';
+       doc.querySelector('main').prepend(box);
+       for (const [i, name] of FOUR.entries()) box.append(w.card(w.JSON.parse(JSON.stringify({ id: 'pb-names-' + i, name, version: '1.2.3', description: name, on: true, canSwitch: true, icon: '' }))));
+       await bothWays(doc, async () => {
+         await keepsNames('the extensions', doc, '#pb-names .name');
+         await keepsNames('what they say', doc, '#pb-names .description');
+       });
+     } finally {
        s.askToClose([tab]);
      }`,
   ],

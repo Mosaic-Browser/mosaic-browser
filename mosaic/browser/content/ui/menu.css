@@ -99,6 +99,7 @@ body {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-align: match-parent; /* (at the item's start, whichever way a name runs itself: dir="auto") */
 }
 .item .hint {
   flex: none;
@@ -298,6 +299,7 @@ body.dialog-open {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
+  text-align: match-parent;
 }
 .dialog-pick .hint {
   flex: none;
@@ -517,6 +519,7 @@ body.dialog-open {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: match-parent;
 }
 .dialog-choice .detail {
   color: var(--muted);
@@ -570,6 +573,7 @@ body.dialog-open {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: match-parent;
 }
 .dialog-files .size,
 .dialog-files .total {
@@ -591,6 +595,7 @@ body.dialog-open {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: match-parent;
   color: var(--text);
 }
 .dialog-button:disabled {
@@ -700,6 +705,7 @@ body.dialog-open {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-align: match-parent;
 }
 .download-main .detail {
   color: var(--muted);

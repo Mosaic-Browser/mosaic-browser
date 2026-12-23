@@ -1010,6 +1010,38 @@ own parts follow after the restart.
   runs left to right, its fade at its end); a web address in the address
   bar runs left to right, at the field's start (`unicode-bidi: plaintext`,
   `text-align: match-parent`).
+- So do the names in menus and in questions' lists (a group's, a bookmark's,
+  a file's), so that a long one keeps its beginning. A menu's item says its
+  label's a name (`isName`): they aren't all `dir="auto"`, as our own words
+  can begin with one written the other way ("Tor", a site's).
+- And so do names everywhere else: a bookmark's on its bar, a page's in the
+  suggestions, the palette and the history, a camera's or a window's in a
+  site's question, a file's, a shortcut's, an extension's. An element with
+  the name alone in it is `dir="auto"`, and its CSS has
+  `text-align: match-parent` where its box can be wider than the name, so a
+  short one stays at its start. Never our own words: a list with both says
+  which are names (`isName` in `overlay.js` and `sidebar.js`), and our pages
+  make one with `nameElement` (`pages/elements.js`). Its margins and padding
+  are then its own way's too: a name set in from the start is in an element
+  that has the margin and no `dir` (`.device-one`, `prompt.css`).
+- A name among our words ("Window: ...", "Switch to workspace “...”", a
+  card's "... · expires 04/30") has an element of its own among them
+  (`.name`, `dir="auto"`), in one that has no `dir` (`.with-name`,
+  `theme.css`): U+2068 and U+2069 alone keep it apart, but the line is still
+  cut at the end of the interface's way, which is the beginning of a name
+  that runs the other. So it's the name that's cut, at its own end, and our
+  words stay whole. A page puts it there with `tNodes`; the palette's items
+  come from the window taken apart at it (`before`, `title`, `after`:
+  `around` in `palette.mjs`).
+- A web address beside or under a name (the suggestions', the palette's, a
+  sidebar's row, the history page's) is `dir="ltr"`, so one too long keeps
+  the site. What's there can be our own words instead (a key, a count),
+  which have no `dir`: a palette's item says which it has (`address` or
+  `hint`), a sidebar's row too (`address` or `detail`).
+- A site among our words (a download's "4.8 MB · example.com · 1:17 AM") is
+  as a name there is, `dir="ltr"` (`DownloadText.site`, in a `.with-name`).
+  The time after it is in a `<bdi>`: its number and its letters part in a
+  line that runs the other way.
 - Back and forward, submenu chevrons and other icons that point the way
   the interface runs are turned round (`svg.turns`, `#back`...).
 

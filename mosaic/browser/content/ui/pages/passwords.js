@@ -511,7 +511,7 @@ function loginRow(login) {
   const text = element('span', 'text');
   text.append(
     element('span', 'site', login.site),
-    element('span', 'user', login.username || t('passwords-no-username')),
+    login.username ? nameElement('span', 'user', login.username) : element('span', 'user', t('passwords-no-username')),
   );
   opener.append(element('span', 'letter', login.site.replace(/[^a-z0-9]/gi, '').charAt(0) || '?'), text);
   const flag = weakness(login);
@@ -1022,6 +1022,27 @@ const cardTitle = (c) =>
     : t('passwords-card-title-plain', { last4: c.last4 });
 
 /**
+ * The line under a card's title: the name on it and when it expires, those
+ * there are. The name runs its own way, so one too long keeps its beginning:
+ * alone, or in an element of its own before our words, which run the
+ * interface's (theme.css: .with-name).
+ *
+ * @param {ListedCard} c a card, as `passwords.autofill` gives it
+ * @returns {HTMLElement}
+ */
+function cardLine(c) {
+  const date = expiry(c);
+  const expires = date ? t('passwords-card-expires', { date }) : '';
+  if (!c.name) return element('span', 'user', expires || ' ');
+  if (!expires) return nameElement('span', 'user', c.name);
+  const words = element('span', 'with-name');
+  words.append(nameElement('span', 'name', c.name), ` · ${expires}`);
+  const line = element('span', 'user');
+  line.append(words);
+  return line;
+}
+
+/**
  * Whether any of an address's or a card's fields has what's searched for (in
  * any case); always, when nothing is.
  *
@@ -1105,24 +1126,13 @@ function recordRow(kind, item) {
   const mark = element('span', 'letter');
   if (kind === 'card') {
     mark.append(svg(ICONS.card));
-    text.append(
-      element('span', 'site', cardTitle(item)),
-      element(
-        'span',
-        'user',
-        [item.name, expiry(item) && t('passwords-card-expires', { date: expiry(item) })].filter(Boolean).join(' · ') ||
-          ' ',
-      ),
-    );
+    text.append(element('span', 'site', cardTitle(item)), cardLine(item));
   } else {
+    const name = item.name || item.organization || item.street || item.email;
     mark.textContent = (item.name || item.street || '?').charAt(0);
     text.append(
-      element(
-        'span',
-        'site',
-        item.name || item.organization || item.street || item.email || t('passwords-address-untitled'),
-      ),
-      element('span', 'user', addressLine(item) || item.email || item.tel || ' '),
+      name ? nameElement('span', 'site', name) : element('span', 'site', t('passwords-address-untitled')),
+      nameElement('span', 'user', addressLine(item) || item.email || item.tel || ' '),
     );
   }
   opener.append(mark, text);

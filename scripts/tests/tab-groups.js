@@ -130,4 +130,56 @@ module.exports = [
      }
      await until(() => s.groups.length === before, 5000).catch(() => expect(false, 'its tabs not closed'));`,
   ],
+  [
+    'tab groups: in a tab’s list of groups to go into, a long name keeps its beginning, an English one with the interface right to left and an Arabic one left to right; a short one’s beside its colour',
+    `const doc = s.menuView.frame.contentDocument;
+     // (As long as a group's name can be: TAB_GROUP_NAME_MAX.)
+     const NAMES = { rtl: 'Quarterly planning and research for the new garden shed that runs on'.slice(0, 60).trim(), ltr: 'تخطيط الربع الأول والبحث عن مشروع الحديقة الجديد في المدينة الكبيرة'.slice(0, 60).trim() };
+     const wasDir = doc.documentElement.dir;
+     const before = s.groups.length;
+     const opened = [];
+     try {
+       for (const name of [NAMES.rtl, NAMES.ltr, 'Work', 'عمل', null]) {
+         const tab = s.newTopTab();
+         opened.push(tab);
+         if (name) s.newTabGroup(s.groupForTab(tab.id).id, { ask: false }).name = name;
+       }
+       s.sendState();
+       const entry = s.groupForTab(opened.at(-1).id);
+       for (const dir of ['rtl', 'ltr']) {
+         doc.documentElement.dir = dir;
+         s.openTabMenu({ groupId: entry.id }, { x: 400, y: 30 });
+         const opener = await until(() => !doc.getElementById('panel').hidden && [...doc.querySelectorAll('.item')].find((b) => b.querySelector('.label')?.textContent === 'Add to group'), 5000).catch(() => null);
+         expect(opener, 'no “Add to group”');
+         opener.click();
+         const label = (name) => [...doc.querySelectorAll('.submenu .label')].find((el) => el.textContent === name);
+         expect(label(NAMES[dir]), dir + ': the group not listed: ' + [...doc.querySelectorAll('.submenu .label')].map((el) => el.textContent).join(' | '));
+         const at = (el, end) => {
+           const range = doc.createRange();
+           range.setStart(el.firstChild, 0);
+           range.setEnd(el.firstChild, end);
+           return range.getBoundingClientRect();
+         };
+         const long = label(NAMES[dir]);
+         const box = long.getBoundingClientRect();
+         expect(at(long, long.textContent.length).width > box.width + 1, 'its name isn’t too long for the menu');
+         const first = at(long, 5);
+         expect(first.left >= box.left - 1 && first.right <= box.right + 1, dir + ': a long name loses its beginning');
+         for (const name of ['Work', 'عمل']) {
+           const text = at(label(name), name.length);
+           const dot = label(name).closest('.item').querySelector('.swatch-dot').getBoundingClientRect();
+           const gap = dir === 'rtl' ? dot.left - text.right : text.left - dot.right;
+           expect(gap >= 0 && gap < 20, dir + ': “' + name + '” is ' + Math.round(gap) + ' px from its colour');
+         }
+         s.closeMenu({ refocus: false });
+         // (Put away before the next opens, which is up once the panel shows again: till then its items are this one's.)
+         await until(() => doc.getElementById('panel').hidden, 5000);
+       }
+     } finally {
+       doc.documentElement.dir = wasDir;
+       if (s.menu) s.closeMenu();
+       for (const tab of opened) if (s.tabs.has(tab.id)) s.gBrowser.removeTab(tab.gtab, { animate: false, skipPermitUnload: true });
+     }
+     await until(() => s.groups.length === before, 5000).catch(() => expect(false, 'its tabs not closed'));`,
+  ],
 ];

@@ -6,6 +6,7 @@
  * body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -280,5 +281,30 @@ module.exports = [
      const result = await bg.use(new Uint8Array([1, 2, 3]), 'image/png', { source: 'file', name: 'pb-test.png' });
      expect(result.error && !result.ok, 'not refused: ' + JSON.stringify(result));
      expect(JSON.stringify(Home.instance.store.getSetting('home.background', null)) === JSON.stringify(before), 'kept anyway');`,
+  ],
+  [
+    'names: on the new tab page, a shortcut’s or a saved split’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const store = Mosaic.home.store;
+     const was = { shortcuts: store.getSetting('home.shortcuts', null), splits: store.getSetting('home.splits', null) };
+     let tab = null;
+     try {
+       const panes = ['https://example.com/', 'https://example.org/'].map((url) => ({ active: 0, sticky: false, tabs: [{ url, title: 'A page' }] }));
+       store.setSetting('home.shortcuts', FOUR.map((name, i) => ({ id: 'pb-names-' + i, name: name.slice(0, 80), url: 'https://example.com/' + i })));
+       store.setSetting('home.splits', []);
+       for (const name of FOUR) Mosaic.home.saveSplit({ tree: { dir: 'row', ratio: 0.5, a: 0, b: 1 }, name: name.slice(0, 80), panes });
+       tab = s.newTopTab();
+       await until(() => s.urlOf(tab)?.endsWith('/newtab.html') && tab.page?.window.document.querySelectorAll('.split-card').length === 4);
+       const doc = tab.page.window.document;
+       await bothWays(doc, async () => {
+         await keepsNames('the shortcuts', doc, '.shortcut .name');
+         await keepsNames('the saved splits', doc, '.split-card .name');
+       });
+     } finally {
+       store.setSetting('home.shortcuts', was.shortcuts);
+       store.setSetting('home.splits', was.splits);
+       if (tab) s.askToClose([tab]);
+     }`,
   ],
 ];

@@ -271,6 +271,7 @@ function row(visit) {
   icon.append(img);
   const link = document.createElement('a');
   link.className = 'title';
+  link.dir = 'auto'; // (it runs its own way, so one too long keeps its beginning)
   link.href = visit.url;
   link.textContent = visit.title || visit.url;
   link.title = visit.url;
@@ -292,6 +293,7 @@ function row(visit) {
   });
   const host = document.createElement('span');
   host.className = 'host';
+  host.dir = 'ltr'; // (a web address: one too long keeps its beginning)
   host.textContent = hostOf(visit.url);
   const remove = document.createElement('button');
   remove.type = 'button';
@@ -392,19 +394,33 @@ function iconButton(label, icon, onClick) {
 }
 
 /**
- * A row's title as a button: `text`, with `tip` its tooltip; `onClick` as it's
- * clicked.
+ * A row's title as a button: `name`, with `tip` its tooltip; `onClick` as it's
+ * clicked. The name runs its own way, so one too long keeps its beginning:
+ * alone, or in an element of its own among our words, which run the
+ * interface's (theme.css: .with-name).
  *
- * @param {string} text
+ * @param {string} name
  * @param {string} tip
  * @param {(event: MouseEvent) => void} onClick
+ * @param {object} [options]
+ * @param {string} [options.words] the message the name's among, its { $title };
+ *   none: the name alone
  * @returns {HTMLButtonElement}
  */
-function titleButton(text, tip, onClick) {
+function titleButton(name, tip, onClick, { words } = {}) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'title';
-  b.textContent = text;
+  if (words) {
+    const title = Object.assign(document.createElement('span'), { className: 'name', dir: 'auto', textContent: name });
+    const line = document.createElement('span');
+    line.className = 'with-name';
+    line.append(...tNodes(words, { title }));
+    b.append(line);
+  } else {
+    b.dir = 'auto';
+    b.textContent = name;
+  }
   b.title = tip;
   b.addEventListener('click', onClick);
   return b;
@@ -439,12 +455,15 @@ function closedRow(item) {
   }
   const isWindow = item.kind === 'window';
   const title = titleButton(
-    isWindow ? t('history-closed-window', { title: item.title }) : item.title,
+    item.title,
     isWindow ? t('history-closed-window-tip') : t('history-closed-tab-tip', { url: item.url }),
     () => browsingHistory.sessionsAct('reopen', item.id),
+    { words: isWindow ? 'history-closed-window' : undefined },
   );
   const host = document.createElement('span');
   host.className = 'host';
+  // (A web address runs left to right, as a page's does; our words, the interface's way.)
+  if (!isWindow) host.dir = 'ltr';
   host.textContent = isWindow
     ? t('history-tabs', { count: item.tabs })
     : /^https?:/.test(item.url)

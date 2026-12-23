@@ -267,6 +267,7 @@ function row(d) {
   const opens = d.state === 'completed' && !d.dangerous;
   const name = document.createElement(opens ? 'button' : 'span');
   name.className = 'name';
+  name.dir = 'auto'; // (it runs its own way, so one too long keeps its beginning)
   name.textContent = d.name;
   if (opens) {
     /** @type {HTMLButtonElement} */ (name).type = 'button';
@@ -285,7 +286,7 @@ function row(d) {
   }
   const detail = document.createElement('div');
   detail.className = 'detail';
-  detail.textContent = detailOf(d);
+  detail.append(detailOf(d));
   detail.title = d.url;
   text.append(detail);
 
@@ -598,6 +599,7 @@ function drawDetails(id, info, box) {
       }
       const name = document.createElement('span');
       name.className = 'name';
+      name.dir = 'auto';
       name.textContent = f.name;
       name.title = f.name;
       const bar = document.createElement('span');
@@ -655,40 +657,60 @@ function drawDetails(id, info, box) {
  * The line under a download: how far it's got, or what happened to it and when.
  *
  * @param {ListedDownload} d a download, as `downloads.list` gives it
- * @returns {string}
+ * @returns {string|HTMLElement}
  */
 function detailOf(d) {
-  if (d.torrent)
-    return [
-      DownloadText.torrent(d),
-      ['completed', 'gone'].includes(d.state) && d.torrent.phase !== 'seeding' ? timeOf(d.startedAt) : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
+  if (d.torrent) {
+    const said = DownloadText.torrent(d);
+    const over = ['completed', 'gone'].includes(d.state) && d.torrent.phase !== 'seeding';
+    return over ? withTime([said], d.startedAt) : said;
+  }
   if (d.dangerous)
     return t(
       /** @type {Record<string, string>} */ ({ insecure: 'downloads-insecure', flagged: 'downloads-flagged' })[
         d.risk
       ] ?? 'downloads-harmful',
     );
-  const at = timeOf(d.startedAt);
+  const site = DownloadText.site(d.host);
   switch (d.state) {
     case 'progressing': {
-      if (!(d.total > 0)) return `${DownloadText.size(d.received)} · ${d.host}`;
-      const left = d.speed > 0 ? ` · ${DownloadText.timeLeft((d.total - d.received) / d.speed)}` : '';
-      return `${DownloadText.progress(d.received, d.total)}${left} · ${d.host}`;
+      if (!(d.total > 0)) return DownloadText.line([DownloadText.size(d.received), site]);
+      const left = d.speed > 0 ? DownloadText.timeLeft((d.total - d.received) / d.speed) : '';
+      return DownloadText.line([DownloadText.progress(d.received, d.total), left, site]);
     }
     case 'completed':
-      return [DownloadText.size(d.total), d.host, at].filter(Boolean).join(' · ');
+      return withTime([DownloadText.size(d.total), site], d.startedAt);
     case 'cancelled':
-      return [t('downloads-cancelled'), d.host, at].filter(Boolean).join(' · ');
+      return withTime([t('downloads-cancelled'), site], d.startedAt);
     case 'gone':
-      return [t('downloads-gone'), d.host, at].filter(Boolean).join(' · ');
+      return withTime([t('downloads-gone'), site], d.startedAt);
     case 'blocked':
       return t('downloads-blocked');
     default:
-      return [t('downloads-failed'), d.host, at].filter(Boolean).join(' · ');
+      return withTime([t('downloads-failed'), site], d.startedAt);
   }
+}
+
+/**
+ * What's said of a download (DownloadText.line), and when it was, last. The
+ * time's in an element of its own, as "1:17 AM" has a number and letters,
+ * which part where the interface runs the other way; and it's left out where
+ * there's little room (downloads.css), which the site has more use for.
+ *
+ * @param {(string|Node|null)[]} said
+ * @param {number} time ms; 0: not known
+ * @returns {HTMLElement}
+ */
+function withTime(said, time) {
+  const line = DownloadText.line(said);
+  if (!time) return line;
+  const at = document.createElement('bdi');
+  at.textContent = timeOf(time);
+  const when = document.createElement('span');
+  when.className = 'when';
+  when.append(' · ', at);
+  line.append(when);
+  return line;
 }
 
 /**

@@ -398,6 +398,7 @@ function renderShortcuts() {
     icon.append(siteIcon(s.url));
     const name = document.createElement('span');
     name.className = 'name';
+    name.dir = 'auto'; // (it runs its own way, so one too long keeps its beginning)
     name.textContent = s.name;
     const actions = document.createElement('span');
     actions.className = 'actions';
@@ -706,6 +707,7 @@ function renderSplits() {
     meta.className = 'meta';
     const name = document.createElement('span');
     name.className = 'name';
+    name.dir = 'auto';
     name.textContent = split.name;
     const count = document.createElement('span');
     count.className = 'count';
