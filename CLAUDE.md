@@ -22,9 +22,9 @@ grep -n '^#' BUILDING.md mosaic/README.md
 | A new Firefox | the `update-firefox` skill |
 | Tor, Transmission, a bundled library | `BUILDING.md`: Keeping things up to date |
 | A smoke test check | `BUILDING.md`: Writing a check |
-| Looking at a running build | `BUILDING.md`: Driving a running build |
+| Seeing a change work in the browser | the `try-change` skill |
 | A patch to Firefox | `BUILDING.md`: Changing Firefox itself |
-| A release | `BUILDING.md`: Releasing |
+| A release | `BUILDING.md`: Releasing. The maintainer starts one, with `/release X.Y.Z` |
 | Something failing | `BUILDING.md`: When something's wrong |
 
 If this file or a skill disagrees with those two, they're right: say so, and
