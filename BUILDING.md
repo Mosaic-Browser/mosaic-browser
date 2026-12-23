@@ -167,7 +167,7 @@ branch holds the built site.
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
 | `CLAUDE.md` | What Claude Code reads as it starts here: the rules that always hold, and which section of this guide or of `mosaic/README.md` to read for what. Kept short: how to do a thing goes in this guide. | yes |
-| `.claude/skills/` | Its instructions for two jobs, each read only when it is needed, with a script for the part a person would get wrong by hand: `update-firefox` ([Moving to a new Firefox](#moving-to-a-new-firefox)) and `interface-text` ([Adding or changing a string](#adding-or-changing-a-string)). They follow this guide: a step changed here is looked at there too. | yes |
+| `.claude/skills/` | Its instructions for four jobs, each read only when it is needed, with a script for the part a person would get wrong by hand: `update-firefox` ([Moving to a new Firefox](#moving-to-a-new-firefox)), `interface-text` ([Adding or changing a string](#adding-or-changing-a-string)), `try-change` ([Driving a running build](#driving-a-running-build)) and `release` ([Releasing](#releasing)), which only a person starts (`/release X.Y.Z`) and which stops for the signing. They follow this guide: a step changed here is looked at there too. | yes |
 | `SECURITY.md` | How to report a vulnerability, privately (GitHub links to it from the Security tab and as an issue is opened). What GitHub itself looks for is under [Security scans](#security-scans). | yes |
 | `src/` | Firefox itself, at exactly that release's tag (a shallow clone of github.com/mozilla-firefox/firefox). Not ours: fetched by `npm run sync`, never edited by hand except through our patches. | no: Mozilla's |
 | `src/mosaic/` | The link to `mosaic/`: our code, in Firefox's tree as `/mosaic`. | no (what it points at is) |
@@ -1599,6 +1599,10 @@ Start a build that can be driven:
 npm run run -- artifact --profile test --marionette
 ```
 
+(With `MOZ_HEADLESS=1` set, without a window on the screen; everything below
+works the same. `node .claude/skills/try-change/start.js` starts it so, on a
+profile of its own past the welcome page, and waits until it can be driven.)
+
 Then, from another terminal:
 
 ```
@@ -1621,6 +1625,11 @@ node scripts/keys.js --wait 1000 Escape
 - `--quit` quits the driven browser.
 - `MARIONETTE_PORT` gives `drive.js` another port (2829 reaches a
   `npm test -- --keep` build); `keys.js` always uses 2828.
+- Each command is a session of its own, and starting one takes the keyboard
+  out of a question or a menu that's open.
+  `node .claude/skills/try-change/steps.js` does a row of steps in one, with
+  the mouse too: `--right "Example Domain" --click "Add to new group" --type
+  "Research" --click Done` (the file's header has them all).
 
 ## Test pages
 
@@ -2224,10 +2233,12 @@ Firefox version in the installer's name.
    pref("mosaic.version", "X.Y.Z");
    ```
 
-   and commit it alone, on a branch of its own:
+   and commit it alone, last on the release's branch, after the
+   documentation's commit (step 11: "Docs for X.Y.Z"), so the two go into
+   `main` together:
 
    ```powershell
-   git switch -c release-X.Y.Z
+   git switch -c release-X.Y.Z        # before the documentation's commit
    git add mosaic/branding/pref/firefox-branding.js
    git commit -m "Mosaic Browser X.Y.Z"
    ```
@@ -2342,10 +2353,13 @@ Firefox version in the installer's name.
    ```
 
    It must say `Signature Verified Successfully`.
-7. **Into `main`, and tag** `vX.Y.Z`. The version's commit goes in as
+7. **Into `main`, and tag** `vX.Y.Z`. The release's branch goes in as
    any change does ([How a change gets into
    `main`](#how-a-change-gets-into-main)), and the tag goes on `main`
-   after it:
+   after it. First see that nothing got into `main` since the branch was
+   made (`git fetch origin`, then `git log release-X.Y.Z..origin/main` shows
+   nothing): GitHub merges it all the same, and `main` would then say it's a
+   version that wasn't built from it.
 
    ```powershell
    git push -u origin release-X.Y.Z
@@ -2400,9 +2414,13 @@ Firefox version in the installer's name.
     Each must say `FC: no differences encountered`. (Git Bash: `cmp` the
     same pairs; silence means the same.) Without a tag,
     `gh release download` takes the latest release, as browsers do.
-11. **Update `README.md` and the documentation** for what changed. Best
-    done before step 1, so the release's tag has them; after it, they're a
-    commit of their own on `main`. In `README.md`, only its short feature
+
+    `node .claude/skills/release/check-release.js` checks what step 6 does,
+    and that `main` hasn't moved; with `--published`, steps 9 and 10.
+11. **Update `README.md` and the documentation** for what changed. Done
+    before step 1, as the first commit on the release's branch ("Docs for
+    X.Y.Z"), so the release's tag has them; what's found after it is a
+    commit of its own on `main`. In `README.md`, only its short feature
     list, if a feature is new or taken out (a line linking to its page).
     In the documentation: the page of each feature that changed (`docs/`,
     a folder for each section), the version in
