@@ -54,15 +54,21 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+/* (In sight beside a title however long: the room it needs, up to so much,
+   is its own, and it has more where the title leaves some.) */
 .visit .host {
-  flex: 1;
+  flex: 1 0 min(140px, 25%);
   min-width: 0;
+  max-width: max-content;
   overflow: hidden;
   color: var(--muted);
   font-size: 12px;
-  text-align: match-parent; /* (beside the title, whichever way it runs itself: a site's "ltr") */
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* (What's left of the row is before its buttons, at its end.) */
+.visit .host + .remove {
+  margin-inline-start: auto;
 }
 .visit .remove {
   display: grid;
