@@ -46,6 +46,78 @@ module.exports = [
      }`,
   ],
   [
+    'a question: spaces typed in its field as it opens are text, and put nothing off; Enter there, and Space on its answers, its box and its colours, still count only after a moment',
+    `const tip = Cc['@mozilla.org/text-input-processor;1'].createInstance(Ci.nsITextInputProcessor);
+     const type = (text) => {
+       tip.beginInputTransactionForTests(window);
+       for (const key of text === 'Enter' ? ['Enter'] : text) {
+         const event = new KeyboardEvent('', { key, code: key === ' ' ? 'Space' : key === 'Enter' ? 'Enter' : '', keyCode: key === ' ' ? 32 : key === 'Enter' ? 13 : 0 });
+         tip.keydown(event);
+         tip.keyup(event);
+       }
+     };
+     const doc = s.menuView.frame.contentDocument;
+     // (By a clock of the check's own, stopped but for what it's moved on by: a slow computer's keys come as soon as any's.)
+     const clock = doc.defaultView.Date;
+     const real = clock.now;
+     let now = real.call(clock);
+     clock.now = () => now;
+     let answered = null;
+     let asking = null;
+     const ask = async (about) => {
+       answered = null;
+       asking = s.ask({ title: about, fields: [{ id: 'name', value: '' }], look: { label: 'Colour', chosen: '#ef4444', colors: ['#ef4444', '#22c55e'], names: ['Red', 'Green'], noPicture: true, preview: false }, checkbox: 'A box', buttons: [{ id: 'ok', label: 'OK', primary: true }, { id: 'no', label: 'Cancel' }] }, about).then((a) => (answered = a));
+       await until(() => s.menu?.about === about && doc.querySelector('.dialog-title')?.textContent === about && doc.hasFocus() && doc.activeElement?.matches('.dialog-field input'), 5000).catch(() => expect(false, 'its field hasn’t the keyboard'));
+     };
+     const field = () => doc.querySelector('.dialog-field input');
+     const box = () => doc.querySelector('.dialog-check input');
+     const green = () => doc.querySelector('.swatch[aria-label="Green"]');
+     const space = (el) => {
+       el.focus();
+       type(' ');
+     };
+     // (A key's press shows at once; an answer reaches the window a moment later.)
+     const unanswered = async (what) => {
+       await wait(200);
+       expect(!answered && s.menu?.about === asking.about, what + ' answered it as it opened');
+     };
+     try {
+       await ask('Space test 1');
+       asking.about = 'Space test 1';
+       type('to do list');
+       expect(field().value === 'to do list', 'typed as it opened: “' + field().value + '”');
+       type('Enter');
+       await unanswered('Enter in its field');
+       space(box());
+       expect(!box().checked, 'Space ticked its box as it opened');
+       space(green());
+       expect(green().getAttribute('aria-checked') === 'false', 'Space chose a colour as it opened');
+       space(doc.querySelector('.dialog-button[data-id="no"]'));
+       await unanswered('Space on Cancel');
+       now += 600;
+       space(box());
+       expect(box().checked, 'Space after a moment didn’t tick its box');
+       space(green());
+       expect(green().getAttribute('aria-checked') === 'true', 'Space after a moment didn’t choose a colour');
+       space(doc.querySelector('.dialog-button[data-id="no"]'));
+       await until(() => answered, 3000).catch(() => expect(false, 'Space after a moment didn’t answer it'));
+       expect(answered.choice === 'no', 'answered: ' + JSON.stringify(answered));
+
+       // (Spaces just before the moment's up: Enter just after it still answers.)
+       await ask('Space test 2');
+       now += 400;
+       type('a b  c');
+       now += 150;
+       type('Enter');
+       await until(() => answered, 3000).catch(() => expect(false, 'spaces in its field put its answers off'));
+       expect(answered.choice === 'ok' && answered.fields?.name === 'a b  c', 'answered: ' + JSON.stringify(answered));
+     } finally {
+       clock.now = real;
+       if (/^Space test/.test(s.menu?.about ?? '')) s.closeMenu({ refocus: false });
+       await asking?.catch(() => {});
+     }`,
+  ],
+  [
     "audit: our own questions stay as the window's left or resized, menus don't",
     `try {
      const opened = s.openMenu({ kind: 'ask', resolve: () => {} }, { dialog: { title: 'Test', text: 'Still here?', buttons: [{ id: 'ok', label: 'OK', primary: true }] } }, { x: 20, y: 20 });
