@@ -881,15 +881,19 @@ interface SandboxMark {
 interface PaletteItem {
   /** "command", "go", "page"...; "separator" and "zoom"; the find list's "found-tab", "match" and "note". */
   kind: string;
+  /** What it's called: our words, or a name alone (a page's), with ours round it in `before` and `after`. */
   title?: string;
+  /** Said at its end, in our words: its keys, a count. */
   hint?: string;
+  /** Its web address, said there instead. */
+  address?: string;
   /** What choosing it runs, goes to or opens. */
   value?: string;
   /** A command's, or a pane bar's button's. */
   icon?: string;
   /** The zoom row's: the tab in front's, in percent. */
   zoom?: number;
-  /** A match's: the words of its line before and after it. */
+  /** A match's: the words of its line before and after it; a workspace's, a session's...: ours, round its name. */
   before?: string;
   after?: string;
 }

@@ -481,6 +481,7 @@ export const part = {
         id: "open",
         arg: String(i),
         label: p.popupWindowURISpec ? shortUrl(p.popupWindowURISpec) : t("menus-popups-unnamed"),
+        isName: Boolean(p.popupWindowURISpec),
         icon: "popup",
       }),
     );

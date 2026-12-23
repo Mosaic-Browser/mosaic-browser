@@ -38,6 +38,7 @@ input {
   overflow: hidden;
   font-size: 15px;
   font-weight: 600;
+  text-align: match-parent; /* (at the card's start, whichever way it runs itself: dir="auto") */
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -52,6 +53,7 @@ input {
   overflow: hidden;
   color: var(--muted);
   font-size: 12.5px;
+  text-align: match-parent;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

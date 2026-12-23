@@ -93,6 +93,7 @@ svg {
 /* What it wants, one line each with its icon. */
 .wants {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* (no wider than the panel, however long a device's name) */
   gap: 8px;
   margin-top: 12px;
 }
@@ -111,14 +112,12 @@ svg {
 .device-one {
   margin-block: 2px 0;
   margin-inline: 26px 0;
-  overflow: hidden;
   color: var(--muted);
   font-size: 12.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .devices {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
   max-height: 264px;
   margin-block: 6px 0;
@@ -171,8 +170,10 @@ svg {
 .device[aria-checked="true"] .dot {
   border: 4.5px solid var(--accent);
 }
+.device-one .name,
 .device .name {
   overflow: hidden;
+  text-align: match-parent; /* (at its line's start, whichever way it runs itself: dir="auto") */
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -303,6 +304,7 @@ svg {
   overflow: hidden;
   padding: 0 2px;
   font-size: 12.5px;
+  text-align: match-parent;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -86,7 +86,7 @@ const MediaRows = (() => {
     // form controls out, buttons and sliders among them.)
     const main = document.createElement('button');
     main.className = 'item media-main';
-    main.innerHTML = `<span class="art"></span><span class="text"><span class="title"></span><span class="detail"></span></span>`;
+    main.innerHTML = `<span class="art"></span><span class="text"><span class="title" dir="auto"></span><span class="detail"></span></span>`;
     main.addEventListener('click', () => send('show'));
     const controls = document.createElement('div');
     controls.className = 'media-controls';

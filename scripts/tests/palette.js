@@ -5,6 +5,7 @@
  * lists the files; each is [title, body] or [title, body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -203,5 +204,82 @@ module.exports = [
      expect(page, 'no group has reload');
      const ids = page.commands.map((c) => c.id);
      expect(ids.indexOf('hard-reload') === ids.indexOf('reload') + 1, 'hard-reload is not right after reload: ' + ids.join());`,
+  ],
+  [
+    'names: in the command palette, a page’s title too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start; our own words run the interface’s way',
+    `${NAMES}
+     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+     const doc = s.overlay.frame.contentDocument;
+     const urls = FOUR.map((_, i) => 'https://example.com/pb-palette-names/' + i);
+     try {
+       for (const [i, title] of FOUR.entries()) await PlacesUtils.history.insert({ url: urls[i], title, visits: [{ date: new Date() }] });
+       // (What it listed last time, away: something listed means it’s open, and takes what’s typed.)
+       doc.getElementById('results').replaceChildren();
+       s.openPalette();
+       await until(() => doc.querySelector('#results [role="option"] .title'), 5000).catch(() => expect(false, 'nothing listed'));
+       const command = [...doc.querySelectorAll('#results .title')].find((el) => el.textContent === 'New tab');
+       expect(command && !command.dir, 'a command’s name runs its own way, or isn’t listed');
+       const query = doc.getElementById('query');
+       query.value = 'pb-palette-names';
+       query.dispatchEvent(new doc.defaultView.Event('input', { bubbles: true }));
+       // (Listed once it’s typed: the pages can be among those last visited, listed before.)
+       const searching = () => [...doc.querySelectorAll('#results .title')].find((el) => el.textContent.includes('pb-palette-names'));
+       await until(searching, 5000).catch(() => expect(false, 'what’s typed isn’t listed to search for'));
+       await bothWays(doc, () => keepsNames('the palette', doc, '#results .title'));
+       expect(!searching().dir, 'searching for it runs its own way');
+     } finally {
+       s.closePalette({ refocus: false });
+       await PlacesUtils.history.remove(urls).catch(() => {});
+     }`,
+  ],
+  [
+    'names: in the command palette, one among our words (a workspace’s, a session’s, what’s reopened, an address gone to), or a page’s address, too long keeps its beginning whichever way it’s written and the interface runs, our words round it in sight; keys and counts run the interface’s way',
+    `${NAMES}
+     const { Sessions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sessions.sys.mjs');
+     const doc = s.overlay.frame.contentDocument;
+     const results = doc.getElementById('results');
+     const type = (text) => {
+       const query = doc.getElementById('query');
+       query.value = text;
+       query.dispatchEvent(new doc.defaultView.Event('input', { bubbles: true }));
+     };
+     const { saved, closed } = Sessions;
+     const made = [];
+     try {
+       const names = [LONG.ltr + ' pbamong', LONG.rtl + ' pbamong'];
+       for (const name of names) {
+         made.push(s.addWorkspace('x'));
+         made.at(-1).name = name;
+       }
+       // (What's saved and closed, as the palette asks for it.)
+       Sessions.saved = () => names.map((name, i) => ({ id: 'pb' + i, name, savedAt: 0, tabs: 3, splits: 0 }));
+       const gone = (kind) => names.map((title, i) => ({ id: i, kind, title, url: ADDRESS, tabs: 3, closedAt: 0 }));
+       results.replaceChildren();
+       s.openPalette();
+       await until(() => results.querySelector('[role="option"] .title'), 5000).catch(() => expect(false, 'nothing listed'));
+       const keys = [...results.querySelectorAll('.hint')].find((el) => el.textContent === 'Ctrl+T');
+       expect(keys && !keys.dir, 'a command’s keys run their own way, or aren’t listed');
+       for (const kind of ['window', 'tab']) {
+         Sessions.closed = () => gone(kind);
+         type('pbamong' + (kind === 'tab' ? ' ' : ''));
+         const said = kind === 'window' ? 'Reopen window: ' : 'Reopen ' + names[0].slice(0, 10);
+         await until(() => [...results.querySelectorAll('.title')].some((el) => el.textContent.startsWith(said)), 5000).catch(() => expect(false, 'a closed ' + kind + ' isn’t listed'));
+         // (A workspace's, a session's and the closed one's.)
+         await bothWays(doc, async () => {
+           for (const name of names) await keepsBeginning('the palette', doc, '#results .title', name, 3);
+           if (kind === 'tab') await keepsBeginning('the palette’s addresses', doc, '#results .hint', ADDRESS, 2);
+         });
+         const counts = [...results.querySelectorAll('.hint')].filter((el) => el.textContent === '3 tabs');
+         expect(counts.length === (kind === 'window' ? 4 : 2) && !counts.some((el) => el.dir), 'a count runs its own way, or isn’t listed: ' + counts.length);
+       }
+       type(ADDRESS);
+       await until(() => results.querySelector('.title')?.textContent === 'Go to ' + ADDRESS, 5000).catch(() => expect(false, 'going to an address isn’t listed: ' + results.querySelector('.title')?.textContent));
+       await bothWays(doc, () => keepsBeginning('going to an address', doc, '#results li:first-child .title', ADDRESS));
+     } finally {
+       Object.assign(Sessions, { saved, closed });
+       s.closePalette({ refocus: false });
+       s.workspaces = s.workspaces.filter((w) => !made.includes(w));
+       s.sendState();
+     }`,
   ],
 ];

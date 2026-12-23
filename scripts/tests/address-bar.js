@@ -6,6 +6,7 @@
  * [title, body] or [title, body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -203,5 +204,54 @@ module.exports = [
      expect(address.getAttribute('aria-expanded') === 'false', 'expanded with no suggestions: ' + address.getAttribute('aria-expanded'));
      const reload = doc.getElementById('reload');
      expect(reload.getAttribute('aria-label') === reload.dataset.tip, 'the reload button’s name isn’t its hint: ' + reload.getAttribute('aria-label') + ' / ' + reload.dataset.tip);`,
+  ],
+  [
+    'names: in the suggestions, a page’s title too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     const view = s.suggestView;
+     const doc = view.frame.contentDocument;
+     s.hideSuggestions({ instant: true });
+     try {
+       view.setBounds({ x: 100, y: 80, width: 800, height: 300 });
+       view.setVisible(true);
+       const items = FOUR.map((title, i) => ({ kind: i % 2 ? 'bookmark' : 'page', title, hint: 'example.com', text: 'https://example.com/' + i }));
+       view.webContents.send('suggest:show', { items, typed: 'x', selected: 0, panel: { left: 20, top: 0, width: 760, height: 280 } });
+       await bothWays(doc, () => keepsNames('the suggestions', doc, '.row .title'));
+     } finally {
+       view.webContents.send('suggest:hide', true);
+       view.setVisible(false);
+     }`,
+  ],
+  [
+    'names: in the suggestions, a page’s address too long keeps its beginning, the site, whichever way the interface runs, past the dash after the title; our own words there run the interface’s way',
+    `${NAMES}
+     const view = s.suggestView;
+     const doc = view.frame.contentDocument;
+     s.hideSuggestions({ instant: true });
+     try {
+       view.setBounds({ x: 100, y: 80, width: 800, height: 300 });
+       view.setVisible(true);
+       const items = [
+         { kind: 'search', title: 'pb', hint: 'Search with pb', text: 'pb' },
+         { kind: 'page', title: SHORT.ltr, hint: ADDRESS, text: ADDRESS },
+         { kind: 'bookmark', title: SHORT.rtl, hint: ADDRESS, text: ADDRESS },
+         { kind: 'page', title: ADDRESS, hint: '', text: ADDRESS },
+       ];
+       view.webContents.send('suggest:show', { items, typed: 'pb', selected: 0, panel: { left: 20, top: 0, width: 760, height: 280 } });
+       await bothWays(doc, async (way) => {
+         await keepsBeginning('the suggestions', doc, '.row .hint', ADDRESS, 2);
+         // (The dash: before what's said, at its start.)
+         for (const text of doc.querySelectorAll('.row .hint > *')) {
+           const [box, own] = [text.parentElement.getBoundingClientRect(), text.getBoundingClientRect()];
+           expect((way === 'rtl' ? box.right - own.right : own.left - box.left) >= 10, 'no dash between the title and “' + text.textContent.slice(0, 20) + '”, the interface ' + way);
+         }
+       });
+       const hints = [...doc.querySelectorAll('.row .hint')];
+       expect(hints[0].textContent === 'Search with pb' && !hints[0].querySelector('[dir]'), 'our own words run their own way');
+       expect(!hints[3].childNodes.length, 'a page with no title has something said after its address');
+     } finally {
+       view.webContents.send('suggest:hide', true);
+       view.setVisible(false);
+     }`,
   ],
 ];

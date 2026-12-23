@@ -384,7 +384,12 @@ function renderDialog() {
   if (place) {
     place.append(
       Object.assign(document.createElement('span'), { textContent: t('shell-menu-save-in') }),
-      Object.assign(document.createElement('span'), { className: 'path', textContent: folder, title: folder }),
+      Object.assign(document.createElement('span'), {
+        className: 'path',
+        textContent: folder,
+        title: folder,
+        dir: 'ltr',
+      }),
     );
   }
   // (A profile's: how it looks, beside its title, as it's chosen.)
@@ -432,6 +437,7 @@ function pickList(picks) {
     button.dataset.id = p.id;
     const name = Object.assign(document.createElement('span'), { className: 'name', textContent: p.label });
     // (One of ours instead of an avatar: where a link from another app opens, say.)
+    if (!p.icon) name.dir = 'auto';
     const lead =
       p.icon && ICONS[p.icon]
         ? Object.assign(document.createElement('span'), { className: 'pick-icon', innerHTML: svg(ICONS[p.icon]) })
@@ -485,7 +491,12 @@ function fileList(files, picked = null) {
     input.addEventListener('change', syncFiles);
     label.append(
       input,
-      Object.assign(document.createElement('span'), { className: 'name', textContent: f.name, title: f.name }),
+      Object.assign(document.createElement('span'), {
+        className: 'name',
+        textContent: f.name,
+        title: f.name,
+        dir: 'auto',
+      }),
       Object.assign(document.createElement('span'), { className: 'size', textContent: DownloadText.size(f.size) }),
     );
     rows.append(label);
@@ -610,6 +621,7 @@ function renderChoices() {
           });
           const name = document.createElement('span');
           name.className = 'name';
+          name.dir = 'auto';
           name.textContent = c.label;
           label.append(radio, name);
           if (c.detail) {
@@ -936,6 +948,10 @@ menu.onClose(() => {
  * @param {string|null} [options.guid=null] a bookmark's or a folder's, in the
  *   bookmarks bar's menus: the middle button opens a bookmark in a tab behind,
  *   a right-click opens its own menu
+ * @param {boolean} [options.isName=false] its label's a name (the user's own, a
+ *   page's), not our words: it runs its own way, so one too long keeps its
+ *   beginning. (Not every label: one of ours can begin with a name written the
+ *   other way, "Tor" or a site's, and still runs the interface's.)
  * @returns {ItemButton}
  */
 function item(
@@ -954,6 +970,7 @@ function item(
     submenu = null,
     swatch = null,
     guid = null,
+    isName = false,
   } = {},
 ) {
   const button = /** @type {ItemButton} */ (document.createElement('button'));
@@ -986,7 +1003,9 @@ function item(
     );
     img.src = image;
   }
-  button.querySelector('.label').textContent = label;
+  const text = /** @type {HTMLElement} */ (button.querySelector('.label'));
+  text.textContent = label;
+  if (isName) text.dir = 'auto';
   // (A tab group's colour, for its icon.)
   if (swatch) {
     const dot = Object.assign(document.createElement('span'), { className: 'swatch-dot' });
@@ -1074,7 +1093,13 @@ function render() {
   if (model.sidebar) parts.push(item('to-sidebar', t('shell-menu-to-sidebar'), 'sidebar'));
   // Into another workspace of the window's (or a new one).
   if (model.workspaces) {
-    const others = model.workspaces.map((w) => ({ id: 'to-workspace', arg: w.id, label: w.name, icon: 'window' }));
+    const others = model.workspaces.map((w) => ({
+      id: 'to-workspace',
+      arg: w.id,
+      label: w.name,
+      isName: true,
+      icon: 'window',
+    }));
     parts.push(
       item('workspace', t('shell-menu-to-workspace'), 'window', {
         submenu: [
@@ -1088,7 +1113,13 @@ function render() {
   // Its tab group: into a new one, or one of the strip's; out of its own.
   if (model.tabGroups) {
     const { in: own, others } = model.tabGroups;
-    const choices = others.map((g) => ({ id: 'to-tab-group', arg: g.id, label: g.name, swatch: g.color }));
+    const choices = others.map((g) => ({
+      id: 'to-tab-group',
+      arg: g.id,
+      label: g.name,
+      isName: true,
+      swatch: g.color,
+    }));
     if (own) {
       parts.push(item('from-tab-group', t('shell-menu-from-tab-group'), 'ungroup'));
       if (choices.length)
@@ -1147,6 +1178,7 @@ function render() {
         id: 'to-kept-sandbox',
         arg: String(k.id),
         label: k.name,
+        isName: true,
         swatch: k.color,
       })); // (what goes with a choice is text: bridge/menu.js)
       parts.push(
@@ -1164,7 +1196,7 @@ function render() {
     // (A copy beside it: in one of its site's saved sandboxes too, the one it's in aside, or a new one.)
     const beside = (model.sandbox.saved ?? [])
       .filter((k) => k.id !== kept?.id)
-      .map((k) => ({ id: 'kept-beside', arg: String(k.id), label: k.name, swatch: k.color }));
+      .map((k) => ({ id: 'kept-beside', arg: String(k.id), label: k.name, isName: true, swatch: k.color }));
     parts.push(
       beside.length
         ? item('sandbox-beside-in', t('shell-menu-sandbox-beside'), 'sandbox-split', {
@@ -1268,7 +1300,7 @@ function entryElementOf(entry) {
  * @returns {HTMLButtonElement}
  */
 function profileCard(entry) {
-  const button = item(entry.id, entry.label, null, { arg: entry.arg });
+  const button = item(entry.id, entry.label, null, { arg: entry.arg, isName: true });
   button.classList.add('profile-card');
   button.dataset.key = entry.id;
   const name = button.querySelector('.label');
@@ -1288,7 +1320,7 @@ function profileCard(entry) {
  * @returns {HTMLButtonElement}
  */
 function profileRow(entry) {
-  const button = item(entry.id, entry.label, null, { arg: entry.arg });
+  const button = item(entry.id, entry.label, null, { arg: entry.arg, isName: true });
   button.classList.add('profile');
   button.dataset.key = `${entry.id}:${entry.arg}`;
   button.querySelector('.no-icon').replaceWith(Avatar.make(entry, 'avatar'));
@@ -1455,10 +1487,10 @@ function downloadRow(d) {
     : d.icon
       ? '<img class="file-icon" alt="" draggable="false">'
       : svg(ICONS.file);
-  main.innerHTML = `${icon}<span class="text"><span class="name"></span><span class="detail"></span></span>`;
+  main.innerHTML = `${icon}<span class="text"><span class="name" dir="auto"></span><span class="detail"></span></span>`;
   if (d.icon && !d.dangerous) /** @type {HTMLImageElement} */ (main.querySelector('.file-icon')).src = d.icon;
   main.querySelector('.name').textContent = d.name;
-  main.querySelector('.detail').textContent = downloadDetail(d);
+  main.querySelector('.detail').replaceChildren(downloadDetail(d));
   if (d.state === 'progressing') {
     const bar = document.createElement('span');
     bar.className = `bar${d.progress === null ? ' unknown' : ''}`;
@@ -1560,7 +1592,7 @@ function extensionRow(e) {
   const main = document.createElement('button');
   main.className = 'item extension-main';
   main.dataset.key = `run:${e.id}`;
-  main.innerHTML = '<img class="ext-icon" alt="" draggable="false"><span class="label"></span>';
+  main.innerHTML = '<img class="ext-icon" alt="" draggable="false"><span class="label" dir="auto"></span>';
   const img = /** @type {HTMLImageElement} */ (main.querySelector('.ext-icon'));
   img.addEventListener('error', () => (img.src = GENERIC_EXTENSION), { once: true });
   img.src = (matchMedia('(prefers-color-scheme: dark)').matches ? e.iconDark : e.icon) || GENERIC_EXTENSION;
@@ -1630,7 +1662,7 @@ function extensionRow(e) {
  * what happened to it.
  *
  * @param {MenuDownloadRow} d a download, as the downloads list has it
- * @returns {string}
+ * @returns {string|HTMLElement}
  */
 function downloadDetail(d) {
   if (d.torrent) return DownloadText.torrent(d);
@@ -1653,7 +1685,7 @@ function downloadDetail(d) {
         : t('shell-menu-download-progress', got);
     }
     case 'completed':
-      return [DownloadText.size(d.total), d.host].filter(Boolean).join(' · ');
+      return DownloadText.line([DownloadText.size(d.total), DownloadText.site(d.host)]);
     case 'cancelled':
       return t('shell-menu-download-cancelled');
     case 'gone':

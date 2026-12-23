@@ -267,6 +267,60 @@ const choosable = (item) =>
   item && item.kind !== 'separator' && item.kind !== 'zoom' && item.kind !== 'found-tab' && item.kind !== 'note';
 
 /**
+ * Whether an item's title is a name alone (a tab's, a page's, a bookmark's),
+ * not our words, or a name among them: it runs its own way, right to left or
+ * left to right, so one too long keeps its beginning. (Ours can begin with a
+ * name written the other way, "Tor", and still run the interface's.)
+ *
+ * @param {PaletteItem} item one of the list
+ * @returns {boolean}
+ */
+const isName = (item) => ['found-tab', 'page', 'bookmark'].includes(item.kind);
+
+/**
+ * An item's title: a name alone, our words, or a name with ours round it
+ * (`before`, `after`: "Switch to workspace “...”"), which then has an element
+ * of its own among them, to run its own way (theme.css: .with-name).
+ *
+ * @param {PaletteItem} item one of the list, not a match
+ * @returns {HTMLElement}
+ */
+function titleOf(item) {
+  const title = document.createElement('span');
+  title.className = 'title';
+  if (item.before === undefined) {
+    if (isName(item)) title.dir = 'auto';
+    title.textContent = item.title;
+    return title;
+  }
+  const words = document.createElement('span');
+  words.className = 'with-name';
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.dir = 'auto';
+  name.textContent = item.title;
+  words.append(item.before, name, item.after ?? '');
+  title.append(words);
+  return title;
+}
+
+/**
+ * What's said at an item's end: its web address, which runs left to right
+ * whatever the interface does, so one too long keeps its beginning, the site;
+ * or our own words (its keys, a count), which run the interface's way.
+ *
+ * @param {PaletteItem} item one of the list
+ * @returns {HTMLElement}
+ */
+function hintOf(item) {
+  const hint = document.createElement('span');
+  hint.className = 'hint';
+  if (item.address) hint.dir = 'ltr';
+  hint.textContent = item.address ?? item.hint;
+  return hint;
+}
+
+/**
  * The icon for one of the list: a command's own (a private, Tor or sandbox
  * one's: its mark, sandbox-marks.js), one of a pane bar's buttons', or its
  * kind's.
@@ -320,13 +374,7 @@ function render() {
       // line saying what isn't listed.)
       li.className = item.kind;
       li.setAttribute('role', 'presentation');
-      const title = document.createElement('span');
-      title.className = 'title';
-      title.textContent = item.title;
-      const hint = document.createElement('span');
-      hint.className = 'hint';
-      hint.textContent = item.hint;
-      li.append(title, hint);
+      li.append(titleOf(item), hintOf(item));
     } else if (item.kind === 'match') {
       // (A match, in the words of its line: what's before it, itself marked,
       // and what follows, as far as there's room.)
@@ -349,13 +397,7 @@ function render() {
       li.setAttribute('aria-selected', String(i === selected));
       const icon = iconFor(item);
       icon.classList.add('kind');
-      const title = document.createElement('span');
-      title.className = 'title';
-      title.textContent = item.title;
-      const hint = document.createElement('span');
-      hint.className = 'hint';
-      hint.textContent = item.hint;
-      li.append(icon, title, hint);
+      li.append(icon, titleOf(item), hintOf(item));
       li.addEventListener('mousemove', () => select(i));
       li.addEventListener('click', () => palette.run(item));
     }

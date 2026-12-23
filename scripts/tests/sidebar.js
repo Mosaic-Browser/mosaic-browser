@@ -6,6 +6,7 @@
  * body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -658,6 +659,76 @@ module.exports = [
        if (size.state === window.STATE_MAXIMIZED) window.maximize();
        else window.resizeTo(size.width, size.height);
        await wait(300);
+     }`,
+  ],
+  [
+    'names: in the sidebar, a bookmark’s, a folder’s or a pinned site’s page’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start; our own words run the interface’s way',
+    `${NAMES}
+     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+     const { Bookmarks } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Bookmarks.sys.mjs');
+     const { Sidebar } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sidebar.sys.mjs');
+     const doc = s.sidebarView.frame.contentDocument;
+     const outBefore = s.sidebarOut();
+     const before = new Set(Sidebar.sites().map((x) => x.id));
+     const made = [];
+     try {
+       for (const type of [PlacesUtils.bookmarks.TYPE_BOOKMARK, PlacesUtils.bookmarks.TYPE_FOLDER]) {
+         for (const title of FOUR) {
+           const url = type === PlacesUtils.bookmarks.TYPE_BOOKMARK ? { url: 'https://example.com/?pb-names' } : {};
+           made.push((await PlacesUtils.bookmarks.insert({ parentGuid: Bookmarks.bar, type, title, ...url })).guid);
+         }
+       }
+       s.showSidebarPanel('bookmarks');
+       const bar = await until(() => [...doc.querySelectorAll('.row.folder')].find((li) => li.querySelector('.name').textContent === 'Bookmarks bar'), 8000).catch(() => expect(false, 'no bookmarks bar in the panel'));
+       expect(!bar.querySelector('.name').dir && !doc.getElementById('title').dir, 'the bookmarks bar’s name, or the panel’s, runs its own way');
+       if (!bar.classList.contains('open')) bar.querySelector('.toggle').click();
+       await bothWays(doc, async () => {
+         await keepsNames('the bookmarks', doc, '.row:not(.folder) .name');
+         await keepsNames('the folders', doc, '.row.folder .name');
+       });
+       s.pinSite('https://example.org/', 'Example');
+       const tab = await until(() => s.sidebarSiteTab(), 5000);
+       await until(() => s.urlOf(tab) === 'https://example.org/' && !tab.gtab.hasAttribute('busy'), 15000);
+       for (const name of FOUR) {
+         tab.gtab.linkedBrowser.messageManager.loadFrameScript('data:,content.document.title = decodeURIComponent("' + encodeURIComponent(encodeURIComponent(name)) + '")', false);
+         await bothWays(doc, () => keepsNames('a pinned site’s page', doc, '#title', [name]));
+       }
+       s.showSidebarPanel('notes');
+       await until(() => doc.getElementById('title').textContent === 'Notes', 5000);
+       expect(!doc.getElementById('title').dir, 'the name of a panel of ours runs its own way after a site’s');
+     } finally {
+       for (const x of Sidebar.sites()) if (!before.has(x.id)) Sidebar.removeSite(x.id);
+       if (s.sidebar.open) s.hideSidebarPanel();
+       if (s.sidebarOut() !== outBefore) s.toggleSidebar();
+       for (const guid of made) await PlacesUtils.bookmarks.remove(guid);
+     }`,
+  ],
+  [
+    'names: in the sidebar, an address under a tab’s title too long keeps its beginning whichever way the interface runs, a short one is at its start; our own words there run the interface’s way',
+    `${NAMES}
+     const doc = s.sidebarView.frame.contentDocument;
+     const outBefore = s.sidebarOut();
+     const opened = [];
+     try {
+       // (One with no site to say, so all of it's said; and a site's.)
+       const folder = PathUtils.toFileURI(PathUtils.profileDir) + '?' + ADDRESS.slice(-150);
+       for (const url of [folder, 'https://example.org/']) {
+         const tab = s.newTopTab();
+         opened.push(tab);
+         s.load(tab, url);
+         await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
+       }
+       s.showSidebarPanel('tabs');
+       await bothWays(doc, async () => {
+         await keepsBeginning('a tab’s address', doc, '.row .detail', folder);
+         await keepsNames('a tab’s site', doc, '.row .detail', ['example.org']);
+       });
+       const words = doc.defaultView.wrappedJSObject.row(Cu.cloneInto({ name: 'pb', detail: '2 panes, 3 tabs' }, doc.defaultView)).querySelector('.detail');
+       expect(words.textContent === '2 panes, 3 tabs' && !words.dir, 'our own words under a name run their own way');
+     } finally {
+       s.askToClose(opened);
+       if (s.sidebar.open) s.hideSidebarPanel();
+       if (s.sidebarOut() !== outBefore) s.toggleSidebar();
      }`,
   ],
 ];

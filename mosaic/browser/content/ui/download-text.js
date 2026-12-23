@@ -1,14 +1,14 @@
 // @ts-check
 /**
  * @file
- * How a download's size and the time it has left are written, the same in
- * the downloads menu (ui/menu.js) and on the downloads page, in the words
- * of downloads.ftl, which their pages link (through l10n.js's t, loaded
- * before this).
+ * How a download's size, the time it has left and the site it's from are
+ * written, the same in the downloads menu (ui/menu.js), in the sidebar and on
+ * the downloads page, in the words of downloads.ftl, which their pages link
+ * (through l10n.js's t, loaded before this).
  */
 /**
- * A download's sizes, speeds and times as they're written, and the line under a
- * torrent.
+ * A download's sizes, speeds and times as they're written, the line under a
+ * torrent, and one with a site in it.
  */
 const DownloadText = {
   /**
@@ -100,6 +100,42 @@ const DownloadText = {
           ? t('downloads-torrent-gone')
           : t('downloads-torrent-done', { size: DownloadText.size(d.total) });
     }
+  },
+
+  /**
+   * The site a download's from, to put among our words, in a .with-name
+   * (theme.css): it runs left to right whatever the interface does, so one
+   * too long keeps its beginning.
+   *
+   * @param {string} host as it's shown; '': not known
+   * @returns {HTMLElement|null} null for none
+   */
+  site(host) {
+    if (!host) return null;
+    const el = document.createElement('span');
+    el.className = 'site';
+    el.dir = 'ltr';
+    el.textContent = host;
+    return el;
+  },
+
+  /**
+   * What's said of a download on one line, a " · " between each two: "4.8 MB ·
+   * example.com". Too long together, it's the site that's cut.
+   *
+   * @param {(string|Node|null)[]} said our words, and what has an element of its
+   *   own (`site`); any that's empty is left out
+   * @returns {HTMLElement}
+   */
+  line(said) {
+    const el = document.createElement('span');
+    el.className = 'with-name';
+    for (const each of said) {
+      if (!each) continue;
+      if (el.hasChildNodes()) el.append(' · ');
+      el.append(each);
+    }
+    return el;
   },
 
   /**

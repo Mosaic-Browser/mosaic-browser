@@ -6,6 +6,7 @@
  * body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -70,6 +71,7 @@ module.exports = [
        await until(() => !s.menu && s.urlOf(tab).endsWith('done?bar-inside'), 10000).catch(() => expect(false, 'the folder’s bookmark not opened: ' + s.urlOf(tab)));
        click(other);
        await until(() => s.menu?.kind === 'bookmarks-folder' && [...menuDoc.querySelectorAll('.item')].some((i) => i.textContent.includes('Ours')), 3000).catch(() => expect(false, '"Bookmarks": its menu'));
+       expect([...menuDoc.querySelectorAll('.item')].filter((i) => i.textContent.includes('Ours')).every((i) => i.querySelector('.label').dir === 'auto'), 'a bookmark’s name doesn’t run its own way');
        s.closeMenu();
        // Moved before another.
        s.handleBookmarksBar('move', { guid: two.guid, before: one.guid });
@@ -245,6 +247,24 @@ module.exports = [
      } finally {
      if (!had.pick) delete s.pickFile;
      if (!had.ask) delete s.ask;
+     }`,
+  ],
+  [
+    'names: on the bookmarks bar, a bookmark’s or a folder’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+     const { Bookmarks } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Bookmarks.sys.mjs');
+     const doc = s.shellView.frame.contentDocument;
+     const made = [];
+     try {
+       // (At its start: those at its end can be put away.)
+       for (const [i, title] of FOUR.entries()) {
+         const what = i % 2 ? { type: PlacesUtils.bookmarks.TYPE_FOLDER } : { url: 'https://example.com/?pb-names' };
+         made.push((await PlacesUtils.bookmarks.insert({ parentGuid: Bookmarks.bar, index: i, title, ...what })).guid);
+       }
+       await bothWays(doc, () => keepsNames('the bookmarks bar', doc, '#bookmarks-items .bm-label'));
+     } finally {
+       for (const guid of made) await PlacesUtils.bookmarks.remove(guid);
      }`,
   ],
 ];

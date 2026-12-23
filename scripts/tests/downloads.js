@@ -6,6 +6,7 @@
  * body] or [title, body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -266,5 +267,114 @@ module.exports = [
      const when = (d) => d.startTime?.getTime?.() ?? (Number(d.endTime) || 0);
      const list = DownloadsList.instance.downloads;
      expect(list.every((d, i) => i === 0 || when(list[i - 1]) >= when(d)), 'the downloads not newest first');`,
+  ],
+  [
+    'names: on the downloads page, a file’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start; a torrent’s files’ too',
+    `${NAMES}
+     const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
+     const list = await Downloads.getList(Downloads.PUBLIC);
+     const added = [];
+     let page = null;
+     try {
+       for (const name of FOUR) {
+         // (As long as Windows takes, with its folder’s path.)
+         const target = PathUtils.join(PathUtils.tempDir, name.slice(0, 120).trim() + '.txt');
+         const d = await Downloads.createDownload({ source: 'data:text/plain,Mosaic', target });
+         added.push(d);
+         await list.add(d);
+         await d.start();
+       }
+       s.openDownloadsPage();
+       page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/downloads.html') && t.page?.window.document.readyState === 'complete'));
+       const doc = page.page.window.document;
+       await bothWays(doc, () => keepsNames('the downloads', doc, '.download .name'));
+       // A torrent’s files, drawn as its details are.
+       const w = page.page.window.wrappedJSObject;
+       const box = doc.createElement('div');
+       box.className = 'torrent-details';
+       doc.querySelector('main').prepend(box);
+       w.drawDetails('pb-names', w.JSON.parse(JSON.stringify({ phase: 'downloading', have: 1, selected: 4, size: 4, down: 0, up: 0, uploaded: 0, ratio: 0, available: 4, wasted: 0, files: FOUR.map((name, index) => ({ index, name, size: 1, done: 0, wanted: true })), trackers: [] })), box);
+       await bothWays(doc, () => keepsNames('a torrent’s files', doc, '.torrent-details .file .name'));
+     } finally {
+       if (page) s.askToClose([page]);
+       for (const d of added) {
+         await list.remove(d);
+         await d.finalize(true).catch(() => {});
+         await IOUtils.remove(d.target.path, { ignoreAbsent: true });
+       }
+     }`,
+  ],
+  [
+    'names: the site a download’s from, too long, keeps its beginning whichever way the interface runs, on the downloads page, in the downloads menu and in the sidebar, our words round it in sight; the time after it stays in one piece, and is what goes in a narrow pane',
+    `${NAMES}
+     const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
+     const list = await Downloads.getList(Downloads.PUBLIC);
+     const site = Array(7).fill('garden-planning-and-research').join('.') + '.example.com';
+     const target = PathUtils.join(PathUtils.tempDir, 'pb-site.txt');
+     const outBefore = s.sidebarOut();
+     const d = await Downloads.createDownload({ source: 'https://' + site + '/pb-site.txt', target });
+     let page = null;
+     try {
+       // (Done, as if it had come: nothing's asked of a site that isn't there.)
+       await IOUtils.writeUTF8(target, 'Mosaic');
+       await d.target.refresh();
+       Object.assign(d, { stopped: true, succeeded: true, startTime: new Date() });
+       await list.add(d);
+       s.openDownloadsPage();
+       page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/downloads.html') && t.page?.window.document.readyState === 'complete'));
+       const doc = page.page.window.document;
+       await bothWays(doc, () => keepsBeginning('the downloads page', doc, '.download .detail', site));
+       const bar = s.sidebarView.frame.contentDocument;
+       s.showSidebarPanel('downloads');
+       await bothWays(bar, () => keepsBeginning('the sidebar', bar, '.row .detail', site));
+       const menu = s.menuView.frame.contentDocument;
+       await s.openDownloads(s.shellView, { x: 400, y: 60, width: 20, height: 20 });
+       await bothWays(menu, () => keepsBeginning('the downloads menu', menu, '#panel .download .detail', site));
+       s.closeMenu({ refocus: false });
+       // The page's rows as it makes them, in a place of the check's own, the time as Arabic writes it.
+       const w = page.page.window.wrappedJSObject;
+       const TIME = '1:17 ص';
+       w.Date.prototype.toLocaleTimeString = Cu.exportFunction(() => TIME, page.page.window);
+       const box = doc.createElement('div');
+       box.id = 'pb-lines';
+       doc.querySelector('main').prepend(box);
+       for (const [state, host] of [['completed', site], ['cancelled', site], ['progressing', site], ['completed', 'example.com'], ['gone', 'example.com']])
+         box.append(w.row(w.JSON.parse(JSON.stringify({ id: 'pb', name: 'pb', state, host, url: 'https://' + host + '/', received: 2048, total: 4096, speed: 1024, progress: 0.5, startedAt: Date.now(), icon: null }))));
+       const placeOf = (el, text) => {
+         const nodes = doc.createTreeWalker(el, 4); // (its text)
+         while (nodes.nextNode()) {
+           const at = nodes.currentNode.nodeValue.indexOf(text);
+           if (at < 0) continue;
+           const range = doc.createRange();
+           range.setStart(nodes.currentNode, at);
+           range.setEnd(nodes.currentNode, at + text.length);
+           return range.getBoundingClientRect();
+         }
+         expect(false, 'no “' + text + '” in: ' + el.textContent);
+       };
+       await bothWays(doc, async (way) => {
+         await keepsBeginning('the lines', doc, '#pb-lines .detail', site, 3);
+         const lines = [...box.querySelectorAll('.detail')].filter((el) => el.textContent.includes(' example.com'));
+         expect(lines.length === 2, lines.length + ' lines with a short site');
+         for (const el of lines) {
+           const [before, after] = [placeOf(el, 'example.com'), placeOf(el, TIME)];
+           expect(way === 'rtl' ? after.right <= before.left + 1 : after.left >= before.right - 1, 'the interface ' + way + ', “' + el.textContent + '”: the time is in two, round the site');
+         }
+       });
+       // (As narrow as a third of a small window: room for the site, not for both.)
+       const browser = page.gtab.linkedBrowser;
+       browser.style.maxWidth = '420px';
+       await until(() => page.page.window.innerWidth === 420, 5000).catch(() => expect(false, 'the page isn’t narrow: ' + page.page.window.innerWidth));
+       const short = [...box.querySelectorAll('.detail')].find((el) => el.textContent.includes(' example.com'));
+       const shown = short.querySelector('.site');
+       expect(!short.querySelector('.when').getClientRects().length && shown.scrollWidth <= shown.clientWidth, 'in a narrow pane a short site is cut, or the time’s there: ' + shown.clientWidth + ' of ' + shown.scrollWidth);
+     } finally {
+       if (s.menu) s.closeMenu({ refocus: false });
+       if (s.sidebar.open) s.hideSidebarPanel();
+       if (s.sidebarOut() !== outBefore) s.toggleSidebar();
+       if (page) s.askToClose([page]);
+       await list.remove(d).catch(() => {});
+       await IOUtils.remove(target, { ignoreAbsent: true });
+     }`,
   ],
 ];

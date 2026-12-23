@@ -5,6 +5,7 @@
  * [title, body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -127,6 +128,28 @@ module.exports = [
          s.workspaces = s.workspaces.filter((x) => x !== w);
        }
        if (s.workspaces[0] && s.activeWorkspace !== s.workspaces[0].id) s.switchWorkspace(s.workspaces[0].id);
+       s.sendState();
+     }`,
+  ],
+  [
+    'names: on the strip, a workspace’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     const doc = s.shellView.frame.contentDocument;
+     const front = s.workspaceOf();
+     const was = front.name;
+     // (Its button’s shown with more than one.)
+     const second = s.addWorkspace('x');
+     try {
+       await bothWays(doc, async () => {
+         for (const name of FOUR) {
+           front.name = name;
+           s.sendState();
+           await keepsNames('the workspace’s button', doc, '#workspace .name', [name]);
+         }
+       });
+     } finally {
+       front.name = was;
+       s.workspaces = s.workspaces.filter((w) => w !== second);
        s.sendState();
      }`,
   ],

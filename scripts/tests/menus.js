@@ -118,6 +118,103 @@ module.exports = [
      }`,
   ],
   [
+    'menus: a name (a workspace’s, a search engine’s, a profile’s, an extension’s, a file’s; a question’s folders, profiles and files) keeps its beginning whichever way it’s written and the interface runs, at its item’s start; our own words run the interface’s way',
+    `const doc = s.menuView.frame.contentDocument;
+     const LONG = { ltr: 'Quarterly planning and research for the new garden shed, the greenhouse beside it and all that grows there', rtl: 'تخطيط الربع الأول والبحث عن مشروع الحديقة الجديد في المدينة الكبيرة وكل ما ينمو فيها من الأشجار والزهور' };
+     const wasDir = doc.documentElement.dir;
+     const added = [];
+     let asking = null;
+     // Where a text is in its box: whether its first character shows, and whether it's at the box's start (one that fits).
+     const look = (el) => {
+       const box = el.getBoundingClientRect();
+       const range = doc.createRange();
+       range.selectNodeContents(el);
+       const all = range.getBoundingClientRect();
+       range.setStart(el.firstChild, 0);
+       range.setEnd(el.firstChild, 1);
+       const first = range.getBoundingClientRect();
+       return { long: all.width > box.width + 1, begins: first.left >= box.left - 1 && first.right <= box.right + 1, starts: doc.documentElement.dir === 'rtl' ? Math.abs(all.right - box.right) < 2 : Math.abs(all.left - box.left) < 2 };
+     };
+     const names = (what, selector, count) => {
+       const texts = [...doc.querySelectorAll(selector)];
+       const long = texts.filter((el) => Object.values(LONG).some((name) => el.textContent.includes(name)));
+       expect(long.length === count, what + ': ' + long.length + ' long names, not ' + count);
+       for (const el of long) expect(look(el).long && look(el).begins, what + ', ' + doc.documentElement.dir + ': loses its beginning: ' + el.textContent.slice(0, 20));
+       const short = texts.filter((el) => el.textContent === 'Work' || el.textContent === 'عمل');
+       expect(short.length >= 1, what + ': no short name');
+       for (const el of short) expect(look(el).starts, what + ', ' + doc.documentElement.dir + ': not at its start: ' + el.textContent);
+     };
+     // (Put away before the next opens, which is up once the panel shows again: till then its items are the last one's.)
+     const close = async () => {
+       s.closeMenu({ refocus: false });
+       await until(() => doc.getElementById('panel').hidden, 5000);
+     };
+     const four = [LONG.ltr, LONG.rtl, 'Work', 'عمل'];
+     const open = async (items) => {
+       s.openMenu({ kind: 'strip' }, { items }, { x: 400, y: 60 });
+       await until(() => !doc.getElementById('panel').hidden && doc.querySelectorAll('#panel .item').length >= items.length, 5000).catch(() => expect(false, 'no menu'));
+     };
+     try {
+       // (Set, not given: a workspace's name is cut to 40 characters, which can fit.)
+       for (const name of four) Object.assign((added[added.length] = s.addWorkspace('x')), { name });
+       for (const dir of ['rtl', 'ltr']) {
+         doc.documentElement.dir = dir;
+         // The workspaces' own menu, and a tab's list of them.
+         s.openWorkspaceMenu(s.shellView, { x: 400, y: 8, width: 40, height: 30 });
+         await until(() => !doc.getElementById('panel').hidden && [...doc.querySelectorAll('#panel .label')].some((el) => el.textContent === 'Work'), 5000).catch(() => expect(false, 'no workspaces’ menu'));
+         expect([...doc.querySelectorAll('#panel .label')].filter((el) => el.dir === 'auto').length === s.workspaces.length, 'the workspaces’ menu: not the names alone run their own way');
+         names('the workspaces’ menu', '#panel .label', 2);
+         await close();
+         s.openTabMenu({ groupId: s.activeGroup().id }, { x: 400, y: 30 });
+         const opener = await until(() => !doc.getElementById('panel').hidden && [...doc.querySelectorAll('#panel .item')].find((b) => b.submenu?.some((e) => e.id === 'to-workspace')), 5000).catch(() => null);
+         expect(opener, 'a tab’s menu has no workspaces');
+         expect(![...doc.querySelectorAll('#panel .label')].some((el) => el.dir), 'an item of ours in a tab’s menu runs its own way');
+         opener.click();
+         names('a tab’s list of workspaces', '.submenu .label', 2);
+         await close();
+         // The search engines’.
+         s.openEngineMenu(s.shellView, { x: 400, y: 60, width: 20, height: 20 }, '');
+         await until(() => !doc.getElementById('panel').hidden && s.menu?.kind === 'engine' && doc.querySelector('#panel .label')?.dir === 'auto', 5000).catch(() => expect(false, 'an engine’s name doesn’t run its own way'));
+         await close();
+         // The rows of the other lists.
+         const looks = { initial: 'W', color: '#22c55e', picture: null };
+         await open(four.map((label, i) => ({ kind: i ? 'profile' : 'profile-card', id: 'open', arg: String(i), label, hint: 'Edit', ...looks })));
+         names('the profiles', '#panel .label', 2);
+         await close();
+         await open(four.map((name, i) => ({ kind: 'extension', id: 'x' + i, name, icon: '', iconDark: '', badge: '', hasButton: true, enabled: true, place: null, keptOut: null, keptOutKind: null })));
+         names('the extensions', '#panel .label', 2);
+         await close();
+         await open(four.map((name, i) => ({ kind: 'download', id: 'd' + i, name, state: 'cancelled' })));
+         names('the downloads', '#panel .name', 2);
+         await close();
+         await open(four.map((title, i) => ({ kind: 'media', key: 'm' + i, title, artist: '', site: 'example.com', artwork: null, icon: null, state: 'paused', keys: {}, volume: 1, muted: false, elsewhere: false })));
+         names('what’s playing', '#panel .title', 2);
+         await close();
+         // One of ours that begins with a name written the other way.
+         await open([{ id: 'none', label: 'Tor کے ساتھ نیا نجی ٹیب' }]);
+         expect(doc.defaultView.getComputedStyle(doc.querySelector('#panel .label')).direction === dir, 'our own words don’t run the interface’s way');
+         await close();
+         // A question’s lists.
+         const lists = { choices: four.map((label, i) => ({ id: 'c' + i, label })), files: four.map((name, i) => ({ id: 'f' + i, name, size: 1000 })), pick: four.map((label, i) => ({ id: 'p' + i, label, ...looks })) };
+         for (const [list, selector] of [['choices', '.dialog-choice .name'], ['files', '.dialog-file .name'], ['pick', '.dialog-pick .name']]) {
+           asking = s.ask({ title: 'Names test', [list]: lists[list], folder: 'C:\\\\' + LONG.ltr.replaceAll(' ', '\\\\'), buttons: [{ id: 'ok', label: 'OK', primary: true }] }, 'pb-names-test');
+           await until(() => !doc.getElementById('panel').hidden && doc.querySelector(selector), 5000).catch(() => expect(false, 'no ' + list));
+           names('a question’s ' + list, selector, 2);
+           const path = look(doc.querySelector('.dialog-folder .path'));
+           expect(path.long && path.begins, 'a folder’s path loses its beginning, ' + dir);
+           await close();
+           await asking.catch(() => {});
+         }
+       }
+     } finally {
+       doc.documentElement.dir = wasDir;
+       if (s.menu) s.closeMenu({ refocus: false });
+       await asking?.catch(() => {});
+       for (const w of added) if (s.workspaces.includes(w)) s.workspaces.splice(s.workspaces.indexOf(w), 1);
+       s.sendState();
+     }`,
+  ],
+  [
     "audit: our own questions stay as the window's left or resized, menus don't",
     `try {
      const opened = s.openMenu({ kind: 'ask', resolve: () => {} }, { dialog: { title: 'Test', text: 'Still here?', buttons: [{ id: 'ok', label: 'OK', primary: true }] } }, { x: 20, y: 20 });

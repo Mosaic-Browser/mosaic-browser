@@ -32,6 +32,24 @@ function element(tag, className, text = null) {
 }
 
 /**
+ * A new `tag` element for a name (the user's own, a page's, an extension's),
+ * not our words: it runs its own way, right to left or left to right, so one
+ * too long keeps its beginning. (Its box as wide as its place, its stylesheet
+ * has `text-align: match-parent`, for a short one to stay at the start.)
+ *
+ * @template {keyof HTMLElementTagNameMap} Tag
+ * @param {Tag} tag
+ * @param {string} className
+ * @param {string} name
+ * @returns {HTMLElementTagNameMap[Tag]}
+ */
+function nameElement(tag, className, name) {
+  const el = element(tag, className, name);
+  el.dir = 'auto';
+  return el;
+}
+
+/**
  * A 16 by 16 icon drawn from `paths` (each a path's `d`).
  *
  * @param {string[]} paths

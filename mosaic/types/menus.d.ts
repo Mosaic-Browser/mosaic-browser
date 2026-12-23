@@ -34,6 +34,8 @@ interface MenuRow {
   id: string;
   arg?: string | null;
   label: string;
+  /** Its label's a name (the user's own, a page's), not our words: it runs its own way, right to left or left to right. */
+  isName?: boolean;
   /** One of ui/menu.js's icons' names; none: its space kept. */
   icon?: string | null;
   /** Said at its end: its shortcut, a username. */
