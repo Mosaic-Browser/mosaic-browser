@@ -225,4 +225,72 @@ module.exports = [
        s.askToClose([page]);
      }`,
   ],
+  [
+    'history: beside a title too long for its row, a page’s site stays in sight, a short one whole and a long one its beginning, with no more room than it needs, in a narrow pane too; so do a closed window’s tabs and what a saved session has; and a title there’s room for isn’t cut for it',
+    `${NAMES}
+     s.runCommand('history');
+     const page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.endsWith('/history.html') && t.page?.window.document.readyState === 'complete'));
+     try {
+       const doc = page.page.window.document;
+       const w = page.page.window.wrappedJSObject;
+       const into = (o) => w.JSON.parse(JSON.stringify(o));
+       // (Its rows as the page makes them, in a place of the check's own.)
+       const box = doc.createElement('div');
+       doc.getElementById('list').before(box);
+       const put = (row) => {
+         box.append(row);
+         return { row, title: row.querySelector('.title'), site: row.querySelector('.host'), last: row.lastElementChild };
+       };
+       const LONG_SITE = Array(6).fill('garden-planning-and-research').join('.') + '.example.com';
+       const visit = (title, site) => put(w.row(into({ url: 'https://' + site + '/', title, at: Date.now() })));
+       const closed = (kind, url) => put(w.closedRow(into({ id: 1, kind, title: LONG.ltr, url, tabs: 4, closedAt: Date.now() })));
+       const long = visit(LONG.ltr, 'example.com');
+       const both = visit(LONG.ltr, LONG_SITE);
+       const short = visit(SHORT.ltr, 'example.com');
+       const fits = visit(SHORT.ltr, 'example.com');
+       const none = closed('tab', 'about:config');
+       const window4 = closed('window', '');
+       const session = put(w.sessionRow(into({ id: 's', name: LONG.ltr, savedAt: Date.now(), tabs: 3, splits: 0 })));
+       const wide = (el) => el.getBoundingClientRect().width;
+       const isCut = (el) => el.scrollWidth > el.clientWidth;
+       const textOf = (el) => {
+         const range = doc.createRange();
+         range.selectNodeContents(el);
+         return range.getBoundingClientRect().width;
+       };
+       const look = async (where) => {
+         await bothWays(doc, (way) => {
+           const about = where + ', the interface ' + way + ': ';
+           for (const [what, { title, site }] of [['a page', long], ['a closed window', window4]]) {
+             expect(wide(site) > 0 && !isCut(site), about + what + '’s “' + site.textContent + '” is cut, ' + Math.round(wide(site)) + ' wide');
+             expect(wide(site) <= textOf(site) + 1, about + what + '’s “' + site.textContent + '” has more room than it needs: ' + Math.round(wide(site)));
+             expect(wide(title) > wide(site), about + what + '’s title has less room than what’s beside it');
+           }
+           for (const [what, { title, site }] of [['a long site', both], ['a saved session', session]]) {
+             expect(wide(site) >= 60, about + what + ' is ' + Math.round(wide(site)) + ' wide');
+             expect(wide(title) > wide(site), about + what + ' has more room than the title');
+           }
+           expect(!wide(none.site), about + 'a closed tab with no site has room for one');
+           expect(!isCut(short.title) && !isCut(short.site), about + 'a short title or its site is cut');
+           for (const { row, last } of [long, both, short, none, window4, session]) {
+             const [outer, end] = [row.getBoundingClientRect(), last.getBoundingClientRect()];
+             expect(Math.abs((way === 'rtl' ? end.left - outer.left : outer.right - end.right) - 6) < 1, about + 'a row’s last button isn’t at its end: ' + row.textContent.slice(0, 30));
+           }
+         });
+         // The longest title there's room for, with the site whole beside it: neither is cut.
+         const room = wide(fits.title.parentElement) - [...fits.row.children].reduce((all, el) => all + (el === fits.title ? 0 : el === fits.site ? textOf(el) : wide(el)), 0) - 12 * (fits.row.children.length - 1) - 18;
+         let title = '';
+         fits.title.textContent = title;
+         while (textOf(fits.title) < room - 20) fits.title.textContent = title += 'i';
+         expect(title.length > 5 && !isCut(fits.title) && !isCut(fits.site), where + ': a title there’s room for is cut, or its site: ' + fits.title.clientWidth + ' of ' + fits.title.scrollWidth + ', ' + fits.site.clientWidth + ' of ' + fits.site.scrollWidth);
+       };
+       await look('a wide page');
+       // (As narrow as a third of a small window.)
+       page.gtab.linkedBrowser.style.maxWidth = '420px';
+       await until(() => page.page.window.innerWidth === 420, 5000).catch(() => expect(false, 'the page isn’t narrow: ' + page.page.window.innerWidth));
+       await look('a narrow page');
+     } finally {
+       s.askToClose([page]);
+     }`,
+  ],
 ];
