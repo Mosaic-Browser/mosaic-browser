@@ -8,16 +8,22 @@
 # Firefox's own types. What they can't find is still the smoke test's (npm
 # test), which needs a build (smoke-test.yml, and BUILDING.md: Working on it).
 #
+# And, on a pull request, that no commit of it nor its description credits
+# Claude (npm run credits), which GitHub would show as a contributor.
+#
 # Each is a result of its own on the pull request (format, lint, parse, unit,
-# types), so one that fails says which at a glance; `checks` passes when they all
-# have, and is the one master's protection asks for (BUILDING.md: How a change
-# gets into master). Its name stays whatever they become.
+# types, credits), so one that fails says which at a glance; `checks` passes
+# when they all have, and is the one master's protection asks for (BUILDING.md:
+# How a change gets into master). Its name stays whatever they become.
 name: Checks
 
 on:
   push:
     branches: [master]
+  # (Edited, too: a description put right is looked at again, and so is one put
+  # wrong after the checks passed.)
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -76,10 +82,27 @@ jobs:
       - name: ${{ matrix.what }}
         run: npm run ${{ matrix.script }}
 
+  # (A job of its own: it needs the pull request's commits, and none of npm's
+  # packages. The description is read from the event's file, never put in a
+  # command, as anybody can write one.)
+  credits:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+      - name: Nothing credits Claude
+        run: npm run -s credits -- --pull-request "$GITHUB_EVENT_PATH"
+
   # (Always run, a failed one before it or not: a job that's skipped counts
   # as passed where a check is required.)
   checks:
-    needs: each
+    needs: [each, credits]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -87,6 +110,10 @@ jobs:
       - name: They all passed
         env:
           RESULT: ${{ needs.each.result }}
+          CREDITS: ${{ needs.credits.result }}
+          # (Only a pull request has it: on a push it's skipped, as it should be.)
+          CREDITS_WANTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
         run: |
           echo "format, lint, parse, unit and types together: $RESULT"
-          [ "$RESULT" = "success" ]
+          echo "credits: $CREDITS"
+          [ "$RESULT" = "success" ] && [ "$CREDITS" = "$CREDITS_WANTED" ]
