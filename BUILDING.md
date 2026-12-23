@@ -166,6 +166,8 @@ branch holds the built site.
 | `package.json` | The Firefox release we're on (`config.firefox`, `config.tag`, and `config.commit`, the commit that tag must be at), the commands, and the packages the scripts use. | yes |
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
+| `CLAUDE.md` | What Claude Code reads as it starts here: the rules that always hold, and which section of this guide or of `mosaic/README.md` to read for what. Kept short: how to do a thing goes in this guide. | yes |
+| `.claude/skills/` | Its instructions for two jobs, each read only when it is needed, with a script for the part a person would get wrong by hand: `update-firefox` ([Moving to a new Firefox](#moving-to-a-new-firefox)) and `interface-text` ([Adding or changing a string](#adding-or-changing-a-string)). They follow this guide: a step changed here is looked at there too. | yes |
 | `SECURITY.md` | How to report a vulnerability, privately (GitHub links to it from the Security tab and as an issue is opened). What GitHub itself looks for is under [Security scans](#security-scans). | yes |
 | `src/` | Firefox itself, at exactly that release's tag (a shallow clone of github.com/mozilla-firefox/firefox). Not ours: fetched by `npm run sync`, never edited by hand except through our patches. | no: Mozilla's |
 | `src/mosaic/` | The link to `mosaic/`: our code, in Firefox's tree as `/mosaic`. | no (what it points at is) |
@@ -1909,6 +1911,9 @@ gh issue list
    ```
 
    Take only the 25 codes `LANGPACKS` lists.
+
+   (Steps 1 and 3 in one go, from Mozilla's own lists, with nothing copied
+   by hand: `node .claude/skills/update-firefox/set-firefox.js 159.0.1`.)
 4. A whole build (the compiled parts are new):
 
    ```powershell
