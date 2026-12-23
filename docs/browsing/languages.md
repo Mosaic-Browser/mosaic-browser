@@ -39,6 +39,8 @@ If Windows is in a language that isn't among them, **Same as Windows** gives Eng
 
 In Arabic, Persian, Hebrew and Urdu, the whole interface is mirrored: the tab strip, the toolbar, the sidebar, menus and pages of the browser's own all run from right to left.
 
+Names, page titles and web addresses keep their own direction, in every language: an English title in an Arabic window still runs from left to right, and one too long to fit is cut at its end, not its beginning.
+
 ### How they were translated
 
 The translations were made by AI from the English, following Firefox's own terms in each language. They haven't yet been read through by native speakers, so some wording may be off. See [Known limits](/reference/known-limits).
