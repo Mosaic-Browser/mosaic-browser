@@ -156,7 +156,7 @@ branch holds the built site.
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `master`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
-| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `master` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `master` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, and on a pull request `npm run credits`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`, `credits`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
 | `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `master`](#how-a-change-gets-into-master)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
@@ -167,6 +167,7 @@ branch holds the built site.
 | `package-lock.json` | Those packages' exact versions and integrity hashes. | yes |
 | `README.md`, `BUILDING.md`, `LICENSE` | For users; this guide; the Mozilla Public License 2.0. | yes |
 | `CLAUDE.md` | What Claude Code reads as it starts here: the rules that always hold, and which section of this guide or of `mosaic/README.md` to read for what. Kept short: how to do a thing goes in this guide. | yes |
+| `.claude/settings.json` | Its settings for whoever uses it here: nothing it commits or opens a pull request for credits Claude ([How a change gets into `master`](#how-a-change-gets-into-master)). | yes |
 | `.claude/skills/` | Its instructions for four jobs, each read only when it is needed, with a script for the part a person would get wrong by hand: `update-firefox` ([Moving to a new Firefox](#moving-to-a-new-firefox)), `interface-text` ([Adding or changing a string](#adding-or-changing-a-string)), `try-change` ([Driving a running build](#driving-a-running-build)) and `release` ([Releasing](#releasing)), which only a person starts (`/release X.Y.Z`) and which stops for the signing. They follow this guide: a step changed here is looked at there too. | yes |
 | `SECURITY.md` | How to report a vulnerability, privately (GitHub links to it from the Security tab and as an issue is opened). What GitHub itself looks for is under [Security scans](#security-scans). | yes |
 | `src/` | Firefox itself, at exactly that release's tag (a shallow clone of github.com/mozilla-firefox/firefox). Not ours: fetched by `npm run sync`, never edited by hand except through our patches. | no: Mozilla's |
@@ -576,13 +577,21 @@ master` of a new commit is refused. A change is a branch and a pull request:
 
 - **The checks must have passed** on the pull request's last commit: the
   `checks` job of `.github/workflows/checks.yml`, which passes when its
-  five have, each shown by itself on the pull request (`format`: `npm run
+  six have, each shown by itself on the pull request (`format`: `npm run
   format:check`; `lint`: `npm run lint`; `parse`: `npm run check`;
-  `unit`: `npm run unit`; `types`: `npm run types`). The
+  `unit`: `npm run unit`; `types`: `npm run types`; `credits`: `npm run
+  credits`, below). The
   smoke test isn't one of them: it's
   run here, before the pull request (step 4). GitHub runs it too, for a
   pull request that changes the browser, and shows how it went beside the
   checks, but the merge doesn't wait for it ([On GitHub](#on-github)).
+- **Nothing credits Claude**: GitHub shows whoever a commit credits as a
+  contributor. `.claude/settings.json` has Claude Code add no such line, and
+  `credits` fails for a commit by Claude or co-authored by it, and for
+  "Generated with Claude Code" in a commit or the description. A commit:
+  take the line out of its message (`git commit --amend`, or `git rebase
+  -i`) and push again, with `--force-with-lease`. The description: edit it,
+  and the checks run again by themselves.
 - **A review by a code owner is asked for** (`.github/CODEOWNERS`: every
   file, the maintainer). Nobody can approve their own pull request, and the
   repository has one maintainer, so that account is allowed to merge without
@@ -621,6 +630,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run run -- artifact --profile test --marionette` | Drivable from outside by `scripts/drive.js` and `scripts/keys.js` (on port 2828). |
 | `npm run types` | The types of our code checked, not run (`scripts/types.js`), in the files that ask for it, in seconds ([Types](#types)). Needs `src/` (`npm run sync`), for Firefox's types. |
 | `npm run unit` | The unit tests (`scripts/unit/`): the rules that need no browser, run in Node, in less than a second ([Unit tests](#unit-tests)). `node --test scripts/unit/layout.test.js`: one file's. |
+| `npm run credits` | That none of this branch's commits credits Claude (`scripts/credits.js`), as GitHub looks on a pull request, there at its description too ([How a change gets into `master`](#how-a-change-gets-into-master)). |
 | `npm run check` | Our code read, not run (`scripts/check.js`): every script and module parses; Firefox would read every pref of our preference file (`mosaic/branding/pref/`, read by Firefox's own parser, which leaves a pref it can't read at Firefox's default without saying so); in our code's modules and in each view, no name is used that isn't defined, and nothing imported, or defined at a module's top and not exported, goes unused; and what a module takes from another of ours by name is something that one exports. Seconds; nothing is built or started. |
 | `npm run lint` | Our code read by ESLint (`eslint.config.js`), with a narrow set of rules: its recommended ones (a key twice in an object, code after a `return`, a condition that's always the same, a name declared in a function and never used), less those that don't fit how this code is written, each with why in that file. Not for names that aren't there (`npm run check` knows what a view's scripts share and what Firefox gives a module; ESLint doesn't), nor the layout (Prettier's). Not the bundled libraries or Firefox's preference file. Seconds; fails if it finds anything. |
 | `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand, nor Firefox's preference file (`mosaic/branding/pref/`: named `.js` but not JavaScript, and Firefox drops a pref Prettier has wrapped). Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
@@ -847,6 +857,7 @@ what's taken out of a filter list.
 | File | What it tests |
 |---|---|
 | `layout.test.js` | Splits (`core/layout.sys.mjs`): panes made, removed and sized, their least size, right to left; a few hundred layouts made at random, the same each run, none with a gap or two panes over one another. And the ready-made ones. |
+| `credits.test.js` | What counts as crediting Claude in a commit or a pull request (`scripts/credits.js`), and what only speaks of it. |
 | `address.test.js` | What's typed in the address bar, as an address or a search (`core/url.sys.mjs`); selected text that's an address; secure DNS addresses, and the providers offered. |
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
 | `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |

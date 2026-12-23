@@ -23,6 +23,7 @@
     "unit": "node --test \"scripts/unit/*.test.js\"",
     "check": "node scripts/check.js",
     "types": "node scripts/types.js",
+    "credits": "node scripts/credits.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
