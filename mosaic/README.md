@@ -28,7 +28,7 @@ folder above; this README is about what's here.
 
 This folder (`mosaic/` of
 [Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser),
-branch `main`) is Mosaic Browser's own code: the interface and everything
+branch `master`) is Mosaic Browser's own code: the interface and everything
 behind it, the branding, our defaults for Firefox's settings, the installer,
 our six patches to Firefox (its installer; its launcher of programs; its picture-in-picture), and the mozconfigs. It isn't built
 on its own: the repository's scripts fetch Firefox at the release we're on
@@ -67,7 +67,7 @@ Then commit, and push:
 ```powershell
 git add <files>
 git commit -m "<what changed>"
-git push origin main
+git push origin master
 ```
 
 Where things are (more in [What's where](#whats-where)):

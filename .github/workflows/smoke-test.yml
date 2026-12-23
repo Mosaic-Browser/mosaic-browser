@@ -1,13 +1,13 @@
 # The smoke test (npm test: BUILDING.md, The smoke test) on one of GitHub's
 # Windows computers, for a pull request that changes the browser or what
-# builds and tests it (the paths below), for such a change once it's on main,
+# builds and tests it (the paths below), for such a change once it's on master,
 # and by hand (Actions > Smoke test > Run workflow, or
 # `gh workflow run smoke-test.yml`). A quarter of an hour.
 # No merge waits for it: `checks` (checks.yml) is the one that's required.
 #
 # The test is run as npm run coverage runs it, so each run says how much of
 # our code the checks ran, and a pull request's how much of what it changes
-# (npm run coverage:pr), beside main's: main's last run that passed is kept
+# (npm run coverage:pr), beside master's: master's last run that passed is kept
 # for that (a cache, which a pull request's run may read). It's said on the
 # run's page, and in a comment on the pull request.
 #
@@ -61,7 +61,7 @@ on:
       - package-lock.json
       - .github/workflows/smoke-test.yml
   push:
-    branches: [main]
+    branches: [master]
     paths: *paths
 
 permissions:
@@ -89,7 +89,7 @@ jobs:
     steps:
       # (Each by its commit, not its tag, which its owners can move: v7.0.1, v7.2.0, v6.1.0, v7.0.2.)
       # (Two commits deep: for a pull request, what's checked out is it merged
-      # into main, and the commit before that is main, which it's compared with.)
+      # into master, and the commit before that is master, which it's compared with.)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 2
@@ -231,7 +231,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: main's coverage, to compare with
+      - name: master's coverage, to compare with
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:

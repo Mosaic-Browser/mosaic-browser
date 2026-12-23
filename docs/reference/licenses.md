@@ -13,7 +13,7 @@ Mosaic Browser is free and open-source software. Its own code is under the **Moz
 | **Mosaic Browser's own code** | The interface and everything behind it, the installer, and its changes to Firefox | [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/) |
 | **What builds it** | The scripts that fetch Firefox, put Mosaic Browser's code in it, and build, test and package it; and these pages | Mozilla Public License 2.0 |
 
-All of it is in one repository, [github.com/Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser), which also says how to build the browser from source, step by step ([`BUILDING.md`](https://github.com/Mosaic-Browser/mosaic-browser/blob/main/BUILDING.md)).
+All of it is in one repository, [github.com/Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser), which also says how to build the browser from source, step by step ([`BUILDING.md`](https://github.com/Mosaic-Browser/mosaic-browser/blob/master/BUILDING.md)).
 
 ## Firefox
 
@@ -83,4 +83,4 @@ Firefox's own text in each language comes from Mozilla's language packs (Mozilla
 
 ## This documentation
 
-These pages are part of the project (they're in [`docs/`](https://github.com/Mosaic-Browser/mosaic-browser/tree/main/docs) of its repository, under the same license), and describe the browser as its latest release is. Corrections are welcome: [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).
+These pages are part of the project (they're in [`docs/`](https://github.com/Mosaic-Browser/mosaic-browser/tree/master/docs) of its repository, under the same license), and describe the browser as its latest release is. Corrections are welcome: [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues).

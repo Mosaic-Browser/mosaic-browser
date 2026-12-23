@@ -19,7 +19,7 @@ to stop.
   curl -fsS https://product-details.mozilla.org/1.0/firefox_versions.json | grep LATEST_FIREFOX_VERSION
   ```
 
-- `git status` clean, on an up-to-date `main`. Then a branch:
+- `git status` clean, on an up-to-date `master`. Then a branch:
   `git switch -c firefox-X.Y.Z`. Other work in the tree: ask, don't stash it.
 - No `node_modules/`: `npm install`, or the checks in step 4 have nothing to
   run with.

@@ -63,7 +63,7 @@ MOZ_HEADLESS=1 npm test              # all of them, before a pull request that c
   `npm run signing-keys`, and never ask for, read or handle the passphrase or
   the keys.
 - **Commit, push, open or merge a pull request, tag or release only when
-  asked.** `main` takes changes only through a pull request, so commit on a
+  asked.** `master` takes changes only through a pull request, so commit on a
   branch.
 - **Edit our code in `mosaic/`, not `src/mosaic`**: that's a link to it, so
   searching both finds everything twice. Before deleting `src/`, take the

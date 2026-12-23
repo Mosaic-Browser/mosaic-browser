@@ -2,14 +2,14 @@
  * @file
  * npm run coverage:pr: what the last npm run coverage says of a change, in
  * Markdown, for its pull request: how much of all our code the checks ran,
- * beside main's, and how much of the lines the change adds or alters, with
+ * beside master's, and how much of the lines the change adds or alters, with
  * the ones that never ran listed. GitHub's smoke test
  * (.github/workflows/smoke-test.yml) puts it on the run's page and on the
  * pull request.
  *
- *   npm run coverage:pr                         this branch, since it left main
+ *   npm run coverage:pr                         this branch, since it left master
  *   npm run coverage:pr -- --since HEAD~1       the lines changed since that commit
- *   npm run coverage:pr -- --main <file>        beside this summary.json, kept from a run on main
+ *   npm run coverage:pr -- --main <file>        beside this summary.json, kept from a run on master
  *
  * The lines counted are those scripts/coverage.js counts: the ones the
  * engine has code on (a comment, a blank line or a bracket alone isn't one).
@@ -150,7 +150,7 @@ function percent(part, whole) {
 }
 
 /**
- * A row of the table: how much ran here, on main, and the change.
+ * A row of the table: how much ran here, on master, and the change.
  *
  * @param {string} name
  * @param {[number, number]} here how many ran, of how many
@@ -172,7 +172,7 @@ function row(name, here, main) {
  * The report.
  *
  * @param {object} summary the run's summary.json (scripts/coverage.js)
- * @param {object|null} main the same, of a run on main; null: there's none
+ * @param {object|null} main the same, of a run on master; null: there's none
  * @param {object[]} change measureChange
  * @returns {string} Markdown
  */
@@ -185,13 +185,14 @@ function markdown(summary, main, change) {
       ? `**This change: ${percent(lines - never, lines)}** of the lines it adds or alters ran (${lines - never} of ${lines}).`
       : "**This change** adds or alters no lines of the browser's code.",
     '',
-    main ? `| All our code | Here | main (${main.commit.slice(0, 7)}) | Change |` : '| All our code | Here |',
+    main ? `| All our code | Here | master (${main.commit.slice(0, 7)}) | Change |` : '| All our code | Here |',
     main ? '|---|---|---|---|' : '|---|---|',
     row('Lines', [summary.linesRan, summary.lines], main && [main.linesRan, main.lines]),
     row('Functions', [summary.ran, summary.functions], main && [main.ran, main.functions]),
     '',
   );
-  if (!main) out.push("Nothing to compare with yet: main's coverage is kept once the smoke test has passed there.", '');
+  if (!main)
+    out.push("Nothing to compare with yet: master's coverage is kept once the smoke test has passed there.", '');
   if (!summary.ok) out.push("Some checks weren't ok in this run, so less may have run than usually does.", '');
   if (summary.args.some((arg) => arg === '--feature' || arg === '--only'))
     out.push(`Only some checks were run (\`${summary.args.join(' ')}\`).`, '');
@@ -212,7 +213,7 @@ function main() {
   const made = path.join(OUT, 'summary.json');
   if (!fs.existsSync(made)) throw new Error('No coverage here to report on: npm run coverage first.');
   const kept = option('--main');
-  const since = option('--since') ?? git('merge-base', 'origin/main', 'HEAD').trim();
+  const since = option('--since') ?? git('merge-base', 'origin/master', 'HEAD').trim();
   // (Against the files as they are, which is what the run had.)
   const changed = changedLines(
     git('-c', 'core.quotePath=off', 'diff', '-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', since, '--', OURS),
