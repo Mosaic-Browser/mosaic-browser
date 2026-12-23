@@ -1,4 +1,4 @@
-# What can be told of our code without a browser, on every push to main and
+# What can be told of our code without a browser, on every push to master and
 # every pull request: laid out as Prettier lays it out (npm run format:check),
 # without the slips ESLint looks for (npm run lint), every script and module
 # parsing, with every name it uses there, and our preference file as Firefox
@@ -10,13 +10,13 @@
 #
 # Each is a result of its own on the pull request (format, lint, parse, unit,
 # types), so one that fails says which at a glance; `checks` passes when they all
-# have, and is the one main's protection asks for (BUILDING.md: How a change
-# gets into main). Its name stays whatever they become.
+# have, and is the one master's protection asks for (BUILDING.md: How a change
+# gets into master). Its name stays whatever they become.
 name: Checks
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 

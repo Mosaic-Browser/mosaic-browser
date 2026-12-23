@@ -3,8 +3,8 @@
 # what's built here: no branch holds the built site (Settings > Pages:
 # Source, GitHub Actions).
 #
-# Published by itself whenever a change to the pages reaches main, and when
-# asked (Actions > Documentation > Run workflow, on main, or `gh workflow run
+# Published by itself whenever a change to the pages reaches master, and when
+# asked (Actions > Documentation > Run workflow, on master, or `gh workflow run
 # docs.yml`): for what the front page reads from outside docs/, the browser's
 # version and Firefox's, when those change and no page does. A pull request
 # that changes the pages is only built, which stops on a link to a page that
@@ -13,7 +13,7 @@ name: Documentation
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - docs/**
       - .github/workflows/docs.yml
@@ -26,7 +26,7 @@ on:
 permissions:
   contents: read
 
-# On main, one run at a time, in the order they were started, each let finish:
+# On master, one run at a time, in the order they were started, each let finish:
 # a publish isn't stopped halfway, and the newest change is the last one
 # published (of several waiting, GitHub keeps the newest). On a pull request,
 # a newer push stops the run before it.
@@ -59,8 +59,8 @@ jobs:
           path: docs/.vitepress/dist
 
   publish:
-    # (Only main's pages are published, whatever branch it's asked on.)
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # (Only master's pages are published, whatever branch it's asked on.)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -101,7 +101,7 @@ If a step fails: [When something's wrong](#when-somethings-wrong).
 
 Everything is in
 [Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser),
-on its `main` branch: our code, the scripts, the documentation, and (as
+on its `master` branch: our code, the scripts, the documentation, and (as
 GitHub releases) the installers. It's public, and the code is open source
 ([License](#license)).
 
@@ -142,7 +142,7 @@ The documentation for users is a site of its own,
 `docs/` (one page for each feature, written for users: nothing of how the
 browser is built), VitePress builds them, and GitHub Pages serves what a
 workflow here built (`.github/workflows/docs.yml`: by itself, whenever a
-change to `docs/` reaches `main`; [Releasing](#releasing), step 11). No
+change to `docs/` reaches `master`; [Releasing](#releasing), step 11). No
 branch holds the built site.
 
 ### What's where in this folder
@@ -155,10 +155,10 @@ branch holds the built site.
 | `pages/` | Pages to try a build with by hand (`npm run pages`): sharing a screen or a window. | yes |
 | `proxy/safebrowsing/` | The Google Safe Browsing proxy the browser fetches Google's lists through (a Cloudflare Worker: [Google Safe Browsing](#google-safe-browsing)). | yes |
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
-| `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `main`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
-| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `main` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
-| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `main`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
-| `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `main`](#how-a-change-gets-into-main)). | yes |
+| `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `master`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
+| `.github/workflows/checks.yml` | The checks GitHub runs on every push to `master` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
+| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
+| `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `master`](#how-a-change-gets-into-master)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
 | `eslint.config.js` | ESLint's rules for `npm run lint`, and why each one that's off is off. | yes |
@@ -494,7 +494,7 @@ The usual round:
    tests run the rules that need no browser (less
    than a second: [Unit tests](#unit-tests)); the test starts a build of its
    own, on a profile of its own, so it's fine to leave yours open. GitHub
-   runs the first five itself on every push to `main` and every pull
+   runs the first five itself on every push to `master` and every pull
    request (`.github/workflows/checks.yml`, with `npm run format:check`,
    which changes nothing, for the format), and marks the commit with how
    they went. The test it runs too, for a pull request that changes
@@ -502,9 +502,9 @@ The usual round:
    the push and with no merge waiting for it: run it here first all the
    same.
 5. `npm run l10n` if you changed any text.
-6. Commit on a branch, push it, and open a pull request: `main` takes a
+6. Commit on a branch, push it, and open a pull request: `master` takes a
    change only through one ([How a change gets into
-   `main`](#how-a-change-gets-into-main), below).
+   `master`](#how-a-change-gets-into-master), below).
 
    ```powershell
    git switch -c <branch>
@@ -512,7 +512,7 @@ The usual round:
    git add <files>
    git commit -m "<what changed>"
    git push -u origin <branch>
-   gh pr create --base main --fill
+   gh pr create --base master --fill
    ```
 
    Then, once GitHub's checks have passed on it:
@@ -520,7 +520,7 @@ The usual round:
    ```powershell
    gh pr checks --watch
    gh pr merge --rebase --admin
-   git switch main
+   git switch master
    git pull --ff-only
    git branch -D <branch>
    ```
@@ -569,10 +569,10 @@ npm.cmd run run -- dev                                  # the dev build
 always passes `-no-remote` and `-profile <folder>`, and turns Mozilla's crash
 reporter off.
 
-### How a change gets into `main`
+### How a change gets into `master`
 
-`main` is protected on GitHub (Settings > Branches), so a `git push origin
-main` of a new commit is refused. A change is a branch and a pull request:
+`master` is protected on GitHub (Settings > Branches), so a `git push origin
+master` of a new commit is refused. A change is a branch and a pull request:
 
 - **The checks must have passed** on the pull request's last commit: the
   `checks` job of `.github/workflows/checks.yml`, which passes when its
@@ -590,13 +590,13 @@ main` of a new commit is refused. A change is a branch and a pull request:
   without waiting for requirements to be met". Only once the checks are
   green: `gh pr checks` says.
 - **Merged by rebase** (`--rebase`; on GitHub, "Rebase and merge"): the
-  commits go onto `main` with their messages as written, and no merge commit.
-  GitHub makes them again as it does, so they have new ids on `main`: the
+  commits go onto `master` with their messages as written, and no merge commit.
+  GitHub makes them again as it does, so they have new ids on `master`: the
   same changes, not the same commits as the branch's.
 - **The branch is deleted on GitHub by itself** once it's merged (Settings >
   General). The one here stays, and git doesn't count it merged (the new
   ids): `git branch -D <branch>`.
-- **No force pushes to `main`**, and it can't be deleted.
+- **No force pushes to `master`**, and it can't be deleted.
 
 A pull request that changes `docs/` also has the documentation site built
 (`.github/workflows/docs.yml`), and merging it publishes the site.
@@ -626,7 +626,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run format` | Our code laid out one way, by Prettier (`.prettierrc.json`): the scripts, modules and stylesheets (`.js`, `.mjs`, `.ts`, `.css`) and `package.json`, in lines of 120 characters at most, each folder with the quotes it has (single in `scripts/`, the views' scripts in `ui/` and the documentation site's; double in the rest). Not the bundled libraries, nor the pages, views and documentation (`.html`, `.vue`, `.md`: `.prettierignore`), which are laid out by hand, nor Firefox's preference file (`mosaic/branding/pref/`: named `.js` but not JavaScript, and Firefox drops a pref Prettier has wrapped). Only the layout changes, never what the code does. Seconds. `npm run format:check` changes nothing: it lists the files that aren't laid out so, and fails if there are any. |
 | `npm test` | The smoke test, on the artifact build. Always with `MOZ_HEADLESS=1` ([The smoke test](#the-smoke-test)). `-- dev`: another build, if it has a `firefox.exe` (a dev build makes only `mosaic.exe`: give that with `--exe`); `-- --keep`: left running afterwards; `-- --exe <path>`: another program (a package's `mosaic.exe`, unpacked); `-- --feature <name>`: one feature's checks (its file in `scripts/tests/`); `-- --only <text>`: the checks whose names have it; `-- --stand-in-sound`: on a computer with no sound device; `-- --browser-log <file>`: the browser's own output kept. |
 | `npm run coverage` | The smoke test with the engine counting what it runs, then how much of our code the checks ran, and which functions never did ([What the checks run of our code](#what-the-checks-run-of-our-code)). `npm test`'s options, and headless as it is; `-- --report`: the report again, of the last run. |
-| `npm run coverage:pr` | What the last `npm run coverage` says of your change, as GitHub puts it on a pull request: how much of what it adds or alters ran, and which lines never did ([Coverage on a pull request](#coverage-on-a-pull-request)). `-- --since <commit>`: the lines changed since that one, not since the branch left `main`. |
+| `npm run coverage:pr` | What the last `npm run coverage` says of your change, as GitHub puts it on a pull request: how much of what it adds or alters ran, and which lines never did ([Coverage on a pull request](#coverage-on-a-pull-request)). `-- --since <commit>`: the lines changed since that one, not since the branch left `master`. |
 | `npm run drive -- <options>` | `scripts/drive.js`: a script run in a driven build, or a screenshot ([Driving a running build](#driving-a-running-build)). |
 | `node scripts/keys.js <keys>` | Keys pressed in a driven build (no npm script). |
 | `npm run pages` | The test pages in `pages/`, on http://127.0.0.1:2831/, until Ctrl+C ([Test pages](#test-pages)). |
@@ -1332,7 +1332,7 @@ now, are in `scripts/tests/`, a file for each feature):
 `.github/workflows/smoke-test.yml` runs the whole test on one of GitHub's
 Windows computers: for a pull request that changes `mosaic/`, `scripts/`,
 `package.json` or `package-lock.json`, for such a change again once it's on
-`main`, and whenever it's started by hand
+`master`, and whenever it's started by hand
 (Actions > Smoke test > Run workflow, or `gh workflow run smoke-test.yml`;
 `-f feature=media` for some features only). The computer starts with
 nothing, so the run installs MozillaBuild, fetches Firefox's source, makes
@@ -1572,8 +1572,8 @@ one comment each run writes over (and on the run's page):
 - **This change**: how many of the lines it adds or alters ran, of those
   with code on them, and which never did. A file the run never loaded
   counts as never run.
-- **All our code**: the lines and functions that ran, beside `main`'s. Those
-  are of the smoke test's last run on `main` that passed, named by its
+- **All our code**: the lines and functions that ran, beside `master`'s. Those
+  are of the smoke test's last run on `master` that passed, named by its
   commit; with none kept yet (GitHub drops what hasn't been read for a
   week), there's no comparison.
 
@@ -1855,7 +1855,7 @@ can push to it:
   see what isn't in a lock file: Firefox, Tor, Transmission, and what
   `scripts/vendor.js` fetches.
 - **CodeQL** (its default setup): our JavaScript, C# and workflows read for
-  security mistakes, on pull requests, on pushes to `main` and every week.
+  security mistakes, on pull requests, on pushes to `master` and every week.
 - **Private vulnerability reporting**: what `SECURITY.md` points to.
 
 ## Keeping things up to date
@@ -2237,7 +2237,7 @@ Firefox version in the installer's name.
 
    and commit it alone, last on the release's branch, after the
    documentation's commit (step 11: "Docs for X.Y.Z"), so the two go into
-   `main` together:
+   `master` together:
 
    ```powershell
    git switch -c release-X.Y.Z        # before the documentation's commit
@@ -2245,8 +2245,8 @@ Firefox version in the installer's name.
    git commit -m "Mosaic Browser X.Y.Z"
    ```
 
-   Anything else waiting goes into `main` first (a pull request of its
-   own), and the branch is made from `main` as it is then, so the release
+   Anything else waiting goes into `master` first (a pull request of its
+   own), and the branch is made from `master` as it is then, so the release
    is built from what the tag will be on.
 2. **A whole build** (packaging checks that the build is of the source's
    version, and stops if it isn't):
@@ -2355,30 +2355,30 @@ Firefox version in the installer's name.
    ```
 
    It must say `Signature Verified Successfully`.
-7. **Into `main`, and tag** `vX.Y.Z`. The release's branch goes in as
+7. **Into `master`, and tag** `vX.Y.Z`. The release's branch goes in as
    any change does ([How a change gets into
-   `main`](#how-a-change-gets-into-main)), and the tag goes on `main`
-   after it. First see that nothing got into `main` since the branch was
-   made (`git fetch origin`, then `git log release-X.Y.Z..origin/main` shows
-   nothing): GitHub merges it all the same, and `main` would then say it's a
+   `master`](#how-a-change-gets-into-master)), and the tag goes on `master`
+   after it. First see that nothing got into `master` since the branch was
+   made (`git fetch origin`, then `git log release-X.Y.Z..origin/master` shows
+   nothing): GitHub merges it all the same, and `master` would then say it's a
    version that wasn't built from it.
 
    ```powershell
    git push -u origin release-X.Y.Z
-   gh pr create --base main --fill
+   gh pr create --base master --fill
    gh pr checks --watch
    gh pr merge --rebase --admin
-   git switch main
+   git switch master
    git pull --ff-only
-   git diff release-X.Y.Z main
+   git diff release-X.Y.Z master
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
 
-   `git diff` must show nothing: `main` is then exactly what was built
+   `git diff` must show nothing: `master` is then exactly what was built
    and signed (the commit has a new id there, its files are the same). If
-   it shows something, another change got into `main` meanwhile: don't
-   tag, and build again from `main`.
+   it shows something, another change got into `master` meanwhile: don't
+   tag, and build again from `master`.
 
    (A plain tag, not an annotated one. The release in the next step is
    made of this tag.)
@@ -2418,11 +2418,11 @@ Firefox version in the installer's name.
     `gh release download` takes the latest release, as browsers do.
 
     `node .claude/skills/release/check-release.js` checks what step 6 does,
-    and that `main` hasn't moved; with `--published`, steps 9 and 10.
+    and that `master` hasn't moved; with `--published`, steps 9 and 10.
 11. **Update `README.md` and the documentation** for what changed. Done
     before step 1, as the first commit on the release's branch ("Docs for
     X.Y.Z"), so the release's tag has them; what's found after it is a
-    commit of its own on `main`. In `README.md`, only its short feature
+    commit of its own on `master`. In `README.md`, only its short feature
     list, if a feature is new or taken out (a line linking to its page).
     In the documentation: the page of each feature that changed (`docs/`,
     a folder for each section), the version in
@@ -2441,7 +2441,7 @@ Firefox version in the installer's name.
     npm run docs:dev       # the site on this computer, to read it through
     ```
 
-    Get the pages into `main` (a pull request: one that changes `docs/`
+    Get the pages into `master` (a pull request: one that changes `docs/`
     is built on GitHub too, which stops on a link to a missing page).
     GitHub publishes them by itself once they're there, in a minute or
     two (`.github/workflows/docs.yml`: the site goes to GitHub Pages
@@ -2452,17 +2452,17 @@ Firefox version in the installer's name.
     gh run list --workflow docs.yml --limit 3    # how the publishing went
     ```
 
-    The front page names the browser's version and Firefox's as `main`
+    The front page names the browser's version and Firefox's as `master`
     has them when the site is built (`mosaic/branding/pref/` and
     `package.json`, not `docs/`). A release changes a page anyway (its row
     in `release-notes.md`), so it's published with the new ones; to
     publish without a change to a page:
 
     ```powershell
-    gh workflow run docs.yml             # builds main's pages on GitHub and publishes them
+    gh workflow run docs.yml             # builds master's pages on GitHub and publishes them
     ```
 
-    (Or on GitHub: Actions > Documentation > Run workflow, on `main`.)
+    (Or on GitHub: Actions > Documentation > Run workflow, on `master`.)
 
 ### Release notes
 

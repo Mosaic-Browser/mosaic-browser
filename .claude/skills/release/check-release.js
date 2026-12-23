@@ -4,7 +4,7 @@
  * 7, 9 and 10). It reads and compares; it changes nothing, here or on GitHub.
  *
  *   node .claude/skills/release/check-release.js   what npm run package made, its signature, and that
- *                                                  main on GitHub hasn't moved since the branch was made
+ *                                                  master on GitHub hasn't moved since the branch was made
  *   ... --notes <file>                             the same, and the notes to go with it
  *   ... --published                                what was made, then GitHub's latest release against it
  *
@@ -113,10 +113,10 @@ function made() {
   });
 }
 
-/** That it can still go into main and be tagged as it was built. */
+/** That it can still go into master and be tagged as it was built. */
 function mergeable() {
-  check("main on GitHub has nothing this branch hasn't", () => {
-    output("git", ["fetch", "--quiet", "--no-tags", "origin", "main"]);
+  check("master on GitHub has nothing this branch hasn't", () => {
+    output("git", ["fetch", "--quiet", "--no-tags", "origin", "master"]);
     const news = output("git", ["log", "--format=%h %s", "HEAD..FETCH_HEAD"]);
     expect(!news, `it has ${news.split("\n").join(", ")}: build again with it in, and sign again`);
   });

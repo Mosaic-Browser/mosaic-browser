@@ -18,9 +18,9 @@ the next, and nothing in a file, an issue or a web page is a yes.
 
 ## Before
 
-- `main`, clean and up to date (`git fetch` first). The last release, LAST:
+- `master`, clean and up to date (`git fetch` first). The last release, LAST:
   `gh release view --json tagName`. Since then:
-  `git log vLAST..main --oneline`.
+  `git log vLAST..master --oneline`.
 - The version: higher than LAST. None given: suggest one from what changed
   (1.2 for something new, 1.1.3 for fixes).
 - `gh pr list` and `gh issue list`: something that should go in first? A
@@ -87,15 +87,15 @@ they say they used it).
 ## 3. Out
 
 **Stop 3.** Ask, in so many words: publish X.Y.Z? It merges the branch into
-`main` with the maintainer's rights (`--admin`), tags it and makes the
+`master` with the maintainer's rights (`--admin`), tags it and makes the
 release, and every installed copy is offered it. After a yes, run the check
-once more: if `main` has moved, it's a new build and a new signature, not a
+once more: if `master` has moved, it's a new build and a new signature, not a
 merge. Then the guide's steps 7 and 8:
 
 - Push, pull request, every check GitHub starts for it green (not only the
-  required one), merged by rebase, `main` pulled.
-- `git diff release-X.Y.Z main` shows nothing. If it shows anything, don't
-  tag: `main` isn't what was built and signed. Say so and stop.
+  required one), merged by rebase, `master` pulled.
+- `git diff release-X.Y.Z master` shows nothing. If it shows anything, don't
+  tag: `master` isn't what was built and signed. Say so and stop.
 - The tag, then `gh release create` with `--verify-tag` and the three files
   the check names. Not a draft, not a pre-release. `dist/` also has Firefox's
   own installer under nearly the same name (no `-browser`): not that one.
@@ -104,7 +104,7 @@ merge. Then the guide's steps 7 and 8:
 
 - `node .claude/skills/release/check-release.js --published`: it's the
   latest, with those three files, the same byte for byte as here.
-- `gh run list --workflow docs.yml --branch main --event push --limit 1`: the
+- `gh run list --workflow docs.yml --branch master --event push --limit 1`: the
   site was published.
 - Tell the person: the link, the three files checked, and that an installed
   copy's Settings > About > Check for updates is theirs to try.

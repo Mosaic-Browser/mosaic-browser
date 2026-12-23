@@ -186,7 +186,7 @@ Your own profile isn't touched by this, and the new one can be deleted afterward
 
 ## Reporting a problem
 
-A security problem is better reported privately: [how](https://github.com/Mosaic-Browser/mosaic-browser/blob/main/SECURITY.md).
+A security problem is better reported privately: [how](https://github.com/Mosaic-Browser/mosaic-browser/blob/master/SECURITY.md).
 
 [Open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues) on GitHub. It helps to say:
 
