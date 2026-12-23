@@ -18,9 +18,12 @@ repository). [`README.md`](README.md) is the front page for users: what the
 browser does in short, each line a link to its page in the documentation.
 
 This file is the whole developer guide, from a new Windows PC to a
-published release. If you're new, read it in order as far as
-[Working on it](#working-on-it); the rest is reference.
+published release. If you only want a build running, the
+[Quick start](#quick-start) is enough. If you're going to work on it, read
+it in order as far as [Working on it](#working-on-it); the rest is
+reference.
 
+- [Quick start](#quick-start)
 - [What's what](#whats-what)
 - [Setting up a new computer](#setting-up-a-new-computer)
 - [Getting the code and the first build](#getting-the-code-and-the-first-build)
@@ -45,6 +48,52 @@ published release. If you're new, read it in order as far as
 - [Where things are in our code](#where-things-are-in-our-code)
 - [When something's wrong](#when-somethings-wrong)
 - [License](#license)
+
+## Quick start
+
+The shortest way from a Windows 11 PC to a running build, in PowerShell.
+The whys, and what else there is to set up, are in
+[Setting up a new computer](#setting-up-a-new-computer) and
+[Getting the code and the first build](#getting-the-code-and-the-first-build).
+
+1. Check that Smart App Control isn't on. `Off` and `Eval` are fine; if it
+   says `On`, see [Windows settings](#1-windows-settings) first:
+
+   ```powershell
+   (Get-MpComputerStatus).SmartAppControlState
+   ```
+
+2. Install Git and Node.js:
+
+   ```powershell
+   winget install --id Git.Git
+   winget install --id OpenJS.NodeJS.LTS
+   ```
+
+   And [MozillaBuild](https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe),
+   at the folder it offers (`C:\mozilla-build`).
+
+3. **Open a new PowerShell window**: one from before doesn't find what was
+   just installed.
+
+4. Get the code and build it. `sync` fetches Firefox (about 1.2 GB), and the
+   first build fetches a few hundred MB more:
+
+   ```powershell
+   git clone https://github.com/Mosaic-Browser/mosaic-browser C:\src\mosaic-browser
+   cd C:\src\mosaic-browser
+   npm.cmd install
+   npm.cmd run sync
+   npm.cmd run build
+   ```
+
+5. Start it:
+
+   ```powershell
+   npm.cmd run run
+   ```
+
+If a step fails: [When something's wrong](#when-somethings-wrong).
 
 ## What's what
 
@@ -168,15 +217,35 @@ there: see [The installer](#the-installer).
 Everything here is on **Windows 11 (x64)** (Windows 10 x64 works too). Do
 these once.
 
+**After installing something with winget, open a new terminal** before using
+it. A terminal keeps the `PATH` it started with, so in the one you installed
+from, `git`, `node`, `npm` and `gh` aren't found ("The term 'node' is not
+recognized...") though they're there. One inside an editor needs the editor
+itself started again.
+
 ### 1. Windows settings
 
-- **Smart App Control must be off.** It blocks MozillaBuild's
+- **Smart App Control must not be on.** On, it blocks MozillaBuild's
   `mozmake.exe` and the DLLs a build makes, and the build fails with
   `WinError 4551` or "An Application Control policy has blocked this file".
-  Windows Defender exclusions don't help: it isn't Defender. Turn it off in
-  **Windows Security > App & browser control > Smart App Control settings >
-  Off** (read Windows' own note there about turning it back on first). To
-  see whether it's what blocked something:
+  To see how it is on this computer:
+
+  ```powershell
+  (Get-MpComputerStatus).SmartAppControlState
+  ```
+
+  - `Off`: nothing to do.
+  - `Eval` (evaluation mode, as on many new PCs): nothing to do either. It
+    only watches, and blocks nothing: the first build works as it is. But
+    Windows can turn it on by itself later, so if builds that worked start
+    failing with the error above, look here again.
+  - `On`: turn it off in **Windows Security > App & browser control > Smart
+    App Control settings > Off**. It protects the whole computer, and
+    Windows may not let you turn it back on without being reset: read its
+    own note there first.
+
+  Windows Defender exclusions don't help: it isn't Defender. To see whether
+  it's what blocked something:
 
   ```powershell
   Get-WinEvent -LogName "Microsoft-Windows-CodeIntegrity/Operational" -MaxEvents 20 | Format-List TimeCreated, Message
@@ -217,6 +286,11 @@ here was used with until then. The scripts use Node's built-in `fetch`,
 
 ```powershell
 winget install --id OpenJS.NodeJS.LTS
+```
+
+Then, in a new terminal:
+
+```powershell
 node --version
 ```
 
@@ -255,15 +329,25 @@ are out of date.
 
 ```powershell
 winget install --id GitHub.cli
-gh auth login
-gh auth setup-git
 ```
 
-In `gh auth login` choose GitHub.com, HTTPS, and to authenticate git with
-your GitHub credentials. Sign in as someone who may push to the
-repository (reading and cloning it needs no sign-in: it's public).
-`gh auth setup-git` lets plain `git push` use the same sign-in. (Git's own
-credential manager works too.)
+Then, in a new terminal:
+
+```powershell
+gh auth login --hostname github.com --git-protocol https --web
+```
+
+It says that its sign-in is a token that expires, which `gh` renews by
+itself, and asks how to proceed: choose **Set up gh as your Git credential
+helper (recommended)**. Plain `git push` then uses the same sign-in; without
+it, git's pushes over HTTPS start failing within hours, as the token runs
+out. Then it shows a code to type on GitHub's page in your browser. Sign in
+as someone who may push to the repository (reading and cloning it needs no
+sign-in: it's public).
+
+If you chose to go on without the credential helper, or an older `gh` didn't
+ask, `gh auth setup-git` sets it up afterwards. (Git's own credential manager
+works too, with a sign-in of its own.) `gh auth status` says who's signed in.
 
 ### 6. The C# compiler, for the installer
 
@@ -2812,9 +2896,11 @@ mosaic/
 
 - **A build fails with `WinError 4551`, or "An Application Control policy has
   blocked this file"** (on `mozmake.exe`, or a DLL in the build): Windows'
-  Smart App Control. Turn it off ([Setting up a new computer](#setting-up-a-new-computer));
-  Defender exclusions don't help. The CodeIntegrity log says what it
-  blocked.
+  Smart App Control, on (Windows can turn it on by itself, from evaluation
+  mode). Turn it off ([Windows settings](#1-windows-settings)); Defender
+  exclusions don't help. The CodeIntegrity log says what it blocked.
+- **`node`, `npm`, `git` or `gh` isn't recognized**, just after installing
+  it: open a new terminal ([Setting up a new computer](#setting-up-a-new-computer)).
 - **`npm` says running scripts is disabled on this system** (PowerShell):
   type `npm.cmd` (and `npx.cmd`), or use Git Bash.
 - **"No MozillaBuild at C:\mozilla-build"**: install it there, or set
