@@ -244,7 +244,11 @@ for (const type of ['keydown', 'keypress', 'keyup']) {
   window.addEventListener(
     type,
     (/** @type {KeyboardEvent} */ e) => {
-      if ((e.key !== 'Enter' && e.key !== ' ') || !tooSoon()) return;
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      // (A space typed in a question's field is text: it answers nothing, so
+      // it's let in, and puts nothing off. Enter answers from there too.)
+      if (e.key === ' ' && /** @type {Element} */ (e.target).matches?.('.dialog-field input')) return;
+      if (!tooSoon()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
     },
