@@ -60,6 +60,23 @@ const PANE_ACTION_ITEMS = {
 const NOT_LISTED = new Set(["zoom-in", "zoom-out", "zoom-reset", "command-palette"]);
 
 /**
+ * The text `id` says with a name in it, taken apart at the name, for the
+ * palette to show that in an element of its own (ui/overlay.js): run its own
+ * way, right to left or left to right, so one too long keeps its beginning.
+ *
+ * @param {string} id
+ * @param {string} arg the name's variable in it
+ * @param {string} name
+ * @returns {{ before: string, title: string, after: string }} `title`: the
+ *   name; the others, our words round it
+ */
+function around(id, arg, name) {
+  // (A single word, so t doesn't put marks round it to keep it apart: L10n.sys.mjs.)
+  const [before, after = ""] = t(id, { [arg]: "__NAME__" }).split("__NAME__");
+  return { before, title: name, after };
+}
+
+/**
  * What a window's Shell does for the command palette: these are added to its
  * methods (shell.mjs).
  *
@@ -172,9 +189,9 @@ export const part = {
       const target = normalizeInput(text);
       items.push({
         kind: "go",
-        title: target.isSearch
-          ? t("menus-palette-search", { text: text.trim() })
-          : t("menus-palette-go", { url: target.url }),
+        ...(target.isSearch
+          ? around("menus-palette-search", "text", text.trim())
+          : around("menus-palette-go", "url", target.url)),
         hint: "",
         value: text,
       });
@@ -185,15 +202,16 @@ export const part = {
       const has = (/** @type {string} */ text) => words.every((w) => text.toLowerCase().includes(w));
       // (A workspace by its name, or the word for one, as its item says.)
       for (const w of this.workspaces.filter((w) => w.id !== this.activeWorkspace)) {
-        const title = t("menus-palette-workspace", { name: w.name });
-        if (has(title)) items.push({ kind: "workspace", title, hint: "", value: w.id });
+        const said = around("menus-palette-workspace", "name", w.name);
+        if (has(said.before + said.title + said.after))
+          items.push({ kind: "workspace", ...said, hint: "", value: w.id });
       }
       for (const s of Sessions.saved()
         .filter((s) => has(s.name))
         .slice(0, FOUND_SESSIONS)) {
         items.push({
           kind: "session",
-          title: t("menus-palette-session", { name: s.name }),
+          ...around("menus-palette-session", "name", s.name),
           hint: t("menus-tab-count", { count: s.tabs }),
           value: s.id,
         });
@@ -204,8 +222,8 @@ export const part = {
         const isWindow = c.kind === "window";
         items.push({
           kind: "closed",
-          title: t(isWindow ? "menus-palette-reopen-window" : "menus-palette-reopen", { title: c.title }),
-          hint: isWindow ? t("menus-tab-count", { count: c.tabs }) : c.url,
+          ...around(isWindow ? "menus-palette-reopen-window" : "menus-palette-reopen", "title", c.title),
+          ...(isWindow ? { hint: t("menus-tab-count", { count: c.tabs }) } : { address: c.url }),
           value: String(c.id),
         });
       }
@@ -240,9 +258,9 @@ export const part = {
     // (Typed for: bookmarks that match, first.)
     const seen = new Set(marked.map((b) => b.url));
     if (pages.length && !query) items.push({ kind: "separator" });
-    for (const b of marked) items.push({ kind: "bookmark", title: b.title || b.url, hint: b.url, value: b.url });
+    for (const b of marked) items.push({ kind: "bookmark", title: b.title || b.url, address: b.url, value: b.url });
     for (const p of pages)
-      if (!seen.has(p.url)) items.push({ kind: "page", title: p.title || p.url, hint: p.url, value: p.url });
+      if (!seen.has(p.url)) items.push({ kind: "page", title: p.title || p.url, address: p.url, value: p.url });
     return items;
   },
 

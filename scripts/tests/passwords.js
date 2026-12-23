@@ -8,6 +8,7 @@
  * [title, body, { content }].
  */
 const { SIGN_IN_PORT, SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 // The vault as a check needs it, whatever the ones before it left (one of them
 // not ok, or the check run alone): made if there's none, its primary password
@@ -1856,6 +1857,58 @@ module.exports = [
      expect(refused, 'a new key was started while the vault was locking');
      } finally {
      Vault.locking--;
+     }`,
+  ],
+  [
+    'names: on the passwords page, a username or an address’s name too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start; our own words run the interface’s way',
+    `${NAMES}
+     s.runCommand('passwords');
+     const tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/passwords.html') && t.page?.window.document.readyState === 'complete'));
+     try {
+       const doc = tab.page.window.document;
+       const w = tab.page.window.wrappedJSObject;
+       const into = (o) => w.JSON.parse(JSON.stringify(o));
+       // (Rows as the page makes them: the vault stays shut.)
+       const box = doc.createElement('div');
+       box.id = 'pb-names';
+       doc.querySelector('main').prepend(box);
+       for (const [i, name] of FOUR.entries()) {
+         box.append(w.loginRow(into({ guid: 'pb-login-' + i, site: 'example.com', username: name, code: false, weak: false })), w.recordRow('address', into({ guid: 'pb-address-' + i, name, street: name })));
+       }
+       await bothWays(doc, async () => {
+         await keepsNames('the usernames and addresses', doc, '#pb-names .user');
+         await keepsNames('the addresses’ names', doc, '#pb-names .site');
+       });
+       expect(![...doc.querySelectorAll('#pb-names .site')].some((el) => el.textContent === 'example.com' && el.dir), 'a site’s address runs its own way');
+       const [nobody, nameless] = [w.loginRow(into({ guid: 'pb-nobody', site: 'example.com', username: '', code: false, weak: false })), w.recordRow('address', into({ guid: 'pb-nameless', name: '', street: '', tel: '1' }))];
+       expect(nobody.querySelector('.user').textContent && !nobody.querySelector('.user').dir && nameless.querySelector('.site').textContent && !nameless.querySelector('.site').dir, 'our words for no username, or no name, run their own way');
+     } finally {
+       s.askToClose([tab]);
+     }`,
+  ],
+  [
+    'names: on the passwords page, the name on a card too long keeps its beginning whichever way it’s written and the interface runs, when it expires in sight after it; either alone too',
+    `${NAMES}
+     s.runCommand('passwords');
+     const tab = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/passwords.html') && t.page?.window.document.readyState === 'complete'));
+     try {
+       const doc = tab.page.window.document;
+       const w = tab.page.window.wrappedJSObject;
+       // (Rows as the page makes them: the vault stays shut.)
+       const card = (name, month = '4') => w.recordRow('card', w.JSON.parse(JSON.stringify({ guid: 'pb-card', name, network: 'visa', last4: '4242', month, year: '2030' })));
+       const box = doc.createElement('div');
+       box.id = 'pb-among';
+       doc.querySelector('main').prepend(box);
+       box.append(card(LONG.ltr), card(LONG.rtl));
+       await bothWays(doc, async () => {
+         for (const name of [LONG.ltr, LONG.rtl]) await keepsBeginning('the name on a card', doc, '#pb-among .user', name);
+       });
+       const said = (row) => row.querySelector('.user').textContent;
+       expect(said(card('Work')) === 'Work · expires 04/30' && said(card('')) === 'expires 04/30' && said(card('Work', '')) === 'Work' && said(card('', '')) === ' ', 'a card’s line: ' + JSON.stringify([said(card('Work')), said(card('')), said(card('Work', '')), said(card('', ''))]));
+       box.replaceChildren(...FOUR.map((name) => card(name, '')));
+       await bothWays(doc, () => keepsNames('the name alone on a card', doc, '#pb-among .user'));
+     } finally {
+       s.askToClose([tab]);
      }`,
   ],
 ];

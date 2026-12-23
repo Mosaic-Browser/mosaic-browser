@@ -674,10 +674,11 @@ export const part = {
     const entryOf = (el) => {
       if (el.localName === "menuseparator") return "-";
       const type = el.getAttribute("type");
-      /** @type {MenuItem & { image: string|null, imageFallback: string|null }} */
+      /** @type {MenuItem & { image: string|null, imageFallback: string|null, isName: boolean }} */
       const entry = {
         id: `ext:${elements.push(el) - 1}`,
         label: el.getAttribute("label") || "",
+        isName: true,
         icon: null,
         image: el.getAttribute("image") || null,
         imageFallback: null,

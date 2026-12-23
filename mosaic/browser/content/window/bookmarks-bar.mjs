@@ -60,6 +60,7 @@ function folderItems(entries) {
         id: "folder",
         guid: entry.guid,
         label: label(entry.title),
+        isName: true,
         icon: "folder",
         submenu: folderItems(entry.children ?? []),
       });
@@ -69,6 +70,7 @@ function folderItems(entries) {
         guid: entry.guid,
         arg: entry.url,
         label: label(entry.title) || label(entry.url),
+        isName: true,
         image: `page-icon:${entry.url}`,
         imageFallback: "globe",
       });

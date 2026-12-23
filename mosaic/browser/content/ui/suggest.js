@@ -21,7 +21,9 @@ const ICONS = {
 };
 
 /**
- * The title, with what it adds to what's typed in bold.
+ * The title, with what it adds to what's typed in bold. It runs its own way,
+ * right to left or left to right (a page's name, an address, what's typed:
+ * none are our words), so one too long keeps its beginning.
  *
  * @param {string} text the suggestion's title
  * @param {string} typed what's typed; '': nothing in bold
@@ -30,6 +32,7 @@ const ICONS = {
 function title(text, typed) {
   const el = document.createElement('span');
   el.className = 'title';
+  el.dir = 'auto';
   const start = typed.trim();
   if (start && text.length > start.length && text.toLowerCase().startsWith(start.toLowerCase())) {
     const rest = document.createElement('b');
@@ -38,6 +41,27 @@ function title(text, typed) {
   } else {
     el.textContent = text;
   }
+  return el;
+}
+
+/**
+ * What's said after a suggestion's title, past a dash (suggest.css): a page's
+ * or a bookmark's address, which runs left to right whatever the interface
+ * does, so one too long keeps its beginning, the site; or our own words
+ * ("Search with ..."), which run the interface's way.
+ *
+ * @param {Suggestion} item
+ * @returns {HTMLElement} empty if there's nothing to say
+ */
+function hint(item) {
+  const el = document.createElement('span');
+  el.className = 'hint';
+  if (!item.hint) return el;
+  // (In an element of its own: the dash before it stays on the title's side.)
+  const text = document.createElement('span');
+  if (item.kind === 'page' || item.kind === 'bookmark') text.dir = 'ltr';
+  text.textContent = item.hint;
+  el.append(text);
   return el;
 }
 
@@ -57,12 +81,9 @@ function row(item, i, typed, selected) {
   el.setAttribute('role', 'option');
   el.setAttribute('aria-selected', String(i === selected));
   el.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[item.kind] ?? ICONS.search}</svg>`;
-  const hint = document.createElement('span');
-  hint.className = 'hint';
-  hint.textContent = item.hint;
   el.append(
     item.kind === 'page' || item.kind === 'bookmark' || i === 0 ? title(item.title, '') : title(item.title, typed),
-    hint,
+    hint(item),
   );
   el.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;

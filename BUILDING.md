@@ -1396,9 +1396,11 @@ runs them, all in one browser and one profile: the files in the order
 What they share is in `scripts/tests/support/`: `common.js` (the test
 server's address, `SIGN_IN`, and the update check's keys), `server.js` (the
 test's web server), `extensions.js` (the extensions written into the
-profile) and `coverage.js` (what `npm run coverage` has recorded in the
-browser). A check for a new feature goes in that feature's file; a new
-feature gets a file of its own, added to `index.js`.
+profile), `names.js` (long and short names, written each way, and whether a
+place shows them right with the interface run each way) and `coverage.js`
+(what `npm run coverage` has recorded in the browser). A check for a new
+feature goes in that feature's file; a new feature gets a file of its own,
+added to `index.js`.
 
 Each check is an entry in its file's list:
 

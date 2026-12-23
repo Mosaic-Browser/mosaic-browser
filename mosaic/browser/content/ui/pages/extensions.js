@@ -329,10 +329,10 @@ function card(e) {
   opener.dataset.key = `open:${e.id}`;
   opener.setAttribute('aria-expanded', String(Boolean(details)));
   const text = element('div', 'text');
-  const name = element('div', 'name', e.name);
+  const name = nameElement('div', 'name', e.name);
   if (e.version) name.append(element('span', 'version', e.version));
   text.append(name);
-  if (e.description) text.append(element('div', 'description', e.description));
+  if (e.description) text.append(nameElement('div', 'description', e.description));
   if (e.notice) text.append(element('div', `notice ${e.notice.level}`, e.notice.text));
   const chevron = svg(['m4.5 6.25 3.5 3.5 3.5-3.5']);
   chevron.classList.add('chevron');

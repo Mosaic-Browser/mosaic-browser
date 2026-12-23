@@ -4,6 +4,8 @@
  * scripts/test.js (its header has how), in the order scripts/tests/index.js
  * lists the files; each is [title, body] or [title, body, { content }].
  */
+const { NAMES } = require('./support/names');
+
 module.exports = [
   [
     'find in all open tabs: Ctrl+Shift+F lists every match in every tab’s page under its tab’s title, the words round each with it (a frame’s too; not what’s hidden, nor a password), the tab in front first; one chosen, its tab comes to the front with the match selected and in sight; F4 and Shift+F4 go through them from tab to tab; “This tab”, and the find bar’s list button, list one page’s; a tab asleep is said not to have been searched',
@@ -121,6 +123,26 @@ module.exports = [
      } finally {
      s.closeFind({ refocus: false, instant: true });
      s.askToClose([tab]);
+     }`,
+  ],
+  [
+    'names: in what’s found in all tabs, a tab’s title too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     const doc = s.overlay.frame.contentDocument;
+     const page = (title) => 'data:text/html;charset=utf-8,' + encodeURIComponent('<title>' + title + '</title><p>a goldcrest</p>');
+     const tabs = FOUR.map((name) => s.openTab(page(name), { userContextId: 0, place: (t) => (s.activeGroupId = s.addGroup(t.id).id) }));
+     try {
+       await until(() => tabs.every((tab) => s.urlOf(tab).startsWith('data:') && !tab.gtab.hasAttribute('busy') && !s.asleep(tab)), 15000);
+       s.runCommand('find-in-tabs');
+       await until(() => doc.body.classList.contains('finding') && !doc.getElementById('scopes').hidden, 5000).catch(() => expect(false, 'the palette not made a find list'));
+       const query = doc.getElementById('query');
+       query.value = 'goldcrest';
+       query.dispatchEvent(new doc.defaultView.Event('input', { bubbles: true }));
+       await bothWays(doc, () => keepsNames('the tabs with matches', doc, '#results .found-tab .title'));
+     } finally {
+       s.closePalette({ refocus: false });
+       s.forgetFound();
+       s.askToClose(tabs.filter((tab) => s.tabs.has(tab.id)));
      }`,
   ],
 ];

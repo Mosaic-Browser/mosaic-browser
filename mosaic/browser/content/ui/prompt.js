@@ -190,8 +190,14 @@ function chooser(choice) {
   if (items.length === 1 && kind !== 'screen') {
     const one = document.createElement('div');
     one.className = 'device-one';
-    one.textContent = items[0].label;
     one.title = items[0].label;
+    // (A device's name runs its own way, so one too long keeps its beginning; in
+    // an element of its own, for its line's margin to stay the interface's.)
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.dir = 'auto';
+    name.textContent = items[0].label;
+    one.append(name);
     return [one];
   }
   const list = document.createElement('div');
@@ -226,6 +232,7 @@ function chooser(choice) {
       dot.className = 'dot';
       const name = document.createElement('span');
       name.className = 'name';
+      name.dir = 'auto';
       name.textContent = item.label;
       row.append(dot, name);
       row.addEventListener('click', () => pick(kind, item.value));
@@ -360,6 +367,7 @@ function tile(item) {
   check.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.25l2.75 2.75L12 5.5"/></svg>';
   const name = document.createElement('span');
   name.className = 'name';
+  if (item.type !== 'screen') name.dir = 'auto'; // (a window's is its own; a screen's is the browser's words)
   name.textContent = item.label;
   button.append(thumb, check, name);
   button.addEventListener('click', () => pick('screen', item.value));

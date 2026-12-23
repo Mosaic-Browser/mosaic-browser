@@ -901,7 +901,7 @@ function renderImport() {
     const img = element('img');
     img.alt = '';
     if (source.icon) img.src = source.icon;
-    const name = element('span', 'name', source.name);
+    const name = nameElement('span', 'name', source.name);
     if (source.profile) name.append(element('span', '', ` · ${source.profile}`));
     label.append(radio, img, name, element('span', 'when', ago(source.used)));
     list.append(label);

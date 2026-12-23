@@ -153,18 +153,24 @@ body {
 }
 
 .row .hint {
+  display: flex;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--muted);
   font-size: 12px;
 }
 .row .hint:not(:empty)::before {
   content: "–";
+  flex: none;
   margin-block: 0;
   margin-inline: 2px 8px;
+}
+.row .hint > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Windows' high contrast themes: its colours, the chosen row in its

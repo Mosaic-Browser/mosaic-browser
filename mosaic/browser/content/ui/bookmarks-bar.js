@@ -79,6 +79,7 @@ const BookmarksBar = (() => {
     button.draggable = true;
     const name = document.createElement('span');
     name.className = 'bm-label';
+    name.dir = 'auto'; // (it runs its own way, so one too long keeps its beginning)
     if (entry.kind === 'folder') {
       button.innerHTML = FOLDER;
       name.textContent = entry.title;

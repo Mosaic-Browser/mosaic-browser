@@ -7,6 +7,7 @@
  * body, { content }].
  */
 const { SIGN_IN } = require('./support/common');
+const { NAMES } = require('./support/names');
 
 module.exports = [
   [
@@ -608,6 +609,23 @@ module.exports = [
      expect(doc.activeElement === s.shellView.frame, 'the keyboard not back in the address bar');
      } finally {
      s.closeSnap({ refocus: false });
+     }`,
+  ],
+  [
+    'names: where a tab’s chosen for a layout’s empty space, its title too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
+    `${NAMES}
+     s.closeSnap({ refocus: false });
+     const view = s.snapView;
+     const doc = view.frame.contentDocument;
+     try {
+       view.setBounds({ x: 0, y: 0, width: 900, height: 600 });
+       view.setVisible(true);
+       view.webContents.send('snap:assist', { zones: [{ paneId: 'pb-names', rect: { x: 20, y: 20, width: 800, height: 500 } }], candidates: FOUR.map((title, i) => ({ groupId: 'pb-names-' + i, title, url: 'https://example.com/' + i, favicon: null, thumbnail: null })) });
+       await until(() => doc.querySelectorAll('.card').length === 4 && !doc.getAnimations().length, 5000);
+       await bothWays(doc, () => keepsNames('the tabs to choose', doc, '.card-title span'));
+     } finally {
+       view.webContents.send('snap:close');
+       view.setVisible(false);
      }`,
   ],
 ];

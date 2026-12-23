@@ -289,6 +289,7 @@ export const part = {
         id: "switch",
         arg: w.id,
         label: w.name,
+        isName: true,
         icon: "window",
         checked: w.id === this.activeWorkspace,
         hint: w.id === this.activeWorkspace ? "" : t("menus-tab-count", { count }),
