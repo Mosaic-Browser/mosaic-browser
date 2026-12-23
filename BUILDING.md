@@ -236,13 +236,16 @@ itself started again.
 
   - `Off`: nothing to do.
   - `Eval` (evaluation mode, as on many new PCs): nothing to do either. It
-    only watches, and blocks nothing: the first build works as it is. But
-    Windows can turn it on by itself later, so if builds that worked start
-    failing with the error above, look here again.
+    only watches, and blocks nothing: the first build works as it is.
+    Windows then turns it on or off by itself (off, if it takes the computer
+    for a developer's), so if builds that worked start failing with the
+    error above, look here again.
   - `On`: turn it off in **Windows Security > App & browser control > Smart
-    App Control settings > Off**. It protects the whole computer, and
-    Windows may not let you turn it back on without being reset: read its
-    own note there first.
+    App Control settings > Off**. It has no exceptions for an app or a
+    folder, and off, it's off for the whole computer. An up-to-date Windows
+    can turn it back on there; an older one only once it's reset, so read
+    [Microsoft's page on it](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003)
+    first.
 
   Windows Defender exclusions don't help: it isn't Defender. To see whether
   it's what blocked something:
