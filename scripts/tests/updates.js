@@ -217,6 +217,69 @@ module.exports = [
      }`,
   ],
   [
+    'updates: a hotfix (this copy’s first two numbers, or the skipped version’s) told of by the toolbar’s button alone, which opens Settings at About; any other newer version by the popup, whose “Skip this version”, ticked, keeps it from being told of again, but not the next one',
+    `const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
+     const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
+     const { SETTINGS_URL } = ChromeUtils.importESModule('chrome://mosaic/content/window/common.mjs');
+     const front = Mosaic.frontShell();
+     const before = new Set(front.tabs.keys());
+     const button = () => front.shellView.frame.contentDocument.getElementById('update');
+     const asked = () => front.menu?.kind === 'ask' && front.menu.about === 'update-available';
+     const dialog = () => front.menuView.frame.contentDocument;
+     // (As if found on a new launch; done once the popup's answered, or at once if there's none.)
+     const found = (version) => {
+       Updates.offered = false;
+       Updates.set({ state: 'available', version, size: 1, release: { version } });
+       return Updates.offer();
+     };
+     const quietly = async (version) => {
+       const told = found(version).then(() => true);
+       expect((await Promise.race([told, until(asked, 3000).then(() => false, () => true)])) && !asked(), version + ' told of in the popup');
+     };
+     const buttonSays = (version) => until(() => !button().hidden && button().dataset.tip === 'Version ' + version + ' is available', 5000).catch(() => expect(false, 'the button for ' + version + ': ' + (button().hidden ? 'hidden' : button().dataset.tip)));
+     const noButton = (version) => until(() => button().hidden, 5000).catch(() => expect(false, 'the button there for ' + version));
+     const answer = async (version, skip) => {
+       const told = found(version);
+       await until(asked, 5000).catch(() => expect(false, version + ' not told of in the popup'));
+       const box = dialog().querySelector('.dialog-check');
+       expect(box?.textContent === 'Skip this version' && !box.querySelector('input').checked, 'its box: ' + box?.textContent);
+       if (skip) box.querySelector('input').click();
+       [...dialog().querySelectorAll('.dialog-button')].find((b) => b.textContent === 'Not now').click();
+       await told;
+     };
+     try {
+       await Updates.reset(); // (no check of its own coming in between)
+       const hotfix = Updates.version().split('.').slice(0, 2).join('.') + '.999';
+       expect(button().hidden, 'the button there before anything’s found');
+       await quietly(hotfix);
+       await buttonSays(hotfix);
+       expect(button().getAttribute('aria-label') === button().dataset.tip, 'its name: ' + button().getAttribute('aria-label'));
+       button().click();
+       await until(() => [...front.tabs.values()].some((t) => !before.has(t.id) && front.urlOf(t) === SETTINGS_URL + '#about'), 10000).catch(() => expect(false, 'the button didn’t open Settings at About'));
+
+       // Not skipped: told of again, the next launch. Skipped: not.
+       await answer('999.0', false);
+       await noButton('999.0');
+       await answer('999.0', true);
+       await quietly('999.0');
+       await noButton('999.0');
+       // The skipped version's hotfix: the button. The next version: the popup.
+       await quietly('999.0.1');
+       await buttonSays('999.0.1');
+       await answer('999.1', false);
+       await noButton('999.1');
+       // (“Not now” alone: the one after is told of too.)
+       await answer('999.2', false);
+     } finally {
+       if (asked()) front.closeMenu({ refocus: false });
+       Store.instance.setState('updateSkipped', null);
+       Updates.set({ release: null });
+       await Updates.reset();
+       for (const t of [...front.tabs.values()]) if (!before.has(t.id)) front.gBrowser.removeTab(t.gtab, { animate: false, skipPermitUnload: true });
+     }`,
+  ],
+  [
     'audit 2026-11-11, unconfirmed lows, updates (S031, S030, S028): a release file read only so far; this copy’s version as built, whatever the profile says; the installer checked again, alone and the same, right before it’s run',
     `const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
      const { FileUtils } = ChromeUtils.importESModule('resource://gre/modules/FileUtils.sys.mjs');

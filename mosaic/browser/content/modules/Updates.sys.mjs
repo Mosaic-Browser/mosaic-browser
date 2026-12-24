@@ -5,7 +5,8 @@
  * (its repository's: REPO). There's
  * no update server, and Firefox's own updater isn't built
  * (build/mozconfig.common): once a day, as it starts (unless that's turned
- * off in the settings page's About: a newer one told of in a popup), and
+ * off in the settings page's About: a newer one told of in a popup, or by
+ * the toolbar's update button alone if it's only a hotfix), and
  * when asked from there, the latest release is looked up (GitHub's API, anonymously:
  * nothing sent but the request) and one newer than this copy is offered
  * there. "Download" fetches its installer into the profile (updates/) and
@@ -84,6 +85,7 @@ const DOWNLOAD_TIMEOUT = 20 * 60 * 1000; // ms, the whole download
 const RETRY_AFTER = 60 * 60 * 1000; // ms after a check that couldn't be made
 const INSTALL_WAIT = 2 * 60 * 1000; // ms the browser may take to close (asked first) for the installer to run
 const CHECKED_AT = "updateCheckedAt"; // (our state: when the releases were last looked up)
+const SKIPPED = "updateSkipped"; // (our state: the version the popup was last told to skip)
 const CHECK_ON_LAUNCH = "mosaic.update.checkOnLaunch"; // (Settings > About: checked on every launch, a newer version told of in a popup)
 const CHANGELOG_KEPT = 30 * 60 * 1000; // ms the releases' notes are kept, once looked up
 const NOTES_MAX = 20000; // characters of a release's notes kept
@@ -353,13 +355,32 @@ export const Updates = {
   },
 
   /**
+   * The newer version found, if it's only a hotfix: of this copy's version, or
+   * of the one skipped (the same first two numbers: 1.1 and 1.1.2). The
+   * toolbar's update button tells of it (window/shell/state.mjs), not the
+   * popup (offer).
+   *
+   * @returns {string|null}
+   */
+  hotfix() {
+    const version = this.state.release?.version;
+    if (!version) return null;
+    const skipped = store().getState(SKIPPED);
+    if (version === skipped) return null;
+    const series = (/** @type {string} */ v) => parseVersion(v)?.numbers.concat(0).slice(0, 2).join(".");
+    return [this.version(), skipped].some((v) => series(v) === series(version)) ? version : null;
+  },
+
+  /**
    * A newer version told of in a small popup, in the window in front (not a
    * private or sandbox one), once a launch: "Go to the update" opens
-   * Settings at About, where it's offered.
+   * Settings at About, where it's offered. Not a hotfix, nor one skipped: with
+   * "Skip this version" ticked, it isn't told of again.
    */
   async offer() {
     const { state, version } = this.state;
     if (this.offered || !["available", "downloading", "ready"].includes(state)) return;
+    if (this.hotfix() || version === store().getState(SKIPPED)) return;
     const shell = lazy.Mosaic.frontShell();
     if (!shell?.ask || shell.private || shell.kind) return;
     this.offered = true;
@@ -367,6 +388,7 @@ export const Updates = {
       {
         title: lazy.L10n.t("settings-update-offer-title", { version }),
         text: lazy.L10n.t("settings-update-offer-text"),
+        checkbox: lazy.L10n.t("settings-update-offer-skip"),
         buttons: [
           { id: "go", label: lazy.L10n.t("settings-update-offer-go"), primary: true },
           { id: "not-now", label: lazy.L10n.t("settings-update-offer-not-now") },
@@ -374,18 +396,21 @@ export const Updates = {
       },
       "update-available",
     );
+    if (answer?.quiet) store().setState(SKIPPED, version);
     if (answer?.choice === "go" && !shell.window.closed) shell.openSettingsPage("about");
   },
 
   /**
    * Its state changed by `changes`, and the settings page told
-   * (Settings.notify).
+   * (Settings.notify); the windows too, if their update button changes.
    *
    * @param {Partial<UpdateState>} changes the state's fields that change
    */
   set(changes) {
+    const was = this.hotfix();
     this.state = { ...this.state, ...changes };
     lazy.Settings.notify();
+    if (this.hotfix() !== was) lazy.Mosaic.forEachShell((shell) => shell.sendStateSoon());
   },
 
   /**
