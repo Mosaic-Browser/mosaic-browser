@@ -98,16 +98,17 @@ shell.onState((next) => {
   Reorder.apply(toolbarEnd, state.buttonOrder);
 });
 
-// A new version downloaded (modules/Updates.sys.mjs): a button to restart into it.
+// A hotfix found (modules/Updates.sys.mjs: hotfix): a button to Settings > About, where it's installed.
 const updateButton = $('update');
 updateButton.addEventListener('click', () => shell.command('install-update'));
 /**
  * The update button from the state: there, with the new version in its hint,
- * once one's downloaded.
+ * once a hotfix is found.
  */
 function renderUpdate() {
   updateButton.hidden = !state.update;
   updateButton.dataset.tip = state.update ? t('shell-update-tip', { version: state.update }) : '';
+  updateButton.setAttribute('aria-label', updateButton.dataset.tip);
   renderStripActions();
 }
 

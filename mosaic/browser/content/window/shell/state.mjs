@@ -23,6 +23,7 @@ import {
 } from "../common.mjs";
 
 const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
+const { Updates } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Updates.sys.mjs");
 
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
@@ -318,7 +319,7 @@ export const part = {
         pageRadius: this.pageRadius(),
         nav: focused && this.navState(focused),
         engine: Mosaic.engines.info(),
-        update: null,
+        update: Updates.hotfix(),
         profile: this.profileState?.() ?? null,
         media: this.mediaState?.() ?? null, // (the media button, beside the profile's: ../media.mjs)
         agents: this.agentsState?.() ?? null, // (the AI agents' button, left of the gaming button's, while one's at it: ../agents.mjs)

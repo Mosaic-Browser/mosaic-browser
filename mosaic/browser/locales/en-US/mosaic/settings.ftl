@@ -1457,7 +1457,7 @@ settings-update-failed-about = You may be offline; it’ll try again later
 settings-update-on-launch-row =
     .data-keywords = updates check start startup launch new version popup
 settings-update-on-launch-name = Check for updates on every launch
-settings-update-on-launch-about = Each time { -brand-name } starts, it looks for a newer version and, if there is one, tells you in a small popup
+settings-update-on-launch-about = Each time { -brand-name } starts, it looks for a newer version and, if there is one, tells you
 # The small popup over the window a while after the browser starts, when a
 # newer version is found (settings-update-on-launch-name). “Go to the
 # update” opens this page at About, where it can be downloaded and
@@ -1465,6 +1465,8 @@ settings-update-on-launch-about = Each time { -brand-name } starts, it looks for
 # $version: the newer version (0.8.0).
 settings-update-offer-title = { -brand-name } { $version } is available
 settings-update-offer-text = You can download and install it from Settings, under About.
+# A box to tick, above the buttons: this version isn’t told of again.
+settings-update-offer-skip = Skip this version
 settings-update-offer-go = Go to the update
 settings-update-offer-not-now = Not now
 # Every release's notes, looked up from the project's releases on GitHub as
