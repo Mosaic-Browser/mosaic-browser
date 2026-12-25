@@ -63,6 +63,7 @@ const META_VERSION = 1;
 const META_SUFFIX = ".mosaic.json"; // beside the group's database (<storeID>.sqlite): its META file
 const SOURCE = "mosaic"; // (where a new profile came from, as Firefox notes it)
 const JUMP_LIST = "browser.taskbar.lists.enabled";
+const WIN = Services.appinfo.OS === "WINNT"; // (Firefox has no jump lists elsewhere: not even their module)
 const JUMP_LIST_OFF = "mosaic.profiles.jumpListOff"; // (turned off by us, for a profile not the first: syncJumpList)
 const LAST_GROUP = "mosaic.profiles.taskbarGroup"; // its taskbar button, as last read (lastTaskbarGroup)
 const NAMED = "mosaic.profiles.named"; // (its install's profile named for the browser: nameInstallProfile)
@@ -770,6 +771,7 @@ export const Profiles = {
    *   in the tasks
    */
   syncJumpListTasks(summary) {
+    if (!WIN) return;
     const current = summary?.current;
     const first =
       summary?.available &&

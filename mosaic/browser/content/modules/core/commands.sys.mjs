@@ -8,6 +8,7 @@
  */
 
 const process = Object.freeze({ platform: Services.appinfo.OS === "Darwin" ? "darwin" : "win32" });
+const WINDOWS_ONLY = new Set(["toggle-gaming-mode"]); // (what they do is asked of Windows: Gaming.sys.mjs)
 const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10n.sys.mjs");
 
 /**
@@ -26,7 +27,7 @@ const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10
  */
 
 /** @type {Command[]} */
-const COMMANDS = [
+const EVERY_COMMAND = [
   { id: "new-tab", titleId: "menus-command-new-tab", keys: ["Ctrl+T"] },
   { id: "new-private-tab", titleId: "menus-command-new-private-tab", keys: [] },
   { id: "new-sandbox-tab", titleId: "menus-command-new-sandbox-tab", keys: [] },
@@ -131,6 +132,8 @@ const COMMANDS = [
   { id: "print", titleId: "menus-command-print", keys: ["Ctrl+P"] },
   { id: "quit", titleId: "menus-command-quit", keys: ["Ctrl+Shift+Q"] },
 ];
+// Those there are here.
+const COMMANDS = EVERY_COMMAND.filter((c) => Services.appinfo.OS === "WINNT" || !WINDOWS_ONLY.has(c.id));
 for (const c of COMMANDS)
   Object.defineProperty(c, "title", { get: () => L10n.t(c.titleId, c.titleArgs), enumerable: true });
 
