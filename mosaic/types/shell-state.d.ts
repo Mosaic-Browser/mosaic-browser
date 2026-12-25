@@ -117,7 +117,7 @@ interface WindowViewState extends SlideStep {
   dividers: ShownDivider[];
   /** A page's pop-up: its one tab, its address not to be typed in. */
   popup: boolean;
-  /** A private, Tor or sandbox window's mark; null: an ordinary one. */
+  /** A private or sandbox window's mark; null: an ordinary one. */
   windowKind: { kind: string; color: string } | null;
   bookmarksBar: boolean;
   /** The tab in front's; none: there's none yet. */

@@ -27,10 +27,10 @@ welcome-intro-about = Yoğun çoklu görev ve güvenlik için tasarlanmış bir 
 welcome-intro-splits = Yan yana sayfalar, her bölmede kendi sekmeleri
 welcome-intro-tabs = Sekme grupları, çalışma alanları ve profiller
 welcome-intro-find = Tüm açık sekmelerde aynı anda bul ve bağlantılara göz at
-welcome-intro-private = Korumalı alanlar, gizli sekmeler ve Tor, her sekme için ayrı
+welcome-intro-private = Korumalı alanlar ve gizli sekmeler, her sekme için ayrı
 welcome-intro-shields = Reklamlar, izleyiciler ve tehlikeli siteler engellenir
 welcome-intro-vault = Parolalar, kendilerine ait şifreli bir kasada
-welcome-intro-rest = Kenar çubuğu, torrentler ve birkaç tuş uzağında tüm komutlar
+welcome-intro-rest = Kenar çubuğu ve birkaç tuş uzağında tüm komutlar
 
 welcome-import-title = Verilerini getir
 welcome-import-lead = Bu bilgisayardaki başka bir tarayıcıdan yer imlerin, geçmişin ve parolaların. Parolalar şifrelenerek kasana gider.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Korumalı alanlar ve gizli sekmeler
 welcome-sandboxes-lead = Korumalı alan sekmesinin kendi oturumları vardır: aynı sitede iki hesap, yan yana. Yaptıkları geçmişe girmez ve son sekmesi kapanınca sakladığı her şey silinir.
 welcome-sandboxes-tab = Bir sekmeye sağ tıkla: korumalı alana al veya yanında korumalı alanda kopyasını aç
 welcome-sandboxes-window = Gizli pencere
-welcome-sandboxes-tor = Tor ile gizli sekmeler: onion siteleri de dahil her istek Tor üzerinden
 welcome-sandboxes-keep = Bir korumalı alanı adlandırıp kalıcı yap: sen silene kadar oturumları saklanır ve “Bu sekmeyi korumalı alana al” onu o sitede önerir
 welcome-sandboxes-always = Bir site her zaman korumalı alanda açılabilir: site menüsü
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = İndirmeler, yer imleri ve çubuğu, uzantılar: hepsi b
 welcome-everyday-downloads = İndirmeler
 welcome-everyday-bookmark = Yer imlerine ekle
 welcome-everyday-extensions = Uzantılar: gizli sekmelerde hangisi çalışır, sen seçersin
-welcome-everyday-torrents = İndirmelerin arasında torrentler: bir magnet bağlantısına tıkla veya .torrent dosyası aç
 welcome-everyday-translate = Adres çubuğundan bir sayfayı çevir veya sade hâliyle oku
 welcome-everyday-spell = Seçtiğin dillerde, yazarken yazım denetimi
 
@@ -130,7 +128,7 @@ welcome-sound-video = Görüntü içinde görüntü için bir videoya sağ tıkl
 
 welcome-menus-title = Bir sağ tık uzağında
 welcome-menus-lead = Göründüklerinden fazlası var: neler yapabileceğini görmek için neredeyse her şeye sağ tıkla.
-welcome-menus-new-tab = Gizli sekme, Tor ile gizli sekme veya korumalı alan
+welcome-menus-new-tab = Gizli sekme veya korumalı alan
 welcome-menus-strip = Yeni sekmeler ve pencereler, ayrıca pencerenin kendi komutları
 welcome-menus-address = Tek adımda yapıştır ve git
 welcome-menus-tab = Sekme: sabitle, grupla, korumalı alana al veya dinlendir

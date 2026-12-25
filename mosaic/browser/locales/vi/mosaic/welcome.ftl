@@ -27,10 +27,10 @@ welcome-intro-about = Trình duyệt dành cho đa nhiệm cường độ cao, v
 welcome-intro-splits = Các trang cạnh nhau, mỗi ngăn có thẻ riêng
 welcome-intro-tabs = Nhóm thẻ, không gian làm việc và hồ sơ cho thẻ
 welcome-intro-find = Tìm trong mọi thẻ đang mở cùng lúc, xem nhanh liên kết
-welcome-intro-private = Hộp cát, thẻ riêng tư và Tor, cho từng thẻ một
+welcome-intro-private = Hộp cát và thẻ riêng tư, cho từng thẻ một
 welcome-intro-shields = Chặn quảng cáo, trình theo dõi và trang web nguy hiểm
 welcome-intro-vault = Mật khẩu nằm trong một kho riêng, được mã hóa
-welcome-intro-rest = Thanh lề, torrent, và mọi lệnh chỉ cách vài phím
+welcome-intro-rest = Thanh lề, và mọi lệnh chỉ cách vài phím
 
 welcome-import-title = Mang dữ liệu của bạn sang
 welcome-import-lead = Dấu trang, lịch sử và mật khẩu của bạn từ một trình duyệt khác trên máy tính này. Mật khẩu được đưa vào kho mật khẩu của bạn, ở dạng mã hóa.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Hộp cát và thẻ riêng tư
 welcome-sandboxes-lead = Một thẻ hộp cát có đăng nhập riêng: hai tài khoản trên cùng một trang web, đặt cạnh nhau. Mọi hoạt động trong đó không được lưu vào lịch sử, và mọi thứ nó lưu giữ đều được xóa sạch khi thẻ cuối cùng của nó đóng.
 welcome-sandboxes-tab = Nhấp chuột phải vào một thẻ: đưa vào hộp cát, hoặc mở bản sao trong hộp cát bên cạnh
 welcome-sandboxes-window = Cửa sổ riêng tư
-welcome-sandboxes-tor = Thẻ riêng tư dùng Tor: mọi yêu cầu đều đi qua Tor, kể cả trang onion
 welcome-sandboxes-keep = Lưu hộp cát kèm tên: đăng nhập được giữ đến khi bạn xóa, và “Đưa thẻ này vào hộp cát” gợi ý nó trên trang web đó
 welcome-sandboxes-always = Trang web có thể luôn mở trong hộp cát: menu trang web
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Tải xuống, dấu trang và thanh dấu trang, tiện
 welcome-everyday-downloads = Tải xuống
 welcome-everyday-bookmark = Đánh dấu trang này
 welcome-everyday-extensions = Tiện ích mở rộng: bạn chọn cái nào chạy trong thẻ riêng tư
-welcome-everyday-torrents = Torrent nằm cùng các tệp tải xuống: nhấp vào liên kết magnet, hoặc mở tệp .torrent
 welcome-everyday-translate = Dịch trang, hoặc đọc trang không bị rối mắt, từ thanh địa chỉ
 welcome-everyday-spell = Kiểm tra chính tả khi gõ, bằng các ngôn ngữ bạn chọn
 
@@ -130,7 +128,7 @@ welcome-sound-video = Nhấp chuột phải vào video để xem hình trong hì
 
 welcome-menus-title = Chỉ cách một cú nhấp chuột phải
 welcome-menus-lead = Nhiều hơn những gì bạn thấy: nhấp chuột phải vào hầu như mọi thứ để xem nó làm được gì.
-welcome-menus-new-tab = Thẻ riêng tư, thẻ dùng Tor, hoặc hộp cát
+welcome-menus-new-tab = Thẻ riêng tư, hoặc hộp cát
 welcome-menus-strip = Thẻ và cửa sổ mới, cùng các lệnh của cửa sổ
 welcome-menus-address = Dán và truy cập, trong một bước
 welcome-menus-tab = Thẻ: ghim, nhóm, đưa vào hộp cát hoặc cho nghỉ

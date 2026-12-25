@@ -68,8 +68,6 @@ Right-click Mosaic Browser's taskbar button for its tasks:
 - A new window
 - A private tab
 - A private window
-- A private tab with Tor
-- A private window with Tor
 
 These open in your first profile.
 

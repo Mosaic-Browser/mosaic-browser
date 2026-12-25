@@ -67,10 +67,10 @@ export const part = {
       }
       return;
     }
-    // (In a private or Tor window, a tab that wasn't one of its own comes
-    // back in an everyday window: here, it would load outside its sandbox
-    // before being moved into it.)
-    if (this.kind === "private" || this.kind === "tor") {
+    // (In a private window, a tab that wasn't one of its own comes back in an
+    // everyday window: here, it would load outside its sandbox before being
+    // moved into it.)
+    if (this.kind === "private") {
       let closedIn = null;
       try {
         closedIn =
@@ -101,9 +101,8 @@ export const part = {
   /**
    * The window as a session saves it ({ entries, active }; Sessions.save):
    * its entries, each as describeSplit has a split (a lone tab, as one
-   * pane). Not private tabs, nor those with Tor; an entry of only those (or
-   * of new tab pages) isn't saved, and a split's pane of only those comes
-   * back as a new tab.
+   * pane). Not private tabs; an entry of only those (or of new tab pages)
+   * isn't saved, and a split's pane of only those comes back as a new tab.
    *
    * @returns {SessionWindow}
    */
@@ -113,7 +112,7 @@ export const part = {
     const keep = (/** @type {MosaicTab} */ tab) => {
       if (this.private) return false; // (a private window of Firefox's own: all its tabs are private)
       const sandbox = this.sandboxOf(tab);
-      if (sandbox?.private || sandbox?.tor) return false;
+      if (sandbox?.private) return false;
       return !sandbox || sandboxes.has(tab.gtab.userContextId) || sandboxes.size < MAX_SANDBOXES;
     };
     /** @type {SessionEntry[]} */
@@ -169,12 +168,7 @@ export const part = {
     const sandboxed = described.entries.some((entry) => entry.panes.some((pane) => pane.tabs.some((t) => t.sandbox)));
     const privateLeft =
       this.private ||
-      this.groups.some((group) =>
-        group.layout.tabs().some((id) => {
-          const sandbox = this.sandboxOf(this.tabs.get(id));
-          return sandbox?.private || sandbox?.tor;
-        }),
-      );
+      this.groups.some((group) => group.layout.tabs().some((id) => this.sandboxOf(this.tabs.get(id))?.private));
     if (!count) {
       await this.ask(
         {
@@ -264,22 +258,16 @@ export const part = {
       if (!sandboxes.has(n)) sandboxes.set(n, Mosaic.sandboxes.create().userContextId);
       return sandboxes.get(n);
     };
-    // (In a private or Tor window, every tab in the window's own sandbox; a
-    // Tor window's pages loaded once Tor's connected, as any of its pages.)
-    const ownKind = this.kind === "private" || this.kind === "tor";
+    // (In a private window, every tab in the window's own sandbox.)
+    const ownKind = this.kind === "private";
     const open = (/** @type {SessionTab} */ t, /** @type {boolean} */ shown) => {
-      // (A private tab, or one with Tor, isn't saved: one that was is a new tab.)
-      const url = t.private || t.tor ? "" : t.url;
+      // (A private tab isn't saved: one that was is a new tab.)
+      const url = t.private ? "" : t.url;
       const userContextId = ownKind
         ? this.newTabSandbox()
         : t.sandbox && url
           ? sandboxFor(t.sandbox)
           : this.newTabSandbox();
-      if (this.kind === "tor" && url) {
-        const tab = this.openTab(NEW_TAB_URL, { place: () => {}, userContextId });
-        this.load(tab, url);
-        return tab;
-      }
       return this.openTab(url || NEW_TAB_URL, {
         place: () => {},
         userContextId,

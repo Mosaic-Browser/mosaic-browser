@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }。按 { $keys } 即可回�
 prompts-app-title = 要用其他應用程式開啟嗎？
 prompts-app-text = { $site } 想要用此電腦上的應用程式開啟 { $scheme }: 鏈結。
 prompts-app-text-unknown = 此網站想要用此電腦上的應用程式開啟 { $scheme }: 鏈結。
+prompts-app-magnet-private = 應用程式所做的事並不私密：所有分享此 Torrent 的人都能看見您的 IP 位址，而且應用程式可能會留下記錄。
 prompts-app-always = 總是允許 { $site } 開啟 { $scheme }: 鏈結
 prompts-app-open = 開啟
-prompts-app-tor = 不會從 Tor 分頁開啟指向其他應用程式的鏈結：該應用程式會不經由 Tor 直接連線。
-prompts-translate-tor = 目前無法在 Tor 分頁中翻譯此頁面：其語言檔案會繞過 Tor 下載。在一般分頁中翻譯一次該語言的頁面後，這裡也能翻譯。
+prompts-magnet-no-app-title = 這裡沒有可開啟 magnet 鏈結的應用程式
+prompts-magnet-no-app-text = 這類鏈結用於下載 Torrent，而 { -brand-name } 不下載 Torrent。若此電腦已安裝 Torrent 程式，鏈結會在該程式中開啟。
+prompts-tor-gone-title = { -brand-name } 不再包含 Tor
+prompts-tor-gone-text = 隱私分頁並不相同：您在其中造訪的網站看得到您的 IP 位址，您的網路服務供應商也看得到是哪些網站。
 
 prompts-drm-title = { $site } 想要播放受保護的內容
 prompts-drm-title-unknown = 此網站想要播放受保護的內容
@@ -113,8 +116,6 @@ prompts-external-link-sandbox = 在沙盒中
 prompts-external-link-sandbox-hint = 未登入，關閉即清除
 prompts-external-link-private = 在隱私分頁中
 prompts-external-link-private-hint = 未登入，不留下任何記錄
-prompts-external-link-tor = 在 Tor 隱私分頁中
-prompts-external-link-tor-hint = 並經由 Tor
 prompts-external-link-always = 總是這樣開啟來自其他應用程式的連結
 
 prompts-tab-group-new-title = 新增分頁群組
@@ -155,12 +156,6 @@ prompts-clear-site-text = 您將登出 { $site }，它儲存在此電腦上的�
 prompts-clear-site-button = 清除
 
 prompts-new-tab-title = 新分頁
-
-prompts-tor-starting = 正在啟動 Tor
-prompts-tor-missing = 此版本的 { -brand-name } 未包含 Tor
-prompts-tor-stopped = Tor 已停止（{ $code }）
-prompts-tor-proxy-script = 正在使用 Proxy 設定指令碼時（在 Windows Proxy 設定中，或自動偵測到的），Tor 分頁無法連線：指令碼會看到它們的位址，並在 Tor 之外解析。
-prompts-tor-not-confined = 無法以比瀏覽器更少的權限啟動 Tor，而沒有這一點它從不執行。
 
 prompts-picker-title = 封鎖元素
 prompts-picker-broader = 擴大

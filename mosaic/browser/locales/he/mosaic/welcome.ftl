@@ -27,10 +27,10 @@ welcome-intro-about = דפדפן שנבנה לריבוי משימות כבד, ו
 welcome-intro-splits = דפים זה לצד זה, לכל חלונית לשוניות משלה
 welcome-intro-tabs = קבוצות לשוניות, סביבות עבודה ופרופילים ללשוניות שלך
 welcome-intro-find = חיפוש בכל הלשוניות הפתוחות בבת אחת, והצצה בקישור
-welcome-intro-private = ארגזי חול, לשוניות פרטיות ו־Tor, לכל לשונית בנפרד
+welcome-intro-private = ארגזי חול ולשוניות פרטיות, לכל לשונית בנפרד
 welcome-intro-shields = פרסומות, רכיבי מעקב ואתרים מסוכנים נחסמים
 welcome-intro-vault = ססמאות בכספת מוצפנת משלהן
-welcome-intro-rest = סרגל צד, טורנטים, וכל פקודה במרחק כמה מקשים
+welcome-intro-rest = סרגל צד, וכל פקודה במרחק כמה מקשים
 
 welcome-import-title = העברת הנתונים שלך לכאן
 welcome-import-lead = הסימניות, ההיסטוריה והססמאות שלך מדפדפן אחר במחשב זה. הססמאות נכנסות לכספת שלך, מוצפנות.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = ארגזי חול ולשוניות פרטיות
 welcome-sandboxes-lead = ללשונית ארגז חול יש התחברויות משלה: שני חשבונות באותו אתר, זה לצד זה. שום דבר ממה שהיא עושה לא נכנס להיסטוריה, וכל מה שהיא שומרת נמחק כשהלשונית האחרונה שלה נסגרת.
 welcome-sandboxes-tab = לחיצה ימנית על לשונית: העברתה לארגז חול, או פתיחת עותק בארגז חול לצדה
 welcome-sandboxes-window = חלון פרטי
-welcome-sandboxes-tor = לשוניות פרטיות עם Tor: כל בקשה עוברת דרך Tor, גם לאתרי onion
 welcome-sandboxes-keep = שמירת ארגז חול בשם: ההתחברויות שבו נשמרות עד למחיקתו, ו„העברת לשונית זו לארגז חול” מציעה אותו באותו אתר
 welcome-sandboxes-always = אתר יכול להיפתח תמיד בארגז חול: מתפריט האתר
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = הורדות, סימניות והסרגל שלהן, הר
 welcome-everyday-downloads = הורדות
 welcome-everyday-bookmark = הוספת דף זה לסימניות
 welcome-everyday-extensions = הרחבות: אפשר לבחור אילו מהן יפעלו בלשוניות פרטיות
-welcome-everyday-torrents = טורנטים בין ההורדות שלך: לחיצה על קישור מגנט, או פתיחת קובץ { "\u200E" }.torrent
 welcome-everyday-translate = תרגום דף, או קריאתו בלי הסחות, משורת הכתובת
 welcome-everyday-spell = בדיקת איות בזמן ההקלדה, בשפות שבחרת
 
@@ -130,7 +128,7 @@ welcome-sound-video = לחיצה ימנית על סרטון: תמונה בתוך
 
 welcome-menus-title = במרחק לחיצה ימנית
 welcome-menus-lead = יש בהם יותר ממה שנראה: לחיצה ימנית כמעט על כל דבר מציגה מה אפשר לעשות איתו.
-welcome-menus-new-tab = לשונית פרטית, לשונית עם Tor, או ארגז חול
+welcome-menus-new-tab = לשונית פרטית, או ארגז חול
 welcome-menus-strip = לשוניות וחלונות חדשים, ופקודות החלון עצמו
 welcome-menus-address = הדבקה ומעבר, בפעולה אחת
 welcome-menus-tab = לשונית: הצמדה, קיבוץ, ארגז חול או מנוחה

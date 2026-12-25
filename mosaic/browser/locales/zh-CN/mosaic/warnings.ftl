@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows 需要收回它占用的内存。
 warnings-crashed-launch-failed = 无法启动它的进程。
 warnings-crashed-integrity-failure = 它的进程未通过自身代码的完整性校验。
 warnings-crashed-other = 显示此页面时出错。
-
-warnings-onion-title = 这是一个洋葱网站
-warnings-onion-why = 洋葱网站只能通过 Tor 访问。请在 Tor 隐私标签页中打开它，这种标签页会经由 Tor 连接。
-warnings-onion-open = 在 Tor 隐私标签页中打开

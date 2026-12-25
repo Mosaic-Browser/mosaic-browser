@@ -31,9 +31,8 @@ extensions-place-address = पता पट्टी
 extensions-place-list = एक्सटेंशन सूची
 extensions-runs = यह कहाँ चलता है
 extensions-runs-private = निजी टैब
-extensions-runs-tor = Tor टैब
 extensions-runs-sandbox = सैंडबॉक्स टैब
-extensions-runs-never = निजी या Tor टैब में कभी नहीं: इसके निर्माता ने ऐसा तय किया है।
+extensions-runs-never = निजी टैब में कभी नहीं: इसके निर्माता ने ऐसा तय किया है।
 extensions-runs-always = निजी टैब में हमेशा: यह ऐसे ही सेट है। यह जहाँ चलता है, वहाँ आप जो करते हैं उसे देख और बदल सकता है।
 extensions-runs-about = निजी टैब में निजी विंडो भी शामिल हैं। यह जहाँ चलता है, वहाँ आप जो करते हैं उसे देख और बदल सकता है।
 extensions-restricted = प्रतिबंधित साइटों पर चलाएँ
@@ -89,18 +88,15 @@ extensions-menu-manage = एक्सटेंशन प्रबंधित �
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: Tor टैब में अनुमति नहीं
         [private] { $name }: निजी टैब में अनुमति नहीं
        *[sandbox] { $name }: सैंडबॉक्स टैब में अनुमति नहीं
     }
 extensions-kind-private = निजी टैब
-extensions-kind-tor = Tor टैब
 extensions-kind-sandbox = सैंडबॉक्स टैब
 
 extensions-menu-pin-toolbar = टूलबार पर पिन करें
 extensions-menu-pin-address = पता पट्टी के अंदर पिन करें
 extensions-allow-private = निजी टैब में अनुमति दें
-extensions-allow-tor = Tor टैब में अनुमति दें
 extensions-allow-sandbox = सैंडबॉक्स टैब में अनुमति दें
 extensions-menu-manage-one = एक्सटेंशन प्रबंधित करें
 extensions-menu-remove = एक्सटेंशन हटाएँ

@@ -31,9 +31,8 @@ extensions-place-address = Adresbalk
 extensions-place-list = Extensielijst
 extensions-runs = Waar de extensie werkt
 extensions-runs-private = Privétabbladen
-extensions-runs-tor = Tor-tabbladen
 extensions-runs-sandbox = Sandboxtabbladen
-extensions-runs-never = Nooit in privé- of Tor-tabbladen: de maker wil dat zo.
+extensions-runs-never = Nooit in privétabbladen: de maker wil dat zo.
 extensions-runs-always = Altijd in privétabbladen: zo is de extensie ingesteld. Ze kan zien en wijzigen wat u doet waar ze werkt.
 extensions-runs-about = Privétabbladen omvatten ook privévensters. De extensie kan zien en wijzigen wat u doet waar ze werkt.
 extensions-restricted = Uitvoeren op beperkte websites
@@ -89,18 +88,15 @@ extensions-menu-manage = Extensies beheren
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: niet toegestaan in Tor-tabbladen
         [private] { $name }: niet toegestaan in privétabbladen
        *[sandbox] { $name }: niet toegestaan in sandboxtabbladen
     }
 extensions-kind-private = privétabbladen
-extensions-kind-tor = Tor-tabbladen
 extensions-kind-sandbox = sandboxtabbladen
 
 extensions-menu-pin-toolbar = Vastmaken aan werkbalk
 extensions-menu-pin-address = Vastmaken in adresbalk
 extensions-allow-private = Toestaan in privétabbladen
-extensions-allow-tor = Toestaan in Tor-tabbladen
 extensions-allow-sandbox = Toestaan in sandboxtabbladen
 extensions-menu-manage-one = Extensie beheren
 extensions-menu-remove = Extensie verwijderen

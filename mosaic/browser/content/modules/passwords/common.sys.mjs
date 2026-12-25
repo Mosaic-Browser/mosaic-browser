@@ -61,7 +61,7 @@ export function loginOriginOf(browsingContext) {
 
 /**
  * Whether `browsingContext` is private: a Firefox private window's, or a
- * private sandbox's (a private tab's, or one with Tor's).
+ * private sandbox's (a private tab's).
  *
  * @param {CanonicalBrowsingContext|null} browsingContext
  * @returns {boolean}

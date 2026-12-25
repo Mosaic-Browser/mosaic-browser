@@ -31,9 +31,8 @@ extensions-place-address = Adressleiste
 extensions-place-list = Erweiterungsliste
 extensions-runs = Wo sie läuft
 extensions-runs-private = Private Tabs
-extensions-runs-tor = Tor-Tabs
 extensions-runs-sandbox = Sandbox-Tabs
-extensions-runs-never = Nie in privaten oder Tor-Tabs: So hat es ihr Entwickler festgelegt.
+extensions-runs-never = Nie in privaten Tabs: So hat es ihr Entwickler festgelegt.
 extensions-runs-always = Immer in privaten Tabs: So ist sie eingestellt. Die Erweiterung kann sehen und ändern, was Sie dort tun, wo sie läuft.
 extensions-runs-about = Private Tabs schließen private Fenster ein. Die Erweiterung kann sehen und ändern, was Sie dort tun, wo sie läuft.
 extensions-restricted = Auf eingeschränkten Websites ausführen
@@ -89,18 +88,15 @@ extensions-menu-manage = Erweiterungen verwalten
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: in Tor-Tabs nicht erlaubt
         [private] { $name }: in privaten Tabs nicht erlaubt
        *[sandbox] { $name }: in Sandbox-Tabs nicht erlaubt
     }
 extensions-kind-private = privaten Tabs
-extensions-kind-tor = Tor-Tabs
 extensions-kind-sandbox = Sandbox-Tabs
 
 extensions-menu-pin-toolbar = An Symbolleiste anheften
 extensions-menu-pin-address = In Adressleiste anheften
 extensions-allow-private = In privaten Tabs erlauben
-extensions-allow-tor = In Tor-Tabs erlauben
 extensions-allow-sandbox = In Sandbox-Tabs erlauben
 extensions-menu-manage-one = Erweiterung verwalten
 extensions-menu-remove = Erweiterung entfernen

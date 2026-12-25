@@ -27,10 +27,10 @@ welcome-intro-about = Ein Browser für intensives Multitasking und für Sicherhe
 welcome-intro-splits = Seiten nebeneinander, jeder Bereich mit eigenen Tabs
 welcome-intro-tabs = Tab-Gruppen, Arbeitsbereiche und Profile für Ihre Tabs
 welcome-intro-find = Suche in allen offenen Tabs zugleich und Link-Vorschau
-welcome-intro-private = Sandboxes, private Tabs und Tor, Tab für Tab
+welcome-intro-private = Sandboxes und private Tabs, Tab für Tab
 welcome-intro-shields = Werbung, Tracker und gefährliche Websites blockiert
 welcome-intro-vault = Passwörter in einem eigenen, verschlüsselten Tresor
-welcome-intro-rest = Sidebar, Torrents und jeder Befehl nur wenige Tasten entfernt
+welcome-intro-rest = Eine Sidebar und jeder Befehl nur wenige Tasten entfernt
 
 welcome-import-title = Bringen Sie Ihre Daten mit
 welcome-import-lead = Ihre Lesezeichen, Chronik und Passwörter aus einem anderen Browser auf diesem Computer. Passwörter kommen verschlüsselt in Ihren Tresor.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Sandboxes und private Tabs
 welcome-sandboxes-lead = Ein Sandbox-Tab hat eigene Anmeldungen: zwei Konten auf einer Website, nebeneinander. Nichts davon landet in der Chronik, und alles, was er speichert, wird gelöscht, sobald sein letzter Tab geschlossen ist.
 welcome-sandboxes-tab = Rechtsklick auf einen Tab: in eine Sandbox verschieben oder eine Kopie in einer Sandbox daneben öffnen
 welcome-sandboxes-window = Ein privates Fenster
-welcome-sandboxes-tor = Private Tabs mit Tor: jede Anfrage über Tor, auch Onion-Websites
 welcome-sandboxes-keep = Sandbox unter einem Namen behalten: Anmeldungen bleiben bis zum Löschen, und „Diesen Tab in eine Sandbox verschieben“ bietet sie auf der Website an
 welcome-sandboxes-always = Website immer in einer Sandbox öffnen: im Website-Menü
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Downloads, Lesezeichen und ihre Leiste, Erweiterungen: a
 welcome-everyday-downloads = Downloads
 welcome-everyday-bookmark = Lesezeichen für diese Seite
 welcome-everyday-extensions = Erweiterungen: Sie wählen, welche in privaten Tabs laufen
-welcome-everyday-torrents = Torrents bei Ihren Downloads: Magnet-Link anklicken oder .torrent-Datei öffnen
 welcome-everyday-translate = Eine Seite übersetzen oder ohne Ablenkung lesen, über die Adressleiste
 welcome-everyday-spell = Rechtschreibprüfung beim Tippen, in den Sprachen Ihrer Wahl
 
@@ -130,7 +128,7 @@ welcome-sound-video = Rechtsklick auf ein Video: Bild-im-Bild oder Vollbild nur 
 
 welcome-menus-title = Nur einen Rechtsklick entfernt
 welcome-menus-lead = Mehr, als man sieht: Klicken Sie mit der rechten Maustaste auf fast alles, um zu sehen, was es kann.
-welcome-menus-new-tab = Ein privater Tab, einer mit Tor oder eine Sandbox
+welcome-menus-new-tab = Ein privater Tab oder eine Sandbox
 welcome-menus-strip = Neue Tabs und Fenster, und das Fenstermenü
 welcome-menus-address = Einfügen und aufrufen in einem Schritt
 welcome-menus-tab = Ein Tab: anheften, gruppieren, Sandbox oder ruhen lassen

@@ -7,8 +7,8 @@
  *
  * first-steps is first, and its first check (the window coming up) always
  * runs, even with --only or --feature. Within a file, a check can go on from
- * the ones before it (first-steps, passwords, extensions, torrents and
- * site-questions do: see their files); files don't build on one another.
+ * the ones before it (first-steps, passwords, extensions and site-questions
+ * do: see their files); files don't build on one another.
  */
 const FEATURES = [
   'first-steps', // the run's opening: a page, a split, a tab closed and reopened
@@ -35,9 +35,7 @@ const FEATURES = [
   'sessions', // recently closed, saved sessions and splits
   'workspaces',
   'sidebar',
-  'tor',
   'external-links', // links from other apps: where they open
-  'torrents',
   'hardening', // the browser's own code kept safe
   'our-pages', // error and warning pages, the decoder, the name
   'settings',

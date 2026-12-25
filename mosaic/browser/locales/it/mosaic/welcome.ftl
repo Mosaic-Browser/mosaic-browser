@@ -27,10 +27,10 @@ welcome-intro-about = Un browser pensato per il multitasking intenso, e per la s
 welcome-intro-splits = Pagine fianco a fianco, ogni riquadro con le sue schede
 welcome-intro-tabs = Gruppi di schede, aree di lavoro e profili per le tue schede
 welcome-intro-find = Ricerca in tutte le schede aperte, e link in anteprima
-welcome-intro-private = Sandbox, schede anonime e Tor, una scheda alla volta
+welcome-intro-private = Sandbox e schede anonime, una scheda alla volta
 welcome-intro-shields = Pubblicità, traccianti e siti pericolosi bloccati
 welcome-intro-vault = Password in una cassaforte crittografata tutta loro
-welcome-intro-rest = Una barra laterale, i torrent e ogni comando a pochi tasti
+welcome-intro-rest = Una barra laterale e ogni comando a pochi tasti
 
 welcome-import-title = Porta qui i tuoi dati
 welcome-import-lead = Segnalibri, cronologia e password da un altro browser su questo computer. Le password finiscono nella tua cassaforte, crittografate.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Sandbox e schede anonime
 welcome-sandboxes-lead = Una scheda sandbox ha accessi tutti suoi: due account sullo stesso sito, fianco a fianco. Niente di ciò che fa finisce nella cronologia e tutto ciò che conserva viene cancellato quando si chiude la sua ultima scheda.
 welcome-sandboxes-tab = Fai clic destro su una scheda: mettila in sandbox o aprine accanto una copia in sandbox
 welcome-sandboxes-window = Una finestra anonima
-welcome-sandboxes-tor = Schede anonime con Tor: ogni richiesta passa da Tor, anche verso i siti onion
 welcome-sandboxes-keep = Una sandbox permanente, con un nome: gli accessi restano finché non la elimini, e “Metti questa scheda in sandbox” la propone su quel sito
 welcome-sandboxes-always = Un sito può aprirsi sempre in una sandbox: dal menu del sito
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Download, segnalibri e la loro barra, estensioni: è tut
 welcome-everyday-downloads = Download
 welcome-everyday-bookmark = Aggiungi ai segnalibri
 welcome-everyday-extensions = Estensioni: scegli quali funzionano nelle schede anonime
-welcome-everyday-torrents = Torrent tra i tuoi download: fai clic su un link magnet, o apri un file .torrent
 welcome-everyday-translate = Traduci una pagina, o leggila senza distrazioni, dalla barra degli indirizzi
 welcome-everyday-spell = Controllo ortografico mentre scrivi, nelle lingue che scegli
 
@@ -130,7 +128,7 @@ welcome-sound-video = Fai clic destro su un video per il Picture-in-picture, o p
 
 welcome-menus-title = A portata di clic destro
 welcome-menus-lead = Più di quanto mostrano: fai clic destro su quasi tutto per vedere cosa può fare.
-welcome-menus-new-tab = Una scheda anonima, una con Tor o una sandbox
+welcome-menus-new-tab = Una scheda anonima o una sandbox
 welcome-menus-strip = Nuove schede e finestre, e i comandi della finestra
 welcome-menus-address = Incolla e vai, in un solo passo
 welcome-menus-tab = Una scheda: fissala, raggruppala, in sandbox o a riposo

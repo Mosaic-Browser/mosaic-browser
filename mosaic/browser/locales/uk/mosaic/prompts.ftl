@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Натисніть { $key
 prompts-app-title = Відкрити в іншій програмі?
 prompts-app-text = { $site } хоче відкрити посилання { $scheme }: у програмі на цьому комп’ютері.
 prompts-app-text-unknown = Цей сайт хоче відкрити посилання { $scheme }: у програмі на цьому комп’ютері.
+prompts-app-magnet-private = Те, що робить програма, не приватне: усі, хто ділиться торрентом, бачать вашу IP-адресу, а програма може зберегти запис про нього.
 prompts-app-always = Завжди дозволяти { $site } відкривати посилання { $scheme }:
 prompts-app-open = Відкрити
-prompts-app-tor = Посилання на інші програми не відкриваються з вкладок з Tor: програма під’єдналася б без Tor.
-prompts-translate-tor = Цю сторінку поки не можна перекласти у вкладці Tor: її мовні файли завантажилися б без Tor. Перекладіть один раз сторінку цією мовою у звичайній вкладці, і тут теж запрацює.
+prompts-magnet-no-app-title = Тут немає програми для посилань magnet
+prompts-magnet-no-app-text = Вони потрібні для завантаження торрентів, а { -brand-name } цього не робить. Якщо на цьому комп’ютері встановлено торрент-програму, посилання відкриється в ній.
+prompts-tor-gone-title = У { -brand-name } більше немає Tor
+prompts-tor-gone-text = Приватна вкладка — не те саме: сайти, які ви в ній відвідуєте, бачать вашу IP-адресу, а ваш інтернет-провайдер бачить, які це сайти.
 
 prompts-drm-title = { $site } хоче відтворити захищений вміст
 prompts-drm-title-unknown = Цей сайт хоче відтворити захищений вміст
@@ -125,8 +128,6 @@ prompts-external-link-sandbox = У пісочниці
 prompts-external-link-sandbox-hint = Без входу, зникає після закриття
 prompts-external-link-private = У приватній вкладці
 prompts-external-link-private-hint = Без входу, нічого не зберігається
-prompts-external-link-tor = У приватній вкладці з Tor
-prompts-external-link-tor-hint = І через Tor
 prompts-external-link-always = Завжди відкривати посилання з інших програм так
 prompts-tab-group-new-title = Нова група вкладок
 prompts-tab-group-edit-title = Група вкладок
@@ -172,12 +173,6 @@ prompts-clear-site-text = Ви вийдете з облікового запис
 prompts-clear-site-button = Очистити
 
 prompts-new-tab-title = Нова вкладка
-
-prompts-tor-starting = Запуск Tor
-prompts-tor-missing = Tor не входить до цієї збірки { -brand-name }
-prompts-tor-stopped = Tor зупинився ({ $code })
-prompts-tor-proxy-script = Вкладки Tor не можуть під’єднатися, поки використовується сценарій налаштування проксі (у налаштуваннях проксі Windows або знайдений автоматично): він бачив би їхні адреси й шукав би їх поза Tor.
-prompts-tor-not-confined = Tor не вдалося запустити з меншим доступом, ніж у браузера, а без цього він не запускається.
 
 prompts-picker-title = Блокування елемента
 prompts-picker-broader = Ширше

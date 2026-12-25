@@ -65,10 +65,6 @@ sidebar-history-remove = Odebrat z historie
 sidebar-history-more = Zobrazit další
 
 sidebar-downloads-empty = Zde se zobrazí soubory, které stáhnete.
-sidebar-download-pause = Pozastavit
-sidebar-download-choose = Vybrat soubory
-sidebar-download-resume = Pokračovat
-sidebar-download-stop-seeding = Zastavit seedování
 sidebar-download-cancel = Zrušit
 sidebar-download-show = Zobrazit ve složce
 sidebar-download-remove = Odebrat ze seznamu
@@ -137,7 +133,7 @@ sidebar-menu-to-toolbar = Přesunout na lištu nástrojů
 
 sidebar-pin-dialog-title = Připnout stránku do postranní lišty
 sidebar-pin-dialog-text = Zůstane tak, jak jste ji nechali, i když se zobrazuje jiná.
-sidebar-pin-dialog-not-private = Weby v postranní liště nejdou přes Tor a nejsou anonymní: používají vaše běžná přihlášení.
+sidebar-pin-dialog-not-private = Weby v postranní liště nejsou anonymní: používají vaše běžná přihlášení.
 sidebar-pin-dialog-address = Adresa
 sidebar-pin-dialog-pin = Připnout
 sidebar-rename-dialog-title = Přejmenovat

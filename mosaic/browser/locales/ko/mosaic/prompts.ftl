@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. 응답하려면 { $keys }
 prompts-app-title = 다른 앱에서 여시겠습니까?
 prompts-app-text = { $site }에서 { $scheme }: 링크를 이 컴퓨터의 앱으로 열려고 합니다.
 prompts-app-text-unknown = 이 사이트에서 { $scheme }: 링크를 이 컴퓨터의 앱으로 열려고 합니다.
+prompts-app-magnet-private = 앱에서 하는 일은 비공개가 아닙니다. 토렌트를 공유하는 모든 사람이 IP 주소를 볼 수 있으며, 앱에 기록이 남을 수 있습니다.
 prompts-app-always = { $site }에서 { $scheme }: 링크를 항상 열도록 허용
 prompts-app-open = 열기
-prompts-app-tor = Tor 탭에서는 다른 앱으로 연결되는 링크가 열리지 않습니다. 앱이 Tor를 거치지 않고 연결하기 때문입니다.
-prompts-translate-tor = 이 페이지는 아직 Tor 탭에서 번역할 수 없습니다: 언어 파일이 Tor를 거치지 않고 다운로드되기 때문입니다. 일반 탭에서 이 언어의 페이지를 한 번 번역하면 여기서도 번역됩니다.
+prompts-magnet-no-app-title = magnet 링크를 여는 앱이 없습니다
+prompts-magnet-no-app-text = 토렌트를 다운로드하는 링크이며, { -brand-name }은(는) 토렌트를 다운로드하지 않습니다. 이 컴퓨터에 토렌트 프로그램을 설치하면 링크가 그 프로그램에서 열립니다.
+prompts-tor-gone-title = { -brand-name }에는 더 이상 Tor가 없습니다
+prompts-tor-gone-text = 사생활 보호 탭은 Tor와 다릅니다. 방문하는 사이트가 IP 주소를 볼 수 있고, 인터넷 서비스 제공업체는 어떤 사이트인지 볼 수 있습니다.
 
 prompts-drm-title = { $site }에서 보호된 콘텐츠를 재생하려고 합니다
 prompts-drm-title-unknown = 이 사이트에서 보호된 콘텐츠를 재생하려고 합니다
@@ -113,8 +116,6 @@ prompts-external-link-sandbox = 샌드박스에서
 prompts-external-link-sandbox-hint = 로그아웃 상태, 닫으면 사라짐
 prompts-external-link-private = 사생활 보호 탭에서
 prompts-external-link-private-hint = 로그아웃 상태, 아무것도 남지 않음
-prompts-external-link-tor = Tor 사생활 보호 탭에서
-prompts-external-link-tor-hint = Tor를 거쳐서
 prompts-external-link-always = 다른 앱의 링크를 항상 이렇게 열기
 
 prompts-tab-group-new-title = 새 탭 그룹
@@ -155,12 +156,6 @@ prompts-clear-site-text = { $site }에서 로그아웃되고, 이 사이트가 �
 prompts-clear-site-button = 삭제
 
 prompts-new-tab-title = 새 탭
-
-prompts-tor-starting = Tor 시작 중
-prompts-tor-missing = 이 { -brand-name } 빌드에는 Tor가 포함되어 있지 않습니다
-prompts-tor-stopped = Tor 중지됨 ({ $code })
-prompts-tor-proxy-script = 프록시 설정 스크립트를 사용하는 동안(Windows 프록시 설정 또는 자동 검색) Tor 탭은 연결할 수 없습니다: 스크립트가 주소를 보고 Tor 밖에서 조회하기 때문입니다.
-prompts-tor-not-confined = Tor를 브라우저보다 적은 권한으로 시작할 수 없었으며, 그렇지 않으면 실행하지 않습니다.
 
 prompts-picker-title = 요소 차단
 prompts-picker-broader = 더 넓게

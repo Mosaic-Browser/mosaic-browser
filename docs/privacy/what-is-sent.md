@@ -52,15 +52,13 @@ A browser connects to the sites you open. This page is about everything else: wh
 
 | Connects to | When | What's sent | Turn it off |
 |---|---|---|---|
-| **Your search engine** | As you type in the address bar, for search suggestions | What you've typed so far. Never in a private or Tor tab. | Settings > General > **Search suggestions** |
+| **Your search engine** | As you type in the address bar, for search suggestions | What you've typed so far. Never in a private tab. | Settings > General > **Search suggestions** |
 | **The sites on your new tab page** | To fetch each shortcut's large icon | A request to the site itself, without your cookies | Remove the shortcut |
-| **A site's artwork address** | For the [media controls](/tabs/sound-and-media), while a tab plays | A request without your cookies; kept only in memory. Never for a Tor tab. | Settings > General > Media controls: **Off** |
+| **A site's artwork address** | For the [media controls](/tabs/sound-and-media), while a tab plays | A request without your cookies; kept only in memory. | Settings > General > Media controls: **Off** |
 | **Mozilla** | Translating a page: the language's files are downloaded once. The translating itself happens on your computer. | A request for the language files | Don't translate |
 | **addons.mozilla.org** | Adding a spell-check dictionary, or installing an extension | A request for it | |
 | **A DNS provider** | Pressing **Ping** or **DNSSEC** beside it in Settings | A test look-up | Don't press it |
 | **GitHub** | Scrolling to **What's new in each version** in Settings > About | An anonymous request for the release notes | |
-| **The Tor network** | While a [Tor tab](/privacy/tor) is open | Everything that tab does | Don't open Tor tabs |
-| **Torrent trackers and peers** | While a [torrent](/browsing/torrents) downloads or seeds | Your IP address, as with any torrent program | Stop the torrent |
 | **Google (Widevine) and Cisco (OpenH264)** | Only after you allow protected content | A download of the component | Settings > Privacy and security > **Play protected content (DRM)** |
 | **A background picture's address** | Once, when you set your new tab page's picture from a link | A request for the picture, with nothing of yours. The picture is kept after. | Use a file, or none |
 
@@ -70,7 +68,7 @@ Beyond what you type into them:
 
 | | What a site learns |
 |---|---|
-| **Your IP address** | Always, unless you use a [Tor tab](/privacy/tor) or a VPN |
+| **Your IP address** | Always, unless you use a VPN |
 | **Your browser** | Firefox on Windows. Mosaic Browser doesn't announce itself. |
 | **Where you came from** | No more than the site's name, even when you follow a link. With **Hide Referer from third parties**, embedded sites aren't told which page you're on. |
 | **What you searched for** | Not told to the site you open from a search, with **Hide search queries** on |

@@ -164,23 +164,25 @@ export function readTree(raw) {
  * @param {number} zones how many the layout has
  * @param {SessionPane[]} [old=[]]
  * @returns {SessionPane[]|null} null if
- *   it isn't one pane for each zone; a tab: { url, title, sandbox, private, tor }
+ *   it isn't one pane for each zone; a tab: { url, title, sandbox, private }
  */
 export function readPanes(raw, zones, old = []) {
   if (!Array.isArray(raw) || raw.length !== zones) return null;
   return raw.map((pane, zone) => {
     const tabs = (Array.isArray(pane?.tabs) ? pane.tabs : []).slice(0, MAX_TABS_PER_PANE).map((/** @type {*} */ t) => {
       const sandbox = sandboxOf(t?.sandbox);
-      const tor = Boolean(sandbox && t?.tor === true);
+      // (`tor`: a private tab with Tor's, saved by a version that had it. Its
+      // page isn't opened any other way, nor its icon fetched, which would
+      // show the site who's there: an empty private tab in its place.)
+      const lost = t?.tor === true;
       return {
-        url: t?.url ? webUrl(t.url) : "",
-        title: text(t?.title, 200),
+        url: t?.url && !lost ? webUrl(t.url) : "",
+        title: lost ? "" : text(t?.title, 200),
         sandbox,
-        private: Boolean(sandbox && (t?.private === true || tor)),
-        tor,
+        private: Boolean(sandbox && (t?.private === true || lost)),
       };
     });
-    if (!tabs.length) tabs.push({ url: "", title: "", sandbox: 0, private: false, tor: false });
+    if (!tabs.length) tabs.push({ url: "", title: "", sandbox: 0, private: false });
     const active = Math.max(0, Math.min(tabs.length - 1, Number.parseInt(pane?.active, 10) || 0));
     const sticky = typeof pane?.sticky === "boolean" ? pane.sticky : Boolean(old[zone]?.sticky);
     return { tabs, active, sticky };
@@ -200,9 +202,6 @@ const sandboxOf = (raw) => {
 
 /**
  * The pages a saved split's panes show (the page shows each one's icon).
- * A saved split's addresses whose sites' icons are fetched: not a private
- * tab with Tor's (fetched from here, not through Tor, it would ask that
- * site for its icon from the user's own address, every new tab page).
  *
  * @param {SavedSplit} split a saved split, as `splits` reads it
  * @returns {string[]} not a new tab page's (it has no address)
@@ -210,7 +209,7 @@ const sandboxOf = (raw) => {
 const shownUrls = (split) =>
   split.panes
     .map((p) => p.tabs[p.active] ?? p.tabs[0])
-    .filter((tab) => tab?.url && !tab.tor)
+    .filter((tab) => tab?.url)
     .map((tab) => tab.url);
 
 /**

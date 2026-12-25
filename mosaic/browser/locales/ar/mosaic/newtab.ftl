@@ -14,27 +14,6 @@ newtab-private-title = لسان خاص
 newtab-private-history = لا تُحفظ الصفحات التي تزورها هنا في تأريخك، ولا يُتذكَّر ما تكتبه في نماذجها.
 newtab-private-apart = تُحفظ بيانات الولوج والكعكات وما تحتفظ به المواقع بمعزل عن ألسنتك الأخرى، وتُمحى بعد إغلاق آخر لسان يستخدمها.
 newtab-private-seen = لا يزال بإمكان مزوّد خدمة الإنترنت، وجهة عملك أو مدرستك، والمواقع التي تزورها رؤية ما تفعله. أما التنزيلات والعلامات التي تنشئها فتُحفظ.
-newtab-private-use-tor = استخدم Tor في هذا اللسان
-
-newtab-tor-title = لسان خاص مع Tor
-newtab-tor-address = ترى المواقع التي تزورها عنوانًا من شبكة Tor لا عنوانك؛ ويرى مزوّد خدمة الإنترنت أنك تستخدم Tor، لا المواقع التي تزورها.
-newtab-tor-private = كما في أي لسان خاص، لا يُحفظ شيء في تأريخك، وتُحفظ بيانات الولوج بمعزل عن ألسنتك الأخرى وتُمحى بعد إغلاقه.
-newtab-tor-wait = تنتظر الصفحات حتى يتصل Tor، ولا يطلب شريط العناوين هنا اقتراحات من أي محرك بحث.
-newtab-tor-not-tor-browser = ليس هذا Tor Browser: لا يزال بإمكان المواقع تمييز هذا المتصفح عن غيره. لأقوى إخفاء للهوية، استخدم Tor Browser.
-
-newtab-tor-ready = متصل عبر Tor
-newtab-tor-failed = تعذّر الاتصال بشبكة Tor
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = تأكّد من أنك متصل بالإنترنت، ثم أعِد المحاولة. بعض الشبكات تحجب Tor.
-newtab-tor-off = لا يعمل Tor حاليًا
-newtab-tor-connecting = يجري الاتصال بشبكة Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = يجري الوصول إلى شبكة Tor…
-newtab-tor-phase-directory = يجري جلب قائمة مُرحِّلات Tor…
-newtab-tor-phase-circuit = يجري بناء مسار عبر Tor…
-newtab-tor-retry = أعِد المحاولة
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = التفاصيل
 
 newtab-shortcut-edit = حرّر { $name }
 newtab-shortcut-remove = أزِل { $name }
@@ -72,7 +51,6 @@ newtab-split-count-kinds =
     } · { $kinds }
 newtab-split-sandboxed = { $count } معزولة
 newtab-split-private = { $count } خاصة
-newtab-split-tor = { $count } مع Tor
 newtab-split-label = { $name }، { $summary }
 newtab-split-label-sandboxed = { $name }، { $summary }، تُفتح الصفحات المعزولة دون ولوج
 newtab-split-sandboxed-tip = تُفتح الصفحات المعزولة في بيئات معزولة جديدة، دون ولوج
@@ -85,7 +63,6 @@ newtab-split-pinned = الشريط مثبّت
 newtab-split-add-page = أضِف صفحة
 newtab-split-remove-page = أزِل الصفحة
 newtab-split-page-sandboxed = { $sandbox }: تُفتح دون ولوج
-newtab-split-page-sandboxed-tor = { $sandbox }: تُفتح دون ولوج، عبر Tor
 newtab-dialog-delete = احذف
 
 newtab-split-name-two = { $first } + { $second }

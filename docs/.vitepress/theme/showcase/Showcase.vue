@@ -112,17 +112,15 @@ onBeforeUnmount(() => observer?.disconnect())
         <p class="kicker">Sandboxes and private tabs</p>
         <h2>Two accounts, side by side</h2>
         <p>
-          A sandboxed tab has sign-ins of its own, so one site can be open twice, as two people. It's wiped when its last tab closes, or kept, with a name, for next time. Private tabs sit right beside normal ones, and a private tab with Tor sends everything through Tor, which comes with the browser.
+          A sandboxed tab has sign-ins of its own, so one site can be open twice, as two people. It's wiped when its last tab closes, or kept, with a name, for next time. Private tabs sit right beside normal ones, and keep nothing once they close.
         </p>
         <ul class="f-marks">
           <li><i class="m sandbox">1</i>Sandbox</li>
           <li><i class="m private" />Private</li>
-          <li><i class="m tor" />Private with Tor</li>
         </ul>
         <div class="f-links">
           <a :href="withBase('/privacy/sandboxes')">Sandboxes</a>
           <a :href="withBase('/privacy/private-tabs')">Private tabs</a>
-          <a :href="withBase('/privacy/tor')">Tor</a>
         </div>
       </div>
       <div class="f-stage"><SandboxScene /></div>
@@ -542,7 +540,6 @@ h1 {
 }
 .m.sandbox { background: #f2b31b; }
 .m.private { background: #f0525f; }
-.m.tor { background: #a77bf3; }
 .f-stage.narrow {
   max-width: 600px;
   justify-self: center;

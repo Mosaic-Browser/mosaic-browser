@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Sluiten
 shell-window-private = Privévenster
 shell-window-private-tip = Privévenster: de nieuwe tabbladen delen één privésandbox, die wordt gewist zodra ze sluiten
-shell-window-tor = Privévenster met Tor
-shell-window-tor-tip = Privévenster met Tor: de nieuwe tabbladen delen één privésandbox die via Tor gaat en wordt gewist zodra ze sluiten
 shell-window-sandbox = Sandboxvenster
 shell-window-sandbox-tip = Sandboxvenster: elk nieuw tabblad krijgt een eigen sandbox
 shell-workspace-label = Werkruimte: { $name }, een van de { $count }
@@ -106,7 +104,6 @@ shell-tab-close-tab = Tabblad sluiten
 shell-tab-close-split = Gesplitste weergave en alle tabbladen ervan sluiten
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] tor { $number }
         [private] privé { $number }
        *[sandbox] sandbox { $number }
     }
@@ -117,7 +114,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Privé { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -154,7 +150,6 @@ shell-address-not-secure = Niet beveiligd
 shell-address-dangerous = Gevaarlijk
 shell-address-site-info = Website-informatie bekijken
 shell-address-site-secure = Verbinding is beveiligd: website-informatie bekijken
-shell-address-site-onion = Onion-website, via Tor: website-informatie bekijken
 shell-address-site-not-secure = Niet beveiligd: website-informatie bekijken
 shell-address-site-dangerous = Gevaarlijk: website-informatie bekijken
 shell-address-popups =
@@ -164,7 +159,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } pop-ups geblokkeerd
     }
 shell-address-sandbox-tip = { $sandbox }: eigen aanmeldingen, niets bewaard zodra het laatste tabblad sluit
-shell-address-sandbox-tor-tip = { $sandbox }: via Tor, met eigen aanmeldingen, niets bewaard zodra het laatste tabblad sluit
 shell-address-kept-tip = { $sandbox }: eigen aanmeldingen, bewaard tot u deze sandbox verwijdert
 shell-percent = { $value }%
 shell-address-zoom-tip = Zoom: { $zoom }%
@@ -352,12 +346,10 @@ shell-menu-to-sidebar = Naar zijbalk verplaatsen
 shell-menu-to-workspace = Naar werkruimte verplaatsen
 shell-menu-new-workspace = Nieuwe werkruimte…
 shell-menu-in-sandbox = { $kind ->
-        [tor] In privétabblad met Tor { $number }
         [private] In privétabblad { $number }
        *[sandbox] In sandbox { $number }
     }
 shell-menu-own-sign-ins = eigen aanmeldingen
-shell-menu-tor-circuit = Nieuw Tor-circuit voor dit tabblad
 shell-menu-sandbox = Dit tabblad in een sandbox plaatsen
 shell-menu-sandbox-new = Nieuwe sandbox
 shell-menu-private = Dit tabblad privé maken
@@ -366,7 +358,6 @@ shell-menu-to-normal = Openen in een normaal tabblad
 shell-menu-signs-in = uw aanmeldingen
 shell-menu-sandbox-beside = Kopie in sandbox ernaast openen
 shell-menu-private-beside = Privétabblad ernaast openen
-shell-menu-tor-beside = Privétabblad met Tor ernaast openen
 shell-menu-in-kept = In de sandbox { $name }
 shell-menu-kept-sign-ins = aanmeldingen bewaard
 shell-menu-kept-rename = Naam van deze sandbox wijzigen…
@@ -397,12 +388,8 @@ shell-menu-close-all = Alle tabbladen sluiten
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = { $name } openen
-shell-menu-download-choose-files = Bestanden kiezen
 shell-menu-download-cancel = Annuleren
-shell-menu-download-pause = Pauzeren
-shell-menu-download-resume = Hervatten
 shell-menu-download-show = Tonen in map
-shell-menu-download-stop-seeding = Seeden stoppen
 shell-menu-download-remove = Verwijderen uit lijst
 shell-menu-download-retry = Opnieuw proberen
 shell-menu-download-discard = Verwijderen
@@ -426,9 +413,6 @@ shell-menu-extension-unpin-toolbar = Losmaken van werkbalk
 shell-menu-extension-pin-address = Vastmaken in adresbalk
 shell-menu-extension-unpin-address = Losmaken van adresbalk
 
-shell-menu-save-in = Opslaan in
-shell-menu-all-files = Alle bestanden
-shell-menu-files-chosen = { $chosen } van { $total }
 shell-menu-nothing-to-choose = Er is niets om uit te kiezen.
 shell-menu-strength-very-weak = Zeer zwak
 shell-menu-strength-weak = Zwak

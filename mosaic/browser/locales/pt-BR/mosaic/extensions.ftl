@@ -31,9 +31,8 @@ extensions-place-address = Barra de endereços
 extensions-place-list = Lista de extensões
 extensions-runs = Onde ela é executada
 extensions-runs-private = Abas privativas
-extensions-runs-tor = Abas Tor
 extensions-runs-sandbox = Abas sandbox
-extensions-runs-never = Nunca em abas privativas ou Tor: o criador dela determinou assim.
+extensions-runs-never = Nunca em abas privativas: o criador dela determinou assim.
 extensions-runs-always = Sempre em abas privativas: ela está configurada assim. Ela pode ver e alterar o que você faz onde é executada.
 extensions-runs-about = Abas privativas incluem as janelas privativas. Ela pode ver e alterar o que você faz onde é executada.
 extensions-restricted = Executar em sites restritos
@@ -89,18 +88,15 @@ extensions-menu-manage = Gerenciar extensões
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: não permitida em abas Tor
         [private] { $name }: não permitida em abas privativas
        *[sandbox] { $name }: não permitida em abas sandbox
     }
 extensions-kind-private = abas privativas
-extensions-kind-tor = abas Tor
 extensions-kind-sandbox = abas sandbox
 
 extensions-menu-pin-toolbar = Fixar na barra de ferramentas
 extensions-menu-pin-address = Fixar dentro da barra de endereços
 extensions-allow-private = Permitir em abas privativas
-extensions-allow-tor = Permitir em abas Tor
 extensions-allow-sandbox = Permitir em abas sandbox
 extensions-menu-manage-one = Gerenciar extensão
 extensions-menu-remove = Remover extensão

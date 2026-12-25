@@ -14,27 +14,6 @@ newtab-private-title = Приватная вкладка
 newtab-private-history = Страницы, которые вы посещаете здесь, не сохраняются в журнале, а то, что вы вводите в формах, не запоминается.
 newtab-private-apart = Входы в аккаунты, куки и данные сайтов хранятся отдельно от других вкладок и удаляются, когда закрывается последняя вкладка, которая их использует.
 newtab-private-seen = Ваш интернет-провайдер, работодатель или учебное заведение, а также посещаемые сайты по-прежнему могут видеть, что вы делаете. Загруженные файлы и созданные закладки сохраняются.
-newtab-private-use-tor = Использовать Tor в этой вкладке
-
-newtab-tor-title = Приватная вкладка с Tor
-newtab-tor-address = Посещаемые сайты видят адрес из сети Tor, а не ваш; интернет-провайдер видит, что вы используете Tor, но не видит, какие сайты вы открываете.
-newtab-tor-private = Как и в любой приватной вкладке, ничего не сохраняется в журнале, а входы в аккаунты хранятся отдельно от других вкладок и удаляются после её закрытия.
-newtab-tor-wait = Страницы ждут подключения к Tor, а адресная строка здесь не запрашивает подсказки у поисковой системы.
-newtab-tor-not-tor-browser = Это не Tor Browser: сайты всё равно могут отличить этот браузер от других. Для максимальной анонимности используйте Tor Browser.
-
-newtab-tor-ready = Подключено через Tor
-newtab-tor-failed = Не удалось подключиться к Tor
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Проверьте подключение к интернету и попробуйте снова. Некоторые сети блокируют Tor.
-newtab-tor-off = Tor не запущен
-newtab-tor-connecting = Подключение к Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Подключение к сети Tor…
-newtab-tor-phase-directory = Получение списка ретрансляторов Tor…
-newtab-tor-phase-circuit = Построение пути через Tor…
-newtab-tor-retry = Повторить
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Подробности
 
 newtab-shortcut-edit = Изменить { $name }
 newtab-shortcut-remove = Удалить { $name }
@@ -80,11 +59,6 @@ newtab-split-private =
         [many] { $count } приватных
        *[other] { $count } приватной
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } с Tor
-       *[other] { $count } с Tor
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, страницы в песочницах открываются без входа в аккаунты
 newtab-split-sandboxed-tip = Страницы в песочницах открываются в новых песочницах, без входа в аккаунты
@@ -97,7 +71,6 @@ newtab-split-pinned = Панель закреплена
 newtab-split-add-page = Добавить страницу
 newtab-split-remove-page = Удалить страницу
 newtab-split-page-sandboxed = { $sandbox }: открывается без входа в аккаунты
-newtab-split-page-sandboxed-tor = { $sandbox }: открывается без входа в аккаунты, через Tor
 newtab-dialog-delete = Удалить
 
 newtab-split-name-two = { $first } + { $second }

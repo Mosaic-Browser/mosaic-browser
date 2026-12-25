@@ -31,9 +31,8 @@ extensions-place-address = پتہ بار
 extensions-place-list = ایکسٹینشنز کی فہرست
 extensions-runs = یہ کہاں چلتی ہے
 extensions-runs-private = نجی ٹیبز
-extensions-runs-tor = Tor ٹیبز
 extensions-runs-sandbox = سینڈ باکس ٹیبز
-extensions-runs-never = نجی یا Tor ٹیبز میں کبھی نہیں: اس کے بنانے والے کی یہی ہدایت ہے۔
+extensions-runs-never = نجی ٹیبز میں کبھی نہیں: اس کے بنانے والے کی یہی ہدایت ہے۔
 extensions-runs-always = نجی ٹیبز میں ہمیشہ: اسے ایسا ہی سیٹ کیا گیا ہے۔ جہاں یہ چلتی ہے وہاں یہ آپ کی سرگرمی دیکھ اور بدل سکتی ہے۔
 extensions-runs-about = نجی دریچے بھی نجی ٹیبز میں شامل ہیں۔ جہاں یہ چلتی ہے وہاں یہ آپ کی سرگرمی دیکھ اور بدل سکتی ہے۔
 extensions-restricted = محدود سائٹوں پر چلائیں
@@ -89,18 +88,15 @@ extensions-menu-manage = ایکسٹینشنز کا نظم کریں
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: Tor ٹیبز میں اجازت نہیں
         [private] { $name }: نجی ٹیبز میں اجازت نہیں
        *[sandbox] { $name }: سینڈ باکس ٹیبز میں اجازت نہیں
     }
 extensions-kind-private = نجی ٹیبز
-extensions-kind-tor = Tor ٹیبز
 extensions-kind-sandbox = سینڈ باکس ٹیبز
 
 extensions-menu-pin-toolbar = اوزار پٹی پر پن کریں
 extensions-menu-pin-address = پتہ بار کے اندر پن کریں
 extensions-allow-private = نجی ٹیبز میں اجازت دیں
-extensions-allow-tor = Tor ٹیبز میں اجازت دیں
 extensions-allow-sandbox = سینڈ باکس ٹیبز میں اجازت دیں
 extensions-menu-manage-one = ایکسٹینشن کا نظم کریں
 extensions-menu-remove = ایکسٹینشن ہٹائیں

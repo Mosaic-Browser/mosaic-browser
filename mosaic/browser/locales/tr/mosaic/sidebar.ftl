@@ -65,10 +65,6 @@ sidebar-history-remove = Geçmişten kaldır
 sidebar-history-more = Daha fazla göster
 
 sidebar-downloads-empty = İndirdiğin dosyalar burada görünür.
-sidebar-download-pause = Duraklat
-sidebar-download-choose = Dosyaları seç
-sidebar-download-resume = Sürdür
-sidebar-download-stop-seeding = Gönderimi durdur
 sidebar-download-cancel = İptal et
 sidebar-download-show = Klasörde göster
 sidebar-download-remove = Listeden kaldır
@@ -131,7 +127,7 @@ sidebar-menu-to-toolbar = Araç çubuğuna taşı
 
 sidebar-pin-dialog-title = Kenar çubuğuna site sabitle
 sidebar-pin-dialog-text = Başka bir sayfa gösterilirken bu sitenin sayfası bıraktığın gibi kalır.
-sidebar-pin-dialog-not-private = Kenar çubuğundaki siteler Tor üzerinden geçmez ve gizli değildir: her zamanki oturumlarınızı kullanır.
+sidebar-pin-dialog-not-private = Kenar çubuğundaki siteler gizli değildir: her zamanki oturumlarınızı kullanır.
 sidebar-pin-dialog-address = Adres
 sidebar-pin-dialog-pin = Sabitle
 sidebar-rename-dialog-title = Yeniden adlandır

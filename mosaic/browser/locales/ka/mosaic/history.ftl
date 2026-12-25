@@ -49,7 +49,7 @@ history-session-name = { $title } და კიდევ { $count } ჩანა
 history-session-new-tab = ახალი ჩანართი
 history-session-unnamed = შენახული ფანჯარა
 history-save-nothing-title = აქ შესანახი არაფერია
-history-save-nothing-private = პირადი ჩანართები, მათ შორის Tor-ით, სეანსში არ ინახება.
+history-save-nothing-private = პირადი ჩანართები სეანსში არ ინახება.
 history-save-nothing-text = ამ ფანჯარაში გახსნილი გვერდები არ არის.
 # $count: how many saved sessions there can be.
 history-save-full = უკვე გაქვთ { $count } შენახული სეანსი, რაც მაქსიმუმია. ამ ფანჯრის შესანახად წაშალეთ ერთ-ერთი ისტორიის გვერდზე.

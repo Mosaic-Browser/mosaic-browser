@@ -1,5 +1,5 @@
 ---
-description: The licenses of Mosaic Browser and of everything it's built on and ships with - Firefox, Tor, Transmission, the ad-blocking engine and the libraries.
+description: The licenses of Mosaic Browser and of everything it's built on and ships with - Firefox, the ad-blocking engine and the libraries.
 ---
 
 # Licenses
@@ -28,32 +28,6 @@ Each release says which Firefox version it's built on. See [Release notes](/refe
 ::: tip Not Mozilla's
 Mosaic Browser isn't made, endorsed or supported by Mozilla. Firefox is a trademark of the Mozilla Foundation.
 :::
-
-## Programs that ship with it
-
-Two programs come inside the installer and run as programs of their own, each unchanged from its makers' own build:
-
-| Program | What it's for | License | Source |
-|---|---|---|---|
-| **Tor** (`tor.exe`), by the Tor Project | [Private tabs with Tor](/privacy/tor) | GNU General Public License 3.0 | [dist.torproject.org](https://dist.torproject.org/) |
-| **Transmission** (`transmission-daemon.exe`) | [Torrents](/browsing/torrents) | GNU General Public License | [transmission/transmission](https://github.com/transmission/transmission) on GitHub |
-
-Transmission comes with the libraries it needs:
-
-| Library | License |
-|---|---|
-| **curl** | curl license |
-| **OpenSSL** | Apache License 2.0 |
-| **zlib** | zlib license |
-
-### Where their licenses are
-
-In the folder Mosaic Browser is installed in (`C:\Program Files\Mosaic Browser`, unless you chose another):
-
-| Folder | What's in it |
-|---|---|
-| `tor\docs` | Tor's licenses, and where its source is |
-| `transmission\docs` | Transmission's and its libraries' licenses, and where their source is |
 
 ## Libraries built into the browser
 

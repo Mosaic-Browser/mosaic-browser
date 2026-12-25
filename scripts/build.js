@@ -197,124 +197,6 @@ function buildIdAsOurs(exe) {
   console.log(`Build ID ${id}, in place of Mozilla's ${found[1]} (${places === 1 ? 'one place' : `${places} places`})`);
 }
 
-// Tor, for private tabs with Tor (mosaic/: modules/Tor.sys.mjs): the
-// Tor Project's Expert Bundle for Windows, fetched once into
-// vendor/downloads/tor and checked against the SHA-256 of the one whose
-// signature was checked (Tor Browser Developers' key, EF6E 286D DA85 EA2A
-// 4BA7 DE68 4E2C 6E87 9329 8290). Its tor.exe, GeoIP files and the licences
-// that go with them, into dist/bin/tor: for a build to run, and the package
-// to take (patches: browser-installer-package-manifest.in.patch). Not its
-// pluggable transports (bridges, for where Tor itself is blocked). This
-// tor.exe is under the GPL-3.0 (tor --version says so; Tor's own code is
-// BSD): that license's text (Firefox's tree has GNU's, unchanged) and where
-// its source is go with it, in docs.
-const TOR = {
-  version: '16.0.4 (tor 0.4.9.18)',
-  url: 'https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-windows-x86_64-16.0.4.tar.gz',
-  sha256: 'a604c095282582fb7a466a47c945715f0ea148cbe8bbfe71a070970c702dbbd9',
-  gpl: ['third_party', 'python', 'yamllint', 'yamllint-1.37.1.dist-info', 'licenses', 'LICENSE'],
-  source: [
-    "tor.exe here is the Tor Project's own build of tor 0.4.9.18, from its Tor Expert",
-    'Bundle 16.0.4 for Windows (x86_64), unchanged. That build is under the GNU',
-    "General Public License, version 3 (gpl-3.0.txt); Tor's own code is under the",
-    "3-clause BSD license (tor.txt, with the licenses of what it's built with).",
-    '',
-    'Its source: https://dist.torproject.org/tor-0.4.9.18.tar.gz',
-    "How it's built: https://gitlab.torproject.org/tpo/applications/tor-browser-build",
-    '(tag tbb-16.0.4-build1)',
-    '',
-  ].join('\r\n'),
-  files: {
-    'tor/tor.exe': 'tor.exe',
-    'data/geoip': 'geoip',
-    'data/geoip6': 'geoip6',
-    'docs/tor.txt': 'docs/tor.txt',
-    'docs/libevent.txt': 'docs/libevent.txt',
-    'docs/openssl.txt': 'docs/openssl.txt',
-    'docs/zlib.txt': 'docs/zlib.txt',
-  },
-};
-
-/**
- * Tor (TOR: the bundle, its SHA-256 and what's taken from it) put into `dist`'s
- * bin/tor: fetched unless it's in vendor/downloads/tor already, checked,
- * unpacked, with its licences and where its source is. Nothing's done when that
- * version is there already.
- *
- * @param {string} dist the build's dist folder
- */
-async function torIntoDist(dist) {
-  const into = path.join(dist, 'bin', 'tor');
-  const marker = path.join(into, 'version.txt');
-  if (fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim() === `Tor Expert Bundle ${TOR.version}`) return;
-  const downloads = path.join(ROOT, 'vendor', 'downloads', 'tor');
-  const bundle = path.join(downloads, path.basename(TOR.url));
-  if (!fs.existsSync(bundle)) {
-    console.log(`Fetching Tor (${TOR.url})...`);
-    const response = await fetch(TOR.url);
-    if (!response.ok) throw new Error(`Couldn't fetch Tor: ${response.status} ${response.statusText}`);
-    fs.mkdirSync(downloads, { recursive: true });
-    fs.writeFileSync(bundle, Buffer.from(await response.arrayBuffer()));
-  }
-  const sha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(bundle)).digest('hex');
-  if (sha256 !== TOR.sha256) throw new Error(`Tor's bundle isn't the one checked (SHA-256 ${sha256}): ${bundle}`);
-  // (Windows' own tar: Git's would take C: for a computer's name.)
-  const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-tor-'));
-  const tar = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
-  const result = spawnSync(tar, ['-xzf', bundle, '-C', unpacked, ...Object.keys(TOR.files)], { stdio: 'inherit' });
-  if (result.status !== 0) throw new Error(`Couldn't unpack Tor's bundle (tar exit ${result.status})`);
-  fs.rmSync(into, { recursive: true, force: true });
-  for (const [from, to] of Object.entries(TOR.files)) {
-    fs.mkdirSync(path.dirname(path.join(into, to)), { recursive: true });
-    fs.copyFileSync(path.join(unpacked, from), path.join(into, to));
-  }
-  fs.copyFileSync(path.join(SRC, ...TOR.gpl), path.join(into, 'docs', 'gpl-3.0.txt'));
-  fs.writeFileSync(path.join(into, 'docs', 'source.txt'), TOR.source);
-  fs.writeFileSync(marker, `Tor Expert Bundle ${TOR.version}\n`);
-  fs.rmSync(unpacked, { recursive: true, force: true });
-  console.log(`Tor ${TOR.version}: ${path.relative(ROOT, into)}`);
-}
-
-// Transmission, for torrents (mosaic/: modules/Torrents.sys.mjs): its
-// background service, transmission-daemon, run as its own process and
-// driven over a local connection with a password. From Transmission's own
-// Windows installer (signed by SignPath Foundation for the project), fetched
-// once into vendor/downloads/transmission and checked against the SHA-256
-// GitHub gives for it; its files taken out without installing anything
-// (msiexec /a), and only the service and the libraries it needs (curl,
-// OpenSSL, zlib) copied into dist/bin/transmission, with Microsoft's C++
-// runtime from Firefox's own (the installer leaves that to Windows). Not
-// its app, web interface or tools. For a build to run, and the package to
-// take (patches: browser-installer-package-manifest.in.patch). Transmission
-// is under the GPL (2 or 3; GNU's text from Firefox's tree), unchanged, its
-// source said where; the libraries' licences from Firefox's tree too.
-const TRANSMISSION = {
-  version: '4.1.5',
-  url: 'https://github.com/transmission/transmission/releases/download/4.1.5/transmission-4.1.5-x64.msi',
-  sha256: '207d227441a3a2109b9ab8497465a356aaea24a2dda59774165f30995176ae29',
-  files: ['transmission-daemon.exe', 'libcurl.dll', 'libssl-3-x64.dll', 'libcrypto-3-x64.dll', 'z.dll'],
-  runtime: ['msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'],
-  licences: {
-    'gpl-3.0.txt': ['third_party', 'python', 'yamllint', 'yamllint-1.37.1.dist-info', 'licenses', 'LICENSE'],
-    'curl.txt': ['toolkit', 'crashreporter', 'google-breakpad', 'src', 'third_party', 'curl', 'COPYING'],
-    'openssl.txt': ['third_party', 'rust', 'serde', 'LICENSE-APACHE'],
-    'zlib.txt': ['modules', 'zlib', 'LICENSE'],
-  },
-  source: [
-    "transmission-daemon.exe here is the Transmission project's own build of",
-    'Transmission 4.1.5 for Windows (x64), from its installer',
-    '(transmission-4.1.5-x64.msi), unchanged, with the libraries it came with:',
-    'curl 8.16.0 (curl.txt), OpenSSL 3.5.4 (Apache License 2.0: openssl.txt) and',
-    'zlib 1.3.2 (zlib.txt). Transmission is under the GNU General Public License,',
-    'version 2 or 3 (gpl-3.0.txt). msvcp140.dll and vcruntime140*.dll are',
-    "Microsoft's Visual C++ runtime, as Firefox ships it.",
-    '',
-    'Its source: https://github.com/transmission/transmission/releases/tag/4.1.5',
-    '(transmission-4.1.5.tar.xz)',
-    '',
-  ].join('\r\n'),
-};
-
 // Firefox's own text in the interface's languages (ours is in mosaic:
 // modules/L10n.sys.mjs): Mozilla's language packs for this release, one for
 // each language we translate into, fetched once into
@@ -417,51 +299,6 @@ function langpacksInZip(dist) {
     throw new Error(
       `${path.basename(zip)} hasn't Firefox's language packs for ${missing.join(', ')} (mosaic/patches/browser-installer-package-manifest.in.patch)`,
     );
-}
-
-/**
- * Transmission's service (TRANSMISSION: the installer, its SHA-256 and what's
- * taken from it) put into `dist`'s bin/transmission: the installer fetched
- * unless it's in vendor/downloads/transmission already, checked, its files
- * taken out, with the runtime, the licences and where its source is. Nothing's
- * done when that version is there already.
- *
- * @param {string} dist the build's dist folder
- */
-async function transmissionIntoDist(dist) {
-  const into = path.join(dist, 'bin', 'transmission');
-  const marker = path.join(into, 'version.txt');
-  if (fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim() === `Transmission ${TRANSMISSION.version}`)
-    return;
-  const downloads = path.join(ROOT, 'vendor', 'downloads', 'transmission');
-  const msi = path.join(downloads, path.basename(TRANSMISSION.url));
-  if (!fs.existsSync(msi)) {
-    console.log(`Fetching Transmission (${TRANSMISSION.url})...`);
-    const response = await fetch(TRANSMISSION.url);
-    if (!response.ok) throw new Error(`Couldn't fetch Transmission: ${response.status} ${response.statusText}`);
-    fs.mkdirSync(downloads, { recursive: true });
-    fs.writeFileSync(msi, Buffer.from(await response.arrayBuffer()));
-  }
-  const sha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(msi)).digest('hex');
-  if (sha256 !== TRANSMISSION.sha256)
-    throw new Error(`Transmission's installer isn't the one checked (SHA-256 ${sha256}): ${msi}`);
-  // (Its files, as an administrative "install" lays them out: nothing's
-  // installed, registered or changed on the computer.)
-  const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-transmission-'));
-  const msiexec = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'msiexec.exe');
-  const result = spawnSync(msiexec, ['/a', msi, '/qn', `TARGETDIR=${unpacked}`], { stdio: 'inherit' });
-  if (result.status !== 0) throw new Error(`Couldn't unpack Transmission's installer (msiexec exit ${result.status})`);
-  const from = path.join(unpacked, 'PFiles', 'Transmission');
-  fs.rmSync(into, { recursive: true, force: true });
-  fs.mkdirSync(path.join(into, 'docs'), { recursive: true });
-  for (const file of TRANSMISSION.files) fs.copyFileSync(path.join(from, file), path.join(into, file));
-  for (const file of TRANSMISSION.runtime) fs.copyFileSync(path.join(dist, 'bin', file), path.join(into, file));
-  for (const [name, parts] of Object.entries(TRANSMISSION.licences))
-    fs.copyFileSync(path.join(SRC, ...parts), path.join(into, 'docs', name));
-  fs.writeFileSync(path.join(into, 'docs', 'source.txt'), TRANSMISSION.source);
-  fs.writeFileSync(marker, `Transmission ${TRANSMISSION.version}\n`);
-  fs.rmSync(unpacked, { recursive: true, force: true });
-  console.log(`Transmission ${TRANSMISSION.version}: ${path.relative(ROOT, into)}`);
 }
 
 /**
@@ -875,8 +712,8 @@ function sumsAsOurs(dist) {
 
 /**
  * What the command line asks for (the header's commands), of the build it names
- * (artifact if none): built, with Tor, Transmission, the language packs and our
- * program put into its dist folder; or with `--configure`, `--clobber` or
+ * (artifact if none): built, with the language packs and our program put into
+ * its dist folder; or with `--configure`, `--clobber` or
  * `--package`, set up, emptied, or checked and packaged with its installer and
  * checksums; or with `--uninstaller-check`, only its uninstaller's deleting
  * checked.
@@ -905,8 +742,6 @@ async function main() {
     builtVersionIsSources(name, dist);
     programAsOurs(dist);
     visualElementsAsOurs(dist);
-    await torIntoDist(dist);
-    await transmissionIntoDist(dist);
     await langpacksIntoDist(dist);
     const stub = compileSetup(name);
     uninstallerChecked(name);
@@ -920,8 +755,6 @@ async function main() {
   } else {
     mach(args[1] === 'faster' ? ['build', 'faster'] : ['build'], { mozconfig: name });
     linksAsCopies(path.join(SRC, `obj-${name}`, 'dist'));
-    await torIntoDist(path.join(SRC, `obj-${name}`, 'dist'));
-    await transmissionIntoDist(path.join(SRC, `obj-${name}`, 'dist'));
     await langpacksIntoDist(path.join(SRC, `obj-${name}`, 'dist'));
     devProgramAsOurs(path.join(SRC, `obj-${name}`, 'dist'));
     // Its next start compiles our scripts afresh, as after Mozilla's own full

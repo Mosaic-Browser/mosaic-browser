@@ -3,11 +3,9 @@
 # ours (BUILDING.md: Moving to a new Firefox, Releasing). Daily, Mozilla's latest
 # release is compared with package.json's (config.firefox); a newer one opens
 # an issue here, once (GitHub then tells the repository's watchers). The same
-# for the Tor and Transmission we ship (scripts/build.js: TOR, TRANSMISSION;
-# Transmission's build brings its curl and OpenSSL), whose fixes reach users
-# the same way; and for the libraries bundled in the browser itself (the
-# ad-blocking engine, tldts, Argon2, zxcvbn-ts, CodeMirror: package.json
-# and scripts/vendor.js), each said once per new version.
+# for the libraries bundled in the browser itself (the ad-blocking engine,
+# tldts, Argon2, zxcvbn-ts, CodeMirror: package.json and scripts/vendor.js),
+# whose fixes reach users the same way, each said once per new version.
 name: Firefox release
 
 on:
@@ -59,44 +57,6 @@ jobs:
           )
           gh issue create --title "$title" --body "$body"
           echo "Opened: $title"
-      - name: Compare with the latest Tor and Transmission
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          # $1's latest ($3) newer than ours ($2): an issue saying so ($4), once.
-          check() {
-            echo "$1: ours $2, latest $3"
-            [ -n "$2" ] && [ -n "$3" ] && [ "$3" != "null" ] || { echo "No version for $1"; exit 1; }
-            newest=$(printf '%s\n%s\n' "$2" "$3" | sort -V | tail -1)
-            if [ "$3" = "$2" ] || [ "$newest" = "$2" ]; then
-              echo "Up to date."
-              return
-            fi
-            title="$1 $3 is out (we're on $2)"
-            said=$(gh issue list --state all --search "\"$1 $3 is out\" in:title" --json number --jq 'length')
-            if [ "$said" != "0" ]; then
-              echo "Already said: $title"
-              return
-            fi
-            gh issue create --title "$title" --body "$4"
-            echo "Opened: $title"
-          }
-          tor_ours=$(grep -A1 '^const TOR = {' scripts/build.js | grep -oP "version: '\K[0-9.]+")
-          tor_latest=$(curl -fsS https://aus1.torproject.org/torbrowser/update_3/release/download-windows-x86_64.json | jq -r .version)
-          check Tor "$tor_ours" "$tor_latest" "The Tor Project has released **Tor Browser $tor_latest**, and its Tor Expert Bundle; Mosaic Browser ships the tor.exe of $tor_ours. Tor's security fixes reach our users only by a release of ours.
-
-          - Its notes: https://blog.torproject.org/
-          - The bundle: https://dist.torproject.org/torbrowser/$tor_latest/
-
-          To move to it: in \`scripts/build.js\`, \`TOR\`'s version, url, sha256 (of the bundle whose signature you've checked with the Tor Browser Developers' key) and source text, then \`npm run build\`, \`npm test\`, and release (README: Releasing)."
-          transmission_ours=$(grep -A1 '^const TRANSMISSION = {' scripts/build.js | grep -oP "version: '\K[0-9.]+")
-          transmission_latest=$(gh api repos/transmission/transmission/releases/latest --jq .tag_name)
-          check Transmission "$transmission_ours" "$transmission_latest" "Transmission **$transmission_latest** is out; Mosaic Browser ships transmission-daemon.exe of $transmission_ours, with the curl, OpenSSL and zlib its installer brings. Their security fixes reach our users only by a release of ours.
-
-          - Its notes: https://github.com/transmission/transmission/releases/tag/$transmission_latest
-
-          To move to it: in \`scripts/build.js\`, \`TRANSMISSION\`'s version, url, sha256 (GitHub's, for its x64 .msi) and source text (with its curl, OpenSSL and zlib versions), then \`npm run build\`, \`npm test\`, and release (README: Releasing)."
       - name: Compare with the latest of the libraries we bundle
         env:
           GH_TOKEN: ${{ github.token }}

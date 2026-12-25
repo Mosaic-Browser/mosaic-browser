@@ -47,7 +47,7 @@ Under **Sites whose cookies are kept**, add a site by its name or address, and c
 
 **Sites pinned to the sidebar** keep their cookies the same way, without being listed.
 
-Cookies in sandboxes, private tabs and Tor tabs aren't touched by any of this: they go when their sandbox ends.
+Cookies in sandboxes and private tabs aren't touched by any of this: they go when their sandbox ends.
 
 Changing your security level leaves this list as it is.
 

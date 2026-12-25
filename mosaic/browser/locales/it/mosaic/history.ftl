@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Nuova scheda
 history-session-unnamed = Finestra salvata
 history-save-nothing-title = Niente da salvare qui
-history-save-nothing-private = Le schede anonime, anche quelle con Tor, non vengono salvate nelle sessioni.
+history-save-nothing-private = Le schede anonime non vengono salvate nelle sessioni.
 history-save-nothing-text = Non ci sono pagine aperte in questa finestra.
 # $count: how many saved sessions there can be.
 history-save-full = Hai { $count } sessioni salvate, il massimo consentito. Eliminane una nella pagina Cronologia per salvare questa finestra.

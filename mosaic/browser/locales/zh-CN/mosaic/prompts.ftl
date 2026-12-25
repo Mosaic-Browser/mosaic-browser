@@ -39,10 +39,13 @@ prompts-permission-announce = { $question }{ $asks }。按 { $keys } 进行回�
 prompts-app-title = 要在其他应用中打开吗？
 prompts-app-text = { $site } 想要在此计算机上的应用中打开 { $scheme }: 链接。
 prompts-app-text-unknown = 此网站想要在此计算机上的应用中打开 { $scheme }: 链接。
+prompts-app-magnet-private = 应用所做的事并不私密：共享该种子的每个人都能看到您的 IP 地址，而且应用可能会留下记录。
 prompts-app-always = 始终允许 { $site } 打开 { $scheme }: 链接
 prompts-app-open = 打开
-prompts-app-tor = 指向其他应用的链接不会从 Tor 标签页中打开：该应用会绕过 Tor 进行连接。
-prompts-translate-tor = 暂时无法在 Tor 标签页中翻译此页面：其语言文件会绕过 Tor 下载。在普通标签页中翻译一次该语言的页面后，这里也能翻译。
+prompts-magnet-no-app-title = 这里没有可打开 magnet 链接的应用
+prompts-magnet-no-app-text = 这类链接用于下载种子，而 { -brand-name } 不下载种子。如果此计算机上安装了种子下载程序，链接会在其中打开。
+prompts-tor-gone-title = { -brand-name } 不再包含 Tor
+prompts-tor-gone-text = 隐私标签页与此不同：您在其中访问的网站能看到您的 IP 地址，您的网络服务提供商也能看到您访问了哪些网站。
 
 prompts-drm-title = { $site } 想要播放受保护的内容
 prompts-drm-title-unknown = 此网站想要播放受保护的内容
@@ -113,8 +116,6 @@ prompts-external-link-sandbox = 在沙盒中
 prompts-external-link-sandbox-hint = 未登录，关闭即清除
 prompts-external-link-private = 在隐私标签页中
 prompts-external-link-private-hint = 未登录，不留任何记录
-prompts-external-link-tor = 在 Tor 隐私标签页中
-prompts-external-link-tor-hint = 并经由 Tor
 prompts-external-link-always = 总是这样打开来自其他应用的链接
 
 prompts-tab-group-new-title = 新建标签页组
@@ -155,12 +156,6 @@ prompts-clear-site-text = 您将退出 { $site } 的登录，它在此计算机�
 prompts-clear-site-button = 清除
 
 prompts-new-tab-title = 新标签页
-
-prompts-tor-starting = 正在启动 Tor
-prompts-tor-missing = 此 { -brand-name } 版本不包含 Tor
-prompts-tor-stopped = Tor 已停止（{ $code }）
-prompts-tor-proxy-script = 正在使用代理设置脚本时（在 Windows 代理设置中，或自动检测到的），Tor 标签页无法连接：脚本会看到它们的地址，并在 Tor 之外解析。
-prompts-tor-not-confined = 无法以比浏览器更少的权限启动 Tor，而没有这一点它从不运行。
 
 prompts-picker-title = 屏蔽元素
 prompts-picker-broader = 扩大

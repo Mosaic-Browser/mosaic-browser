@@ -2,8 +2,8 @@
 /**
  * @file
  * In each page's process: an extension's content scripts don't go into a
- * page in a sandbox it isn't allowed in (a private tab, a Tor tab, a
- * sandbox: Extensions.sys.mjs), as Firefox keeps them out of private
+ * page in a sandbox it isn't allowed in (a private tab's, or a plain one:
+ * Extensions.sys.mjs), as Firefox keeps them out of private
  * windows. Firefox's own container isolation keeps the rest out (what the
  * extension sees of tabs and requests), but its content scripts are matched
  * to pages without it: here, Firefox's process script, which puts each in,

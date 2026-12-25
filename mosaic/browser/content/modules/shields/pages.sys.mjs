@@ -157,7 +157,7 @@ export const part = {
   /**
    * The user chose to go on to a page the lists say not to open (from the
    * warning page): its site's pages aren't stopped again this session,
-   * where `context` is (SafeBrowsing's contextKey: a private or Tor tab's
+   * where `context` is (SafeBrowsing's contextKey: a private tab's
    * choice counts in its sandbox alone).
    *
    * @param {string} url

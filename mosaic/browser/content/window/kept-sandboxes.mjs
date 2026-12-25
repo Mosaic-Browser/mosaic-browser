@@ -35,9 +35,9 @@ export const part = {
    *
    * @param {MosaicTab|null|undefined} tab
    * @returns {{ id: number, name: string, color: string, number: number,
-   *   private: boolean, tor: boolean, kept: boolean }|null} `id`: its
-   *   userContextId; `number`, `private` and `tor` as a sandbox's mark has
-   *   them (0, false: it's neither)
+   *   private: boolean, kept: boolean }|null} `id`: its userContextId;
+   *   `number` and `private` as a sandbox's mark has them (0, false: it has
+   *   no number, and isn't private)
    */
   keptOf(tab) {
     const kept = tab && Mosaic.sandboxes.keptOf(tab.gtab.userContextId);
@@ -48,7 +48,6 @@ export const part = {
           color: kept.color,
           number: 0,
           private: false,
-          tor: false,
           kept: true,
         }
       : null;
@@ -59,8 +58,8 @@ export const part = {
    * saved sandbox; null for neither.
    *
    * @param {MosaicTab|null|undefined} tab
-   * @returns {{ number: number, color: string, private: boolean, tor: boolean,
-   *   id?: number, name?: string, kept?: boolean }|null} as sandboxOf, or as
+   * @returns {{ number: number, color: string, private: boolean, id?: number,
+   *   name?: string, kept?: boolean }|null} as sandboxOf, or as
    *   keptOf
    */
   markOf(tab) {
@@ -137,7 +136,7 @@ export const part = {
    */
   async askToKeepSandbox(tab) {
     const sandbox = this.sandboxOf(tab);
-    if (!sandbox || sandbox.private || sandbox.tor) return;
+    if (!sandbox || sandbox.private) return;
     const userContextId = tab.gtab.userContextId;
     const site = webSite(this.urlOf(tab));
     const name = await this.askKeptName(t("prompts-kept-keep-title"));

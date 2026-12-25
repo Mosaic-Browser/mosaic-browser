@@ -74,10 +74,6 @@ The first time you translate from a language, its language files are downloaded 
 
 It's Firefox's translation, with the languages Firefox can translate. The button doesn't show for a page in your own language, in one Firefox can't translate, or that isn't a web page.
 
-### In Tor tabs
-
-A page can't be translated in a [Tor tab](/privacy/tor) until its language's files are on your computer: they would download without Tor. Translate a page in that language once in an everyday tab, and it works in Tor tabs too.
-
 ## Zoom
 
 | Keys | |
@@ -95,7 +91,7 @@ A page can't be translated in a [Tor tab](/privacy/tor) until its language's fil
 
 ### In sandboxes and private tabs
 
-A [sandbox](/privacy/sandboxes)'s tabs, private and Tor tabs included, zoom on their own: what you set there isn't kept for the site, and the site's kept zoom isn't used there. A kept zoom would be a trace of the visit, and a page can tell its zoom, so one carried between sandboxes would link them.
+A [sandbox](/privacy/sandboxes)'s tabs, private tabs included, zoom on their own: what you set there isn't kept for the site, and the site's kept zoom isn't used there. A kept zoom would be a trace of the visit, and a page can tell its zoom, so one carried between sandboxes would link them.
 
 ## Printing
 

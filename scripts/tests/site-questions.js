@@ -492,6 +492,119 @@ module.exports = [
      expect(one.outArgs.getProperty('granted') === false, 'answered yes as its tab closed');`,
   ],
   [
+    'links to apps: a magnet link clicked is another app’s, as any other link to one, from a normal tab and a private one: asked about in our question, the page left where it is, nothing opened unless it’s allowed; from the private one, with what a torrent program gives away',
+    `const handlers = Cc['@mozilla.org/uriloader/handler-service;1'].getService(Ci.nsIHandlerService);
+     const protocols = Cc['@mozilla.org/uriloader/external-protocol-service;1'].getService(Ci.nsIExternalProtocolService);
+     // (An app for them, whatever this computer has: a site of the test's own, never opened here.)
+     const had = handlers.exists(protocols.getProtocolHandlerInfo('magnet'));
+     const app = Cc['@mozilla.org/uriloader/web-handler-app;1'].createInstance(Ci.nsIWebHandlerApp);
+     app.name = 'pb-magnets';
+     app.uriTemplate = '${SIGN_IN}/pb-magnets?%s';
+     const info = protocols.getProtocolHandlerInfo('magnet');
+     info.preferredApplicationHandler = app;
+     info.preferredAction = Ci.nsIHandlerInfo.useHelperApp;
+     info.alwaysAskBeforeHandling = false;
+     if (!had) handlers.store(info);
+     const opened = [];
+     try {
+       for (const action of ['new-tab', 'new-private-tab']) {
+         s.runNewTabAction(action);
+         const tab = s.focusedTab();
+         opened.push(tab);
+         s.load(tab, '${SIGN_IN}/magnet');
+         await until(() => !tab.gtab.hasAttribute('busy') && s.urlOf(tab).endsWith('/magnet'), 15000);
+         await wait(500);
+         const pane = s.geometry.panes.find((p) => p.id === s.activeGroup().layout.focusedPaneId) ?? s.geometry.panes[0];
+         const tabs = s.tabs.size;
+         for (const type of ['mousedown', 'mouseup']) window.synthesizeMouseEvent(type, pane.rect.x + 40, pane.rect.y + 20, { button: 0, clickCount: 1 });
+         await until(() => tab.asks.some((a) => a.app?.scheme === 'magnet'), 10000).catch(() => expect(false, action + ': not asked: ' + JSON.stringify(tab.asks.map((a) => a.kinds)) + ' ' + s.menu?.kind));
+         await until(() => s.prompt?.tabId === tab.id && s.prompt.shown, 5000).catch(() => expect(false, action + ': the question isn’t shown'));
+         const said = s.promptView.frame.contentDocument.getElementById('panel').textContent;
+         expect(said.includes('everyone sharing the torrent can see your IP address') === (action === 'new-private-tab'), action + ': what’s said: ' + said);
+         s.answerPrompt(s.prompt.askId, 'dismiss');
+         await until(() => !tab.asks.length, 5000);
+         await wait(300);
+         expect(s.urlOf(tab).endsWith('/magnet') && s.tabs.size === tabs, action + ': the page went, or a tab opened: ' + s.urlOf(tab) + ' ' + (s.tabs.size - tabs));
+       }
+     } finally {
+       if (!had) handlers.remove(info);
+       for (const t of opened) if (s.tabs.has(t.id)) s.askToClose([t]);
+     }`,
+  ],
+  [
+    'links to apps: a magnet link clicked with no app here that opens them, which Firefox says nothing of: that it takes a torrent program is said over the page, once for a click, which stays as it was; not for a page that took the click itself, nor for another link; with an app for them, only the question',
+    `const handlers = Cc['@mozilla.org/uriloader/handler-service;1'].getService(Ci.nsIHandlerService);
+     const protocols = Cc['@mozilla.org/uriloader/external-protocol-service;1'].getService(Ci.nsIExternalProtocolService);
+     s.runNewTabAction('new-tab');
+     const tab = s.focusedTab();
+     const { MosaicPageParent } = ChromeUtils.importESModule('resource://mosaic/actors/MosaicPageParent.sys.mjs');
+     const receive = MosaicPageParent.prototype.receiveMessage;
+     const real = MosaicPageParent.hasMagnetApp;
+     let clicks = 0;
+     const press = async () => {
+       const pane = s.geometry.panes.find((p) => p.id === s.activeGroup().layout.focusedPaneId) ?? s.geometry.panes[0];
+       for (const type of ['mousedown', 'mouseup']) window.synthesizeMouseEvent(type, pane.rect.x + 40, pane.rect.y + 20, { button: 0, clickCount: 1 });
+     };
+     const load = async (page) => {
+       s.load(tab, '${SIGN_IN}/' + page);
+       await until(() => !tab.gtab.hasAttribute('busy') && s.urlOf(tab).endsWith('/' + page), 15000);
+       await wait(500);
+     };
+     try {
+       // (Whatever this computer has: none, as far as our code is told.)
+       MosaicPageParent.hasMagnetApp = () => false;
+       MosaicPageParent.prototype.receiveMessage = function (message) {
+         if (message.name === 'MosaicPage:MagnetLink') clicks++;
+         return receive.call(this, message);
+       };
+       await load('magnet');
+       await press();
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'magnet-no-app', 5000).catch(() => expect(false, 'nothing said (' + clicks + ' clicks told): ' + s.menu?.kind));
+       const said = s.menuView.frame.contentDocument.body.textContent;
+       expect(said.includes('No app here opens magnet links') && said.includes('torrent program'), 'what’s said: ' + said);
+       expect(clicks === 1 && s.urlOf(tab).endsWith('/magnet'), 'told ' + clicks + ' times, or the page went: ' + s.urlOf(tab));
+       s.runAskAction('ok', '{}');
+       for (const a of [...tab.asks]) s.dropAsk(tab, a);
+       await until(() => !s.menu, 5000);
+       // The page's own click, and another link.
+       await load('magnet?taken');
+       await press();
+       await load('magnet?other');
+       await press();
+       await wait(1000);
+       expect(clicks === 1 && s.menu?.about !== 'magnet-no-app', 'said for a click the page took, or another link: ' + clicks);
+       // With an app for them, nothing of it.
+       MosaicPageParent.hasMagnetApp = () => true;
+       await load('magnet');
+       await press();
+       await until(() => clicks === 2, 5000);
+       await wait(500);
+       expect(s.menu?.about !== 'magnet-no-app', 'said though an app opens them');
+     } finally {
+       MosaicPageParent.hasMagnetApp = real;
+       MosaicPageParent.prototype.receiveMessage = receive;
+       if (s.menu) s.closeMenu({ refocus: false });
+       if (s.tabs.has(tab.id)) s.askToClose([tab]);
+     }
+     // What it goes by: Firefox's own word on it, an app set for them and gone again.
+     const info = protocols.getProtocolHandlerInfo('magnet');
+     if (!handlers.exists(info) && !protocols.externalProtocolHandlerExists('magnet')) {
+       const app = Cc['@mozilla.org/uriloader/web-handler-app;1'].createInstance(Ci.nsIWebHandlerApp);
+       app.name = 'pb-magnets';
+       app.uriTemplate = '${SIGN_IN}/pb-magnets?%s';
+       info.preferredApplicationHandler = app;
+       info.possibleApplicationHandlers.appendElement(app);
+       info.preferredAction = Ci.nsIHandlerInfo.useHelperApp;
+       info.alwaysAskBeforeHandling = false;
+       handlers.store(info);
+       try {
+         expect(MosaicPageParent.hasMagnetApp(), 'no app for them, with a site set to open them');
+       } finally {
+         handlers.remove(info);
+       }
+     }`,
+  ],
+  [
     "audit: a page's dialog that arrives while a menu is open comes up once the menu is put away",
     `const tab = s.focusedTab();
      const dialog = { model: () => ({ title: 'Waiting', text: 'Behind a menu.', buttons: [{ id: 'ok', label: 'OK', primary: true }] }), answer: () => {} };

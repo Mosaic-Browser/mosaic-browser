@@ -27,10 +27,10 @@ welcome-intro-about = 一款为繁重的多任务处理和安全而打造的浏�
 welcome-intro-splits = 页面并排显示，每个窗格都有自己的标签页
 welcome-intro-tabs = 用标签页组、工作区和配置文件管理标签页
 welcome-intro-find = 同时在所有打开的标签页中查找，还可速览链接
-welcome-intro-private = 沙盒、隐私标签页和 Tor，均可按标签页单独使用
+welcome-intro-private = 沙盒和隐私标签页，均可按标签页单独使用
 welcome-intro-shields = 拦截广告、跟踪器和危险网站
 welcome-intro-vault = 密码存放在独立的加密保险库中
-welcome-intro-rest = 侧栏、种子，所有命令按几个键即可执行
+welcome-intro-rest = 侧栏，所有命令按几个键即可执行
 
 welcome-import-title = 把您的数据带过来
 welcome-import-lead = 从此计算机上的其他浏览器导入书签、历史记录和密码。密码会加密存入您的保险库。
@@ -68,7 +68,6 @@ welcome-sandboxes-title = 沙盒与隐私标签页
 welcome-sandboxes-lead = 沙盒标签页拥有独立的登录状态：同一网站的两个账户可以并排使用。它的活动不会进入历史记录，它保存的一切会在最后一个标签页关闭后清除。
 welcome-sandboxes-tab = 右键点击标签页：将其放入沙盒，或在旁边打开沙盒副本
 welcome-sandboxes-window = 隐私窗口
-welcome-sandboxes-tor = Tor 隐私标签页：所有请求都经由 Tor，也能访问洋葱网站
 welcome-sandboxes-keep = 为沙盒命名并设为常驻：登录状态会保留到您将其删除，在该网站上可通过“将此标签页放入沙盒”选用它
 welcome-sandboxes-always = 可让网站始终在沙盒中打开：见其网站菜单
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = 下载、书签及书签工具栏、扩展：一应俱�
 welcome-everyday-downloads = 下载
 welcome-everyday-bookmark = 为此页添加书签
 welcome-everyday-extensions = 扩展：由您选择哪些可在隐私标签页中运行
-welcome-everyday-torrents = 种子也在下载列表中：点击磁力链接，或打开 .torrent 文件
 welcome-everyday-translate = 从地址栏翻译页面，或清爽无干扰地阅读
 welcome-everyday-spell = 输入时检查拼写，支持您选择的语言
 
@@ -130,7 +128,7 @@ welcome-sound-video = 右键点击视频即可使用画中画，或让其全屏�
 
 welcome-menus-title = 只需右键点击
 welcome-menus-lead = 功能比看上去更多：右键点击几乎任何东西，都能看到它能做什么。
-welcome-menus-new-tab = 隐私标签页、Tor 隐私标签页或沙盒
+welcome-menus-new-tab = 隐私标签页或沙盒
 welcome-menus-strip = 新建标签页和窗口，以及窗口自身的操作
 welcome-menus-address = 粘贴并转到，一步完成
 welcome-menus-tab = 标签页：固定、分组、放入沙盒或让其休息

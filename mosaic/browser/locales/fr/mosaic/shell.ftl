@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Fermer
 shell-window-private = Fenêtre privée
 shell-window-private-tip = Fenêtre privée : ses nouveaux onglets partagent un même bac à sable privé, effacé une fois qu’ils sont fermés
-shell-window-tor = Fenêtre privée avec Tor
-shell-window-tor-tip = Fenêtre privée avec Tor : ses nouveaux onglets partagent un même bac à sable privé qui passe par Tor, effacé une fois qu’ils sont fermés
 shell-window-sandbox = Fenêtre bac à sable
 shell-window-sandbox-tip = Fenêtre bac à sable : chaque nouvel onglet reçoit son propre bac à sable
 shell-workspace-label = Espace de travail : { $name } (sur { $count })
@@ -106,7 +104,6 @@ shell-tab-close-tab = Fermer l’onglet
 shell-tab-close-split = Fermer la vue partagée et tous ses onglets
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] privé { $number }
        *[sandbox] bac à sable { $number }
     }
@@ -117,7 +114,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Privé { $number }
        *[sandbox] Bac à sable { $number }
     }
@@ -154,7 +150,6 @@ shell-address-not-secure = Non sécurisé
 shell-address-dangerous = Dangereux
 shell-address-site-info = Afficher les informations du site
 shell-address-site-secure = Connexion sécurisée : afficher les informations du site
-shell-address-site-onion = Site onion, via Tor : afficher les informations du site
 shell-address-site-not-secure = Non sécurisé : afficher les informations du site
 shell-address-site-dangerous = Dangereux : afficher les informations du site
 shell-address-popups =
@@ -164,7 +159,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } popups bloquées
     }
 shell-address-sandbox-tip = { $sandbox } : ses propres connexions, rien n’est conservé une fois son dernier onglet fermé
-shell-address-sandbox-tor-tip = { $sandbox } : via Tor, avec ses propres connexions, rien n’est conservé une fois son dernier onglet fermé
 shell-address-kept-tip = { $sandbox } : ses propres connexions, conservées jusqu’à ce que vous supprimiez ce bac à sable
 shell-percent = { $value } %
 shell-address-zoom-tip = Zoom : { $zoom } %
@@ -352,12 +346,10 @@ shell-menu-to-sidebar = Déplacer vers la barre latérale
 shell-menu-to-workspace = Déplacer vers l’espace de travail
 shell-menu-new-workspace = Nouvel espace de travail…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Dans l’onglet privé avec Tor { $number }
         [private] Dans l’onglet privé { $number }
        *[sandbox] Dans le bac à sable { $number }
     }
 shell-menu-own-sign-ins = connexions à part
-shell-menu-tor-circuit = Nouveau circuit Tor pour cet onglet
 shell-menu-sandbox = Mettre cet onglet en bac à sable
 shell-menu-sandbox-new = Nouveau bac à sable
 shell-menu-private = Rendre cet onglet privé
@@ -366,7 +358,6 @@ shell-menu-to-normal = Ouvrir dans un onglet normal
 shell-menu-signs-in = vos connexions
 shell-menu-sandbox-beside = Ouvrir une copie en bac à sable à côté
 shell-menu-private-beside = Ouvrir un onglet privé à côté
-shell-menu-tor-beside = Ouvrir un onglet privé avec Tor à côté
 shell-menu-in-kept = Dans le bac à sable { $name }
 shell-menu-kept-sign-ins = connexions conservées
 shell-menu-kept-rename = Renommer ce bac à sable…
@@ -397,12 +388,8 @@ shell-menu-close-all = Fermer tous les onglets
 
 shell-menu-action-on = { $action } : { $name }
 shell-menu-download-open = Ouvrir { $name }
-shell-menu-download-choose-files = Choisir les fichiers
 shell-menu-download-cancel = Annuler
-shell-menu-download-pause = Mettre en pause
-shell-menu-download-resume = Reprendre
 shell-menu-download-show = Afficher dans le dossier
-shell-menu-download-stop-seeding = Arrêter de partager
 shell-menu-download-remove = Retirer de la liste
 shell-menu-download-retry = Réessayer
 shell-menu-download-discard = Supprimer
@@ -426,9 +413,6 @@ shell-menu-extension-unpin-toolbar = Désépingler de la barre d’outils
 shell-menu-extension-pin-address = Épingler dans la barre d’adresse
 shell-menu-extension-unpin-address = Désépingler de la barre d’adresse
 
-shell-menu-save-in = Enregistrer dans
-shell-menu-all-files = Tous les fichiers
-shell-menu-files-chosen = { $chosen } sur { $total }
 shell-menu-nothing-to-choose = Rien à choisir.
 shell-menu-strength-very-weak = Très faible
 shell-menu-strength-weak = Faible

@@ -13,7 +13,6 @@ A site that doesn't have https, where others on the network could see or change 
 - **Turned off**, an http site is opened over http without asking.
 - **Pages on this computer and your local network** aren't affected: a router's or printer's page, `nas`, `printer.local` and private addresses are left on http.
 - **An https address that doesn't answer** isn't quietly tried over plain http in the background.
-- **Onion sites** in a [Tor tab](/privacy/tor) count as secure: Tor encrypts them all the way.
 
 ### What the address bar shows
 
@@ -23,7 +22,6 @@ The site menu, at the left of the address bar, says how the connection is:
 |---|---|
 | **Connection is secure** | What you send this site is private |
 | **Connection is not secure** | Don't enter passwords or card details: others could see them |
-| **Onion site** | Through Tor, encrypted all the way |
 | **Dangerous site** | Known for phishing or malware: it was stopped |
 | **A page on this computer**, **A file on this computer** | Served or opened from here |
 
@@ -124,7 +122,7 @@ A site's certificate is what proves it is who it says. If one can't be trusted, 
 
 ### Revoked certificates
 
-A certificate can be withdrawn before it expires. Whether one was is checked against **lists downloaded in full**, never by asking the certificate's issuer about the one site you're opening. So no one is told which sites you visit, and nothing about a Tor tab's sites goes out around Tor.
+A certificate can be withdrawn before it expires. Whether one was is checked against **lists downloaded in full**, never by asking the certificate's issuer about the one site you're opening. So no one is told which sites you visit.
 
 ## Other connection protections
 

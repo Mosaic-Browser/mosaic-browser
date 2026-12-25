@@ -438,7 +438,6 @@ export const part = {
       const shown =
         (title && title !== "about:blank" ? title : "") ||
         (/^https?:/i.test(url) ? url.replace(/^https?:\/\/(www\.)?/i, "") : "") ||
-        tab.torWaiting ||
         "";
       const set = (/** @type {string} */ selector, /** @type {string} */ text, label = text) => {
         const el = bar.querySelector(selector);

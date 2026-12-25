@@ -19,8 +19,7 @@ const homeApi = (() => {
      * What the page shows (Home.sys.mjs: view): the shortcuts, the saved splits
      * (none in a pane of a split), sites suggested, their icons, the shortcuts'
      * layout, the hints' keys, and what's known of the background. In a private
-     * tab, none of those: which kind it is (`privately`), and one with Tor's,
-     * how Tor's getting on (`tor`).
+     * tab, none of those: its colour and number (`privately`).
      *
      * @returns {Promise<HomePageData>}
      */
@@ -32,13 +31,6 @@ const homeApi = (() => {
      * @param {() => void} callback
      */
     onChanged: (callback) => ipcRenderer.on('home:changed', () => callback()),
-    /**
-     * In a private tab with Tor: how Tor's getting on ({ status, progress, phase, problem }).
-     *
-     * @param {(info: TorInfo) => void} callback called each time Tor's state
-     *   changes
-     */
-    onTor: (callback) => ipcRenderer.on('home:tor', (_event, info) => callback(info)),
     /**
      * A shortcut kept: the one with `shortcut.id` changed, or (no id, or none
      * with it) a new one added last, if there's room. Only a web address is
@@ -160,12 +152,5 @@ const homeApi = (() => {
      * @param {string} text
      */
     typeInAddress: (text) => send('type', String(text)),
-    /** A private tab's page: Tor in this tab instead; Tor tried again. */
-    useTor: () => send('use-tor'),
-    /**
-     * On a private tab with Tor's page: Tor started again, if it couldn't be
-     * (or was stopped).
-     */
-    retryTor: () => send('tor-retry'),
   });
 })();

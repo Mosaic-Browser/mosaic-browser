@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = إغلاق
 shell-window-private = نافذة خاصة
 shell-window-private-tip = نافذة خاصة: تتشارك ألسنتها الجديدة بيئة معزولة خاصة واحدة، تُمحى بعد إغلاقها كلها
-shell-window-tor = نافذة خاصة مع Tor
-shell-window-tor-tip = نافذة خاصة مع Tor: تتشارك ألسنتها الجديدة بيئة معزولة خاصة واحدة تمر عبر Tor، تُمحى بعد إغلاقها كلها
 shell-window-sandbox = نافذة معزولة
 shell-window-sandbox-tip = نافذة معزولة: يحصل كل لسان جديد فيها على بيئة معزولة خاصة به
 shell-workspace-label = مساحة العمل: { $name }، واحدة من { $count }
@@ -122,7 +120,6 @@ shell-tab-close-tab = أغلِق اللسان
 shell-tab-close-split = أغلِق العرض المقسّم وكل ألسنته
 shell-tab-label-url = { $title }، { $url }
 shell-tab-label-sandboxed = { $label }، { $kind ->
-        [tor] Tor { $number }
         [private] خاص { $number }
        *[sandbox] بيئة معزولة { $number }
     }
@@ -136,7 +133,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] خاص { $number }
        *[sandbox] بيئة معزولة { $number }
     }
@@ -173,7 +169,6 @@ shell-address-not-secure = غير آمن
 shell-address-dangerous = خطِر
 shell-address-site-info = اعرض معلومات الموقع
 shell-address-site-secure = الاتصال آمن: اعرض معلومات الموقع
-shell-address-site-onion = موقع onion عبر Tor: اعرض معلومات الموقع
 shell-address-site-not-secure = غير آمن: اعرض معلومات الموقع
 shell-address-site-dangerous = خطِر: اعرض معلومات الموقع
 shell-address-popups =
@@ -186,7 +181,6 @@ shell-address-popups-tip = { $count ->
        *[other] حُجبت { $count } نافذة منبثقة
     }
 shell-address-sandbox-tip = { $sandbox }: بيانات ولوج خاصة بها، ولا يبقى منها شيء بعد إغلاق آخر ألسنتها
-shell-address-sandbox-tor-tip = { $sandbox }: عبر Tor، ببيانات ولوج خاصة بها، ولا يبقى منها شيء بعد إغلاق آخر ألسنتها
 shell-address-kept-tip = { $sandbox }: بيانات ولوج خاصة بها، تبقى إلى أن تحذف هذه البيئة المعزولة
 shell-percent = { $value }%
 shell-address-zoom-tip = التقريب: { $zoom }%
@@ -399,12 +393,10 @@ shell-menu-to-sidebar = انقل إلى الشريط الجانبي
 shell-menu-to-workspace = انقل إلى مساحة عمل
 shell-menu-new-workspace = مساحة عمل جديدة…
 shell-menu-in-sandbox = { $kind ->
-        [tor] في لسان خاص مع Tor { $number }
         [private] في لسان خاص { $number }
        *[sandbox] في البيئة المعزولة { $number }
     }
 shell-menu-own-sign-ins = ولوج خاص به
-shell-menu-tor-circuit = دائرة Tor جديدة لهذا اللسان
 shell-menu-sandbox = اعزل هذا اللسان
 shell-menu-sandbox-new = بيئة معزولة جديدة
 shell-menu-private = اجعل هذا اللسان خاصًا
@@ -413,7 +405,6 @@ shell-menu-to-normal = افتح في لسان عادي
 shell-menu-signs-in = ولوجك
 shell-menu-sandbox-beside = افتح نسخة معزولة بجانبه
 shell-menu-private-beside = افتح لسانًا خاصًا بجانبه
-shell-menu-tor-beside = افتح لسانًا خاصًا مع Tor بجانبه
 shell-menu-in-kept = في البيئة المعزولة { $name }
 shell-menu-kept-sign-ins = ولوج محفوظ
 shell-menu-kept-rename = غيّر اسم هذه البيئة المعزولة…
@@ -444,12 +435,8 @@ shell-menu-close-all = أغلِق كل الألسنة
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = افتح { $name }
-shell-menu-download-choose-files = اختر الملفات
 shell-menu-download-cancel = ألغِ
-shell-menu-download-pause = أوقِف مؤقتًا
-shell-menu-download-resume = استأنِف
 shell-menu-download-show = اعرض في المجلد
-shell-menu-download-stop-seeding = أوقِف البذر
 shell-menu-download-remove = أزِل من القائمة
 shell-menu-download-retry = أعِد المحاولة
 shell-menu-download-discard = احذف
@@ -473,9 +460,6 @@ shell-menu-extension-unpin-toolbar = ألغِ التثبيت من شريط ال�
 shell-menu-extension-pin-address = ثبّت داخل شريط العناوين
 shell-menu-extension-unpin-address = ألغِ التثبيت من شريط العناوين
 
-shell-menu-save-in = احفظ في
-shell-menu-all-files = كل الملفات
-shell-menu-files-chosen = { $chosen } من { $total }
 shell-menu-nothing-to-choose = لا شيء للاختيار منه.
 shell-menu-strength-very-weak = ضعيفة جدًا
 shell-menu-strength-weak = ضعيفة

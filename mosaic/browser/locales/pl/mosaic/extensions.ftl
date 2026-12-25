@@ -33,9 +33,8 @@ extensions-place-address = Pasek adresu
 extensions-place-list = Lista rozszerzeń
 extensions-runs = Gdzie działa
 extensions-runs-private = Karty prywatne
-extensions-runs-tor = Karty z Torem
 extensions-runs-sandbox = Karty w piaskownicy
-extensions-runs-never = Nigdy w kartach prywatnych ani z Torem: tak zdecydował jego autor.
+extensions-runs-never = Nigdy w kartach prywatnych: tak zdecydował jego autor.
 extensions-runs-always = Zawsze w kartach prywatnych: tak jest ustawione. Może widzieć i zmieniać to, co robisz tam, gdzie działa.
 extensions-runs-about = Karty prywatne obejmują też okna prywatne. Może widzieć i zmieniać to, co robisz tam, gdzie działa.
 extensions-restricted = Działanie w witrynach z ograniczeniami
@@ -91,18 +90,15 @@ extensions-menu-manage = Zarządzaj rozszerzeniami
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: niedozwolone w kartach z Torem
         [private] { $name }: niedozwolone w kartach prywatnych
        *[sandbox] { $name }: niedozwolone w kartach w piaskownicy
     }
 extensions-kind-private = kartach prywatnych
-extensions-kind-tor = kartach z Torem
 extensions-kind-sandbox = kartach w piaskownicy
 
 extensions-menu-pin-toolbar = Przypnij do paska narzędzi
 extensions-menu-pin-address = Przypnij na pasku adresu
 extensions-allow-private = Zezwól w kartach prywatnych
-extensions-allow-tor = Zezwól w kartach z Torem
 extensions-allow-sandbox = Zezwól w kartach w piaskownicy
 extensions-menu-manage-one = Zarządzaj rozszerzeniem
 extensions-menu-remove = Usuń rozszerzenie

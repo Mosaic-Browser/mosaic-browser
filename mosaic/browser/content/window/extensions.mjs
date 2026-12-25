@@ -77,8 +77,8 @@ export const part = {
    * What the toolbar (for the focused tab) or a pane's bar (for its tab)
    * shows of extensions: the buttons pinned, in the order they were, each
    * with where it's pinned and how it looks for `tab`; and, for one that
-   * isn't allowed in its sandbox, which kind that is (`keptOut`: "Tor tabs";
-   * `keptOutKind`: "tor").
+   * isn't allowed in its sandbox, which kind that is (`keptOut`: "private
+   * tabs"; `keptOutKind`: "private").
    *
    * @param {MosaicTab|null} tab
    * @returns {{ pinned: PinnedExtension[] }} each with how its button looks
@@ -570,7 +570,6 @@ export const part = {
         checked: access.private,
         disabled: never || !canPrivate,
       },
-      { id: "access-tor", label: t("extensions-allow-tor"), icon: "tor", checked: access.tor, disabled: never },
       { id: "access-sandbox", label: t("extensions-allow-sandbox"), icon: "sandbox", checked: access.sandbox },
       "-",
       { id: "manage", label: t("extensions-menu-manage-one"), icon: "settings" },
@@ -599,12 +598,12 @@ export const part = {
   /**
    * What was chosen in an extension's own menu (openExtensionMenu), for the
    * extension it's open for: pinned to the toolbar or the address bar
-   * (unpinned, if it's there already), allowed in private, Tor or sandbox tabs
-   * or no longer, its card on the extensions page, or removed (asked first).
+   * (unpinned, if it's there already), allowed in private or sandbox tabs or
+   * no longer, its card on the extensions page, or removed (asked first).
    * Nothing's done if that menu isn't the one open.
    *
    * @param {string} type 'pin-toolbar', 'pin-address', 'access-private',
-   *   'access-tor', 'access-sandbox', 'manage' or 'remove'
+   *   'access-sandbox', 'manage' or 'remove'
    */
   runExtensionAction(type) {
     const menu = this.menu;
@@ -630,10 +629,9 @@ export const part = {
         return Extensions.pin(menu.id, Extensions.pins()[menu.id] === place ? null : place);
       }
       case "access-private":
-      case "access-tor":
       case "access-sandbox": {
         this.closeMenu({ refocus: false });
-        const kind = /** @type {"private"|"tor"|"sandbox"} */ (type.slice("access-".length));
+        const kind = /** @type {"private"|"sandbox"} */ (type.slice("access-".length));
         return Extensions.setAccess(menu.id, kind, !Extensions.access(menu.id)[kind]);
       }
       case "manage":
@@ -798,9 +796,9 @@ export const part = {
    * Firefox asking whether to add an extension (what it may do, and
    * whether it may run in private windows): where it may run asked as
    * well, beside that, as checkboxes of the same kind: private tabs (in
-   * place of Firefox's own, private windows, which go with it), Tor tabs
-   * and sandbox tabs; kept for it once it's added. (Its other questions,
-   * more permissions for one added already, as they are.)
+   * place of Firefox's own, private windows, which go with it) and sandbox
+   * tabs; kept for it once it's added. (Its other questions, more
+   * permissions for one added already, as they are.)
    *
    * @param {Function} show Firefox's, that shows the question
    * @param {Array<*>} args what it was called with: [browser, id, message,
@@ -815,7 +813,6 @@ export const part = {
     const stored = Extensions.allAccess()[asked.id];
     const choice = {
       private: Boolean(ui.grantPrivateBrowsingAllowed),
-      tor: stored?.tor ?? false,
       sandbox: stored?.sandbox ?? true,
     };
     const shell = this;
@@ -831,7 +828,7 @@ export const part = {
     const ourAction = {
       ...mainAction,
       callback: (/** @type {*[]} */ ...rest) => {
-        Extensions.storeAccess(asked.id, { tor: choice.tor && !asked.never, sandbox: choice.sandbox });
+        Extensions.storeAccess(asked.id, { sandbox: choice.sandbox });
         return mainAction.callback?.(...rest);
       },
     };
@@ -842,12 +839,11 @@ export const part = {
    * Ours, in its list of what the user may allow (Firefox's own "private
    * windows" one hidden: "private tabs" is it). Those that aren't the
    * user's to say left out: private tabs where Firefox doesn't ask about
-   * private windows, and both those and Tor tabs for one that's never in
-   * private windows.
+   * private windows, or for one that's never in them.
    *
    * @param {{ showIncognitoCheckbox?: boolean, onPrivateBrowsingAllowedChanged?:
    *   (allowed: boolean) => void }} ui the question's customElementOptions
-   * @param {{ private: boolean, tor: boolean, sandbox: boolean }} choice what's
+   * @param {{ private: boolean, sandbox: boolean }} choice what's
    *   ticked to begin with; changed as the user ticks
    * @param {{ never: boolean }} asked the extension asked about
    *   (Extensions.askedAbout); `never`: it's never in private windows
@@ -859,7 +855,7 @@ export const part = {
     if (!list) return;
     this.hideAccessChoices();
     notice.querySelector(".webext-perm-privatebrowsing")?.setAttribute("hidden", "true");
-    const add = (/** @type {"private"|"tor"|"sandbox"} */ kind, /** @type {string} */ label) => {
+    const add = (/** @type {"private"|"sandbox"} */ kind, /** @type {string} */ label) => {
       const item = doc.createElementNS("http://www.w3.org/1999/xhtml", "li");
       item.className = "webext-perm-optional pb-access";
       const box = /** @type {HTMLElement & { label: string, checked: boolean }} */ (doc.createElement("moz-checkbox"));
@@ -874,7 +870,6 @@ export const part = {
       list.append(item);
     };
     if (ui.showIncognitoCheckbox && !asked.never) add("private", t("extensions-allow-private"));
-    if (!asked.never) add("tor", t("extensions-allow-tor"));
     add("sandbox", t("extensions-allow-sandbox"));
     list.hidden = false;
     const title = /** @type {HTMLElement|null} */ (notice.querySelector("#addon-webext-perm-title-optional"));

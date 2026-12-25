@@ -366,7 +366,7 @@ module.exports = [
     },
   ],
   [
-    'private tabs fill nothing in: a sign-in page there gets no saved sign-in, though a normal tab’s is filled (the vault unlocked, filling on their own on); Firefox’s list under a field finds nothing there; addresses and cards aren’t handed to it; its sign-in fields don’t ask to unlock the vault; a private tab with Tor is private too; a sandbox that isn’t private fills in',
+    'private tabs fill nothing in: a sign-in page there gets no saved sign-in, though a normal tab’s is filled (the vault unlocked, filling on their own on); Firefox’s list under a field finds nothing there; addresses and cards aren’t handed to it; its sign-in fields don’t ask to unlock the vault; a sandbox that isn’t private fills in',
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
@@ -418,21 +418,16 @@ module.exports = [
          s.offerSignIns = offer;
        }
        expect(!asked, 'a private tab’s sign-in field offered its menu, or asked to unlock the vault');
-       const tor = Sandboxes.create({ tor: true });
+       const secret = Sandboxes.create({ isPrivate: true });
        const sandbox = Sandboxes.create({});
        try {
-         expect(Sandboxes.isPrivate(tor.userContextId) && !Sandboxes.isPrivate(sandbox.userContextId), 'Tor private: ' + Sandboxes.isPrivate(tor.userContextId) + ', a sandbox private: ' + Sandboxes.isPrivate(sandbox.userContextId));
+         expect(Sandboxes.isPrivate(secret.userContextId) && !Sandboxes.isPrivate(sandbox.userContextId), 'a private tab’s private: ' + Sandboxes.isPrivate(secret.userContextId) + ', a sandbox private: ' + Sandboxes.isPrivate(sandbox.userContextId));
        } finally {
-         for (const made of [tor, sandbox]) {
+         for (const made of [secret, sandbox]) {
            Sandboxes.remove(made.userContextId);
            Sandboxes.live.delete(made.userContextId);
          }
          Sandboxes.changed();
-         // (Tor, started for it, stopped again: later checks start with none.)
-         const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
-         Tor.release(tor.userContextId);
-         Tor.stop();
-         await until(() => Tor.info().status === 'off' && !Tor.process, 10000);
        }
        expect(Autofill, 'no Autofill module');
      } finally {
@@ -622,12 +617,11 @@ module.exports = [
      }`,
   ],
   [
-    'audit fixes: a recovery key isn’t made without the primary password; a backup restored doesn’t put back a password changed since; a sandbox’s downloads aren’t kept for the next time, and any kept from before are dropped; Safe Browsing rebuilt keeps every list; an ended Tor tab’s requests go nowhere; tabs in a call, picture-in-picture or with unsaved work don’t rest',
+    'audit fixes: a recovery key isn’t made without the primary password; a backup restored doesn’t put back a password changed since; a sandbox’s downloads aren’t kept for the next time, and any kept from before are dropped; Safe Browsing rebuilt keeps every list; tabs in a call, picture-in-picture or with unsaved work don’t rest',
     `const { Vault, VaultError } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
      const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const { SafeBrowsing } = ChromeUtils.importESModule('chrome://mosaic/content/modules/SafeBrowsing.sys.mjs');
-     const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
      const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
      const PRIMARY = 'a long primary password for the checks';
      let step = 'the vault';
@@ -690,14 +684,6 @@ module.exports = [
        sb.dir = dir;
        await sb.rebuild();
        expect(sb.check('https://phish-check.example/') === 'phishing' && sb.check('https://malware-check.example/x') === 'malware', 'a list not read again: ' + sb.check('https://phish-check.example/') + ', ' + sb.check('https://malware-check.example/x'));
-       step = 'Tor';
-       const ended = 987653;
-       Tor.ever.add(ended);
-       const proxy = await new Promise((resolve) => Tor.applyFilter({ loadInfo: { originAttributes: { userContextId: ended } } }, null, { onProxyFilterResult: resolve }));
-       expect(proxy?.host === '127.0.0.1' && proxy?.port === 9, 'an ended Tor tab’s request goes out: ' + (proxy && proxy.host + ':' + proxy.port));
-       const plain = await new Promise((resolve) => Tor.applyFilter({ loadInfo: { originAttributes: { userContextId: 0 } } }, null, { onProxyFilterResult: resolve }));
-       expect(plain === null, 'a normal request sent through Tor');
-       Tor.ever.delete(ended);
        step = 'resting';
        const fake = (gtab) => ({ gtab: { linkedBrowser: {}, ...gtab } });
        expect(s.keptAwake(fake({ pictureinpicture: true })) && s.keptAwake(fake({ linkedBrowser: { hasBeforeUnload: true } })) && s.keptAwake(fake({ undiscardable: true })), 'one that mustn’t rest would');
@@ -1361,10 +1347,9 @@ module.exports = [
      expect(model?.dialog && !model.dialog.anchored, 'the unlock drawn under the page’s field: ' + JSON.stringify(model?.dialog?.anchored));`,
   ],
   [
-    'audit 2026-11-13, the rest: a page has the editing keys first (Ctrl+B, Ctrl+K, Ctrl+U), the browser the ones for getting away; a vault that can’t be written says so till it is; what’s moved in from Firefox is noted in the vault, whatever a pref says after; a .torrent file’s trackers and web seeds on this network are left out; shortcuts read from the store are web addresses only; Firefox’s own passwords page is ours however it’s come to',
+    'audit 2026-11-13, the rest: a page has the editing keys first (Ctrl+B, Ctrl+K, Ctrl+U), the browser the ones for getting away; a vault that can’t be written says so till it is; what’s moved in from Firefox is noted in the vault, whatever a pref says after; shortcuts read from the store are web addresses only; Firefox’s own passwords page is ours however it’s come to',
     `const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
      const { Passwords } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Passwords.sys.mjs');
-     const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      // Keys: reserved, the browser's before the page's; the rest, the page's first.
      const keys = (command) => [...document.querySelectorAll('#pb-keys key')].filter((k) => k.dataset.command === command);
@@ -1404,19 +1389,6 @@ module.exports = [
        if (made) await Passwords.clearAll();
        else if (wasLocked) await Vault.lock();
      }
-     // A .torrent file: its trackers and web seeds here or on this network left out, the rest byte for byte.
-     const bytes = (text) => new TextEncoder().encode(text);
-     const b = (text) => text.length + ':' + text;
-     const info = 'd' + b('name') + b('x') + b('piece length') + 'i16384e' + 'e';
-     const file = 'd' + b('announce') + b('http://192.168.1.1/announce') + b('announce-list') + 'll' + b('http://192.168.1.1/announce') + 'el' + b('udp://10.0.0.7:6969/announce') + b('https://93.184.216.34/announce') + 'ee' + b('info') + info + b('url-list') + 'l' + b('http://127.0.0.1:8080/seed/') + 'e' + 'e';
-     const localSeeds = Torrents.instance.localSeedsAllowed;
-     Torrents.instance.localSeedsAllowed = false;
-     const out = new TextDecoder().decode(await Torrents.instance.publicOnlyFile(bytes(file)));
-     expect(!/192[.]168|10[.]0[.]0[.]7|127[.]0[.]0[.]1/.test(out) && out.includes(b('https://93.184.216.34/announce')) && out.includes(b('info') + info) && !out.includes('url-list') && out.startsWith('d') && out.endsWith('e'), 'a .torrent file’s own trackers: ' + out);
-     const plain = 'd' + b('announce') + b('https://93.184.216.34/announce') + b('info') + info + 'e';
-     const same = bytes(plain);
-     expect((await Torrents.instance.publicOnlyFile(same)) === same, 'a .torrent file with nothing to leave out, written anew');
-     Torrents.instance.localSeedsAllowed = localSeeds;
      // The new tab page's shortcuts, as the store has them: web addresses only.
      const store = s.store;
      const kept = store.getSetting('home.shortcuts', []);

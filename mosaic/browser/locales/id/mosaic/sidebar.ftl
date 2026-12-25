@@ -65,10 +65,6 @@ sidebar-history-remove = Hapus dari riwayat
 sidebar-history-more = Tampilkan lainnya
 
 sidebar-downloads-empty = Berkas yang Anda unduh akan muncul di sini.
-sidebar-download-pause = Jeda
-sidebar-download-choose = Pilih berkas
-sidebar-download-resume = Lanjutkan
-sidebar-download-stop-seeding = Hentikan seeding
 sidebar-download-cancel = Batalkan
 sidebar-download-show = Tampilkan di folder
 sidebar-download-remove = Hapus dari daftar
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = Pindahkan ke bilah alat
 
 sidebar-pin-dialog-title = Sematkan situs ke bilah samping
 sidebar-pin-dialog-text = Lamannya tetap seperti saat Anda tinggalkan selagi laman lain ditampilkan.
-sidebar-pin-dialog-not-private = Situs di bilah sisi tidak melalui Tor dan tidak pribadi: situs itu memakai info masuk Anda sehari-hari.
+sidebar-pin-dialog-not-private = Situs di bilah sisi tidak pribadi: situs itu memakai info masuk Anda sehari-hari.
 sidebar-pin-dialog-address = Alamat
 sidebar-pin-dialog-pin = Sematkan
 sidebar-rename-dialog-title = Ganti nama

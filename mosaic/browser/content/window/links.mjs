@@ -3,11 +3,11 @@
  * @file
  * Links from other apps (an email's, a chat's: Windows hands them to the
  * browser): where they open, as Settings > General has it. In a normal tab
- * (Firefox's way, and the default); in a sandbox, a private tab or a private
- * tab with Tor, signed out, so a link that's a trap can't use the user's
- * sign-ins; or asked each time, with the choice to keep. (Part of a window's
- * Shell: shell/sandboxes.mjs, takeExternalLinks, has them as Firefox opens them; one
- * the browser starts for, Profiles.sys.mjs, once its first window is up.)
+ * (Firefox's way, and the default); in a sandbox or a private tab, signed out,
+ * so a link that's a trap can't use the user's sign-ins; or asked each time,
+ * with the choice to keep. (Part of a window's Shell: shell/sandboxes.mjs,
+ * takeExternalLinks, has them as Firefox opens them; one the browser starts
+ * for, Profiles.sys.mjs, once its first window is up.)
  * A private or sandbox window keeps its own ways: its new tabs are its own.
  * Only web links (http, https): a file opened from another app opens as
  * ever. One the browser starts for that's neither (one of the browser's own
@@ -16,7 +16,7 @@
  */
 import { t } from "./common.mjs";
 
-export const PLACES = ["normal", "sandbox", "private", "tor", "ask"];
+export const PLACES = ["normal", "sandbox", "private", "ask"];
 const SETTING = "externalLinks";
 const LINK_SHOWN = 120; // characters of a link shown, asking where it opens
 const FIRST_PAGE_WAIT = 5000; // ms, at most, a window starting waits for its first page before links from another app open
@@ -26,7 +26,7 @@ const ASK_RETRY = 250; // ms: a question put away by something else looked at ag
 // open with the browser's own authority; Firefox refuses chrome: here too.
 const OTHER_LINKS = /^(file|mailto):/i;
 /** @type {Record<string, string>} by place */
-const ICONS = { normal: "new-tab", sandbox: "sandbox", private: "private", tor: "tor" };
+const ICONS = { normal: "new-tab", sandbox: "sandbox", private: "private" };
 
 /**
  * The Shell's part for links from other apps.
@@ -35,8 +35,7 @@ const ICONS = { normal: "new-tab", sandbox: "sandbox", private: "private", tor: 
  */
 export const part = {
   /**
-   * Where links from other apps open: 'normal', 'sandbox', 'private', 'tor'
-   * or 'ask'.
+   * Where links from other apps open: 'normal', 'sandbox', 'private' or 'ask'.
    *
    * @returns {string}
    */
@@ -104,12 +103,11 @@ export const part = {
   },
 
   /**
-   * `url` in a new tab of `place`'s: a normal one, or a new sandbox, private
-   * tab or private tab with Tor (its page once Tor's connected); in front,
-   * unless `background`. The window comes forward.
+   * `url` in a new tab of `place`'s: a normal one, or a new sandbox or private
+   * tab; in front, unless `background`. The window comes forward.
    *
    * @param {string} url
-   * @param {string} place 'normal', 'sandbox', 'private' or 'tor'
+   * @param {string} place 'normal', 'sandbox' or 'private'
    * @param {object} [options]
    * @param {boolean} [options.background=false]
    * @returns {MosaicTab|undefined} the tab
@@ -117,8 +115,7 @@ export const part = {
   openLinkIn(url, place, { background = false } = {}) {
     if (this.window.closed) return undefined;
     this.window.focus();
-    if (place === "sandbox" || place === "private" || place === "tor")
-      return this.openPrivately(url, { kept: place === "sandbox", tor: place === "tor" });
+    if (place === "sandbox" || place === "private") return this.openPrivately(url, { kept: place === "sandbox" });
     const tab = this.openTab(url, { background });
     if (!background) this.showTab(tab);
     this.applyLayout();
@@ -127,10 +124,10 @@ export const part = {
 
   /**
    * Where `urls` (from another app) open, asked in the middle of this window,
-   * brought forward: a normal tab, a sandbox, a private tab or a private tab
-   * with Tor; and, ticked, the same for every link from now on. Cancel (or
-   * Esc) opens none; a click beside it does nothing. Asked one question at a
-   * time, once nothing else of ours is open over the window.
+   * brought forward: a normal tab, a sandbox or a private tab; and, ticked,
+   * the same for every link from now on. Cancel (or Esc) opens none; a click
+   * beside it does nothing. Asked one question at a time, once nothing else
+   * of ours is open over the window.
    *
    * @param {string[]} urls
    * @returns {Promise<string|null>} where they opened; null: nowhere
@@ -162,7 +159,7 @@ export const part = {
       text: shown.join("\n"),
       middle: true,
       stays: true,
-      pick: ["normal", "sandbox", "private", "tor"].map((place) => ({
+      pick: ["normal", "sandbox", "private"].map((place) => ({
         id: place,
         label: t(`prompts-external-link-${place}`),
         hint: t(`prompts-external-link-${place}-hint`),
@@ -173,9 +170,7 @@ export const part = {
     };
     const answer = await this.askTillAnswered(model, "external-link");
     const place =
-      answer?.choice === "pick" && ["normal", "sandbox", "private", "tor"].includes(answer.chosen)
-        ? answer.chosen
-        : null;
+      answer?.choice === "pick" && ["normal", "sandbox", "private"].includes(answer.chosen) ? answer.chosen : null;
     if (!place) return null;
     if (answer.quiet) this.setExternalLinksPlace(place);
     for (const url of urls) this.openLinkIn(url, place);

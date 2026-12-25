@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Schließen
 shell-window-private = Privates Fenster
 shell-window-private-tip = Privates Fenster: Neue Tabs teilen sich eine private Sandbox, die gelöscht wird, sobald sie alle geschlossen sind
-shell-window-tor = Privates Fenster mit Tor
-shell-window-tor-tip = Privates Fenster mit Tor: Neue Tabs teilen sich eine private Sandbox, die über Tor geht und gelöscht wird, sobald sie alle geschlossen sind
 shell-window-sandbox = Sandbox-Fenster
 shell-window-sandbox-tip = Sandbox-Fenster: Jeder neue Tab erhält eine eigene Sandbox
 shell-workspace-label = Arbeitsbereich: { $name }, einer von { $count }
@@ -106,7 +104,6 @@ shell-tab-close-tab = Tab schließen
 shell-tab-close-split = Geteilte Ansicht und alle ihre Tabs schließen
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] privat { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -117,7 +114,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Privat { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -154,7 +150,6 @@ shell-address-not-secure = Nicht sicher
 shell-address-dangerous = Gefährlich
 shell-address-site-info = Website-Informationen anzeigen
 shell-address-site-secure = Verbindung ist sicher: Website-Informationen anzeigen
-shell-address-site-onion = Onion-Website über Tor: Website-Informationen anzeigen
 shell-address-site-not-secure = Nicht sicher: Website-Informationen anzeigen
 shell-address-site-dangerous = Gefährlich: Website-Informationen anzeigen
 shell-address-popups =
@@ -164,7 +159,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } Pop-ups blockiert
     }
 shell-address-sandbox-tip = { $sandbox }: eigene Anmeldungen, nichts bleibt erhalten, sobald der letzte Tab geschlossen ist
-shell-address-sandbox-tor-tip = { $sandbox }: über Tor, mit eigenen Anmeldungen, nichts bleibt erhalten, sobald der letzte Tab geschlossen ist
 shell-address-kept-tip = { $sandbox }: eigene Anmeldungen, bleiben erhalten, bis Sie diese Sandbox löschen
 shell-percent = { $value } %
 shell-address-zoom-tip = Zoom: { $zoom } %
@@ -352,12 +346,10 @@ shell-menu-to-sidebar = In die Sidebar verschieben
 shell-menu-to-workspace = In Arbeitsbereich verschieben
 shell-menu-new-workspace = Neuer Arbeitsbereich…
 shell-menu-in-sandbox = { $kind ->
-        [tor] In privatem Tab mit Tor { $number }
         [private] In privatem Tab { $number }
        *[sandbox] In Sandbox { $number }
     }
 shell-menu-own-sign-ins = eigene Anmeldungen
-shell-menu-tor-circuit = Neuer Tor-Kanal für diesen Tab
 shell-menu-sandbox = Diesen Tab in eine Sandbox verschieben
 shell-menu-sandbox-new = Neue Sandbox
 shell-menu-private = Diesen Tab privat machen
@@ -366,7 +358,6 @@ shell-menu-to-normal = In einem normalen Tab öffnen
 shell-menu-signs-in = Ihre Anmeldungen
 shell-menu-sandbox-beside = Kopie in Sandbox daneben öffnen
 shell-menu-private-beside = Privaten Tab daneben öffnen
-shell-menu-tor-beside = Privaten Tab mit Tor daneben öffnen
 shell-menu-in-kept = In der Sandbox { $name }
 shell-menu-kept-sign-ins = Anmeldungen bleiben erhalten
 shell-menu-kept-rename = Diese Sandbox umbenennen…
@@ -397,12 +388,8 @@ shell-menu-close-all = Alle Tabs schließen
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = { $name } öffnen
-shell-menu-download-choose-files = Dateien auswählen
 shell-menu-download-cancel = Abbrechen
-shell-menu-download-pause = Pausieren
-shell-menu-download-resume = Fortsetzen
 shell-menu-download-show = Im Ordner anzeigen
-shell-menu-download-stop-seeding = Seeden beenden
 shell-menu-download-remove = Aus Liste entfernen
 shell-menu-download-retry = Erneut versuchen
 shell-menu-download-discard = Löschen
@@ -426,9 +413,6 @@ shell-menu-extension-unpin-toolbar = Von Symbolleiste lösen
 shell-menu-extension-pin-address = In Adressleiste anheften
 shell-menu-extension-unpin-address = Von Adressleiste lösen
 
-shell-menu-save-in = Speichern in
-shell-menu-all-files = Alle Dateien
-shell-menu-files-chosen = { $chosen } von { $total }
 shell-menu-nothing-to-choose = Nichts zur Auswahl.
 shell-menu-strength-very-weak = Sehr schwach
 shell-menu-strength-weak = Schwach

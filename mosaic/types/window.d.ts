@@ -231,9 +231,6 @@ interface MosaicTab {
   sidebarSite?: string;
   userContextId?: number;
   mobile?: boolean;
-  /** Where it goes once Tor's connected, and how (load). */
-  torWaiting?: string | null;
-  torWaitingAs?: { replace?: boolean; pastClassifier?: boolean; fromPage?: boolean } | null;
   /** The address it's loading; the last it showed. */
   loadingUrl?: string | null;
   lastUrl?: string | null;
@@ -350,8 +347,8 @@ interface SiteAsk {
   kinds: string[];
   /** The asking site, as it's said; null: not known. */
   site: string | null;
-  /** A link to another app's, and how it's answered. */
-  app?: { scheme: string; canRemember: boolean; answer(open: boolean, always: boolean): void };
+  /** A link to another app's, whether from a private tab, and how it's answered. */
+  app?: { scheme: string; canRemember: boolean; private: boolean; answer(open: boolean, always: boolean): void };
   /** The page asking (its window's innerWindowId), and where it is. */
   pageId?: number | null;
   browser?: FirefoxBrowser;
@@ -386,9 +383,10 @@ interface PromptModel {
   id: number;
   title: string;
   buttons: { id: string; label: string; primary?: boolean; needs?: string[] }[];
-  /** A link to another app: its words, and its "Always allow". */
+  /** A link to another app: its words, what to know before it's opened, and its "Always allow". */
   app?: boolean;
   text?: string;
+  note?: string | null;
   checkbox?: string | null;
   /** A permission: what's asked for, and which camera, screen... */
   lines?: { kind: string; icon: string; text: string }[];
@@ -450,7 +448,7 @@ interface PinnedExtension extends ExtensionButton {
   /** "toolbar" or "address". */
   place: string;
   name: string;
-  /** Not allowed in the tab's sandbox: which kind that is, as it's said ("Tor tabs") and as it's named ("tor"). */
+  /** Not allowed in the tab's sandbox: which kind that is, as it's said ("private tabs") and as it's named ("private"). */
   keptOut: string | null;
   keptOutKind: string | null;
 }
@@ -491,7 +489,6 @@ interface ExtensionDetails extends ExtensionSummary {
   fullDescription: string;
   /** In private windows: "allowed", "denied", "never" or "always". */
   privately: string;
-  tor: boolean | null;
   sandbox: boolean;
   restricted: boolean | null;
   /** "default", "on" or "off"; null: it can't be updated. */
@@ -781,7 +778,6 @@ interface MosaicMediaSession {
   keys: { previous: boolean; next: boolean; back: boolean; forward: boolean };
   volume: number;
   muted: boolean;
-  tor: boolean;
 }
 
 /** A page found in history or among the bookmarks. */
@@ -823,7 +819,7 @@ interface NavState {
   url: string;
   /** Its site (its registrable domain), which the address bar never cuts into; "": none. */
   site: string;
-  /** How safe its connection is: "secure", "onion", "insecure", "local", "file", "other" or "dangerous"; none: nothing to say. */
+  /** How safe its connection is: "secure", "insecure", "local", "file", "other" or "dangerous"; none: nothing to say. */
   security?: string | null;
   /** How many pop-ups it wasn't let open. */
   blockedPopups: number;
@@ -872,7 +868,6 @@ interface SandboxMark {
   number: number;
   color?: string;
   private?: boolean;
-  tor?: boolean;
   kept?: boolean;
   name?: string;
 }
@@ -992,7 +987,6 @@ interface SessionTab {
   /** Its sandbox's number in the session; 0: none. */
   sandbox: number;
   private?: boolean;
-  tor?: boolean;
 }
 
 /** A website shortcut on the new tab page (Home.sys.mjs: shortcuts). */
@@ -1017,8 +1011,8 @@ interface HomeView {
   icons: Record<string, string>;
   /** The footer's hints: each command's keys as they are now; "": it has none. */
   keys: { palette: string; split: string };
-  /** A private tab's colour, one with Tor's and a sandbox's. */
-  sandboxColors: { private: string; tor: string; sandbox: string };
+  /** A private tab's colour, and a sandbox's. */
+  sandboxColors: { private: string; sandbox: string };
   /** Whether the page fades in as it opens. */
   animated: boolean;
   /** What's known of the background picture; null: none. */
@@ -1027,30 +1021,16 @@ interface HomeView {
   /** 0 to 100. */
   blur: number;
 }
-/** How Tor's getting on (Tor.sys.mjs: info). */
-interface TorInfo {
-  /** "off", "starting", "ready" or "failed". */
-  status: string;
-  /** 0 to 100. */
-  progress: number;
-  /** Tor's own words for where it's got. */
-  phase: string;
-  tag: string;
-  /** Why it failed, or what's going wrong. */
-  problem: string;
-}
 /** What a private tab's new tab page has of `HomeView`: nothing of the user's sites. */
 type HomeViewPrivately = "shortcuts" | "splits" | "inSplit" | "suggestions" | "icons" | "animated";
 /**
  * What a new tab page is sent (window/pages.mjs: "home:get"): what it shows
- * and, in a private tab, only so much of that (the lists empty) with which
- * kind of private tab it is.
+ * and, in a private tab, only so much of that (the lists empty) with its
+ * colour.
  */
 interface HomePageData extends Pick<HomeView, HomeViewPrivately>, Partial<Omit<HomeView, HomeViewPrivately>> {
-  /** A private tab's: which kind ("tor" or "private"), its colour and its sandbox's number; null: not a private tab. */
-  privately: { kind: string; color: string; number: number } | null;
-  /** In a private tab with Tor; null in any other. */
-  tor: TorInfo | null;
+  /** A private tab's: its colour and its sandbox's number; null: not a private tab. */
+  privately: { color: string; number: number } | null;
   /** Opened for Customize (from settings): it opens once the page is drawn. */
   customize?: boolean;
 }
@@ -1103,12 +1083,11 @@ interface BookmarksBarShown {
   other: boolean;
 }
 
-/** One of the downloads, or a torrent among them, as they're listed (DownloadsList.sys.mjs: list). */
+/** One of the downloads, as they're listed (DownloadsList.sys.mjs: list). */
 interface ListedDownload {
-  /** A torrent's: "t:" and its hash. */
   id: string;
   name: string;
-  /** "progressing", "paused", "completed", "interrupted"...; "gone": done, and its file's no longer there. */
+  /** "progressing", "completed", "interrupted"...; "gone": done, and its file's no longer there. */
   state: string;
   dangerous: boolean;
   /** Why it's held as dangerous ("type", "insecure", "flagged"...); null: it isn't. */
@@ -1127,64 +1106,6 @@ interface ListedDownload {
   startedAt: number;
   /** It can be taken off the list (one still coming is cancelled first). */
   removable: boolean;
-  /** A torrent's own (Torrents.sys.mjs: items). */
-  torrent?: {
-    /** "downloading", "paused", "finding", "choosing", "checking", "seeding", "done", "failed". */
-    phase: string;
-    peers: number;
-    webseeds: number;
-    /** In bytes; `upSpeed`: a second. */
-    uploaded: number;
-    upSpeed: number;
-    /** Seconds; under 0: not known. */
-    eta: number;
-    /** What went wrong, in the service's words; "": nothing. */
-    problem: string;
-  };
-}
-
-/** Everything about a torrent, for its details on the downloads page (Torrents.sys.mjs: details). */
-interface TorrentDetails {
-  hash: string;
-  name: string;
-  /** "downloading", "paused", "finding", "checking", "seeding", "done"... */
-  phase: string;
-  /** What went wrong, in the service's words; "": nothing. */
-  problem: string;
-  /** In bytes: all of it; what's chosen of it; what's here, and left to come; what's come and gone in all. */
-  size: number;
-  selected: number;
-  have: number;
-  left: number;
-  downloaded: number;
-  uploaded: number;
-  ratio: number;
-  wasted: number;
-  /** Bytes a second. */
-  down: number;
-  up: number;
-  /** Seconds; under 0: not known. */
-  eta: number;
-  /** Null for one done with. */
-  peers: { connected: number; sending: number; getting: number; webseeds: number } | null;
-  available: number;
-  pieces: { count: number; size: number } | null;
-  folder: string;
-  path: string;
-  /** In ms; 0: not known. */
-  addedAt: number;
-  doneAt: number;
-  createdAt: number;
-  comment: string;
-  creator: string;
-  private: boolean;
-  magnet: string;
-  trackers: { host: string; seeders: number; leechers: number; result: string; ok: boolean; at: number }[];
-  /** `done`: how much of it is here, in bytes. */
-  files: { index: number; name: string; size: number; done: number; wanted: boolean }[];
-  /** Seconds. */
-  downloadingFor: number;
-  seedingFor: number;
 }
 
 /** What the browser's using, while gaming mode measures it; null: not known (Gaming.sys.mjs). */
@@ -1298,7 +1219,6 @@ interface DialogAnswer {
   /** Its checkbox ticked. */
   quiet: boolean;
   fields: Record<string, string>;
-  files: string[];
   look: string | null;
   /** Of a dialog with a list to pick from (choice: "pick"). */
   chosen: string | null;
@@ -1318,18 +1238,13 @@ interface DialogModel {
     label: string;
     primary?: boolean;
     danger?: boolean;
-    /** It can't be pressed till one of the choices, or a file, is picked. */
+    /** It can't be pressed till one of the choices is picked. */
     needsChoice?: boolean;
-    needsFile?: boolean;
   }[];
   /** A list to choose one of, and the one chosen to begin with; what's said if there are none. */
   choices?: { id: string; label: string; detail?: string; depth?: number }[];
   chosen?: string | null;
   empty?: string;
-  /** Files to tick (a torrent's), and those ticked to begin with (null: all); where they'd be saved. */
-  files?: { id: string; name: string; size: number }[];
-  picked?: string[] | null;
-  folder?: string;
   /** A profile's look, to choose: its colours (and their names), the one chosen ("picture": its picture), and the picture. */
   look?: {
     label: string;
@@ -1692,7 +1607,6 @@ interface ShellFields {
   sendWindowState?: (event?: Event) => void;
   quitObserver?: { observe(): void };
   localeObserver?: { observe(): void };
-  stopTorWatch?: () => boolean;
   /** Firefox's full screen notices, as they were; and whether the page took the keyboard too. */
   firefoxWarning?: { showFullScreen: any; showPointerLock: any; close: any };
   fullscreenKeyboardLock?: boolean;

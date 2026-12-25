@@ -65,10 +65,6 @@ sidebar-history-remove = ისტორიიდან ამოშლა
 sidebar-history-more = მეტის ჩვენება
 
 sidebar-downloads-empty = აქ გამოჩნდება თქვენ მიერ ჩამოტვირთული ფაილები.
-sidebar-download-pause = შეჩერება
-sidebar-download-choose = ფაილების არჩევა
-sidebar-download-resume = გაგრძელება
-sidebar-download-stop-seeding = გაზიარების შეწყვეტა
 sidebar-download-cancel = გაუქმება
 sidebar-download-show = საქაღალდეში ჩვენება
 sidebar-download-remove = სიიდან ამოშლა
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = ხელსაწყოთა ზოლში გა�
 
 sidebar-pin-dialog-title = საიტის მიმაგრება გვერდით ზოლზე
 sidebar-pin-dialog-text = მისი გვერდი ისე რჩება, როგორც დატოვეთ, სანამ სხვა გვერდი ჩანს.
-sidebar-pin-dialog-not-private = გვერდითა ზოლის საიტები Tor-ით არ მუშაობს და პირადი არ არის: ისინი თქვენს ჩვეულებრივ შესვლებს იყენებს.
+sidebar-pin-dialog-not-private = გვერდითა ზოლის საიტები პირადი არ არის: ისინი თქვენს ჩვეულებრივ შესვლებს იყენებს.
 sidebar-pin-dialog-address = მისამართი
 sidebar-pin-dialog-pin = მიმაგრება
 sidebar-rename-dialog-title = გადარქმევა

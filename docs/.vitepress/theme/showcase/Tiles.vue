@@ -71,14 +71,13 @@ const languages = ['English', 'ქართული', 'Deutsch', 'العربي�
       <p>Ctrl+Shift+S: an area you drag out, the part in view, or the whole page, copied or saved.</p>
     </a>
 
-    <a class="tile" :href="withBase('/browsing/torrents')">
-      <div class="t-pic torrent" aria-hidden="true">
+    <a class="tile" :href="withBase('/browsing/downloads')">
+      <div class="t-pic coming" aria-hidden="true">
         <div class="t-dl"><i class="mag" /><div><b /><span><em /></span></div></div>
         <div class="t-dl two"><i class="mag" /><div><b /><span><em /></span></div></div>
-        <div class="t-peers"><i /><i /><i /><i /><i /></div>
       </div>
-      <h3>Torrents</h3>
-      <p>Magnet links and .torrent files download among your other downloads, by a locked-down Transmission that comes with the browser.</p>
+      <h3>Downloads that wait for you</h3>
+      <p>A file that can run code, or that came over plain http, is held back until you say to keep it.</p>
     </a>
 
     <a class="tile" :href="withBase('/browsing/languages')">
@@ -468,8 +467,8 @@ const languages = ['English', 'ქართული', 'Deutsch', 'العربي�
   74%, 100% { opacity: 0; }
 }
 
-/* Torrents: two downloads coming in, peers blinking. */
-.torrent {
+/* Downloads: two of them coming in. */
+.coming {
   padding: 16px 14px;
 }
 .t-dl {
@@ -521,26 +520,6 @@ const languages = ['English', 'ქართული', 'Deutsch', 'العربي�
   0% { width: 5%; }
   85%, 100% { width: 100%; }
 }
-.t-peers {
-  display: flex;
-  gap: 6px;
-  margin: 4px 0 0 4px;
-}
-.t-peers i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  animation: peer 1.6s ease-in-out infinite;
-}
-.t-peers i:nth-child(2) { animation-delay: 0.3s; }
-.t-peers i:nth-child(3) { animation-delay: 0.6s; }
-.t-peers i:nth-child(4) { animation-delay: 0.9s; }
-.t-peers i:nth-child(5) { animation-delay: 1.2s; }
-@keyframes peer {
-  50% { opacity: 0.25; }
-}
-
 /* Languages: the browser's name for each, in turn. */
 .langs {
   display: grid;

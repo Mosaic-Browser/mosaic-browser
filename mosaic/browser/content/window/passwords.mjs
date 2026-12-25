@@ -316,7 +316,7 @@ export const part = {
     if (menu?.kind !== "ask") return this.closeMenu({ refocus: false });
     menu.answered = true;
     this.closeMenu({ refocus: false });
-    /** @type {{ fields?: Record<string, string>, choice?: string, quiet?: boolean, files?: *[], look?: string }} */
+    /** @type {{ fields?: Record<string, string>, choice?: string, quiet?: boolean, look?: string }} */
     let answer = {};
     try {
       answer = JSON.parse(String(arg ?? "{}")) ?? {};
@@ -328,7 +328,6 @@ export const part = {
             choice: type,
             quiet: answer.quiet === true,
             fields: answer.fields ?? {},
-            files: Array.isArray(answer.files) ? answer.files.map(String) : [],
             look: typeof answer.look === "string" ? answer.look : null,
             chosen: typeof answer.choice === "string" ? answer.choice : null,
           },

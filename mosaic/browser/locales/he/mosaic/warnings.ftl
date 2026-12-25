@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = מערכת Windows נזקקה לזיכרון 
 warnings-crashed-launch-failed = לא ניתן היה להפעיל את התהליך שלו.
 warnings-crashed-integrity-failure = התהליך שלו נכשל בבדיקה של הקוד שלו עצמו.
 warnings-crashed-other = משהו השתבש בעת הצגתו.
-
-warnings-onion-title = זהו אתר onion
-warnings-onion-why = ניתן להגיע לאתרי onion רק דרך Tor. כדאי לפתוח אותו בלשונית פרטית עם Tor, שעוברת דרך Tor.
-warnings-onion-open = פתיחה בלשונית פרטית עם Tor

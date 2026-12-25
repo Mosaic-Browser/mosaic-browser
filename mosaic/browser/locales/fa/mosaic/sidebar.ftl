@@ -65,10 +65,6 @@ sidebar-history-remove = حذف از تاریخچه
 sidebar-history-more = نمایش بیشتر
 
 sidebar-downloads-empty = پرونده‌هایی که بارگیری می‌کنید اینجا نشان داده می‌شوند.
-sidebar-download-pause = مکث
-sidebar-download-choose = انتخاب پرونده‌ها
-sidebar-download-resume = ادامه
-sidebar-download-stop-seeding = توقف سید کردن
 sidebar-download-cancel = لغو
 sidebar-download-show = نمایش در پوشه
 sidebar-download-remove = برداشتن از فهرست
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = انتقال به نوار ابزار
 
 sidebar-pin-dialog-title = سنجاق کردن سایت به نوار کناری
 sidebar-pin-dialog-text = وقتی صفحه دیگری نمایش داده می‌شود، صفحه‌اش همان‌طور که رهایش کرده‌اید می‌ماند.
-sidebar-pin-dialog-not-private = سایت‌های نوار کناری از Tor نمی‌گذرند و ناشناس نیستند: از ورودهای همیشگی شما استفاده می‌کنند.
+sidebar-pin-dialog-not-private = سایت‌های نوار کناری ناشناس نیستند: از ورودهای همیشگی شما استفاده می‌کنند.
 sidebar-pin-dialog-address = نشانی
 sidebar-pin-dialog-pin = سنجاق کردن
 sidebar-rename-dialog-title = تغییر نام

@@ -14,27 +14,6 @@ newtab-private-title = Privétabblad
 newtab-private-history = Pagina’s die u hier bezoekt, worden niet in uw geschiedenis bewaard, en wat u in formulieren typt, wordt niet onthouden.
 newtab-private-apart = Aanmeldingen, cookies en wat websites bewaren, worden gescheiden gehouden van uw andere tabbladen en gewist zodra het laatste tabblad dat ze gebruikt, sluit.
 newtab-private-seen = Uw internetprovider, uw werkgever of school, en de websites die u bezoekt, kunnen nog steeds zien wat u doet. Downloads en bladwijzers die u maakt, worden bewaard.
-newtab-private-use-tor = Tor gebruiken in dit tabblad
-
-newtab-tor-title = Privétabblad met Tor
-newtab-tor-address = Websites die u bezoekt, zien een adres van het Tor-netwerk, niet het uwe; uw internetprovider ziet dat u Tor gebruikt, maar niet welke websites.
-newtab-tor-private = Zoals in elk privétabblad wordt niets in uw geschiedenis bewaard, en worden aanmeldingen gescheiden gehouden van uw andere tabbladen en gewist zodra het tabblad sluit.
-newtab-tor-wait = Pagina’s wachten totdat Tor verbonden is, en de adresbalk vraagt hier geen zoekmachine om suggesties.
-newtab-tor-not-tor-browser = Dit is geen Tor Browser: websites kunnen deze browser nog steeds van andere onderscheiden. Gebruik Tor Browser voor de sterkste anonimiteit.
-
-newtab-tor-ready = Verbonden via Tor
-newtab-tor-failed = Tor kon geen verbinding maken
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Controleer of u online bent en probeer het dan opnieuw. Sommige netwerken blokkeren Tor.
-newtab-tor-off = Tor is niet actief
-newtab-tor-connecting = Verbinden met Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Tor-netwerk bereiken…
-newtab-tor-phase-directory = Lijst met Tor-relays ophalen…
-newtab-tor-phase-circuit = Pad door Tor opbouwen…
-newtab-tor-retry = Opnieuw proberen
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Details
 
 newtab-shortcut-edit = { $name } bewerken
 newtab-shortcut-remove = { $name } verwijderen
@@ -74,11 +53,6 @@ newtab-split-private =
         [one] { $count } privé
        *[other] { $count } privé
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } met Tor
-       *[other] { $count } met Tor
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, pagina’s in een sandbox openen afgemeld
 newtab-split-sandboxed-tip = Pagina’s in een sandbox openen in nieuwe sandboxes, afgemeld
@@ -91,7 +65,6 @@ newtab-split-pinned = Balk vastgemaakt
 newtab-split-add-page = Pagina toevoegen
 newtab-split-remove-page = Pagina verwijderen
 newtab-split-page-sandboxed = { $sandbox }: opent afgemeld
-newtab-split-page-sandboxed-tor = { $sandbox }: opent afgemeld, via Tor
 newtab-dialog-delete = Verwijderen
 
 newtab-split-name-two = { $first } + { $second }

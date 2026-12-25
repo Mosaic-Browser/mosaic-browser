@@ -40,7 +40,7 @@ Under the bar, as you type:
 
 With **Search suggestions** on (Settings > General), what you type in the address bar is sent to your search engine, to suggest searches.
 
-They're **never asked for in a private or Tor tab**.
+They're **never asked for in a private tab**.
 
 Turn them off in Settings, or with **Search suggestions from the search engine (toggle)** in the command palette.
 
@@ -69,7 +69,7 @@ At its end, as each applies:
 
 | Button | What it does |
 |---|---|
-| **The sandbox's mark** | "Sandbox 2", "Private 1", "Tor 1", or a saved sandbox's name. Point at it for what it means. |
+| **The sandbox's mark** | "Sandbox 2", "Private 1", or a saved sandbox's name. Point at it for what it means. |
 | **Reader view** (<kbd>F9</kbd>) | For a page that can be read so. See [Screenshots and other tools](/browsing/tools). |
 | **Translate** | For a page in another language |
 | **Zoom** | Shows when the page isn't at 100%; click to change or reset it |
@@ -81,10 +81,6 @@ At its end, as each applies:
 ## Paste and go
 
 Right-click the address bar for **Paste and go**: paste and <kbd>Enter</kbd> in one. When what's on the clipboard isn't an address, it's **Paste and search**.
-
-## Onion addresses
-
-Type an onion address in a normal tab and it opens in a new [Tor tab](/privacy/tor).
 
 ## From the new tab page
 

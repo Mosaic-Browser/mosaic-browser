@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Neuer Tab
 history-session-unnamed = Gespeichertes Fenster
 history-save-nothing-title = Hier gibt es nichts zu speichern
-history-save-nothing-private = Private Tabs, auch die mit Tor, werden nicht in einer Sitzung gespeichert.
+history-save-nothing-private = Private Tabs werden nicht in einer Sitzung gespeichert.
 history-save-nothing-text = In diesem Fenster sind keine Seiten geöffnet.
 # $count: how many saved sessions there can be.
 history-save-full = Sie haben { $count } gespeicherte Sitzungen, mehr ist nicht möglich. Löschen Sie eine auf der Chronik-Seite, um dieses Fenster zu speichern.

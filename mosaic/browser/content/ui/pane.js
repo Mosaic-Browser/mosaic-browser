@@ -407,7 +407,7 @@ new ResizeObserver(() => {
 }).observe(tabsEl);
 
 $('new-tab').addEventListener('click', () => pane.newTab());
-// Right-clicked: a new private tab, one with Tor, or a sandbox, here.
+// Right-clicked: a new private tab, or a sandbox, here.
 $('new-tab').addEventListener('contextmenu', (e) => {
   e.preventDefault();
   pane.newTabMenu({ x: e.clientX, y: e.clientY });

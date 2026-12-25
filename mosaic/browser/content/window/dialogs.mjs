@@ -185,8 +185,7 @@ export const part = {
     const outArgs = args?.outArgs;
     if (!handler || !outArgs) return null;
     try {
-      // (None from a Tor tab: it'd go online outside Tor. permissions.mjs, askToOpen.)
-      const open = Boolean(handler.hasDefaultHandler) && !Mosaic.tor.isTor(tab.gtab.userContextId);
+      const open = Boolean(handler.hasDefaultHandler);
       outArgs.setProperty("openHandler", open);
       if (open) outArgs.setProperty("preferredAction", Ci.nsIHandlerInfo.useSystemDefault);
     } catch {}

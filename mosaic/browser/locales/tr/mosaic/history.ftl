@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Yeni sekme
 history-session-unnamed = Kayıtlı pencere
 history-save-nothing-title = Burada kaydedilecek bir şey yok
-history-save-nothing-private = Gizli sekmeler ve Tor ile açılanlar oturuma kaydedilmez.
+history-save-nothing-private = Gizli sekmeler oturuma kaydedilmez.
 history-save-nothing-text = Bu pencerede açık sayfa yok.
 # $count: how many saved sessions there can be.
 history-save-full = { $count } kayıtlı oturumun var; yer olan en fazla sayı bu. Bu pencereyi kaydetmek için Geçmiş sayfasında birini sil.

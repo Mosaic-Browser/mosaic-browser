@@ -27,9 +27,8 @@ extensions-place-address = 網址列
 extensions-place-list = 擴充套件清單
 extensions-runs = 執行位置
 extensions-runs-private = 隱私分頁
-extensions-runs-tor = Tor 分頁
 extensions-runs-sandbox = 沙盒分頁
-extensions-runs-never = 永遠不在隱私分頁或 Tor 分頁中執行：這是開發者的設定。
+extensions-runs-never = 永遠不在隱私分頁中執行：這是開發者的設定。
 extensions-runs-always = 總是在隱私分頁中執行：這是它本身的設定。它可以看見並變更您在它執行之處的活動。
 extensions-runs-about = 隱私分頁的設定也適用於隱私視窗。它可以看見並變更您在它執行之處的活動。
 extensions-restricted = 在受限制的網站上執行
@@ -85,18 +84,15 @@ extensions-menu-manage = 管理擴充套件
 extensions-button-badge = { $name }（{ $badge }）
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }：不允許在 Tor 分頁中使用
         [private] { $name }：不允許在隱私分頁中使用
        *[sandbox] { $name }：不允許在沙盒分頁中使用
     }
 extensions-kind-private = 隱私分頁
-extensions-kind-tor = Tor 分頁
 extensions-kind-sandbox = 沙盒分頁
 
 extensions-menu-pin-toolbar = 釘選到工具列
 extensions-menu-pin-address = 釘選到網址列中
 extensions-allow-private = 允許在隱私分頁中執行
-extensions-allow-tor = 允許在 Tor 分頁中執行
 extensions-allow-sandbox = 允許在沙盒分頁中執行
 extensions-menu-manage-one = 管理擴充套件
 extensions-menu-remove = 移除擴充套件

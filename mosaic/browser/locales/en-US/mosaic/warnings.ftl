@@ -81,8 +81,8 @@ warnings-blocked-google-source = From Google Safe Browsing. Google can’t promi
 warnings-blocked-browser-source = From the browser’s built-in safe browsing list. It can be wrong.
 warnings-blocked-advisory = Advisory provided by Google
 
-## The error page (ui/pages/error.*): a page that couldn't be loaded,
-## or whose process died; or an onion site in a tab without Tor.
+## The error page (ui/pages/error.*): a page that couldn't be loaded, or
+## whose process died.
 
 warnings-error-title = Can't open this page
 warnings-error-retry = Try again
@@ -106,7 +106,3 @@ warnings-crashed-memory-eviction = Windows needed its memory back.
 warnings-crashed-launch-failed = Its process couldn’t be started.
 warnings-crashed-integrity-failure = Its process failed a check of its own code.
 warnings-crashed-other = Something went wrong while showing it.
-
-warnings-onion-title = This is an onion site
-warnings-onion-why = Onion sites can be reached only through Tor. Open it in a private tab with Tor, which goes through Tor.
-warnings-onion-open = Open in a private tab with Tor

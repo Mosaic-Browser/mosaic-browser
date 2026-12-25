@@ -34,9 +34,8 @@ extensions-place-address = Адресная строка
 extensions-place-list = Список расширений
 extensions-runs = Где работает
 extensions-runs-private = Приватные вкладки
-extensions-runs-tor = Вкладки Tor
 extensions-runs-sandbox = Вкладки-песочницы
-extensions-runs-never = Никогда в приватных вкладках и вкладках Tor: так решил разработчик.
+extensions-runs-never = Никогда в приватных вкладках: так решил разработчик.
 extensions-runs-always = Всегда в приватных вкладках: так задано. Расширение может видеть и изменять то, что вы делаете там, где оно работает.
 extensions-runs-about = Приватные вкладки включают и приватные окна. Расширение может видеть и изменять то, что вы делаете там, где оно работает.
 extensions-restricted = Работать на сайтах с ограничениями
@@ -92,18 +91,15 @@ extensions-menu-manage = Управление расширениями
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: не разрешено во вкладках Tor
         [private] { $name }: не разрешено в приватных вкладках
        *[sandbox] { $name }: не разрешено во вкладках-песочницах
     }
 extensions-kind-private = в приватных вкладках
-extensions-kind-tor = во вкладках Tor
 extensions-kind-sandbox = во вкладках-песочницах
 
 extensions-menu-pin-toolbar = Закрепить на панели инструментов
 extensions-menu-pin-address = Закрепить в адресной строке
 extensions-allow-private = Разрешить в приватных вкладках
-extensions-allow-tor = Разрешить во вкладках Tor
 extensions-allow-sandbox = Разрешить во вкладках-песочницах
 extensions-menu-manage-one = Управление расширением
 extensions-menu-remove = Удалить расширение

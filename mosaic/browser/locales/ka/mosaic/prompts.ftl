@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. პასუხის გ
 prompts-app-title = გაიხსნას სხვა პროგრამით?
 prompts-app-text = { $site } ითხოვს { $scheme }: ბმულის გახსნას ამ კომპიუტერის პროგრამით.
 prompts-app-text-unknown = ეს საიტი ითხოვს { $scheme }: ბმულის გახსნას ამ კომპიუტერის პროგრამით.
+prompts-app-magnet-private = ის, რასაც პროგრამა აკეთებს, პირადი არ არის: ტორენტის ყველა მონაწილე ხედავს თქვენს IP-მისამართს, პროგრამამ კი შეიძლება მისი ჩანაწერი შეინახოს.
 prompts-app-always = { $site } საიტისთვის { $scheme }: ბმულების გახსნის ყოველთვის დაშვება
 prompts-app-open = გახსნა
-prompts-app-tor = სხვა პროგრამების ბმულები Tor-ით ჩანართებიდან არ იხსნება: პროგრამა Tor-ის გარეშე დაუკავშირდებოდა.
-prompts-translate-tor = ამ გვერდს Tor-ით ჩანართში ჯერ ვერ თარგმნით: მისი ენის ფაილები Tor-ის გარეშე ჩამოიტვირთებოდა. ამ ენაზე გვერდი ერთხელ ჩვეულებრივ ჩანართში თარგმნეთ და აქაც იმუშავებს.
+prompts-magnet-no-app-title = აქ magnet ბმულებს არცერთი პროგრამა არ ხსნის
+prompts-magnet-no-app-text = ისინი ტორენტების ჩამოსატვირთადაა, რასაც { -brand-name } არ აკეთებს. თუ ამ კომპიუტერზე ტორენტების პროგრამა აყენია, ბმული იქ გაიხსნება.
+prompts-tor-gone-title = { -brand-name } Tor-ს აღარ შეიცავს
+prompts-tor-gone-text = პირადი ჩანართი იგივე არ არის: მასში მონახულებული საიტები ხედავენ თქვენს IP-მისამართს, თქვენი ინტერნეტ-პროვაიდერი კი ხედავს, რომელი საიტებია.
 
 prompts-drm-title = { $site } ითხოვს დაცული შიგთავსის დაკვრას
 prompts-drm-title-unknown = ეს საიტი ითხოვს დაცული შიგთავსის დაკვრას
@@ -114,8 +117,6 @@ prompts-external-link-sandbox = იზოლირებულ გარემ�
 prompts-external-link-sandbox-hint = ანგარიშების გარეშე, დახურვისას ქრება
 prompts-external-link-private = პირად ჩანართში
 prompts-external-link-private-hint = ანგარიშების გარეშე, არაფერი ინახება
-prompts-external-link-tor = Tor-ით პირად ჩანართში
-prompts-external-link-tor-hint = და Tor-ის გავლით
 prompts-external-link-always = სხვა აპების ბმულები ყოველთვის ასე გაიხსნას
 
 prompts-tab-group-new-title = ჩანართების ახალი ჯგუფი
@@ -156,12 +157,6 @@ prompts-clear-site-text = { $site } საიტზე ანგარიში�
 prompts-clear-site-button = გასუფთავება
 
 prompts-new-tab-title = ახალი ჩანართი
-
-prompts-tor-starting = Tor ეშვება
-prompts-tor-missing = { -brand-name }: ამ ანაწყობში Tor არ შედის
-prompts-tor-stopped = Tor შეჩერდა ({ $code })
-prompts-tor-proxy-script = Tor-ით ჩანართები ვერ დაუკავშირდება, სანამ პროქსის გამართვის სკრიპტი გამოიყენება (Windows-ის პროქსის პარამეტრებში, ან ავტომატურად ნაპოვნი): ის მათ მისამართებს დაინახავდა და Tor-ის გარეთ მოძებნიდა.
-prompts-tor-not-confined = Tor-ის გაშვება ბრაუზერზე ნაკლები წვდომით ვერ მოხერხდა, ამის გარეშე კი ის არასოდეს ეშვება.
 
 prompts-picker-title = ელემენტის შეზღუდვა
 prompts-picker-broader = უფრო ფართოდ

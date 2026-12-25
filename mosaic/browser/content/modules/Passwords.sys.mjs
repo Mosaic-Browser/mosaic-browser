@@ -134,8 +134,8 @@ export const own = {
     // (Firefox asks for its own primary password as soon as a page with a
     // sign-in form loads; ours is asked only once a sign-in field's clicked,
     // for its suggestions. A page loading while the vault's locked gets
-    // nothing. Nor does a private tab's, or one with Tor's: nothing's filled
-    // in there, Sandboxes.sys.mjs.)
+    // nothing. Nor does a private tab's: nothing's filled in there,
+    // Sandboxes.sys.mjs.)
     // (What each of Firefox's is given is Firefox's to say, and it's handed on
     // as it came.)
     const sendLoginData = LoginManagerParent.prototype.sendLoginDataToChild;
@@ -150,7 +150,7 @@ export const own = {
       );
     };
     this.patched.sendLoginData = LoginManagerParent.prototype.sendLoginDataToChild;
-    // (Nor the other ways a private or Tor tab's page could be handed sign-ins,
+    // (Nor the other ways a private tab's page could be handed sign-ins,
     // or have one saved: the list under a field asked for straight
     // (PasswordManager:autoCompleteLogins), a password edited or made there,
     // the save question after a sign-in; and Firefox's HTTP sign-in

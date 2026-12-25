@@ -15,7 +15,7 @@ import { isRect, withKeyLabels, t, startX } from "./common.mjs";
  */
 export const part = {
   /**
-   * A sandbox's tabs (private ones, with Tor or not, too) zoom on their own,
+   * A sandbox's tabs (private ones too) zoom on their own,
    * as tabs do with Firefox's site-specific zoom off: what's set there isn't
    * kept for the site (Firefox would keep it on disk, for every container:
    * a trace of the visit, and a zoom carried from one to the other links

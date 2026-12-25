@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Đóng
 shell-window-private = Cửa sổ riêng tư
 shell-window-private-tip = Cửa sổ riêng tư: các thẻ mới dùng chung một hộp cát riêng tư, được xóa sạch khi chúng đóng lại
-shell-window-tor = Cửa sổ riêng tư dùng Tor
-shell-window-tor-tip = Cửa sổ riêng tư dùng Tor: các thẻ mới dùng chung một hộp cát riêng tư đi qua Tor, được xóa sạch khi chúng đóng lại
 shell-window-sandbox = Cửa sổ hộp cát
 shell-window-sandbox-tip = Cửa sổ hộp cát: mỗi thẻ mới có một hộp cát riêng
 shell-workspace-label = Không gian làm việc: { $name } (tổng cộng { $count })
@@ -90,7 +88,6 @@ shell-tab-close-tab = Đóng thẻ
 shell-tab-close-split = Đóng màn hình chia và mọi thẻ trong đó
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] riêng tư { $number }
        *[sandbox] hộp cát { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }, hộp cát { $name }
 shell-tab-split-label = Màn hình chia, { $count } ngăn: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Riêng tư { $number }
        *[sandbox] Hộp cát { $number }
     }
@@ -135,14 +131,12 @@ shell-address-not-secure = Không bảo mật
 shell-address-dangerous = Nguy hiểm
 shell-address-site-info = Xem thông tin trang web
 shell-address-site-secure = Kết nối bảo mật: xem thông tin trang web
-shell-address-site-onion = Trang onion, qua Tor: xem thông tin trang web
 shell-address-site-not-secure = Không bảo mật: xem thông tin trang web
 shell-address-site-dangerous = Nguy hiểm: xem thông tin trang web
 shell-address-popups =
     .aria-label = Đã chặn cửa sổ bật lên
 shell-address-popups-tip = Đã chặn { $count } cửa sổ bật lên
 shell-address-sandbox-tip = { $sandbox }: đăng nhập riêng, không giữ lại gì khi thẻ cuối cùng của nó đóng
-shell-address-sandbox-tor-tip = { $sandbox }: qua Tor, với đăng nhập riêng, không giữ lại gì khi thẻ cuối cùng của nó đóng
 shell-address-kept-tip = { $sandbox }: đăng nhập riêng, được giữ lại cho đến khi bạn xóa hộp cát này
 shell-percent = { $value }%
 shell-address-zoom-tip = Thu phóng: { $zoom }%
@@ -308,12 +302,10 @@ shell-menu-to-sidebar = Chuyển vào thanh lề
 shell-menu-to-workspace = Chuyển sang không gian làm việc
 shell-menu-new-workspace = Không gian làm việc mới…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Trong thẻ riêng tư dùng Tor { $number }
         [private] Trong thẻ riêng tư { $number }
        *[sandbox] Trong hộp cát { $number }
     }
 shell-menu-own-sign-ins = đăng nhập riêng
-shell-menu-tor-circuit = Mạch Tor mới cho thẻ này
 shell-menu-sandbox = Đưa thẻ này vào hộp cát
 shell-menu-sandbox-new = Hộp cát mới
 shell-menu-private = Chuyển thẻ này thành riêng tư
@@ -322,7 +314,6 @@ shell-menu-to-normal = Mở trong thẻ thường
 shell-menu-signs-in = đăng nhập của bạn
 shell-menu-sandbox-beside = Mở bản sao trong hộp cát bên cạnh
 shell-menu-private-beside = Mở thẻ riêng tư bên cạnh
-shell-menu-tor-beside = Mở thẻ riêng tư dùng Tor bên cạnh
 shell-menu-in-kept = Trong hộp cát { $name }
 shell-menu-kept-sign-ins = đăng nhập được giữ lại
 shell-menu-kept-rename = Đổi tên hộp cát này…
@@ -353,12 +344,8 @@ shell-menu-close-all = Đóng tất cả các thẻ
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Mở { $name }
-shell-menu-download-choose-files = Chọn tệp
 shell-menu-download-cancel = Hủy
-shell-menu-download-pause = Tạm dừng
-shell-menu-download-resume = Tiếp tục
 shell-menu-download-show = Hiển thị trong thư mục
-shell-menu-download-stop-seeding = Ngừng seed
 shell-menu-download-remove = Xóa khỏi danh sách
 shell-menu-download-retry = Thử lại
 shell-menu-download-discard = Xóa
@@ -382,9 +369,6 @@ shell-menu-extension-unpin-toolbar = Bỏ ghim khỏi thanh công cụ
 shell-menu-extension-pin-address = Ghim vào trong thanh địa chỉ
 shell-menu-extension-unpin-address = Bỏ ghim khỏi thanh địa chỉ
 
-shell-menu-save-in = Lưu vào
-shell-menu-all-files = Tất cả các tệp
-shell-menu-files-chosen = { $chosen } trên { $total }
 shell-menu-nothing-to-choose = Không có gì để chọn.
 shell-menu-strength-very-weak = Rất yếu
 shell-menu-strength-weak = Yếu

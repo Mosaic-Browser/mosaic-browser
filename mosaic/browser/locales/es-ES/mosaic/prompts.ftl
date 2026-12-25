@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Pulse { $keys } para resp
 prompts-app-title = ¿Abrir en otra aplicación?
 prompts-app-text = { $site } quiere abrir un enlace { $scheme }: en una aplicación de este equipo.
 prompts-app-text-unknown = Este sitio quiere abrir un enlace { $scheme }: en una aplicación de este equipo.
+prompts-app-magnet-private = Lo que hace la aplicación no es privado: todos los que comparten el torrent pueden ver su dirección IP, y la aplicación puede guardar un registro de él.
 prompts-app-always = Permitir siempre que { $site } abra enlaces { $scheme }:
 prompts-app-open = Abrir
-prompts-app-tor = Los enlaces a otras aplicaciones no se abren desde pestañas con Tor: la aplicación se conectaría sin Tor.
-prompts-translate-tor = Esta página aún no se puede traducir en una pestaña de Tor: sus archivos de idioma se descargarían sin Tor. Traduce una vez una página en este idioma en una pestaña normal y aquí también funcionará.
+prompts-magnet-no-app-title = Aquí ninguna aplicación abre enlaces magnet
+prompts-magnet-no-app-text = Sirven para descargar torrents, algo que { -brand-name } no hace. Con un programa de torrents instalado en este equipo, el enlace se abre en él.
+prompts-tor-gone-title = { -brand-name } ya no incluye Tor
+prompts-tor-gone-text = Una pestaña privada no es lo mismo: los sitios que visite en ella ven su dirección IP, y su proveedor de internet ve cuáles son.
 
 prompts-drm-title = { $site } quiere reproducir contenido protegido
 prompts-drm-title-unknown = Este sitio quiere reproducir contenido protegido
@@ -123,8 +126,6 @@ prompts-external-link-sandbox = En un espacio aislado
 prompts-external-link-sandbox-hint = Sin sesión, desaparece al cerrarlo
 prompts-external-link-private = En una pestaña privada
 prompts-external-link-private-hint = Sin sesión, no se guarda nada
-prompts-external-link-tor = En una pestaña privada con Tor
-prompts-external-link-tor-hint = Y a través de Tor
 prompts-external-link-always = Abrir siempre así los enlaces de otras aplicaciones
 
 prompts-tab-group-new-title = Nuevo grupo de pestañas
@@ -169,12 +170,6 @@ prompts-clear-site-text = Se cerrará su sesión en { $site } y se eliminará lo
 prompts-clear-site-button = Borrar
 
 prompts-new-tab-title = Nueva pestaña
-
-prompts-tor-starting = Iniciando Tor
-prompts-tor-missing = Tor no forma parte de esta compilación de { -brand-name }
-prompts-tor-stopped = Tor se ha detenido ({ $code })
-prompts-tor-proxy-script = Las pestañas de Tor no pueden conectarse mientras se use un script de configuración de proxy (en la configuración de proxy de Windows o detectado automáticamente): vería sus direcciones y las buscaría fuera de Tor.
-prompts-tor-not-confined = Tor no se pudo iniciar con menos acceso que el navegador, y nunca se ejecuta sin eso.
 
 prompts-picker-title = Bloquear elemento
 prompts-picker-broader = Más amplio

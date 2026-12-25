@@ -98,7 +98,7 @@ module.exports = [
      s.askToClose([pageTab]);`,
   ],
   [
-    'where an extension runs: kept out of a sandbox it isn’t allowed in (its content scripts, its blocking rules, the tab itself), and back once it is; asked as it’s added (private, Tor and sandbox tabs), and kept',
+    'where an extension runs: kept out of a sandbox it isn’t allowed in (its content scripts, its blocking rules, the tab itself), and back once it is; asked as it’s added (private and sandbox tabs), and kept',
     `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
      const { FileUtils } = ChromeUtils.importESModule('resource://gre/modules/FileUtils.sys.mjs');
      const { Extensions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Extensions.sys.mjs');
@@ -149,18 +149,22 @@ module.exports = [
      Services.obs.notifyObservers({ wrappedJSObject: { target: s.focusedTab().gtab.linkedBrowser, info } }, 'webextension-permission-prompt');
      const notice = await until(() => document.getElementById('addon-webext-permissions-notification')?.querySelector('.pb-access') && document.getElementById('addon-webext-permissions-notification'));
      const boxes = [...notice.querySelectorAll('.pb-access moz-checkbox')];
-     expect(boxes.map((b) => b.dataset.access).join() === 'private,tor,sandbox', 'its choices: ' + boxes.map((b) => b.dataset.access).join());
+     expect(boxes.map((b) => b.dataset.access).join() === 'private,sandbox', 'its choices: ' + boxes.map((b) => b.dataset.access).join());
      // (Under the extensions button, as Firefox hangs it from its own.)
      await until(() => PopupNotifications.panel.state === 'open');
      const asked = PopupNotifications.panel.getBoundingClientRect();
      const under = s.shellView.frame.contentDocument.getElementById('extensions').getBoundingClientRect();
      const right = s.shellView.getBounds().x + under.right;
      expect(Math.abs(asked.right - right) < 12 && asked.left >= 0, 'not under the extensions button: ' + Math.round(asked.left) + '..' + Math.round(asked.right) + ' for ' + Math.round(right));
-     boxes.find((b) => b.dataset.access === 'tor').click();
+     boxes.find((b) => b.dataset.access === 'private').click();
+     boxes.find((b) => b.dataset.access === 'sandbox').click();
      await wait(100);
      notice.button.click();
      await until(() => answered !== null);
-     expect(answered === true && Extensions.access(ID).tor, 'not kept: ' + JSON.stringify(Extensions.access(ID)));
+     // (Private tabs: Firefox keeps it, for as the extension starts, which one being added does next; this one's running, so it's started again.)
+     await addon.reload();
+     await until(() => Extensions.get(ID));
+     expect(answered === true && Extensions.access(ID).private && !Extensions.access(ID).sandbox, 'not kept: ' + JSON.stringify(Extensions.access(ID)));
      await addon.uninstall();
      await until(() => !Extensions.get(ID));`,
   ],

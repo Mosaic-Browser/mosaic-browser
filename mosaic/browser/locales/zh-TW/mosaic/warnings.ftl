@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows 需要收回它使用的記憶體。
 warnings-crashed-launch-failed = 無法啟動它的處理程序。
 warnings-crashed-integrity-failure = 它的處理程序未通過自身程式碼的檢查。
 warnings-crashed-other = 顯示此頁面時發生錯誤。
-
-warnings-onion-title = 這是洋蔥網站
-warnings-onion-why = 洋蔥網站只能透過 Tor 連上。請在 Tor 隱私分頁中開啟，它的連線都會經過 Tor。
-warnings-onion-open = 用 Tor 隱私分頁開啟

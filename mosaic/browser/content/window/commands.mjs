@@ -146,22 +146,18 @@ const RUN = {
       .catch((error) => console.error("Mosaic Browser: making a tab private", error)),
   "sandbox-beside": (shell, { tab }) => tab && shell.sandboxBeside(tab),
   "private-beside": (shell, { tab }) => tab && shell.sandboxBeside(tab, { isPrivate: true }),
-  "tor-beside": (shell, { tab }) => tab && shell.sandboxBeside(tab, { tor: true }),
-  "new-tor-circuit": (shell, { tab }) => tab && shell.newTorCircuit(tab),
   // Saved sandboxes (kept-sandboxes.mjs): the tab in front's sandbox saved,
   // or the one it's in renamed or deleted.
   "keep-sandbox": (shell, { tab }) => tab && shell.askToKeepSandbox?.(tab),
   "rename-kept-sandbox": (shell, { tab }) => tab && shell.askToRenameKept?.(tab.gtab.userContextId),
   "delete-kept-sandbox": (shell, { tab }) => tab && shell.askToDeleteKept?.(tab.gtab.userContextId),
-  // A new tab (at the end of the strip) in a sandbox of its own: private,
-  // private with Tor (modules/Tor.sys.mjs), or not.
+  // A new tab (at the end of the strip) in a sandbox of its own: private, or
+  // not.
   "new-private-tab": (shell) =>
     shell.newTopTab({ userContextId: Mosaic.sandboxes.create({ isPrivate: true }).userContextId }),
-  "new-tor-tab": (shell) => shell.newTopTab({ userContextId: Mosaic.sandboxes.create({ tor: true }).userContextId }),
   "new-sandbox-tab": (shell) => shell.newTopTab({ userContextId: Mosaic.sandboxes.create().userContextId }),
   "new-window": (shell) => shell.window.OpenBrowserWindow?.(),
   "new-private-window": (shell) => shell.openKindWindow("private"),
-  "new-tor-window": (shell) => shell.openKindWindow("tor"),
   "new-sandbox-window": (shell) => shell.openKindWindow("sandbox"),
   "focus-left": (shell) => shell.focusDirection("left"),
   "focus-right": (shell) => shell.focusDirection("right"),
@@ -290,13 +286,11 @@ const POPUP_HERE = new Set([
   "quit",
   "new-window",
   "new-private-window",
-  "new-tor-window",
   "new-sandbox-window",
 ]);
 const POPUP_ELSEWHERE = new Set([
   "new-tab",
   "new-private-tab",
-  "new-tor-tab",
   "new-sandbox-tab",
   "reopen-closed-tab",
   "recently-closed",
@@ -318,7 +312,7 @@ const POPUP_ELSEWHERE = new Set([
 ]);
 // Those of them for a tab in a sandbox: with no browser's window to open it
 // in, done in a new one (never an ordinary tab in its place).
-const POPUP_SANDBOX_TABS = new Set(["new-private-tab", "new-tor-tab", "new-sandbox-tab"]);
+const POPUP_SANDBOX_TABS = new Set(["new-private-tab", "new-sandbox-tab"]);
 // Ours that Firefox's devtools have already (F12, Ctrl+Shift+I): left to it.
 const LEFT_TO_FIREFOX = new Set(["devtools"]);
 // Our keys that are the browser's before the page's (reserved, as Firefox's
@@ -381,7 +375,6 @@ const UNDER_PEEK_COMMANDS = new Set([
   "block-element",
   "video-in-pane",
   "focus-prompt",
-  "new-tor-circuit",
   "sandbox-tab",
   "private-tab",
 ]);
@@ -489,7 +482,7 @@ export const part = {
    * the keyboard in the sidebar's site: for that page). In a pop-up, only its
    * page's commands and new windows are done here: one that opens a tab or one
    * of our pages is done in the browser's window in front, or, with none, a new
-   * window is opened (a new private, Tor or sandbox tab made in it); the rest
+   * window is opened (a new private or sandbox tab made in it); the rest
    * do nothing.
    *
    * @param {string} id a command's, as core/commands.sys.mjs has them

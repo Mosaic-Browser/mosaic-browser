@@ -65,10 +65,6 @@ sidebar-history-remove = 从历史记录中删除
 sidebar-history-more = 显示更多
 
 sidebar-downloads-empty = 您下载的文件将显示在这里。
-sidebar-download-pause = 暂停
-sidebar-download-choose = 选择文件
-sidebar-download-resume = 继续
-sidebar-download-stop-seeding = 停止做种
 sidebar-download-cancel = 取消
 sidebar-download-show = 在文件夹中显示
 sidebar-download-remove = 从列表中移除
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = 移到工具栏
 
 sidebar-pin-dialog-title = 将网站固定到侧栏
 sidebar-pin-dialog-text = 显示其他网站时，它的页面会保持您离开时的样子。
-sidebar-pin-dialog-not-private = 侧栏中的网站不经由 Tor，也不是隐私的：它们使用你平时的登录。
+sidebar-pin-dialog-not-private = 侧栏中的网站不是隐私的：它们使用你平时的登录。
 sidebar-pin-dialog-address = 网址
 sidebar-pin-dialog-pin = 固定
 sidebar-rename-dialog-title = 重命名

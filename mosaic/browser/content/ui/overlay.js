@@ -99,10 +99,8 @@ const PANE_ACTION_ICONS = {
 /** @type {Record<string, string>} */
 const MARKS = {
   'new-private-tab': 'private',
-  'new-tor-tab': 'tor',
   'new-sandbox-tab': 'sandbox',
   'new-private-window': 'private',
-  'new-tor-window': 'tor',
   'new-sandbox-window': 'sandbox',
 };
 const FULL_SCREEN =
@@ -270,7 +268,8 @@ const choosable = (item) =>
  * Whether an item's title is a name alone (a tab's, a page's, a bookmark's),
  * not our words, or a name among them: it runs its own way, right to left or
  * left to right, so one too long keeps its beginning. (Ours can begin with a
- * name written the other way, "Tor", and still run the interface's.)
+ * name written the other way, "Mosaic Browser", and still run the
+ * interface's.)
  *
  * @param {PaletteItem} item one of the list
  * @returns {boolean}
@@ -321,7 +320,7 @@ function hintOf(item) {
 }
 
 /**
- * The icon for one of the list: a command's own (a private, Tor or sandbox
+ * The icon for one of the list: a command's own (a private or sandbox
  * one's: its mark, sandbox-marks.js), one of a pane bar's buttons', or its
  * kind's.
  *

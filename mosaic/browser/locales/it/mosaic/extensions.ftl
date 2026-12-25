@@ -31,9 +31,8 @@ extensions-place-address = Barra degli indirizzi
 extensions-place-list = Elenco estensioni
 extensions-runs = Dove funziona
 extensions-runs-private = Schede anonime
-extensions-runs-tor = Schede Tor
 extensions-runs-sandbox = Schede sandbox
-extensions-runs-never = Mai nelle schede anonime o Tor: lo ha deciso il suo sviluppatore.
+extensions-runs-never = Mai nelle schede anonime: lo ha deciso il suo sviluppatore.
 extensions-runs-always = Sempre nelle schede anonime: è impostata così. Può vedere e modificare ciò che fai dove funziona.
 extensions-runs-about = Le schede anonime comprendono le finestre anonime. Può vedere e modificare ciò che fai dove funziona.
 extensions-restricted = Esegui su siti con restrizioni
@@ -89,18 +88,15 @@ extensions-menu-manage = Gestisci estensioni
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: non consentita nelle schede Tor
         [private] { $name }: non consentita nelle schede anonime
        *[sandbox] { $name }: non consentita nelle schede sandbox
     }
 extensions-kind-private = schede anonime
-extensions-kind-tor = schede Tor
 extensions-kind-sandbox = schede sandbox
 
 extensions-menu-pin-toolbar = Fissa alla barra degli strumenti
 extensions-menu-pin-address = Fissa nella barra degli indirizzi
 extensions-allow-private = Consenti nelle schede anonime
-extensions-allow-tor = Consenti nelle schede Tor
 extensions-allow-sandbox = Consenti nelle schede sandbox
 extensions-menu-manage-one = Gestisci estensione
 extensions-menu-remove = Rimuovi estensione

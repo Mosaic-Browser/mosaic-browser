@@ -3,7 +3,7 @@
  * @file
  * The downloads button and its menu, and the order of the buttons beside
  * the address bar. (Part of a window's Shell: shell.mjs.) The downloads are Firefox's
- * (DownloadsList.sys.mjs), and torrents (Torrents.sys.mjs).
+ * (DownloadsList.sys.mjs).
  */
 import {
   Mosaic,
@@ -13,51 +13,25 @@ import {
   RECENT_FOR,
   isRect,
   withKeyLabels,
-  webSite,
   t,
   startX,
   endX,
 } from "./common.mjs";
 
-const { Settings } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Settings.sys.mjs");
+const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
 
 /**
- * 1.5 MB, 820 KB (as ui/download-text.js writes them).
- *
- * @param {number} bytes
- * @returns {string}
- */
-function sizeText(bytes) {
-  const units = [
-    "downloads-size-b",
-    "downloads-size-kb",
-    "downloads-size-mb",
-    "downloads-size-gb",
-    "downloads-size-tb",
-  ];
-  const number = (/** @type {number} */ value, /** @type {number} */ digits) =>
-    value.toLocaleString(undefined, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-      useGrouping: false,
-    });
-  if (!(bytes > 0)) return t(units[0], { size: number(0, 0) });
-  const at = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const value = bytes / 1024 ** at;
-  return t(units[at], { size: number(value, at === 0 || value >= 100 ? 0 : 1) });
-}
-
-/**
- * The Shell's part for downloads: the downloads button's menus, a torrent's
- * questions, and the order of the buttons beside an address bar.
+ * The Shell's part for downloads: the downloads button's menus, the order of
+ * the buttons beside an address bar, and where torrents that hadn't finished
+ * went.
  *
  * @satisfies {ThisType<MosaicShell>}
  */
 export const part = {
   /**
    * Whose downloads `tab`'s window shows for it (DownloadsList: scopeOf): a
-   * private tab's (or a Tor tab's) own, in its sandbox; a Firefox private
-   * window's, in it; or everyone else's.
+   * private tab's own, in its sandbox; a Firefox private window's, in it; or
+   * everyone else's.
    *
    * @param {MosaicTab|null} [tab=this.focusedTab()]
    * @returns {number} 0: everyone else's
@@ -110,134 +84,6 @@ export const part = {
       { id: "folder", label: t("downloads-menu-folder"), icon: "folder" },
     );
     return { items, wide: true };
-  },
-
-  /**
-   * A torrent asked for in the page in `browser` (a magnet link clicked in
-   * the frame at `from`: MosaicPageChild): asked first, then downloaded
-   * among the downloads, into the downloads folder, or one asked for
-   * ("Always ask where to save files"). Never from a private tab, or one
-   * with Tor, or a Firefox private window: said so over the page. (A
-   * .torrent file: DownloadsList.)
-   *
-   * @param {FirefoxBrowser} browser the tab's browser
-   * @param {object} details
-   * @param {string} details.magnet the magnet link
-   * @param {string} [details.from=""] the address of the frame it was clicked
-   *   in
-   * @param {boolean} [details.typed=false] typed in the address bar: no site is
-   *   named as asking
-   */
-  async offerTorrent(browser, { magnet, from = "", typed = false }) {
-    const torrents = Mosaic.torrents;
-    const at = this.overPage(browser);
-    const tell = (/** @type {string} */ title, /** @type {string} */ text) =>
-      this.ask(
-        { title, text, buttons: [{ id: "ok", label: t("downloads-torrent-ok"), primary: true }] },
-        "torrent",
-        at,
-      );
-    try {
-      if (
-        this.private ||
-        browser?.browsingContext?.usePrivateBrowsing ||
-        Mosaic.sandboxes.isPrivate(browser?.browsingContext?.originAttributes?.userContextId)
-      ) {
-        return await tell(t("downloads-torrent-private-title"), t("downloads-torrent-private-text"));
-      }
-      if (!torrents.available())
-        return await tell(t("downloads-torrent-missing-title"), t("downloads-torrent-missing-text"));
-      // (Once it's added, it's announced to the trackers the link names and
-      // to everyone sharing it, the user's address with it, before its files
-      // are known: a link laid over a page's own button mustn't do that by
-      // itself. `unasked`: no key meant for the page answers it.)
-      const params = new URLSearchParams(magnet.slice(magnet.indexOf("?") + 1));
-      const name = (params.get("dn") || String(params.get("xt") ?? "").replace(/^urn:btih:/i, "")).slice(0, 200);
-      const site = typed ? null : (webSite(from) ?? webSite(browser?.currentURI?.spec));
-      const answer = await this.ask(
-        {
-          title: t("downloads-torrent-magnet-title"),
-          text: site
-            ? t("downloads-torrent-magnet-text", { name, site })
-            : t("downloads-torrent-magnet-text-unknown", { name }),
-          unasked: true,
-          buttons: [
-            { id: "start", label: t("downloads-torrent-download"), primary: true },
-            { id: "cancel", label: t("downloads-torrent-cancel") },
-          ],
-        },
-        "torrent-magnet",
-        at,
-      );
-      if (answer?.choice !== "start") return undefined;
-      let folder = "";
-      if (!Services.prefs.getBoolPref("browser.download.useDownloadDir", true)) {
-        folder = await Settings.pickFolder(this.window, t("downloads-torrent-folder"));
-        if (!folder) return undefined;
-      }
-      await torrents.add({ magnet, folder });
-    } catch (error) {
-      console.error("Mosaic Browser: a torrent", error);
-      await tell(t("downloads-torrent-add-failed"), String(error?.message ?? error)).catch(() => {});
-    }
-    return undefined;
-  },
-
-  /**
-   * A torrent's files known (Torrents.sys.mjs: offerChoice): which of them
-   * to download, asked over the window, with where it's saved ("Change
-   * folder…", what's ticked kept). Download starts it with those; Cancel
-   * doesn't download it at all; closed unanswered, it waits, paused, for its
-   * row's "Choose files".
-   *
-   * @param {{ id: string, name: string, size: number, folder: string, files:
-   *   { index: number, name: string, size: number }[] }} pending the torrent
-   */
-  async chooseTorrentFiles(pending) {
-    const torrents = Mosaic.torrents;
-    const hash = String(pending.id).replace(/^t:/, "");
-    let folder = pending.folder;
-    let picked = null;
-    for (;;) {
-      const answer = await this.ask(
-        {
-          title: t("downloads-torrent-files-title", { name: pending.name }),
-          text: t("downloads-torrent-files-text", { count: pending.files.length, size: sizeText(pending.size) }),
-          files: pending.files.map((f) => ({ id: String(f.index), name: f.name, size: f.size })),
-          picked,
-          folder,
-          // (A page can have a .torrent file downloaded without a click: no
-          // key meant for it answers this.)
-          unasked: true,
-          buttons: [
-            { id: "start", label: t("downloads-torrent-download"), primary: true, needsFile: true },
-            { id: "folder", label: t("downloads-torrent-change-folder") },
-            { id: "cancel", label: t("downloads-torrent-cancel") },
-          ],
-        },
-        "torrent-files",
-      );
-      if (!answer) return undefined;
-      if (answer.choice === "cancel") return torrents.discard(hash);
-      if (answer.choice === "start") {
-        try {
-          return await torrents.begin(hash, {
-            wanted: answer.files.map(Number),
-            folder: folder === pending.folder ? "" : folder,
-          });
-        } catch (error) {
-          // (A folder the service can't be let into, say: said, and asked again, where it was.)
-          console.error("Mosaic Browser: a torrent's files", error);
-          this.showNotice?.(String(error?.message ?? error));
-          picked = answer.files;
-          folder = pending.folder;
-          continue;
-        }
-      }
-      if (answer.choice !== "folder") return undefined;
-      picked = answer.files;
-      folder = (await Settings.pickFolder(this.window, t("downloads-torrent-folder"))) || folder;
-    }
   },
 
   /**
@@ -351,6 +197,38 @@ export const part = {
       order.splice(before ? order.indexOf(before) : order.length, 0, id);
     }
     return order;
+  },
+
+  /**
+   * Torrents that hadn't finished as the browser stopped downloading them
+   * (Leftovers.sys.mjs: keepTorrents): said in the middle of the window, with
+   * the folder that has what another program needs to go on with them.
+   *
+   * @param {{ folder: string, count: number }} kept
+   * @returns {Promise<boolean>} whether it's been answered; false: the window
+   *   closed first
+   */
+  async tellTorrentsKept({ folder, count }) {
+    const answer = await this.askTillAnswered(
+      {
+        title: t("downloads-unfinished-title", { count }),
+        text: t("downloads-unfinished-text", { folder: PathUtils.filename(folder) }),
+        middle: true,
+        stays: true,
+        buttons: [
+          { id: "show", label: t("downloads-open-folder"), primary: true },
+          { id: "ok", label: t("prompts-button-ok") },
+        ],
+      },
+      "torrents-kept",
+    );
+    if (!answer && this.window.closed) return false;
+    try {
+      if (answer?.choice === "show") new FileUtils.File(folder).reveal();
+    } catch (error) {
+      console.error("Mosaic Browser: the unfinished torrents' folder", error);
+    }
+    return true;
   },
 
   /**

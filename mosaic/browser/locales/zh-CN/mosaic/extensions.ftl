@@ -27,9 +27,8 @@ extensions-place-address = 地址栏
 extensions-place-list = 扩展列表
 extensions-runs = 运行范围
 extensions-runs-private = 隐私标签页
-extensions-runs-tor = Tor 标签页
 extensions-runs-sandbox = 沙盒标签页
-extensions-runs-never = 从不在隐私标签页或 Tor 标签页中运行：这是其开发者的要求。
+extensions-runs-never = 从不在隐私标签页中运行：这是其开发者的要求。
 extensions-runs-always = 始终在隐私标签页中运行：这是它的设定。在它运行的地方，它可以查看和更改您的操作。
 extensions-runs-about = 隐私标签页包括隐私窗口中的标签页。在它运行的地方，它可以查看和更改您的操作。
 extensions-restricted = 在受限网站上运行
@@ -85,18 +84,15 @@ extensions-menu-manage = 管理扩展
 extensions-button-badge = { $name }（{ $badge }）
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }：不允许在 Tor 标签页中使用
         [private] { $name }：不允许在隐私标签页中使用
        *[sandbox] { $name }：不允许在沙盒标签页中使用
     }
 extensions-kind-private = 隐私标签页
-extensions-kind-tor = Tor 标签页
 extensions-kind-sandbox = 沙盒标签页
 
 extensions-menu-pin-toolbar = 固定到工具栏
 extensions-menu-pin-address = 固定到地址栏内
 extensions-allow-private = 允许在隐私标签页中运行
-extensions-allow-tor = 允许在 Tor 标签页中运行
 extensions-allow-sandbox = 允许在沙盒标签页中运行
 extensions-menu-manage-one = 管理扩展
 extensions-menu-remove = 移除扩展

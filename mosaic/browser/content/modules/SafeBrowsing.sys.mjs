@@ -146,7 +146,7 @@ class SafeBrowsingImpl {
     this.sites = new Map(); // host → threat: the site and everything under it
     this.pages = new Map(); // host → Map(address → threat): addresses on it ("host/path...")
     // Where (contextKey) → hosts the user chose to go on to there (this
-    // session): one chosen in a private or Tor tab counts in its sandbox
+    // session): one chosen in a private tab counts in its sandbox
     // alone, and goes with it (forget).
     this.allowed = new Map();
     this.timer = null;

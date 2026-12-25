@@ -49,7 +49,7 @@ history-session-name = { $title } ほか { $count } 個のタブ
 history-session-new-tab = 新しいタブ
 history-session-unnamed = 保存したウィンドウ
 history-save-nothing-title = 保存するものがありません
-history-save-nothing-private = プライベートタブと Tor プライベートタブはセッションに保存されません。
+history-save-nothing-private = プライベートタブはセッションに保存されません。
 history-save-nothing-text = このウィンドウには開いているページがありません。
 # $count: how many saved sessions there can be.
 history-save-full = 保存したセッションは既に { $count } 件あり、保存できる上限に達しています。このウィンドウを保存するには、履歴ページで 1 件削除してください。

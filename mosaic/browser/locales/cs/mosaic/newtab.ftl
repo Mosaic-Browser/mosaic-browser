@@ -14,27 +14,6 @@ newtab-private-title = Anonymní panel
 newtab-private-history = Stránky, které zde navštívíte, se neukládají do historie a co napíšete do formulářů, se nezapamatuje.
 newtab-private-apart = Přihlášení, cookies a data, která si servery ukládají, jsou oddělené od vašich ostatních panelů a vymažou se, jakmile se zavře poslední panel, který je používá.
 newtab-private-seen = Váš poskytovatel internetu, zaměstnavatel nebo škola a navštívené servery stále mohou vidět, co děláte. Stažené soubory a vytvořené záložky se zachovají.
-newtab-private-use-tor = Použít v tomto panelu Tor
-
-newtab-tor-title = Anonymní panel s Torem
-newtab-tor-address = Navštívené servery vidí adresu ze sítě Tor, ne vaši; váš poskytovatel internetu vidí, že používáte Tor, ale ne které servery.
-newtab-tor-private = Jako v každém anonymním panelu se nic neukládá do historie a přihlášení jsou oddělená od vašich ostatních panelů a po jeho zavření se vymažou.
-newtab-tor-wait = Stránky čekají, dokud se Tor nepřipojí, a adresní řádek se zde žádného vyhledávače neptá na návrhy.
-newtab-tor-not-tor-browser = Není to Tor Browser: servery stále mohou tento prohlížeč rozlišit od ostatních. Pro nejsilnější anonymitu použijte Tor Browser.
-
-newtab-tor-ready = Připojeno přes Tor
-newtab-tor-failed = Tor se nepodařilo připojit
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Zkontrolujte, že jste online, a zkuste to znovu. Některé sítě Tor blokují.
-newtab-tor-off = Tor neběží
-newtab-tor-connecting = Připojování k Toru… { $progress } %
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Připojování k síti Tor…
-newtab-tor-phase-directory = Získávání seznamu uzlů sítě Tor…
-newtab-tor-phase-circuit = Sestavování cesty přes Tor…
-newtab-tor-retry = Zkusit znovu
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Podrobnosti
 
 newtab-shortcut-edit = Upravit zkratku { $name }
 newtab-shortcut-remove = Odebrat zkratku { $name }
@@ -82,13 +61,6 @@ newtab-split-private =
         [many] { $count } anonymních
        *[other] { $count } anonymních
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } s Torem
-        [few] { $count } s Torem
-        [many] { $count } s Torem
-       *[other] { $count } s Torem
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, stránky v sandboxu se otevřou odhlášené
 newtab-split-sandboxed-tip = Stránky v sandboxu se otevřou v nových sandboxech, odhlášené
@@ -101,7 +73,6 @@ newtab-split-pinned = Lišta připnuta
 newtab-split-add-page = Přidat stránku
 newtab-split-remove-page = Odebrat stránku
 newtab-split-page-sandboxed = { $sandbox }: otevře se odhlášená
-newtab-split-page-sandboxed-tor = { $sandbox }: otevře se odhlášená, přes Tor
 newtab-dialog-delete = Smazat
 
 newtab-split-name-two = { $first } + { $second }

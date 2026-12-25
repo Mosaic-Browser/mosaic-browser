@@ -181,8 +181,8 @@ export const part = {
 
   /**
    * The page in `browsingContext`, if a code's to be filled into it: its
-   * sign-ins' origin; null for a private tab, or one with Tor (nothing's
-   * filled there), or a page that isn't a site's.
+   * sign-ins' origin; null for a private tab (nothing's filled there), or
+   * a page that isn't a site's.
    *
    * @param {CanonicalBrowsingContext|null} browsingContext
    * @returns {string|null}

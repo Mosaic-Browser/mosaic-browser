@@ -47,8 +47,6 @@ const ICONS = {
   wake: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
   save: '<path d="M10 4.5H3a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3 13.5h9a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M7.5 4.5v9M13 1.5v5M10.5 4h5"/>',
   close: '<path d="M4 4l8 8M12 4l-8 8"/>',
-  pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
-  resume: '<path d="M5 3.25v9.5L12.5 8z"/>',
   stop: '<rect x="4" y="4" width="8" height="8" rx="1.5"/>',
   // Pages and text fields
   back: '<path d="M13 8H3M7 4 3 8l4 4"/>',
@@ -67,9 +65,6 @@ const ICONS = {
   sandbox: '<path d="M8 1.75 13.75 5v6L8 14.25 2.25 11V5z"/><path d="M2.25 5 8 8.25 13.75 5M8 8.25v6"/>',
   private:
     '<path d="M2 6.5c0-1.4 1.2-2.5 2.6-2.5 1.1 0 2 .6 2.4 1.5h2c.4-.9 1.3-1.5 2.4-1.5C12.8 4 14 5.1 14 6.5S12.8 9 11.4 9c-1.2 0-2.2-.8-2.5-2H7.1C6.8 8.2 5.8 9 4.6 9 3.2 9 2 7.9 2 6.5z"/><path d="M4 12h8"/>',
-  tor: '<path d="M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z"/>',
-  'tor-split':
-    '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M10.25 5.5c.95.6 2.25 1.5 2.25 2.85a2.25 2.25 0 0 1-4.5 0c0-1.35 1.3-2.25 2.25-2.85z"/>',
   'private-split':
     '<rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6 3v10"/><path d="M8.25 7.5c0-.7.55-1.25 1.25-1.25.5 0 .9.3 1.05.7h.9c.15-.4.55-.7 1.05-.7.7 0 1.25.55 1.25 1.25s-.55 1.25-1.25 1.25c-.6 0-1-.4-1.15-.9h-.75c-.15.5-.55.9-1.15.9-.7 0-1.25-.55-1.25-1.25z"/>',
   'sandbox-split':
@@ -144,7 +139,8 @@ const ICONS = {
   star: '<path d="m8 2.25 1.75 3.6 3.95.55-2.86 2.77.68 3.93L8 11.25l-3.52 1.85.68-3.93L2.3 6.4l3.95-.55z"/>',
   'new-folder':
     '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M8 7v4M6 9h4"/>',
-  play: '<path d="M5 3.25v9.5L12.5 8z"/>', // (pause: with the downloads', above)
+  play: '<path d="M5 3.25v9.5L12.5 8z"/>',
+  pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
   mute: '<path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/>',
   unmute: '<path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 6.2a2.5 2.5 0 0 1 0 3.6M12.8 4.4a5 5 0 0 1 0 7.2"/>',
   loop: '<path d="M2.5 7.5V7a2.5 2.5 0 0 1 2.5-2.5h8M11 2.5l2 2-2 2M13.5 8.5V9a2.5 2.5 0 0 1-2.5 2.5H3M5 13.5l-2-2 2-2"/>',
@@ -263,7 +259,7 @@ menu.onOpen((next, point) => {
   model = next;
   openedAt = point;
   armedAt = armedFrom = Date.now() + ARM_DELAY;
-  panel.classList.toggle('wide', Boolean(model.wide || model.dialog?.files));
+  panel.classList.toggle('wide', Boolean(model.wide));
   panel.classList.remove('nudged');
   panel.classList.toggle('dialog', Boolean(model.dialog));
   panel.classList.toggle('anchored', Boolean(model.dialog?.anchored));
@@ -317,11 +313,11 @@ menu.onOpen((next, point) => {
 let dialogChoice = null; // the one chosen among `choices`, kept as they change
 /**
  * The question in the model (`model.dialog`) drawn in the panel: its title and
- * what it's about, its fields, what there is to choose among (choices, files,
+ * what it's about, its fields, what there is to choose among (choices,
  * profiles, a profile's look), its checkbox, and its answers as buttons.
  */
 function renderDialog() {
-  const { title, text, buttons, fields, checkbox, long, files, folder, look } = model.dialog;
+  const { title, text, buttons, fields, checkbox, long, look } = model.dialog;
   // (One may come chosen: a bookmark's folder, say.)
   dialogChoice = model.dialog.chosen ?? null;
   const heading = document.createElement('div');
@@ -374,23 +370,9 @@ function renderDialog() {
     button.textContent = b.label;
     button.dataset.id = b.id;
     if (b.needsChoice) button.dataset.needsChoice = '';
-    if (b.needsFile) button.dataset.needsFile = '';
     // (`detail`: a click of the pointer's, not the keyboard's.)
     button.addEventListener('click', (e) => (e.detail && tooSoon() ? undefined : answer(b.id)));
     row.append(button);
-  }
-  const list = files ? fileList(files, model.dialog.picked) : null;
-  const place = folder ? Object.assign(document.createElement('div'), { className: 'dialog-folder' }) : null;
-  if (place) {
-    place.append(
-      Object.assign(document.createElement('span'), { textContent: t('shell-menu-save-in') }),
-      Object.assign(document.createElement('span'), {
-        className: 'path',
-        textContent: folder,
-        title: folder,
-        dir: 'ltr',
-      }),
-    );
   }
   // (A profile's: how it looks, beside its title, as it's chosen.)
   const preview =
@@ -403,21 +385,11 @@ function renderDialog() {
   const picks = model.dialog.pick ? pickList(model.dialog.pick) : null;
   if (picks) line.classList.add('link');
   panel.replaceChildren(
-    ...[
-      head ?? heading,
-      line,
-      ...inputs,
-      looks,
-      picks,
-      model.dialog.choices ? choices : null,
-      list,
-      place,
-      check,
-      row,
-    ].filter(Boolean),
+    ...[head ?? heading, line, ...inputs, looks, picks, model.dialog.choices ? choices : null, check, row].filter(
+      Boolean,
+    ),
   );
   renderChoices();
-  syncFiles();
 }
 
 /**
@@ -452,89 +424,6 @@ function pickList(picks) {
     list.append(button);
   }
   return list;
-}
-
-/**
- * Files to choose among (a torrent's: `files`, { id, name, size }), each
- * ticked or not (`picked`: those ticked; all, if it's not said), with one
- * box for all of them, and how much is chosen, of how much.
- *
- * @param {{ id: string, name: string, size: number }[]} files size: bytes
- * @param {string[]|null} [picked=null] their ids
- * @returns {HTMLElement}
- */
-function fileList(files, picked = null) {
-  const box = document.createElement('div');
-  box.className = 'dialog-files';
-  const head = document.createElement('label');
-  head.className = 'dialog-files-head';
-  const all = document.createElement('input');
-  all.type = 'checkbox';
-  all.className = 'all';
-  const total = document.createElement('span');
-  total.className = 'total';
-  head.append(
-    all,
-    Object.assign(document.createElement('span'), { className: 'name', textContent: t('shell-menu-all-files') }),
-    total,
-  );
-  const rows = document.createElement('div');
-  rows.className = 'dialog-file-list';
-  for (const f of files) {
-    const label = document.createElement('label');
-    label.className = 'dialog-file';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.dataset.id = f.id;
-    input.dataset.size = String(f.size);
-    input.checked = picked ? picked.includes(f.id) : true;
-    input.addEventListener('change', syncFiles);
-    label.append(
-      input,
-      Object.assign(document.createElement('span'), {
-        className: 'name',
-        textContent: f.name,
-        title: f.name,
-        dir: 'auto',
-      }),
-      Object.assign(document.createElement('span'), { className: 'size', textContent: DownloadText.size(f.size) }),
-    );
-    rows.append(label);
-  }
-  all.addEventListener('change', () => {
-    for (const input of rows.querySelectorAll('input')) input.checked = all.checked;
-    syncFiles();
-  });
-  box.append(head, rows);
-  return box;
-}
-
-/**
- * The box for all of them, the total and the buttons that need a file, as
- * what's ticked changes.
- */
-function syncFiles() {
-  const inputs = [.../** @type {NodeListOf<HTMLInputElement>} */ (panel.querySelectorAll('.dialog-file input'))];
-  if (!inputs.length) return;
-  const ticked = inputs.filter((i) => i.checked);
-  const all = /** @type {HTMLInputElement} */ (panel.querySelector('.dialog-files-head .all'));
-  all.checked = ticked.length === inputs.length;
-  all.indeterminate = ticked.length > 0 && ticked.length < inputs.length;
-  /**
-   * How much the files of `list` come to.
-   *
-   * @param {HTMLInputElement[]} list their boxes
-   * @returns {number} bytes
-   */
-  const size = (list) => list.reduce((sum, i) => sum + Number(i.dataset.size || 0), 0);
-  panel.querySelector('.dialog-files-head .total').textContent = t('shell-menu-files-chosen', {
-    chosen: DownloadText.size(size(ticked)),
-    total: DownloadText.size(size(inputs)),
-  });
-  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (
-    panel.querySelectorAll('.dialog-button[data-needs-file]')
-  ))
-    button.disabled = !ticked.length;
 }
 
 // How strong what's typed into `input` is, shown under it as it's typed:
@@ -761,10 +650,7 @@ function answer(id) {
   for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (panel.querySelectorAll('.dialog-field input')))
     fields[input.dataset.id] = input.value;
   const quiet = Boolean(/** @type {HTMLInputElement|null} */ (panel.querySelector('.dialog-check input'))?.checked);
-  const files = [.../** @type {NodeListOf<HTMLInputElement>} */ (panel.querySelectorAll('.dialog-file input'))]
-    .filter((i) => i.checked)
-    .map((i) => i.dataset.id);
-  menu.choose(id, JSON.stringify({ quiet, fields, choice: dialogChoice, files, look: dialogLook }));
+  menu.choose(id, JSON.stringify({ quiet, fields, choice: dialogChoice, look: dialogLook }));
 }
 
 /**
@@ -951,7 +837,7 @@ menu.onClose(() => {
  * @param {boolean} [options.isName=false] its label's a name (the user's own, a
  *   page's), not our words: it runs its own way, so one too long keeps its
  *   beginning. (Not every label: one of ours can begin with a name written the
- *   other way, "Tor" or a site's, and still runs the interface's.)
+ *   other way, "Mosaic Browser" or a site's, and still runs the interface's.)
  * @returns {ItemButton}
  */
 function item(
@@ -1158,7 +1044,7 @@ function render() {
         item('delete-kept-sandbox', t('shell-menu-kept-delete'), 'trash'),
       );
     } else if (box) {
-      const kind = box.tor ? 'tor' : box.private ? 'private' : 'sandbox';
+      const kind = box.private ? 'private' : 'sandbox';
       parts.push(
         item('sandboxed', t('shell-menu-in-sandbox', { kind, number: box.number }), kind, {
           disabled: true,
@@ -1167,8 +1053,6 @@ function render() {
       );
       // (Its page in a normal tab instead, signed in: a link from another app opened signed out, trusted after all.)
       parts.push(item('to-normal', t('shell-menu-to-normal'), 'new-tab', { hint: t('shell-menu-signs-in') }));
-      // (A new circuit, for a site that turned away the last one's exit.)
-      if (box.tor) parts.push(item('tor-circuit', t('shell-menu-tor-circuit'), 'tor'));
       if (!box.private && model.sandbox.offered)
         parts.push(
           item('keep-sandbox', t('shell-menu-keep-sandbox'), 'sandbox', { hint: t('shell-menu-keeps-sign-ins') }),
@@ -1204,7 +1088,6 @@ function render() {
           })
         : item('sandbox-beside', t('shell-menu-sandbox-beside'), 'sandbox-split'),
       item('private-beside', t('shell-menu-private-beside'), 'private-split'),
-      item('tor-beside', t('shell-menu-tor-beside'), 'tor-split'),
       separator(),
     );
   }
@@ -1471,7 +1354,7 @@ document.addEventListener('mouseover', (e) => {
  * A file that could harm the computer says so, and is kept or deleted.
  *
  * @param {MenuDownloadRow} d a download, as the downloads list has it ({ id,
- *   name, state, icon, dangerous, progress, torrent, ... })
+ *   name, state, icon, dangerous, progress, ... })
  * @returns {HTMLElement}
  */
 function downloadRow(d) {
@@ -1529,27 +1412,7 @@ function downloadRow(d) {
     button.addEventListener('click', () => menu.choose(type, d.id));
     actions.append(button);
   };
-  if (d.torrent) {
-    // (A torrent: paused and resumed, its seeding stopped.)
-    if (d.torrent.phase === 'choosing') {
-      action('choose', t('shell-menu-download-choose-files'));
-      action('cancel', t('shell-menu-download-cancel'), { icon: 'close' });
-    } else if (d.state === 'progressing') {
-      action('pause', t('shell-menu-download-pause'), { icon: 'pause' });
-      action('cancel', t('shell-menu-download-cancel'), { icon: 'close' });
-    } else if (d.state === 'paused') {
-      action('resume', t('shell-menu-download-resume'), { icon: 'resume' });
-      action('cancel', t('shell-menu-download-cancel'), { icon: 'close' });
-    } else if (d.state === 'completed') {
-      action('show', t('shell-menu-download-show'), { icon: 'folder' });
-      if (d.torrent.phase === 'seeding')
-        action('stop-seeding', t('shell-menu-download-stop-seeding'), { icon: 'stop' });
-      action('remove', t('shell-menu-download-remove'), { icon: 'close' });
-    } else {
-      if (d.state === 'interrupted') action('retry', t('shell-menu-download-retry'), { icon: 'reload' });
-      action('remove', t('shell-menu-download-remove'), { icon: 'close' });
-    }
-  } else if (d.dangerous) {
+  if (d.dangerous) {
     action('discard', t('shell-menu-download-discard'));
     action('keep', t('shell-menu-download-keep'), { risky: true });
   } else if (d.state === 'progressing') action('cancel', t('shell-menu-download-cancel'), { icon: 'close' });
@@ -1665,7 +1528,6 @@ function extensionRow(e) {
  * @returns {string|HTMLElement}
  */
 function downloadDetail(d) {
-  if (d.torrent) return DownloadText.torrent(d);
   if (d.dangerous)
     return t(
       /** @type {Record<string, string>} */ ({

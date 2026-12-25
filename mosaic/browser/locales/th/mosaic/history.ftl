@@ -49,7 +49,7 @@ history-session-name = { $title } และอีก { $count } แท็บ
 history-session-new-tab = แท็บใหม่
 history-session-unnamed = หน้าต่างที่บันทึกไว้
 history-save-nothing-title = ไม่มีสิ่งใดให้บันทึกที่นี่
-history-save-nothing-private = แท็บส่วนตัวและแท็บที่ใช้ Tor จะไม่ถูกบันทึกในเซสชัน
+history-save-nothing-private = แท็บส่วนตัวจะไม่ถูกบันทึกในเซสชัน
 history-save-nothing-text = ไม่มีหน้าใดเปิดอยู่ในหน้าต่างนี้
 # $count: how many saved sessions there can be.
 history-save-full = คุณมีเซสชันที่บันทึกไว้ { $count } เซสชัน ซึ่งเต็มจำนวนที่เก็บได้ ลบหนึ่งเซสชันในหน้าประวัติเพื่อบันทึกหน้าต่างนี้

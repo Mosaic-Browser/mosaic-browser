@@ -27,7 +27,6 @@
   --w-ink-strong: #b4bac4;
   --sandbox: #f2b31b;
   --private: #f0525f;
-  --tor: #a77bf3;
   --w-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --w-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -284,7 +283,7 @@
 }
 
 /* A sandbox's mark: a rounded box in its colour with its number; a private
-   tab's and a Tor tab's, the same in theirs. */
+   tab's, the same in its own. */
 .showcase .w-mark {
   display: inline-flex;
   align-items: center;
@@ -303,10 +302,6 @@
 }
 .showcase .w-mark.private {
   background: var(--private);
-  color: #fff;
-}
-.showcase .w-mark.tor {
-  background: var(--tor);
   color: #fff;
 }
 

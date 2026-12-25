@@ -64,7 +64,7 @@ Each page has:
 If you go on, the site isn't stopped again until you close the browser.
 
 - In everyday tabs, that holds for the session, for both sets of lists.
-- In a [sandbox](/privacy/sandboxes), a private tab or a Tor tab, it holds for that sandbox alone.
+- In a [sandbox](/privacy/sandboxes) or a private tab, it holds for that sandbox alone.
 
 It's never written down: the next time the browser starts, the site is stopped again.
 

@@ -71,7 +71,7 @@ history-session-name =
 history-session-new-tab = لسان جديد
 history-session-unnamed = نافذة محفوظة
 history-save-nothing-title = لا شيء لحفظه هنا
-history-save-nothing-private = لا تُحفظ الألسنة الخاصة، ولا ألسنة Tor، في الجلسات.
+history-save-nothing-private = لا تُحفظ الألسنة الخاصة في الجلسات.
 history-save-nothing-text = لا صفحات مفتوحة في هذه النافذة.
 # $count: how many saved sessions there can be.
 history-save-full = لديك { $count } من الجلسات المحفوظة، وهو أقصى ما يتّسع له. احذف إحداها في صفحة التأريخ لحفظ هذه النافذة.

@@ -170,8 +170,7 @@ pref("mosaic.tracking.hideReferrer", false);
 // with it.
 pref("permissions.isolateBy.userContext", true);
 // Extensions kept out of the sandboxes they aren't allowed in (private
-// tabs, Tor tabs, sandboxes: each extension's choice, Extensions.sys.mjs):
-// Firefox's own container isolation, each one's list of them kept by us.
+// tabs, sandboxes: each extension's choice, Extensions.sys.mjs): Firefox's own container isolation, each one's list of them kept by us.
 // (From the start: an extension takes it as it starts.)
 pref("extensions.userContextIsolation.enabled", true);
 // Fingerprinting: Firefox's protection, in every window: its own choice
@@ -190,17 +189,17 @@ pref("privacy.fingerprintingProtection.overrides", "+AudioContext,+WebGLRandomiz
 // Whether a site's certificate was revoked: from Firefox's lists (CRLite,
 // fetched whole, nothing asked about any site), never asked of the
 // certificate's issuer (OCSP), which would be told which sites are
-// visited, and from outside Tor for a Tor tab's.
+// visited.
 pref("security.OCSP.enabled", 0);
 // A certificate from an issuer Firefox doesn't know: its error page asks
-// Mozilla's server whether something on this computer is in the way (as
-// the browser, so outside Tor for a Tor tab's). Our own page is put in its
-// place; and nothing in the way is ever trusted without the user's say.
+// Mozilla's server whether something on this computer is in the way. Our own
+// page is put in its place; and nothing in the way is ever trusted without
+// the user's say.
 pref("security.certerrors.mitm.priming.enabled", false);
 pref("security.certerrors.mitm.auto_enable_enterprise_roots", false);
 // A link from another app opens in the everyday container (or the window's
 // own, window/shell/sandboxes.mjs: takeExternalLinks), never in one Firefox guesses
-// from the tabs open on its site, which could be a private or Tor tab's.
+// from the tabs open on its site, which could be a private tab's.
 pref("browser.link.force_default_user_context_id_for_external_opens", true);
 // Nothing about a download (its address, its file's hash and size) is sent
 // to Google to ask about it: Firefox does that for a program it has no
@@ -229,17 +228,13 @@ pref("urlclassifier.phishTable", "goog-phish-proto,moztest-phish-simple");
 pref("urlclassifier.downloadBlockTable", "");
 pref("urlclassifier.downloadAllowTable", "");
 // WebRTC: only the network interface the computer uses by default; and a
-// page that came through a proxy (a Tor tab's, through Tor) only through
-// that, never round it, saying where the computer is.
+// page that came through a proxy only through that, never round it, saying
+// where the computer is.
 pref("media.peerconnection.ice.default_address_only", true);
 pref("media.peerconnection.ice.proxy_only_if_behind_proxy", true);
-// A request whose proxy fails (Tor's, for a Tor tab) fails: never sent
-// straight out instead (Firefox does that for some of its own requests).
+// A request whose proxy fails, fails: never sent straight out instead
+// (Firefox does that for some of its own requests).
 pref("network.proxy.failover_direct", false);
-// An onion site's pages count as secure (reached only through Tor,
-// encrypted all the way), http or not, as in Tor Browser: what a page can
-// do only when it's secure, they can.
-pref("dom.securecontext.allowlist_onions", true);
 
 // A frame or picture from another site can't ask for a username and
 // password (it could pass itself off as the page's own sign-in), as in
@@ -263,8 +258,8 @@ pref("network.protocol-handler.external.ms-appinstaller", false);
 pref("network.protocol-handler.external.ldap", false);
 pref("network.protocol-handler.external.nntp", false);
 // Downloads aren't added to Windows' recent files and Jump Lists: Firefox
-// leaves out a private window's only, and a private tab's, a sandbox's, or
-// one with Tor's would be there.
+// leaves out a private window's only, and a private tab's or a sandbox's
+// would be there.
 pref("browser.download.manager.addToRecentDocs", false);
 // A PDF's own scripts don't run in Firefox's PDF viewer.
 pref("pdfjs.enableScripting", false);
@@ -302,8 +297,8 @@ pref("media.gmp-manager.updateEnabled", false);
 // forgetMozillaHooks).
 pref("browser.uitour.enabled", false);
 // Windows' text services (an input method, say) aren't told the address of
-// the page typed into: for a private or Tor tab, a container to Windows,
-// Firefox would tell them.
+// the page typed into: for a private tab, a container to Windows, Firefox
+// would tell them.
 pref("intl.tsf.expose_url.allowed", false);
 // The Browser Console's command line (with the browser's own rights, over
 // every password and file) and debugging the browser from outside, off, as
@@ -376,10 +371,9 @@ pref("dom.push.connection.enabled", false);
 pref("browser.ml.linkPreview.enabled", false);
 // No speech recognition for pages (Firefox 160's SpeechRecognition): its
 // models (141 MB, or 785 MB for languages other than English) are fetched
-// from Mozilla's model hub by the browser itself, not the page, so not
-// through a Tor tab's Tor; and a page asking whether it's there, with no
-// click, has the browser ask the hub. Not offered to pages at all, and
-// Firefox's own switch for it off too.
+// from Mozilla's model hub by the browser itself, not the page; and a page
+// asking whether it's there, with no click, has the browser ask the hub. Not
+// offered to pages at all, and Firefox's own switch for it off too.
 pref("media.webspeech.recognition.enable", false);
 pref("browser.ai.control.speechRecognition", "blocked");
 
@@ -407,5 +401,5 @@ pref("browser.tabs.hoverPreview.enabled", false);
 // The new tab page and home are ours.
 pref("browser.startup.homepage", "chrome://mosaic/content/ui/pages/newtab.html");
 // A site's SVG icon drawn in a content process, not the browser's (Firefox's
-// default today; kept so, should it change): Confine.sys.mjs, Decoder.sys.mjs.
+// default today; kept so, should it change): Decoder.sys.mjs.
 pref("browser.tabs.remoteSVGIconDecoding", true);

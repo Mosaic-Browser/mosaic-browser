@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows memerlukan memorinya kembali.
 warnings-crashed-launch-failed = Prosesnya tidak dapat dimulai.
 warnings-crashed-integrity-failure = Prosesnya gagal dalam pemeriksaan terhadap kodenya sendiri.
 warnings-crashed-other = Terjadi kesalahan saat menampilkannya.
-
-warnings-onion-title = Ini situs onion
-warnings-onion-why = Situs onion hanya dapat dijangkau melalui Tor. Buka di tab pribadi dengan Tor, yang terhubung melalui Tor.
-warnings-onion-open = Buka di tab pribadi dengan Tor

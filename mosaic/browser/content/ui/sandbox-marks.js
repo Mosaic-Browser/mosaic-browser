@@ -4,7 +4,7 @@
  * A sandbox's mark (modules/Sandboxes.sys.mjs), the same wherever it's
  * shown (the tab strip, the pane bars, the address bar, the new tab page's
  * saved splits): its kind's icon, a box for a sandbox, a mask for a private
- * tab, an onion for a private tab with Tor, and its number, in its colour.
+ * tab, and its number, in its colour.
  */
 const SandboxMarks = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -16,23 +16,19 @@ const SandboxMarks = (() => {
       outline: false,
       d: 'M8 5C6.7 5 5.7 3.8 3.9 3.8 2.3 3.8 1 5 1 6.8c0 2.8 1.9 5.4 4.2 5.4 1.5 0 1.8-1.8 2.8-1.8s1.3 1.8 2.8 1.8c2.3 0 4.2-2.6 4.2-5.4 0-1.8-1.3-3-2.9-3C10.3 3.8 9.3 5 8 5zM3.1 7.2a1.9 1.4 0 1 0 3.8 0 1.9 1.4 0 1 0-3.8 0zm6 0a1.9 1.4 0 1 0 3.8 0 1.9 1.4 0 1 0-3.8 0z',
     },
-    tor: {
-      outline: true,
-      d: 'M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z',
-    },
   };
 
   /**
-   * A sandbox's kind: 'sandbox', 'private' or 'tor'.
+   * A sandbox's kind: 'sandbox' or 'private'.
    *
-   * @param {{ private?: boolean, tor?: boolean }} sandbox
+   * @param {{ private?: boolean }} sandbox
    * @returns {string}
    */
-  const kindOf = (sandbox) => (sandbox.tor ? 'tor' : sandbox.private ? 'private' : 'sandbox');
+  const kindOf = (sandbox) => (sandbox.private ? 'private' : 'sandbox');
 
   /**
-   * The icon for a kind of sandbox ('sandbox', 'private', 'tor'; true for a
-   * private tab's, false for a sandbox's).
+   * The icon for a kind of sandbox ('sandbox', 'private'; true for a private
+   * tab's, false for a sandbox's).
    *
    * @param {string|boolean} kind one it doesn't know: a sandbox's
    * @returns {SVGElement}
@@ -59,7 +55,7 @@ const SandboxMarks = (() => {
   }
 
   /**
-   * What it's called: "Sandbox 2", "Private 1", "Tor 3"; a kept sandbox
+   * What it's called: "Sandbox 2", "Private 1"; a kept sandbox
    * (`kept`), the name the user gave it.
    *
    * @param {SandboxMark} sandbox
@@ -103,7 +99,6 @@ const SandboxMarks = (() => {
     colored.style.setProperty('--sandbox', sandbox.color);
     const kind = kindOf(sandbox);
     el.classList.toggle('private', Boolean(sandbox.private));
-    el.classList.toggle('tor', kind === 'tor');
     // (A kept sandbox has no number: its name's first letter, where there's
     // no room for its name.)
     const text = named

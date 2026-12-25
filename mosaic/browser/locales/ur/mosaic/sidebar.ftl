@@ -65,10 +65,6 @@ sidebar-history-remove = تاریخ سے ہٹائیں
 sidebar-history-more = مزید دکھائیں
 
 sidebar-downloads-empty = آپ جو فائلیں ڈاؤن لوڈ کرتے ہیں وہ یہاں دکھائی دیتی ہیں۔
-sidebar-download-pause = موقوف کریں
-sidebar-download-choose = فائلیں منتخب کریں
-sidebar-download-resume = جاری رکھیں
-sidebar-download-stop-seeding = سیڈنگ روکیں
 sidebar-download-cancel = منسوخ کریں
 sidebar-download-show = فولڈر میں دکھائیں
 sidebar-download-remove = فہرست سے ہٹائیں
@@ -131,7 +127,7 @@ sidebar-menu-to-toolbar = اوزار پٹی میں منتقل کریں
 
 sidebar-pin-dialog-title = بازو پٹی میں سائٹ پن کریں
 sidebar-pin-dialog-text = جب کوئی دوسرا صفحہ دکھایا جا رہا ہو، اس کا صفحہ ویسا ہی رہتا ہے جیسا آپ نے چھوڑا تھا۔
-sidebar-pin-dialog-not-private = سائیڈ بار کی سائٹس Tor سے نہیں گزرتیں اور نجی نہیں ہیں: یہ آپ کے روزمرہ کے سائن اِن استعمال کرتی ہیں۔
+sidebar-pin-dialog-not-private = سائیڈ بار کی سائٹس نجی نہیں ہیں: یہ آپ کے روزمرہ کے سائن اِن استعمال کرتی ہیں۔
 sidebar-pin-dialog-address = پتہ
 sidebar-pin-dialog-pin = پن کریں
 sidebar-rename-dialog-title = نام بدلیں

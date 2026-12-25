@@ -18,13 +18,13 @@
  *   Home: typeof import("chrome://mosaic/content/modules/Home.sys.mjs").Home,
  *   Engines: typeof import("chrome://mosaic/content/modules/Engines.sys.mjs").Engines,
  *   DownloadsList: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").DownloadsList,
- *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
  *   Extensions: typeof import("chrome://mosaic/content/modules/Extensions.sys.mjs").Extensions,
  *   Passwords: typeof import("chrome://mosaic/content/modules/Passwords.sys.mjs").Passwords,
  *   Settings: typeof import("chrome://mosaic/content/modules/Settings.sys.mjs").Settings,
  *   Shields: typeof import("resource://mosaic/modules/Shields.sys.mjs").Shields,
  *   TrackingProtection: typeof import("chrome://mosaic/content/modules/TrackingProtection.sys.mjs").TrackingProtection,
  *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
+ *   Leftovers: typeof import("chrome://mosaic/content/modules/Leftovers.sys.mjs").Leftovers,
  *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
  *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
  *   History: typeof import("chrome://mosaic/content/modules/History.sys.mjs").History,
@@ -34,7 +34,6 @@
  *   Gaming: typeof import("chrome://mosaic/content/modules/Gaming.sys.mjs").Gaming,
  *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
  *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
- *   Tor: typeof import("chrome://mosaic/content/modules/Tor.sys.mjs").Tor,
  *   Updates: typeof import("chrome://mosaic/content/modules/Updates.sys.mjs").Updates,
  *   SiteFixes: typeof import("chrome://mosaic/content/modules/SiteFixes.sys.mjs").SiteFixes,
  *   Drm: typeof import("chrome://mosaic/content/modules/Drm.sys.mjs").Drm,
@@ -54,13 +53,13 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Home: "chrome://mosaic/content/modules/Home.sys.mjs",
   Engines: "chrome://mosaic/content/modules/Engines.sys.mjs",
   DownloadsList: "chrome://mosaic/content/modules/DownloadsList.sys.mjs",
-  Torrents: "chrome://mosaic/content/modules/Torrents.sys.mjs",
   Extensions: "chrome://mosaic/content/modules/Extensions.sys.mjs",
   Passwords: "chrome://mosaic/content/modules/Passwords.sys.mjs",
   Settings: "chrome://mosaic/content/modules/Settings.sys.mjs",
   Shields: "resource://mosaic/modules/Shields.sys.mjs",
   TrackingProtection: "chrome://mosaic/content/modules/TrackingProtection.sys.mjs",
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
+  Leftovers: "chrome://mosaic/content/modules/Leftovers.sys.mjs",
   SafeBrowsing: "chrome://mosaic/content/modules/SafeBrowsing.sys.mjs",
   Sandboxes: "chrome://mosaic/content/modules/Sandboxes.sys.mjs",
   History: "chrome://mosaic/content/modules/History.sys.mjs",
@@ -70,7 +69,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Gaming: "chrome://mosaic/content/modules/Gaming.sys.mjs",
   Sidebar: "chrome://mosaic/content/modules/Sidebar.sys.mjs",
   Panels: "chrome://mosaic/content/modules/Panels.sys.mjs",
-  Tor: "chrome://mosaic/content/modules/Tor.sys.mjs",
   Updates: "chrome://mosaic/content/modules/Updates.sys.mjs",
   SiteFixes: "chrome://mosaic/content/modules/SiteFixes.sys.mjs",
   Drm: "chrome://mosaic/content/modules/Drm.sys.mjs",
@@ -263,23 +261,6 @@ export const Mosaic = {
     return lazy.Sidebar;
   },
   /**
-   * Tor, for private tabs with Tor (Tor.sys.mjs).
-   *
-   * @type {typeof import("./Tor.sys.mjs").Tor}
-   */
-  get tor() {
-    return lazy.Tor;
-  },
-
-  /**
-   * The torrents (Torrents.sys.mjs).
-   *
-   * @type {typeof import("./Torrents.sys.mjs").Torrents.instance}
-   */
-  get torrents() {
-    return lazy.Torrents.instance;
-  },
-  /**
    * The bookmarks (Bookmarks.sys.mjs).
    *
    * @type {typeof import("./Bookmarks.sys.mjs").Bookmarks}
@@ -336,7 +317,7 @@ export const Mosaic = {
     lazy.L10n.start(); // (our text in the user's language, before any of it's shown)
     // (Firefox's developer-only quick restart, Ctrl+Alt+R, built in as our
     // build isn't MOZILLA_OFFICIAL: never added to a window, where it would
-    // restart at once, losing private, Tor and sandbox tabs.)
+    // restart at once, losing private and sandbox tabs.)
     try {
       Services.catMan.deleteCategoryEntry(
         "browser-window-delayed-startup",
@@ -395,6 +376,8 @@ export const Mosaic = {
         Services.prefs.lockPref(pref);
       }
     }
+    // (Before anything reads its settings: what's in the profile of what the browser no longer does.)
+    step("leftovers", () => lazy.Leftovers.clear().catch((error) => console.error("Mosaic Browser: leftovers", error)));
     step("settings", () => lazy.Settings.init());
     step("tracking protection", () => lazy.TrackingProtection.instance.init()); // (Firefox's prefs as its options have them, before any page loads)
     // (The pages' actors, the shields and safe browsing first: none of
@@ -415,7 +398,6 @@ export const Mosaic = {
     step("sidebar", () => lazy.Sidebar.init()); // (after: its sites' tabs are left out of the session as sandboxes' are)
     lazy.Panels.start().catch((error) => console.error("Mosaic Browser: custom panels", error)); // (the user's own, in the sidebar)
     step("downloads", () => lazy.DownloadsList.instance); // (watching Firefox's downloads from the start)
-    step("torrents", () => lazy.Torrents.instance.init()); // (torrents still going from before, going again)
     step("gaming mode", () => lazy.setTimeout(() => lazy.Gaming.init(), 5000)); // (a game in front looked for, once the browser's up)
     try {
       lazy.SiteFixes.apply();
@@ -499,6 +481,10 @@ export const Mosaic = {
       restoredNow();
     };
     Services.obs.addObserver(restored, "sessionstore-windows-restored");
+    // (Torrents that hadn't finished as the browser stopped downloading them: where they are now.)
+    this.startupRestored
+      .then(() => lazy.Leftovers.tell())
+      .catch((error) => console.error("Mosaic Browser: unfinished torrents", error));
   },
 
   // Whether the browser's still bringing back the session it started with,
@@ -552,10 +538,10 @@ export const Mosaic = {
         parent: { esModuleURI: "resource://mosaic/actors/MosaicPageParent.sys.mjs" },
         child: {
           esModuleURI: "resource://mosaic/actors/MosaicPageChild.sys.mjs",
-          // (focusin: a sign-in field gone to while the passwords' vault is
-          // locked. click, auxclick: a magnet link, for the browser's own
-          // downloads. dragover, after the page's own: whether it takes a
-          // link dragged over it, for window/link-drops.mjs.)
+          // (focusin, click: a sign-in or code field gone to. click,
+          // auxclick: a magnet link no app here opens. dragover, after the
+          // page's own: whether it takes a link dragged over it, for
+          // window/link-drops.mjs.)
           events: {
             DOMWindowCreated: {},
             focusin: {},

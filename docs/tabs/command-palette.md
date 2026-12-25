@@ -38,7 +38,7 @@ Every command is there, with or without keys. A command with no shortcut can be 
 
 Opened from the menu button, the palette hangs under the button as a browser's menu does, with search at its top. Below the search, in a browser menu's usual order:
 
-1. New tabs and windows: a new tab, a private tab, one with Tor, a sandbox tab; a new window, a private window, one with Tor, a sandbox window
+1. New tabs and windows: a new tab, a private tab, a sandbox tab; a new window, a private window, a sandbox window
 2. History, downloads, bookmarks
 3. The sidebar, extensions
 4. Passwords, and clearing browsing data
@@ -60,11 +60,9 @@ These are the commands as the palette names them.
 |---|---|
 | New tab | <kbd>Ctrl</kbd>+<kbd>T</kbd> |
 | New private tab | |
-| New private tab with Tor | |
 | New sandbox tab | |
 | New window | <kbd>Ctrl</kbd>+<kbd>N</kbd> |
 | New private window | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> |
-| New private window with Tor | |
 | New sandbox window | |
 | Close tab | <kbd>Ctrl</kbd>+<kbd>W</kbd>, <kbd>Ctrl</kbd>+<kbd>F4</kbd> |
 | Close all tabs | |
@@ -100,8 +98,6 @@ These are the commands as the palette names them.
 | Make this tab private (signs out) |
 | Open sandboxed copy beside this tab |
 | Open private tab beside this tab |
-| Open private tab with Tor beside this tab |
-| New Tor circuit for this tab |
 | Keep this tab's sandbox… |
 | Rename this tab's saved sandbox… |
 | Delete this tab's saved sandbox… |

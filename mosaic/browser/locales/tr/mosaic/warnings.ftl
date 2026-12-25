@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows’un bu belleği geri alması gerekti
 warnings-crashed-launch-failed = Sayfanın işlemi başlatılamadı.
 warnings-crashed-integrity-failure = Sayfanın işlemi kendi kodunun denetiminden geçemedi.
 warnings-crashed-other = Sayfa gösterilirken bir sorun oluştu.
-
-warnings-onion-title = Bu bir onion sitesi
-warnings-onion-why = Onion sitelerine yalnızca Tor üzerinden ulaşılabilir. Bu siteyi, bağlantısı Tor üzerinden geçen bir Tor ile gizli sekmede aç.
-warnings-onion-open = Tor ile gizli sekmede aç

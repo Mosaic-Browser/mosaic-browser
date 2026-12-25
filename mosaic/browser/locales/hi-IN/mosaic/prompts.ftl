@@ -39,10 +39,13 @@ prompts-permission-announce = { $question }: { $asks }। जवाब देन
 prompts-app-title = दूसरे ऐप में खोलें?
 prompts-app-text = साइट { $site } इस कंप्यूटर के किसी ऐप में एक { $scheme }: लिंक खोलना चाहती है।
 prompts-app-text-unknown = यह साइट इस कंप्यूटर के किसी ऐप में एक { $scheme }: लिंक खोलना चाहती है।
+prompts-app-magnet-private = ऐप जो करता है वह निजी नहीं है: टॉरेंट साझा करने वाला हर व्यक्ति आपका IP पता देख सकता है, और ऐप इसका रिकॉर्ड रख सकता है।
 prompts-app-always = { $site } को { $scheme }: लिंक खोलने की हमेशा अनुमति दें
 prompts-app-open = खोलें
-prompts-app-tor = Tor वाले टैब से दूसरे ऐप के लिंक नहीं खुलते: ऐप Tor के बिना कनेक्ट होगा।
-prompts-translate-tor = यह पेज अभी Tor टैब में अनुवाद नहीं हो सकता: इसकी भाषा की फ़ाइलें Tor के बिना डाउनलोड होंगी। इस भाषा का कोई पेज एक बार सामान्य टैब में अनुवाद करें, फिर यहाँ भी काम करेगा।
+prompts-magnet-no-app-title = यहाँ कोई ऐप magnet लिंक नहीं खोलता
+prompts-magnet-no-app-text = ये टॉरेंट डाउनलोड करने के लिए होते हैं, जो { -brand-name } नहीं करता। इस कंप्यूटर पर कोई टॉरेंट प्रोग्राम इंस्टॉल हो, तो लिंक उसमें खुलता है।
+prompts-tor-gone-title = { -brand-name } में अब Tor नहीं है
+prompts-tor-gone-text = निजी टैब वैसा नहीं है: इसमें आप जिन साइटों पर जाते हैं वे आपका IP पता देखती हैं, और आपका इंटरनेट प्रदाता देखता है कि वे कौन सी हैं।
 
 prompts-drm-title = साइट { $site } संरक्षित सामग्री चलाना चाहती है
 prompts-drm-title-unknown = यह साइट संरक्षित सामग्री चलाना चाहती है
@@ -123,8 +126,6 @@ prompts-external-link-sandbox = सैंडबॉक्स में
 prompts-external-link-sandbox-hint = साइन आउट, बंद होते ही हट जाता है
 prompts-external-link-private = निजी टैब में
 prompts-external-link-private-hint = साइन आउट, कुछ नहीं रखा जाता
-prompts-external-link-tor = Tor के साथ निजी टैब में
-prompts-external-link-tor-hint = और Tor के ज़रिए
 prompts-external-link-always = दूसरे ऐप के लिंक हमेशा इसी तरह खोलें
 
 prompts-tab-group-new-title = नया टैब ग्रुप
@@ -169,12 +170,6 @@ prompts-clear-site-text = आप { $site } से साइन आउट हो 
 prompts-clear-site-button = साफ़ करें
 
 prompts-new-tab-title = नया टैब
-
-prompts-tor-starting = Tor शुरू हो रहा है
-prompts-tor-missing = { -brand-name } के इस बिल्ड में Tor शामिल नहीं है
-prompts-tor-stopped = Tor रुक गया ({ $code })
-prompts-tor-proxy-script = जब तक प्रॉक्सी सेटअप स्क्रिप्ट उपयोग में है (Windows की प्रॉक्सी सेटिंग में, या अपने आप मिली), Tor टैब कनेक्ट नहीं हो सकते: वह उनके पते देख लेगी और उन्हें Tor के बाहर खोजेगी।
-prompts-tor-not-confined = Tor को ब्राउज़र से कम पहुँच के साथ शुरू नहीं किया जा सका, और यह इसके बिना कभी नहीं चलता।
 
 prompts-picker-title = एलिमेंट ब्लॉक करें
 prompts-picker-broader = बड़ा

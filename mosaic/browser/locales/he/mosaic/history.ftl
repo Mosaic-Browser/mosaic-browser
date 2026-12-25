@@ -64,7 +64,7 @@ history-session-name =
 history-session-new-tab = לשונית חדשה
 history-session-unnamed = חלון שמור
 history-save-nothing-title = אין כאן מה לשמור
-history-save-nothing-private = לשוניות פרטיות, וגם לשוניות עם Tor, אינן נשמרות בהפעלה.
+history-save-nothing-private = לשוניות פרטיות אינן נשמרות בהפעלה.
 history-save-nothing-text = אין דפים פתוחים בחלון זה.
 # $count: how many saved sessions there can be.
 history-save-full = יש לך { $count } הפעלות שמורות, המספר המרבי שיש עבורו מקום. כדי לשמור חלון זה, יש למחוק אחת בדף ההיסטוריה.

@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = اس کی میموری Windows کو واپس 
 warnings-crashed-launch-failed = اس کا پروسیس شروع نہیں ہو سکا۔
 warnings-crashed-integrity-failure = اس کا پروسیس اپنے ہی کوڈ کی جانچ میں ناکام رہا۔
 warnings-crashed-other = اسے دکھاتے ہوئے کوئی خرابی پیش آ گئی۔
-
-warnings-onion-title = یہ ایک اونین سائٹ ہے
-warnings-onion-why = اونین سائٹوں تک صرف Tor کے ذریعے پہنچا جا سکتا ہے۔ اسے Tor کے ساتھ نجی ٹیب میں کھولیں، جو Tor سے ہو کر جاتا ہے۔
-warnings-onion-open = Tor کے ساتھ نجی ٹیب میں کھولیں

@@ -19,16 +19,7 @@ const PAGES_DEBOUNCE = 100; // ms typing pauses before pages that match are look
 // Chrome's order and groups, '-' between them; "zoom" is the zoom row, with
 // its own buttons), and then the rest, as they're listed.
 const MENU = [
-  [
-    "new-tab",
-    "new-private-tab",
-    "new-tor-tab",
-    "new-sandbox-tab",
-    "new-window",
-    "new-private-window",
-    "new-tor-window",
-    "new-sandbox-window",
-  ],
+  ["new-tab", "new-private-tab", "new-sandbox-tab", "new-window", "new-private-window", "new-sandbox-window"],
   [
     "history",
     "downloads",
@@ -155,7 +146,6 @@ export const part = {
     if (c.id === "install-update") return null;
     if ((c.id === "toggle-sidebar" || c.id === "bookmarks") && !this.sidebarOn?.()) return null; // (the sidebar's turned off)
     if ((c.id === "sandbox-tab" || c.id === "private-tab") && this.sandboxOf(this.focusedTab())) return null; // (it's in one)
-    if (c.id === "new-tor-circuit" && !this.sandboxOf(this.focusedTab())?.tor) return null; // (a Tor tab's)
     // (Saved sandboxes, kept-sandboxes.mjs: a sandbox's tab's, not a private one's; a saved sandbox's tab's.)
     if (c.id === "keep-sandbox" && (this.sandboxOf(this.focusedTab())?.private ?? true)) return null;
     if ((c.id === "rename-kept-sandbox" || c.id === "delete-kept-sandbox") && !this.keptOf?.(this.focusedTab()))

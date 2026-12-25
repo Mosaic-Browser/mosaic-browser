@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Закрыть
 shell-window-private = Приватное окно
 shell-window-private-tip = Приватное окно: его новые вкладки используют одну общую приватную песочницу, которая очищается после их закрытия
-shell-window-tor = Приватное окно с Tor
-shell-window-tor-tip = Приватное окно с Tor: его новые вкладки используют одну общую приватную песочницу, работающую через Tor, которая очищается после их закрытия
 shell-window-sandbox = Окно с песочницами
 shell-window-sandbox-tip = Окно с песочницами: каждая новая вкладка получает свою песочницу
 shell-workspace-label = Рабочее пространство: { $name }, одно из { $count }
@@ -117,7 +115,6 @@ shell-tab-close-tab = Закрыть вкладку
 shell-tab-close-split = Закрыть разделённый вид и все его вкладки
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] приватная { $number }
        *[sandbox] песочница { $number }
     }
@@ -130,7 +127,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Приватная { $number }
        *[sandbox] Песочница { $number }
     }
@@ -167,7 +163,6 @@ shell-address-not-secure = Не защищено
 shell-address-dangerous = Опасно
 shell-address-site-info = Показать сведения о сайте
 shell-address-site-secure = Соединение защищено: показать сведения о сайте
-shell-address-site-onion = Onion-сайт через Tor: показать сведения о сайте
 shell-address-site-not-secure = Не защищено: показать сведения о сайте
 shell-address-site-dangerous = Опасно: показать сведения о сайте
 shell-address-popups =
@@ -180,7 +175,6 @@ shell-address-popups-tip = { $count ->
        *[other] Заблокировано { $count } всплывающего окна
     }
 shell-address-sandbox-tip = { $sandbox }: свои входы в аккаунты, ничего не сохраняется после закрытия последней вкладки
-shell-address-sandbox-tor-tip = { $sandbox }: через Tor, свои входы в аккаунты, ничего не сохраняется после закрытия последней вкладки
 shell-address-kept-tip = { $sandbox }: свои входы в аккаунты, сохраняются, пока вы не удалите эту песочницу
 shell-percent = { $value }%
 shell-address-zoom-tip = Масштаб: { $zoom }%
@@ -382,12 +376,10 @@ shell-menu-to-sidebar = Переместить на боковую панель
 shell-menu-to-workspace = Переместить в рабочее пространство
 shell-menu-new-workspace = Новое рабочее пространство…
 shell-menu-in-sandbox = { $kind ->
-        [tor] В приватной вкладке с Tor { $number }
         [private] В приватной вкладке { $number }
        *[sandbox] В песочнице { $number }
     }
 shell-menu-own-sign-ins = свои входы
-shell-menu-tor-circuit = Новая цепочка Tor для этой вкладки
 shell-menu-sandbox = Поместить вкладку в песочницу
 shell-menu-sandbox-new = Новая песочница
 shell-menu-private = Сделать вкладку приватной
@@ -396,7 +388,6 @@ shell-menu-to-normal = Открыть в обычной вкладке
 shell-menu-signs-in = ваши входы
 shell-menu-sandbox-beside = Открыть рядом копию в песочнице
 shell-menu-private-beside = Открыть рядом приватную вкладку
-shell-menu-tor-beside = Открыть рядом приватную вкладку с Tor
 shell-menu-in-kept = В песочнице { $name }
 shell-menu-kept-sign-ins = входы сохраняются
 shell-menu-kept-rename = Переименовать эту песочницу…
@@ -427,12 +418,8 @@ shell-menu-close-all = Закрыть все вкладки
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Открыть { $name }
-shell-menu-download-choose-files = Выбрать файлы
 shell-menu-download-cancel = Отменить
-shell-menu-download-pause = Приостановить
-shell-menu-download-resume = Возобновить
 shell-menu-download-show = Показать в папке
-shell-menu-download-stop-seeding = Остановить раздачу
 shell-menu-download-remove = Удалить из списка
 shell-menu-download-retry = Повторить
 shell-menu-download-discard = Удалить
@@ -456,9 +443,6 @@ shell-menu-extension-unpin-toolbar = Открепить от панели инс
 shell-menu-extension-pin-address = Закрепить в адресной строке
 shell-menu-extension-unpin-address = Открепить от адресной строки
 
-shell-menu-save-in = Сохранить в
-shell-menu-all-files = Все файлы
-shell-menu-files-chosen = { $chosen } из { $total }
 shell-menu-nothing-to-choose = Выбирать не из чего.
 shell-menu-strength-very-weak = Очень слабый
 shell-menu-strength-weak = Слабый

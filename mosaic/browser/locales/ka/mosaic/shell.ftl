@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = დახურვა
 shell-window-private = პირადი ფანჯარა
 shell-window-private-tip = პირადი ფანჯარა: მისი ახალი ჩანართები ერთ პირად იზოლირებულ გარემოს იზიარებს, რომელიც მათი დახურვისთანავე იწმინდება
-shell-window-tor = პირადი ფანჯარა Tor-ით
-shell-window-tor-tip = პირადი ფანჯარა Tor-ით: მისი ახალი ჩანართები Tor-ით მომუშავე ერთ პირად იზოლირებულ გარემოს იზიარებს, რომელიც მათი დახურვისთანავე იწმინდება
 shell-window-sandbox = იზოლირებული ფანჯარა
 shell-window-sandbox-tip = იზოლირებული ფანჯარა: ყოველი ახალი ჩანართი საკუთარ იზოლირებულ გარემოს იღებს
 shell-workspace-label = სამუშაო სივრცე: { $name } (სულ { $count })
@@ -91,7 +89,6 @@ shell-tab-close-tab = ჩანართის დახურვა
 shell-tab-close-split = გაყოფილი ხედისა და მისი ყველა ჩანართის დახურვა
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] პირადი { $number }
        *[sandbox] იზოლირებული { $number }
     }
@@ -99,7 +96,6 @@ shell-tab-label-kept = { $label }, იზოლირებული გარ�
 shell-tab-split-label = გაყოფილი ხედი, { $count } ჩარჩო: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] პირადი { $number }
        *[sandbox] იზოლირებული { $number }
     }
@@ -136,7 +132,6 @@ shell-address-not-secure = დაუცველი
 shell-address-dangerous = საშიში
 shell-address-site-info = საიტის შესახებ ინფორმაციის ნახვა
 shell-address-site-secure = კავშირი დაცულია: საიტის შესახებ ინფორმაციის ნახვა
-shell-address-site-onion = Onion-საიტი, Tor-ის გავლით: საიტის შესახებ ინფორმაციის ნახვა
 shell-address-site-not-secure = დაუცველია: საიტის შესახებ ინფორმაციის ნახვა
 shell-address-site-dangerous = სახიფათოა: საიტის შესახებ ინფორმაციის ნახვა
 shell-address-popups =
@@ -146,7 +141,6 @@ shell-address-popups-tip = { $count ->
        *[other] შეიზღუდა { $count } ამომხტარი ფანჯარა
     }
 shell-address-sandbox-tip = { $sandbox }: ანგარიშებში შესვლა ცალკეა; ბოლო ჩანართის დახურვის შემდეგ არაფერი რჩება
-shell-address-sandbox-tor-tip = { $sandbox }: Tor-ის გავლით, ანგარიშებში ცალკე შესვლით; ბოლო ჩანართის დახურვის შემდეგ არაფერი რჩება
 shell-address-kept-tip = { $sandbox }: ანგარიშებში შესვლა ცალკეა და ნარჩუნდება, სანამ ამ იზოლირებულ გარემოს არ წაშლით
 shell-percent = { $value }%
 shell-address-zoom-tip = მასშტაბი: { $zoom }%
@@ -313,12 +307,10 @@ shell-menu-to-sidebar = გვერდით ზოლში გადატა
 shell-menu-to-workspace = სამუშაო სივრცეში გადატანა
 shell-menu-new-workspace = ახალი სამუშაო სივრცე…
 shell-menu-in-sandbox = { $kind ->
-        [tor] პირადი ჩანართი Tor-ით { $number }
         [private] პირადი ჩანართი { $number }
        *[sandbox] იზოლირებული გარემო { $number }
     }
 shell-menu-own-sign-ins = ცალკე შესვლა
-shell-menu-tor-circuit = ახალი Tor-წრედი ამ ჩანართისთვის
 shell-menu-sandbox = ჩანართის იზოლირება
 shell-menu-sandbox-new = ახალი იზოლირებული გარემო
 shell-menu-private = ჩანართის პირადად გადაქცევა
@@ -327,7 +319,6 @@ shell-menu-to-normal = ჩვეულებრივ ჩანართში �
 shell-menu-signs-in = თქვენი შესვლები
 shell-menu-sandbox-beside = იზოლირებული ასლის გახსნა გვერდით
 shell-menu-private-beside = პირადი ჩანართის გახსნა გვერდით
-shell-menu-tor-beside = Tor-ით პირადი ჩანართის გახსნა გვერდით
 shell-menu-in-kept = იზოლირებული გარემო { $name }
 shell-menu-kept-sign-ins = შესვლა ნარჩუნდება
 shell-menu-kept-rename = ამ იზოლირებული გარემოს გადარქმევა…
@@ -358,12 +349,8 @@ shell-menu-close-all = ყველა ჩანართის დახურ�
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = გახსნა: { $name }
-shell-menu-download-choose-files = ფაილების არჩევა
 shell-menu-download-cancel = გაუქმება
-shell-menu-download-pause = შეჩერება
-shell-menu-download-resume = გაგრძელება
 shell-menu-download-show = საქაღალდეში ჩვენება
-shell-menu-download-stop-seeding = გაზიარების შეწყვეტა
 shell-menu-download-remove = სიიდან ამოშლა
 shell-menu-download-retry = ხელახლა ცდა
 shell-menu-download-discard = წაშლა
@@ -387,9 +374,6 @@ shell-menu-extension-unpin-toolbar = ხელსაწყოთა ზოლი
 shell-menu-extension-pin-address = მისამართების ველში მიმაგრება
 shell-menu-extension-unpin-address = მისამართების ველიდან მოხსნა
 
-shell-menu-save-in = შენახვის ადგილი
-shell-menu-all-files = ყველა ფაილი
-shell-menu-files-chosen = { $chosen } / { $total }
 shell-menu-nothing-to-choose = ასარჩევი არაფერია.
 shell-menu-strength-very-weak = ძალიან სუსტი
 shell-menu-strength-weak = სუსტი

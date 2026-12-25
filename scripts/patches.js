@@ -9,8 +9,8 @@
  * so a patch is only for what can't be: one per Firefox file, named after
  * its path (browser/base/content/browser.js is
  * browser-base-content-browser.js.patch), kept to a few lines. There are
- * four now, all the installer's (BUILDING.md: Changing Firefox itself). Each
- * is put on unless it's on already; one that no longer fits (Firefox
+ * five now: four the installer's, one picture-in-picture's (BUILDING.md:
+ * Changing Firefox itself). Each is put on unless it's on already; one that no longer fits (Firefox
  * changed there) stops it, saying which, to be redone by hand.
  */
 const fs = require('node:fs');
@@ -67,11 +67,10 @@ function apply() {
 
 /**
  * Every patch on Firefox's source, as packaging needs: one that isn't
- * would ship without it, unsaid (the one confining Tor and the torrent
- * service is checked by what it puts in, too). Throws if one isn't.
+ * would ship without it, unsaid. Throws if one isn't.
  *
- * @throws {Error} if Firefox's source isn't at package.json's commit, a patch
- *   isn't on, or the helpers' confinement isn't in
+ * @throws {Error} if Firefox's source isn't at package.json's commit, or a
+ *   patch isn't on
  */
 function check() {
   const { COMMIT, TAG } = require('./env');
@@ -83,10 +82,6 @@ function check() {
     throw new Error(
       `Patches not on Firefox's source: ${off.map((file) => path.basename(file)).join(', ')} (npm run sync)`,
     );
-  const worker = path.join(SRC, 'toolkit', 'modules', 'subprocess', 'subprocess_win.worker.js');
-  if (!fs.existsSync(worker) || !fs.readFileSync(worker, 'utf8').includes('CreateProcessAsUserW')) {
-    throw new Error("The helpers' confinement isn't in Firefox's subprocess worker (npm run sync)");
-  }
 }
 
 module.exports = { apply, check, patches };

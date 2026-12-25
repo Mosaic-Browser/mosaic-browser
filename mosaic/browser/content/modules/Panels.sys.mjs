@@ -15,7 +15,7 @@
  * the extensions' process, with no permission but desktop notifications,
  * none of a site's or a tab's, even one the user lets read the page
  * they're on (pageAccess): the browser reads it for that one, never a
- * private or Tor tab's (actors/MosaicPanelParent.sys.mjs). Each page has
+ * private tab's (actors/MosaicPanelParent.sys.mjs). Each page has
  * the browser's API first (window.mosaic: apiScript), opening tabs and, so
  * let, reading the page.
  * Its files are in the profile (sidebar-panels/<id>/): what the user wrote
@@ -152,7 +152,7 @@ function scriptHosts(texts) {
 // window.mosaic, with openTab(url, { background }); and, if it may read
 // the page the user's on (`pageAccess`), currentPage() ({ url, title,
 // text, selection }; text and selection null for a page it can't read,
-// the browser's own; null for a private or Tor tab) and
+// the browser's own; null for a private tab) and
 // onPageChange(callback) (another tab in front in its window, or that tab
 // going somewhere: a function stopping it). Both asked of the browser
 // (window.mosaicAsk: actors/MosaicPanelChild.sys.mjs), which reads the

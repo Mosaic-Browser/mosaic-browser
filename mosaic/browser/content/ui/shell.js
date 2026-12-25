@@ -190,20 +190,19 @@ function renderProfile() {
   renderStripActions();
 }
 
-// A private window, a Tor window or a sandbox window (window/shell/sandboxes.mjs:
-// becomeKind): its mark beside the window's buttons, a mask, an onion or a
-// box (ui/sandbox-marks.js), in its sandboxes' colour.
+// A private window or a sandbox window (window/shell/sandboxes.mjs:
+// becomeKind): its mark beside the window's buttons, a mask or a box
+// (ui/sandbox-marks.js), in its sandboxes' colour.
 const windowKind = $('window-kind');
 /**
- * The window's mark from the state: a mask (private), an onion (Tor) or a box
- * (sandbox), in its colour, with its label and hint. Hidden in an ordinary
- * window.
+ * The window's mark from the state: a mask (private) or a box (sandbox), in
+ * its colour, with its label and hint. Hidden in an ordinary window.
  */
 function renderWindowKind() {
   const kind = state.windowKind;
   windowKind.hidden = !kind;
   if (kind) {
-    const which = kind.kind === 'private' || kind.kind === 'tor' ? kind.kind : 'sandbox';
+    const which = kind.kind === 'private' ? 'private' : 'sandbox';
     if (windowKind.dataset.kind !== which) {
       windowKind.dataset.kind = which;
       windowKind.replaceChildren(SandboxMarks.icon(which));
@@ -693,7 +692,6 @@ function renderTabs() {
       tab.sandbox?.number,
       tab.sandbox?.name,
       tab.sandbox?.private,
-      tab.sandbox?.tor,
       tab.split?.titles,
     ]);
     if (el.labelKey !== labelKey) {

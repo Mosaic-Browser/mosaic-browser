@@ -14,27 +14,6 @@ newtab-private-title = Aba privativa
 newtab-private-history = As páginas que você visita aqui não ficam no histórico, e o que você digita nos formulários delas não é memorizado.
 newtab-private-apart = Logins, cookies e o que os sites guardam ficam separados das suas outras abas, e são apagados quando a última aba que os usa é fechada.
 newtab-private-seen = Seu provedor de internet, seu empregador ou escola e os sites que você visita ainda podem ver o que você faz. Os downloads e favoritos que você fizer são mantidos.
-newtab-private-use-tor = Usar o Tor nesta aba
-
-newtab-tor-title = Aba privativa com Tor
-newtab-tor-address = Os sites que você visita veem um endereço da rede Tor, não o seu; seu provedor de internet vê que você usa o Tor, mas não quais sites.
-newtab-tor-private = Como em qualquer aba privativa, nada fica no histórico, e os logins ficam separados das suas outras abas e são apagados quando ela é fechada.
-newtab-tor-wait = As páginas esperam até o Tor se conectar, e aqui a barra de endereços não pede sugestões a nenhum mecanismo de pesquisa.
-newtab-tor-not-tor-browser = Isto não é o Tor Browser: os sites ainda conseguem distinguir este navegador dos outros. Para o anonimato mais forte, use o Tor Browser.
-
-newtab-tor-ready = Conectado via Tor
-newtab-tor-failed = Não foi possível conectar ao Tor
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Verifique se você está conectado à internet e tente novamente. Algumas redes bloqueiam o Tor.
-newtab-tor-off = O Tor não está em execução
-newtab-tor-connecting = Conectando ao Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Contatando a rede Tor…
-newtab-tor-phase-directory = Obtendo a lista de retransmissores do Tor…
-newtab-tor-phase-circuit = Construindo um caminho pelo Tor…
-newtab-tor-retry = Tentar novamente
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Detalhes
 
 newtab-shortcut-edit = Editar { $name }
 newtab-shortcut-remove = Remover { $name }
@@ -74,11 +53,6 @@ newtab-split-private =
         [one] { $count } privativa
        *[other] { $count } privativas
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } com Tor
-       *[other] { $count } com Tor
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, páginas em sandbox abrem sem login
 newtab-split-sandboxed-tip = Páginas em sandbox abrem em novos sandboxes, sem login
@@ -91,7 +65,6 @@ newtab-split-pinned = Barra fixada
 newtab-split-add-page = Adicionar página
 newtab-split-remove-page = Remover página
 newtab-split-page-sandboxed = { $sandbox }: abre sem login
-newtab-split-page-sandboxed-tor = { $sandbox }: abre sem login, via Tor
 newtab-dialog-delete = Excluir
 
 newtab-split-name-two = { $first } + { $second }

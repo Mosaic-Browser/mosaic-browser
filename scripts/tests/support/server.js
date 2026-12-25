@@ -2,110 +2,13 @@
  * @file
  * The test's own web server (127.0.0.1:2830), which the checks load pages
  * from: sign-in pages and checkouts, a site's icons, pages that play sound,
- * ask questions or measure what fingerprinting varies, filter lists, a
- * release of ours to update to, torrents and their web seed.
+ * ask questions or measure what fingerprinting varies, filter lists and a
+ * release of ours to update to.
  */
 const http = require('node:http');
 const { SIGN_IN_PORT, SIGN_IN, FAKE_INSTALLER, FAKE_INSTALLER_BODY, SIGNER, NOT_SIGNER } = require('./common');
 
 let dnsAsked = 0; // (how many times /pb-dns-sometimes was asked for it)
-// A file the test's server serves (/webseed/), and a .torrent for it whose
-// only source is that server (a web seed: BEP 19), for the torrents' checks:
-// nothing goes to the BitTorrent network (private, BEP 27: no DHT, peer
-// exchange or local peers for it, so it's announced nowhere).
-const TORRENT_FILE = 'pb-web-seeded.bin';
-const TORRENT_BODY = Buffer.from(Array.from({ length: 100000 }, (_, i) => (i * 31 + 7) & 0xff));
-/**
- * `v` bencoded, as a .torrent file has it: bytes or a string, a whole number, a
- * list, or a dictionary (its keys sorted).
- *
- * @param {Buffer|string|number|Array<*>|object} v
- * @returns {Buffer}
- */
-function bencode(v) {
-  if (Buffer.isBuffer(v)) return Buffer.concat([Buffer.from(`${v.length}:`), v]);
-  if (typeof v === 'string') return bencode(Buffer.from(v));
-  if (typeof v === 'number') return Buffer.from(`i${v}e`);
-  if (Array.isArray(v)) return Buffer.concat([Buffer.from('l'), ...v.map(bencode), Buffer.from('e')]);
-  return Buffer.concat([
-    Buffer.from('d'),
-    ...Object.keys(v)
-      .sort()
-      .flatMap((k) => [bencode(k), bencode(v[k])]),
-    Buffer.from('e'),
-  ]);
-}
-/**
- * The .torrent for TORRENT_FILE (TORRENT_BODY its only file): private, its only
- * source the test's server (/webseed/).
- *
- * @returns {Buffer} the .torrent file's bytes
- */
-function testTorrent() {
-  const PIECE = 16384;
-  const pieces = [];
-  for (let at = 0; at < TORRENT_BODY.length; at += PIECE)
-    pieces.push(
-      require('node:crypto')
-        .createHash('sha1')
-        .update(TORRENT_BODY.subarray(at, at + PIECE))
-        .digest(),
-    );
-  return bencode({
-    info: {
-      length: TORRENT_BODY.length,
-      name: TORRENT_FILE,
-      'piece length': PIECE,
-      pieces: Buffer.concat(pieces),
-      private: 1,
-    },
-    'url-list': [SIGN_IN + '/webseed/'],
-  });
-}
-
-const MULTI = {
-  name: 'pb-multi',
-  files: [
-    ['first.bin', 32768],
-    ['second.bin', 49152],
-  ],
-};
-/**
- * What's in MULTI's file number `index`: as long as MULTI says, every byte
- * `index + 1`.
- *
- * @param {number} index from 0
- * @returns {Buffer}
- */
-const multiBody = (index) => Buffer.alloc(MULTI.files[index][1], index + 1);
-/**
- * The .torrent for MULTI's files, a folder of two: private, its only source the
- * test's server (/webseed/).
- *
- * @returns {Buffer} the .torrent file's bytes
- */
-function testMultiTorrent() {
-  const PIECE = 16384;
-  const all = Buffer.concat(MULTI.files.map((_, i) => multiBody(i)));
-  const pieces = [];
-  for (let at = 0; at < all.length; at += PIECE)
-    pieces.push(
-      require('node:crypto')
-        .createHash('sha1')
-        .update(all.subarray(at, at + PIECE))
-        .digest(),
-    );
-  return bencode({
-    info: {
-      files: MULTI.files.map(([name, length]) => ({ length, path: [name] })),
-      name: MULTI.name,
-      'piece length': PIECE,
-      pieces: Buffer.concat(pieces),
-      private: 1,
-    },
-    'url-list': [SIGN_IN + '/webseed/'],
-  });
-}
 
 /**
  * A square PNG, `size` px across, all one colour: a site's icon for the new tab
@@ -646,35 +549,6 @@ function serveSignIn() {
       response.setHeader('Content-Type', 'text/plain');
       return response.end(sumsText);
     }
-    // The torrents' checks: the web seed's file (in the ranges asked for),
-    // its .torrent, and a page with a magnet link (a made-up torrent).
-    if (request.url === '/webseed/' + TORRENT_FILE) {
-      const range = /bytes=(\d+)-(\d*)/.exec(request.headers.range ?? '');
-      response.setHeader('Content-Type', 'application/octet-stream');
-      if (!range) return response.end(TORRENT_BODY);
-      const start = Number(range[1]);
-      const end = range[2] ? Number(range[2]) : TORRENT_BODY.length - 1;
-      response.statusCode = 206;
-      response.setHeader('Content-Range', `bytes ${start}-${end}/${TORRENT_BODY.length}`);
-      return response.end(TORRENT_BODY.subarray(start, end + 1));
-    }
-    const multi = MULTI.files.findIndex(([name]) => request.url === '/webseed/' + MULTI.name + '/' + name);
-    if (multi >= 0) {
-      const body = multiBody(multi);
-      const range = /bytes=(\d+)-(\d*)/.exec(request.headers.range ?? '');
-      response.setHeader('Content-Type', 'application/octet-stream');
-      if (!range) return response.end(body);
-      const start = Number(range[1]);
-      const end = range[2] ? Number(range[2]) : body.length - 1;
-      response.statusCode = 206;
-      response.setHeader('Content-Range', `bytes ${start}-${end}/${body.length}`);
-      return response.end(body.subarray(start, end + 1));
-    }
-    if (request.url.startsWith('/multi.torrent')) {
-      response.setHeader('Content-Type', 'application/x-bittorrent');
-      response.setHeader('Content-Disposition', 'attachment; filename="pb-multi.torrent"');
-      return response.end(testMultiTorrent());
-    }
     // The picture-in-picture check: a page with a video drawn from a canvas,
     // at its top left (one with pictures: a video's menu), and one of a
     // minute of a tone under it (long enough, with sound, for Firefox to
@@ -779,15 +653,18 @@ function serveSignIn() {
         '<!doctype html><style>html, body { margin: 0; background: transparent; } .card { position: absolute; inset: 20px; border-radius: 24px; background: #fff; } @media (prefers-color-scheme: dark) { .card { background: #202124; } }</style><div class="card"></div>',
       );
     }
-    if (request.url.startsWith('/test.torrent')) {
-      response.setHeader('Content-Type', 'application/x-bittorrent');
-      response.setHeader('Content-Disposition', 'attachment; filename="pb-test.torrent"');
-      return response.end(testTorrent());
-    }
+    // (?taken: the page takes the click itself. ?other: not a magnet link.)
     if (request.url.startsWith('/magnet'))
       return response.end(
         page(
-          '<a id="m" href="magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&amp;dn=pb-magnet" style="display: block; width: 200px; height: 40px">a magnet</a>',
+          '<a id="m" href="' +
+            (request.url.endsWith('?other')
+              ? '#other'
+              : 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&amp;dn=pb-magnet') +
+            '" style="display: block; width: 200px; height: 40px">a magnet</a>' +
+            (request.url.endsWith('?taken')
+              ? '<script>document.getElementById("m").addEventListener("click", (event) => event.preventDefault());</script>'
+              : ''),
         ),
       );
     if (request.url.startsWith('/card')) {

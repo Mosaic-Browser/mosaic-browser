@@ -105,7 +105,7 @@ interface TabMenuModel {
   /** A tab's, not a split's; null: not offered. */
   sandbox: {
     /** The sandbox it's in. */
-    in: { number: number; private?: boolean; tor?: boolean } | null;
+    in: { number: number; private?: boolean } | null;
     /** The saved sandbox it's in; its page's site's saved ones; whether there are any at all. */
     kept: { id: number; name: string } | null;
     saved: { id: number; name: string; color: string }[];

@@ -52,18 +52,12 @@ Nothing is downloaded from Google (Widevine) or Cisco (OpenH264) before you allo
 
 A site's notifications come only while it's open in a tab. Sites can't wake up in the background to notify you once their tabs are closed.
 
-## Tor
+## No Tor, and no torrents
 
-- **No bridges.** Tor tabs don't work on a network that blocks Tor.
-- **A Tor tab isn't Tor Browser.** Tor tabs send everything through Tor, but to a site they look like Firefox on Windows, not like Tor Browser. Tor Browser makes all its users look alike; a Tor tab hides where you are, and does less to hide which browser you are.
-- **No calls.** WebRTC is off in Tor tabs.
-- **A page can't be translated** in a Tor tab until that language's files are on your computer.
+- **Onion addresses don't open.** They need Tor: use [Tor Browser](https://www.torproject.org/).
+- **Torrents aren't downloaded by the browser.** A magnet link goes to the torrent program you have (with none, a message says it needs one), and a `.torrent` file is downloaded as any file is.
 
-See [Private tabs with Tor](/privacy/tor#a-tor-tab-isn-t-tor-browser).
-
-## Torrents show your IP address
-
-Everyone sharing a torrent can see the IP address of everyone else sharing it. That's how BitTorrent works, and why torrents never start from private or Tor tabs. See [Torrents](/browsing/torrents).
+Versions up to 1.1.3 had both: see [Updating](/guide/updating#from-1-1-3-or-earlier).
 
 ## The installer unpacks in your temporary folder
 
@@ -80,7 +74,7 @@ When a site asks for your camera, the question lists your cameras by name, but d
 ## Extensions
 
 - Firefox extensions work; Chrome's don't.
-- Extensions are kept out of private and Tor tabs until you allow each one in. See [Extensions](/browsing/extensions#where-each-extension-runs).
+- Extensions are kept out of private tabs until you allow each one in. See [Extensions](/browsing/extensions#where-each-extension-runs).
 
 ## No sync, no accounts
 

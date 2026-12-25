@@ -177,7 +177,7 @@ const ART = {
   ${lines(218, 178, [120, 96, 132])}`,
     `<rect class="tab" x="30" y="25" width="92" height="20" rx="6"/>
   <rect class="tab on" x="128" y="25" width="92" height="20" rx="6"/><rect class="sandbox-line" x="138" y="30" width="10" height="10" rx="2.5" stroke-width="2"/>
-  <rect class="tab" x="226" y="25" width="92" height="20" rx="6"/><path class="private" d="M234 31.5c3-1.4 7-1.4 9 0 2-1.4 6-1.4 9 0 0 4-2.2 6.5-4.5 6.5-1.6 0-2.6-1.4-4.5-1.4s-2.9 1.4-4.5 1.4c-2.3 0-4.5-2.5-4.5-6.5z"/><circle class="tor" cx="300" cy="35" r="5"/>`,
+  <rect class="tab" x="226" y="25" width="92" height="20" rx="6"/><path class="private" d="M234 31.5c3-1.4 7-1.4 9 0 2-1.4 6-1.4 9 0 0 4-2.2 6.5-4.5 6.5-1.6 0-2.6-1.4-4.5-1.4s-2.9 1.4-4.5 1.4c-2.3 0-4.5-2.5-4.5-6.5z"/>`,
   ),
 
   shields: windowArt(`
@@ -260,12 +260,11 @@ const ART = {
   <rect class="pane" x="28" y="64" width="344" height="188" rx="9"/>
   ${lines(44, 84, [120, 150, 96])}
   <rect class="line" x="44" y="146" width="138" height="88" rx="8"/>
-  <g class="shadow"><rect class="window" x="196" y="54" width="168" height="140" rx="11"/></g>
+  <g class="shadow"><rect class="window" x="196" y="54" width="168" height="112" rx="11"/></g>
   <path class="stroke" d="M210 74h10M215 69v10"/>${lines(230, 70, [82])}
   <rect class="accent-soft" x="204" y="90" width="152" height="28" rx="7"/>
   <path class="private" d="M207 101c3-1.4 7-1.4 9 0 2-1.4 6-1.4 9 0 0 4-2.2 6.5-4.5 6.5-1.6 0-2.6-1.4-4.5-1.4s-2.9 1.4-4.5 1.4c-2.3 0-4.5-2.5-4.5-6.5z"/>${lines(232, 100, [96])}
-  <circle class="tor" cx="215" cy="135" r="6"/><circle class="white" cx="215" cy="135" r="2.5"/>${lines(232, 131, [108])}
-  <rect class="sandbox-line" x="209" y="157" width="12" height="12" rx="3" stroke-width="2"/>${lines(232, 159, [74])}`,
+  <rect class="sandbox-line" x="209" y="129" width="12" height="12" rx="3" stroke-width="2"/>${lines(232, 131, [74])}`,
     `<rect class="tab on" x="30" y="25" width="104" height="20" rx="6"/><rect class="tab" x="140" y="25" width="60" height="20" rx="6"/>
   <circle class="accent-soft" cx="218" cy="35" r="12"/><path class="accent-stroke" stroke-width="2.5" d="M212 35h12M218 29v12"/>`,
   ),
@@ -273,7 +272,7 @@ const ART = {
   yours: `
 <svg viewBox="0 0 400 280" aria-hidden="true">
   <defs>
-    <linearGradient id="yours-picture" x1="0" y1="0" x2="1" y2="1"><stop class="stop-accent" offset="0"/><stop class="stop-tor" offset="1"/></linearGradient>
+    <linearGradient id="yours-picture" x1="0" y1="0" x2="1" y2="1"><stop class="stop-accent" offset="0"/><stop class="stop-violet" offset="1"/></linearGradient>
   </defs>
   <g class="shadow"><rect class="window" x="16" y="16" width="368" height="248" rx="14"/></g>
   <path class="bar" d="M30 16h340a14 14 0 0 1 14 14v24H16V30a14 14 0 0 1 14-14z"/>
@@ -402,7 +401,6 @@ const STEPS = [
       [null, 'welcome-sandboxes-tab'],
       [null, 'welcome-sandboxes-keep'],
       [['Ctrl', 'Shift', 'N'], 'welcome-sandboxes-window'],
-      [null, 'welcome-sandboxes-tor'],
       [null, 'welcome-sandboxes-always'],
     ],
   },
@@ -475,7 +473,6 @@ const STEPS = [
       [['Ctrl', 'J'], 'welcome-everyday-downloads'],
       [['Ctrl', 'D'], 'welcome-everyday-bookmark'],
       [['Ctrl', 'Shift', 'A'], 'welcome-everyday-extensions'],
-      [null, 'welcome-everyday-torrents'],
       [null, 'welcome-everyday-translate'],
       [null, 'welcome-everyday-spell'],
     ],

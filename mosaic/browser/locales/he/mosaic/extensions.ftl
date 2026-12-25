@@ -32,9 +32,8 @@ extensions-place-address = שורת הכתובת
 extensions-place-list = רשימת ההרחבות
 extensions-runs = היכן היא פועלת
 extensions-runs-private = לשוניות פרטיות
-extensions-runs-tor = לשוניות Tor
 extensions-runs-sandbox = לשוניות ארגז חול
-extensions-runs-never = אף פעם לא בלשוניות פרטיות או בלשוניות Tor: כך קבע היוצר שלה.
+extensions-runs-never = אף פעם לא בלשוניות פרטיות: כך קבע היוצר שלה.
 extensions-runs-always = תמיד בלשוניות פרטיות: כך היא מוגדרת. היא יכולה לראות ולשנות את מה שנעשה במקומות שבהם היא פועלת.
 extensions-runs-about = ההגדרה ללשוניות פרטיות חלה גם על חלונות פרטיים. היא יכולה לראות ולשנות את מה שנעשה במקומות שבהם היא פועלת.
 extensions-restricted = הפעלה באתרים מוגבלים
@@ -90,18 +89,15 @@ extensions-menu-manage = ניהול הרחבות
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: לא מורשית בלשוניות Tor
         [private] { $name }: לא מורשית בלשוניות פרטיות
        *[sandbox] { $name }: לא מורשית בלשוניות ארגז חול
     }
 extensions-kind-private = לשוניות פרטיות
-extensions-kind-tor = לשוניות Tor
 extensions-kind-sandbox = לשוניות ארגז חול
 
 extensions-menu-pin-toolbar = הצמדה לסרגל הכלים
 extensions-menu-pin-address = הצמדה בתוך שורת הכתובת
 extensions-allow-private = לאפשר בלשוניות פרטיות
-extensions-allow-tor = לאפשר בלשוניות Tor
 extensions-allow-sandbox = לאפשר בלשוניות ארגז חול
 extensions-menu-manage-one = ניהול ההרחבה
 extensions-menu-remove = הסרת ההרחבה

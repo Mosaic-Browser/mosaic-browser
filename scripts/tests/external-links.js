@@ -2,8 +2,7 @@
  * @file
  * The checks of links from other apps (an email's, a chat's): where they
  * open as Settings > General has it (a normal tab, a sandbox, a private tab,
- * a private tab with Tor, or asked each time), and a tab opened signed out
- * moved to a normal one. Run by scripts/test.js (its header has how), in the
+ * or asked each time), and a tab opened signed out moved to a normal one. Run by scripts/test.js (its header has how), in the
  * order scripts/tests/index.js lists the files; each is [title, body] or
  * [title, body, { content }].
  */
@@ -11,7 +10,7 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'links from other apps: a normal tab by default, as Firefox opens them; set to a sandbox, a private tab or Tor, opened there, signed out (a file as ever); asked each time, the question lists where and stays till it’s answered (a press beside it, the palette or another question doesn’t lose the link), its choice opens it there and, ticked, is kept; Cancel and Esc open none; its tab’s menu puts it in a normal tab in its place; one the browser starts for, taken from Firefox and opened so once its window is up, and not at all if it’s one of the browser’s own pages, script or data',
+    'links from other apps: a normal tab by default, as Firefox opens them; set to a sandbox or a private tab, opened there, signed out (a file as ever); asked each time, the question lists where and stays till it’s answered (a press beside it, the palette or another question doesn’t lose the link), its choice opens it there and, ticked, is kept; Cancel and Esc open none; its tab’s menu puts it in a normal tab in its place; one the browser starts for, taken from Firefox and opened so once its window is up, and not at all if it’s one of the browser’s own pages, script or data',
     `const { Settings } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Settings.sys.mjs');
      const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
@@ -22,7 +21,7 @@ module.exports = [
       `/article';
      const before = new Set(s.tabs.keys());
      const fresh = () => [...s.tabs.values()].filter((t) => !before.has(t.id));
-     const opened = (mark) => until(() => fresh().find((t) => s.urlOf(t).includes(mark) || String(t.torWaiting ?? '').includes(mark)), 15000).catch(() => expect(false, 'no tab for ' + mark + ': ' + fresh().map((t) => s.urlOf(t)).join(', ')));
+     const opened = (mark) => until(() => fresh().find((t) => s.urlOf(t).includes(mark)), 15000).catch(() => expect(false, 'no tab for ' + mark + ': ' + fresh().map((t) => s.urlOf(t)).join(', ')));
      const boxOf = (tab) => Mosaic.sandboxes.of(tab.gtab.userContextId);
      const had = s.store.getSetting('externalLinks', 'normal');
      const windows = [];
@@ -30,7 +29,7 @@ module.exports = [
        expect(had === 'normal', 'not a normal tab to begin with: ' + had);
        fromApp(page + '?normal');
        expect(!(await opened('?normal')).gtab.userContextId, 'not a normal tab');
-       for (const [place, right] of [['sandbox', (b) => b && !b.private], ['private', (b) => b?.private && !b.tor], ['tor', (b) => b?.tor]]) {
+       for (const [place, right] of [['sandbox', (b) => b && !b.private], ['private', (b) => b?.private]]) {
          Settings.set(s, 'externalLinks', place);
          fromApp(page + '?' + place);
          const tab = await opened('?' + place);
@@ -105,12 +104,12 @@ module.exports = [
        expect((await other)?.choice === 'ok', 'the other question not answered');
        await until(up, 5000).catch(() => expect(false, 'not asked again after another question'));
        const picks = [...doc.querySelectorAll('.dialog-pick')];
-       expect(picks.map((p) => p.dataset.id).join() === 'normal,sandbox,private,tor' && picks.every((p) => p.querySelector('.pick-icon')), 'its choices: ' + picks.map((p) => p.textContent).join(' / '));
+       expect(picks.map((p) => p.dataset.id).join() === 'normal,sandbox,private' && picks.every((p) => p.querySelector('.pick-icon')), 'its choices: ' + picks.map((p) => p.textContent).join(' / '));
        expect(doc.getElementById('dialog-text')?.textContent.includes('/article?asked') || doc.querySelector('#panel').textContent.includes('/article?asked'), 'the link isn’t shown');
        doc.querySelector('.dialog-check input').checked = true;
        picks.find((p) => p.dataset.id === 'private').click();
        const asked = await opened('?asked');
-       expect(boxOf(asked)?.private && !boxOf(asked).tor, 'not a private tab: ' + JSON.stringify(boxOf(asked)));
+       expect(boxOf(asked)?.private, 'not a private tab: ' + JSON.stringify(boxOf(asked)));
        expect(s.store.getSetting('externalLinks') === 'private', 'its choice, ticked, wasn’t kept: ' + s.store.getSetting('externalLinks'));
        // Cancel: none.
        Settings.set(s, 'externalLinks', 'ask');
@@ -144,7 +143,7 @@ module.exports = [
        expect(line.findFlag('url', false) < 0 && line.findFlag('osint', false) < 0, 'left on Firefox’s command line');
        const win = s.window.OpenBrowserWindow();
        windows.push(win);
-       const first = await until(() => win.pbShell && [...win.pbShell.tabs.values()].find((t) => win.pbShell.urlOf(t).includes('?first')), 20000).catch(() => expect(false, 'not opened once the window was up; shell: ' + Boolean(win.pbShell) + ', anywhere: ' + [...Mosaic.shells].map((sh) => [...sh.tabs.values()].filter((t) => sh.urlOf(t).includes('?first') || String(t.torWaiting ?? '').includes('?first')).length + (sh.window === win ? '(new)' : '')).join()));
+       const first = await until(() => win.pbShell && [...win.pbShell.tabs.values()].find((t) => win.pbShell.urlOf(t).includes('?first')), 20000).catch(() => expect(false, 'not opened once the window was up; shell: ' + Boolean(win.pbShell) + ', anywhere: ' + [...Mosaic.shells].map((sh) => [...sh.tabs.values()].filter((t) => sh.urlOf(t).includes('?first')).length + (sh.window === win ? '(new)' : '')).join()));
        expect(boxOf(first) && !boxOf(first).private, 'not in a sandbox: ' + JSON.stringify(boxOf(first)));
        // (Security audit 2026-12-04, finding 7.) One that's neither a web link
        // nor a file isn't opened: a page of the browser's own, script, data.

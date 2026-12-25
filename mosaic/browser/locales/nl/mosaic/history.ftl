@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Nieuw tabblad
 history-session-unnamed = Opgeslagen venster
 history-save-nothing-title = Niets om hier op te slaan
-history-save-nothing-private = Privétabbladen, en die met Tor, worden niet in een sessie opgeslagen.
+history-save-nothing-private = Privétabbladen worden niet in een sessie opgeslagen.
 history-save-nothing-text = Er zijn geen pagina’s geopend in dit venster.
 # $count: how many saved sessions there can be.
 history-save-full = U hebt { $count } opgeslagen sessies, het maximum. Verwijder er een op de geschiedenispagina om dit venster op te slaan.

@@ -190,7 +190,6 @@ const AddressBar = {
         /** @type {Record<string, string>} */
         const named = {
           secure: 'shell-address-site-secure',
-          onion: 'shell-address-site-onion',
           insecure: 'shell-address-site-not-secure',
           dangerous: 'shell-address-site-dangerous',
         };
@@ -209,14 +208,9 @@ const AddressBar = {
       if (sandbox) {
         const name = SandboxMarks.label(sandbox);
         SandboxMarks.show(sandboxChip, sandbox, { named: true });
-        sandboxChip.dataset.tip = t(
-          sandbox.kept
-            ? 'shell-address-kept-tip'
-            : sandbox.tor
-              ? 'shell-address-sandbox-tor-tip'
-              : 'shell-address-sandbox-tip',
-          { sandbox: name },
-        );
+        sandboxChip.dataset.tip = t(sandbox.kept ? 'shell-address-kept-tip' : 'shell-address-sandbox-tip', {
+          sandbox: name,
+        });
       }
       const zoom = nav?.zoom ?? 100;
       zoomButton.hidden = zoom === 100;
@@ -622,7 +616,7 @@ const AddressBar = {
       e.preventDefault();
       if (!address.value.trim()) return;
       bar.editing = false;
-      // (Not a magnet link: it only asks about the torrent, the page stays.)
+      // (Not a magnet link: it opens in another app, the page stays.)
       bar.pending = /^\s*magnet:\?/i.test(address.value)
         ? null
         : { key: JSON.stringify(editKey()), text: address.value, loading: false }; // (renderSite)

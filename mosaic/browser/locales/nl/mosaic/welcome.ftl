@@ -27,10 +27,10 @@ welcome-intro-about = Een browser gemaakt voor zwaar multitasken, en voor veilig
 welcome-intro-splits = Pagina’s naast elkaar, elk deelvenster met eigen tabbladen
 welcome-intro-tabs = Tabbladgroepen, werkruimten en profielen voor uw tabbladen
 welcome-intro-find = Zoek in alle open tabbladen, en bekijk koppelingen vooraf
-welcome-intro-private = Sandboxes, privétabbladen en Tor, per tabblad
+welcome-intro-private = Sandboxes en privétabbladen, per tabblad
 welcome-intro-shields = Advertenties, trackers en gevaarlijke websites geblokkeerd
 welcome-intro-vault = Wachtwoorden in een eigen, versleutelde kluis
-welcome-intro-rest = Zijbalk, torrents, en elke opdracht op een paar toetsen afstand
+welcome-intro-rest = Een zijbalk, en elke opdracht op een paar toetsen afstand
 
 welcome-import-title = Neem uw gegevens mee
 welcome-import-lead = Uw bladwijzers, geschiedenis en wachtwoorden uit een andere browser op deze computer. Wachtwoorden gaan versleuteld naar uw kluis.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Sandboxes en privétabbladen
 welcome-sandboxes-lead = Een sandboxtabblad heeft eigen aanmeldingen: twee accounts op één website, naast elkaar. Niets wat het doet komt in de geschiedenis, en alles wat het bewaart, wordt gewist zodra het laatste tabblad ervan sluit.
 welcome-sandboxes-tab = Klik met de rechtermuisknop op een tabblad: zet het in een sandbox, of open ernaast een kopie in een sandbox
 welcome-sandboxes-window = Een privévenster
-welcome-sandboxes-tor = Privétabbladen met Tor: elk verzoek via Tor, ook naar onion-websites
 welcome-sandboxes-keep = Bewaar een sandbox onder een naam: aanmeldingen blijven tot u hem verwijdert, en ‘Dit tabblad in een sandbox plaatsen’ biedt hem aan op die website
 welcome-sandboxes-always = Een website altijd in een sandbox openen: het websitemenu
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Downloads, bladwijzers en hun werkbalk, extensies: allem
 welcome-everyday-downloads = Downloads
 welcome-everyday-bookmark = Bladwijzer voor deze pagina
 welcome-everyday-extensions = Extensies: u kiest welke in privétabbladen werken
-welcome-everyday-torrents = Torrents tussen uw downloads: klik op een magnetkoppeling, of open een .torrent-bestand
 welcome-everyday-translate = Vertaal een pagina, of lees die zonder afleiding, vanuit de adresbalk
 welcome-everyday-spell = Spellingcontrole tijdens het typen, in de talen die u kiest
 
@@ -130,7 +128,7 @@ welcome-sound-video = Klik met de rechtermuisknop op een video voor Picture-in-p
 
 welcome-menus-title = Op een rechtermuisklik afstand
 welcome-menus-lead = Er zit meer in dan u ziet: klik met de rechtermuisknop op bijna alles om te zien wat het kan.
-welcome-menus-new-tab = Een privétabblad, een met Tor, of een sandbox
+welcome-menus-new-tab = Een privétabblad of een sandbox
 welcome-menus-strip = Nieuwe tabbladen en vensters, en de opdrachten van het venster zelf
 welcome-menus-address = Plakken en openen, in één keer
 welcome-menus-tab = Een tabblad: vastmaken, groeperen, sandbox of laten rusten

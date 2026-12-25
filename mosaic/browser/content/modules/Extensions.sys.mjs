@@ -12,8 +12,8 @@
  * each is pinned (with our settings), what the page shows and changes, and
  * Firefox's own buttons for them told to open in ours (its toolbar, with
  * their buttons, is hidden: window.css). And where each may run: private
- * tabs, Tor tabs and sandboxes are each one's choice (as Firefox's private
- * windows are), and it's kept out of those it isn't allowed in.
+ * tabs and sandboxes are each one's choice (as Firefox's private windows
+ * are), and it's kept out of those it isn't allowed in.
  */
 
 /**
@@ -66,12 +66,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const PINNED = "extensionsPinned"; // the setting: { [id]: "toolbar" | "address" }, in the order they were pinned
-const ACCESS = "extensionsAccess"; // the setting: { [id]: { tor, sandbox } }, where each may run besides
-// Where one may run, unless the user's said: not in Tor tabs (an extension
-// can give away who's behind them); in sandboxes, which are only sign-ins
-// of their own. (Private tabs: as private windows, Firefox's say, which is
-// no unless the user allows it.)
-const ACCESS_DEFAULTS = { tor: false, sandbox: true };
+const ACCESS = "extensionsAccess"; // the setting: { [id]: { sandbox } }, where each may run besides
+// Where one may run, unless the user's said: in sandboxes, which are only
+// sign-ins of their own. (Private tabs: as private windows, Firefox's say,
+// which is no unless the user allows it.)
+const ACCESS_DEFAULTS = { sandbox: true };
 const PROMPTED_FOR = 10 * 60 * 1000; // ms an install's question is matched to the extension it's about
 const PLACES = new Set(["toolbar", "address"]);
 const ICON_SIZE = 32; // px asked for (shown at 16 or 20, sharp on a screen at 2x)
@@ -109,7 +108,6 @@ const OWN_COMMANDS = {
 // (kindOf).
 /** @type {Record<string, string>} */
 const KIND_NAMES = {
-  tor: "extensions-kind-tor",
   private: "extensions-kind-private",
   sandbox: "extensions-kind-sandbox",
 };
@@ -562,8 +560,6 @@ export const Extensions = {
       updated: addon.updateDate ? addon.updateDate.getTime() : null,
       fullDescription: addon.fullDescription ?? "",
       privately,
-      // (Tor tabs: never, for one that's never in private windows.)
-      tor: addon.incognito === "not_allowed" ? null : (this.allAccess()[addon.id]?.tor ?? ACCESS_DEFAULTS.tor),
       sandbox: this.allAccess()[addon.id]?.sandbox ?? ACCESS_DEFAULTS.sandbox,
       restricted: mayRunRestricted(addon) ? Boolean(addon.quarantineIgnoredByUser) : null,
       updates,
@@ -854,31 +850,28 @@ export const Extensions = {
 
   /**
    * Where extension `id` may run: { private (private tabs, and private
-   * windows: Firefox's own say, which our private tabs follow), tor (Tor
-   * tabs), sandbox (sandboxes) }. One that says it's never in private
-   * windows is in neither private nor Tor tabs.
+   * windows: Firefox's own say, which our private tabs follow), sandbox
+   * (sandboxes) }.
    *
    * @param {string} id
-   * @returns {{ private: boolean, tor: boolean, sandbox: boolean }}
+   * @returns {{ private: boolean, sandbox: boolean }}
    */
   access(id) {
-    // (A custom panel's, Panels.sys.mjs: never in private or Tor tabs, so
-    // one that may read the page you're on never reads theirs.)
-    if (isPanel(id)) return { private: false, tor: false, sandbox: true };
+    // (A custom panel's, Panels.sys.mjs: never in private tabs, so one that
+    // may read the page you're on never reads theirs.)
+    if (isPanel(id)) return { private: false, sandbox: true };
     const stored = this.allAccess()[id] ?? {};
-    const never = this.get(id)?.manifest?.incognito === "not_allowed";
     return {
       private: Boolean(WebExtensionPolicy.getByID(String(id))?.privateBrowsingAllowed),
-      tor: !never && (stored.tor ?? ACCESS_DEFAULTS.tor),
       sandbox: stored.sandbox ?? ACCESS_DEFAULTS.sandbox,
     };
   },
 
   /**
    * Where each may run besides, as far as the user's said (the setting): {
-   * [id]: { tor, sandbox } }, each with only what's been said for it.
+   * [id]: { sandbox } }, each with only what's been said for it.
    *
-   * @returns {Record<string, { tor?: boolean, sandbox?: boolean }>}
+   * @returns {Record<string, { sandbox?: boolean }>}
    */
   allAccess() {
     const all = lazy.Store.instance.getSetting(ACCESS, {});
@@ -886,7 +879,7 @@ export const Extensions = {
   },
 
   /**
-   * `kind` ("private", "tor" or "sandbox") allowed, or not.
+   * `kind` ("private" or "sandbox") allowed, or not.
    *
    * @param {string} id the extension's
    * @param {string} kind
@@ -894,15 +887,15 @@ export const Extensions = {
    */
   async setAccess(id, kind, on) {
     if (kind === "private") return this.setPrivate(id, on);
-    if (kind === "tor" || kind === "sandbox") this.storeAccess(id, { [kind]: Boolean(on) });
+    if (kind === "sandbox") this.storeAccess(id, { sandbox: Boolean(on) });
     return undefined;
   },
 
   /**
-   * `choices`: { tor, sandbox }, kept (for one still being installed too).
+   * `choices`: { sandbox }, kept (for one still being installed too).
    *
    * @param {string} id the extension's
-   * @param {{ tor?: boolean, sandbox?: boolean }} choices what isn't said stays
+   * @param {{ sandbox?: boolean }} choices what isn't said stays
    *   as it was
    */
   storeAccess(id, choices) {
@@ -943,14 +936,14 @@ export const Extensions = {
    * none, yes.
    *
    * @param {string} id
-   * @param {{ tor?: boolean, private?: boolean }|null} sandbox its `tor` and
-   *   `private` say which kind it is
+   * @param {{ private?: boolean }|null} sandbox its `private` says which kind
+   *   it is
    * @returns {boolean}
    */
   allows(id, sandbox) {
     if (!sandbox) return true;
     const access = this.access(id);
-    return sandbox.tor ? access.tor : sandbox.private ? access.private : access.sandbox;
+    return sandbox.private ? access.private : access.sandbox;
   },
 
   /**
@@ -965,8 +958,7 @@ export const Extensions = {
   },
 
   /**
-   * Which kind of sandbox one is: "tor", "private" or "sandbox"; null for
-   * none.
+   * Which kind of sandbox one is: "private" or "sandbox"; null for none.
    *
    * @param {number} userContextId
    * @returns {string|null}
@@ -974,7 +966,7 @@ export const Extensions = {
   sandboxKind(userContextId) {
     const sandbox = lazy.Sandboxes.of(userContextId);
     if (!sandbox) return null;
-    return sandbox.tor ? "tor" : sandbox.private ? "private" : "sandbox";
+    return sandbox.private ? "private" : "sandbox";
   },
 
   /**
@@ -1016,7 +1008,7 @@ export const Extensions = {
       if (!info?.addon || (info.type && info.type !== "sideload")) return;
       const now = Date.now();
       this.prompted = this.prompted.filter((p) => now - p.at < PROMPTED_FOR);
-      // (`never`: it says it's never in private windows, nor so in Tor tabs.)
+      // (`never`: it says it's never in private windows.)
       this.prompted.push({
         browser: target,
         id: info.addon.id,
@@ -1104,7 +1096,7 @@ export const Extensions = {
   /**
    * Firefox's find API (find, highlightResults, removeHighlighting) looks
    * the tab up itself and only refuses Firefox's own private windows: a
-   * private or Tor tab's text could be read a letter at a time.
+   * private tab's text could be read a letter at a time.
    *
    * @returns {boolean|undefined} false: Firefox's class for it isn't there yet
    *   (guard tries again)
@@ -1143,7 +1135,7 @@ export const Extensions = {
    * the same, as its opener. And its events: Firefox tells of a page
    * loading in a tab (onUpdated: its address and title) after asking only
    * whether the extension may see the tab's window, not its container, so
-   * a private or Tor tab's every page would be told; of the tab that was
+   * a private tab's every page would be told; of the tab that was
    * in front before (onActivated), and of those picked (onHighlighted), the
    * same. A custom panel (an extension of ours: Panels.sys.mjs) has only
    * what its API needs, opening a tab: Firefox gives every extension's page
@@ -1215,7 +1207,7 @@ export const Extensions = {
   /**
    * windows.create with a tabId moves that tab to a new window, Firefox
    * asking only whether the extension may see the tab's window: a private
-   * or Tor tab could be pulled out by one kept from it (and the error for
+   * tab could be pulled out by one kept from it (and the error for
    * a wrong cookieStoreId would say which container it's in). A custom
    * panel has none of it.
    *

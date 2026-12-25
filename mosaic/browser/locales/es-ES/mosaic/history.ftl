@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Nueva pestaña
 history-session-unnamed = Ventana guardada
 history-save-nothing-title = No hay nada que guardar aquí
-history-save-nothing-private = Las pestañas privadas, y las que usan Tor, no se guardan en una sesión.
+history-save-nothing-private = Las pestañas privadas no se guardan en una sesión.
 history-save-nothing-text = No hay páginas abiertas en esta ventana.
 # $count: how many saved sessions there can be.
 history-save-full = Tiene { $count } sesiones guardadas, el máximo posible. Elimine una en la página del historial para guardar esta ventana.

@@ -31,9 +31,8 @@ extensions-place-address = نوار آدرس
 extensions-place-list = فهرست افزونه‌ها
 extensions-runs = محل اجرا
 extensions-runs-private = زبانه‌های ناشناس
-extensions-runs-tor = زبانه‌های Tor
 extensions-runs-sandbox = زبانه‌های سندباکس
-extensions-runs-never = هرگز در زبانه‌های ناشناس یا Tor: سازنده‌اش این‌طور خواسته است.
+extensions-runs-never = هرگز در زبانه‌های ناشناس: سازنده‌اش این‌طور خواسته است.
 extensions-runs-always = همیشه در زبانه‌های ناشناس: این‌طور تنظیم شده است. هر جا اجرا شود، می‌تواند کارهای شما را ببیند و تغییر دهد.
 extensions-runs-about = زبانه‌های ناشناس شامل پنجره‌های ناشناس هم می‌شوند. هر جا اجرا شود، می‌تواند کارهای شما را ببیند و تغییر دهد.
 extensions-restricted = اجرا در سایت‌های محدودشده
@@ -89,18 +88,15 @@ extensions-menu-manage = مدیریت افزونه‌ها
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: در زبانه‌های Tor مجاز نیست
         [private] { $name }: در زبانه‌های ناشناس مجاز نیست
        *[sandbox] { $name }: در زبانه‌های سندباکس مجاز نیست
     }
 extensions-kind-private = زبانه‌های ناشناس
-extensions-kind-tor = زبانه‌های Tor
 extensions-kind-sandbox = زبانه‌های سندباکس
 
 extensions-menu-pin-toolbar = سنجاق کردن به نوار ابزار
 extensions-menu-pin-address = سنجاق کردن درون نوار آدرس
 extensions-allow-private = اجازه در زبانه‌های ناشناس
-extensions-allow-tor = اجازه در زبانه‌های Tor
 extensions-allow-sandbox = اجازه در زبانه‌های سندباکس
 extensions-menu-manage-one = مدیریت افزونه
 extensions-menu-remove = حذف افزونه

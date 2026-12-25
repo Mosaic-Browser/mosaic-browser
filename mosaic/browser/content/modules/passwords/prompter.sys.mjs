@@ -25,7 +25,7 @@ const lazy = XPCOMUtils.declareLazy({
  * username are kept already (SignInSites.sys.mjs: hasAccount) isn't asked
  * about. (A new password for it isn't either, then: changed from the
  * Passwords page, or sent while the vault's unlocked.)
- * (Never in a private tab, or one with Tor: nothing typed there is kept.)
+ * (Never in a private tab: nothing typed there is kept.)
  */
 export const Prompter = {
   /**
@@ -84,8 +84,8 @@ export const Prompter = {
 };
 
 /**
- * Whether the page in `browser` is a private tab's (or one with Tor's, or
- * in a Firefox private window).
+ * Whether the page in `browser` is a private tab's (or in a Firefox private
+ * window).
  *
  * @param {TabBrowser|null} browser
  * @returns {boolean}

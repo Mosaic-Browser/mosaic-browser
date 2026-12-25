@@ -49,7 +49,7 @@ history-session-name = { $title } و { $count } زبانه دیگر
 history-session-new-tab = زبانه جدید
 history-session-unnamed = پنجره ذخیره‌شده
 history-save-nothing-title = اینجا چیزی برای ذخیره نیست
-history-save-nothing-private = زبانه‌های ناشناس، و زبانه‌های با Tor، در نشست ذخیره نمی‌شوند.
+history-save-nothing-private = زبانه‌های ناشناس در نشست ذخیره نمی‌شوند.
 history-save-nothing-text = هیچ صفحه‌ای در این پنجره باز نیست.
 # $count: how many saved sessions there can be.
 history-save-full = { $count } نشست ذخیره‌شده دارید، یعنی بیشترین تعدادی که جا دارد. برای ذخیره این پنجره، یکی را در صفحه تاریخچه حذف کنید.

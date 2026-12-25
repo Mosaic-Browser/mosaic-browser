@@ -61,10 +61,6 @@ What Strict deliberately doesn't do, because it breaks sites or makes your brows
 - On a site where **shields are down**: turning [shields](/privacy/shields) off for a site turns this off there too.
 - On a site Mozilla lists as broken by the protection, less is varied. That list of fixes comes from Mozilla, as Firefox itself fetches it.
 
-## In Tor tabs
-
-A [Tor tab](/privacy/tor) hides your address, but to a site it still looks like Firefox on Windows, with your screen, fonts and time zone. The variation above is what keeps a site from telling two of your sessions apart there. It doesn't make you look like every other Tor user, as Tor Browser does.
-
 ## If a site breaks
 
 A few sites that draw with canvas or WebGL (some maps, games and editors) can misbehave with Strict.

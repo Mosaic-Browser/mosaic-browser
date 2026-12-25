@@ -451,12 +451,10 @@ export const part = {
       canGoBack: Boolean(browser.canGoBack),
       canGoForward: Boolean(browser.canGoForward),
       mediaControls: true,
-      // (Not from a Tor tab: in the sidebar, a site goes the usual way, not
-      // through Tor. Nor from a pop-up, which has no sidebar or splits, nor
-      // with the sidebar turned off; nor a split from the sidebar's site,
-      // which isn't in one.)
-      // (Nor from a private tab: its address would be kept, and the site
-      // shown in the sidebar outside its sandbox.)
+      // (Not from a pop-up, which has no sidebar or splits, nor with the
+      // sidebar turned off; nor a split from the sidebar's site, which isn't
+      // in one. Nor from a private tab: its address would be kept, and the
+      // site shown in the sidebar outside its sandbox.)
       pinPage:
         Boolean(this.sidebarOn?.()) &&
         !tab.sidebarSite &&
@@ -466,9 +464,6 @@ export const part = {
       split: !this.popup && !tab.sidebarSite,
       // (A link in a card over the page, to look at: peek.mjs.)
       peek: !this.popup && !tab.sidebarSite,
-      // (A Tor tab's links, pictures and videos open with Tor: not in a new
-      // sandbox, nor a private tab without it.)
-      tor: Boolean(this.sandboxOf(tab)?.tor),
       // (Only what opens in a tab of ours: not a magnet: or tel: link, nor a page's blob: picture.)
       openLink: openable(params.linkURL, this.urlOf(tab)),
       openMedia: openable(params.srcURL, this.urlOf(tab)),
@@ -921,10 +916,6 @@ export const part = {
         return tabs.length === 1 && this.sandboxBeside(tabs[0]);
       case "private-beside":
         return tabs.length === 1 && this.sandboxBeside(tabs[0], { isPrivate: true });
-      case "tor-beside":
-        return tabs.length === 1 && this.sandboxBeside(tabs[0], { tor: true });
-      case "tor-circuit":
-        return tabs.length === 1 && this.newTorCircuit(tabs[0]);
       case "save-split": {
         if (!group?.layout.isSplit) return undefined;
         // (If it can't be, with 30 saved already, say: told why.)
@@ -982,7 +973,7 @@ export const part = {
    * @param {(tab: MosaicTab) => boolean} [keep] by default, every tab
    * @returns {{ tree: import("../modules/core/layout.sys.mjs").Template, name:
    *   string, panes: SessionPane[] }} each pane {
-   *   tabs: [{ url, title, sandbox, private, tor }], active, sticky }
+   *   tabs: [{ url, title, sandbox, private }], active, sticky }
    */
   describeSplit(group, sandboxes = new Map(), keep = () => true) {
     const { tree, zones } = group.layout.toTemplate();
@@ -1004,7 +995,6 @@ export const part = {
               title: url ? this.titleOf(tab) : "",
               sandbox: sandboxOf(tab),
               private: Boolean(this.sandboxOf(tab)?.private),
-              tor: Boolean(this.sandboxOf(tab)?.tor),
             };
           }),
           active: Math.max(
@@ -1093,7 +1083,7 @@ export const part = {
   /**
    * What was chosen in a page's menu (`type`), done for `tab`'s page: an edit
    * command or the spell check's, by Firefox's own; a link, picture or video
-   * opened (a new tab, a sandbox, a private or Tor tab, a split's pane at side
+   * opened (a new tab, a sandbox, a private tab, a split's pane at side
    * `arg`), copied or saved; back, forward, reload, print, inspect; a video's
    * controls; a search for what's selected; the page or a link pinned to the
    * sidebar.
@@ -1153,12 +1143,12 @@ export const part = {
     // (The keyboard back in its page: the sidebar's site's, if it's that.)
     if (tab.sidebarSite) browser.focus();
     else this.focusPage();
-    // (Kept out of the clipboard history from a private or Tor tab.)
+    // (Kept out of the clipboard history from a private tab.)
     const sensitive = this.private || Boolean(this.sandboxOf(tab)?.private);
     // A link, picture or video opened (`open-link-tab`, `open-image-split`...):
-    // a new tab, a new sandbox's, a private one, one with Tor, or a split's
-    // pane at the side chosen (`arg`).
-    const opening = /^open-(link|image|media)-(tab|sandbox|private|tor|split)$/.exec(type);
+    // a new tab, a new sandbox's, a private one, or a split's pane at the side
+    // chosen (`arg`).
+    const opening = /^open-(link|image|media)-(tab|sandbox|private|split)$/.exec(type);
     if (opening) {
       const url = opening[1] === "link" ? params.linkURL : params.srcURL;
       if (!openable(url, this.urlOf(tab))) return undefined;
@@ -1170,8 +1160,6 @@ export const part = {
           return this.openPrivately(url, { kept: true, fromPage: true });
         case "private":
           return this.openPrivately(url, { fromPage: true });
-        case "tor":
-          return /^https?:/i.test(url) && this.openPrivately(url, { tor: true, fromPage: true });
         case "split":
           return (
             !tab.sidebarSite &&
@@ -1193,7 +1181,7 @@ export const part = {
       case "block-element":
         return this.blockElement(tab, { frame: context.frameBrowsingContext ?? null, fromMenu: true });
       // (In a sandbox, a window of its kind, the link in that same sandbox:
-      // Firefox's own opens it in none, outside Tor.)
+      // Firefox's own opens it in none.)
       case "peek-link":
         return openable(params.linkURL, this.urlOf(tab)) && this.peekFrom?.(browser, params.linkURL);
       case "open-link-window":
@@ -1286,7 +1274,7 @@ export const part = {
 
   /**
    * The + button's menu (the strip's, or a pane bar's: `paneId`, its new
-   * tabs going there): a new tab, a private one, one with Tor, a sandbox.
+   * tabs going there): a new tab, a private one, a sandbox.
    *
    * @param {{ x: number, y: number }} point in the window
    * @param {string|null} [paneId=null]
@@ -1296,12 +1284,11 @@ export const part = {
   },
 
   /**
-   * What was chosen in the + button's menu: a new tab, a private one, one with
-   * Tor or one in a new sandbox, in the pane the menu was opened for, or at the
-   * end of the strip.
+   * What was chosen in the + button's menu: a new tab, a private one or one in
+   * a new sandbox, in the pane the menu was opened for, or at the end of the
+   * strip.
    *
-   * @param {string} type 'new-tab', 'new-private-tab', 'new-tor-tab' or
-   *   'new-sandbox-tab'
+   * @param {string} type 'new-tab', 'new-private-tab' or 'new-sandbox-tab'
    */
   runNewTabAction(type) {
     const paneId = this.menu?.paneId ?? null;
@@ -1310,7 +1297,6 @@ export const part = {
     const into = {
       "new-tab": () => /** @type {number|undefined} */ (undefined),
       "new-private-tab": () => sandboxes.create({ isPrivate: true }).userContextId,
-      "new-tor-tab": () => sandboxes.create({ tor: true }).userContextId,
       "new-sandbox-tab": () => sandboxes.create().userContextId,
     }[type];
     if (!into) return undefined;
@@ -1343,7 +1329,7 @@ export const part = {
 
   /**
    * What was chosen in the tab strip's own menu: a new tab (or a private one,
-   * one with Tor, one in a sandbox), a new window, or the window minimized,
+   * or one in a sandbox), a new window, or the window minimized,
    * maximized, restored or closed.
    *
    * @param {string} type
@@ -1354,7 +1340,6 @@ export const part = {
       case "new-tab":
         return this.newTopTab();
       case "new-private-tab":
-      case "new-tor-tab":
       case "new-sandbox-tab":
         return this.runCommand(type);
       case "new-window":

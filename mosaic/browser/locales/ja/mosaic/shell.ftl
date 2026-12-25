@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = 閉じる
 shell-window-private = プライベートウィンドウ
 shell-window-private-tip = プライベートウィンドウ: 新しいタブは 1 つのプライベートサンドボックスを共有し、すべて閉じると消去されます
-shell-window-tor = Tor プライベートウィンドウ
-shell-window-tor-tip = Tor プライベートウィンドウ: 新しいタブは Tor を経由する 1 つのプライベートサンドボックスを共有し、すべて閉じると消去されます
 shell-window-sandbox = サンドボックスウィンドウ
 shell-window-sandbox-tip = サンドボックスウィンドウ: 新しいタブはそれぞれ専用のサンドボックスで開きます
 shell-workspace-label = ワークスペース: { $name } (全 { $count } 個)
@@ -90,7 +88,6 @@ shell-tab-close-tab = タブを閉じる
 shell-tab-close-split = 分割ビューとそのタブをすべて閉じる
 shell-tab-label-url = { $title }、{ $url }
 shell-tab-label-sandboxed = { $label }、{ $kind ->
-        [tor] Tor { $number }
         [private] プライベート { $number }
        *[sandbox] サンドボックス { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }、サンドボックス { $name }
 shell-tab-split-label = 分割ビュー、{ $count } 個のペイン: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] プライベート { $number }
        *[sandbox] サンドボックス { $number }
     }
@@ -135,14 +131,12 @@ shell-address-not-secure = 安全ではない接続
 shell-address-dangerous = 危険
 shell-address-site-info = サイト情報を表示
 shell-address-site-secure = 安全な接続: サイト情報を表示
-shell-address-site-onion = Tor 経由の Onion サイト: サイト情報を表示
 shell-address-site-not-secure = 安全ではない接続: サイト情報を表示
 shell-address-site-dangerous = 危険なサイト: サイト情報を表示
 shell-address-popups =
     .aria-label = ブロックしたポップアップ
 shell-address-popups-tip = { $count } 個のポップアップをブロックしました
 shell-address-sandbox-tip = { $sandbox }: 専用のログイン状態で、最後のタブを閉じると何も残りません
-shell-address-sandbox-tor-tip = { $sandbox }: Tor 経由、専用のログイン状態で、最後のタブを閉じると何も残りません
 shell-address-kept-tip = { $sandbox }: 専用のログイン状態で、このサンドボックスを削除するまで保持されます
 shell-percent = { $value }%
 shell-address-zoom-tip = ズーム: { $zoom }%
@@ -308,12 +302,10 @@ shell-menu-to-sidebar = サイドバーへ移動
 shell-menu-to-workspace = ワークスペースへ移動
 shell-menu-new-workspace = 新しいワークスペース…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Tor プライベートタブ { $number } 内
         [private] プライベートタブ { $number } 内
        *[sandbox] サンドボックス { $number } 内
     }
 shell-menu-own-sign-ins = 専用のログイン状態
-shell-menu-tor-circuit = このタブ用の新しい Tor 回線
 shell-menu-sandbox = このタブをサンドボックス化
 shell-menu-sandbox-new = 新しいサンドボックス
 shell-menu-private = このタブをプライベートにする
@@ -322,7 +314,6 @@ shell-menu-to-normal = 通常のタブで開く
 shell-menu-signs-in = いつものログイン状態
 shell-menu-sandbox-beside = サンドボックス化したコピーを隣に開く
 shell-menu-private-beside = プライベートタブを隣に開く
-shell-menu-tor-beside = Tor プライベートタブを隣に開く
 shell-menu-in-kept = サンドボックス { $name } 内
 shell-menu-kept-sign-ins = ログイン状態を保持
 shell-menu-kept-rename = このサンドボックスの名前を変更…
@@ -353,12 +344,8 @@ shell-menu-close-all = すべてのタブを閉じる
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = { $name } を開く
-shell-menu-download-choose-files = ファイルを選択
 shell-menu-download-cancel = キャンセル
-shell-menu-download-pause = 一時停止
-shell-menu-download-resume = 再開
 shell-menu-download-show = フォルダーに表示
-shell-menu-download-stop-seeding = シードを停止
 shell-menu-download-remove = 一覧から削除
 shell-menu-download-retry = 再試行
 shell-menu-download-discard = 削除
@@ -382,9 +369,6 @@ shell-menu-extension-unpin-toolbar = ツールバーからピン留めを外す
 shell-menu-extension-pin-address = アドレスバー内にピン留め
 shell-menu-extension-unpin-address = アドレスバーからピン留めを外す
 
-shell-menu-save-in = 保存先
-shell-menu-all-files = すべてのファイル
-shell-menu-files-chosen = { $chosen } / { $total }
 shell-menu-nothing-to-choose = 選択できるものがありません。
 shell-menu-strength-very-weak = 非常に弱い
 shell-menu-strength-weak = 弱い

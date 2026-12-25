@@ -144,7 +144,7 @@ const page = await mosaic.currentPage();
 | `selection` | What's selected in it |
 
 - For a page that can't be read (one of the browser's own pages), `text` and `selection` are `null`.
-- For a **private or Tor tab**, the whole result is `null`. A panel never sees those.
+- For a **private tab**, the whole result is `null`. A panel never sees those.
 - Without the permission, it throws.
 
 ### `mosaic.onPageChange(callback)`
@@ -200,13 +200,13 @@ A panel is a page with an origin of its own, started by the browser. It isn't li
 | Keep its own data | Read another panel's data, a site's, or a file's |
 | Open a tab | Close, move or change your tabs |
 | Show notifications | Change a page, or run anything in one |
-| Fetch from sites that allow it, as any page does | See a private or Tor tab, ever |
+| Fetch from sites that allow it, as any page does | See a private tab, ever |
 | Read the page in front, if you let it | Read any page without that permission |
 
 A panel that reads pages doesn't reach into them itself. The browser reads the page for it, after checking that it's that panel and that you let it. The panel has no permission for any site or tab.
 
 ::: warning Only let a panel you trust read pages
-A panel that can read the page you're on sees its address, title, text and selection, on every tab but private and Tor ones: your email, your bank. Turn it on only for code you wrote or have read.
+A panel that can read the page you're on sees its address, title, text and selection, on every tab but private ones: your email, your bank. Turn it on only for code you wrote or have read.
 :::
 
 ## Exporting and importing

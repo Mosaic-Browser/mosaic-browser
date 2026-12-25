@@ -31,9 +31,8 @@ extensions-place-address = Adres çubuğu
 extensions-place-list = Uzantı listesi
 extensions-runs = Nerede çalışacağı
 extensions-runs-private = Gizli sekmeler
-extensions-runs-tor = Tor sekmeleri
 extensions-runs-sandbox = Korumalı alan sekmeleri
-extensions-runs-never = Gizli veya Tor sekmelerinde hiçbir zaman çalışmaz: geliştiricisi öyle belirlemiş.
+extensions-runs-never = Gizli sekmelerde hiçbir zaman çalışmaz: geliştiricisi öyle belirlemiş.
 extensions-runs-always = Gizli sekmelerde her zaman çalışır: öyle ayarlanmış. Çalıştığı yerlerde yaptıklarını görebilir ve değiştirebilir.
 extensions-runs-about = Gizli sekmeler gizli pencereleri de kapsar. Çalıştığı yerlerde yaptıklarını görebilir ve değiştirebilir.
 extensions-restricted = Kısıtlı sitelerde çalıştır
@@ -89,18 +88,15 @@ extensions-menu-manage = Uzantıları yönet
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: Tor sekmelerinde izin verilmiyor
         [private] { $name }: gizli sekmelerde izin verilmiyor
        *[sandbox] { $name }: korumalı alan sekmelerinde izin verilmiyor
     }
 extensions-kind-private = gizli sekmeler
-extensions-kind-tor = Tor sekmeleri
 extensions-kind-sandbox = korumalı alan sekmeleri
 
 extensions-menu-pin-toolbar = Araç çubuğuna sabitle
 extensions-menu-pin-address = Adres çubuğunun içine sabitle
 extensions-allow-private = Gizli sekmelerde izin ver
-extensions-allow-tor = Tor sekmelerinde izin ver
 extensions-allow-sandbox = Korumalı alan sekmelerinde izin ver
 extensions-menu-manage-one = Uzantıyı yönet
 extensions-menu-remove = Uzantıyı kaldır

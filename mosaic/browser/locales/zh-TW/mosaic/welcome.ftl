@@ -27,10 +27,10 @@ welcome-intro-about = 一款為大量多工處理與安全而打造的瀏覽器�
 welcome-intro-splits = 頁面並排顯示，每個窗格都有自己的分頁
 welcome-intro-tabs = 用分頁群組、工作區與設定檔管理分頁
 welcome-intro-find = 同時在所有開啟的分頁中尋找，還能速覽鏈結
-welcome-intro-private = 沙盒、隱私分頁與 Tor，都能以分頁為單位使用
+welcome-intro-private = 沙盒與隱私分頁，都能以分頁為單位使用
 welcome-intro-shields = 封鎖廣告、追蹤器與危險網站
 welcome-intro-vault = 密碼存放在獨立的加密密碼庫中
-welcome-intro-rest = 側邊欄、Torrent，所有命令按幾個鍵就能執行
+welcome-intro-rest = 側邊欄，所有命令按幾個鍵就能執行
 
 welcome-import-title = 把您的資料帶過來
 welcome-import-lead = 從此電腦上的其他瀏覽器匯入書籤、瀏覽紀錄與密碼。密碼會加密存入您的密碼庫。
@@ -68,7 +68,6 @@ welcome-sandboxes-title = 沙盒與隱私分頁
 welcome-sandboxes-lead = 沙盒分頁有自己獨立的登入狀態：同一個網站的兩個帳號可以並排使用。它的活動不會留在瀏覽紀錄中，保存的所有資料也會在最後一個分頁關閉後清除。
 welcome-sandboxes-tab = 在分頁上按右鍵：將它放入沙盒，或在旁邊開啟沙盒副本
 welcome-sandboxes-window = 隱私視窗
-welcome-sandboxes-tor = Tor 隱私分頁：所有請求都經由 Tor，也能開啟洋蔥網站
 welcome-sandboxes-keep = 為沙盒命名並設為常駐：登入狀態會保留到您將它刪除為止，在該網站上可透過「將此分頁放入沙盒」選用它
 welcome-sandboxes-always = 可讓網站總是在沙盒中開啟：見其網站選單
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = 下載項目、書籤及書籤工具列、擴充套件�
 welcome-everyday-downloads = 下載項目
 welcome-everyday-bookmark = 將此頁面加入書籤
 welcome-everyday-extensions = 擴充套件：由您選擇哪些可在隱私分頁中執行
-welcome-everyday-torrents = Torrent 也在下載項目中：點擊磁力鏈結，或開啟 .torrent 檔案
 welcome-everyday-translate = 從網址列翻譯頁面，或清爽無干擾地閱讀
 welcome-everyday-spell = 輸入時檢查拼字，支援您選擇的語言
 
@@ -130,7 +128,7 @@ welcome-sound-video = 在視訊上按右鍵即可使用子母畫面，或讓它�
 
 welcome-menus-title = 按一下右鍵就有
 welcome-menus-lead = 功能比看到的更多：在幾乎任何東西上按右鍵，就能看到它能做什麼。
-welcome-menus-new-tab = 隱私分頁、Tor 隱私分頁或沙盒
+welcome-menus-new-tab = 隱私分頁或沙盒
 welcome-menus-strip = 新分頁與新視窗，以及視窗本身的選項
 welcome-menus-address = 貼上並前往，一步完成
 welcome-menus-tab = 分頁：釘選、分組、放入沙盒或讓它休息

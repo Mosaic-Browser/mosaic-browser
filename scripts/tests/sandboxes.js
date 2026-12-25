@@ -9,12 +9,9 @@ const { SIGN_IN } = require('./support/common');
 
 module.exports = [
   [
-    'audit 2026-11-11: "Open link in new window" from a private tab opens a private window, the link in that same sandbox (S095); a Tor tab’s links aren’t offered a new sandbox or a private tab without Tor; in a private window a bookmark opened in a split is in its sandbox (S106), and the sidebar’s "+" offers no address, saying sidebar sites aren’t private (S074)',
+    'audit 2026-11-11: "Open link in new window" from a private tab opens a private window, the link in that same sandbox (S095); in a private window a bookmark opened in a split is in its sandbox (S106), and the sidebar’s "+" offers no address, saying sidebar sites aren’t private (S074)',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const { pageMenuItems } = ChromeUtils.importESModule('chrome://mosaic/content/modules/core/context-menu.sys.mjs');
      const params = (o) => Object.assign({ isEditable: false, linkURL: '', srcURL: '', mediaType: 'none', selectionText: '', editFlags: {}, dictionarySuggestions: [], mediaFlags: {} }, o);
-     const ids = pageMenuItems(params({ linkURL: 'https://example.org/' }), { tor: true }).map((i) => i.id ?? String(i));
-     expect(!ids.includes('open-link-sandbox') && !ids.includes('open-link-private') && ids.includes('open-link-tor') && ids.includes('open-link-split') && ids.includes('open-link-window'), 'a Tor tab’s link’s menu: ' + ids.join());
      const box = Mosaic.sandboxes.create({ isPrivate: true });
      const tab = s.newTopTab({ userContextId: box.userContextId });
      const windows = [];
@@ -43,7 +40,7 @@ module.exports = [
        expect(split && split.gtab.userContextId && split.gtab.userContextId === front.gtab.userContextId, 'a bookmark’s split isn’t in the window’s sandbox: ' + split?.gtab.userContextId + ' for ' + front.gtab.userContextId);
        p.askToPinSite({ x: 200, y: 200 });
        const model = p.menu?.dialog?.model?.();
-       expect(model && model.fields[0].value === '' && /don’t go through Tor/.test(model.text), 'the "+" in a private window: ' + JSON.stringify(model));
+       expect(model && model.fields[0].value === '' && /aren’t private/.test(model.text), 'the "+" in a private window: ' + JSON.stringify(model));
        p.closeMenu();
      } finally {
        for (const w of windows) if (Mosaic.shells.has(w)) w.window.close();
@@ -329,9 +326,8 @@ module.exports = [
      }`,
   ],
   [
-    'private tabs: a page of their own, not the new tab page’s clock, shortcuts and splits; a plain one’s offers Tor in it, which takes its place as a private tab with Tor, whose page says how Tor’s getting on',
-    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const visible = (doc, id) => {
+    'private tabs: a page of their own, not the new tab page’s clock, shortcuts and splits; a plain tab’s is the new tab page still',
+    `const visible = (doc, id) => {
        const el = doc?.getElementById(id);
        return Boolean(el) && !el.hidden && el.getBoundingClientRect().width > 0;
      };
@@ -340,29 +336,23 @@ module.exports = [
      const tab = s.focusedTab();
      const doc = () => tab.gtab.linkedBrowser.contentDocument;
      await until(() => visible(doc(), 'private') && doc().title === 'Private tab');
-     expect(!visible(doc(), 'time') && !visible(doc(), 'shortcuts') && !visible(doc(), 'customize') && visible(doc(), 'use-tor') && !visible(doc(), 'tor'), 'not a private tab’s page');
+     expect(!visible(doc(), 'time') && !visible(doc(), 'shortcuts') && !visible(doc(), 'customize'), 'not a private tab’s page');
      await until(() => s.titleOf(tab) === 'Private tab');
      // A plain tab’s is the new tab page still.
      const plain = s.newTopTab();
      await until(() => visible(plain.gtab.linkedBrowser.contentDocument, 'time'));
      expect(!visible(plain.gtab.linkedBrowser.contentDocument, 'private'), 'a plain tab has a private tab’s page');
      s.askToClose([plain]);
-     // Tor in it: a private tab with Tor in its place, its page saying how Tor’s getting on.
-     s.showTab(tab);
-     doc().getElementById('use-tor').click();
-     await until(() => !s.tabs.has(tab.id) && s.sandboxOf(s.focusedTab())?.tor);
-     const torTab = s.focusedTab();
-     const torDoc = () => torTab.gtab.linkedBrowser.contentDocument;
-     await until(() => visible(torDoc(), 'tor') && torDoc().title === 'Private tab with Tor' && !visible(torDoc(), 'use-tor'));
-     s.askToClose([torTab]);
-     await until(() => !Mosaic.tor.contexts.size, 5000);
-     Mosaic.tor.stop();
-     await until(() => Mosaic.tor.info().status === 'off' && !Mosaic.tor.process, 10000);`,
+     s.askToClose([tab]);
+     await until(() => !s.tabs.has(tab.id), 5000);`,
   ],
   [
     'private tabs: neither the first page nor the next is written in history; a normal tab’s is',
     `const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
-     const loaded = (tab, url) => until(() => s.urlOf(tab) === url && !tab.gtab.linkedBrowser.webProgress?.isLoadingDocument, 20000);
+     const loaded = (tab, url) =>
+       until(() => s.urlOf(tab) === url && !tab.gtab.linkedBrowser.webProgress?.isLoadingDocument, 20000).catch(() =>
+         expect(false, 'not loaded: ' + url + '; at ' + s.urlOf(tab) + (tab.gtab.linkedBrowser?.webProgress?.isLoadingDocument ? ', still loading' : '')),
+       );
      const stamp = Date.now();
      const privately = '` +
       SIGN_IN +
@@ -381,7 +371,7 @@ module.exports = [
       `/login?plain=' + stamp;
      const normal = s.openTab(plainly, {});
      await loaded(normal, plainly);
-     await until(() => PlacesUtils.history.hasVisits(plainly), 10000);
+     await until(() => PlacesUtils.history.hasVisits(plainly), 10000).catch(() => expect(false, 'the normal tab’s page isn’t in history'));
      s.gBrowser.removeTab(normal.gtab, { animate: false, skipPermitUnload: true });`,
   ],
   [
@@ -484,7 +474,7 @@ module.exports = [
     'medium: Clearing history, or forgetting a site, forgets closed sandbox tabs too',
     `const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      const kept = Sandboxes.closed.slice();
-     const entry = (url, closedAt) => ({ url, closedAt, userContextId: 990002, private: true, tor: true });
+     const entry = (url, closedAt) => ({ url, closedAt, userContextId: 990002, private: true });
      try {
      Sandboxes.closed = [entry('https://www.purge-check.example/a', Date.now()), entry('https://other-check.example/b', Date.now()), entry('https://old-check.example/c', 1000)];
      Sandboxes.observe(null, 'browser:purge-session-history-for-domain', 'purge-check.example');
@@ -621,30 +611,13 @@ module.exports = [
      }`,
   ],
   [
-    'audit 2026-11-11, unconfirmed lows, Tor and private tabs (S205, S203, S223, S036, S039, S215, S224, S216): a Tor tab’s request with no Tor to go through stopped; a private tab’s permissions for the session; its notifications refused; not hibernated to disk; not moved to the sidebar; Mozilla’s sites’ hooks and the input services’ addresses off; the wordmark Firefox’s size',
+    'audit 2026-11-11, unconfirmed lows, private tabs (S203, S223, S036, S039, S215, S224, S216): a private tab’s permissions for the session; its notifications refused; not hibernated to disk; not moved to the sidebar; Mozilla’s sites’ hooks and the input services’ addresses off; the wordmark Firefox’s size',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
-     const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
      const box = 990092;
-     const was = { state: Tor.state, process: Tor.process, port: Tor.port };
-     let step = 'tor';
+     let step = 'permissions';
      try {
-       // S205: a Tor tab's request with no Tor running: stopped, not sent to a port anyone could listen on.
-       const channel = (url, attrs) => {
-         const c = NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true });
-         c.loadInfo.originAttributes = attrs;
-         return c;
-       };
-       Tor.contexts.add(box);
-       Tor.state = { ...was.state, status: 'failed' };
-       Tor.process = null;
-       Tor.port = 0;
-       const torTab = channel('https://tor-check.example/', { userContextId: box });
-       await new Promise((resolve) => Tor.applyFilter(torTab, null, { onProxyFilterResult: resolve }));
-       expect(torTab.status === Cr.NS_ERROR_PROXY_CONNECTION_REFUSED, 'a Tor tab’s request, Tor not connected, not stopped: ' + torTab.status);
        // S203: a permission kept for a private tab's site: for the session only.
-       step = 'permissions';
-       Mosaic.sandboxes.live.set(box, { userContextId: box, number: 95, private: true, tor: true });
+       Mosaic.sandboxes.live.set(box, { userContextId: box, number: 95, private: true });
        const principal = Services.scriptSecurityManager.createContentPrincipal(Services.io.newURI('https://perm-check.example/'), { userContextId: box });
        Services.perms.addFromPrincipal(principal, 'persistent-storage', Services.perms.ALLOW_ACTION, Services.perms.EXPIRE_NEVER);
        await until(() => Services.perms.getPermissionObject(principal, 'persistent-storage', true)?.expireType === Services.perms.EXPIRE_SESSION, 3000).catch(() => {});
@@ -675,11 +648,7 @@ module.exports = [
      } catch (error) {
        throw new Error(step + ': ' + error.message);
      } finally {
-       Tor.contexts.delete(box);
        Mosaic.sandboxes.live.delete(box);
-       Tor.state = was.state;
-       Tor.process = was.process;
-       Tor.port = was.port;
      }`,
   ],
   [
@@ -820,12 +789,10 @@ module.exports = [
      }`,
   ],
   [
-    'audit 2026-11-13, sandboxes and Tor: a save nothing was noted for (Firefox’s own Ctrl+S) is the private tab in front’s; nothing’s asked for in a sandbox that’s ended, its number wiped again next time; Tor’s answer is the last word on a Tor tab’s request, whatever another filter says after',
+    'audit 2026-11-13, sandboxes: a save nothing was noted for (Firefox’s own Ctrl+S) is the private tab in front’s; nothing’s asked for in a sandbox that’s ended, its number wiped again next time',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
      const sandboxes = Mosaic.sandboxes;
-     const tor = Mosaic.tor;
-     const proxies = Cc['@mozilla.org/network/protocol-proxy-service;1'].getService(Ci.nsIProtocolProxyService);
      const channelIn = (userContextId, address) => {
        const uri = Services.io.newURI(address);
        const principal = Services.scriptSecurityManager.createContentPrincipal(uri, { userContextId });
@@ -836,11 +803,6 @@ module.exports = [
      const box = sandboxes.create({ isPrivate: true });
      const id = box.userContextId;
      const secret = s.newTopTab({ userContextId: id });
-     const FAKE = 424242;
-     const port = tor.port;
-     const wasFiltering = tor.filtering;
-     const direct = { applyFilter: (channel, proxy, callback) => callback.onProxyFilterResult(null) };
-     let added = false;
      try {
        // A save with nothing noted: the tab in front's sandbox, or none.
        s.showTab(secret);
@@ -858,19 +820,7 @@ module.exports = [
        expect(Components.isSuccessCode(await fetched(0)), 'a plain tab’s request was stopped');
        expect(sandboxes.saved().ids.includes(id), 'an ended sandbox isn’t written down for the next start: ' + JSON.stringify(sandboxes.saved().ids));
        await sandboxes.forgetDevices([id]);
-       // Tor's filter after any other's: one registered later, saying "directly", doesn't have the last word.
-       tor.filter(true);
-       tor.contexts.add(FAKE);
-       tor.port = port || 9150;
-       proxies.registerChannelFilter(direct, 0);
-       added = true;
-       const through = await new Promise((resolve) => proxies.asyncResolve(channelIn(FAKE, 'https://example.com/'), 0, { onProxyAvailable: (request, channel, info) => resolve(info) }));
-       expect(through?.type === 'socks' && through.host === '127.0.0.1' && through.port === tor.port, 'a later filter took a Tor tab’s request off Tor: ' + (through ? [through.type, through.host, through.port].join(' ') : 'directly'));
      } finally {
-       if (added) proxies.unregisterChannelFilter(direct);
-       tor.contexts.delete(FAKE);
-       tor.port = port;
-       if (!wasFiltering && !tor.contexts.size) tor.filter(false);
        for (const t of [secret, plain]) if (s.tabs.has(t.id)) s.askToClose([t]);
      }`,
   ],
@@ -929,7 +879,7 @@ module.exports = [
      const { Extensions } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Extensions.sys.mjs');
      const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
      const id = 990003;
-     Sandboxes.live.set(id, { userContextId: id, number: 97, private: true, tor: false });
+     Sandboxes.live.set(id, { userContextId: id, number: 97, private: true });
      try {
      Sandboxes.endUnused();
      await until(() => !Sandboxes.live.has(id), 15000);
@@ -1014,11 +964,9 @@ module.exports = [
      }`,
   ],
   [
-    'a Firefox private window (as -private-window opens one) is private in ours too: our new tab page, a magnet link refused; secure DNS set elsewhere (about:preferences) to a provider Settings doesn’t know isn’t shown as one of ours',
+    'a Firefox private window (as -private-window opens one) is private in ours too: our new tab page; secure DNS set elsewhere (about:preferences) to a provider Settings doesn’t know isn’t shown as one of ours',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const prefs = Services.prefs;
-     const hash = '9a'.repeat(20);
      let win = null;
      try {
        win = window.OpenBrowserWindow({ private: true });
@@ -1026,11 +974,6 @@ module.exports = [
        expect(shell.private, 'not private');
        const first = await until(() => shell.focusedTab(), 10000);
        await until(() => shell.isNewTabPage(first), 10000).catch(() => expect(false, 'not our new tab page: ' + shell.urlOf(first)));
-       const told = shell.offerTorrent(first.gtab.linkedBrowser, { magnet: 'magnet:?xt=urn:btih:' + hash + '&dn=pb-real-private', from: '' });
-       await until(() => shell.menu?.kind === 'ask' && shell.menu.about === 'torrent', 5000).catch(() => expect(false, 'not told: ' + shell.menu?.about));
-       shell.closeMenu({ refocus: false });
-       await told;
-       expect(!Torrents.instance.torrents.has(hash) && !Torrents.instance.choosing.has(hash), 'added from a private window');
      } finally {
        if (win && !win.closed) win.close();
        window.focus();
@@ -1069,6 +1012,7 @@ module.exports = [
   [
     "audit: a Firefox private window opens our new tab page, as a private tab's",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const { Sandboxes } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sandboxes.sys.mjs');
      let w = null;
      try {
      w = s.window.OpenBrowserWindow({ private: true });
@@ -1078,7 +1022,7 @@ module.exports = [
      await until(() => tab.page, 15000);
      expect(Mosaic.isPage(p.urlOf(tab), Mosaic.NEW_TAB_URL), 'not our new tab page: ' + p.urlOf(tab));
      const view = await tab.page.answer('home:get', []);
-     expect(view && view.privately && view.privately.kind === 'private', 'not a private tab’s page: ' + JSON.stringify(view && view.privately));
+     expect(view && view.privately && view.privately.color === Sandboxes.COLORS.private, 'not a private tab’s page: ' + JSON.stringify(view && view.privately));
      } finally {
      if (w) w.close();
      }`,

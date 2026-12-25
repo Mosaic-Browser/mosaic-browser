@@ -31,9 +31,8 @@ extensions-place-address = Barre d’adresse
 extensions-place-list = Liste des extensions
 extensions-runs = Où elle s’exécute
 extensions-runs-private = Onglets privés
-extensions-runs-tor = Onglets Tor
 extensions-runs-sandbox = Onglets bac à sable
-extensions-runs-never = Jamais dans les onglets privés ou Tor : son développeur en a décidé ainsi.
+extensions-runs-never = Jamais dans les onglets privés : son développeur en a décidé ainsi.
 extensions-runs-always = Toujours dans les onglets privés : elle est configurée ainsi. Elle peut voir et modifier ce que vous faites là où elle s’exécute.
 extensions-runs-about = Les onglets privés incluent les fenêtres privées. Elle peut voir et modifier ce que vous faites là où elle s’exécute.
 extensions-restricted = Exécuter sur les sites restreints
@@ -89,18 +88,15 @@ extensions-menu-manage = Gérer les extensions
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name } : non autorisée dans les onglets Tor
         [private] { $name } : non autorisée dans les onglets privés
        *[sandbox] { $name } : non autorisée dans les onglets bac à sable
     }
 extensions-kind-private = onglets privés
-extensions-kind-tor = onglets Tor
 extensions-kind-sandbox = onglets bac à sable
 
 extensions-menu-pin-toolbar = Épingler à la barre d’outils
 extensions-menu-pin-address = Épingler dans la barre d’adresse
 extensions-allow-private = Autoriser dans les onglets privés
-extensions-allow-tor = Autoriser dans les onglets Tor
 extensions-allow-sandbox = Autoriser dans les onglets bac à sable
 extensions-menu-manage-one = Gérer l’extension
 extensions-menu-remove = Supprimer l’extension

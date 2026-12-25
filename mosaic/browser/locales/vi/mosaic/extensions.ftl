@@ -27,9 +27,8 @@ extensions-place-address = Thanh địa chỉ
 extensions-place-list = Danh sách tiện ích mở rộng
 extensions-runs = Nơi tiện ích chạy
 extensions-runs-private = Thẻ riêng tư
-extensions-runs-tor = Thẻ Tor
 extensions-runs-sandbox = Thẻ hộp cát
-extensions-runs-never = Không bao giờ chạy trong thẻ riêng tư hoặc thẻ Tor: nhà phát triển đã quy định như vậy.
+extensions-runs-never = Không bao giờ chạy trong thẻ riêng tư: nhà phát triển đã quy định như vậy.
 extensions-runs-always = Luôn chạy trong thẻ riêng tư: tiện ích được thiết lập như vậy. Nó có thể thấy và thay đổi những gì bạn làm ở nơi nó chạy.
 extensions-runs-about = Thẻ riêng tư bao gồm cả cửa sổ riêng tư. Tiện ích có thể thấy và thay đổi những gì bạn làm ở nơi nó chạy.
 extensions-restricted = Chạy trên các trang web bị hạn chế
@@ -85,18 +84,15 @@ extensions-menu-manage = Quản lý tiện ích mở rộng
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: không được phép trong thẻ Tor
         [private] { $name }: không được phép trong thẻ riêng tư
        *[sandbox] { $name }: không được phép trong thẻ hộp cát
     }
 extensions-kind-private = thẻ riêng tư
-extensions-kind-tor = thẻ Tor
 extensions-kind-sandbox = thẻ hộp cát
 
 extensions-menu-pin-toolbar = Ghim vào thanh công cụ
 extensions-menu-pin-address = Ghim vào trong thanh địa chỉ
 extensions-allow-private = Cho phép trong thẻ riêng tư
-extensions-allow-tor = Cho phép trong thẻ Tor
 extensions-allow-sandbox = Cho phép trong thẻ hộp cát
 extensions-menu-manage-one = Quản lý tiện ích mở rộng
 extensions-menu-remove = Gỡ bỏ tiện ích mở rộng

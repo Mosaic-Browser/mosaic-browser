@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Tutup
 shell-window-private = Jendela pribadi
 shell-window-private-tip = Jendela pribadi: tab-tab barunya berbagi satu sandbox pribadi, yang dihapus begitu semuanya ditutup
-shell-window-tor = Jendela pribadi dengan Tor
-shell-window-tor-tip = Jendela pribadi dengan Tor: tab-tab barunya berbagi satu sandbox pribadi yang lewat Tor, yang dihapus begitu semuanya ditutup
 shell-window-sandbox = Jendela sandbox
 shell-window-sandbox-tip = Jendela sandbox: setiap tab baru mendapat sandbox sendiri
 shell-workspace-label = Ruang kerja: { $name }, satu dari { $count }
@@ -90,7 +88,6 @@ shell-tab-close-tab = Tutup tab
 shell-tab-close-split = Tutup tampilan terbagi beserta semua tabnya
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] tor { $number }
         [private] pribadi { $number }
        *[sandbox] sandbox { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }, sandbox { $name }
 shell-tab-split-label = Tampilan terbagi, { $count } panel: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Pribadi { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -135,7 +131,6 @@ shell-address-not-secure = Tidak aman
 shell-address-dangerous = Berbahaya
 shell-address-site-info = Lihat informasi situs
 shell-address-site-secure = Koneksi aman: lihat informasi situs
-shell-address-site-onion = Situs onion, melalui Tor: lihat informasi situs
 shell-address-site-not-secure = Tidak aman: lihat informasi situs
 shell-address-site-dangerous = Berbahaya: lihat informasi situs
 shell-address-popups =
@@ -145,7 +140,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } pop-up diblokir
     }
 shell-address-sandbox-tip = { $sandbox }: login tersendiri, tidak ada yang disimpan begitu tab terakhirnya ditutup
-shell-address-sandbox-tor-tip = { $sandbox }: melalui Tor, dengan login tersendiri, tidak ada yang disimpan begitu tab terakhirnya ditutup
 shell-address-kept-tip = { $sandbox }: login tersendiri, disimpan sampai Anda menghapus sandbox ini
 shell-percent = { $value }%
 shell-address-zoom-tip = Perbesaran: { $zoom }%
@@ -311,12 +305,10 @@ shell-menu-to-sidebar = Pindahkan ke bilah samping
 shell-menu-to-workspace = Pindahkan ke ruang kerja
 shell-menu-new-workspace = Ruang kerja baru…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Di tab pribadi dengan Tor { $number }
         [private] Di tab pribadi { $number }
        *[sandbox] Di sandbox { $number }
     }
 shell-menu-own-sign-ins = login tersendiri
-shell-menu-tor-circuit = Sirkuit Tor baru untuk tab ini
 shell-menu-sandbox = Pindahkan tab ini ke sandbox
 shell-menu-sandbox-new = Sandbox baru
 shell-menu-private = Jadikan tab ini pribadi
@@ -325,7 +317,6 @@ shell-menu-to-normal = Buka di tab biasa
 shell-menu-signs-in = login Anda
 shell-menu-sandbox-beside = Buka salinan dalam sandbox di sebelahnya
 shell-menu-private-beside = Buka tab pribadi di sebelahnya
-shell-menu-tor-beside = Buka tab pribadi dengan Tor di sebelahnya
 shell-menu-in-kept = Di sandbox { $name }
 shell-menu-kept-sign-ins = login disimpan
 shell-menu-kept-rename = Ganti nama sandbox ini…
@@ -356,12 +347,8 @@ shell-menu-close-all = Tutup semua tab
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Buka { $name }
-shell-menu-download-choose-files = Pilih berkas
 shell-menu-download-cancel = Batalkan
-shell-menu-download-pause = Jeda
-shell-menu-download-resume = Lanjutkan
 shell-menu-download-show = Tampilkan di folder
-shell-menu-download-stop-seeding = Hentikan seeding
 shell-menu-download-remove = Hapus dari daftar
 shell-menu-download-retry = Coba lagi
 shell-menu-download-discard = Hapus
@@ -385,9 +372,6 @@ shell-menu-extension-unpin-toolbar = Lepas sematan dari bilah alat
 shell-menu-extension-pin-address = Sematkan di dalam bilah alamat
 shell-menu-extension-unpin-address = Lepas sematan dari bilah alamat
 
-shell-menu-save-in = Simpan di
-shell-menu-all-files = Semua berkas
-shell-menu-files-chosen = { $chosen } dari { $total }
 shell-menu-nothing-to-choose = Tidak ada yang bisa dipilih.
 shell-menu-strength-very-weak = Sangat lemah
 shell-menu-strength-weak = Lemah

@@ -40,8 +40,8 @@ export const part = {
     };
     const groups = this.groups.filter((group) => group.layout.tabs().some(kept));
     // (Workspaces and tab groups only as the entries kept have them: not the
-    // name of one holding only private or Tor tabs, which aren't kept. The
-    // first workspace always.)
+    // name of one holding only private tabs, which aren't kept. The first
+    // workspace always.)
     const usedWorkspaces = new Set(groups.map((group) => group.workspace));
     const usedTabGroups = new Set(groups.map((group) => group.tabGroup).filter(Boolean));
     const workspaces = this.workspaces.filter(({ id }, i) => i === 0 || usedWorkspaces.has(id));

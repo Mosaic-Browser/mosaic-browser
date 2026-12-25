@@ -87,9 +87,9 @@ export class MosaicShieldsParent extends JSWindowActorParent {
       // (Its site's kept already in it: only whether the lists' generic
       // styles go in, and whether what's kept is its own after all.)
       if (message.data?.kept) return { up: true, ...shields.baseFor(site, { userContextId, page }) };
-      // (Not kept for a private window's page, nor a sandbox's (private and
-      // Tor tabs are sandboxes): what's kept is shared with every page's
-      // process, so it would show a site was visited there.)
+      // (Not kept for a private window's page, nor a sandbox's (private tabs
+      // are sandboxes): what's kept is shared with every page's process, so
+      // it would show a site was visited there.)
       const keep = !this.browsingContext.usePrivateBrowsing && !userContextId;
       return { up: true, ...shields.cosmetics(site, null, { keep, userContextId, page }) };
     }

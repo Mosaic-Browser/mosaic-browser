@@ -66,9 +66,6 @@ const GLYPHS = {
   asleep: '<path d="M12.5 9.6A5 5 0 1 1 6.4 3.5a4 4 0 0 0 6.1 6.1z"/>',
   sandbox: '<path d="M8 2 13.5 5v6L8 14l-5.5-3V5z"/><path d="M2.5 5 8 8l5.5-3M8 8v6"/>',
   cancel: '<circle cx="8" cy="8" r="5.75"/><path d="M6 6l4 4M10 6l-4 4"/>',
-  pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
-  resume: '<path d="M5 3.25v9.5L12.5 8z"/>',
-  stop: '<rect x="4" y="4" width="8" height="8" rx="1.5"/>',
   pin: '<path d="M5.5 2h5l-.6 4.2L12 8.5H4l2.1-2.3z"/><path d="M8 8.5V14"/>',
   media: MediaRows.GLYPHS.note,
 };
@@ -498,7 +495,7 @@ function renderHeader() {
     // its title, which it sets itself; and on one without a secure
     // connection, said so.)
     const where = nav?.where;
-    const insecure = Boolean(nav?.security) && nav.security !== 'secure' && nav.security !== 'onion';
+    const insecure = Boolean(nav?.security) && nav.security !== 'secure';
     const elsewhere = Boolean(where?.elsewhere && where.host);
     titleEl.textContent = elsewhere ? where.host : nav?.title || site.title;
     if (!elsewhere) titleEl.dir = 'auto'; // (its page's name runs its own way, so one too long keeps its beginning)
@@ -1289,9 +1286,9 @@ function mountHistory(into) {
 
 /**
  * The downloads panel made in `into`: each download with how it's doing and
- * what can be done with it (cancelled, shown in its folder, removed; a torrent
- * paused or resumed; a dangerous one kept or discarded). A click opens one
- * that's done, or tries again one that failed.
+ * what can be done with it (cancelled, shown in its folder, removed; a
+ * dangerous one kept or discarded). A click opens one that's done, or tries
+ * again one that failed.
  *
  * @param {HTMLElement} into the panel's body
  * @returns {{ fill: () => Promise<void> }} `fill()`: the downloads asked for
@@ -1332,20 +1329,7 @@ function mountDownloads(into) {
     for (const d of items) {
       /** @type {RowAct[]} */
       const acts = [];
-      // (A torrent: paused and resumed, its seeding stopped.)
-      if (d.torrent && d.state === 'progressing')
-        acts.push({ glyph: 'pause', tip: t('sidebar-download-pause'), run: () => sidebar.download('pause', d.id) });
-      if (d.torrent?.phase === 'choosing')
-        acts.push({ glyph: 'file', tip: t('sidebar-download-choose'), run: () => sidebar.download('choose', d.id) });
-      else if (d.torrent && d.state === 'paused')
-        acts.push({ glyph: 'resume', tip: t('sidebar-download-resume'), run: () => sidebar.download('resume', d.id) });
-      if (d.torrent?.phase === 'seeding')
-        acts.push({
-          glyph: 'stop',
-          tip: t('sidebar-download-stop-seeding'),
-          run: () => sidebar.download('stop-seeding', d.id),
-        });
-      if (d.state === 'progressing' || (d.torrent && d.state === 'paused'))
+      if (d.state === 'progressing')
         acts.push({ glyph: 'cancel', tip: t('sidebar-download-cancel'), run: () => sidebar.download('cancel', d.id) });
       if (d.state === 'completed')
         acts.push({ glyph: 'folder', tip: t('sidebar-download-show'), run: () => sidebar.download('show', d.id) });
@@ -1401,14 +1385,12 @@ function mountDownloads(into) {
 
 /**
  * The line under download `d`'s name: how far it's got, its size and where it
- * came from once it's done, or how it ended; a torrent's own line; a dangerous
- * one's warning.
+ * came from once it's done, or how it ended; a dangerous one's warning.
  *
  * @param {ListedDownload} d a download, as the window lists it
  * @returns {string|HTMLElement}
  */
 function detailOf(d) {
-  if (d.torrent) return DownloadText.torrent(d);
   if (d.dangerous)
     return t(
       /** @type {Record<string, string>} */ ({
@@ -1618,7 +1600,7 @@ function mountTabs(into) {
     if (tab.asleep) marks.innerHTML += SVG(GLYPHS.asleep);
     if (tab.sandbox) {
       // (As on its tab: a private one's mask in red, a sandbox's box in yellow.)
-      const mark = SandboxMarks.icon(tab.sandbox.tor ? 'tor' : tab.sandbox.private ? 'private' : 'sandbox');
+      const mark = SandboxMarks.icon(tab.sandbox.private ? 'private' : 'sandbox');
       mark.style.color = tab.sandbox.color;
       marks.append(mark);
     }

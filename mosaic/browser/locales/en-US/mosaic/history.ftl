@@ -91,7 +91,7 @@ history-session-new-tab = New tab
 # The name of one saved without a name.
 history-session-unnamed = Saved window
 history-save-nothing-title = Nothing to save here
-history-save-nothing-private = Private tabs, and those with Tor, aren’t saved in a session.
+history-save-nothing-private = Private tabs aren’t saved in a session.
 history-save-nothing-text = There are no pages open in this window.
 # $count: how many saved sessions there can be.
 history-save-full = You have { $count } saved sessions, as many as there’s room for. Delete one on the history page to save this window.

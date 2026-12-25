@@ -187,7 +187,7 @@ export const part = {
       // (Not blocked by its own name, nor let through on purpose: by the
       // name its host really has, if that's another site's.)
       if (excepted) return passed;
-      const host = this.uncloaking(details, context, pageUrl);
+      const host = this.uncloaking(details, pageUrl);
       if (!host) return passed;
       const scope = this.cnameScope(details, context, pageUrl);
       const key = `${scope.key} ${host}`;

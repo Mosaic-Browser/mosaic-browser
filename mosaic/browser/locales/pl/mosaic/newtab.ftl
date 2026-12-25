@@ -14,27 +14,6 @@ newtab-private-title = Karta prywatna
 newtab-private-history = Strony odwiedzane tutaj nie są zapisywane w historii, a to, co wpisujesz w formularzach, nie jest zapamiętywane.
 newtab-private-apart = Logowania, ciasteczka i dane przechowywane przez witryny są oddzielone od pozostałych kart i usuwane po zamknięciu ostatniej karty, która z nich korzysta.
 newtab-private-seen = Twój dostawca internetu, pracodawca lub szkoła oraz odwiedzane witryny nadal mogą widzieć, co robisz. Pobrane pliki i dodane zakładki zostają zachowane.
-newtab-private-use-tor = Użyj sieci Tor w tej karcie
-
-newtab-tor-title = Karta prywatna z Torem
-newtab-tor-address = Odwiedzane witryny widzą adres z sieci Tor, a nie twój; twój dostawca internetu widzi, że używasz sieci Tor, ale nie widzi, które witryny odwiedzasz.
-newtab-tor-private = Jak w każdej karcie prywatnej nic nie jest zapisywane w historii, a logowania są oddzielone od pozostałych kart i usuwane po jej zamknięciu.
-newtab-tor-wait = Strony czekają, aż nawiąże się połączenie z siecią Tor, a pasek adresu nie prosi tutaj wyszukiwarki o podpowiedzi.
-newtab-tor-not-tor-browser = To nie jest Tor Browser: witryny nadal mogą odróżnić tę przeglądarkę od innych. Jeśli potrzebujesz najsilniejszej anonimowości, użyj Tor Browser.
-
-newtab-tor-ready = Połączono przez sieć Tor
-newtab-tor-failed = Nie udało się połączyć z siecią Tor
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Sprawdź, czy masz połączenie z internetem, i spróbuj ponownie. Niektóre sieci blokują Tora.
-newtab-tor-off = Tor nie działa
-newtab-tor-connecting = Łączenie z siecią Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Łączenie z siecią Tor…
-newtab-tor-phase-directory = Pobieranie listy przekaźników sieci Tor…
-newtab-tor-phase-circuit = Budowanie ścieżki przez sieć Tor…
-newtab-tor-retry = Spróbuj ponownie
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Szczegóły
 
 newtab-shortcut-edit = Edytuj: { $name }
 newtab-shortcut-remove = Usuń: { $name }
@@ -82,13 +61,6 @@ newtab-split-private =
         [many] { $count } prywatnych
        *[other] { $count } prywatnej
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } z Torem
-        [few] { $count } z Torem
-        [many] { $count } z Torem
-       *[other] { $count } z Torem
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, strony w piaskownicy otwierają się bez zalogowania
 newtab-split-sandboxed-tip = Strony w piaskownicy otwierają się w nowych piaskownicach, bez zalogowania
@@ -101,7 +73,6 @@ newtab-split-pinned = Pasek przypięty
 newtab-split-add-page = Dodaj stronę
 newtab-split-remove-page = Usuń stronę
 newtab-split-page-sandboxed = { $sandbox }: otwiera się bez zalogowania
-newtab-split-page-sandboxed-tor = { $sandbox }: otwiera się bez zalogowania, przez sieć Tor
 newtab-dialog-delete = Usuń
 
 newtab-split-name-two = { $first } + { $second }

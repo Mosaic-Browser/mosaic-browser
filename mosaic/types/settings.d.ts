@@ -181,12 +181,6 @@ interface SettingsState {
     folder: string;
     chosen: boolean;
     ask: boolean;
-    torrentDownloadOnly: boolean;
-    /** "even", "done" or "always". */
-    torrentSeeding: string;
-    /** KB a second, as text; "0": no limit. */
-    torrentDown: string;
-    torrentUp: string;
   };
   newtab: {
     frosted: boolean;

@@ -7,8 +7,8 @@
  * (through l10n.js's t, loaded before this).
  */
 /**
- * A download's sizes, speeds and times as they're written, the line under a
- * torrent, and one with a site in it.
+ * A download's sizes and times as they're written, and a line with a site in
+ * it.
  */
 const DownloadText = {
   /**
@@ -58,51 +58,6 @@ const DownloadText = {
   },
 
   /**
-   * The line under a torrent (Torrents.sys.mjs: `d.torrent`), as it's
-   * going: finding its peers, how far it's got and from how many, paused,
-   * seeding (and how much it's given), or why it failed.
-   *
-   * @param {ListedDownload} d a download as the lists have it: its `torrent` ({ phase,
-   *   peers, webseeds, upSpeed, uploaded, problem }), `received`, `total`,
-   *   `speed` and `state`
-   * @returns {string}
-   */
-  torrent(d) {
-    const torrent = d.torrent;
-    const seeds = torrent.webseeds ? ` + ${t('downloads-web-seeds', { count: torrent.webseeds })}` : '';
-    const peers = `${t('downloads-torrent-peers', { count: torrent.peers })}${seeds}`;
-    const got = d.total > 0 ? DownloadText.progress(d.received, d.total) : DownloadText.size(d.received);
-    switch (torrent.phase) {
-      case 'finding':
-        return t('downloads-torrent-finding');
-      case 'checking':
-        return t('downloads-torrent-checking', { got });
-      case 'downloading': {
-        const left = d.speed > 0 && d.total > 0 ? ` · ${DownloadText.timeLeft((d.total - d.received) / d.speed)}` : '';
-        return `${got} · ↓ ${DownloadText.speed(d.speed)} · ↑ ${DownloadText.speed(torrent.upSpeed)}${left} · ${peers}`;
-      }
-      case 'choosing':
-        return t('downloads-torrent-choosing');
-      case 'paused':
-        return t('downloads-torrent-paused', { got });
-      case 'seeding': {
-        const uploaded = DownloadText.size(torrent.uploaded);
-        const seeding =
-          torrent.upSpeed > 0
-            ? t('downloads-torrent-seeding-at', { uploaded, speed: DownloadText.speed(torrent.upSpeed) })
-            : t('downloads-torrent-seeding', { uploaded });
-        return `${seeding} · ${peers}`;
-      }
-      case 'failed':
-        return torrent.problem ? t('downloads-failed-why', { problem: torrent.problem }) : t('downloads-failed');
-      default:
-        return d.state === 'gone'
-          ? t('downloads-torrent-gone')
-          : t('downloads-torrent-done', { size: DownloadText.size(d.total) });
-    }
-  },
-
-  /**
    * The site a download's from, to put among our words, in a .with-name
    * (theme.css): it runs left to right whatever the interface does, so one
    * too long keeps its beginning.
@@ -136,16 +91,6 @@ const DownloadText = {
       el.append(each);
     }
     return el;
-  },
-
-  /**
-   * 2.1 MB/s, 0 B/s.
-   *
-   * @param {number} bytesPerSecond
-   * @returns {string}
-   */
-  speed(bytesPerSecond) {
-    return t('downloads-speed', { size: DownloadText.size(bytesPerSecond) });
   },
 
   /**

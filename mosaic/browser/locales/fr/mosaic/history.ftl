@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Nouvel onglet
 history-session-unnamed = Fenêtre enregistrée
 history-save-nothing-title = Rien à enregistrer ici
-history-save-nothing-private = Les onglets privés, et ceux avec Tor, ne sont pas enregistrés dans une session.
+history-save-nothing-private = Les onglets privés ne sont pas enregistrés dans une session.
 history-save-nothing-text = Aucune page n’est ouverte dans cette fenêtre.
 # $count: how many saved sessions there can be.
 history-save-full = Vous avez { $count } sessions enregistrées, le maximum possible. Supprimez-en une dans la page Historique pour enregistrer cette fenêtre.

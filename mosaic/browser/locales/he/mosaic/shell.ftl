@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = סגירה
 shell-window-private = חלון פרטי
 shell-window-private-tip = חלון פרטי: הלשוניות החדשות בו חולקות ארגז חול פרטי אחד, שנמחק כשהן נסגרות
-shell-window-tor = חלון פרטי עם Tor
-shell-window-tor-tip = חלון פרטי עם Tor: הלשוניות החדשות בו חולקות ארגז חול פרטי אחד שעובר דרך Tor, ונמחק כשהן נסגרות
 shell-window-sandbox = חלון ארגז חול
 shell-window-sandbox-tip = חלון ארגז חול: כל לשונית חדשה מקבלת ארגז חול משלה
 shell-workspace-label = סביבת עבודה: { $name }, אחת מתוך { $count }
@@ -111,7 +109,6 @@ shell-tab-close-tab = סגירת לשונית
 shell-tab-close-split = סגירת התצוגה המפוצלת וכל הלשוניות שבה
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] פרטי { $number }
        *[sandbox] ארגז חול { $number }
     }
@@ -123,7 +120,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] פרטי { $number }
        *[sandbox] ארגז חול { $number }
     }
@@ -160,7 +156,6 @@ shell-address-not-secure = לא מאובטח
 shell-address-dangerous = מסוכן
 shell-address-site-info = הצגת פרטי האתר
 shell-address-site-secure = החיבור מאובטח: הצגת פרטי האתר
-shell-address-site-onion = אתר onion, דרך Tor: הצגת פרטי האתר
 shell-address-site-not-secure = לא מאובטח: הצגת פרטי האתר
 shell-address-site-dangerous = מסוכן: הצגת פרטי האתר
 shell-address-popups =
@@ -171,7 +166,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } חלונות קופצים נחסמו
     }
 shell-address-sandbox-tip = { $sandbox }: התחברויות נפרדות, ושום דבר לא נשמר כשהלשונית האחרונה שלו נסגרת
-shell-address-sandbox-tor-tip = { $sandbox }: דרך Tor, עם התחברויות נפרדות, ושום דבר לא נשמר כשהלשונית האחרונה שלו נסגרת
 shell-address-kept-tip = { $sandbox }: התחברויות נפרדות, שנשמרות עד למחיקת ארגז חול זה
 shell-percent = { $value }%
 shell-address-zoom-tip = תקריב: { $zoom }%
@@ -366,12 +360,10 @@ shell-menu-to-sidebar = העברה לסרגל הצד
 shell-menu-to-workspace = העברה לסביבת עבודה
 shell-menu-new-workspace = סביבת עבודה חדשה…
 shell-menu-in-sandbox = { $kind ->
-        [tor] בלשונית פרטית עם Tor { $number }
         [private] בלשונית פרטית { $number }
        *[sandbox] בארגז חול { $number }
     }
 shell-menu-own-sign-ins = התחברויות נפרדות
-shell-menu-tor-circuit = מעגל Tor חדש ללשונית זו
 shell-menu-sandbox = העברת לשונית זו לארגז חול
 shell-menu-sandbox-new = ארגז חול חדש
 shell-menu-private = הפיכת לשונית זו לפרטית
@@ -380,7 +372,6 @@ shell-menu-to-normal = פתיחה בלשונית רגילה
 shell-menu-signs-in = ההתחברויות שלך
 shell-menu-sandbox-beside = פתיחת עותק בארגז חול לצדה
 shell-menu-private-beside = פתיחת לשונית פרטית לצדה
-shell-menu-tor-beside = פתיחת לשונית פרטית עם Tor לצדה
 shell-menu-in-kept = בארגז החול { $name }
 shell-menu-kept-sign-ins = ההתחברויות נשמרות
 shell-menu-kept-rename = שינוי השם של ארגז חול זה…
@@ -411,12 +402,8 @@ shell-menu-close-all = סגירת כל הלשוניות
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = פתיחת { $name }
-shell-menu-download-choose-files = בחירת קבצים
 shell-menu-download-cancel = ביטול
-shell-menu-download-pause = השהיה
-shell-menu-download-resume = המשך
 shell-menu-download-show = הצגה בתיקייה
-shell-menu-download-stop-seeding = הפסקת השיתוף
 shell-menu-download-remove = הסרה מהרשימה
 shell-menu-download-retry = ניסיון חוזר
 shell-menu-download-discard = מחיקה
@@ -440,9 +427,6 @@ shell-menu-extension-unpin-toolbar = ביטול ההצמדה לסרגל הכלי
 shell-menu-extension-pin-address = הצמדה בתוך שורת הכתובת
 shell-menu-extension-unpin-address = ביטול ההצמדה לשורת הכתובת
 
-shell-menu-save-in = שמירה בתיקייה
-shell-menu-all-files = כל הקבצים
-shell-menu-files-chosen = { $chosen } מתוך { $total }
 shell-menu-nothing-to-choose = אין מה לבחור.
 shell-menu-strength-very-weak = חלשה מאוד
 shell-menu-strength-weak = חלשה

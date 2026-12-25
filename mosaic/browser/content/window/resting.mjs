@@ -360,8 +360,8 @@ export const part = {
   /**
    * A hibernating tab's process's memory goes out of RAM, unless the process
    * also has a page that's showing (tabs from one site share a process).
-   * (Not a private or Tor tab's: frozen only, its memory not sent to Windows'
-   * page file on disk.)
+   * (Not a private tab's: frozen only, its memory not sent to Windows' page
+   * file on disk.)
    *
    * @param {MosaicTab} tab
    * @returns {boolean} whether it went

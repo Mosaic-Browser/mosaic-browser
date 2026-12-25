@@ -1,13 +1,12 @@
 # Building Mosaic Browser
 
-Mosaic Browser is a web browser built for heavy multitasking, and for
-security:
-a tab strip whose entries are single tabs or splits of several panes, each
-pane with its own tabs, tabs that rest when they're out of sight, and a
-command palette over everything; sandboxes and private tabs (with Tor too),
-passwords and cards in an encrypted vault, and shields on every site. It's
-Firefox, at a fixed release, with Mosaic Browser's interface and everything
-behind it in place of Firefox's own.
+Mosaic Browser is a web browser built for heavy multitasking, and for security:
+a tab strip whose entries are single tabs or splits of several panes, each pane
+with its own tabs, tabs that rest when they're out of sight, and a command
+palette over everything; sandboxes and private tabs, passwords and cards in an
+encrypted vault, and shields on every site. It's Firefox, at a fixed release,
+with Mosaic Browser's interface and everything behind it in place of Firefox's
+own.
 
 This repository is the whole project. Our code is in [`mosaic/`](mosaic)
 ([its README](mosaic/README.md) says how it works inside); around it are the
@@ -42,8 +41,6 @@ reference.
 - [Signing keys](#signing-keys)
 - [Releasing](#releasing)
 - [The installer](#the-installer)
-- [Tor](#tor)
-- [Transmission (torrents)](#transmission-torrents)
 - [Google Safe Browsing](#google-safe-browsing)
 - [Where things are in our code](#where-things-are-in-our-code)
 - [When something's wrong](#when-somethings-wrong)
@@ -175,7 +172,7 @@ branch holds the built site.
 | `src/obj-artifact/`, `src/obj-dev/` | Builds. The program is `dist/bin/mosaic.exe` in each (beside Mozilla's `firefox.exe`, in the artifact build); packages land in `dist/`. | no |
 | `profile-*/` | Profiles to try a build in (`profile-dev/` is the everyday one). Never Firefox's own. | no |
 | `node_modules/` | What `npm install` fetched. | no |
-| `vendor/downloads/` | What builds take in, fetched once and checked: Tor, Transmission, Firefox's language packs. | no |
+| `vendor/downloads/` | What builds take in, fetched once and checked: Firefox's language packs. | no |
 | `logs/` | Build logs, when kept. | no |
 | `artifacts/` | Test and build output saved by hand (`... > artifacts/<name>.log`). | no |
 
@@ -272,7 +269,7 @@ itself started again.
 ### 2. Git and Git Bash
 
 [Git for Windows](https://git-scm.com/download/win), which brings Git Bash,
-and with it `gpg` and `openssl` (both used below). With winget:
+and with it `openssl` (used below). With winget:
 
 ```powershell
 winget install --id Git.Git
@@ -368,14 +365,9 @@ Test-Path "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 ```
 
 `npm run build` and `npm run package` also use Windows' own `tar.exe` and
-`msiexec.exe`, and `powershell.exe` (for `scripts/icons.ps1`). No Visual Studio, no .NET SDK.
+`powershell.exe` (for `scripts/icons.ps1`). No Visual Studio, no .NET SDK.
 
-### 7. gpg, for checking Tor's signature
-
-Only for moving to a new Tor ([Moving to a new Tor](#moving-to-a-new-tor)).
-Git Bash has `gpg`; [Gpg4win](https://gpg4win.org) works too.
-
-### 8. Cloudflare's wrangler, for the Safe Browsing proxy
+### 7. Cloudflare's wrangler, for the Safe Browsing proxy
 
 Only for whoever deploys the proxy ([Google Safe Browsing](#google-safe-browsing)).
 Nothing to install: `npx wrangler` (in PowerShell, `npx.cmd wrangler`)
@@ -447,10 +439,10 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
 
    The first time, mach fetches its Python packages and tools into
    `%USERPROFILE%\.mozbuild` and Mozilla's compiled Firefox for this release
-   (about 150 MB); the build fetches Tor, Transmission and Firefox's 25
-   language packs into `vendor/downloads/`, each checked against the SHA-256
-   pinned in `scripts/build.js`. After that, a build takes a minute or two.
-   It ends with `Built artifact in <n> min`.
+   (about 150 MB); the build fetches Firefox's 25 language packs into
+   `vendor/downloads/`, each checked against the SHA-256 pinned in
+   `scripts/build.js`. After that, a build takes a minute or two. It ends with
+   `Built artifact in <n> min`.
 
 7. Start it:
 
@@ -618,10 +610,10 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 |---|---|
 | `npm install` | The scripts' packages, into `node_modules/`: esbuild, rcedit, `@fluent/syntax`, Prettier, ESLint, TypeScript (for its checker alone: [Types](#types)), the ad-blocking engine and tldts, CodeMirror, and `@lezer/javascript` (CodeMirror's own JavaScript parser, which `npm run check` reads our code with). |
 | `npm run sync` | Firefox at the release in `package.json`, in `src/`: cloned, or moved to that release if it's at another (`git fetch --depth 1 origin tag <tag>`, then `git checkout --force`). Then our code: `src/mosaic` made a link to `mosaic/` if it isn't one. Then our patches. Run again after changing the release. |
-| `npm run patches` | Our patches (`mosaic/patches/*.patch`: six: four the installer's, one the launcher of programs we start, one picture-in-picture's) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
+| `npm run patches` | Our patches (`mosaic/patches/*.patch`: five: four the installer's, one picture-in-picture's) put on Firefox, each unless it's on already ([Changing Firefox itself](#changing-firefox-itself)). |
 | `npm run bootstrap` | mach's own setup, without questions: clang, Rust, the Windows SDK and the rest, into `%USERPROFILE%\.mozbuild`. Only needed for a `dev` build, or when mach asks for it. |
 | `npm run configure -- <name>` | The build folder for `<name>` set up (`mach configure`), nothing built. Leave out `<name>` for the artifact build. |
-| `npm run build` | The artifact build (`src/obj-artifact`), then Tor, Transmission and the language packs into it, and `mosaic.exe`. |
+| `npm run build` | The artifact build (`src/obj-artifact`), then the language packs into it, and `mosaic.exe`. |
 | `npm run build -- artifact faster` | Only what's ours again (`mach build faster`), into the artifact build: seconds. |
 | `npm run build -- dev` | Everything compiled here (`src/obj-dev`): hours the first time. |
 | `npm run clobber -- <name>` | The build folder for `<name>` emptied (`mach clobber`), for when a build stops asking for it. Leave out `<name>` for the artifact build. Profiles aren't touched. |
@@ -739,9 +731,9 @@ until it has. For a new one, or what was done for those that have:
     `FirefoxDownload` (`DownloadsList.sys.mjs`). And a name of ours isn't
     one a page has already (`MosaicMediaSession`, not `MediaSession`): the
     two would be taken as one.
-11. What a module keeps on itself is among its fields from the start, as
-    `null` if there's nothing yet (`Confine.changing`, `Sandboxes.saves`):
-    one only added as it runs isn't there, to the checker.
+11. What a module keeps on itself is among its fields from the start, as `null`
+    if there's nothing yet (`Sandboxes.saves`): one only added as it runs isn't
+    there, to the checker.
 12. What one of Firefox's hands a function of ours put in its place
     (`Extensions.sys.mjs`: guard) is anything, said at each parameter. And
     the formatter moves a cast that begins something in parentheses to the
@@ -767,47 +759,44 @@ and a new one starts with it. What's different for a view's script:
   in (`ExtensionButtons.setup({ api: window.shell, ... })` in the window,
   `window.pane` in a pane's bar), says it's a `ViewBridge`: the view's own
   bridge, by a name every view has. What it uses of it has to be in both.
-- **What it's sent is said once.** What the window sends a view has a name
-  in `mosaic/types/window.d.ts` (`PreviewCard`, `Suggestion`, `PaletteItem`,
-  `PromptModel`, `SnapChoice`, `ExtensionDetails`, `TorrentDetails`): the
-  window's code or the module says it returns that, and the bridge that its
-  callback is given it or its question answered with it. A field one side
-  renames is noticed on the other. Everything the settings page shows is
-  `SettingsState` (`mosaic/types/settings.d.ts`), by section: a setting
-  added to `Settings.sys.mjs`'s `state` is added there, and only then can
-  the page read it. The Passwords page's are in
-  `mosaic/types/passwords.d.ts` (`VaultState`, `ListedLogin`,
-  `ListedAutofill`), the new tab page's `HomePageData`. What a menu
-  shows is `MenuModel` (`mosaic/types/menus.d.ts`): a tab's menu
+- **What it's sent is said once.** What the window sends a view has a name in
+  `mosaic/types/window.d.ts` (`PreviewCard`, `Suggestion`, `PaletteItem`,
+  `PromptModel`, `SnapChoice`, `ExtensionDetails`): the window's code or the
+  module says it returns that, and the bridge that its callback is given it or
+  its question answered with it. A field one side renames is noticed on the
+  other. Everything the settings page shows is `SettingsState`
+  (`mosaic/types/settings.d.ts`), by section: a setting added to
+  `Settings.sys.mjs`'s `state` is added there, and only then can the page read
+  it. The Passwords page's are in `mosaic/types/passwords.d.ts` (`VaultState`,
+  `ListedLogin`, `ListedAutofill`), the new tab page's `HomePageData`. What a
+  menu shows is `MenuModel` (`mosaic/types/menus.d.ts`): a tab's menu
   (`TabMenuModel`), a question (`DialogModel`), or a list of entries
-  (`MenuEntry[]`: items, dividers, and the rows of a download, an
-  extension, a profile or a tab with sound, told apart by their `kind`).
-  `openMenu` takes only that, so a list of entries put together before
-  it's sent says what it is (`/** @type {MenuEntry[]} */ const items =
-  [...]`): with nothing said, the checker takes its `"-"` and its rows'
-  `kind` for any text, and the list isn't one. Entries made one for each
-  of something say so as well (`things.map(/** @returns {MenuEntry} */
-  (thing) => ({ ... }))`), or a field misspelled in one isn't noticed. A
-  download as it's listed, in the menu and on its page, is
+  (`MenuEntry[]`: items, dividers, and the rows of a download, an extension, a
+  profile or a tab with sound, told apart by their `kind`). `openMenu` takes
+  only that, so a list of entries put together before it's sent says what it is
+  (`/** @type {MenuEntry[]} */ const items = [...]`): with nothing said, the
+  checker takes its `"-"` and its rows' `kind` for any text, and the list isn't
+  one. Entries made one for each of something say so as well (`things.map(/**
+  @returns {MenuEntry} */ (thing) => ({ ... }))`), or a field misspelled in one
+  isn't noticed. A download as it's listed, in the menu and on its page, is
   `ListedDownload`, field by field. The sidebar's are in
-  `mosaic/types/sidebar.d.ts`: its state (`SidebarViewState`), and what
-  its panels list (`ListedWindow` and its tabs, `ListedVisit`,
-  `GamingPanel`). What an address bar shows for its tab is `NavState`
-  (with the engine, `EngineInfo`, and where the screenshot button is, all
-  it reads of its page's state: `AddressBarState`), and what's typed is
-  completed with an `AddressCompletion`. A tab's drag is told to a row
-  of tabs as the window keeps it: what's dragged (`DragPayload`), what
-  kind of thing that is (`DragInfo`) and what its copy shows
-  (`DrawnTab`); the row answers where it goes with a `DropAnswer`.
-  Everything the window's own view shows is `WindowViewState`, and a
-  pane's bar `PaneViewState` (`mosaic/types/shell-state.d.ts`): what
-  `sendState` sends is checked against them where it's sent, so a field
-  added to the state is added there, and only then can `shell.js` or
-  `pane.js` read it. Their parts have names too: a tab as a row shows it
-  (`ShownTab`), the strip's entry for a tab or a split (`StripEntry`), a
-  tab group's label (`ShownTabGroup`), a split's panes and dividers as
-  they're outlined (`FramedPane`, `ShownDivider`, `MovingPane`) and a
-  step of the pages' slide (`SlideStep`). What a page keeps for itself as
+  `mosaic/types/sidebar.d.ts`: its state (`SidebarViewState`), and what its
+  panels list (`ListedWindow` and its tabs, `ListedVisit`, `GamingPanel`). What
+  an address bar shows for its tab is `NavState` (with the engine,
+  `EngineInfo`, and where the screenshot button is, all it reads of its page's
+  state: `AddressBarState`), and what's typed is completed with an
+  `AddressCompletion`. A tab's drag is told to a row of tabs as the window
+  keeps it: what's dragged (`DragPayload`), what kind of thing that is
+  (`DragInfo`) and what its copy shows (`DrawnTab`); the row answers where it
+  goes with a `DropAnswer`. Everything the window's own view shows is
+  `WindowViewState`, and a pane's bar `PaneViewState`
+  (`mosaic/types/shell-state.d.ts`): what `sendState` sends is checked against
+  them where it's sent, so a field added to the state is added there, and only
+  then can `shell.js` or `pane.js` read it. Their parts have names too: a tab
+  as a row shows it (`ShownTab`), the strip's entry for a tab or a split
+  (`StripEntry`), a tab group's label (`ShownTabGroup`), a split's panes and
+  dividers as they're outlined (`FramedPane`, `ShownDivider`, `MovingPane`) and
+  a step of the pages' slide (`SlideStep`). What a page keeps for itself as
   it's used (a draft being typed) is a `@typedef` in its own script.
 - **An element looked up by its id is what the view's HTML says it is.**
   `scripts/types.js` reads each view's HTML, so
@@ -838,7 +827,7 @@ and a new one starts with it. What's different for a view's script:
 | `mosaic/types/sidebar.d.ts` | What the sidebar's view is sent: its state (`SidebarViewState`: how it's set, its panels, each pinned site as its icon shows it, the site's page showing), and what its own panels list: every window's tabs (`ListedWindow`, `ListedEntry`, `ListedPane`, `ListedTab`), a page visited (`ListedVisit`) and what gaming mode's doing (`GamingPanel`). |
 | `mosaic/types/shields.d.ts` | `MosaicShields`: the shields' own fields and methods (`ShieldsImpl`) and those in their parts (`modules/shields/`), added to their own as they're loaded; a list of the catalogue's and what's noted of one, a request as Firefox's webRequest tells of it, and Ghostery's engine (anything: it's vendored without types). |
 | `mosaic/types/settings.d.ts` | `SettingsState`: everything the settings page shows, by section, as `Settings.sys.mjs` reads it and the page's scripts draw it; and its parts' shapes (the sidebar's settings, ad blocking's and tracking protection's state, a panel as it's listed, a release in the changelog). |
-| `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; what a new tab page is sent (`HomePageData`) and how Tor's getting on; profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
+| `mosaic/types/window.d.ts` | What the window's code works with: a tab (`MosaicTab`), an entry of the strip (`MosaicGroup`), Firefox's tabs and window as far as our code goes into them; panes in motion; a drag, and where it can land; the sidebar, its sites, and bookmarks; suggestions, matches found and saved sessions; what a new tab page is sent (`HomePageData`); profiles, a page's dialogs and a link's peek; a site's question and the prompt that asks it; an extension, its button and its details; one of our dialogs as it's drawn, and the menus that keep a sign-in's question; what's kept of a window with its session; and what the Shell's parts keep on it. |
 | `mosaic/types/views/views.d.ts` | What every view's scripts have: `t` and `tNodes` (`ui/l10n.js`), the bridge they're given (`window.__bridge`: `contextBridge`, `ipcRenderer`, `process`), what an element with an id is (`ElementById`, filled in for each view as it's checked), the code editor's library where a view loads it (`CodeMirror`: anything, as it's others' code), and the styles they set that the modules don't. Not read with the modules. |
 | `artifacts/types/views/<view>/` | Written by `scripts/types.js` as it runs, for each view: `tsconfig.json` (the root's settings, with the view's scripts as its files), `bridge.d.ts` (the names its bridge gives it: `shell` as what `shellApi` is; and `ViewBridge`, that bridge by a name every view has) and `elements.d.ts` (each element its HTML gives an id, by its tag). |
 | `artifacts/types/mosaic.d.ts` | Written by `scripts/types.js` as it runs: each of our modules by its address, and `MosaicShell`, a window's Shell (`window/shell.mjs`) with every part's methods, there for `shell.mjs` itself too. |
@@ -862,6 +851,7 @@ what's taken out of a filter list.
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
 | `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |
 | `core.test.js` | The vault's ChaCha20, against its RFC's own example and OpenSSL's; keyboard shortcuts; when tabs rest; the easing. |
+| `old-torrents.test.js` | What 1.1.3 kept of torrents (`core/old-torrents.sys.mjs`): its bencoded files, damaged ones too, and which torrents hadn't finished. |
 
 `support.js` loads our modules in Node as the browser does: `ours('modules/core/url.sys.mjs')`
 gives what it exports, what it imports with it. Of Firefox it has only the
@@ -895,9 +885,9 @@ don't). Then the build is started again on a new profile, a line starting
 such exit in one run it isn't started again, and the checks left are
 counted not ok, not run.
 
-What the checks load is served by the test itself, on
-http://127.0.0.1:2830 (sign-in, card, update, torrent and other pages:
-`serveSignIn` in `scripts/tests/support/server.js`).
+What the checks load is served by the test itself, on http://127.0.0.1:2830
+(sign-in, card, update and other pages: `serveSignIn` in
+`scripts/tests/support/server.js`).
 
 The internet's sites they use are stood in for too
 (`scripts/tests/support/sites.js`): example.com and example.org, Firefox's
@@ -1181,25 +1171,14 @@ now, are in `scripts/tests/`, a file for each feature):
   button, the corner stays square; set to come out at the window's edge only
   in splits, it does; a hint over its button goes with it, and none comes for
   a button that comes under the pointer at rest
-- Tor: the + button's menu, the strip's and a link's offer private tabs with
-  Tor; one is a private sandbox of its own whose every request goes to Tor
-  (its SOCKS port here, names looked up by Tor), no other tab's; a page asked
-  for waits for Tor; a saved split keeps it a Tor tab; Tor stops with the
-  last of them (Tor isn't asked to connect: the check needs no network)
 - private tabs keep nothing typed in them: a sign-in submitted there, and
   a card paid with, aren't offered for saving
 - private tabs fill nothing in: a sign-in page there gets no saved
   sign-in (a normal tab's is filled), the list under a field finds nothing,
   addresses and cards aren't handed to it, its sign-in fields don't ask to
-  unlock the vault; a private tab with Tor is private too, a plain sandbox
-  isn't
+  unlock the vault; a plain sandbox isn't private
 - private tabs: a page of their own, not the new tab page's clock, shortcuts
-  and splits; a plain one's offers Tor in it, which takes its place as a
-  private tab with Tor, whose page says how Tor's getting on
-- onion sites: typed bare, over http, and shown as onion sites; from a tab
-  without Tor, in a new private tab with Tor (typed, or from the error page a
-  link to one leads to, the tab going back); a new Tor circuit asks Tor by
-  another name
+  and splits; a plain tab's is the new tab page still
 - Back from the error page (a site that isn't there): the page before, as it
   was
 - the accent colour: chosen in settings (ours, Windows' own, or one picked),
@@ -1227,7 +1206,7 @@ now, are in `scripts/tests/`, a file for each feature):
   a time, highlighted; what's changed in it is what's saved
 - the sidebar's panel over a split: the panes' outlines cut where their pages
   are, on either side; one all under it, none
-- a pinned tab in a sandbox (private, with Tor) is as wide as its icon and its
+- a pinned tab in a sandbox (private or not) is as wide as its icon and its
   mark; a plain one, as it was
 - extensions: listed under their button beside the address bar, with Manage
   extensions last; pinned to the toolbar and inside the address bar, with
@@ -1283,25 +1262,22 @@ now, are in `scripts/tests/`, a file for each feature):
   white around its card (Firefox's backdrop for a light frame on a dark
   page, without our stylesheet; with it, see-through), its card as dark as
   it was; on a light page that says nothing, as it was
-- torrents: a `.torrent` file downloaded asks first, even with one file,
-  nothing of it downloaded meanwhile; then it's downloaded as a torrent, among
-  the downloads (its own row gone), from its web seed (the test's server:
-  nothing goes to the BitTorrent network), its file marked as from the
-  internet, then seeding; seeding stopped from its row, the service lets
-  it go and closes, and it's listed as done; removed, its file is kept; a
-  magnet link clicked asks first (nothing added or contacted until then),
-  then is added (finding peers) and the page stays, quitting
-  meanwhile asks first ("Keep downloading" keeps it), and cancelled it's
-  gone; in a private tab it isn't added, and the page says why; a
-  `.torrent` file with several files asks which to download (their sizes,
-  the total ticked, where it goes) and only those ticked come; with
-  "Download only" on, the service is told to upload nothing and seed
-  nothing (in its settings file before it starts, and as the setting
-  changes), a torrent is done as soon as it's all there, never seeding,
-  nothing of it uploaded, and the settings it overrides leave the page; a
-  torrent's details (its pieces, files, speeds) on the downloads page; one done with,
-  deleted, takes only its own files, not the rest of a folder of the
-  user's it went into, and one named to lead elsewhere deletes nothing
+- what a profile has left of Tor and torrents (in the browser up to 1.1.3)
+  is cleared as the browser starts: their folders, settings and preferences;
+  links from other apps set to open with Tor are asked about, not opened
+  signed in; a saved split's Tor tab is an empty private tab, its address
+  neither opened nor asked for its icon; none of it stays in the settings'
+  file or its backup; what isn't theirs stays; so too if the settings' file
+  is only read later
+- torrents that hadn't finished in 1.1.3: their .torrent files, and a list
+  with where each was going to and its magnet link, are put in the downloads
+  folder before theirs is deleted, and it's said once; if they can't be,
+  nothing's deleted
+- the taskbar entries for Tor that 1.1.3 left: no normal window opens as if
+  it were; it's said, and a private tab or window opens if it's asked for
+- a magnet link clicked with no app here that opens them: that it takes a
+  torrent program is said, once; with one, Firefox's question (ours), which
+  in a private tab says what a torrent program gives away
 - the Passwords page: locked, nothing of them in it, and unlocking asks in
   the window (a wrong password told so; a site asking, the question names
   it); unlocked, each sign-in, its password there once opened; deleting one
@@ -1381,14 +1357,6 @@ desktop's for the run, in the workflow. None changes a check:
   minute in (the bookmarks bar's, mostly). Your computer has read its
   fonts many times. The library of Windows' own media controls, which a
   tab's first sound loads, is read with them (7.6 s there, once).
-
-One thing is left as it is, and is worth having. GitHub keeps the folder,
-and so the test's profile, where every program of the computer may read it
-(Users are granted it), which your own folder isn't. The browser keeps the
-programs it confines out of such a profile itself (`keepOut` in
-`modules/Confine.sys.mjs`), so the checks that Tor and the torrents'
-service can't read the profile are run there on a profile that needed it,
-and here on one that didn't.
 
 A check that's not ok there and ok here: download `smoke-test-log` and look
 in `browser.log` near the check for an error of the browser's (`JavaScript
@@ -1503,8 +1471,7 @@ check before)"); files don't build on one another. These are chains:
   vault, and the later passwords, two-factor, cards and vault checks unlock
   and use it.
 - `extensions.js`: the first installs and pins the test extensions the rest
-  use. `torrents.js`: the first's seeding torrent and web seed setting are
-  used after it.
+  use.
 - `site-questions.js`: its first check opens a web page in front, which the
   questions after it are asked from.
 
@@ -1565,7 +1532,7 @@ run never loaded counts in full, as never run.
 **What it can't see:**
 
 - code of ours put into a page as text (what `MosaicPageChild` gives a
-  page for fingerprinting, Tor and the tab's volume): not counted at all,
+  page for fingerprinting and the tab's volume): not counted at all,
   run or not;
 - a process with pages that crashed or was killed, and what a page's own
   world ran of ours once the page was gone;
@@ -1738,11 +1705,10 @@ Look for where its id is built before deleting one from that list.
 
 ## Changing Firefox itself
 
-Almost nothing of Firefox's is changed: six patches, four of them the
-installer's (below). Firefox builds our branding
-folder, which brings in the rest of our code, and Firefox starts our code
-itself, from its own startup categories (`mosaic/browser/Mosaic.manifest`),
-as it starts its own parts.
+Almost nothing of Firefox's is changed: five patches, four of them the
+installer's (below). Firefox builds our branding folder, which brings in the
+rest of our code, and Firefox starts our code itself, from its own startup
+categories (`mosaic/browser/Mosaic.manifest`), as it starts its own parts.
 
 `npm run patches` is there for a change that can't be made from outside.
 A patch would go in `mosaic/patches/`, one per Firefox file, named
@@ -1752,7 +1718,7 @@ unless it's on already; one that no longer fits (Firefox changed there)
 stops it, saying which, to be redone by hand. `npm run sync` puts them on
 too.
 
-The six there are:
+The five there are:
 
 - `browser-installer-windows-nsis-installer.nsi.patch`: the installer's
   window has our icon (the branding's `firefox64.ico`, not the setup box),
@@ -1767,31 +1733,10 @@ The six there are:
   apps runs our uninstaller (`uninstall\mosaic-uninstall.exe --uninstall`)
   rather than Firefox's own wizard.
 - `browser-installer-package-manifest.in.patch`: the package (and so the
-  installer) takes Tor, from `dist/bin/tor` (below: Tor), Transmission,
-  from `dist/bin/transmission` (below: Transmission), and our
-  uninstaller, from `dist/bin/uninstall`; and leaves out Mozilla's
+  installer) takes our uninstaller, from `dist/bin/uninstall`, and the
+  language packs, from `dist/bin/distribution`; and leaves out Mozilla's
   `private_browsing.exe`, which starts `firefox.exe` (not installed: ours
   is `mosaic.exe`). Installing over a copy that has it takes it away.
-- `toolkit-modules-subprocess-subprocess_win.worker.js.patch`: Firefox's
-  launcher of programs (Subprocess) takes a token to start one with, and
-  then starts it in a job that lets it start nothing else and reach
-  neither the desktop nor the clipboard, and ends it with the browser.
-  Tor is started so, with a restricted, low-integrity token
-  (`modules/Confine.sys.mjs`): it can't read the user's files or reach
-  the browser, and writes only its own folder (the profile's `tor`).
-  Transmission is started restricted too, at the browser's integrity (it
-  writes where the user downloads): each folder it downloads into is
-  granted its SID once (a permission entry on the folder), and it reaches
-  that and its own folder (the profile's `torrents`), not the profile, the
-  user's other files or the browser's memory. A folder that can't be
-  granted (one the user can't change, a drive without permissions) is
-  refused, saying so; where either can't be confined at all it isn't
-  started, never with all the browser has. A profile isn't always in the
-  user's own folder, which grants only the user: one kept where Users may
-  read (a folder of another drive) is made to deny each program's SID
-  before it starts (`keepOut`), and on a drive that can't (FAT's) neither
-  is started. `mosaic.helpers.confined` false
-  starts both as before.
 - `toolkit-components-pictureinpicture-PictureInPicture.sys.mjs.patch`:
   Firefox's picture-in-picture doesn't set its window's icon in a headless
   browser (`npm test`'s). The call (`setWindowIconNoData`,
@@ -1861,20 +1806,19 @@ can push to it:
   doesn't know our signing keys: those stay out by [Signing keys](#signing-keys)'
   rules.
 - **Dependabot alerts**: a package in a `package-lock.json` with a known
-  vulnerability. It only says so: new versions are the release watcher's to
-  say ([below](#the-release-watcher)), and moving to them is done by hand. It doesn't
-  see what isn't in a lock file: Firefox, Tor, Transmission, and what
-  `scripts/vendor.js` fetches.
+  vulnerability. It only says so: new versions are the release watcher's to say
+  ([below](#the-release-watcher)), and moving to them is done by hand. It
+  doesn't see what isn't in a lock file: Firefox, and what `scripts/vendor.js`
+  fetches.
 - **CodeQL** (its default setup): our JavaScript, C# and workflows read for
   security mistakes, on pull requests, on pushes to `master` and every week.
 - **Private vulnerability reporting**: what `SECURITY.md` points to.
 
 ## Keeping things up to date
 
-Mosaic Browser ships Firefox, Tor, Transmission (with its curl, OpenSSL and
-zlib) and a few libraries. Their security fixes reach users only by a move
-to them here and a release of ours, so each new version is worth taking
-soon.
+Mosaic Browser ships Firefox and a few libraries. Their security fixes reach
+users only by a move to them here and a release of ours, so each new version
+is worth taking soon.
 
 ### The release watcher
 
@@ -1884,16 +1828,13 @@ repository, runs every day at 06:17 UTC and compares:
 | What | Ours, from | Latest, from |
 |---|---|---|
 | Firefox | `package.json`: `config.firefox` | product-details.mozilla.org (`LATEST_FIREFOX_VERSION`) |
-| Tor | `scripts/build.js`: `TOR.version` (its first number, Tor Browser's) | aus1.torproject.org's Windows x86_64 download JSON |
-| Transmission | `scripts/build.js`: `TRANSMISSION.version` | GitHub's latest release of transmission/transmission |
 | @ghostery/adblocker, tldts-experimental, @codemirror/view | `package.json` | the npm registry |
 | hash-wasm, @zxcvbn-ts/core | `scripts/vendor.js`: the version in `PUBLISHED`'s `from` | the npm registry |
 
 For each newer one it opens an issue here, titled `<name> <version> is out
 (we're on <ours>)`, saying what to change. Each is opened once: an issue
 with that title, open or closed, stops it opening another. GitHub tells the
-repository's watchers. Keep `TOR.version` in its form (`'16.0.1 (tor
-0.4.9.16)'`): the workflow reads the first number in it.
+repository's watchers.
 
 To run it now rather than wait, and see what it did:
 
@@ -1946,10 +1887,6 @@ gh issue list
      Firefox's `CLOBBER` file, as 159.0 did): `npm run clobber`, then build
      again.
    - If mach asks for newer tools: `npm run bootstrap`, then build again.
-   - Paths in Firefox's tree that `scripts/build.js` copies licences from
-     (`TOR.gpl`, `TRANSMISSION.licences`) can move in a new release: a
-     build that stops on one of those files not being there means finding
-     where it went.
 5. The full smoke test (`MOZ_HEADLESS=1 npm test`), then try it by hand,
    with the Browser Console open.
 6. Commit here (`package.json`, `scripts/build.js`: "Firefox 159.0.1"), and
@@ -1960,127 +1897,6 @@ moved: a module now under `moz-src:///` rather than `resource://`, a
 property renamed (Firefox 158 has `documentGlobal` where earlier ones had
 `ownerGlobal`). Errors in the Browser Console say where. Fix it in our code,
 not Firefox's.
-
-### Moving to a new Tor
-
-We ship `tor.exe` from the Tor Project's Tor Expert Bundle for Windows
-(x86_64), released with each Tor Browser. In Git Bash, in a new empty
-folder (with `V` the Tor Browser version: `16.0`, say):
-
-1. Download the bundle and its signature from dist.torproject.org:
-
-   ```bash
-   mkdir -p ~/tor-check && cd ~/tor-check
-   V=16.0
-   curl -fLO https://dist.torproject.org/torbrowser/$V/tor-expert-bundle-windows-x86_64-$V.tar.gz
-   curl -fLO https://dist.torproject.org/torbrowser/$V/tor-expert-bundle-windows-x86_64-$V.tar.gz.asc
-   ```
-
-2. Get the Tor Browser Developers' signing key, whose fingerprint is
-   **EF6E 286D DA85 EA2A 4BA7 DE68 4E2C 6E87 9329 8290**:
-
-   ```bash
-   gpg --auto-key-locate nodefault,wkd --locate-keys torbrowser@torproject.org
-   ```
-
-   If gpg can't start `dirmngr` (it often can't in Git Bash), fetch it from
-   keys.openpgp.org instead:
-
-   ```bash
-   curl -fsS https://keys.openpgp.org/vks/v1/by-fingerprint/EF6E286DDA85EA2A4BA7DE684E2C6E8793298290 -o tor-browser-developers.asc
-   gpg --import tor-browser-developers.asc
-   ```
-
-   Either way, check what you got:
-
-   ```bash
-   gpg --fingerprint EF6E286DDA85EA2A4BA7DE684E2C6E8793298290
-   ```
-
-3. Check the signature:
-
-   ```bash
-   gpg --verify tor-expert-bundle-windows-x86_64-$V.tar.gz.asc tor-expert-bundle-windows-x86_64-$V.tar.gz
-   ```
-
-   It must say `Good signature from "Tor Browser Developers (signing key)
-   <torbrowser@torproject.org>"`, with that primary key fingerprint. (A
-   warning that the key isn't certified with a trusted signature is gpg's
-   usual one for a key you haven't signed yourself.) Anything else: stop.
-4. Its SHA-256, and the version of tor inside it:
-
-   ```bash
-   sha256sum tor-expert-bundle-windows-x86_64-$V.tar.gz
-   tar -xzf tor-expert-bundle-windows-x86_64-$V.tar.gz tor/tor.exe
-   ./tor/tor.exe --version
-   ```
-
-5. The tag it was built from (`git_tag`, `tbb-<version>-build<n>`):
-
-   ```bash
-   curl -fsS https://aus1.torproject.org/torbrowser/update_3/release/download-windows-x86_64.json
-   ```
-
-6. In `scripts/build.js`, `TOR`:
-   - `version`: `'<V> (tor <tor version>)'`, in that form;
-   - `url`: the bundle's address from step 1;
-   - `sha256`: from step 4;
-   - `source`: the lines saying which tor (its version, twice: the first
-     line and the tarball's address), which bundle (its version, twice: the
-     bundle's line and the tag), the source tarball (`https://dist.torproject.org/tor-<tor version>.tar.gz`)
-     and the tag from step 5.
-7. Build (the build sees the new version and fetches the bundle again into
-   `vendor/downloads/tor`, checking it against your SHA-256), test the Tor
-   checks, then the full test:
-
-   ```bash
-   npm run build
-   MOZ_HEADLESS=1 npm test -- --only "Tor|onion"
-   ```
-
-8. Commit here ("Tor: the Tor Expert Bundle from Tor Browser <V> (tor <tor
-   version>), its signature checked with the Tor Browser Developers' key"),
-   and release.
-
-### Moving to a new Transmission
-
-1. Its x64 installer's SHA-256, as GitHub has it for the release (with `4.1.4`
-   for the new version):
-
-   ```bash
-   gh api repos/transmission/transmission/releases/tags/4.1.4 --jq '.assets[] | select(.name == "transmission-4.1.4-x64.msi") | .digest'
-   ```
-
-2. In `scripts/build.js`, `TRANSMISSION`: `version`, `url`
-   (`https://github.com/transmission/transmission/releases/download/<v>/transmission-<v>-x64.msi`)
-   and `sha256` (without `sha256:`).
-3. `npm run build`. It fetches the installer into
-   `vendor/downloads/transmission`, checks it, and takes its files out
-   without installing anything (`msiexec /a`). If a DLL it copies (`files`)
-   isn't there any more, the installer's files changed: adjust the list.
-4. The versions of what came with it, for the `source` text:
-
-   ```powershell
-   foreach ($f in 'transmission-daemon.exe','libcurl.dll','libssl-3-x64.dll','z.dll') { '{0}: {1}' -f $f, (Get-Item "src\obj-artifact\dist\bin\transmission\$f").VersionInfo.ProductVersion }
-   ```
-
-5. Put them in `TRANSMISSION.source` (Transmission's version, curl,
-   OpenSSL, zlib, and the source link). The build rewrites
-   `dist/bin/transmission` only when the version changes, so delete it and
-   build again for the new text to go in:
-
-   ```powershell
-   Remove-Item -Recurse -Force src\obj-artifact\dist\bin\transmission
-   npm.cmd run build
-   ```
-
-6. Test the torrent checks, then the full test:
-
-   ```powershell
-   node scripts/test.js --only "torrent"
-   ```
-
-7. Commit here, and release.
 
 ### The bundled libraries
 
@@ -2283,16 +2099,15 @@ Firefox version in the installer's name.
    - checks Firefox's installer and uninstaller won't send Mozilla their
      ping (our patches must make `SendPingIfApplicable` and
      `un.SendUninstallPing` return at once);
-   - checks Firefox's source is at `config.commit`, every patch of ours is
-     on it, and the helpers' confinement is in its launcher of programs
-     (`scripts/patches.js`: check);
+   - checks Firefox's source is at `config.commit`, and every patch of ours
+     is on it (`scripts/patches.js`: check);
    - checks the translations (`scripts/l10n.js --quiet`, as `npm run l10n`);
    - checks the build is of the version in `firefox-branding.js`;
    - makes `mosaic.exe` from Mozilla's `firefox.exe`: our names (rcedit),
      every icon Windows shows (`scripts/icons.ps1`), and a build ID of its
      own (the time it's packaged), and its `VisualElementsManifest.xml`
      (the Start menu tile) under our name;
-   - puts Tor, Transmission and the 25 language packs in, each checked;
+   - puts the 25 language packs in, each checked;
    - compiles our installer (`csc.exe`: `Setup.cs`, `Setup.xaml`,
      `Uninstall.cs`), checks what its uninstaller deletes (as
      `npm run uninstaller-check`), puts it in as the uninstaller, builds
@@ -2692,75 +2507,7 @@ Firefox's own installer (NSIS), inside it, with our branding:
   Markdown as text (headings, lists, quotes, bold, code, https links),
   leaving out the sections every release repeats (Installing, Known
   limits) and anything before the first heading but a quoted note.
-- It has Tor in it (`tor\`, below), for private tabs with Tor,
-  Transmission (`transmission\`, below), for torrents, and the 25 language
-  packs (`distribution\extensions\`).
-
-## Tor
-
-Private tabs with Tor (the + button's right-click menu, the strip's, a
-tab's, a link's, the command palette) run Tor's own program, `tor.exe`,
-shipped with the browser. It's the Tor Project's Tor Expert Bundle for
-Windows (x86_64), at the version `scripts/build.js` pins (`TOR`), fetched
-once into `vendor/downloads/tor` (not kept in git) and checked against the
-SHA-256 pinned there: that of the one whose signature was checked, by the
-Tor Browser Developers' key (EF6E 286D DA85 EA2A 4BA7 DE68 4E2C 6E87 9329
-8290). Each build puts its `tor.exe`, GeoIP files and licenses in
-`dist/bin/tor`, and the package takes them
-(`browser-installer-package-manifest.in.patch`: [Changing Firefox
-itself](#changing-firefox-itself)). Not its pluggable transports (bridges,
-for where Tor itself is blocked).
-
-That `tor.exe` is under the GPL-3.0 (`tor --version` says so; Tor's own code
-is BSD), so its text (`docs/gpl-3.0.txt`, GNU's, from Firefox's tree) and
-where its source is (`docs/source.txt`) go with it. Our code isn't affected:
-the browser runs it as a program of its own.
-
-To move to a newer Tor: [Moving to a new Tor](#moving-to-a-new-tor).
-
-What it does (`mosaic/browser/content/modules/Tor.sys.mjs`): Tor
-starts as the first such tab opens, on a port of this computer's that it
-picks itself and says (none is picked ahead and handed to it, which another
-program could take first), with what it learns of the network kept in the profile's `tor` folder, and
-stops 30 seconds after the last one closes (and with the browser). Each tab
-is a private sandbox of its own, and everything from it goes through Tor
-(its SOCKS port, sites' names looked up by Tor), on circuits of its own.
-Until Tor's connected nothing of its goes out (a page asked for loads once
-it is: its new tab page shows how Tor's getting on); a request whose proxy
-fails never goes direct instead. In its pages WebRTC is gone and names
-aren't looked up ahead of links; the address bar asks no search engine for
-suggestions there. It isn't Tor Browser: a site can still tell this
-browser apart from others (its fingerprint), which Tor Browser makes the
-same for everyone.
-
-Onion sites (`.onion`) open in Tor tabs, over http unless https is typed
-(Tor encrypts them all the way; the address bar shows an onion, not "Not
-secure", and they count as secure, as in Tor Browser). From any other tab
-they can't be had (Firefox looks none up itself): typed, one opens in a new
-Tor tab; a link to one leads to a page offering that. "New Tor circuit for
-this tab" (its menu, the site menu, the palette) asks Tor by another name
-from then on, for a site that turned away the last one's exit.
-
-## Transmission (torrents)
-
-Torrents (magnet links, `.torrent` files) are downloaded by Transmission's
-background service, `transmission-daemon.exe`, run as its own process and
-driven by `modules/Torrents.sys.mjs`. It's the Transmission project's own
-Windows build, at the version `scripts/build.js` pins (`TRANSMISSION`):
-its installer (`transmission-<version>-x64.msi`, signed by SignPath
-Foundation for the project) fetched once into
-`vendor/downloads/transmission` (not kept in git) and checked against the
-SHA-256 pinned there (GitHub's for that file). Each build takes its files
-out without installing anything (`msiexec /a`, into a temporary folder) and
-puts the service and the libraries it needs (curl, OpenSSL, zlib) in
-`dist/bin/transmission`, with Microsoft's C++ runtime from Firefox's own
-(the installer leaves that to Windows); not its app, web interface or
-tools. The package takes them (`browser-installer-package-manifest.in.patch`).
-To move to a newer one: [Moving to a new Transmission](#moving-to-a-new-transmission).
-
-Transmission is under the GPL (2 or 3); its text (`docs/gpl-3.0.txt`,
-GNU's, from Firefox's tree), the libraries' licences (from Firefox's tree)
-and where its source is (`docs/source.txt`) go with it, as Tor's do.
+- It has the 25 language packs in it (`distribution\extensions\`).
 
 ## Google Safe Browsing
 
@@ -2917,13 +2664,13 @@ mosaic/
     branding.nsi               the installer's names
   build/                       mozconfig.common, mozconfig.artifact, mozconfig.dev
   installer/                   Setup.cs, Setup.xaml, Uninstall.cs, app.manifest: our installer and uninstaller
-  patches/                     our six patches to Firefox (its installer, its launcher of programs, its picture-in-picture)
+  patches/                     our five patches to Firefox (its installer, its picture-in-picture)
   tools/                       branding.ps1, the logo
   browser/
     Mosaic.manifest          how Firefox starts our code
     content/
       window/                  a browser window's Shell and its parts (shell.mjs, commands, menus, palette...)
-      modules/                 what's the same for every window (Mosaic, Settings, Shields, Passwords, Vault, Updates, Tor...)
+      modules/                 what's the same for every window (Mosaic, Settings, Shields, Passwords, Vault, Updates...)
         vendor/                bundled libraries (npm run vendor): not edited by hand
       ui/                      the interface drawn in frames, and our pages (ui/pages: settings, new tab, downloads...)
         vendor/                CodeMirror, bundled (npm run vendor -- codemirror): not edited by hand
@@ -3013,13 +2760,9 @@ mosaic/
 
 ## License
 
-Mosaic Browser is under the Mozilla Public License 2.0 ([`LICENSE`](LICENSE)), as
-Firefox is: the scripts, the documentation in `docs/` and our code in
-`mosaic/` alike. What
-it's built from and carries keeps its own license: Firefox (MPL 2.0), the
-Tor Project's `tor.exe` (GPL 3.0, its source where `dist/bin/tor/docs` says),
-Transmission's `transmission-daemon.exe` (GPL 2 or 3, its source where
-`dist/bin/transmission/docs` says),
-and the libraries in `mosaic/browser/content/modules/vendor` and
-`.../ui/vendor` (their
-licenses beside them, or MPL 2.0: `mosaic/README.md`, License).
+Mosaic Browser is under the Mozilla Public License 2.0 ([`LICENSE`](LICENSE)),
+as Firefox is: the scripts, the documentation in `docs/` and our code in
+`mosaic/` alike. What it's built from and carries keeps its own license:
+Firefox (MPL 2.0), and the libraries in `mosaic/browser/content/modules/vendor`
+and `.../ui/vendor` (their licenses beside them, or MPL 2.0:
+`mosaic/README.md`, License).

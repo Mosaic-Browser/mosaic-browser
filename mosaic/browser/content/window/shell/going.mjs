@@ -7,7 +7,6 @@
  */
 
 import {
-  Mosaic,
   NEW_TAB_URL,
   DOWNLOADS_URL,
   EXTENSIONS_URL,
@@ -19,7 +18,6 @@ import {
   ERROR_URL,
   isCertificateError,
   isPage,
-  isOnion,
   normalizeInput,
   securityOf,
 } from "../common.mjs";
@@ -36,9 +34,7 @@ export const part = {
   /**
    * What's typed in an address bar gone to in `tab` (the tab in front, left
    * out): an address, or a search for it; a suggestion picked, its own address.
-   * A magnet link is offered as a torrent instead; an onion site, from a tab
-   * without Tor, opens in a new private tab with Tor; Firefox's add-ons and
-   * passwords pages are ours.
+   * Firefox's add-ons and passwords pages are ours.
    *
    * @param {string} input
    * @param {MosaicTab|null|undefined} [tab] none: nothing happens
@@ -49,15 +45,6 @@ export const part = {
     const target = normalizeInput(this.pickedSuggestion?.(input) ?? input);
     this.hideSuggestions?.();
     if (!target || !tab) return;
-    // (A magnet link typed: our offer of the torrent, not Firefox's question.)
-    if (/^magnet:\?/i.test(target.url))
-      return void this.offerTorrent?.(tab.gtab.linkedBrowser, { magnet: target.url, typed: true });
-    // (An onion site, from a tab without Tor: in a new private tab with Tor,
-    // as it's to be had only through Tor.)
-    if (isOnion(target.url) && !Mosaic.tor.isTor(tab.gtab.userContextId)) {
-      this.openPrivately(target.url, { tor: true });
-      return;
-    }
     // (Firefox's add-ons manager, and its passwords page: ours in their place.)
     this.load(
       tab,
@@ -86,9 +73,7 @@ export const part = {
 
   /**
    * `url` in `tab`, as the user's own going there (as Firefox's address bar
-   * does). A Tor tab's (one of ours aside) once Tor's connected: till then
-   * it stays as it is, saying how Tor's getting on (its new tab page).
-   * `replace`: in place of the page there, in the tab's history.
+   * does). `replace`: in place of the page there, in the tab's history.
    * `pastClassifier`: past Firefox's Safe Browsing lists, this load alone.
    * `fromPage`: as a page would load it (pagePrincipal), not as one typed.
    *
@@ -102,22 +87,6 @@ export const part = {
   load(tab, url, { replace = false, pastClassifier = false, fromPage = false } = {}) {
     const browser = tab.gtab.linkedBrowser;
     if (!browser) return;
-    const tor = Mosaic.tor;
-    if (tor.isTor(tab.gtab.userContextId) && tor.info().status !== "ready" && !/^(chrome|about|resource):/i.test(url)) {
-      tab.torWaiting = url;
-      // (And how: as a page's link, in place of the page there... whichever
-      // of torChanged and this loads it once Tor's connected.)
-      tab.torWaitingAs = { replace, pastClassifier, fromPage };
-      tor.whenReady().then((ready) => {
-        if (!ready || tab.torWaiting !== url || !tab.gtab.isConnected) return;
-        tab.torWaiting = null;
-        tab.torWaitingAs = null;
-        this.load(tab, url, { replace, pastClassifier, fromPage });
-      });
-      return;
-    }
-    tab.torWaiting = null;
-    tab.torWaitingAs = null;
     const loadFlags =
       (replace ? Ci.nsIWebNavigation.LOAD_FLAGS_REPLACE_HISTORY : 0) |
       (pastClassifier ? Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CLASSIFIER : 0);
@@ -184,8 +153,8 @@ export const part = {
    * site), or one that's https with something insecure in it.
    *
    * @param {MosaicTab} tab
-   * @returns {string|null} securityOf's ('secure', 'onion', 'insecure',
-   *   'local', 'file', 'other'; null: nothing to say), or 'dangerous', or
+   * @returns {string|null} securityOf's ('secure', 'insecure', 'local',
+   *   'file', 'other'; null: nothing to say), or 'dangerous', or
    *   'unchecked' (https, not yet known to be secure)
    */
   securityOfTab(tab) {
@@ -200,12 +169,7 @@ export const part = {
     if (/^about:(blocked)/.test(doc)) return "dangerous";
     if (/^about:(certerror|httpsonlyerror)/.test(doc)) return "insecure";
     if (/^about:(neterror|tabcrashed)/.test(doc)) return "other";
-    const shownUrl = this.displayUrl(tab);
-    let security = securityOf(shownUrl);
-    // (An onion site's mark only in a Tor tab: anywhere else its name went
-    // to a proxy, or nowhere, not through Tor.)
-    if (security === "onion" && !Mosaic.tor.isTor(tab.gtab.userContextId))
-      security = /^https:/i.test(shownUrl) ? "secure" : "insecure";
+    const security = securityOf(this.displayUrl(tab));
     if (security === "secure") {
       // (Secure only once Firefox says so: not for a tab brought back or
       // asleep, with no connection yet.)

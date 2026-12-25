@@ -14,27 +14,6 @@ newtab-private-title = プライベートタブ
 newtab-private-history = ここで訪れたページは履歴に残らず、フォームに入力した内容も記憶されません。
 newtab-private-apart = ログイン状態、Cookie、サイトが保存するデータは他のタブと分けられ、それらを使う最後のタブを閉じると消去されます。
 newtab-private-seen = インターネットプロバイダー、勤務先や学校、訪問先のサイトからは、引き続きあなたの行動が見えます。ダウンロードしたファイルと作成したブックマークは保存されます。
-newtab-private-use-tor = このタブで Tor を使用
-
-newtab-tor-title = Tor プライベートタブ
-newtab-tor-address = 訪問先のサイトに見えるのは、あなたのアドレスではなく Tor ネットワークのアドレスです。インターネットプロバイダーには Tor を使っていることはわかりますが、どのサイトを見ているかはわかりません。
-newtab-tor-private = 他のプライベートタブと同じく履歴には何も残らず、ログイン状態は他のタブと分けられ、閉じると消去されます。
-newtab-tor-wait = ページは Tor に接続されるまで待機します。また、ここではアドレスバーが検索エンジンに候補を問い合わせることはありません。
-newtab-tor-not-tor-browser = これは Tor Browser ではありません。サイトはこのブラウザーを他のブラウザーと見分けることができます。最も強力な匿名性が必要な場合は Tor Browser を使用してください。
-
-newtab-tor-ready = Tor 経由で接続しました
-newtab-tor-failed = Tor に接続できませんでした
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = インターネットに接続されていることを確認してから、再試行してください。一部のネットワークでは Tor がブロックされています。
-newtab-tor-off = Tor が実行されていません
-newtab-tor-connecting = Tor に接続中… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Tor ネットワークに接続しています…
-newtab-tor-phase-directory = Tor リレーの一覧を取得しています…
-newtab-tor-phase-circuit = Tor 経由の経路を構築しています…
-newtab-tor-retry = 再試行
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = 詳細
 
 newtab-shortcut-edit = { $name } を編集
 newtab-shortcut-remove = { $name } を削除
@@ -58,7 +37,6 @@ newtab-split-count = { $count } ページ
 newtab-split-count-kinds = { $count } ページ · { $kinds }
 newtab-split-sandboxed = サンドボックス化 { $count } 件
 newtab-split-private = プライベート { $count } 件
-newtab-split-tor = Tor { $count } 件
 newtab-split-label = { $name }、{ $summary }
 newtab-split-label-sandboxed = { $name }、{ $summary }、サンドボックス化したページはログアウト状態で開きます
 newtab-split-sandboxed-tip = サンドボックス化したページは新しいサンドボックスで、ログアウト状態で開きます
@@ -71,7 +49,6 @@ newtab-split-pinned = バーをピン留め済み
 newtab-split-add-page = ページを追加
 newtab-split-remove-page = ページを削除
 newtab-split-page-sandboxed = { $sandbox }: ログアウト状態で開きます
-newtab-split-page-sandboxed-tor = { $sandbox }: Tor 経由、ログアウト状態で開きます
 newtab-dialog-delete = 削除
 
 newtab-split-name-two = { $first } + { $second }

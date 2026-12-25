@@ -12,7 +12,6 @@ Mosaic Browser is built on Firefox, and keeps Firefox's protections. On top of t
 |---|---|---|
 | **Sandboxes** | A tab with sign-ins of its own, wiped when it closes | [Sandboxes](/privacy/sandboxes) |
 | **Private tabs and windows** | Sandboxes that keep nothing and fill nothing in | [Private tabs and windows](/privacy/private-tabs) |
-| **Private tabs with Tor** | Every request through Tor | [Private tabs with Tor](/privacy/tor) |
 | **Links from other apps** | Opened signed out, if you choose | [Links from other apps](/privacy/links-from-other-apps) |
 | **Shields** | Ads and trackers blocked on every site | [Shields](/privacy/shields) |
 | **Filter lists** | 65 lists to choose from, and your own | [Filter lists](/privacy/filter-lists) |

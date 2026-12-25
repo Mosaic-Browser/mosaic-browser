@@ -15,14 +15,12 @@ const { Request, parseDomain } = ChromeUtils.importESModule("chrome://mosaic/con
  * Loaded when first used. (Their types, for the checker.)
  *
  * @type {{
- *   Tor: typeof import("chrome://mosaic/content/modules/Tor.sys.mjs").Tor,
  *   setTimeout: typeof setTimeout,
  *   clearTimeout: typeof clearTimeout,
  * }}
  */
 const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
-  Tor: "chrome://mosaic/content/modules/Tor.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -62,23 +60,21 @@ export const part = {
   // request the lists let through is looked at again by the name its host
   // has in DNS (its canonical name), when that's another site's, and
   // blocked if that's on them. Not a page's own address, nor what it loads
-  // from that same host; not one an exception lets through (theirs or the user's); not
-  // in a Tor tab, nor through a proxy (the name's looked up by Tor, or the
-  // proxy, never here); not for an address (no name to uncloak).
+  // from that same host; not one an exception lets through (theirs or the
+  // user's); not through a proxy (the name's looked up by the proxy, never
+  // here); not for an address (no name to uncloak).
 
   /**
-   * The host of `details`'s request (in container `context`, from page
-   * `pageUrl`) if it's looked at again by its canonical name; '' if not.
+   * The host of `details`'s request (from page `pageUrl`) if it's looked at
+   * again by its canonical name; '' if not.
    *
    * @param {RequestDetails} details webRequest's
-   * @param {number} context userContextId
    * @param {string} [pageUrl] its page's address (pageUrlOf)
    * @returns {string}
    */
   // @ts-expect-error (a default that reads `this`: the checker can't tell what that is there)
-  uncloaking(details, context, pageUrl = this.pageUrlOf(details)) {
+  uncloaking(details, pageUrl = this.pageUrlOf(details)) {
     if (!this.uncloakOn || this.proxied) return "";
-    if (lazy.Tor.contexts.has(context) || lazy.Tor.ever?.has(context)) return "";
     const host = hostOf(details.url);
     if (!host.includes(".") || host.startsWith("[") || /^[\d.]+$/.test(host) || isLocalHost(host)) return "";
     // (Nor what's on the very host its page, or its frame's document, came

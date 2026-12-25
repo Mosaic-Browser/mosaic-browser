@@ -20,7 +20,6 @@ import {
   ERROR_URL,
   CRASHED,
   isPage,
-  isOnion,
 } from "./common.mjs";
 const { History } = ChromeUtils.importESModule("chrome://mosaic/content/modules/History.sys.mjs");
 
@@ -37,10 +36,6 @@ const DOWNLOAD_ACTS = new Set([
   "discard",
   "folder",
   "clear",
-  "pause",
-  "resume",
-  "stop-seeding",
-  "choose",
 ]);
 
 // Why a page couldn't be loaded, as Chromium says it (our error page shows
@@ -241,14 +236,7 @@ export const part = {
     if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:act" && DOWNLOAD_ACTS.has(String(a))) {
       return Mosaic.downloads.act(String(a), String(b ?? ""), this, { scope: this.downloadsScope(tab) });
     }
-    // (A torrent's files, downloaded or not, from its details.)
-    if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:files" && String(a).startsWith("t:")) {
-      return Mosaic.torrents
-        .setWanted(String(a), Array.isArray(b) ? b.slice(0, 100000) : [], Boolean(args[2]))
-        .catch((error) => console.error("Mosaic Browser: a torrent's files", error));
-    }
     if (isPage(page.href, BLOCKED_URL) && channel === "safety") return this.leaveWarning(tab, String(a));
-    if (isPage(page.href, ERROR_URL) && channel === "onion" && a === "open") return this.openOnionWithTor(tab);
     if (isPage(page.href, ERROR_URL) && channel === "error" && a === "retry") return this.reloadTab(tab);
     if (isPage(page.href, HISTORY_URL) && channel === "history:act") return this.historyAct(tab, String(a), b);
     if (isPage(page.href, HISTORY_URL) && channel === "sessions:act")
@@ -340,12 +328,6 @@ export const part = {
       tab.failedThreat = null;
       tab.failedCode = CRASHED;
       page = `${ERROR_URL}?${new URLSearchParams({ kind: "crashed", url: failed, reason: "crashed" })}`;
-    } else if (isOnion(failed) && !Mosaic.tor.isTor(tab.gtab.userContextId)) {
-      // (An onion site, in a tab without Tor: had only through Tor, so the
-      // page says so, offering it in a private tab with Tor.)
-      tab.failedThreat = null;
-      tab.failedCode = failureReason(doc, tab.failStatus);
-      page = `${ERROR_URL}?${new URLSearchParams({ kind: "onion", url: failed, reason: tab.failedCode })}`;
     } else {
       tab.failedThreat = null;
       tab.failedCode = failureReason(doc, tab.failStatus);
@@ -407,23 +389,6 @@ export const part = {
   },
 
   /**
-   * The onion site that couldn't be had in `tab` (one without Tor), in a
-   * new private tab with Tor; this one back where it was before (the page
-   * with the link on it), or gone if it was nowhere.
-   *
-   * @param {MosaicTab} tab
-   */
-  openOnionWithTor(tab) {
-    const url = this.failedUrlOf(tab);
-    if (!isOnion(url) || Mosaic.tor.isTor(tab.gtab.userContextId)) return;
-    const browser = tab.gtab.linkedBrowser;
-    const back = Boolean(browser?.canGoBack);
-    this.openPrivately(url, { tor: true });
-    if (back) browser.goBack();
-    else this.askToClose([tab]);
-  },
-
-  /**
    * The address that failed (or was stopped) in `tab`, shown in its place:
    * as it was noted, or as the page in its place says (a tab brought back).
    *
@@ -480,7 +445,7 @@ export const part = {
       // (Only ever on to a web page: the warning's for one, whatever
       // address the page was opened with says.)
       if (!tab.failedUrl || !/^https?:/i.test(tab.failedUrl) || !isPage(this.urlOf(tab), BLOCKED_URL)) return;
-      // (Where the tab is: a choice in a private or Tor tab counts in its
+      // (Where the tab is: a choice in a private tab counts in its
       // sandbox alone, and Google's lists, which Firefox skips for every tab
       // alike, are passed for this load only.)
       const context = Mosaic.safeBrowsing.contextKey(
@@ -523,16 +488,14 @@ export const part = {
         case "home:get": {
           const inSplit = Boolean(this.groupForTab(tab.id)?.layout.isSplit);
           tab.homeInSplit = inSplit;
-          // (A private tab's: its own page instead, which kind; one with
-          // Tor's, how Tor's getting on. A tab of Firefox's own private
-          // window is a private tab's. Nothing of the shortcuts' and top
-          // sites' then, nor their icons fetched, which wouldn't be
-          // through Tor.)
+          // (A private tab's: its own page instead. A tab of Firefox's own
+          // private window is a private tab's. Nothing of the shortcuts' and
+          // top sites' then, nor their icons fetched.)
           const box = this.sandboxOf(tab);
           const privately = box?.private
-            ? { kind: box.tor ? "tor" : "private", color: box.color, number: box.number }
+            ? { color: box.color, number: box.number }
             : !box && this.private
-              ? { kind: "private", color: Mosaic.sandboxes.COLORS.private, number: 0 }
+              ? { color: Mosaic.sandboxes.COLORS.private, number: 0 }
               : null;
           if (privately)
             return /** @satisfies {HomePageData} */ ({
@@ -543,10 +506,9 @@ export const part = {
               icons: {},
               animated: home.animated(),
               privately,
-              tor: box?.tor ? Mosaic.tor.info() : null,
             });
           /** @type {HomePageData} */
-          const view = { ...(await home.view(inSplit)), privately, tor: null };
+          const view = { ...(await home.view(inSplit)), privately };
           if (!tab.customizeOnOpen) return view;
           tab.customizeOnOpen = false;
           return { ...view, customize: true };
@@ -584,11 +546,6 @@ export const part = {
     if (isPage(page.href, EXTENSIONS_URL)) return this.answerExtensionsPage?.(tab, channel, args) ?? null;
     if (isPage(page.href, PASSWORDS_URL)) return this.answerPasswordsPage?.(tab, channel, args) ?? null;
     if (isPage(page.href, WELCOME_URL)) return this.answerWelcomePage?.(tab, channel, args) ?? null;
-    if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:details") {
-      return String(a).startsWith("t:")
-        ? Mosaic.torrents.details(String(a)).catch(() => /** @type {*} */ (null))
-        : null;
-    }
     // (A private tab's own, in a tab of its sandbox: said so.)
     if (isPage(page.href, DOWNLOADS_URL) && channel === "downloads:list") {
       const wanted = Math.max(1, Math.min(Number(b) || 200, 10000));
@@ -598,7 +555,7 @@ export const part = {
       return {
         items: items.slice(0, wanted),
         more: items.length > wanted,
-        private: sandbox ? { number: sandbox.number, tor: Boolean(sandbox.tor) } : null,
+        private: sandbox ? { number: sandbox.number } : null,
       };
     }
     return null;
@@ -653,24 +610,6 @@ export const part = {
           return void this.window.openTrustedLinkIn(url, "window", { userContextId: tab.gtab.userContextId || 0 });
         return this.openFromPage(tab, url, "background");
       }
-      // A private tab's page: Tor in this tab instead (a new sandbox, with
-      // Tor, in its place); Tor started again, if it couldn't be.
-      case "use-tor": {
-        const box = this.sandboxOf(tab);
-        return (
-          (box ? box.private && !box.tor : this.private) &&
-          this.sandboxTab(tab, { tor: true }).catch((error) =>
-            console.error("Mosaic Browser: Tor in a private tab", error),
-          )
-        );
-      }
-      case "tor-retry":
-        // (Or stopped, with this tab still open: opened as it was stopping.)
-        return (
-          Mosaic.tor.isTor(tab.gtab.userContextId) &&
-          ["failed", "off"].includes(Mosaic.tor.info().status) &&
-          Mosaic.tor.start()
-        );
       case "split-open": {
         const split = home.findSplit(String(args[0]));
         if (split) this.openSavedSplit(tab.id, split);
@@ -694,20 +633,13 @@ export const part = {
     const home = this.tabs.get(homeTabId);
     if (!group || !home || group.layout.isSplit) return;
     const sandboxes = new Map(); // its number in the split -> a new sandbox's userContextId
-    const sandboxFor = (/** @type {SessionTab} */ { sandbox: n, private: isPrivate, tor }) => {
+    const sandboxFor = (/** @type {SessionTab} */ { sandbox: n, private: isPrivate }) => {
       if (!n) return 0;
-      if (!sandboxes.has(n))
-        sandboxes.set(n, Mosaic.sandboxes.create({ isPrivate: Boolean(isPrivate), tor: Boolean(tor) }).userContextId);
+      if (!sandboxes.has(n)) sandboxes.set(n, Mosaic.sandboxes.create({ isPrivate: Boolean(isPrivate) }).userContextId);
       return sandboxes.get(n);
     };
-    // (A Tor tab's page, once Tor's connected: load.)
-    const open = (/** @type {SessionTab} */ t) => {
-      const userContextId = sandboxFor(t) || undefined;
-      const tor = Mosaic.tor.isTor(userContextId);
-      const tab = this.openTab(tor ? NEW_TAB_URL : t.url || NEW_TAB_URL, { place: () => {}, userContextId });
-      if (tor && t.url) this.load(tab, t.url);
-      return tab;
-    };
+    const open = (/** @type {SessionTab} */ t) =>
+      this.openTab(t.url || NEW_TAB_URL, { place: () => {}, userContextId: sandboxFor(t) || undefined });
     const created = saved.panes.map((pane) => pane.tabs.map(open));
     const { layout, zones } = Layout.fromTemplate(saved.tree, (zone) => created[zone][0].id, 0);
     zones.forEach((pane, zone) => {
@@ -763,8 +695,8 @@ export const part = {
 
   /**
    * The downloads page for `scope`'s downloads (downloadsScope: the tab in
-   * front's): a private tab's (or a Tor tab's) in a tab of its own sandbox,
-   * so it goes with it; everyone else's in one that isn't private.
+   * front's): a private tab's in a tab of its own sandbox, so it goes with
+   * it; everyone else's in one that isn't private.
    *
    * @param {number} [scope=this.downloadsScope()]
    */

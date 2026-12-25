@@ -83,26 +83,12 @@ module.exports = [
      }`,
   ],
   [
-    'audit 2026-11-13, what didn’t work: the torrents’ service starting with only a torrent that’s done doesn’t wait for itself; a file saved straight under its own name ("Save link as") isn’t held back, which would delete it; a tab opened beside one where there’s no room for a pane is an entry of its own, not hidden in an entry that isn’t a split',
-    `const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
-     const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
-     const service = Torrents.instance;
-     const was = { rpc: service.rpc, stop: service.stop, starting: service.starting, torrents: service.torrents };
+    'audit 2026-11-13, what didn’t work: a file saved straight under its own name ("Save link as") isn’t held back, which would delete it; a tab opened beside one where there’s no room for a pane is an entry of its own, not hidden in an entry that isn’t a split',
+    `const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
      const roomToSplit = s.roomToSplit;
      const tab = s.newTopTab({ userContextId: 0 });
      const opened = [];
      try {
-       // As it starts (start waiting on the first look, which finds one that's done seeding): the look doesn't wait for the close, which waits for the start.
-       service.starting = new Promise(() => {});
-       service.rpc = async () => ({});
-       let closes = 0;
-       service.stop = () => (closes++, new Promise(() => {}));
-       const t = { id: 1, hash_string: 'pbdeadlock', name: 'done', download_dir: 'C:\\\\nowhere', files: [], size_when_done: 1, uploaded_ever: 1 };
-       service.torrents = new Map([[t.hash_string, t]]);
-       const ended = await Promise.race([service.finish(t).then(() => 'done'), wait(3000).then(() => 'waiting still')]);
-       expect(ended === 'done' && closes === 1, 'a torrent done as the service starts: ' + ended + ', closed ' + closes + ' times');
-       Object.assign(service, was);
-       service.forget('pbdeadlock');
        // No .part file: not ours to hold back. With one, a program is.
        const download = (partFilePath) => ({ target: { path: 'C:\\\\nowhere\\\\setup.exe', partFilePath }, source: { url: 'https://example.com/setup.exe' }, pbAskedAt: Promise.resolve(Date.now()) });
        const saved = await DownloadIntegration.shouldBlockForReputationCheck(download(null));
@@ -117,7 +103,7 @@ module.exports = [
        const entries = s.groups.length;
        s.roomToSplit = () => false;
        s.splitWith(tab, '${SIGN_IN}/pb-popup-fine', 'right', 0);
-       const beside = [...s.tabs.values()].find((x) => x !== tab && s.groupForTab(x.id) && !was.torrents.has(x.id) && s.groups.indexOf(s.groupForTab(x.id)) === s.groups.indexOf(group) + 1);
+       const beside = [...s.tabs.values()].find((x) => x !== tab && s.groupForTab(x.id) && s.groups.indexOf(s.groupForTab(x.id)) === s.groups.indexOf(group) + 1);
        expect(group.layout.tabs().length === 1 && !group.layout.isSplit && s.groups.length === entries + 1 && beside && s.activeGroup() === s.groupForTab(beside.id), 'a tab beside one with no room: ' + JSON.stringify({ inEntry: group.layout.tabs().length, entries: s.groups.length - entries, front: s.activeGroup() === group }));
        if (beside) opened.push(beside);
        // ...and in a split, a tab of that pane's.
@@ -130,7 +116,6 @@ module.exports = [
        s.splitWith(tab, '${SIGN_IN}/pb-popup-fine', 'right', 0);
        expect(pane.tabs.length === 2 && s.groups.length === entries + 1, 'in a split with no room, not a tab of its pane: ' + pane.tabs.length);
      } finally {
-       Object.assign(service, was);
        s.roomToSplit = roomToSplit;
        const group = s.groupForTab(tab.id);
        if (group) s.askToCloseGroup(group.id);

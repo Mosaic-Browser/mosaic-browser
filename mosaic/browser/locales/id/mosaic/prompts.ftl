@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Tekan { $keys } untuk men
 prompts-app-title = Buka di aplikasi lain?
 prompts-app-text = { $site } ingin membuka tautan { $scheme }: di aplikasi pada komputer ini.
 prompts-app-text-unknown = Situs ini ingin membuka tautan { $scheme }: di aplikasi pada komputer ini.
+prompts-app-magnet-private = Yang dilakukan aplikasi tidak bersifat pribadi: semua orang yang berbagi torrent ini bisa melihat alamat IP Anda, dan aplikasi mungkin menyimpan catatannya.
 prompts-app-always = Selalu izinkan { $site } membuka tautan { $scheme }:
 prompts-app-open = Buka
-prompts-app-tor = Tautan ke aplikasi lain tidak dibuka dari tab dengan Tor: aplikasinya akan terhubung tanpa Tor.
-prompts-translate-tor = Halaman ini belum bisa diterjemahkan di tab Tor: file bahasanya akan diunduh tanpa Tor. Terjemahkan satu halaman dalam bahasa ini sekali di tab biasa, lalu di sini juga bisa.
+prompts-magnet-no-app-title = Tidak ada aplikasi di sini yang membuka tautan magnet
+prompts-magnet-no-app-text = Tautan ini untuk mengunduh torrent, yang tidak dilakukan { -brand-name }. Jika program torrent terpasang di komputer ini, tautannya terbuka di sana.
+prompts-tor-gone-title = { -brand-name } tidak lagi menyertakan Tor
+prompts-tor-gone-text = Tab pribadi tidak sama: situs yang Anda kunjungi di dalamnya melihat alamat IP Anda, dan penyedia internet Anda melihat situs mana saja itu.
 
 prompts-drm-title = { $site } ingin memutar konten yang dilindungi
 prompts-drm-title-unknown = Situs ini ingin memutar konten yang dilindungi
@@ -114,8 +117,6 @@ prompts-external-link-sandbox = Di sandbox
 prompts-external-link-sandbox-hint = Tanpa login, hilang saat ditutup
 prompts-external-link-private = Di tab pribadi
 prompts-external-link-private-hint = Tanpa login, tidak ada yang disimpan
-prompts-external-link-tor = Di tab pribadi dengan Tor
-prompts-external-link-tor-hint = Dan lewat Tor
 prompts-external-link-always = Selalu buka tautan dari aplikasi lain dengan cara ini
 
 prompts-tab-group-new-title = Grup tab baru
@@ -156,12 +157,6 @@ prompts-clear-site-text = Anda akan keluar dari akun di { $site }, dan data yang
 prompts-clear-site-button = Bersihkan
 
 prompts-new-tab-title = Tab baru
-
-prompts-tor-starting = Memulai Tor
-prompts-tor-missing = Tor tidak disertakan dalam build { -brand-name } ini
-prompts-tor-stopped = Tor berhenti ({ $code })
-prompts-tor-proxy-script = Tab Tor tidak bisa tersambung selama skrip penyiapan proksi digunakan (di pengaturan proksi Windows, atau ditemukan otomatis): skrip itu akan melihat alamatnya dan mencarinya di luar Tor.
-prompts-tor-not-confined = Tor tidak bisa dijalankan dengan akses yang lebih sedikit daripada browser, dan tidak pernah berjalan tanpanya.
 
 prompts-picker-title = Blokir elemen
 prompts-picker-broader = Lebih luas

@@ -67,7 +67,7 @@ history-session-name =
 history-session-new-tab = Новая вкладка
 history-session-unnamed = Сохранённое окно
 history-save-nothing-title = Здесь нечего сохранять
-history-save-nothing-private = Приватные вкладки, в том числе с Tor, не сохраняются в сеансе.
+history-save-nothing-private = Приватные вкладки не сохраняются в сеансе.
 history-save-nothing-text = В этом окне нет открытых страниц.
 # $count: how many saved sessions there can be.
 history-save-full = У вас уже максимальное число сохранённых сеансов ({ $count }). Удалите один на странице журнала, чтобы сохранить это окно.

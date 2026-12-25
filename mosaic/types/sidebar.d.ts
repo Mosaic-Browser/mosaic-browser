@@ -33,7 +33,7 @@ interface SidebarSitePage {
   loading: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
-  /** How safe its connection is: "secure", "onion", "insecure"...; none: not known yet. */
+  /** How safe its connection is: "secure", "insecure"...; none: not known yet. */
   security?: string;
   /** Where it really is: its host; the site that's pinned; and whether it's on another now. */
   where: { host: string; pinned: string; elsewhere: boolean };
@@ -89,8 +89,8 @@ interface ListedTab {
   active: boolean;
   asleep: boolean;
   playing: boolean;
-  /** Its mark: a sandbox's, a private tab's or a Tor tab's, in its colour; null: none. */
-  sandbox: { color: string; private: boolean; tor: boolean } | null;
+  /** Its mark: a sandbox's or a private tab's, in its colour; null: none. */
+  sandbox: { color: string; private: boolean } | null;
 }
 /** One of a split's panes there, with its number in the split's layout (`ListedEntry.tree`). */
 interface ListedPane {

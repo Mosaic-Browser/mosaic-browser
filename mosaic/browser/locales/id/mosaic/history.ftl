@@ -49,7 +49,7 @@ history-session-name = { $title } dan { $count } tab lainnya
 history-session-new-tab = Tab baru
 history-session-unnamed = Jendela tersimpan
 history-save-nothing-title = Tidak ada yang bisa disimpan di sini
-history-save-nothing-private = Tab pribadi, termasuk yang menggunakan Tor, tidak disimpan dalam sesi.
+history-save-nothing-private = Tab pribadi tidak disimpan dalam sesi.
 history-save-nothing-text = Tidak ada laman yang terbuka di jendela ini.
 # $count: how many saved sessions there can be.
 history-save-full = Anda memiliki { $count } sesi tersimpan, sebanyak ruang yang tersedia. Hapus satu di laman Riwayat untuk menyimpan jendela ini.

@@ -542,7 +542,7 @@ dialog label.switch-row {
   font-size: 15px;
 }
 
-/* ---- A private tab's page (and a private tab with Tor's) ---- */
+/* ---- A private tab's page ---- */
 
 /* Its own, in place of the rest: no clock, shortcuts, saved splits,
    customizing or background picture. Its colour (--kind) is its sandbox's:
@@ -621,110 +621,6 @@ body.ready .private-page {
 .private-points li.note {
   color: var(--muted);
 }
-.use-tor {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 28px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--card);
-}
-.use-tor[hidden] {
-  display: none;
-}
-.use-tor:hover {
-  background: color-mix(in srgb, var(--card), var(--text) 6%);
-}
-.use-tor:active {
-  background: color-mix(in srgb, var(--card), var(--text) 10%);
-}
-.use-tor:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.use-tor svg {
-  color: #a77bf3;
-} /* (Tor's colour: COLORS.tor) */
-
-/* How Tor's getting on, in a private tab with Tor's page. */
-.tor {
-  width: 100%;
-  margin: 22px 0 0;
-  padding: 14px 16px 12px;
-  border-radius: 12px;
-  background: var(--card);
-  text-align: start;
-}
-.tor[hidden] {
-  display: none;
-}
-.tor-state {
-  font-weight: 600;
-}
-.tor-bar {
-  height: 4px;
-  margin: 10px 0 0;
-  border-radius: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-#tor-progress {
-  height: 100%;
-  width: 0;
-  border-radius: 2px;
-  background: var(--kind);
-  transition: width 300ms ease;
-}
-.tor[data-status="ready"] .tor-bar {
-  display: none;
-}
-.tor[data-status="failed"] .tor-state {
-  color: var(--danger);
-}
-.tor[data-status="failed"] .tor-bar {
-  display: none;
-}
-.tor-phase {
-  min-height: 1em;
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.tor-phase:empty {
-  display: none;
-}
-/* What went wrong, as Tor said it (in English), if it's wanted. */
-.tor-details {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.tor-details[hidden] {
-  display: none;
-}
-.tor-details summary {
-  cursor: default;
-}
-.tor-details p {
-  margin: 4px 0 0;
-  overflow-wrap: anywhere;
-}
-.tor-retry {
-  margin-top: 10px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--card), var(--text) 8%);
-}
-.tor-retry[hidden] {
-  display: none;
-}
-.tor-retry:hover {
-  background: color-mix(in srgb, var(--card), var(--text) 12%);
-}
-
 h2 {
   margin: 0 0 14px;
   text-align: center;

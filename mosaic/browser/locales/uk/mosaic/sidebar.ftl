@@ -65,10 +65,6 @@ sidebar-history-remove = Видалити з історії
 sidebar-history-more = Показати більше
 
 sidebar-downloads-empty = Тут з’являтимуться файли, які ви завантажуєте.
-sidebar-download-pause = Призупинити
-sidebar-download-choose = Вибрати файли
-sidebar-download-resume = Відновити
-sidebar-download-stop-seeding = Зупинити роздачу
 sidebar-download-cancel = Скасувати
 sidebar-download-show = Показати в теці
 sidebar-download-remove = Прибрати зі списку
@@ -137,7 +133,7 @@ sidebar-menu-to-toolbar = Перемістити на панель інстру�
 
 sidebar-pin-dialog-title = Закріпити сайт на бічній панелі
 sidebar-pin-dialog-text = Поки показано інший сайт, його сторінка залишається такою, якою ви її покинули.
-sidebar-pin-dialog-not-private = Сайти на бічній панелі не йдуть через Tor і не приватні: вони використовують ваші звичайні входи.
+sidebar-pin-dialog-not-private = Сайти на бічній панелі не приватні: вони використовують ваші звичайні входи.
 sidebar-pin-dialog-address = Адреса
 sidebar-pin-dialog-pin = Закріпити
 sidebar-rename-dialog-title = Перейменувати

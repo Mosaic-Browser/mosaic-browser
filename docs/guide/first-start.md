@@ -41,7 +41,7 @@ The tour goes through everything the browser does, one step at a time, each with
 10. Passwords, locked away
 11. Every command in one place: the command palette
 12. The sidebar
-13. The everyday things: downloads, torrents, bookmarks, extensions, translating, spell check
+13. The everyday things: downloads, bookmarks, extensions, translating, spell check
 14. Every tab, its own sound
 15. A right-click away: the menus
 16. Make it yours
@@ -69,7 +69,7 @@ To import later, type **Import from another browser** in the command palette, or
 
 ## Making it your default browser
 
-**Settings > General** has the button to make Mosaic Browser your default browser, and the choice of where a [link from another app](/privacy/links-from-other-apps) opens: a normal tab, a sandbox, a private tab, a private tab with Tor, or asked each time.
+**Settings > General** has the button to make Mosaic Browser your default browser, and the choice of where a [link from another app](/privacy/links-from-other-apps) opens: a normal tab, a sandbox, a private tab, or asked each time.
 
 ## What to set up next
 

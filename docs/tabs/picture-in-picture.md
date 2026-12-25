@@ -63,7 +63,7 @@ Right-click a video for:
 
 - **Play** / **Pause**, **Mute** / **Unmute**, **Loop**, **Show controls**
 - **Picture-in-picture**
-- **Open video in new tab**, in a new sandbox tab, in a private tab, in a private tab with Tor, or in split view
+- **Open video in new tab**, in a new sandbox tab, in a private tab, or in split view
 - **Save video as…**, **Copy video address**
 
 ## Protected video

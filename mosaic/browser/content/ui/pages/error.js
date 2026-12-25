@@ -31,13 +31,6 @@ if (params.get('kind') === 'crashed') {
   $('title').textContent = document.title = t('warnings-crashed-title');
   $('why').textContent = t(why);
   $('retry').textContent = t('warnings-crashed-reload');
-} else if (params.get('kind') === 'onion') {
-  // An onion site, in a tab without Tor: had only through Tor, so in a
-  // private tab with Tor (the browser opens one, this tab going back).
-  document.body.classList.add('onion');
-  $('title').textContent = document.title = t('warnings-onion-title');
-  $('why').textContent = t('warnings-onion-why');
-  $('retry').textContent = t('warnings-onion-open');
 } else {
   // What it's likely to be, and what to do, in words; the code as it's
   // given (Chromium's) under it.
@@ -59,7 +52,5 @@ if (params.get('kind') === 'crashed') {
   $('reason').textContent = reason;
 }
 $('retry').addEventListener('click', () => {
-  if (document.body.classList.contains('onion')) return window.onion?.openWithTor();
   if (/^(https?|file):/i.test(url)) window.errorPage?.retry();
-  return undefined;
 });

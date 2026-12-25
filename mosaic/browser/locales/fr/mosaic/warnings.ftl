@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows a eu besoin de récupérer sa mémoir
 warnings-crashed-launch-failed = Son processus n’a pas pu être démarré.
 warnings-crashed-integrity-failure = Son processus a échoué à une vérification de son propre code.
 warnings-crashed-other = Une erreur s’est produite pendant son affichage.
-
-warnings-onion-title = Ceci est un site onion
-warnings-onion-why = Les sites onion ne sont accessibles que par Tor. Ouvrez-le dans un onglet privé avec Tor, dont la connexion passe par Tor.
-warnings-onion-open = Ouvrir dans un onglet privé avec Tor

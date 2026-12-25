@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = नया टैब
 history-session-unnamed = सहेजी गई विंडो
 history-save-nothing-title = यहाँ सहेजने के लिए कुछ नहीं है
-history-save-nothing-private = निजी टैब, और Tor वाले टैब, सत्र में सहेजे नहीं जाते।
+history-save-nothing-private = निजी टैब सत्र में सहेजे नहीं जाते।
 history-save-nothing-text = इस विंडो में कोई पृष्ठ खुला नहीं है।
 # $count: how many saved sessions there can be.
 history-save-full = आपके { $count } सहेजे गए सत्र हैं, जितनों की जगह है। इस विंडो को सहेजने के लिए इतिहास पृष्ठ पर एक हटाएँ।

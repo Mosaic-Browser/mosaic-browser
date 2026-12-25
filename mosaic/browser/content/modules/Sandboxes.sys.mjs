@@ -27,9 +27,7 @@
  * they're done with.)
  * (What sites keep in it, cookies and storage, is on disk until it ends,
  * as Firefox keeps a container's; then it's gone.) A private tab ("Open
- * private tab beside it") is a sandbox that starts with the new tab page;
- * a private tab with Tor, one whose every request goes through Tor
- * (Tor.sys.mjs).
+ * private tab beside it") is a sandbox that starts with the new tab page.
  *
  * Each has a number and a colour, shown on its tabs, its pane's outline and
  * the address bar, so it's always plain which sign-ins a page has.
@@ -58,7 +56,6 @@
  *   DownloadLegacyTransfer: *,
  *   DownloadStore: *,
  *   DownloadsList: typeof import("chrome://mosaic/content/modules/DownloadsList.sys.mjs").DownloadsList,
- *   Tor: typeof import("chrome://mosaic/content/modules/Tor.sys.mjs").Tor,
  *   SessionStore: *,
  *   Sites: typeof import("chrome://mosaic/content/modules/Sites.sys.mjs").Sites,
  *   Sqlite: *,
@@ -78,7 +75,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   DownloadLegacyTransfer: "resource://gre/modules/DownloadLegacy.sys.mjs",
   DownloadStore: "resource://gre/modules/DownloadStore.sys.mjs",
   DownloadsList: "chrome://mosaic/content/modules/DownloadsList.sys.mjs",
-  Tor: "chrome://mosaic/content/modules/Tor.sys.mjs",
   SessionStore: "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
   Sites: "chrome://mosaic/content/modules/Sites.sys.mjs",
   Sqlite: "resource://gre/modules/Sqlite.sys.mjs",
@@ -101,7 +97,7 @@ const named = (name) => String(name ?? "").startsWith(NAME);
 // (not as NAME starts: what's named that is wiped as the browser starts).
 const KEPT_NAME = "Mosaic Browser kept: ";
 // Their colours, each by the name Firefox keeps for its container: none a
-// sandbox's, a private tab's or one with Tor's, nor the accent.
+// sandbox's or a private tab's, nor the accent.
 /** @type {Record<string, string>} */
 const KEPT_COLORS = { turquoise: "#1fc8b4", green: "#6cc644", pink: "#f76ad0", orange: "#ff8f4c" };
 const KEPT_MOST = 12; // kept sandboxes there can be
@@ -119,14 +115,13 @@ const tidyName = (name) =>
     .trim()
     .slice(0, KEPT_NAME_MOST)
     .trim();
-// Every private tab's (and private window's) colour, every private tab
-// with Tor's, and every sandbox's: a warm red, a violet (Tor's purple, lit
-// up) and a golden yellow, clear on the light theme and the dark, and none
-// the accent (the focused pane's outline) nor the warning red.
-export const COLORS = { private: "#f0525f", tor: "#a77bf3", sandbox: "#f2b31b" };
+// Every private tab's (and private window's) colour, and every sandbox's: a
+// warm red and a golden yellow, clear on the light theme and the dark, and
+// neither the accent (the focused pane's outline) nor the warning red.
+export const COLORS = { private: "#f0525f", sandbox: "#f2b31b" };
 const END_AFTER = 500; // ms after a sandbox's tab closes before it's looked at: one moving to another window opens there first
 const FORMER_BY = 20 * 1000; // ms after starting that sandboxes left from before go, if the session hasn't said it's back
-const CLOSED_KEPT = 25; // ended sandboxes' tabs "Reopen closed tab" can bring back (their addresses, in memory only; never a private or Tor tab's)
+const CLOSED_KEPT = 25; // ended sandboxes' tabs "Reopen closed tab" can bring back (their addresses, in memory only; never a private tab's)
 const END_WAITS = 20; // times a sandbox's end waits (END_AFTER each) for a window still opening, or having its tabs brought back
 // The state: { ids: those open, and left from before }, for the next start
 // to finish them off if this one doesn't (it crashed, or was ended).
@@ -199,12 +194,11 @@ function hstsAttributes(channel) {
  * observer for all of that too (observe).
  */
 export const Sandboxes = {
-  live: new Map(), // userContextId -> { userContextId, number, color, private, tor }
+  live: new Map(), // userContextId -> { userContextId, number, color, private }
   listeners: new Set(), // told at once of each one made or ended (onChanged)
   former: new Set(), // ids of sandboxes left from before the browser started
   // Sandboxes' tabs closed, newest last.
-  closed:
-    /** @type {{ url: string, closedAt: number, userContextId: number, private: boolean, tor: boolean }[]} */ ([]),
+  closed: /** @type {{ url: string, closedAt: number, userContextId: number, private: boolean }[]} */ ([]),
   hsts: new Map(), // userContextId -> Map of the sites that first asked for https only while in it: "<origin> <attributes>" -> { site, attributes }
   ended: new Map(), // userContextId -> the sandbox, of those ended this session (null: one from before)
   // userContextId -> a kept sandbox, as kept() reads them from Firefox's containers; null: to be read again.
@@ -214,7 +208,7 @@ export const Sandboxes = {
     ),
   sitePrefs: new Map(), // site -> { users: Set of userContextIds that loaded it, before: { pref: value, null for none }, changed }
   sitePrefsDone: Promise.resolve(), // (what's read and put back of them, one after another)
-  COLORS, // (a private one's, one with Tor's, or a sandbox's: COLORS.private, COLORS.tor, COLORS.sandbox)
+  COLORS, // (a private one's, or a sandbox's: COLORS.private, COLORS.sandbox)
   endTimer: /** @type {number|null} */ (null),
   endWaits: 0,
   tracesRead: false, // (not written until what's there's been taken in)
@@ -463,25 +457,21 @@ export const Sandboxes = {
   /**
    * A new sandbox, with the lowest number none has. `isPrivate`: one opened
    * as a private tab (said so where it's shown; it's no more private).
-   * `tor`: a private tab with Tor, everything from it going through Tor
-   * (started now, if it isn't, before the tab's made).
    *
    * @param {object} [options={}]
    * @param {boolean} [options.isPrivate=false]
-   * @param {boolean} [options.tor=false]
    * @returns {{ userContextId: number, number: number, color: string, private:
-   *   boolean, tor: boolean }} `private` is true for one with Tor too
+   *   boolean }}
    */
-  create({ isPrivate = false, tor = false } = {}) {
+  create({ isPrivate = false } = {}) {
     const used = new Set([...this.live.values()].map((s) => s.number));
     let number = 1;
     while (used.has(number)) number++;
     const identity = lazy.ContextualIdentityService.create(`${NAME} ${number}`, "fence", "orange");
-    const color = tor ? COLORS.tor : isPrivate ? COLORS.private : COLORS.sandbox;
-    const sandbox = { userContextId: identity.userContextId, number, color, private: isPrivate || tor, tor };
+    const color = isPrivate ? COLORS.private : COLORS.sandbox;
+    const sandbox = { userContextId: identity.userContextId, number, color, private: isPrivate };
     this.live.set(sandbox.userContextId, sandbox);
     this.save();
-    if (tor) lazy.Tor.use(sandbox.userContextId);
     this.changed();
     return sandbox;
   },
@@ -501,7 +491,7 @@ export const Sandboxes = {
    * tabs' (PRIVATE_SHARED), then every listener (onChanged).
    */
   changed() {
-    // (Which are private tabs', Tor's among them, for their pages' processes:
+    // (Which are private tabs', for their pages' processes:
     // actors/MosaicPageChild.sys.mjs, privateProof.)
     try {
       Services.ppmm.sharedData.set(PRIVATE_SHARED, {
@@ -523,7 +513,7 @@ export const Sandboxes = {
    *
    * @param {number|string} userContextId
    * @returns {{ userContextId: number, number: number, color: string, private:
-   *   boolean, tor: boolean }|null}
+   *   boolean }|null}
    */
   of(userContextId) {
     return this.live.get(Number(userContextId) || 0) ?? null;
@@ -612,9 +602,9 @@ export const Sandboxes = {
   },
 
   /**
-   * A sandbox that's open (not a private tab's, nor one with Tor) kept from
-   * now on, as `name`: it's the same container, with what its sites have
-   * kept in it, and no longer one that ends. What was to be undone as it
+   * A sandbox that's open (not a private tab's) kept from now on, as
+   * `name`: it's the same container, with what its sites have kept in it,
+   * and no longer one that ends. What was to be undone as it
    * ended (its sites' "https only", the sites' prefs its pages set) stays
    * as it is; its tabs' pages are in history from here on, and its tabs in
    * the session.
@@ -626,7 +616,7 @@ export const Sandboxes = {
   keep(userContextId, name) {
     const sandbox = this.live.get(userContextId);
     name = tidyName(name);
-    if (!sandbox || sandbox.private || sandbox.tor || !name || !this.canKeepMore()) return null;
+    if (!sandbox || sandbox.private || !name || !this.canKeepMore()) return null;
     try {
       if (!lazy.ContextualIdentityService.update(userContextId, KEPT_NAME + name, "fence", this.keptColor()))
         return null;
@@ -713,7 +703,7 @@ export const Sandboxes = {
   },
 
   /**
-   * Whether a userContextId is a private tab's (or a private tab with Tor's).
+   * Whether a userContextId is a private tab's.
    *
    * @param {number|string} userContextId
    * @returns {boolean}
@@ -751,7 +741,7 @@ export const Sandboxes = {
    *
    * @param {number|string} userContextId
    * @returns {{ userContextId: number, number: number, color: string, private:
-   *   boolean, tor: boolean }|null}
+   *   boolean }|null}
    */
   was(userContextId) {
     return this.of(userContextId) ?? this.ended.get(Number(userContextId) || 0) ?? null;
@@ -870,8 +860,8 @@ export const Sandboxes = {
   },
 
   /**
-   * Nothing's filled in, or offered to fill in, in a private tab (or one with
-   * Tor): Firefox's list under a field finds nothing there, from any of what
+   * Nothing's filled in, or offered to fill in, in a private tab: Firefox's
+   * list under a field finds nothing there, from any of what
    * it looks in (saved sign-ins, addresses and cards, what was typed before,
    * its smart fill). (Sign-ins as a page loads, and the vault unlocked for a
    * sign-in field: Passwords.sys.mjs; saved addresses and cards handed to a
@@ -924,8 +914,8 @@ export const Sandboxes = {
   /**
    * Nor in Firefox's list of downloads kept for the next time
    * (downloads.json: those still coming or paused, to start again then), or
-   * one would start again with its sandbox gone, outside it (and not through
-   * Tor). Any kept there before are dropped as it's read, their partial
+   * one would start again with its sandbox gone, outside it. Any kept there
+   * before are dropped as it's read, their partial
    * data too.
    */
   keepOutOfDownloadStore() {
@@ -982,7 +972,7 @@ export const Sandboxes = {
    * A save a page's menu starts in a sandbox (Save link, picture or video
    * as): Firefox makes it a download in none (nsITransfer.init, not from
    * a page), so it'd be in the history, kept for the next time, its address
-   * written on the file, and tried again outside Tor. Said first
+   * written on the file. Said first
    * (noteSave), it's made the sandbox's, as one the page started is. One
    * nothing said first (Firefox's own Ctrl+S, its PDF viewer's download
    * button, Page Info's Save as) is the tab in front's: saveInFront.
@@ -1036,7 +1026,7 @@ export const Sandboxes = {
   /**
    * A screenshot taken in a sandbox's tab (Firefox's, saved as a download)
    * is that sandbox's download: Firefox says only whether the window's
-   * private, so a private or Tor tab's would be everyone's, and kept. Its
+   * private, so a private tab's would be everyone's, and kept. Its
    * download is known by the picture's address (a blob: one, that
    * screenshot's alone), noted for as long as Firefox takes to save it (its
    * file picker may be up a while): no other download made meanwhile is
@@ -1340,7 +1330,7 @@ export const Sandboxes = {
 
   /**
    * A tab closed (`gtab`: Firefox's). A sandbox's: its address is kept for
-   * "Reopen closed tab" (a web page's only, never a private or Tor tab's; the
+   * "Reopen closed tab" (a web page's only, never a private tab's; the
    * newest CLOSED_KEPT), and its sandbox ends soon if that was its last tab
    * (endSoon). Any other's: nothing.
    *
@@ -1351,18 +1341,11 @@ export const Sandboxes = {
     const sandbox = this.live.get(userContextId);
     if (!sandbox) return;
     const url = gtab.linkedBrowser?.currentURI?.spec;
-    // (Not a private or Tor tab's: once its sandbox has ended, nothing of
+    // (Not a private tab's: once its sandbox has ended, nothing of
     // it is left, its address included. While it's open, Firefox's own
     // closed tabs bring it back, into it.)
     if (url && /^https?:/.test(url) && !sandbox.private) {
-      // (Its kind too: one with Tor opens again with Tor.)
-      this.closed.push({
-        url,
-        closedAt: Date.now(),
-        userContextId,
-        private: Boolean(sandbox.private),
-        tor: Boolean(sandbox.tor),
-      });
+      this.closed.push({ url, closedAt: Date.now(), userContextId, private: Boolean(sandbox.private) });
       if (this.closed.length > CLOSED_KEPT) this.closed.shift();
     }
     this.endSoon();
@@ -1414,7 +1397,6 @@ export const Sandboxes = {
       lazy.DownloadsList.instance
         .sandboxEnded(userContextId)
         .catch((error) => console.error("Mosaic Browser: a sandbox's downloads", error));
-      if (sandbox.tor) lazy.Tor.release(userContextId);
       this.changed();
     }
   },
@@ -1552,7 +1534,7 @@ export const Sandboxes = {
   },
 
   /**
-   * A private or Tor tab's answer's cookies (`channel`'s, before Firefox
+   * A private tab's answer's cookies (`channel`'s, before Firefox
    * keeps any) made the session's: each one's Expires and Max-Age taken out,
    * so it's kept in memory only, never in cookies.sqlite. One that deletes a
    * cookie (already expired) is left as it is. (Not Firefox's "cookie"
@@ -1598,7 +1580,7 @@ export const Sandboxes = {
   },
 
   /**
-   * A cookie a private or Tor tab's page set itself (by script, not in an
+   * A cookie a private tab's page set itself (by script, not in an
    * answer: sessionCookieHeaders) made the session's in its place. (Firefox
    * has it on disk for a moment.)
    *
@@ -1634,7 +1616,7 @@ export const Sandboxes = {
    *
    * @param {number} since ms
    * @returns {{ url: string, closedAt: number, userContextId: number, private:
-   *   boolean, tor: boolean }|null} null: none after `since`
+   *   boolean }|null} null: none after `since`
    */
   takeClosed(since) {
     for (let i = this.closed.length - 1; i >= 0; i--) {
@@ -1692,7 +1674,7 @@ export const Sandboxes = {
 
   /**
    * What Firefox tells of, on the topics init asks for, each seen to: a
-   * container changed (the kept sandboxes read again); a private or Tor
+   * container changed (the kept sandboxes read again); a private
    * tab's cookies and permissions kept for the session only; an ended
    * sandbox's requests and answers stopped; a page of a site always sandboxed moved into
    * one (sandboxByRule); a sandbox's requests kept off the disk cache, and its
@@ -1718,7 +1700,7 @@ export const Sandboxes = {
       } catch {}
       return;
     }
-    // (A permission kept for a private or Tor tab's site, by Firefox or a
+    // (A permission kept for a private tab's site, by Firefox or a
     // page, is kept for the session only: never on disk.)
     if (topic === "perm-changed") {
       if (data !== "added" && data !== "changed") return;

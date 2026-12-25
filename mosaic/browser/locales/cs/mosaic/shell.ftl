@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Zavřít
 shell-window-private = Anonymní okno
 shell-window-private-tip = Anonymní okno: jeho nové panely sdílejí jeden anonymní sandbox, který se po jejich zavření vymaže
-shell-window-tor = Anonymní okno s Torem
-shell-window-tor-tip = Anonymní okno s Torem: jeho nové panely sdílejí jeden anonymní sandbox, který jde přes Tor a po jejich zavření se vymaže
 shell-window-sandbox = Okno se sandboxy
 shell-window-sandbox-tip = Okno se sandboxy: každý nový panel dostane vlastní sandbox
 shell-workspace-label = Pracovní prostor: { $name }, jeden z { $count }
@@ -117,7 +115,6 @@ shell-tab-close-tab = Zavřít panel
 shell-tab-close-split = Zavřít rozdělení i všechny jeho panely
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] anonymní { $number }
        *[sandbox] sandbox { $number }
     }
@@ -130,7 +127,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Anonymní { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -167,7 +163,6 @@ shell-address-not-secure = Nezabezpečeno
 shell-address-dangerous = Nebezpečné
 shell-address-site-info = Zobrazit informace o serveru
 shell-address-site-secure = Spojení je zabezpečené: zobrazit informace o serveru
-shell-address-site-onion = Server .onion, přes Tor: zobrazit informace o serveru
 shell-address-site-not-secure = Není zabezpečené: zobrazit informace o serveru
 shell-address-site-dangerous = Nebezpečné: zobrazit informace o serveru
 shell-address-popups =
@@ -179,7 +174,6 @@ shell-address-popups-tip = { $count ->
        *[other] Zablokováno { $count } vyskakovacích oken
     }
 shell-address-sandbox-tip = { $sandbox }: vlastní přihlášení, po zavření jeho posledního panelu se nic neuchová
-shell-address-sandbox-tor-tip = { $sandbox }: přes Tor, s vlastním přihlášením, po zavření jeho posledního panelu se nic neuchová
 shell-address-kept-tip = { $sandbox }: vlastní přihlášení, která zůstanou, dokud tento sandbox nesmažete
 shell-percent = { $value } %
 shell-address-zoom-tip = Velikost stránky: { $zoom } %
@@ -381,12 +375,10 @@ shell-menu-to-sidebar = Přesunout do postranní lišty
 shell-menu-to-workspace = Přesunout do pracovního prostoru
 shell-menu-new-workspace = Nový pracovní prostor…
 shell-menu-in-sandbox = { $kind ->
-        [tor] V anonymním panelu s Torem { $number }
         [private] V anonymním panelu { $number }
        *[sandbox] V sandboxu { $number }
     }
 shell-menu-own-sign-ins = vlastní přihlášení
-shell-menu-tor-circuit = Nový okruh Tor pro tento panel
 shell-menu-sandbox = Přesunout tento panel do sandboxu
 shell-menu-sandbox-new = Nový sandbox
 shell-menu-private = Změnit tento panel na anonymní
@@ -395,7 +387,6 @@ shell-menu-to-normal = Otevřít v normálním panelu
 shell-menu-signs-in = vaše přihlášení
 shell-menu-sandbox-beside = Otevřít vedle něj kopii v sandboxu
 shell-menu-private-beside = Otevřít vedle něj anonymní panel
-shell-menu-tor-beside = Otevřít vedle něj anonymní panel s Torem
 shell-menu-in-kept = V sandboxu { $name }
 shell-menu-kept-sign-ins = přihlášení zůstávají
 shell-menu-kept-rename = Přejmenovat tento sandbox…
@@ -426,12 +417,8 @@ shell-menu-close-all = Zavřít všechny panely
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Otevřít { $name }
-shell-menu-download-choose-files = Vybrat soubory
 shell-menu-download-cancel = Zrušit
-shell-menu-download-pause = Pozastavit
-shell-menu-download-resume = Pokračovat
 shell-menu-download-show = Zobrazit ve složce
-shell-menu-download-stop-seeding = Zastavit seedování
 shell-menu-download-remove = Odebrat ze seznamu
 shell-menu-download-retry = Zkusit znovu
 shell-menu-download-discard = Smazat
@@ -455,9 +442,6 @@ shell-menu-extension-unpin-toolbar = Odepnout z lišty nástrojů
 shell-menu-extension-pin-address = Připnout do adresního řádku
 shell-menu-extension-unpin-address = Odepnout z adresního řádku
 
-shell-menu-save-in = Uložit do
-shell-menu-all-files = Všechny soubory
-shell-menu-files-chosen = { $chosen } z { $total }
 shell-menu-nothing-to-choose = Není z čeho vybírat.
 shell-menu-strength-very-weak = Velmi slabé
 shell-menu-strength-weak = Slabé

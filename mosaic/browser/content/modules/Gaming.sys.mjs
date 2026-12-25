@@ -34,8 +34,8 @@
  *    its pages drawn at most so many times a second (layout.frame_rate, on
  *    Firefox's default branch: never kept in the profile); over a limit of
  *    graphics memory, tabs out of sight sleep, which lets go of theirs;
- *  - the network: downloads and torrents (Torrents.sys.mjs) kept under a
- *    speed, and what pages and torrents upload under another.
+ *  - the network: downloads kept under a speed, and what pages upload under
+ *    another.
  * Each limit's off as it starts; the yielding is on, and pages drawn at
  * most 60 times a second.
  * In the browser, everything's as usual, so it's quick to use mid-game: a
@@ -54,7 +54,6 @@
  *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
  *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
  *   Settings: typeof import("chrome://mosaic/content/modules/Settings.sys.mjs").Settings,
- *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
  *   Downloads: *,
  *   setInterval: typeof setInterval,
  *   setTimeout: typeof setTimeout,
@@ -67,7 +66,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
   Settings: "chrome://mosaic/content/modules/Settings.sys.mjs",
-  Torrents: "chrome://mosaic/content/modules/Torrents.sys.mjs",
   Downloads: "resource://gre/modules/Downloads.sys.mjs",
   setInterval: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -180,7 +178,6 @@ let restedTabs = new WeakSet(); // those tabs (each counted once)
 let askedToSleep = new WeakSet(); // tabs asked to sleep, this time it's making way (not asked again)
 /** @type {number|undefined} */
 let frameRateWas; // Firefox's default for layout.frame_rate, while ours is set
-let torrentsKey = "";
 const listeners = new Set();
 const downloads = {
   on: false,
@@ -422,9 +419,9 @@ function stop() {
 
 /**
  * What's in force brought in line with the settings and whether it's
- * making way: the frame rate, the downloads' and uploads' speeds, the
- * torrents', and the processes as they were (when it isn't). The
- * processes themselves are made to yield each measure.
+ * making way: the frame rate, the downloads' and uploads' speeds, and the
+ * processes as they were (when it isn't). The processes themselves are made
+ * to yield each measure.
  */
 async function enforce() {
   const s = Gaming.settings();
@@ -434,11 +431,6 @@ async function enforce() {
   else stopDownloadLimit();
   if (on && s.upLimit) startUploadLimit(s.upLimit);
   else stopUploadLimit();
-  const key = on ? `${s.downLimit}/${s.upLimit}` : "";
-  if (key !== torrentsKey) {
-    torrentsKey = key;
-    lazy.Torrents.instance.applySettings().catch(() => {});
-  }
   if (!on && applied) {
     applied = false;
     // (With the processes there are now: one started since the last
@@ -979,18 +971,5 @@ export const Gaming = {
   onChange(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);
-  },
-
-  /**
-   * The torrents' speeds while it's making way (KB a second; 0: none), for
-   * Torrents.sys.mjs; null when it isn't.
-   *
-   * @returns {{ down: number, up: number }|null}
-   */
-  torrentLimits() {
-    if (!state.active) return null;
-    const s = this.settings();
-    if (!s.downLimit && !s.upLimit) return null;
-    return { down: s.downLimit, up: s.upLimit };
   },
 };

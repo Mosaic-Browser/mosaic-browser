@@ -65,10 +65,6 @@ sidebar-history-remove = הסרה מההיסטוריה
 sidebar-history-more = הצגת עוד
 
 sidebar-downloads-empty = קבצים שהורדת יופיעו כאן.
-sidebar-download-pause = השהיה
-sidebar-download-choose = בחירת קבצים
-sidebar-download-resume = המשך
-sidebar-download-stop-seeding = הפסקת השיתוף
 sidebar-download-cancel = ביטול
 sidebar-download-show = הצגה בתיקייה
 sidebar-download-remove = הסרה מהרשימה
@@ -134,7 +130,7 @@ sidebar-menu-to-toolbar = העברה לסרגל הכלים
 
 sidebar-pin-dialog-title = הצמדת אתר לסרגל הצד
 sidebar-pin-dialog-text = הדף שלו נשאר כפי שהשארת אותו בזמן שדף אחר מוצג.
-sidebar-pin-dialog-not-private = אתרים בסרגל הצד אינם עוברים דרך Tor ואינם פרטיים: הם משתמשים בכניסות הרגילות שלך.
+sidebar-pin-dialog-not-private = אתרים בסרגל הצד אינם פרטיים: הם משתמשים בכניסות הרגילות שלך.
 sidebar-pin-dialog-address = כתובת
 sidebar-pin-dialog-pin = הצמדה
 sidebar-rename-dialog-title = שינוי שם

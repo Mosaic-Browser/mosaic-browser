@@ -49,7 +49,7 @@ history-session-name = { $title } và { $count } thẻ khác
 history-session-new-tab = Thẻ mới
 history-session-unnamed = Cửa sổ đã lưu
 history-save-nothing-title = Không có gì để lưu ở đây
-history-save-nothing-private = Thẻ riêng tư, và thẻ dùng Tor, không được lưu vào phiên.
+history-save-nothing-private = Thẻ riêng tư không được lưu vào phiên.
 history-save-nothing-text = Không có trang nào đang mở trong cửa sổ này.
 # $count: how many saved sessions there can be.
 history-save-full = Bạn có { $count } phiên đã lưu, là số lượng tối đa có thể lưu. Hãy xóa một phiên trên trang Lịch sử để lưu cửa sổ này.

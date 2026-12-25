@@ -14,27 +14,6 @@ newtab-private-title = პირადი ჩანართი
 newtab-private-history = აქ მონახულებული გვერდები ისტორიაში არ შეინახება, ფორმებში აკრეფილი კი არ დაიმახსოვრება.
 newtab-private-apart = ანგარიშებში შესვლა, ფუნთუშები და საიტების მიერ შენახული მონაცემები სხვა ჩანართებისგან განცალკევებულია და წაიშლება, როგორც კი მათი გამომყენებელი ბოლო ჩანართი დაიხურება.
 newtab-private-seen = თქვენს ინტერნეტის მომწოდებელს, დამსაქმებელს ან სასწავლებელს და მონახულებულ საიტებს მაინც შეუძლიათ დაინახონ, რას აკეთებთ. ჩამოტვირთვები და შექმნილი სანიშნეები შენარჩუნდება.
-newtab-private-use-tor = Tor-ის გამოყენება ამ ჩანართში
-
-newtab-tor-title = პირადი ჩანართი Tor-ით
-newtab-tor-address = მონახულებული საიტები ხედავს Tor-ქსელის მისამართს და არა თქვენსას; ინტერნეტის მომწოდებელი ხედავს, რომ Tor-ს იყენებთ, მაგრამ არა — რომელ საიტებს.
-newtab-tor-private = როგორც ნებისმიერ პირად ჩანართში, ისტორიაში არაფერი ინახება, ანგარიშებში შესვლა კი სხვა ჩანართებისგან განცალკევებულია და ჩანართის დახურვისთანავე წაიშლება.
-newtab-tor-wait = გვერდები Tor-თან დაკავშირებას ელოდება, მისამართების ველი კი აქ საძიებო სისტემას შემოთავაზებებს არ სთხოვს.
-newtab-tor-not-tor-browser = ეს არ არის Tor Browser: საიტებს მაინც შეუძლიათ ამ ბრაუზერის სხვებისგან გარჩევა. ყველაზე ძლიერი ანონიმურობისთვის გამოიყენეთ Tor Browser.
-
-newtab-tor-ready = დაკავშირებულია Tor-ის გავლით
-newtab-tor-failed = Tor-თან დაკავშირება ვერ მოხერხდა
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = შეამოწმეთ ინტერნეტთან კავშირი და ხელახლა სცადეთ. ზოგი ქსელი Tor-ს ბლოკავს.
-newtab-tor-off = Tor არ არის გაშვებული
-newtab-tor-connecting = Tor-თან დაკავშირება… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Tor-ის ქსელთან დაკავშირება…
-newtab-tor-phase-directory = Tor-ის რელეების სიის მიღება…
-newtab-tor-phase-circuit = Tor-ში გზის აგება…
-newtab-tor-retry = ხელახლა ცდა
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = დაწვრილებით
 
 newtab-shortcut-edit = ჩასწორება: { $name }
 newtab-shortcut-remove = წაშლა: { $name }
@@ -58,7 +37,6 @@ newtab-split-count = { $count } გვერდი
 newtab-split-count-kinds = { $count } გვერდი · { $kinds }
 newtab-split-sandboxed = { $count } იზოლირებული
 newtab-split-private = { $count } პირადი
-newtab-split-tor = { $count } Tor-ით
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, იზოლირებული გვერდები ანგარიშებში შესვლის გარეშე იხსნება
 newtab-split-sandboxed-tip = იზოლირებული გვერდები ახალ იზოლირებულ გარემოში იხსნება, ანგარიშებში შესვლის გარეშე
@@ -71,7 +49,6 @@ newtab-split-pinned = ზოლი მიმაგრებულია
 newtab-split-add-page = გვერდის დამატება
 newtab-split-remove-page = გვერდის წაშლა
 newtab-split-page-sandboxed = { $sandbox }: იხსნება ანგარიშებში შესვლის გარეშე
-newtab-split-page-sandboxed-tor = { $sandbox }: იხსნება ანგარიშებში შესვლის გარეშე, Tor-ის გავლით
 newtab-dialog-delete = წაშლა
 
 newtab-split-name-two = { $first } + { $second }

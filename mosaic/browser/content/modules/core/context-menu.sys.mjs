@@ -131,7 +131,7 @@ function addressIn(text) {
   if (/^https?:/i.test(text)) return target.url;
   try {
     const host = new URL(target.url).hostname;
-    if (host === "localhost" || /^[\d.]+$|^\[|\.onion$/.test(host) || Services.eTLD.hasKnownPublicSuffixFromHost(host))
+    if (host === "localhost" || /^[\d.]+$|^\[/.test(host) || Services.eTLD.hasKnownPublicSuffixFromHost(host))
       return target.url;
   } catch {}
   return null;
@@ -156,29 +156,25 @@ const splitItem = (id, label) => ({
 
 /**
  * Where a link, picture or video (`what`: 'link', 'image', 'media', as
- * the items' ids have it; `url`, its address) can open: a new tab, a new
- * sandbox's, a private one, one with Tor (web addresses only), a pane of
- * a split, on the side chosen. `labels`: their labels' ids by where.
+ * the items' ids have it) can open: a new tab, a new sandbox's, a private
+ * one, a pane of a split, on the side chosen. `labels`: their labels' ids by
+ * where.
  *
  * @param {string} what
- * @param {string} url
  * @param {object} options
  * @param {boolean} options.open false: none of them
  * @param {boolean} options.split whether it can open in a split
- * @param {boolean} [options.tor=false] whether it's from a Tor tab (no new
- *   sandbox, nor a private tab, from there)
- * @param {{ tab: string, sandbox: string, private: string, tor: string, split:
- *   string }} options.labels
+ * @param {{ tab: string, sandbox: string, private: string, split: string
+ *   }} options.labels
  * @returns {MenuGroup} items; false where one isn't offered (none at
  *   all: [])
  */
-function openItems(what, url, { open, split, tor = false, labels }) {
+function openItems(what, { open, split, labels }) {
   if (!open) return [];
   return [
     { id: `open-${what}-tab`, label: L10n.t(labels.tab), icon: what === "image" ? "image" : "new-tab" },
-    !tor && { id: `open-${what}-sandbox`, label: L10n.t(labels.sandbox), icon: "sandbox" },
-    !tor && { id: `open-${what}-private`, label: L10n.t(labels.private), icon: "private" },
-    /^https?:/i.test(url) && { id: `open-${what}-tor`, label: L10n.t(labels.tor), icon: "tor" },
+    { id: `open-${what}-sandbox`, label: L10n.t(labels.sandbox), icon: "sandbox" },
+    { id: `open-${what}-private`, label: L10n.t(labels.private), icon: "private" },
     split && splitItem(`open-${what}-split`, L10n.t(labels.split)),
   ];
 }
@@ -291,11 +287,8 @@ function spellMenu({ enabled, languages, choose }) {
  * audio element under the pointer can be played, muted and so on from here
  * (it can't inside a frame). `pinPage`: whether the page can be pinned to
  * the sidebar (a site's, not one in the sidebar already); `pinLink`, a link
- * on it (not from a Tor tab's: the sidebar's sites don't go through Tor).
- * `split`: whether a link, picture or video can open in a split (not from
- * a pop-up). `tor`: whether it's a Tor tab's (its links don't open in a
- * new sandbox, or a private tab without Tor, from here). `openLink`,
- * `openMedia`: whether the link, or the picture or video, can
+ * on it. `split`: whether a link, picture or video can open in a split (not
+ * from a pop-up). `openLink`, `openMedia`: whether the link, or the picture or video, can
  * open in a tab of ours (not a magnet: link, say: only in a window, which
  * hands it on). `inspect`: whether devtools can be opened on it.
  *
@@ -308,7 +301,6 @@ function spellMenu({ enabled, languages, choose }) {
  * @param {boolean} [options.pinLink=true]
  * @param {boolean} [options.split=true]
  * @param {boolean} [options.peek=false]
- * @param {boolean} [options.tor=false]
  * @param {boolean} [options.openLink=true]
  * @param {boolean} [options.openMedia=true]
  * @param {boolean} [options.blockElement=false] whether what was right-clicked
@@ -326,7 +318,6 @@ function pageMenuItems(
     pinLink = true,
     split = true,
     peek = false,
-    tor = false,
     openLink = true,
     openMedia = true,
     blockElement = false,
@@ -343,15 +334,13 @@ function pageMenuItems(
   } else if (link && !/^javascript:/i.test(link)) {
     groups.push(
       [
-        ...openItems("link", link, {
+        ...openItems("link", {
           open: openLink,
           split,
-          tor,
           labels: {
             tab: "menus-page-link-tab",
             sandbox: "menus-page-link-sandbox",
             private: "menus-page-link-private",
-            tor: "menus-page-link-tor",
             split: "menus-page-link-split",
           },
         }),
@@ -371,15 +360,13 @@ function pageMenuItems(
   const src = params.srcURL;
   if (params.mediaType === "image" && src) {
     groups.push(
-      openItems("image", src, {
+      openItems("image", {
         open: openMedia,
         split,
-        tor,
         labels: {
           tab: "menus-page-image-tab",
           sandbox: "menus-page-image-sandbox",
           private: "menus-page-image-private",
-          tor: "menus-page-image-tor",
           split: "menus-page-image-split",
         },
       }),
@@ -430,15 +417,13 @@ function pageMenuItems(
       video &&
         src &&
         !/^blob:/i.test(src) &&
-        openItems("media", src, {
+        openItems("media", {
           open: openMedia,
           split,
-          tor,
           labels: {
             tab: "menus-page-video-tab",
             sandbox: "menus-page-video-sandbox",
             private: "menus-page-video-private",
-            tor: "menus-page-video-tor",
             split: "menus-page-video-split",
           },
         }),
@@ -501,7 +486,7 @@ function pageMenuItems(
 
 /**
  * New tabs, as the + button's menu has them (and the strip's): a new tab,
- * a private one, one with Tor (modules/Tor.sys.mjs), a sandbox.
+ * a private one, a sandbox.
  *
  * @returns {MenuItem[]}
  */
@@ -509,7 +494,6 @@ function newTabs() {
   return [
     { id: "new-tab", label: L10n.t("menus-new-tab"), icon: "new-tab", hint: "Ctrl+T" },
     { id: "new-private-tab", label: L10n.t("menus-new-private-tab"), icon: "private" },
-    { id: "new-tor-tab", label: L10n.t("menus-new-tor-tab"), icon: "tor" },
     { id: "new-sandbox-tab", label: L10n.t("menus-new-sandbox-tab"), icon: "sandbox" },
   ];
 }

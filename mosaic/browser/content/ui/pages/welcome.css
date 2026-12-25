@@ -18,7 +18,7 @@
   --art-stroke: rgba(0, 0, 0, 0.14);
   --sandbox: #c78a00;
   --private: #d23b3b;
-  --tor: #7b4fd6;
+  --violet: #7b4fd6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,7 +35,7 @@
     --art-stroke: rgba(255, 255, 255, 0.1);
     --sandbox: #f0c060;
     --private: #ff7d75;
-    --tor: #a98bfa;
+    --violet: #a98bfa;
   }
 }
 
@@ -460,8 +460,8 @@ body.alone #back {
   stop-color: var(--accent);
   stop-opacity: 0.55;
 }
-.art .stop-tor {
-  stop-color: var(--tor);
+.art .stop-violet {
+  stop-color: var(--violet);
   stop-opacity: 0.35;
 }
 .art .tick {
@@ -481,9 +481,6 @@ body.alone #back {
   fill: none;
   stroke: var(--private);
   stroke-width: 2.5;
-}
-.art .tor {
-  fill: var(--tor);
 }
 .art .white {
   fill: #ffffff;

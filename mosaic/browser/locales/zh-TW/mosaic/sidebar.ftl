@@ -65,10 +65,6 @@ sidebar-history-remove = 從瀏覽紀錄中移除
 sidebar-history-more = 顯示更多
 
 sidebar-downloads-empty = 您下載的檔案會顯示在這裡。
-sidebar-download-pause = 暫停
-sidebar-download-choose = 選擇檔案
-sidebar-download-resume = 繼續
-sidebar-download-stop-seeding = 停止做種
 sidebar-download-cancel = 取消
 sidebar-download-show = 在資料夾中顯示
 sidebar-download-remove = 從清單移除
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = 移至工具列
 
 sidebar-pin-dialog-title = 將網站釘選到側邊欄
 sidebar-pin-dialog-text = 顯示其他網站時，此網站的頁面會維持您離開時的樣子。
-sidebar-pin-dialog-not-private = 側邊欄中的網站不經由 Tor，也不是隱私的：它們會使用您平常的登入。
+sidebar-pin-dialog-not-private = 側邊欄中的網站不是隱私的：它們會使用您平常的登入。
 sidebar-pin-dialog-address = 網址
 sidebar-pin-dialog-pin = 釘選
 sidebar-rename-dialog-title = 重新命名

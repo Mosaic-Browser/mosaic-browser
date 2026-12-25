@@ -1,5 +1,5 @@
 ---
-description: Extensions in Mosaic Browser - installing from addons.mozilla.org, their buttons, where each may run (private, Tor and sandbox tabs), keeping them off a site, and the extensions page.
+description: Extensions in Mosaic Browser - installing from addons.mozilla.org, their buttons, where each may run (private and sandbox tabs), keeping them off a site, and the extensions page.
 ---
 
 # Extensions
@@ -10,7 +10,7 @@ Mosaic Browser runs Firefox extensions, from [addons.mozilla.org](https://addons
 
 Go to addons.mozilla.org, find an extension, and add it. **Find more extensions**, on the extensions page, takes you there.
 
-As it's added, the browser asks, beside Firefox's own question about what it may do, **where it may run**: in private tabs, Tor tabs and sandbox tabs (below).
+As it's added, the browser asks, beside Firefox's own question about what it may do, **where it may run**: in private tabs and sandbox tabs (below).
 
 To install from a file, use **Install from file** on the extensions page.
 
@@ -39,7 +39,7 @@ In a split, pinned extensions' buttons are on every pane's bar too.
 Right-click an extension's button, or its row in the list:
 
 - **Pin to toolbar** / **Pin inside address bar**, or unpinning
-- **Allow in private tabs**, **Allow in Tor tabs**, **Allow in sandbox tabs**
+- **Allow in private tabs**, **Allow in sandbox tabs**
 - **Manage extension**: its card on the extensions page
 - **Remove extension**
 
@@ -56,7 +56,6 @@ An extension can see and change what you do where it runs. So for each one, you 
 | | To begin with |
 |---|---|
 | **Private tabs** (and private windows) | Kept out |
-| **Tor tabs** | Kept out |
 | **Sandbox tabs** | Allowed |
 
 Change it as the extension is added, on its card (**Where it runs**), or from its button's right-click menu.
@@ -68,11 +67,7 @@ Where an extension is kept out:
 - Its blocking rules don't apply there, and it can't read their cookies.
 - Its button is dimmed in such a tab, and does nothing: "not allowed in private tabs".
 
-Some extensions say for themselves that they never run in private tabs; their card says "Never in private or Tor tabs: its maker says so."
-
-::: tip Extensions and Tor
-An extension you allow in Tor tabs that has a proxy of its own is asked before Tor is, never after. It can't take a Tor tab's requests off Tor.
-:::
+Some extensions say for themselves that they never run in private tabs; their card says "Never in private tabs: its maker says so."
 
 ## Keeping extensions off a site
 
@@ -99,7 +94,7 @@ Every extension installed, a card each, searchable. Each card has a switch to tu
 | | |
 |---|---|
 | **Its button** | Where it shows: toolbar, address bar, or extensions list |
-| **Where it runs** | Private tabs, Tor tabs, sandbox tabs |
+| **Where it runs** | Private tabs, sandbox tabs |
 | **Run on restricted sites** | |
 | **Automatic updates** | **Default** (as the browser updates extensions, every day or so), **On** or **Off**; and **Check now** |
 | **What it can do** | Its permissions; and, under "if you allow it", switches for the optional ones |

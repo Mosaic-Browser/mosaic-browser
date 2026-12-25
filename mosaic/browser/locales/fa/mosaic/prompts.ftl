@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. برای پاسخ داد�
 prompts-app-title = باز کردن در برنامه‌ای دیگر؟
 prompts-app-text = { $site } می‌خواهد یک پیوند { $scheme }: را در برنامه‌ای روی این رایانه باز کند.
 prompts-app-text-unknown = این سایت می‌خواهد یک پیوند { $scheme }: را در برنامه‌ای روی این رایانه باز کند.
+prompts-app-magnet-private = کاری که برنامه می‌کند خصوصی نیست: همه کسانی که این تورنت را به اشتراک می‌گذارند می‌توانند نشانی IP شما را ببینند و برنامه ممکن است سابقه‌ای از آن نگه دارد.
 prompts-app-always = همیشه به { $site } اجازه داده شود پیوندهای { $scheme }: را باز کند
 prompts-app-open = باز کردن
-prompts-app-tor = پیوندهای برنامه‌های دیگر از زبانه‌های با Tor باز نمی‌شوند: آن برنامه بدون Tor وصل می‌شد.
-prompts-translate-tor = این صفحه هنوز در زبانه Tor ترجمه نمی‌شود: فایل‌های زبانش بدون Tor بارگیری می‌شوند. یک بار صفحه‌ای به این زبان را در زبانه‌ای معمولی ترجمه کنید، آن‌گاه اینجا هم کار می‌کند.
+prompts-magnet-no-app-title = اینجا هیچ برنامه‌ای پیوندهای magnet را باز نمی‌کند
+prompts-magnet-no-app-text = این پیوندها برای بارگیری تورنت هستند، کاری که { -brand-name } انجام نمی‌دهد. اگر یک برنامه تورنت روی این رایانه نصب باشد، پیوند در آن باز می‌شود.
+prompts-tor-gone-title = { -brand-name } دیگر Tor ندارد
+prompts-tor-gone-text = زبانه ناشناس همان کار را نمی‌کند: سایت‌هایی که در آن باز می‌کنید نشانی IP شما را می‌بینند و ارائه‌دهنده اینترنت شما می‌بیند کدام سایت‌ها هستند.
 
 prompts-drm-title = { $site } می‌خواهد محتوای محافظت‌شده پخش کند
 prompts-drm-title-unknown = این سایت می‌خواهد محتوای محافظت‌شده پخش کند
@@ -114,8 +117,6 @@ prompts-external-link-sandbox = در یک سندباکس
 prompts-external-link-sandbox-hint = بیرون از حساب‌ها، با بستن از بین می‌رود
 prompts-external-link-private = در یک زبانه ناشناس
 prompts-external-link-private-hint = بیرون از حساب‌ها، چیزی نگه داشته نمی‌شود
-prompts-external-link-tor = در یک زبانه ناشناس با Tor
-prompts-external-link-tor-hint = و از راه Tor
 prompts-external-link-always = پیوندهای برنامه‌های دیگر همیشه همین‌طور باز شوند
 
 prompts-tab-group-new-title = گروه زبانه جدید
@@ -156,12 +157,6 @@ prompts-clear-site-text = از { $site } خارج می‌شوید و آنچه ر
 prompts-clear-site-button = پاک کردن
 
 prompts-new-tab-title = زبانه جدید
-
-prompts-tor-starting = در حال راه‌اندازی Tor
-prompts-tor-missing = این نسخه از { -brand-name } شامل Tor نیست
-prompts-tor-stopped = اجرای Tor متوقف شد ({ $code })
-prompts-tor-proxy-script = تا وقتی یک اسکریپت راه‌اندازی پراکسی در کار است (در تنظیمات پراکسی Windows، یا خودکار پیداشده)، زبانه‌های Tor نمی‌توانند وصل شوند: نشانی‌هایشان را می‌بیند و بیرون از Tor جست‌وجویشان می‌کند.
-prompts-tor-not-confined = نشد Tor را با دسترسی کمتر از مرورگر اجرا کرد، و هرگز بدون آن اجرا نمی‌شود.
 
 prompts-picker-title = مسدود کردن عنصر
 prompts-picker-broader = گسترده‌تر

@@ -45,7 +45,7 @@ The key itself is never shown again.
 
 ## Where codes aren't offered
 
-- **Never in a private or Tor tab.**
+- **Never in a private tab.**
 - **Not on an http page**, for an https sign-in.
 
 ## What happens to the keys

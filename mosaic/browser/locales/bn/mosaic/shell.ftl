@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = বন্ধ করুন
 shell-window-private = ব্যক্তিগত উইন্ডো
 shell-window-private-tip = ব্যক্তিগত উইন্ডো: এর নতুন ট্যাবগুলো একটিই ব্যক্তিগত স্যান্ডবক্স ভাগ করে নেয়, যা সেগুলো বন্ধ হলেই মুছে যায়
-shell-window-tor = Tor সহ ব্যক্তিগত উইন্ডো
-shell-window-tor-tip = Tor সহ ব্যক্তিগত উইন্ডো: এর নতুন ট্যাবগুলো Tor দিয়ে চলা একটিই ব্যক্তিগত স্যান্ডবক্স ভাগ করে নেয়, যা সেগুলো বন্ধ হলেই মুছে যায়
 shell-window-sandbox = স্যান্ডবক্স উইন্ডো
 shell-window-sandbox-tip = স্যান্ডবক্স উইন্ডো: প্রতিটি নতুন ট্যাব নিজস্ব একটি স্যান্ডবক্স পায়
 shell-workspace-label = ওয়ার্কস্পেস: { $name }, মোট { $count }টির একটি
@@ -91,7 +89,6 @@ shell-tab-close-tab = ট্যাব বন্ধ করুন
 shell-tab-close-split = স্প্লিট ও এর সব ট্যাব বন্ধ করুন
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] ব্যক্তিগত { $number }
        *[sandbox] স্যান্ডবক্স { $number }
     }
@@ -99,7 +96,6 @@ shell-tab-label-kept = { $label }, স্যান্ডবক্স { $name }
 shell-tab-split-label = স্প্লিট ভিউ, { $count }টি ফলক: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] ব্যক্তিগত { $number }
        *[sandbox] স্যান্ডবক্স { $number }
     }
@@ -136,7 +132,6 @@ shell-address-not-secure = নিরাপদ নয়
 shell-address-dangerous = বিপজ্জনক
 shell-address-site-info = সাইটের তথ্য দেখুন
 shell-address-site-secure = সংযোগ নিরাপদ: সাইটের তথ্য দেখুন
-shell-address-site-onion = অনিয়ন সাইট, Tor-এর মাধ্যমে: সাইটের তথ্য দেখুন
 shell-address-site-not-secure = নিরাপদ নয়: সাইটের তথ্য দেখুন
 shell-address-site-dangerous = বিপজ্জনক: সাইটের তথ্য দেখুন
 shell-address-popups =
@@ -146,7 +141,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count }টি পপ-আপ ব্লক করা হয়েছে
     }
 shell-address-sandbox-tip = { $sandbox }: নিজস্ব সাইন-ইন, এর শেষ ট্যাব বন্ধ হলে কিছুই রাখা হয় না
-shell-address-sandbox-tor-tip = { $sandbox }: Tor-এর মাধ্যমে, নিজস্ব সাইন-ইন সহ, এর শেষ ট্যাব বন্ধ হলে কিছুই রাখা হয় না
 shell-address-kept-tip = { $sandbox }: নিজস্ব সাইন-ইন, এই স্যান্ডবক্স মুছে না ফেলা পর্যন্ত থেকে যায়
 shell-percent = { $value }%
 shell-address-zoom-tip = জুম: { $zoom }%
@@ -313,12 +307,10 @@ shell-menu-to-sidebar = সাইডবারে সরান
 shell-menu-to-workspace = ওয়ার্কস্পেসে সরান
 shell-menu-new-workspace = নতুন ওয়ার্কস্পেস…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Tor সহ ব্যক্তিগত ট্যাব { $number }-এ
         [private] ব্যক্তিগত ট্যাব { $number }-এ
        *[sandbox] স্যান্ডবক্স { $number }-এ
     }
 shell-menu-own-sign-ins = নিজস্ব সাইন-ইন
-shell-menu-tor-circuit = এই ট্যাবের জন্য নতুন Tor সার্কিট
 shell-menu-sandbox = এই ট্যাব স্যান্ডবক্সে নিন
 shell-menu-sandbox-new = নতুন স্যান্ডবক্স
 shell-menu-private = এই ট্যাব ব্যক্তিগত করুন
@@ -327,7 +319,6 @@ shell-menu-to-normal = সাধারণ ট্যাবে খুলুন
 shell-menu-signs-in = আপনার সাইন-ইন
 shell-menu-sandbox-beside = পাশে স্যান্ডবক্স করা কপি খুলুন
 shell-menu-private-beside = পাশে ব্যক্তিগত ট্যাব খুলুন
-shell-menu-tor-beside = পাশে Tor সহ ব্যক্তিগত ট্যাব খুলুন
 shell-menu-in-kept = স্যান্ডবক্স { $name }-এ
 shell-menu-kept-sign-ins = সাইন-ইন থেকে যায়
 shell-menu-kept-rename = এই স্যান্ডবক্সের নাম বদলান…
@@ -358,12 +349,8 @@ shell-menu-close-all = সব ট্যাব বন্ধ করুন
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = { $name } খুলুন
-shell-menu-download-choose-files = ফাইল বেছে নিন
 shell-menu-download-cancel = বাতিল করুন
-shell-menu-download-pause = বিরতি দিন
-shell-menu-download-resume = আবার শুরু করুন
 shell-menu-download-show = ফোল্ডারে দেখান
-shell-menu-download-stop-seeding = সিডিং বন্ধ করুন
 shell-menu-download-remove = তালিকা থেকে সরান
 shell-menu-download-retry = আবার চেষ্টা করুন
 shell-menu-download-discard = মুছে ফেলুন
@@ -387,9 +374,6 @@ shell-menu-extension-unpin-toolbar = টুলবার থেকে আনপ�
 shell-menu-extension-pin-address = ঠিকানা বারের ভেতরে পিন করুন
 shell-menu-extension-unpin-address = ঠিকানা বার থেকে আনপিন করুন
 
-shell-menu-save-in = যেখানে সংরক্ষণ করবেন
-shell-menu-all-files = সব ফাইল
-shell-menu-files-chosen = { $chosen } / { $total }
 shell-menu-nothing-to-choose = বেছে নেওয়ার মতো কিছু নেই।
 shell-menu-strength-very-weak = খুব দুর্বল
 shell-menu-strength-weak = দুর্বল

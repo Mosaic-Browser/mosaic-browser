@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Cerrar
 shell-window-private = Ventana privada
 shell-window-private-tip = Ventana privada: sus pestañas nuevas comparten un mismo espacio aislado privado, que se borra cuando se cierran
-shell-window-tor = Ventana privada con Tor
-shell-window-tor-tip = Ventana privada con Tor: sus pestañas nuevas comparten un mismo espacio aislado privado que pasa por Tor y se borra cuando se cierran
 shell-window-sandbox = Ventana aislada
 shell-window-sandbox-tip = Ventana aislada: cada pestaña nueva tiene su propio espacio aislado
 shell-workspace-label = Espacio de trabajo: { $name }, uno de { $count }
@@ -106,7 +104,6 @@ shell-tab-close-tab = Cerrar pestaña
 shell-tab-close-split = Cerrar la vista dividida y todas sus pestañas
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] privada { $number }
        *[sandbox] espacio aislado { $number }
     }
@@ -117,7 +114,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Privada { $number }
        *[sandbox] Espacio aislado { $number }
     }
@@ -154,7 +150,6 @@ shell-address-not-secure = No seguro
 shell-address-dangerous = Peligroso
 shell-address-site-info = Ver información del sitio
 shell-address-site-secure = La conexión es segura: ver información del sitio
-shell-address-site-onion = Sitio onion, a través de Tor: ver información del sitio
 shell-address-site-not-secure = No es seguro: ver información del sitio
 shell-address-site-dangerous = Peligroso: ver información del sitio
 shell-address-popups =
@@ -164,7 +159,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } ventanas emergentes bloqueadas
     }
 shell-address-sandbox-tip = { $sandbox }: con sesiones propias; no se conserva nada cuando se cierra su última pestaña
-shell-address-sandbox-tor-tip = { $sandbox }: a través de Tor, con sesiones propias; no se conserva nada cuando se cierra su última pestaña
 shell-address-kept-tip = { $sandbox }: con sesiones propias, que se conservan hasta que elimine este espacio aislado
 shell-percent = { $value } %
 shell-address-zoom-tip = Zoom: { $zoom } %
@@ -352,12 +346,10 @@ shell-menu-to-sidebar = Mover a la barra lateral
 shell-menu-to-workspace = Mover al espacio de trabajo
 shell-menu-new-workspace = Nuevo espacio de trabajo…
 shell-menu-in-sandbox = { $kind ->
-        [tor] En pestaña privada con Tor { $number }
         [private] En pestaña privada { $number }
        *[sandbox] En espacio aislado { $number }
     }
 shell-menu-own-sign-ins = sesiones propias
-shell-menu-tor-circuit = Nuevo circuito de Tor para esta pestaña
 shell-menu-sandbox = Aislar esta pestaña
 shell-menu-sandbox-new = Nuevo espacio aislado
 shell-menu-private = Hacer privada esta pestaña
@@ -366,7 +358,6 @@ shell-menu-to-normal = Abrir en una pestaña normal
 shell-menu-signs-in = sus sesiones
 shell-menu-sandbox-beside = Abrir una copia aislada al lado
 shell-menu-private-beside = Abrir una pestaña privada al lado
-shell-menu-tor-beside = Abrir una pestaña privada con Tor al lado
 shell-menu-in-kept = En el espacio aislado { $name }
 shell-menu-kept-sign-ins = sesiones conservadas
 shell-menu-kept-rename = Renombrar este espacio aislado…
@@ -397,12 +388,8 @@ shell-menu-close-all = Cerrar todas las pestañas
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Abrir { $name }
-shell-menu-download-choose-files = Elegir archivos
 shell-menu-download-cancel = Cancelar
-shell-menu-download-pause = Pausar
-shell-menu-download-resume = Reanudar
 shell-menu-download-show = Mostrar en la carpeta
-shell-menu-download-stop-seeding = Dejar de sembrar
 shell-menu-download-remove = Quitar de la lista
 shell-menu-download-retry = Reintentar
 shell-menu-download-discard = Eliminar
@@ -426,9 +413,6 @@ shell-menu-extension-unpin-toolbar = Desfijar de la barra de herramientas
 shell-menu-extension-pin-address = Fijar dentro de la barra de direcciones
 shell-menu-extension-unpin-address = Desfijar de la barra de direcciones
 
-shell-menu-save-in = Guardar en
-shell-menu-all-files = Todos los archivos
-shell-menu-files-chosen = { $chosen } de { $total }
 shell-menu-nothing-to-choose = No hay nada que elegir.
 shell-menu-strength-very-weak = Muy débil
 shell-menu-strength-weak = Débil
