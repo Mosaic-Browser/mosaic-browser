@@ -8,6 +8,8 @@
 
 import { Mosaic } from "../common.mjs";
 
+const { Native } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Native.sys.mjs");
+
 /**
  * The window itself, a part of a window's Shell: its methods, added to the
  * Shell's own (../shell.mjs).
@@ -25,6 +27,7 @@ export const part = {
    */
   watchWindow() {
     const window = this.window;
+    Native.watchPointer(window);
     // (Active as the event says, or as Firefox's focus has it: while
     // "activate" is handled, the document needn't have the keyboard yet.)
     const sendWindowState = (/** @type {Event|undefined} */ event) =>
