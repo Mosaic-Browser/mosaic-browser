@@ -133,6 +133,8 @@ const TabDrag = (() => {
   /** @type {{ payload: DragPayload, from: { x: number, y: number }, beforeId: string|null, slot: HTMLElement|null, timer: number }|null} */
   let landing = null; // { payload, from, beforeId, slot, timer } from a drop here until it shows
   const LINK_GONE = 250; // ms with no link dragged over the row before its space closes
+  // Linux's drags say nothing while they rest, but say when they leave.
+  const SAYS_IT_LEFT = navigator.platform.startsWith('Linux');
   /** @type {number|null} */
   let linkLeft = null; // the timer that closes it
 
@@ -246,8 +248,13 @@ const TabDrag = (() => {
       markMoving();
       // (Gone, with no word of it as it leaves: the space closes up.)
       clearTimeout(linkLeft);
-      linkLeft = setTimeout(leaveLink, LINK_GONE);
+      if (!SAYS_IT_LEFT) linkLeft = setTimeout(leaveLink, LINK_GONE);
     });
+    if (SAYS_IT_LEFT)
+      zone.addEventListener('dragleave', (e) => {
+        if (!carriesLink(e.dataTransfer) || busy()) return;
+        if (!zone.contains(/** @type {Node|null} */ (e.relatedTarget))) leaveLink();
+      });
     zone.addEventListener('drop', (e) => {
       if (!carriesLink(e.dataTransfer) || busy()) return;
       e.preventDefault();
