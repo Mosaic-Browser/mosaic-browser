@@ -22,8 +22,12 @@
  *    sign-ins (SignInSites.sys.mjs);
  *  - a file put in the Recycle Bin (a download deleted).
  * Elsewhere than Windows, or if a call can't be made, each does nothing
- * (and says so: null or false).
+ * (and says so: null or false). But on Linux the pointer's known, from our
+ * windows' own events (core/pointer.sys.mjs: watchPointer), and a window's
+ * moved from a press (GDK).
  */
+
+const { Pointer } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/pointer.sys.mjs");
 
 /**
  * Loaded when first used. (For the checker: Firefox's own, as anything, their
@@ -39,6 +43,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const WIN = Services.appinfo.OS === "WINNT";
+const LINUX = Services.appinfo.OS === "Linux";
 // (Headless, nothing's on the screen to point at: the pointer that is
 // isn't in its windows.)
 const HEADLESS = Boolean(Services.env.get("MOZ_HEADLESS"));
@@ -323,19 +328,115 @@ function load() {
   return api;
 }
 
+// The pointer on Linux, as our windows' events have it (Native.watchPointer).
+// (Headless, there's none: as on Windows, below.)
+const pointer = LINUX && !HEADLESS ? new Pointer() : null;
+
+/** @type {WinApi|null|undefined} GDK's functions, as loadGdk() gives them */
+let gdkApi = undefined;
+
+/**
+ * GDK's functions that move a window, loaded the first time; null if they
+ * can't be. (GDK is what Firefox has its windows from on Linux.)
+ *
+ * @returns {WinApi|null}
+ */
+function loadGdk() {
+  if (gdkApi !== undefined) return gdkApi;
+  try {
+    const { ctypes } = lazy;
+    const { voidptr_t: P, int: INT, uint32_t: UINT } = ctypes;
+    const gdk = ctypes.open("libgdk-3.so.0");
+    const declare = (/** @type {string} */ name, /** @type {*[]} */ ...types) =>
+      gdk.declare(name, ctypes.default_abi, ...types);
+    gdkApi = {
+      ctypes,
+      toplevel: declare("gdk_window_get_toplevel", P, P),
+      display: declare("gdk_display_get_default", P),
+      seat: declare("gdk_display_get_default_seat", P, P),
+      pointerOf: declare("gdk_seat_get_pointer", P, P),
+      positionOf: declare("gdk_device_get_position", ctypes.void_t, P, P.ptr, INT.ptr, INT.ptr),
+      beginMove: declare("gdk_window_begin_move_drag", ctypes.void_t, P, INT, INT, INT, UINT),
+      screenOf: declare("gdk_window_get_screen", P, P),
+      atom: declare("gdk_atom_intern", P, ctypes.char.ptr, INT),
+      // (Not in a GDK for Wayland alone.)
+      supports: Services.appinfo.isWayland ? null : declare("gdk_x11_screen_supports_net_wm_hint", INT, P, P),
+    };
+  } catch (error) {
+    console.error("Mosaic Browser: GDK's functions couldn't be loaded", error);
+    gdkApi = null;
+  }
+  return gdkApi;
+}
+
+/**
+ * `window` moved by the desktop from the press that's held in it, on Linux.
+ * Its release never comes to us: the desktop has it.
+ *
+ * @param {Window} window
+ * @returns {boolean} whether it was asked to
+ */
+function moveByGdk(window) {
+  const g = loadGdk();
+  if (!g || !pointer?.held(true)) return false;
+  try {
+    const handle = handleOf(g, window);
+    const top = handle && g.toplevel(handle);
+    if (!top || top.isNull()) return false;
+    // (On X11, GDK fails for good if the window manager can't do it, so it's
+    // asked first, as Firefox does.)
+    if (g.supports && !g.supports(g.screenOf(top), g.atom("_NET_WM_MOVERESIZE", 0))) return false;
+    // (Where the press is, which only X11 goes by.)
+    const [x, y] = [g.ctypes.int(0), g.ctypes.int(0)];
+    g.positionOf(g.pointerOf(g.seat(g.display())), null, x.address(), y.address());
+    g.beginMove(top, 1, x.value, y.value, 0);
+    pointer.letGo();
+    return true;
+  } catch (error) {
+    console.error("Mosaic Browser: moving the window", error);
+    return false;
+  }
+}
+
 /**
  * What the browser asks of Windows directly. Elsewhere than Windows, or if a
- * call can't be made, each does nothing (and says so: null or false).
+ * call can't be made, each does nothing (and says so: null or false); on
+ * Linux, those about the pointer answer too.
  */
 export const Native = {
   /**
+   * A window of ours that the pointer's to be known in: on Linux its events
+   * say where it is, so it has to be told of here before cursorIn is asked.
+   * Nothing on Windows, which knows by itself.
+   *
+   * @param {Window} window
+   */
+  watchPointer(window) {
+    pointer?.watch(window);
+  },
+
+  /**
+   * `send` run, which sends a view of ours mouse events made up for it: they
+   * aren't taken for the pointer's own.
+   *
+   * @template T
+   * @param {() => T} send
+   * @returns {T}
+   */
+  madeUp(send) {
+    return pointer ? pointer.unheard(send) : send();
+  },
+
+  /**
    * Where the pointer is, in `window`'s CSS pixels from the top-left of its
-   * content; null if that can't be known.
+   * content; null if that can't be known. (On Linux it's known in the
+   * windows watched, and far outside the ones it isn't in.)
    *
    * @param {Window} window
    * @returns {{ x: number, y: number }|null}
    */
   cursorIn(window) {
+    if (pointer) return pointer.in(window);
     const w = load();
     if (!w || HEADLESS) return null;
     try {
@@ -349,12 +450,26 @@ export const Native = {
   },
 
   /**
-   * The pointer on the screen, in physical pixels; null if unknown.
+   * Whether a link, say, is dragged over `window`, for all that nothing's
+   * said of it: on Linux a drag that rests has no dragover events, as it goes
+   * on having on Windows (false there: they say it).
+   *
+   * @param {Window} window
+   * @returns {boolean}
+   */
+  dragRestsOver(window) {
+    return Boolean(pointer?.dragsOver(window));
+  },
+
+  /**
+   * The pointer on the screen, in physical pixels; null if unknown. (On
+   * Linux, where one of our windows last saw it.)
    *
    * @returns {{ x: *, y: * }|null} x and y as ctypes gives a long (an Int64
    *   object, not a number)
    */
   cursor() {
+    if (pointer) return pointer.onScreen();
     const w = load();
     if (!w) return null;
     try {
@@ -422,6 +537,7 @@ export const Native = {
    * @returns {boolean|null}
    */
   mainButtonHeld() {
+    if (pointer) return pointer.held(true);
     const w = load();
     if (!w) return null;
     try {
@@ -441,6 +557,7 @@ export const Native = {
    */
   buttonHeld() {
     if (HEADLESS) return false;
+    if (pointer) return pointer.held();
     const w = load();
     if (!w) return null;
     try {
@@ -476,12 +593,13 @@ export const Native = {
 
   /**
    * Windows moves `window` from the press that's held, as it would from its
-   * title bar (Snap and all). True if it was asked to.
+   * title bar (Snap and all), or the desktop on Linux. True if it was asked to.
    *
    * @param {Window} window
    * @returns {boolean}
    */
   moveWithPress(window) {
+    if (LINUX) return moveByGdk(window);
     const w = load();
     if (!w || !this.mainButtonHeld()) return false;
     try {
@@ -832,9 +950,9 @@ function setFlag(window, attribute, on) {
 }
 
 /**
- * `window`'s own handle in Windows (null if it has none yet).
+ * `window`'s own handle in Windows, or in GDK (null if it has none yet).
  *
- * @param {WinApi} w Windows' functions (load())
+ * @param {WinApi} w Windows' functions (load()), or GDK's (loadGdk())
  * @param {Window} window
  * @returns {*} a ctypes pointer, or null
  */

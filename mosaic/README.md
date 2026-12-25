@@ -803,7 +803,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `SafeBrowsing.sys.mjs` | Phishing and malware sites stopped, with our warning page; Google Safe Browsing on or off, and a site gone on to passed for the session. |
 | `SignInSites.sys.mjs` | Every site with a sign-in kept, and each site and username kept, as short fingerprints under a key Windows seals, so while the vault's locked a site with none doesn't ask to unlock it, and a sign-in kept already isn't offered again. Nothing of a password. |
 | `Sandboxes.sys.mjs` | Saved sandboxes too: one the user named, kept until deleted, never wiped (kept, keep, removeKept). Tabs with sign-ins of their own: each sandbox a Firefox container, made on demand, its pages kept out of history, removed with everything kept in it once its last tab closes; and what's left after a crash wiped as the browser starts. |
-| `Native.sys.mjs` | What we ask Windows directly (js-ctypes): where the pointer is and whether its buttons are held, a secret sealed for this Windows account (DPAPI), and the like. |
+| `Native.sys.mjs` | What we ask Windows directly (js-ctypes): where the pointer is and whether its buttons are held, a secret sealed for this Windows account (DPAPI), and the like. On Linux, the pointer from our windows' own events (`core/pointer`), and a window moved from a press (GDK); nothing else. |
 | `Accent.sys.mjs` | The interface's accent colour (Settings > General: one of ours, Windows' own, or any), put into every page of ours, and the few of Firefox's in our look (the print dialog's settings, screenshots, the picture-in-picture player). |
 | `Bookmarks.sys.mjs` | Bookmarks (Firefox's own, Places) for the sidebar's panel, the address bar's star, the bookmarks bar and suggestions. (Exported to and imported from an HTML file by `window/tools.mjs`.) |
 | `Sidebar.sys.mjs` | The sidebar's settings and its pinned sites, for every window. |
@@ -811,7 +811,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Media.sys.mjs` | Every tab with sound, in every window, for the media controls: Firefox's controller for each, what it plays (its media session), its artwork (fetched with nothing of the user's, kept only in memory); play, pause, previous, next, volume, mute and going to it. |
 | `Gaming.sys.mjs`, `gaming.worker.js` | Gaming mode: when it's on (a full-screen program in front, a listed game, or by hand) and what the browser yields while it isn't in front (processor, memory, graphics card, network), by its settings; and, in the worker, everything asked of Windows for it (the program in front, each process's use, its priority, efficiency mode, processor cap and memory limit set and put back). |
 | `Decoder.sys.mjs` | Pictures from outside (a site's icon, a search engine's logo, a background picture) decoded only in a sandboxed content process of their own, never in the browser's. |
-| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), a promise with a time limit (`promises`), and what 1.1.3 kept of torrents, read (`old-torrents`). |
+| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), the pointer as our windows' events have it (`pointer`: Linux), a promise with a time limit (`promises`), and what 1.1.3 kept of torrents, read (`old-torrents`). |
 | `vendor/ghostery.sys.mjs` | Ghostery's ad-blocking engine, bundled by the repository's `npm run vendor` (which changes one line of it: a scriptlet's argument, put in as text). Not edited by hand. |
 | `vendor/ghostery-selectors.sys.mjs` | Ghostery's matcher for procedural filters, for pages (a function of the page's window), bundled with it. Not edited by hand. |
 | `vendor/argon2.umd.min.js` | hash-wasm's Argon2 (MIT; its licence beside it), fetched by the repository's `npm run vendor -- argon2`. Not edited by hand. |
@@ -873,7 +873,14 @@ both addresses is two modules, each with its own state.
   side holds on to the other's objects.
 - **The pointer is watched through Windows** (`modules/Native.sys.mjs`), as
   pages take its events: for revealing pane bars near a pane's top edge, and
-  for focusing the pane it rests on.
+  for focusing the pane it rests on. Linux's desktops (Wayland) don't say where
+  it is, so there it's known from the events our windows get
+  (`modules/core/pointer.sys.mjs`, `Native.watchPointer`): over their pages
+  too, and out of the window while a button pressed in it is held, but never
+  over another window. So a tab can't be dragged into another window there:
+  let go over one, it's torn off into a new one. And a link dragged (Firefox's
+  own drag and drop) has no `dragover` while it rests there, only word that it
+  left: `Native.dragRestsOver`, and `SAYS_IT_LEFT` in `ui/tab-drag.js`.
 - **A window shows once it's drawn**: until our interface is ready (and, as
   the browser starts, its session restored) the window is kept invisible,
   and Firefox's own early skeleton and blank windows are off, so it opens
