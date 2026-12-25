@@ -8,10 +8,15 @@
  * %USERPROFILE%\.mozbuild. And git keeps files exactly as they are in the
  * repository (no CRLF): set for these commands only, so the user's own git
  * settings, which do convert, are left alone.
+ *
+ * On Linux mach runs as it is, with the system's Python, and its toolchain
+ * is in ~/.mozbuild (BUILDING.md: On Linux).
  */
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+
+const WINDOWS = process.platform === 'win32';
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src'); // Firefox
@@ -25,11 +30,10 @@ const CORE_IN_FIREFOX = path.join(SRC, 'mosaic');
 const { firefox: FIREFOX, tag: TAG, commit: COMMIT } = require(path.join(ROOT, 'package.json')).config;
 const MOZILLABUILD = process.env.MOZILLABUILD_DIR ?? 'C:\\mozilla-build';
 
+// (Which files are programs is kept on Linux, where it counts: mach is one.)
 const GIT_SETTINGS = {
   'core.autocrlf': 'false',
-  'core.filemode': 'false',
-  'core.longpaths': 'true',
-  'core.fscache': 'true',
+  ...(WINDOWS ? { 'core.filemode': 'false', 'core.longpaths': 'true', 'core.fscache': 'true' } : {}),
 };
 
 /**
@@ -72,7 +76,31 @@ function run(command, args, cwd = ROOT) {
 const msysPath = (p) => p.replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`).replace(/\\/g, '/');
 
 /**
- * mach, with `args`, in MozillaBuild's shell, building with `mozconfig`
+ * A program's file name here: `name`, with .exe on Windows.
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+const program = (name) => (WINDOWS ? `${name}.exe` : name);
+
+/**
+ * What a build's program has to be started with to be Mosaic Browser, before
+ * any other argument (Firefox takes -app only as the first). On Linux an
+ * artifact build's program, Mozilla's, would be Firefox to the desktop (its
+ * taskbar button, its icon) and keep its profiles in Firefox's folder: the
+ * build puts a file beside it that says otherwise (scripts/build.js:
+ * identityAsOurs). Nothing on Windows, or if there's no such file.
+ *
+ * @param {string} exe the program's path
+ * @returns {string[]}
+ */
+function identity(exe) {
+  const ini = path.join(path.dirname(exe), 'browser', 'mosaic.ini');
+  return !WINDOWS && fs.existsSync(ini) ? ['-app', ini] : [];
+}
+
+/**
+ * mach, with `args`, in MozillaBuild's shell (on Linux, as it is), building with `mozconfig`
  * (mosaic/build/mozconfig.<name>, as Firefox's tree has it). `options.quiet`: its output kept
  * and handed back rather than shown.
  *
@@ -83,18 +111,20 @@ const msysPath = (p) => p.replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowe
  * @param {boolean} [options.quiet=false]
  * @returns {string|null} mach's output with `options.quiet`; null otherwise (it
  *   was shown)
- * @throws {Error} if there's no MozillaBuild, or mach fails (with
+ * @throws {Error} if there's no MozillaBuild (on Windows), or mach fails (with
  *   `options.quiet`, its output in the message)
  */
 function mach(args, { mozconfig = null, quiet = false } = {}) {
   const bash = path.join(MOZILLABUILD, 'msys2', 'usr', 'bin', 'bash.exe');
-  if (!fs.existsSync(bash))
+  if (WINDOWS && !fs.existsSync(bash))
     throw new Error(`No MozillaBuild at ${MOZILLABUILD} (see BUILDING.md: Setting up a new computer)`);
   const vars = env();
-  vars.MOZILLABUILD = `${MOZILLABUILD}\\`;
-  vars.MSYSTEM = 'MSYS';
-  vars.CHERE_INVOKING = '1';
-  vars.MSYS2_PATH_TYPE = 'inherit';
+  if (WINDOWS) {
+    vars.MOZILLABUILD = `${MOZILLABUILD}\\`;
+    vars.MSYSTEM = 'MSYS';
+    vars.CHERE_INVOKING = '1';
+    vars.MSYS2_PATH_TYPE = 'inherit';
+  }
   // (MOZBUILD_STATE_PATH left as it is: mach's own default is
   // %USERPROFILE%\.mozbuild, and one set here was kept in the build, shown
   // with the user's name in about:buildconfig.)
@@ -104,7 +134,8 @@ function mach(args, { mozconfig = null, quiet = false } = {}) {
     .map((a) => (/^[\w./:=@+-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))
     .join(' ');
   if (!quiet) console.log(`\n> ${line}   (mozconfig: ${mozconfig ?? 'none'})`);
-  const result = spawnSync(bash, ['-l', '-c', `cd '${msysPath(SRC)}' && ${line}`], {
+  const [command, given] = WINDOWS ? [bash, ['-l', '-c', `cd '${msysPath(SRC)}' && ${line}`]] : ['./mach', args];
+  const result = spawnSync(command, given, {
     cwd: SRC,
     env: vars,
     stdio: quiet ? 'pipe' : 'inherit',
@@ -119,4 +150,20 @@ function mach(args, { mozconfig = null, quiet = false } = {}) {
   return result.stdout;
 }
 
-module.exports = { ROOT, SRC, CORE, CORE_IN_FIREFOX, FIREFOX, TAG, COMMIT, MOZILLABUILD, env, run, mach, msysPath };
+module.exports = {
+  WINDOWS,
+  ROOT,
+  SRC,
+  CORE,
+  CORE_IN_FIREFOX,
+  FIREFOX,
+  TAG,
+  COMMIT,
+  MOZILLABUILD,
+  env,
+  run,
+  mach,
+  msysPath,
+  program,
+  identity,
+};

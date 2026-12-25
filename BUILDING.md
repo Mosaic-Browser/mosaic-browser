@@ -26,6 +26,7 @@ reference.
 - [What's what](#whats-what)
 - [Setting up a new computer](#setting-up-a-new-computer)
 - [Getting the code and the first build](#getting-the-code-and-the-first-build)
+- [On Linux](#on-linux)
 - [Working on it](#working-on-it)
 - [Commands](#commands)
 - [Profiles](#profiles)
@@ -459,6 +460,43 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
    $env:MOZ_HEADLESS = 1
    npm.cmd test
    ```
+
+## On Linux
+
+Mosaic Browser is for Windows. It can be built and run from here on Linux too,
+to work on, from Mozilla's own compiled Firefox for Linux (the artifact
+build), but it isn't finished there: what asks Windows directly
+(`modules/Native.sys.mjs`: where the pointer is, so panes' bars, the sidebar
+going by itself and dragging tabs; the Recycle Bin; whether the computer's
+locked, which locks the passwords) does nothing, gaming mode is off, and
+there's no package or installer (`npm run package` says so and stops).
+
+It needs git, Node.js 26 and Python 3.10 to 3.14, and none of what
+[Setting up a new computer](#setting-up-a-new-computer) installs. Then, as on
+Windows:
+
+```bash
+npm install
+npm run sync
+npm run build
+npm run run
+```
+
+If mach says a tool is missing, `./mach bootstrap --application-choice
+browser_artifact_mode` in `src/` fetches it.
+
+What's different (`scripts/env.js`, `scripts/build.js`):
+
+- mach runs as it is, with no MozillaBuild.
+- The program is `dist/bin/mosaic` and `mosaic-bin`, copies of Mozilla's
+  `firefox` and `firefox-bin` (the first only starts the second).
+- Who it is comes from `dist/bin/browser/mosaic.ini`, which the build writes
+  and `npm run run` and `npm test` start the program with (`-app`, which
+  Firefox takes only as its first argument): a name of its own to the desktop
+  (`mosaic-browser`), a folder of its own for profiles (`~/.mosaic-browser`)
+  and a build ID of its own. Started without it, the program is Firefox to the
+  desktop, and uses Firefox's profiles. Its `Name` there stays `Firefox`: the
+  user agent is made from it.
 
 ## Working on it
 

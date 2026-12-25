@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { ROOT, SRC, CORE, mach } = require('./env');
+const { WINDOWS, ROOT, SRC, CORE, mach, program } = require('./env');
 
 // The program's name in the package and the installer (MOZ_APP_NAME: our
 // app's basename, Mosaic, in lower case).
@@ -141,6 +141,73 @@ function visualElementsAsOurs(dist) {
 }
 
 /**
+ * The same on Linux, where an artifact build's program is two files: firefox,
+ * which only starts the one beside it that's named as it is with -bin after
+ * it, and firefox-bin, which is the browser. A copy of each, named for ours,
+ * and who it is (identityAsOurs). There are no icons or details in them to
+ * change. A build of everything (dev) makes its own two.
+ *
+ * @param {string} dist the build's dist folder
+ */
+function programOnLinux(dist) {
+  const bin = path.join(dist, 'bin');
+  for (const [mozillas, ours] of [
+    ['firefox', APP],
+    ['firefox-bin', `${APP}-bin`],
+  ]) {
+    if (!fs.existsSync(path.join(bin, mozillas))) continue;
+    const making = path.join(bin, `${ours}.making`);
+    fs.copyFileSync(path.join(bin, mozillas), making);
+    fs.renameSync(making, path.join(bin, ours));
+  }
+  identityAsOurs(dist);
+}
+
+/**
+ * Who the program is on Linux, in a file it's started with (-app: scripts/env.js,
+ * identity), as what's compiled into Mozilla's says it's Firefox:
+ *  - RemotingName: what the desktop knows its windows by (their app id), so
+ *    its taskbar button, icon and links from other apps are its own;
+ *  - Profile: its profiles' folder, ~/.mosaic-browser, not Firefox's;
+ *  - BuildID: ours, a new one each time (buildIdAsOurs says why).
+ * Its Name stays Firefox: the user agent is made from it, and sites (and
+ * whoever tells browsers apart by it) would be given MosaicBrowser/162.0.2.
+ *
+ * @param {string} dist the build's dist folder
+ */
+function identityAsOurs(dist) {
+  const built = fs.readFileSync(path.join(dist, 'bin', 'application.ini'), 'utf8');
+  const its = (/** @type {string} */ key) => {
+    const value = new RegExp(`^${key}=(.+?)\\r?$`, 'm').exec(built)?.[1];
+    if (!value) throw new Error(`No ${key} in the build's application.ini`);
+    return value;
+  };
+  const lines = [
+    '; Mosaic Browser, to the program it starts (scripts/build.js: identityAsOurs).',
+    '[App]',
+    'Vendor=Mozilla',
+    'Name=Firefox',
+    `RemotingName=${DOWNLOAD_NAME}`,
+    `Profile=${DOWNLOAD_NAME}`,
+    `Version=${its('Version')}`,
+    `BuildID=${newBuildId()}`,
+    `ID=${its('ID')}`,
+    '',
+    '[Gecko]',
+    `MinVersion=${its('MinVersion')}`,
+    `MaxVersion=${its('MaxVersion')}`,
+    '',
+    '[XRE]',
+    'EnableProfileMigrator=1',
+    '',
+    '[Crash Reporter]',
+    'Enabled=0',
+    '',
+  ];
+  fs.writeFileSync(path.join(dist, 'bin', 'browser', `${APP}.ini`), lines.join('\n'));
+}
+
+/**
  * The same for a build run from here (npm run run starts mosaic.exe when
  * there is one), so its window and taskbar button have our icon too: made
  * when there's none yet, or what it's made from is newer (Mozilla's
@@ -150,6 +217,7 @@ function visualElementsAsOurs(dist) {
  * @param {string} dist the build's dist folder
  */
 function devProgramAsOurs(dist) {
+  if (!WINDOWS) return programOnLinux(dist);
   const mozillas = path.join(dist, 'bin', 'firefox.exe');
   const ours = path.join(dist, 'bin', `${APP}.exe`);
   if (!fs.existsSync(mozillas)) return;
@@ -169,6 +237,13 @@ function devProgramAsOurs(dist) {
 }
 
 /**
+ * A build ID of ours: the time now, in Mozilla's form (14 digits).
+ *
+ * @returns {string}
+ */
+const newBuildId = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+
+/**
  * Firefox keeps a profile's compiled scripts (its startup cache) until the
  * program's build ID changes. An artifact build's is Mozilla's, compiled
  * into firefox.exe and the same for every build of ours, so one installed
@@ -186,7 +261,7 @@ function buildIdAsOurs(exe) {
   const bytes = fs.readFileSync(exe);
   const found = /buildid=(\d{14})\0/.exec(bytes.toString('latin1'));
   if (!found) throw new Error(`No build ID in ${path.basename(exe)} to make ours`);
-  const id = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const id = newBuildId();
   const mozillas = Buffer.from(`${found[1]}\0`, 'latin1');
   let places = 0;
   for (let at = bytes.indexOf(mozillas); at >= 0; at = bytes.indexOf(mozillas, at + mozillas.length)) {
@@ -648,7 +723,8 @@ function noMozillaPings() {
 /**
  * The build's linked files, made copies. Where Windows lets the user make
  * symbolic links (an administrator, or anyone with developer mode on), mach
- * links dist/bin's files to the source's; otherwise it copies them. Firefox's
+ * links dist/bin's files to the source's; otherwise it copies them. On Linux
+ * it always links them. Firefox's
  * sandbox opens no linked file for a page's process, so with links no page
  * can load a script of the browser's (Marionette's actors, Shields', the
  * passwords'): the program is started here as it is (scripts/run.js,
@@ -658,7 +734,6 @@ function noMozillaPings() {
  * @param {string} dist the build's dist folder
  */
 function linksAsCopies(dist) {
-  if (process.platform !== 'win32') return;
   let copied = 0;
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -668,15 +743,15 @@ function linksAsCopies(dist) {
       const real = fs.realpathSync(at);
       // (The copy made before the link goes: nothing missing if it can't be.)
       fs.cpSync(real, `${at}.copy`, { recursive: true, dereference: true });
-      // (A linked folder's link alone: rmdir takes nothing that's in it.)
-      if (fs.statSync(real).isDirectory()) fs.rmdirSync(at);
+      // (A linked folder's link alone: rmdir takes nothing that's in it. On Linux a link's a file, whatever it's to.)
+      if (WINDOWS && fs.statSync(real).isDirectory()) fs.rmdirSync(at);
       else fs.rmSync(at);
       fs.renameSync(`${at}.copy`, at);
       copied++;
     }
   };
   walk(path.join(dist, 'bin'));
-  if (copied) console.log(`${copied} of dist\\bin's files were links to the source's: copies now`);
+  if (copied) console.log(`${copied} of dist/bin's files were links to the source's: copies now`);
 }
 
 /**
@@ -726,6 +801,8 @@ async function main() {
   const name = args[0] ?? 'artifact';
   if (!fs.existsSync(path.join(CORE, 'build', `mozconfig.${name}`)))
     throw new Error(`No build called ${name} (mosaic/build/mozconfig.${name})`);
+  if (!WINDOWS && (process.argv.includes('--package') || process.argv.includes('--uninstaller-check')))
+    throw new Error('Only on Windows: the package and its installer are made for it (BUILDING.md: On Linux)');
   if (process.argv.includes('--configure')) return mach(['configure'], { mozconfig: name });
   if (process.argv.includes('--clobber')) return mach(['clobber'], { mozconfig: name });
   if (process.argv.includes('--uninstaller-check')) return uninstallerChecked(name);
@@ -780,7 +857,9 @@ async function main() {
   const minutes = Math.round((Date.now() - started) / 60000);
   if (process.argv.includes('--package')) console.log(`\nPackaged ${name} in ${minutes} min: src\\obj-${name}\\dist`);
   else
-    console.log(`\nBuilt ${name} in ${minutes} min: src\\obj-${name}\\dist\\bin\\firefox.exe (npm run run -- ${name})`);
+    console.log(
+      `\nBuilt ${name} in ${minutes} min: ${path.join('src', `obj-${name}`, 'dist', 'bin', program('firefox'))} (npm run run -- ${name})`,
+    );
 }
 
 main().catch((error) => {

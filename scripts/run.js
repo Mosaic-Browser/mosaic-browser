@@ -11,12 +11,13 @@
  * never touches Firefox's own profiles or the installed browser's. The
  * program is mosaic.exe, our copy of Mozilla's with our icon (the build
  * makes it: scripts/build.js), so the taskbar shows ours; firefox.exe if
- * there's none.
+ * there's none. (On Linux, mosaic and firefox, told who it is as it starts:
+ * scripts/env.js, identity.)
  */
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { ROOT, SRC } = require('./env');
+const { ROOT, SRC, program, identity } = require('./env');
 
 /**
  * The build the command line names (artifact if none) started with its profile
@@ -30,7 +31,7 @@ function main() {
   const at = args.indexOf('--profile');
   const profile = path.join(ROOT, `profile-${at === -1 ? 'dev' : args[at + 1]}`);
   const bin = path.join(SRC, `obj-${name}`, 'dist', 'bin');
-  const exe = ['mosaic.exe', 'firefox.exe'].map((file) => path.join(bin, file)).find((file) => fs.existsSync(file));
+  const exe = ['mosaic', 'firefox'].map((file) => path.join(bin, program(file))).find((file) => fs.existsSync(file));
   if (!exe) throw new Error(`No build at ${bin} (npm run build -- ${name})`);
   fs.mkdirSync(profile, { recursive: true });
   // Mozilla's crash reporter, built into an artifact build's program, off:
@@ -43,7 +44,7 @@ function main() {
     MOZ_CRASHREPORTER_DISABLE: '1',
     ...(driven ? { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } : {}),
   };
-  const child = spawn(exe, ['-no-remote', '-profile', profile, ...(driven ? ['--marionette'] : [])], {
+  const child = spawn(exe, [...identity(exe), '-no-remote', '-profile', profile, ...(driven ? ['--marionette'] : [])], {
     env,
     detached: true,
     stdio: 'ignore',
