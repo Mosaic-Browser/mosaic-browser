@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Naciśnij { $keys }, aby 
 prompts-app-title = Otworzyć w innej aplikacji?
 prompts-app-text = Witryna { $site } chce otworzyć odnośnik { $scheme }: w aplikacji na tym komputerze.
 prompts-app-text-unknown = Ta witryna chce otworzyć odnośnik { $scheme }: w aplikacji na tym komputerze.
+prompts-app-magnet-private = To, co robi aplikacja, nie jest prywatne: każdy, kto udostępnia ten torrent, widzi twój adres IP, a aplikacja może zachować jego ślad.
 prompts-app-always = Zawsze zezwalaj witrynie { $site } na otwieranie odnośników { $scheme }:
 prompts-app-open = Otwórz
-prompts-app-tor = Odnośniki do innych aplikacji nie otwierają się z kart z Torem: aplikacja połączyłaby się bez Tora.
-prompts-translate-tor = Tej strony nie można jeszcze przetłumaczyć w karcie Tor: jej pliki językowe zostałyby pobrane bez Tora. Przetłumacz raz stronę w tym języku w zwykłej karcie, a potem zadziała też tutaj.
+prompts-magnet-no-app-title = Żadna aplikacja nie otwiera tu odnośników magnet
+prompts-magnet-no-app-text = Służą do pobierania torrentów, czego { -brand-name } nie robi. Jeśli na tym komputerze jest zainstalowany program do torrentów, odnośnik otworzy się w nim.
+prompts-tor-gone-title = { -brand-name } nie zawiera już sieci Tor
+prompts-tor-gone-text = Karta prywatna to nie to samo: odwiedzane w niej witryny widzą twój adres IP, a twój dostawca internetu widzi, które to witryny.
 
 prompts-drm-title = Witryna { $site } chce odtworzyć treści chronione
 prompts-drm-title-unknown = Ta witryna chce odtworzyć treści chronione
@@ -127,8 +130,6 @@ prompts-external-link-sandbox = W piaskownicy
 prompts-external-link-sandbox-hint = Bez logowania, znika po zamknięciu
 prompts-external-link-private = W karcie prywatnej
 prompts-external-link-private-hint = Bez logowania, nic nie zostaje
-prompts-external-link-tor = W karcie prywatnej z Torem
-prompts-external-link-tor-hint = I przez Tora
 prompts-external-link-always = Zawsze otwieraj tak linki z innych aplikacji
 prompts-tab-group-new-title = Nowa grupa kart
 prompts-tab-group-edit-title = Grupa kart
@@ -174,12 +175,6 @@ prompts-clear-site-text = Nastąpi wylogowanie z witryny { $site }, a to, co prz
 prompts-clear-site-button = Wyczyść
 
 prompts-new-tab-title = Nowa karta
-
-prompts-tor-starting = Tor się uruchamia
-prompts-tor-missing = Tor nie wchodzi w skład tej wersji przeglądarki { -brand-name }
-prompts-tor-stopped = Tor się zatrzymał ({ $code })
-prompts-tor-proxy-script = Karty Tor nie mogą się połączyć, dopóki używany jest skrypt konfiguracji proxy (w ustawieniach proxy systemu Windows lub wykryty automatycznie): widziałby ich adresy i wyszukiwał je poza Torem.
-prompts-tor-not-confined = Nie udało się uruchomić Tora z mniejszym dostępem niż przeglądarka, a bez tego nigdy nie działa.
 
 prompts-picker-title = Zablokuj element
 prompts-picker-broader = Szerzej

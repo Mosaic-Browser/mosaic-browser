@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = 关闭
 shell-window-private = 隐私窗口
 shell-window-private-tip = 隐私窗口：其中新建的标签页共用一个隐私沙盒，关闭后即清除
-shell-window-tor = Tor 隐私窗口
-shell-window-tor-tip = Tor 隐私窗口：其中新建的标签页共用一个经由 Tor 的隐私沙盒，关闭后即清除
 shell-window-sandbox = 沙盒窗口
 shell-window-sandbox-tip = 沙盒窗口：每个新标签页都有自己的沙盒
 shell-workspace-label = 工作区：{ $name }（共 { $count } 个）
@@ -90,7 +88,6 @@ shell-tab-close-tab = 关闭标签页
 shell-tab-close-split = 关闭分屏及其中所有标签页
 shell-tab-label-url = { $title }，{ $url }
 shell-tab-label-sandboxed = { $label }，{ $kind ->
-        [tor] Tor { $number }
         [private] 隐私 { $number }
        *[sandbox] 沙盒 { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }，沙盒 { $name }
 shell-tab-split-label = 分屏视图，{ $count } 个窗格：{ $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] 隐私 { $number }
        *[sandbox] 沙盒 { $number }
     }
@@ -135,14 +131,12 @@ shell-address-not-secure = 不安全
 shell-address-dangerous = 危险
 shell-address-site-info = 查看网站信息
 shell-address-site-secure = 连接安全：查看网站信息
-shell-address-site-onion = 洋葱网站，经由 Tor 访问：查看网站信息
 shell-address-site-not-secure = 连接不安全：查看网站信息
 shell-address-site-dangerous = 危险网站：查看网站信息
 shell-address-popups =
     .aria-label = 已拦截弹出式窗口
 shell-address-popups-tip = 已拦截 { $count } 个弹出式窗口
 shell-address-sandbox-tip = { $sandbox }：使用独立的登录状态，最后一个标签页关闭后不保留任何内容
-shell-address-sandbox-tor-tip = { $sandbox }：经由 Tor，使用独立的登录状态，最后一个标签页关闭后不保留任何内容
 shell-address-kept-tip = { $sandbox }：使用独立的登录状态，在您删除此沙盒前一直保留
 shell-percent = { $value }%
 shell-address-zoom-tip = 缩放：{ $zoom }%
@@ -308,12 +302,10 @@ shell-menu-to-sidebar = 移至侧栏
 shell-menu-to-workspace = 移至工作区
 shell-menu-new-workspace = 新建工作区…
 shell-menu-in-sandbox = { $kind ->
-        [tor] 位于 Tor 隐私标签页 { $number }
         [private] 位于隐私标签页 { $number }
        *[sandbox] 位于沙盒 { $number }
     }
 shell-menu-own-sign-ins = 独立登录
-shell-menu-tor-circuit = 为此标签页使用新 Tor 线路
 shell-menu-sandbox = 将此标签页放入沙盒
 shell-menu-sandbox-new = 新建沙盒
 shell-menu-private = 将此标签页转为隐私标签页
@@ -322,7 +314,6 @@ shell-menu-to-normal = 在普通标签页中打开
 shell-menu-signs-in = 您的登录状态
 shell-menu-sandbox-beside = 在旁边打开沙盒副本
 shell-menu-private-beside = 在旁边打开隐私标签页
-shell-menu-tor-beside = 在旁边打开 Tor 隐私标签页
 shell-menu-in-kept = 位于沙盒 { $name }
 shell-menu-kept-sign-ins = 保留登录
 shell-menu-kept-rename = 重命名此沙盒…
@@ -353,12 +344,8 @@ shell-menu-close-all = 关闭所有标签页
 
 shell-menu-action-on = { $action }：{ $name }
 shell-menu-download-open = 打开 { $name }
-shell-menu-download-choose-files = 选择文件
 shell-menu-download-cancel = 取消
-shell-menu-download-pause = 暂停
-shell-menu-download-resume = 继续
 shell-menu-download-show = 在文件夹中显示
-shell-menu-download-stop-seeding = 停止做种
 shell-menu-download-remove = 从列表中移除
 shell-menu-download-retry = 重试
 shell-menu-download-discard = 删除
@@ -382,9 +369,6 @@ shell-menu-extension-unpin-toolbar = 从工具栏取消固定
 shell-menu-extension-pin-address = 固定到地址栏内
 shell-menu-extension-unpin-address = 从地址栏取消固定
 
-shell-menu-save-in = 保存到
-shell-menu-all-files = 所有文件
-shell-menu-files-chosen = { $chosen } / { $total }
 shell-menu-nothing-to-choose = 没有可选择的内容。
 shell-menu-strength-very-weak = 很弱
 shell-menu-strength-weak = 弱

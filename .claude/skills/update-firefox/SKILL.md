@@ -1,6 +1,6 @@
 ---
 name: update-firefox
-description: Move Mosaic Browser to a new Firefox release - version, tag and commit in package.json, the 25 language packs' hashes, our patches, a whole build and the full smoke test. Use when asked to update, bump or move to a Firefox version, to check whether a new Firefox is out, or to deal with a "Firefox ... is out" issue. Not for Tor, Transmission or the bundled libraries (BUILDING.md, Keeping things up to date), nor for making a release of ours.
+description: Move Mosaic Browser to a new Firefox release - version, tag and commit in package.json, the 25 language packs' hashes, our patches, a whole build and the full smoke test. Use when asked to update, bump or move to a Firefox version, to check whether a new Firefox is out, or to deal with a "Firefox ... is out" issue. Not for the bundled libraries (BUILDING.md, Keeping things up to date), nor for making a release of ours.
 ---
 
 # Moving to a new Firefox
@@ -48,8 +48,6 @@ to stop.
    - Asks for a clobber: `npm run clobber`, then build again. Usual for a
      new major version.
    - Says tools are out of date: `npm run bootstrap`, then build again.
-   - A licence file isn't there (`TOR.gpl`, `TRANSMISSION.licences`): find
-     where Firefox moved it, and correct the path in `scripts/build.js`.
 
 4. **Check**: `npm run format:check`, `lint`, `check`, `types`, `unit` (types
    reads the new Firefox's own), each exiting 0, then the full smoke test,

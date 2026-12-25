@@ -68,9 +68,9 @@ While you pick, the page doesn't see your clicks: clicking a link or a button to
 
 What you've blocked is kept among **your own filters**, in Settings > Ad blocking > Custom > Your filters, where each can be removed. The site's page in Settings > Site settings lists those that name it, and the site menu has **Show the blocked elements again**.
 
-### In a private or Tor tab
+### In a private tab
 
-An element blocked in a private or Tor tab is hidden in that tab alone, until it's closed. It isn't added to your filters. Undo it from the site menu.
+An element blocked in a private tab is hidden in that tab alone, until it's closed. It isn't added to your filters. Undo it from the site menu.
 
 ## Trackers under a site's own name
 
@@ -79,7 +79,7 @@ A tracker can be given a name on the site you're visiting: `metrics.example.com`
 So a request the lists let through is looked at again by the name its host really has, and blocked if that's a tracker's. uBlock Origin and Brave do the same.
 
 - The real name is kept for a day, separately for each site, sandbox and private window, so a site's next pages aren't held up for it.
-- **Not in Tor tabs or through a proxy**, where the name isn't looked up on your computer.
+- **Not through a proxy**, where the name isn't looked up on your computer.
 
 ## What's let through on purpose
 

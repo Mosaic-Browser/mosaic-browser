@@ -39,10 +39,13 @@ prompts-permission-announce = { $question }: { $asks }۔ جواب دینے کے 
 prompts-app-title = کسی دوسری ایپ میں کھولیں؟
 prompts-app-text = سائٹ { $site } اس کمپیوٹر کی کسی ایپ میں ایک { $scheme }: ربط کھولنا چاہتی ہے۔
 prompts-app-text-unknown = یہ سائٹ اس کمپیوٹر کی کسی ایپ میں ایک { $scheme }: ربط کھولنا چاہتی ہے۔
+prompts-app-magnet-private = ایپ جو کرتی ہے وہ نجی نہیں: ٹورنٹ شیئر کرنے والا ہر شخص آپ کا IP پتہ دیکھ سکتا ہے، اور ایپ اس کا ریکارڈ رکھ سکتی ہے۔
 prompts-app-always = { $site } کو ہمیشہ { $scheme }: روابط کھولنے کی اجازت دیں
 prompts-app-open = کھولیں
-prompts-app-tor = دوسری ایپس کے روابط Tor والے ٹیبز سے نہیں کھلتے: ایپ Tor کے بغیر جڑ جاتی۔
-prompts-translate-tor = یہ صفحہ ابھی Tor ٹیب میں ترجمہ نہیں ہو سکتا: اس کی زبان کی فائلیں Tor کے بغیر ڈاؤن لوڈ ہوں گی۔ اس زبان کا کوئی صفحہ ایک بار عام ٹیب میں ترجمہ کریں، پھر یہاں بھی کام کرے گا۔
+prompts-magnet-no-app-title = یہاں کوئی ایپ magnet روابط نہیں کھولتی
+prompts-magnet-no-app-text = یہ ٹورنٹس ڈاؤن لوڈ کرنے کے لیے ہوتے ہیں، جو { -brand-name } نہیں کرتا۔ اس کمپیوٹر پر کوئی ٹورنٹ پروگرام انسٹال ہو تو ربط اسی میں کھلتا ہے۔
+prompts-tor-gone-title = { -brand-name } میں اب Tor نہیں ہے
+prompts-tor-gone-text = نجی ٹیب ویسا نہیں ہے: اس میں آپ جن سائٹس پر جاتے ہیں وہ آپ کا IP پتہ دیکھتی ہیں، اور آپ کا انٹرنیٹ فراہم کنندہ دیکھتا ہے کہ وہ کون سی ہیں۔
 
 prompts-drm-title = سائٹ { $site } تحفظ یافتہ مواد چلانا چاہتی ہے
 prompts-drm-title-unknown = یہ سائٹ تحفظ یافتہ مواد چلانا چاہتی ہے
@@ -122,8 +125,6 @@ prompts-external-link-sandbox = سینڈ باکس میں
 prompts-external-link-sandbox-hint = سائن آؤٹ، بند ہوتے ہی ختم
 prompts-external-link-private = نجی ٹیب میں
 prompts-external-link-private-hint = سائن آؤٹ، کچھ محفوظ نہیں ہوتا
-prompts-external-link-tor = Tor والے نجی ٹیب میں
-prompts-external-link-tor-hint = اور Tor کے ذریعے
 prompts-external-link-always = دوسری ایپس کے لنکس ہمیشہ اسی طرح کھولیں
 
 prompts-tab-group-new-title = نیا ٹیب گروپ
@@ -168,12 +169,6 @@ prompts-clear-site-text = آپ { $site } سے سائن آؤٹ ہو جائیں گ
 prompts-clear-site-button = صاف کریں
 
 prompts-new-tab-title = نیا ٹیب
-
-prompts-tor-starting = Tor شروع ہو رہا ہے
-prompts-tor-missing = { -brand-name } کے اس بلڈ میں Tor شامل نہیں ہے
-prompts-tor-stopped = Tor رک گیا ({ $code })
-prompts-tor-proxy-script = جب تک پراکسی سیٹ اپ اسکرپٹ استعمال میں ہے (Windows کی پراکسی سیٹنگز میں، یا خود بخود ملا) Tor ٹیب جڑ نہیں سکتے: وہ ان کے پتے دیکھ لے گا اور انہیں Tor کے باہر تلاش کرے گا۔
-prompts-tor-not-confined = Tor کو براؤزر سے کم رسائی کے ساتھ شروع نہیں کیا جا سکا، اور یہ اس کے بغیر کبھی نہیں چلتا۔
 
 prompts-picker-title = عنصر بلاک کریں
 prompts-picker-broader = زیادہ حصہ

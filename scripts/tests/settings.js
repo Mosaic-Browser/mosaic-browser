@@ -295,4 +295,169 @@ module.exports = [
        if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
      }`,
   ],
+  [
+    'what a profile has left of Tor and torrents, gone since 1.1.3, is cleared as the browser starts: their folders, settings and preferences; links from other apps set to open with Tor are asked about, not opened in a normal tab; a saved split’s Tor tab is an empty private tab, before that too, its address neither opened nor asked for its icon; none of it stays in the settings’ file or its backup; what isn’t theirs stays; so too if the settings’ file is only read later',
+    `const { Leftovers } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Leftovers.sys.mjs');
+     const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const store = Mosaic.store;
+     const KEYS = ['externalLinks', 'shortcuts', 'extensionsAccess', 'home.splits', 'torrentsFinished', 'torrentsChoosing', 'torrentsPeerPort', 'torrentsFolders'];
+     const was = Object.fromEntries(KEYS.map((key) => [key, store.getSetting(key)]));
+     const folders = ['tor', 'torrents'].map((name) => PathUtils.join(PathUtils.profileDir, name));
+     const P = Services.prefs;
+     const SECRET = 'https://pb-tor-only.example/';
+     const split = (id, more) => ({
+       id, tree: { dir: 'row', ratio: 0.5, a: 0, b: 1 }, ...more,
+       panes: [
+         { tabs: [{ url: SECRET, title: 'pb secret page', sandbox: 1, private: true, tor: true }], active: 0, sticky: true },
+         { tabs: [{ url: 'https://example.com/', title: 'Example', sandbox: 0, private: false, tor: false }], active: 0, sticky: false },
+       ],
+     });
+     let group = null;
+     try {
+       store.setSetting('home.splits', [split('pbtor1', { name: 'pb secret page + Example', named: false }), split('pbtor2', { name: 'My own', named: true })]);
+       // As it was kept: read as an empty private tab already, and opened so.
+       const read = Mosaic.home.splits().find((x) => x.id === 'pbtor1');
+       expect(read.panes[0].tabs[0].url === '' && read.panes[0].tabs[0].private && read.panes[1].tabs[0].url === 'https://example.com/', 'as it was kept: ' + JSON.stringify(read.panes));
+       s.newTopTab();
+       await until(() => s.isNewTabPage(s.focusedTab()));
+       s.openSavedSplit(s.focusedTab().id, read);
+       group = s.activeGroup();
+       await until(() => group.layout.isSplit, 5000);
+       const tabs = group.layout.panes().map((p) => s.tabs.get(p.active));
+       expect(s.isNewTabPage(tabs[0]) && s.sandboxOf(tabs[0])?.private && !s.sandboxOf(tabs[1]), 'opened as: ' + tabs.map((t) => s.urlOf(t) + ' ' + JSON.stringify(s.sandboxOf(t))).join(' | '));
+       // Everything that was theirs.
+       store.setSetting('externalLinks', 'tor');
+       store.setSetting('shortcuts', { 'new-tor-tab': ['Ctrl+Alt+F9'], 'tor-beside': [], 'new-private-tab': ['Ctrl+Alt+F8'] });
+       store.setSetting('extensionsAccess', { 'pb-a@example.com': { tor: true, sandbox: false }, 'pb-b@example.com': { sandbox: true } });
+       store.setSetting('torrentsFinished', [{ hash: 'x', name: 'pb-old-torrent' }]);
+       store.setSetting('torrentsChoosing', { x: { magnet: 'magnet:?xt=urn:btih:x' } });
+       store.setSetting('torrentsPeerPort', 51413);
+       store.setSetting('torrentsFolders', ['C:/x']);
+       P.setStringPref('mosaic.torrents.seeding', 'done');
+       P.setIntPref('mosaic.torrents.upLimit', 100);
+       P.setBoolPref('mosaic.helpers.confined', false);
+       for (const folder of folders) {
+         await IOUtils.makeDirectory(PathUtils.join(folder, 'within'), { createAncestors: true });
+         await IOUtils.writeUTF8(PathUtils.join(folder, 'within', 'state'), 'x');
+       }
+       // (On the disk too, as they'd be: in the file, and in its backup.)
+       const files = ['mosaic.json', 'mosaic-backup.json'].map((name) => PathUtils.join(PathUtils.profileDir, name));
+       const theirs = async () => {
+         const found = [];
+         for (const file of files) if (/pb-tor-only|pb secret|pb-old-torrent/.test(await IOUtils.readUTF8(file))) found.push(PathUtils.filename(file));
+         return found.join();
+       };
+       await store.file._save();
+       await store.file._save();
+       expect((await theirs()) === 'mosaic.json,mosaic-backup.json', 'not on the disk to begin with: ' + (await theirs()));
+       await Leftovers.clear();
+       expect(!(await theirs()), 'still on the disk, in ' + (await theirs()));
+       expect(store.getSetting('externalLinks') === 'ask', 'links from other apps: ' + store.getSetting('externalLinks'));
+       expect(JSON.stringify(store.getSetting('shortcuts')) === '{"new-private-tab":["Ctrl+Alt+F8"]}', 'the shortcuts: ' + JSON.stringify(store.getSetting('shortcuts')));
+       expect(JSON.stringify(store.getSetting('extensionsAccess')) === '{"pb-a@example.com":{"sandbox":false},"pb-b@example.com":{"sandbox":true}}', 'extensions: ' + JSON.stringify(store.getSetting('extensionsAccess')));
+       const kept = JSON.stringify(store.getSetting('home.splits'));
+       expect(!/pb-tor-only|pb secret|"tor"/.test(kept) && kept.includes('https://example.com/') && kept.includes('My own'), 'the saved splits: ' + kept);
+       expect(Mosaic.home.splits().length === 2 && Mosaic.home.splits()[1].panes[0].sticky, 'a saved split lost, or its pinned bar');
+       const left = KEYS.filter((key) => key.startsWith('torrents') && store.getSetting(key) !== null);
+       expect(!left.length, 'settings left: ' + left.join());
+       const prefs = [...P.getChildList('mosaic.torrents.'), ...P.getChildList('mosaic.helpers.')].filter((name) => P.prefHasUserValue(name));
+       expect(!prefs.length, 'preferences left: ' + prefs.join());
+       for (const folder of folders) expect(!(await IOUtils.exists(folder)), 'left: ' + folder);
+       // Nothing of theirs: nothing's written again.
+       let written = 0;
+       const stop = store.onChange(() => written++);
+       await Leftovers.clear();
+       stop();
+       expect(!written, 'settings with nothing of theirs written again: ' + written);
+       // The file read only later: as its settings are told of.
+       store.unread = true;
+       const clearing = Leftovers.clear();
+       store.unread = false;
+       await clearing;
+       store.setSetting('externalLinks', 'tor');
+       expect(store.getSetting('externalLinks') === 'ask', 'read later, and left: ' + store.getSetting('externalLinks'));
+     } finally {
+       for (const key of KEYS) store.setSetting(key, was[key]);
+       for (const name of [...P.getChildList('mosaic.torrents.'), ...P.getChildList('mosaic.helpers.')]) P.clearUserPref(name);
+       for (const folder of folders) await IOUtils.remove(folder, { recursive: true, ignoreAbsent: true });
+       if (group && s.groups.includes(group)) s.askToCloseGroup(group.id);
+     }`,
+  ],
+  [
+    'torrents that hadn’t finished in 1.1.3: what another program needs to go on with them is put in the downloads folder before theirs is deleted (each one’s .torrent file by its name, and a list with where each was going to and its magnet link), not one that had; it’s said once, over the window; if they can’t be put there, nothing’s deleted, nor left half there',
+    `const { Leftovers } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Leftovers.sys.mjs');
+     const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const store = Mosaic.store;
+     const downloads = await Mosaic.downloads.folder();
+     expect(downloads.startsWith(PathUtils.profileDir), 'not the test’s own downloads folder: ' + downloads);
+     const folder = PathUtils.join(PathUtils.profileDir, 'torrents');
+     const FOLDER = 'Unfinished torrents';
+     const MAGNET = 'magnet:?xt=urn:btih:' + 'b'.repeat(40) + '&dn=pb+magnet';
+     // As Transmission kept them: bencoded.
+     const b = (v) =>
+       typeof v === 'number' ? 'i' + v + 'e'
+       : typeof v === 'string' ? new TextEncoder().encode(v).length + ':' + v
+       : 'd' + Object.keys(v).sort().map((key) => b(key) + b(v[key])).join('') + 'e';
+     const torrent = (name) => b({ announce: 'http://127.0.0.1/', info: { length: 5, name, pieces: 'x' } });
+     const going = { 'done-date': 0, progress: { blocks: 'none' } };
+     const put = async () => {
+       for (const [path, text] of [
+         ['Torrents/' + 'a'.repeat(40) + '.torrent', torrent('pb Ünfinished: a/b')],
+         ['Resume/' + 'a'.repeat(40) + '.resume', b({ ...going, name: 'pb Ünfinished: a/b', destination: 'D:\\\\pb films' })],
+         ['Torrents/' + 'b'.repeat(40) + '.magnet', MAGNET],
+         ['Resume/' + 'b'.repeat(40) + '.resume', b({ ...going, name: 'pb magnet', destination: 'D:\\\\pb films' })],
+         ['Torrents/' + 'c'.repeat(40) + '.torrent', torrent('pb had finished')],
+         ['Resume/' + 'c'.repeat(40) + '.resume', b({ 'done-date': 1700000000, name: 'pb had finished', progress: { blocks: 'all' } })],
+         ['Torrents/' + 'd'.repeat(40) + '.torrent', torrent('pb no progress kept')],
+       ])
+         await IOUtils.writeUTF8(PathUtils.join(folder, ...path.split('/')), text, { mode: 'overwrite' }).catch(async () => {
+           await IOUtils.makeDirectory(PathUtils.join(folder, path.split('/')[0]), { createAncestors: true });
+           await IOUtils.writeUTF8(PathUtils.join(folder, ...path.split('/')), text);
+         });
+     };
+     const made = async () => (await IOUtils.getChildren(downloads)).filter((path) => PathUtils.filename(path).startsWith(FOLDER));
+     const { unfinishedTorrents } = Leftovers;
+     let telling = null;
+     try {
+       expect(!(await made()).length, 'there before it began: ' + (await made()).join());
+       // Not put there: a file that can't be copied.
+       await put();
+       Leftovers.unfinishedTorrents = async () => [{ name: 'pb gone', folder: '', magnet: '', file: PathUtils.join(folder, 'gone.torrent') }];
+       await Leftovers.clear();
+       Leftovers.unfinishedTorrents = unfinishedTorrents;
+       expect((await IOUtils.exists(folder)) && !(await made()).length, 'not put there, and theirs deleted, or left half there: ' + (await made()).join());
+       expect(!store.getState('leftovers.torrents'), 'not put there, and it would be said that they were');
+       // Put there.
+       await Leftovers.clear();
+       expect(!(await IOUtils.exists(folder)), 'theirs is still there');
+       const [there, ...more] = await made();
+       expect(there && !more.length, 'folders: ' + (await made()).join());
+       const names = (await IOUtils.getChildren(there)).map((path) => PathUtils.filename(path)).sort();
+       const own = names.find((name) => /^pb Ünfinished.*\\.torrent$/.test(name));
+       expect(names.length === 3 && own && names.includes('pb no progress kept.torrent') && names.includes(FOLDER + '.txt'), 'in it: ' + names.join(' | '));
+       expect((await IOUtils.readUTF8(PathUtils.join(there, own))) === torrent('pb Ünfinished: a/b'), 'its .torrent file isn’t the one there was');
+       const list = await IOUtils.readUTF8(PathUtils.join(there, FOLDER + '.txt'));
+       const lines = list.replace(/^\\ufeff/, '').trim().split('\\r\\n');
+       expect(JSON.stringify(lines) === JSON.stringify(['pb magnet', 'D:\\\\pb films', MAGNET, '', 'pb no progress kept', 'pb no progress kept.torrent', '', 'pb Ünfinished: a/b', 'D:\\\\pb films', own]), 'the list: ' + JSON.stringify(lines));
+       // Said once, and till it's answered.
+       telling = Leftovers.tell();
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'torrents-kept', 5000).catch(() => expect(false, 'nothing said: ' + s.menu?.kind));
+       const said = s.menuView.frame.contentDocument.body.textContent;
+       expect(said.includes('3 torrents hadn’t finished') && said.includes('“' + FOLDER + '”') && said.includes('Open folder') && s.menu.stays, 'what’s said: ' + said);
+       expect(store.getState('leftovers.torrents')?.count === 3, 'closed now, it wouldn’t be said again');
+       s.runAskAction('ok', '{}');
+       await telling;
+       telling = null;
+       expect(store.getState('leftovers.torrents') === null, 'answered, and it would be said again');
+       await until(() => !s.menu, 5000);
+       await Leftovers.clear();
+       await Leftovers.tell();
+       expect(!s.menu && (await made()).length === 1, 'said again, or made again');
+     } finally {
+       Leftovers.unfinishedTorrents = unfinishedTorrents;
+       store.setState('leftovers.torrents', null);
+       if (telling && s.menu) s.runAskAction('ok', '{}');
+       for (const path of [folder, ...(await made())]) await IOUtils.remove(path, { recursive: true, ignoreAbsent: true });
+     }`,
+  ],
 ];

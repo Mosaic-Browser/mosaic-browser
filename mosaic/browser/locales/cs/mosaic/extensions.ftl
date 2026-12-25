@@ -33,9 +33,8 @@ extensions-place-address = Adresní řádek
 extensions-place-list = Seznam rozšíření
 extensions-runs = Kde běží
 extensions-runs-private = Anonymní panely
-extensions-runs-tor = Panely s Torem
 extensions-runs-sandbox = Panely v sandboxu
-extensions-runs-never = Nikdy v anonymních panelech ani v panelech s Torem: tak to určil jeho autor.
+extensions-runs-never = Nikdy v anonymních panelech: tak to určil jeho autor.
 extensions-runs-always = Vždy v anonymních panelech: tak je nastavené. Může vidět a měnit, co děláte tam, kde běží.
 extensions-runs-about = Anonymní panely zahrnují i anonymní okna. Může vidět a měnit, co děláte tam, kde běží.
 extensions-restricted = Spouštět na omezených serverech
@@ -91,18 +90,15 @@ extensions-menu-manage = Spravovat rozšíření
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: není povoleno v panelech s Torem
         [private] { $name }: není povoleno v anonymních panelech
        *[sandbox] { $name }: není povoleno v panelech v sandboxu
     }
 extensions-kind-private = anonymních panelech
-extensions-kind-tor = panelech s Torem
 extensions-kind-sandbox = panelech v sandboxu
 
 extensions-menu-pin-toolbar = Připnout na lištu nástrojů
 extensions-menu-pin-address = Připnout do adresního řádku
 extensions-allow-private = Povolit v anonymních panelech
-extensions-allow-tor = Povolit v panelech s Torem
 extensions-allow-sandbox = Povolit v panelech v sandboxu
 extensions-menu-manage-one = Spravovat rozšíření
 extensions-menu-remove = Odebrat rozšíření

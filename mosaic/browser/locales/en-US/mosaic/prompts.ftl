@@ -3,8 +3,7 @@
 # permissions.mjs, tooltips.mjs and the like). And what else the window's
 # code says or names (a new tab, a workspace, bookmarks' folders: shell.mjs,
 # workspaces.mjs, bookmarks.mjs, sites.mjs, tools.mjs); the modules' own
-# questions and states (modules/Drm.sys.mjs, Tor.sys.mjs, Bookmarks.sys.mjs);
-# and the panel for blocking an element on a page
+# questions and states (modules/Drm.sys.mjs, Bookmarks.sys.mjs); and the panel for blocking an element on a page
 # (actors/MosaicShieldsChild.sys.mjs).
 
 ## Buttons and fields many of the window's questions have.
@@ -74,10 +73,18 @@ prompts-app-title = Open in another app?
 # $scheme: the kind of link (mailto, zoommtg), its address's start.
 prompts-app-text = { $site } wants to open a { $scheme }: link in an app on this computer.
 prompts-app-text-unknown = This site wants to open a { $scheme }: link in an app on this computer.
+# After prompts-app-text, for a magnet link (a torrent's) in a private tab.
+prompts-app-magnet-private = What the app does isn’t private: everyone sharing the torrent can see your IP address, and the app may keep a record of it.
 prompts-app-always = Always allow { $site } to open { $scheme }: links
 prompts-app-open = Open
-prompts-app-tor = Links to other apps don’t open from Tor tabs: the app would connect without Tor.
-prompts-translate-tor = This page can’t be translated in a Tor tab yet: its language files would download without Tor. Translate a page in this language once in an everyday tab, and it works here too.
+# A magnet link clicked, and nothing on this computer opens them.
+prompts-magnet-no-app-title = No app here opens magnet links
+prompts-magnet-no-app-text = They’re for downloading torrents, which { -brand-name } doesn’t do. With a torrent program installed on this computer, the link opens there.
+# A private tab or window with Tor chosen from the taskbar button's menu, as an
+# older version left it: a private one is offered in its place (its button:
+# menus-command-new-private-tab, or -window).
+prompts-tor-gone-title = { -brand-name } no longer has Tor
+prompts-tor-gone-text = A private tab isn’t the same: the sites you visit in it see your IP address, and your internet provider sees which they are.
 
 ## Protected content (DRM): a site asking to play it (modules/Drm.sys.mjs).
 ## Widevine and OpenH264: their names, as their makers (Google, Cisco) give
@@ -205,8 +212,6 @@ prompts-external-link-sandbox = In a sandbox
 prompts-external-link-sandbox-hint = Signed out, gone when it closes
 prompts-external-link-private = In a private tab
 prompts-external-link-private-hint = Signed out, nothing kept
-prompts-external-link-tor = In a private tab with Tor
-prompts-external-link-tor-hint = And through Tor
 prompts-external-link-always = Always open links from other apps this way
 
 ## A tab group's name and colour (asked under its label as it's made, and
@@ -278,16 +283,6 @@ prompts-clear-site-button = Clear
 
 # A tab's title while it shows the new tab page (in the strip, its preview).
 prompts-new-tab-title = New tab
-
-## Tor, starting for private tabs with Tor (modules/Tor.sys.mjs), as a
-## private tab's page shows how it's going.
-
-prompts-tor-starting = Starting Tor
-prompts-tor-missing = Tor isn't part of this build of { -brand-name }
-# $code: the number Tor's program ended with.
-prompts-tor-stopped = Tor stopped ({ $code })
-prompts-tor-proxy-script = Tor tabs can’t connect while a proxy setup script is in use (in Windows’ proxy settings, or found automatically): it would see their addresses, and look them up outside Tor.
-prompts-tor-not-confined = Tor couldn’t be started with less access than the browser has, which it’s never run without.
 
 ## Blocking an element on a page: the panel over it, while what to hide is
 ## chosen (the ad blocker's: actors/MosaicShieldsChild.sys.mjs).

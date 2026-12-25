@@ -16,8 +16,8 @@ export interface Tab {
   selected?: boolean
   /** Closed, folded into its group, or moved into a split: it shrinks away. */
   gone?: boolean
-  /** A sandbox's, private tab's or Tor tab's mark, with its number. */
-  mark?: 'sandbox' | 'private' | 'tor'
+  /** A sandbox's or private tab's mark, with its number. */
+  mark?: 'sandbox' | 'private'
   markText?: string
   /** A split: the miniature of its layout, [x, y, w, h, class] in a 20 × 14 box. */
   map?: [number, number, number, number, string?][]
@@ -45,7 +45,7 @@ defineProps<{
   host?: string
   path?: string
   /** The address bar's sandbox mark. */
-  addressMark?: 'sandbox' | 'private' | 'tor'
+  addressMark?: 'sandbox' | 'private'
   addressMarkText?: string
   workspace?: string
   workspacePressed?: boolean

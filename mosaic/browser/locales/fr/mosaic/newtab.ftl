@@ -14,27 +14,6 @@ newtab-private-title = Onglet privé
 newtab-private-history = Les pages que vous visitez ici ne sont pas conservées dans votre historique, et ce que vous saisissez dans leurs formulaires n’est pas mémorisé.
 newtab-private-apart = Les connexions, les cookies et ce que les sites conservent sont séparés de vos autres onglets, et effacés une fois fermé le dernier onglet qui les utilise.
 newtab-private-seen = Votre fournisseur d’accès à Internet, votre employeur ou votre établissement scolaire, ainsi que les sites que vous visitez, peuvent toujours voir ce que vous faites. Les téléchargements et les marque-pages que vous créez sont conservés.
-newtab-private-use-tor = Utiliser Tor dans cet onglet
-
-newtab-tor-title = Onglet privé avec Tor
-newtab-tor-address = Les sites que vous visitez voient une adresse du réseau Tor, pas la vôtre ; votre fournisseur d’accès voit que vous utilisez Tor, mais pas quels sites.
-newtab-tor-private = Comme dans tout onglet privé, rien n’est conservé dans votre historique, et les connexions sont séparées de vos autres onglets et effacées à sa fermeture.
-newtab-tor-wait = Les pages attendent que Tor soit connecté, et la barre d’adresse ne demande ici aucune suggestion au moteur de recherche.
-newtab-tor-not-tor-browser = Ce n’est pas Tor Browser : les sites peuvent toujours distinguer ce navigateur des autres. Pour un anonymat maximal, utilisez Tor Browser.
-
-newtab-tor-ready = Connecté via Tor
-newtab-tor-failed = Tor n’a pas pu se connecter
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Vérifiez que vous êtes en ligne, puis réessayez. Certains réseaux bloquent Tor.
-newtab-tor-off = Tor n’est pas lancé
-newtab-tor-connecting = Connexion à Tor… { $progress } %
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Accès au réseau Tor…
-newtab-tor-phase-directory = Récupération de la liste des relais Tor…
-newtab-tor-phase-circuit = Construction d’un chemin à travers Tor…
-newtab-tor-retry = Réessayer
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Détails
 
 newtab-shortcut-edit = Modifier { $name }
 newtab-shortcut-remove = Supprimer { $name }
@@ -74,11 +53,6 @@ newtab-split-private =
         [one] { $count } privée
        *[other] { $count } privées
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } avec Tor
-       *[other] { $count } avec Tor
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, les pages en bac à sable s’ouvrent sans connexion
 newtab-split-sandboxed-tip = Les pages en bac à sable s’ouvrent dans de nouveaux bacs à sable, sans connexion
@@ -91,7 +65,6 @@ newtab-split-pinned = Barre épinglée
 newtab-split-add-page = Ajouter une page
 newtab-split-remove-page = Retirer la page
 newtab-split-page-sandboxed = { $sandbox } : s’ouvre sans connexion
-newtab-split-page-sandboxed-tor = { $sandbox } : s’ouvre sans connexion, via Tor
 newtab-dialog-delete = Supprimer
 
 newtab-split-name-two = { $first } + { $second }

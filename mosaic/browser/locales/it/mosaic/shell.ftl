@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Chiudi
 shell-window-private = Finestra anonima
 shell-window-private-tip = Finestra anonima: le sue nuove schede condividono un’unica sandbox anonima, cancellata quando si chiudono
-shell-window-tor = Finestra anonima con Tor
-shell-window-tor-tip = Finestra anonima con Tor: le sue nuove schede condividono un’unica sandbox anonima che passa per Tor, cancellata quando si chiudono
 shell-window-sandbox = Finestra sandbox
 shell-window-sandbox-tip = Finestra sandbox: ogni nuova scheda ha una sandbox tutta sua
 shell-workspace-label = Area di lavoro: { $name }, una di { $count }
@@ -106,7 +104,6 @@ shell-tab-close-tab = Chiudi scheda
 shell-tab-close-split = Chiudi la vista divisa e tutte le sue schede
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] tor { $number }
         [private] anonima { $number }
        *[sandbox] sandbox { $number }
     }
@@ -117,7 +114,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Anonima { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -154,7 +150,6 @@ shell-address-not-secure = Non sicuro
 shell-address-dangerous = Pericoloso
 shell-address-site-info = Visualizza informazioni sul sito
 shell-address-site-secure = Connessione sicura: visualizza informazioni sul sito
-shell-address-site-onion = Sito onion, tramite Tor: visualizza informazioni sul sito
 shell-address-site-not-secure = Non sicuro: visualizza informazioni sul sito
 shell-address-site-dangerous = Pericoloso: visualizza informazioni sul sito
 shell-address-popups =
@@ -164,7 +159,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } pop-up bloccati
     }
 shell-address-sandbox-tip = { $sandbox }: con accessi propri, non conserva nulla dopo la chiusura della sua ultima scheda
-shell-address-sandbox-tor-tip = { $sandbox }: tramite Tor, con accessi propri, non conserva nulla dopo la chiusura della sua ultima scheda
 shell-address-kept-tip = { $sandbox }: con accessi propri, conservati finché non elimini questa sandbox
 shell-percent = { $value }%
 shell-address-zoom-tip = Zoom: { $zoom }%
@@ -352,12 +346,10 @@ shell-menu-to-sidebar = Sposta nella barra laterale
 shell-menu-to-workspace = Sposta nell’area di lavoro
 shell-menu-new-workspace = Nuova area di lavoro…
 shell-menu-in-sandbox = { $kind ->
-        [tor] In scheda anonima con Tor { $number }
         [private] In scheda anonima { $number }
        *[sandbox] In sandbox { $number }
     }
 shell-menu-own-sign-ins = accessi propri
-shell-menu-tor-circuit = Nuovo circuito Tor per questa scheda
 shell-menu-sandbox = Metti questa scheda in sandbox
 shell-menu-sandbox-new = Nuova sandbox
 shell-menu-private = Rendi anonima questa scheda
@@ -366,7 +358,6 @@ shell-menu-to-normal = Apri in una scheda normale
 shell-menu-signs-in = i tuoi accessi
 shell-menu-sandbox-beside = Apri accanto una copia in sandbox
 shell-menu-private-beside = Apri accanto una scheda anonima
-shell-menu-tor-beside = Apri accanto una scheda anonima con Tor
 shell-menu-in-kept = Nella sandbox { $name }
 shell-menu-kept-sign-ins = accessi conservati
 shell-menu-kept-rename = Rinomina questa sandbox…
@@ -397,12 +388,8 @@ shell-menu-close-all = Chiudi tutte le schede
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Apri { $name }
-shell-menu-download-choose-files = Scegli i file
 shell-menu-download-cancel = Annulla
-shell-menu-download-pause = Metti in pausa
-shell-menu-download-resume = Riprendi
 shell-menu-download-show = Mostra nella cartella
-shell-menu-download-stop-seeding = Interrompi condivisione
 shell-menu-download-remove = Rimuovi dall’elenco
 shell-menu-download-retry = Riprova
 shell-menu-download-discard = Elimina
@@ -426,9 +413,6 @@ shell-menu-extension-unpin-toolbar = Rimuovi dalla barra degli strumenti
 shell-menu-extension-pin-address = Fissa nella barra degli indirizzi
 shell-menu-extension-unpin-address = Rimuovi dalla barra degli indirizzi
 
-shell-menu-save-in = Salva in
-shell-menu-all-files = Tutti i file
-shell-menu-files-chosen = { $chosen } di { $total }
 shell-menu-nothing-to-choose = Niente da scegliere.
 shell-menu-strength-very-weak = Molto debole
 shell-menu-strength-weak = Debole

@@ -14,27 +14,6 @@ newtab-private-title = نجی ٹیب
 newtab-private-history = یہاں آپ جن صفحات پر جاتے ہیں وہ آپ کی تاریخ میں محفوظ نہیں ہوتے، اور ان کے فارمز میں آپ جو لکھتے ہیں وہ یاد نہیں رکھا جاتا۔
 newtab-private-apart = سائن ان، کوکیز اور سائٹوں کا محفوظ کردہ ڈیٹا آپ کے دوسرے ٹیبز سے الگ رکھا جاتا ہے، اور انہیں استعمال کرنے والا آخری ٹیب بند ہوتے ہی مٹا دیا جاتا ہے۔
 newtab-private-seen = آپ کا انٹرنیٹ فراہم کنندہ، آپ کا آجر یا اسکول، اور جن سائٹوں پر آپ جاتے ہیں، وہ اب بھی دیکھ سکتے ہیں کہ آپ کیا کرتے ہیں۔ آپ کے ڈاؤن لوڈز اور بنائی گئی نشانیاں محفوظ رہتی ہیں۔
-newtab-private-use-tor = اس ٹیب میں Tor استعمال کریں
-
-newtab-tor-title = Tor کے ساتھ نجی ٹیب
-newtab-tor-address = جن سائٹوں پر آپ جاتے ہیں وہ Tor نیٹ ورک کا ایک پتہ دیکھتی ہیں، آپ کا نہیں؛ آپ کا انٹرنیٹ فراہم کنندہ یہ دیکھتا ہے کہ آپ Tor استعمال کرتے ہیں، یہ نہیں کہ کون سی سائٹیں۔
-newtab-tor-private = کسی بھی نجی ٹیب کی طرح، آپ کی تاریخ میں کچھ محفوظ نہیں ہوتا، اور سائن ان آپ کے دوسرے ٹیبز سے الگ رکھے جاتے ہیں اور اس کے بند ہوتے ہی مٹا دیے جاتے ہیں۔
-newtab-tor-wait = Tor کے منسلک ہونے تک صفحات انتظار کرتے ہیں، اور یہاں پتہ بار کسی تلاش انجن سے تجاویز نہیں مانگتی۔
-newtab-tor-not-tor-browser = یہ Tor Browser نہیں ہے: سائٹیں اب بھی اس براؤزر کو دوسروں سے الگ پہچان سکتی ہیں۔ سب سے مضبوط گمنامی کے لیے Tor Browser استعمال کریں۔
-
-newtab-tor-ready = Tor کے ذریعے منسلک
-newtab-tor-failed = Tor منسلک نہیں ہو سکا
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = یقینی بنائیں کہ آپ آن لائن ہیں، پھر دوبارہ کوشش کریں۔ کچھ نیٹ ورک Tor کو بلاک کرتے ہیں۔
-newtab-tor-off = Tor نہیں چل رہا
-newtab-tor-connecting = Tor سے منسلک ہو رہا ہے… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Tor نیٹ ورک تک پہنچ رہا ہے…
-newtab-tor-phase-directory = Tor ریلے کی فہرست حاصل کر رہا ہے…
-newtab-tor-phase-circuit = Tor کے ذریعے راستہ بنا رہا ہے…
-newtab-tor-retry = دوبارہ کوشش کریں
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = تفصیلات
 
 newtab-shortcut-edit = { $name } میں ترمیم کریں
 newtab-shortcut-remove = { $name } ہٹائیں
@@ -74,11 +53,6 @@ newtab-split-private =
         [one] { $count } نجی
        *[other] { $count } نجی
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } Tor کے ساتھ
-       *[other] { $count } Tor کے ساتھ
-    }
 newtab-split-label = { $name }، { $summary }
 newtab-split-label-sandboxed = { $name }، { $summary }، سینڈ باکس والے صفحات سائن آؤٹ حالت میں کھلتے ہیں
 newtab-split-sandboxed-tip = سینڈ باکس والے صفحات نئے سینڈ باکسز میں، سائن آؤٹ حالت میں کھلتے ہیں
@@ -91,7 +65,6 @@ newtab-split-pinned = بار پن شدہ
 newtab-split-add-page = صفحہ شامل کریں
 newtab-split-remove-page = صفحہ ہٹائیں
 newtab-split-page-sandboxed = { $sandbox }: سائن آؤٹ حالت میں کھلتا ہے
-newtab-split-page-sandboxed-tor = { $sandbox }: سائن آؤٹ حالت میں، Tor کے ذریعے کھلتا ہے
 newtab-dialog-delete = حذف کریں
 
 newtab-split-name-two = { $first } + { $second }

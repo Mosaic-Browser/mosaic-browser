@@ -65,10 +65,6 @@ sidebar-history-remove = Aus der Chronik entfernen
 sidebar-history-more = Mehr anzeigen
 
 sidebar-downloads-empty = Hier erscheinen die Dateien, die Sie herunterladen.
-sidebar-download-pause = Pausieren
-sidebar-download-choose = Dateien auswählen
-sidebar-download-resume = Fortsetzen
-sidebar-download-stop-seeding = Seeden beenden
 sidebar-download-cancel = Abbrechen
 sidebar-download-show = Im Ordner anzeigen
 sidebar-download-remove = Aus der Liste entfernen
@@ -131,7 +127,7 @@ sidebar-menu-to-toolbar = In die Symbolleiste verschieben
 
 sidebar-pin-dialog-title = Website an die Sidebar anheften
 sidebar-pin-dialog-text = Die Seite bleibt so, wie Sie sie verlassen haben, während eine andere angezeigt wird.
-sidebar-pin-dialog-not-private = Websites in der Seitenleiste laufen nicht über Tor und sind nicht privat: Sie nutzen Ihre üblichen Anmeldungen.
+sidebar-pin-dialog-not-private = Websites in der Seitenleiste sind nicht privat: Sie nutzen Ihre üblichen Anmeldungen.
 sidebar-pin-dialog-address = Adresse
 sidebar-pin-dialog-pin = Anheften
 sidebar-rename-dialog-title = Umbenennen

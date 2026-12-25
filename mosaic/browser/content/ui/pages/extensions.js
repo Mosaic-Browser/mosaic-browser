@@ -358,8 +358,8 @@ function card(e) {
 }
 
 /**
- * Opened: where its button shows, where it runs (private tabs, Tor tabs,
- * sandboxes) and whether on restricted sites, how it's updated, what it may
+ * Opened: where its button shows, where it runs (private tabs, sandboxes)
+ * and whether on restricted sites, how it's updated, what it may
  * do (and what it may once allowed), who made it, and its options and
  * removing it.
  *
@@ -421,7 +421,7 @@ function cardBody(d) {
 
 /**
  * Where it runs besides your other tabs: private tabs (and private
- * windows, which go with them), Tor tabs, sandboxes; each a checkbox. Those
+ * windows, which go with them), sandboxes; each a checkbox. Those
  * that aren't the user's to say (its maker's: never in private windows, or
  * always) can't be changed, and the line under says why.
  *
@@ -457,7 +457,6 @@ function placesRow(d) {
     d.privately === 'allowed' || d.privately === 'always',
     never || d.privately === 'always',
   );
-  check('tor', t('extensions-runs-tor'), d.tor === true, d.tor === null);
   check('sandbox', t('extensions-runs-sandbox'), d.sandbox, false);
   const about = never
     ? t('extensions-runs-never')

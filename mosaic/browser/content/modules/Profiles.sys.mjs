@@ -71,15 +71,20 @@ const JUMP_LIST_RETRY = 15000; // ms: the jump list's tasks tried again after, b
 const JUMP_LIST_TRIES = 8;
 // The jump list's tasks of ours (ownTasks), and their flags (handleTask):
 // a private tab; our private window (a window of private tabs, not
-// Firefox's private browsing, whose page is Firefox's); a private tab, and
-// a private window, with Tor. Each its flag, its title's id, and the
-// window's command it runs.
+// Firefox's private browsing, whose page is Firefox's). Each its flag, its
+// title's id, and the window's command it runs.
 const TASK_PRIVATE_WINDOW = "mosaic-private-window";
 const OUR_TASKS = [
   { flag: "mosaic-private-tab", titleId: "menus-command-new-private-tab", command: "new-private-tab" },
   { flag: TASK_PRIVATE_WINDOW, titleId: "menus-command-new-private-window", command: "new-private-window" },
-  { flag: "mosaic-tor-tab", titleId: "menus-command-new-tor-tab", command: "new-tor-tab" },
-  { flag: "mosaic-tor-window", titleId: "menus-command-new-tor-window", command: "new-tor-window" },
+];
+// Those 1.1.3 had for Tor, which the browser no longer has: Windows shows the
+// list as it was until the browser has started and made it again, so one can
+// still be chosen. The window's command each is nearest to (askInPlaceOfTor).
+/** @type {{ flag: string, command: "new-private-tab"|"new-private-window" }[]} */
+const TOR_TASKS = [
+  { flag: "mosaic-tor-tab", command: "new-private-tab" },
+  { flag: "mosaic-tor-window", command: "new-private-window" },
 ];
 const FIREFOX_NAME = /^default(-release|-esr|-nightly|-beta)?(-\d+)?$/; // (the names Firefox gives an install's profile)
 
@@ -756,9 +761,8 @@ export const Profiles = {
   },
 
   /**
-   * The jump list's tasks (a new tab, window or private window, a private
-   * tab with Tor: ownTasks) open the profile that fills it, the first, with
-   * others there: not whichever was used last, as the program alone would.
+   * The jump list's tasks (a new tab or window, a private tab or window:
+   * ownTasks) open the profile that fills it, the first, with others there: not whichever was used last, as the program alone would.
    * (Firefox's list, built from its tasks' arguments, once it's started:
    * browser-idle-startup.)
    *
@@ -878,16 +882,22 @@ export const Profiles = {
    * A task chosen in the taskbar button's jump list (ownTasks): done in the
    * window in front, which comes forward, Firefox's window for the command
    * line not opened; the browser starting for it, once its first window's
-   * up.
+   * up. One for Tor, left from 1.1.3 (TOR_TASKS): never a normal window as
+   * if it were, but said, and a private tab or window offered.
    *
    * @param {nsICommandLine} cmdLine
    */
   handleTask(cmdLine) {
     const chosen = OUR_TASKS.filter((task) => cmdLine.handleFlag(task.flag, false));
-    if (!chosen.length) return;
+    const forTor = TOR_TASKS.filter((task) => cmdLine.handleFlag(task.flag, false));
+    if (!chosen.length && !forTor.length) return;
     const run = (/** @type {MosaicShell} */ shell) => {
       shell.window.focus();
       for (const task of chosen) shell.runCommand?.(task.command);
+      for (const task of forTor)
+        shell
+          .askInPlaceOfTor(task.command)
+          .catch((/** @type {*} */ error) => console.error("Mosaic Browser: a task from the taskbar", error));
     };
     const shell = lazy.Mosaic.frontShell();
     if (cmdLine.state !== Ci.nsICommandLine.STATE_INITIAL_LAUNCH && shell) {
@@ -907,8 +917,8 @@ export const Profiles = {
    * The jump list's tasks made ours (OUR_TASKS), after Firefox's new tab
    * and new window: its private window ours (Firefox's opens a private
    * browsing window, with Firefox's page in it; where its private browsing
-   * is off, there's none), with a private tab before it and Tor's after.
-   * Whether any changed.
+   * is off, there's none), with a private tab before it. Whether any
+   * changed.
    *
    * @param {*[]} tasks Firefox's list of them, changed in place
    * @returns {boolean}
@@ -1004,7 +1014,7 @@ export const Profiles = {
     if (cmdLine.state !== Ci.nsICommandLine.STATE_INITIAL_LAUNCH) return;
     if (cmdLine.findFlag("osint", false) !== 0 || cmdLine.findFlag("url", false) < 0) return;
     const place = lazy.Mosaic.store.getSetting("externalLinks", "normal");
-    if (!["sandbox", "private", "tor", "ask"].includes(place)) return;
+    if (!["sandbox", "private", "ask"].includes(place)) return;
     cmdLine.handleFlag("osint", false);
     /** @type {string[]} */
     const urls = [];

@@ -27,10 +27,10 @@ welcome-intro-about = متصفح مصمَّم لتعدد المهام المكث
 welcome-intro-splits = صفحات جنبًا إلى جنب، ولكل جزء ألسنته الخاصة
 welcome-intro-tabs = مجموعات ألسنة ومساحات عمل وملفات تعريف لألسنتك
 welcome-intro-find = بحث في كل الألسنة المفتوحة معًا، وإلقاء نظرة على رابط
-welcome-intro-private = بيئات معزولة وألسنة خاصة وTor، لكل لسان على حدة
+welcome-intro-private = بيئات معزولة وألسنة خاصة، لكل لسان على حدة
 welcome-intro-shields = حجب الإعلانات والمتتبّعات والمواقع الخطِرة
 welcome-intro-vault = كلمات السر في خزنة مشفّرة خاصة بها
-welcome-intro-rest = شريط جانبي، وتورنت، وكل الأوامر على بُعد بضعة مفاتيح
+welcome-intro-rest = شريط جانبي، وكل الأوامر على بُعد بضعة مفاتيح
 
 welcome-import-title = انقل أغراضك إليه
 welcome-import-lead = علاماتك وتأريخك وكلمات السر من متصفح آخر على هذا الحاسوب. تذهب كلمات السر إلى خزنتك، مشفّرة.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = البيئات المعزولة والألسنة ال�
 welcome-sandboxes-lead = للسان المعزول بيانات ولوج خاصة به: حسابان على موقع واحد، جنبًا إلى جنب. لا يدخل شيء مما يفعله في التأريخ، وكل ما يحتفظ به يُمحى بعد إغلاق آخر ألسنته.
 welcome-sandboxes-tab = انقر بالزر الأيمن على لسان: اعزله، أو افتح نسخة معزولة بجانبه
 welcome-sandboxes-window = نافذة خاصة
-welcome-sandboxes-tor = ألسنة خاصة مع Tor: كل طلب يمر عبر Tor، ومواقع onion أيضًا
 welcome-sandboxes-keep = اجعل بيئة معزولة دائمة باسم: تبقى بيانات ولوجها إلى أن تحذفها، ويعرضها «اعزل هذا اللسان» في ذلك الموقع
 welcome-sandboxes-always = يمكن أن يُفتح موقع دائمًا في بيئة معزولة: من قائمة الموقع
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = التنزيلات، والعلامات وشريطها،
 welcome-everyday-downloads = التنزيلات
 welcome-everyday-bookmark = علّم هذه الصفحة
 welcome-everyday-extensions = الامتدادات: أنت تختار أيّها يعمل في الألسنة الخاصة
-welcome-everyday-torrents = التورنت ضمن تنزيلاتك: انقر رابط Magnet، أو افتح ملف { "\u200E" }.torrent
 welcome-everyday-translate = ترجم صفحة، أو اقرأها بلا تشويش، من شريط العناوين
 welcome-everyday-spell = تدقيق إملائي أثناء الكتابة، باللغات التي تختارها
 
@@ -130,7 +128,7 @@ welcome-sound-video = انقر بالزر الأيمن على فيديو لعر�
 
 welcome-menus-title = على بُعد نقرة يمنى
 welcome-menus-lead = فيها أكثر مما يظهر: انقر بالزر الأيمن على أي شيء تقريبًا لترى ما يمكنه فعله.
-welcome-menus-new-tab = لسان خاص، أو لسان مع Tor، أو لسان معزول
+welcome-menus-new-tab = لسان خاص، أو لسان معزول
 welcome-menus-strip = ألسنة ونوافذ جديدة، وأوامر النافذة نفسها
 welcome-menus-address = ألصِق واذهب، بخطوة واحدة
 welcome-menus-tab = لسان: ثبّته، ضمّه لمجموعة، اعزله أو أرِحه

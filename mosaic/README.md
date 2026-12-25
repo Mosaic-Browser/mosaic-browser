@@ -30,10 +30,11 @@ This folder (`mosaic/` of
 [Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser),
 branch `master`) is Mosaic Browser's own code: the interface and everything
 behind it, the branding, our defaults for Firefox's settings, the installer,
-our six patches to Firefox (its installer; its launcher of programs; its picture-in-picture), and the mozconfigs. It isn't built
-on its own: the repository's scripts fetch Firefox at the release we're on
-into `src/`, link this folder in as `src/mosaic`, and build the two
-together. [`BUILDING.md`](../BUILDING.md) is the full guide, step by step:
+our five patches to Firefox (its installer; its picture-in-picture), and the
+mozconfigs. It isn't built on its own: the repository's scripts fetch Firefox
+at the release we're on into `src/`, link this folder in as `src/mosaic`, and
+build the two together. [`BUILDING.md`](../BUILDING.md) is the full guide, step
+by step:
 
 - [Setting up a new computer](../BUILDING.md#setting-up-a-new-computer)
   (Windows 11, Git, Node.js, MozillaBuild, the GitHub CLI; Smart App Control
@@ -44,7 +45,7 @@ together. [`BUILDING.md`](../BUILDING.md) is the full guide, step by step:
 - [The smoke test](../BUILDING.md#the-smoke-test),
   [Languages](../BUILDING.md#languages)
 - [Keeping things up to date](../BUILDING.md#keeping-things-up-to-date)
-  (Firefox, Tor, Transmission, the bundled libraries)
+  (Firefox, the bundled libraries)
 - [Releasing](../BUILDING.md#releasing)
   and [Signing keys](../BUILDING.md#signing-keys)
 
@@ -75,13 +76,13 @@ Where things are (more in [What's where](#whats-where)):
 | Here | What it is |
 |---|---|
 | `browser/content/window/` | A browser window's Shell and its parts |
-| `browser/content/modules/` | What's the same for every window: settings, shields, passwords, updates, Tor... |
+| `browser/content/modules/` | What's the same for every window: settings, shields, passwords, updates... |
 | `browser/content/ui/` | The interface, drawn in frames; our pages in `ui/pages/` |
 | `browser/content/actors/` | What runs in web pages' own processes |
 | `browser/locales/` | The interface's text: English and 25 more languages |
 | `branding/` | Icons, names, and `pref/firefox-branding.js`: our defaults for Firefox's settings, and `mosaic.version` |
 | `installer/` | Our installer and uninstaller (C#, built by the repository's `npm run package`) |
-| `patches/` | Our six patches to Firefox: four to its installer, one to its launcher of programs (Subprocess: a token to start Tor and Transmission with, Confine.sys.mjs), one to its picture-in-picture (no window icon set in a headless browser, where setting it writes past the window's memory) (put on by `npm run sync` and `npm run patches`) |
+| `patches/` | Our five patches to Firefox: four to its installer, one to its picture-in-picture (no window icon set in a headless browser, where setting it writes past the window's memory) (put on by `npm run sync` and `npm run patches`) |
 | `build/` | The mozconfigs: `artifact` (the one we use), `dev` |
 | `tools/` | `branding.ps1`, which makes `branding/` from the logo |
 | `types/` | For the type checker alone (`npm run types`), never in the browser: what Firefox's types leave out, how Passwords is put together, and what a window's tabs, entries and the rest are |
@@ -163,47 +164,43 @@ A browser built for heavy multitasking, and for security, on Firefox:
   ours, Windows' own, or any, in every page of ours.
 - **Sandboxes**: right-click a tab and choose "Sandbox this tab" (it reloads
   signed out, with sign-ins of its own), "Make this tab private" (the same,
-  marked as a private tab), or "Open sandboxed copy beside it" (the same
-  page in a split beside it): two accounts on one site, side by side. Or
-  "Open private tab beside it": a private tab (a sandbox that starts with
-  the new tab page) in a split beside your normal one. All four are in the
-  command palette (Ctrl+K) too, for the tab in front. What a sandboxed page
-  opens stays in its sandbox; each has its mark (a box, or a private tab's
-  mask, and its number) in its colour on its tabs, its pane's outline and
-  the address bar. Every sandbox is as private as a private window: its
-  pages aren't kept in history (nor their icons), nor what's typed in their
-  forms, nor what's downloaded in it (which leaves the downloads list as it
-  ends); its tabs aren't written in the saved session; nothing it loads is
-  cached on disk. A private tab's (and a Tor tab's) downloads are its own,
-  as a private window's are: its tabs' downloads button, menu, sidebar list
-  and downloads page (opened from it, in a tab of its sandbox, saying so)
-  list only them, and nobody else's list has them; quitting while one's
-  coming doesn't name it;
-  and everything kept in it (cookies, storage, cache, permissions) is wiped
-  once its last tab closes, or, after a crash, as the browser starts. A
-  private tab's (and a Tor tab's) cookies are kept in memory only, never
-  in the profile's cookies file or the saved session: its answers' cookies
-  have their Expires and Max-Age taken out before Firefox keeps them, and
-  one its page sets itself is made a session cookie in its place (on disk
-  for a moment), `Sandboxes.sys.mjs`: sessionCookieHeaders, sessionCookie.
-  Not by Firefox's cookie permission for the session:
-  Firefox keeps that one for the site in every container, so it would make the
-  user's own tabs' cookies of the site the session's too, and wipe the
-  site and every domain above it as the browser quit (a Google search in a
-  private tab would sign the user out of Google). Its pages get no
-  service workers; but what its pages store themselves (local storage,
-  IndexedDB, their caches) is written to the profile while it's open, as
-  any container's is (Firefox keeps that in memory only for its own
-  private windows), until it's wiped. A
-  private tab (and one with Tor) fills nothing in, either: no saved sign-in
-  as a page loads or from the list under a field, no address or card, none
-  of what was typed into forms before, and its sign-in fields don't ask to
-  unlock the vault; nor is a password, address or card typed there offered
-  for keeping (`Sandboxes.sys.mjs`: keepAutofillOutOfPrivate; a plain
-  sandbox fills in, and keeps, as any tab does). A
-  split saved to the new tab page keeps which of its tabs were sandboxed
-  or private (and which shared a sandbox), not what was kept in them: they
-  open again in new sandboxes, signed out, and its card shows them with
+  marked as a private tab), or "Open sandboxed copy beside it" (the same page
+  in a split beside it): two accounts on one site, side by side. Or "Open
+  private tab beside it": a private tab (a sandbox that starts with the new tab
+  page) in a split beside your normal one. All four are in the command palette
+  (Ctrl+K) too, for the tab in front. What a sandboxed page opens stays in its
+  sandbox; each has its mark (a box, or a private tab's mask, and its number)
+  in its colour on its tabs, its pane's outline and the address bar. Every
+  sandbox is as private as a private window: its pages aren't kept in history
+  (nor their icons), nor what's typed in their forms, nor what's downloaded in
+  it (which leaves the downloads list as it ends); its tabs aren't written in
+  the saved session; nothing it loads is cached on disk. A private tab's
+  downloads are its own, as a private window's are: its tabs' downloads button,
+  menu, sidebar list and downloads page (opened from it, in a tab of its
+  sandbox, saying so) list only them, and nobody else's list has them; quitting
+  while one's coming doesn't name it; and everything kept in it (cookies,
+  storage, cache, permissions) is wiped once its last tab closes, or, after a
+  crash, as the browser starts. A private tab's cookies are kept in memory
+  only, never in the profile's cookies file or the saved session: its answers'
+  cookies have their Expires and Max-Age taken out before Firefox keeps them,
+  and one its page sets itself is made a session cookie in its place (on disk
+  for a moment), `Sandboxes.sys.mjs`: sessionCookieHeaders, sessionCookie. Not
+  by Firefox's cookie permission for the session: Firefox keeps that one for
+  the site in every container, so it would make the user's own tabs' cookies of
+  the site the session's too, and wipe the site and every domain above it as
+  the browser quit (a Google search in a private tab would sign the user out of
+  Google). Its pages get no service workers; but what its pages store
+  themselves (local storage, IndexedDB, their caches) is written to the profile
+  while it's open, as any container's is (Firefox keeps that in memory only for
+  its own private windows), until it's wiped. A private tab fills nothing in,
+  either: no saved sign-in as a page loads or from the list under a field, no
+  address or card, none of what was typed into forms before, and its sign-in
+  fields don't ask to unlock the vault; nor is a password, address or card
+  typed there offered for keeping (`Sandboxes.sys.mjs`:
+  keepAutofillOutOfPrivate; a plain sandbox fills in, and keeps, as any tab
+  does). A split saved to the new tab page keeps which of its tabs were
+  sandboxed or private (and which shared a sandbox), not what was kept in them:
+  they open again in new sandboxes, signed out, and its card shows them with
   their marks.
 - **Private and sandbox windows** (the command palette: "New private
   window", "New sandbox window"): windows whose new tabs are in sandboxes,
@@ -212,21 +209,21 @@ A browser built for heavy multitasking, and for security, on Firefox:
   own. Unlike Firefox's private windows, tabs move in and out of them as
   between any windows, each keeping its sandbox (or none); a mask or a box
   beside the window's buttons says which it is.
-- **Links from other apps** (`window/links.mjs`; Settings > General >
-  Default browser, `externalLinks`): where a link from an email or a chat
-  opens. A normal tab (Firefox's way, the default), a sandbox, a private
-  tab or a private tab with Tor (signed out: a phishing link can't use the
-  user's sign-ins), or asked each time (in the window's middle, the four
-  listed, a box to keep the choice; it stays till it's answered, a click
-  beside it doing nothing). Taken where Firefox opens them
-  (`takeExternalLinks`: the window's BrowserDOMWindow.openURI with
-  OPEN_EXTERNAL, in every window; a private or sandbox window's go into its
-  own sandbox, as before), and, for one the browser starts for, from its
-  command line before Firefox's own handler (`Profiles.handleFirstLinks`),
-  opened once the first window's first page is in. Web links only: a file
-  opens as ever, and anything else the browser is started with there (one
-  of its own pages, script, `data:`) isn't opened at all. A tab of a sandbox, private or Tor tab's menu has "Open in
-  a normal tab" (`unsandboxTab`): its page again, signed in, in its place.
+- **Links from other apps** (`window/links.mjs`; Settings > General > Default
+  browser, `externalLinks`): where a link from an email or a chat opens. A
+  normal tab (Firefox's way, the default), a sandbox or a private tab (signed
+  out: a phishing link can't use the user's sign-ins), or asked each time (in
+  the window's middle, the three listed, a box to keep the choice; it stays
+  till it's answered, a click beside it doing nothing). Taken where Firefox
+  opens them (`takeExternalLinks`: the window's BrowserDOMWindow.openURI with
+  OPEN_EXTERNAL, in every window; a private or sandbox window's go into its own
+  sandbox, as before), and, for one the browser starts for, from its command
+  line before Firefox's own handler (`Profiles.handleFirstLinks`), opened once
+  the first window's first page is in. Web links only: a file opens as ever,
+  and anything else the browser is started with there (one of its own pages,
+  script, `data:`) isn't opened at all. A sandboxed or private tab's menu has
+  "Open in a normal tab" (`unsandboxTab`): its page again, signed in, in its
+  place.
 - **Peek** (`window/peek.mjs`): Shift+click on a link (or "Peek at link" in
   its menu) opens it in a card over the page, the page dimmed round it, to
   look at without leaving. Esc, a click beside the card or Close tab puts it
@@ -280,7 +277,7 @@ A browser built for heavy multitasking, and for security, on Firefox:
   history. From the menu button (on the toolbar, and on every pane's bar
   in a split, for that pane) it opens under the button as a browser's
   menu does: search at its top, then, as Chrome orders its menu, new tabs
-  and windows (private, with Tor, sandbox), history, downloads, bookmarks,
+  and windows (private, sandbox), history, downloads, bookmarks,
   the sidebar, extensions, passwords and clearing data, zoom (with full
   screen), print, find, a screenshot and developer tools, settings and
   exit; the rest after (`MENU`, `window/palette.mjs`).
@@ -325,47 +322,42 @@ A browser built for heavy multitasking, and for security, on Firefox:
   fetched from the parent with `Icons.fetchBytes` (no cookies, no
   referrer, no local network, nothing on the safe browsing lists, and
   `store: false`: never in Firefox's cache), decoded in the sandboxed
-  decoder, and kept in memory only while its tab's listed. A Tor tab's never
-  is (it would go past Tor): its site's icon instead.
-- **Gaming mode** (`Gaming.sys.mjs`, `gaming.worker.js`,
-  `window/gaming.mjs`; Settings > Gaming mode, `gaming`): while a game
-  runs, the browser makes way for it. It turns on by itself once a program
-  that isn't the browser has filled its screen in front for a few seconds
-  (full screen or borderless: `auto`), and lasts while that program runs,
-  till it's been out of the front for ten minutes; or by hand, till it's
-  turned off by hand (its command, `toggle-gaming-mode`, which has no
-  keys until it's given some; its button's menu; the sidebar's panel;
-  Settings). Two lists of programs' file names, typed or
-  picked as a file: `games`, on the moment one's in front, in a window
-  too; and `left`, never on for. Nothing's limited while the browser's
-  in front. While it isn't: its processes at a lower priority and in
-  Windows' efficiency mode (`yieldCpu`; pages at the lowest, which Task
-  Manager shows as "Efficiency mode", a page that's heard and the
-  browser's own processes a step above, or those at the lowest too:
-  `efficiency`), and, if asked, capped at a share of the whole processor
-  (`cpuLimit`: a job's CPU rate control for each process, its share by
-  what it uses, a heard page's three times over); over a memory limit
-  (`ramLimit`), pages asked to let go of what they can, then tabs out
-  of sight hibernating and sleeping, two at a look, or (`ramHard`)
-  Windows holding the browser to it: each process's working set given a
-  hard maximum, its share of the limit by what it has committed, so the
-  rest goes out of RAM and comes back as it's used; the browser's work on
-  the graphics card at a lower priority (`yieldGpu`), pages drawn at
-  most `frameRate` times a second (`layout.frame_rate`, on Firefox's
-  default branch, so never kept in the profile), and over a limit of
-  graphics memory (`vramLimit`) tabs out of sight sleeping; downloads
-  and torrents under one speed and uploads under another (`downLimit`,
-  `upLimit`). Everything is as it was the moment it's off: each
-  process's priority, efficiency mode and working set as they were, a
-  process started meanwhile (it begins at its parent's lowered priority)
-  put right too. What Windows is asked is all in the worker, off the main
-  thread (js-ctypes: the window in front and its program, each process's
-  processor time and memory, the GPU's counters as Task Manager reads
-  them). Its button in the tab strip, left of the media button, is there
-  while it's on (`button`), with what it's doing and the browser's
-  readings in its menu; the sidebar has a Gaming mode panel if that's
-  turned on (Settings > Sidebar). Never on by itself in a headless
-  browser (the checks').
+  decoder, and kept in memory only while its tab's listed.
+- **Gaming mode** (`Gaming.sys.mjs`, `gaming.worker.js`, `window/gaming.mjs`;
+  Settings > Gaming mode, `gaming`): while a game runs, the browser makes way
+  for it. It turns on by itself once a program that isn't the browser has
+  filled its screen in front for a few seconds (full screen or borderless:
+  `auto`), and lasts while that program runs, till it's been out of the front
+  for ten minutes; or by hand, till it's turned off by hand (its command,
+  `toggle-gaming-mode`, which has no keys until it's given some; its button's
+  menu; the sidebar's panel; Settings). Two lists of programs' file names,
+  typed or picked as a file: `games`, on the moment one's in front, in a window
+  too; and `left`, never on for. Nothing's limited while the browser's in
+  front. While it isn't: its processes at a lower priority and in Windows'
+  efficiency mode (`yieldCpu`; pages at the lowest, which Task Manager shows as
+  "Efficiency mode", a page that's heard and the browser's own processes a step
+  above, or those at the lowest too: `efficiency`), and, if asked, capped at a
+  share of the whole processor (`cpuLimit`: a job's CPU rate control for each
+  process, its share by what it uses, a heard page's three times over); over a
+  memory limit (`ramLimit`), pages asked to let go of what they can, then tabs
+  out of sight hibernating and sleeping, two at a look, or (`ramHard`) Windows
+  holding the browser to it: each process's working set given a hard maximum,
+  its share of the limit by what it has committed, so the rest goes out of RAM
+  and comes back as it's used; the browser's work on the graphics card at a
+  lower priority (`yieldGpu`), pages drawn at most `frameRate` times a second
+  (`layout.frame_rate`, on Firefox's default branch, so never kept in the
+  profile), and over a limit of graphics memory (`vramLimit`) tabs out of sight
+  sleeping; downloads under one speed and uploads under another (`downLimit`,
+  `upLimit`). Everything is as it was the moment it's off: each process's
+  priority, efficiency mode and working set as they were, a process started
+  meanwhile (it begins at its parent's lowered priority) put right too. What
+  Windows is asked is all in the worker, off the main thread (js-ctypes: the
+  window in front and its program, each process's processor time and memory,
+  the GPU's counters as Task Manager reads them). Its button in the tab strip,
+  left of the media button, is there while it's on (`button`), with what it's
+  doing and the browser's readings in its menu; the sidebar has a Gaming mode
+  panel if that's turned on (Settings > Sidebar). Never on by itself in a
+  headless browser (the checks').
 - **Picture-in-picture** from a video's right-click menu, and from a tab's
   for a tab with a video (one Firefox counts, as its address bar's button
   would): the video in a window of its own, on top; the same items take it
@@ -407,10 +399,10 @@ A browser built for heavy multitasking, and for security, on Firefox:
   What they add to a page's right-click menu is at its bottom, after a
   divider (an extension's several items under its name, a submenu), and
   chosen there, it's told as in Firefox.
-- **Where each extension runs**: in private tabs (and private windows),
-  Tor tabs and sandbox tabs only if the user allows it (asked as it's
+- **Where each extension runs**: in private tabs (and private windows)
+  and sandbox tabs only if the user allows it (asked as it's
   added, beside Firefox's own question; changed on its card, or its
-  button's right-click menu). By default not in private or Tor tabs, and in
+  button's right-click menu). By default not in private tabs, and in
   sandboxes. Kept out of the rest: Firefox's container isolation (what it
   sees of their tabs and requests), its content scripts (in each page's
   process), its blocking rules and its cookies there, and what Firefox's
@@ -492,48 +484,31 @@ A browser built for heavy multitasking, and for security, on Firefox:
   an https sign-in's on an http page. Kept through a new primary password
   and a backup restored; not in a CSV export (other browsers' files have no
   place for it). Taking one off asks first.
-- **The welcome**: a tour of all the browser does, a step at a time
-  (Next, Back, the dots, Skip), each with a picture and its keys and
-  gestures: what it is, importing, splits, tabs (groups, pinned, at rest),
-  workspaces and profiles, finding in every tab and peeking at a link,
-  sandboxes (saved ones too), shields, each site's own settings, the
-  vault, the palette, the sidebar, the everyday things (downloads,
-  torrents, bookmarks, extensions, translating, spell check), sound, the
-  right-click menus, and making it one's own (`STEPS`, ui/pages/welcome.js).
-  It's never taller than the window: the controls stay in sight, and a
-  step with more to say than fits (a short window, a wordier language)
-  scrolls within its card. The first page a new
-  profile opens with (nothing before it),
-  and back each time the browser starts until it's finished or skipped.
-  While it's in front the window has nothing else to use: no new tab, no
-  closing its tab, no toolbar, no menus, no shortcuts; they fade back in
-  once it's done. With a step for importing from another browser on this
-  computer (Chrome, Edge, Brave, Opera, Vivaldi...: bookmarks, history,
-  passwords and cards into the vault, by Firefox's own
-  importers; Chrome's passwords from the file it exports them to, deleted
-  after if wanted). "Import from another browser" (the palette, the
-  Passwords page) is that step alone; "Welcome: what Mosaic Browser does", the tour again. Before
-  it, the first time, a security level: Maximum (chosen to start with, and
-  what Skip takes), Balanced (the defaults), Minimum or None, each turning
-  Settings' own switches on or off (`Settings.applySecurityLevel`: blocking
-  ads and trackers, always https, Google Safe Browsing, fingerprinting
-  protection off, standard or strict, secure DNS off, with fallback or
-  without), so any can be changed after. Profiles that had their welcome
-  before aren't asked.
-- **Torrents, among the downloads**: a magnet link clicked, or a `.torrent`
-  file downloaded, downloads as a torrent in the same downloads button,
-  list, page and sidebar panel, with pause, resume and "Stop seeding" on its
-  row; seeding and speed limits in Settings > Downloads, and "Download only"
-  there: nothing uploaded, while a torrent downloads or after (the service's
-  upload limit 0, at which it gives no peer a piece, said in its settings
-  file before it starts too; each torrent let go of as soon as it's all
-  there). Which of its files
-  to download is asked first (with where it goes), once they're known. On
-  the downloads page its details open under it: speeds, totals and ratio,
-  peers and availability, pieces, dates, where it is, its trackers' word,
-  and each file (how much is here; downloaded or skipped, changed as it
-  goes). By Transmission's background service, run as its own process
-  (`Torrents.sys.mjs`). Never in private tabs or Tor tabs.
+- **The welcome**: a tour of all the browser does, a step at a time (Next,
+  Back, the dots, Skip), each with a picture and its keys and gestures: what it
+  is, importing, splits, tabs (groups, pinned, at rest), workspaces and
+  profiles, finding in every tab and peeking at a link, sandboxes (saved ones
+  too), shields, each site's own settings, the vault, the palette, the sidebar,
+  the everyday things (downloads, bookmarks, extensions, translating, spell
+  check), sound, the right-click menus, and making it one's own (`STEPS`,
+  ui/pages/welcome.js). It's never taller than the window: the controls stay in
+  sight, and a step with more to say than fits (a short window, a wordier
+  language) scrolls within its card. The first page a new profile opens with
+  (nothing before it), and back each time the browser starts until it's
+  finished or skipped. While it's in front the window has nothing else to use:
+  no new tab, no closing its tab, no toolbar, no menus, no shortcuts; they fade
+  back in once it's done. With a step for importing from another browser on
+  this computer (Chrome, Edge, Brave, Opera, Vivaldi...: bookmarks, history,
+  passwords and cards into the vault, by Firefox's own importers; Chrome's
+  passwords from the file it exports them to, deleted after if wanted). "Import
+  from another browser" (the palette, the Passwords page) is that step alone;
+  "Welcome: what Mosaic Browser does", the tour again. Before it, the first
+  time, a security level: Maximum (chosen to start with, and what Skip takes),
+  Balanced (the defaults), Minimum or None, each turning Settings' own switches
+  on or off (`Settings.applySecurityLevel`: blocking ads and trackers, always
+  https, Google Safe Browsing, fingerprinting protection off, standard or
+  strict, secure DNS off, with fallback or without), so any can be changed
+  after. Profiles that had their welcome before aren't asked.
 - **Pop-ups are ours too** (a page's `window.open` with features, a
   sign-in's say: `Shell.popup`): our title bar, its one tab, and its
   page's address (not to be typed in) with back, forward and reload, its
@@ -541,36 +516,33 @@ A browser built for heavy multitasking, and for security, on Firefox:
   the size it asked for. A new tab, one of our pages or a link opened from
   it goes to the browser's window in front; dragging its tab moves it.
 - **Quitting while downloading** (`DownloadsList.sys.mjs`: guardQuit): asked
-  first, for torrents and other downloads alike ("Keep downloading" or
-  "Quit anyway"), in place of Firefox's own question.
-- **Custom panels** (Settings > Custom panels): the user's own pages in
-  the sidebar, written there in HTML, CSS and JavaScript (from a blank
-  page or a scratchpad) in a code editor (CodeMirror: highlighting, line
-  numbers, brackets, find and replace), each an icon beside the pinned
-  sites. Each runs like a tab (started when opened, sleeping when unused)
-  or is kept running while the browser is open: one page for every
-  window, started with the browser, moved (running still, through
-  Firefox's tab adoption) to the window it's opened in or to another as
-  its window closes; a window it isn't in says so, with a button to bring
-  it there. Each is a WebExtension of its own,
-  started by the browser (not in the extensions' list), so it has an origin
-  of its own: what it stores, no site, file opened from the computer or
-  other panel can read; it runs in the extensions' process, its scripts
-  from its own files (those written in its page moved there), from the
-  https sites it names, or eval (not for one that reads pages: its own
-  files' alone); a number in brackets at the start of its
-  title shows on its icon, and it can show notifications. Its page has the
-  browser's API first (`mosaic.js`): `mosaic.openTab(url)`, and, for one
-  the user lets read the page they're on, `mosaic.currentPage()` (address,
-  title, text, selection) and `mosaic.onPageChange(callback)`. The browser
-  reads the page for it (`actors/MosaicPanel*`, after checking it's that
-  panel, let read pages): the panel itself has no permission for any site
-  or tab, so it can't change a page or run anything in one; of Firefox's
-  tab and window API, which every extension's page has without asking
-  (tabs sent elsewhere, closed, moved), it has only opening a tab
-  (`Extensions.sys.mjs`: guardTabs); it never gets a private or Tor tab's.
-  Exported, it's a `.mosaicpanel` file (JSON: its code, how it runs,
-  whether it reads pages), which imports as a new panel, never let read
+  first ("Keep downloading" or "Quit anyway"), in place of Firefox's own question.
+- **Custom panels** (Settings > Custom panels): the user's own pages in the
+  sidebar, written there in HTML, CSS and JavaScript (from a blank page or a
+  scratchpad) in a code editor (CodeMirror: highlighting, line numbers,
+  brackets, find and replace), each an icon beside the pinned sites. Each runs
+  like a tab (started when opened, sleeping when unused) or is kept running
+  while the browser is open: one page for every window, started with the
+  browser, moved (running still, through Firefox's tab adoption) to the window
+  it's opened in or to another as its window closes; a window it isn't in says
+  so, with a button to bring it there. Each is a WebExtension of its own,
+  started by the browser (not in the extensions' list), so it has an origin of
+  its own: what it stores, no site, file opened from the computer or other
+  panel can read; it runs in the extensions' process, its scripts from its own
+  files (those written in its page moved there), from the https sites it names,
+  or eval (not for one that reads pages: its own files' alone); a number in
+  brackets at the start of its title shows on its icon, and it can show
+  notifications. Its page has the browser's API first (`mosaic.js`):
+  `mosaic.openTab(url)`, and, for one the user lets read the page they're on,
+  `mosaic.currentPage()` (address, title, text, selection) and
+  `mosaic.onPageChange(callback)`. The browser reads the page for it
+  (`actors/MosaicPanel*`, after checking it's that panel, let read pages): the
+  panel itself has no permission for any site or tab, so it can't change a page
+  or run anything in one; of Firefox's tab and window API, which every
+  extension's page has without asking (tabs sent elsewhere, closed, moved), it
+  has only opening a tab (`Extensions.sys.mjs`: guardTabs); it never gets a
+  private tab's. Exported, it's a `.mosaicpanel` file (JSON: its code, how it
+  runs, whether it reads pages), which imports as a new panel, never let read
   pages until the user turns that on. Deleted, what it kept goes too.
 - **Ad blocking** (Settings > Ad blocking): a catalogue of filter lists
   (`ShieldsCatalogue.sys.mjs`: 65 lists, from uBlock Origin, AdGuard,
@@ -603,12 +575,11 @@ A browser built for heavy multitasking, and for security, on Firefox:
 
 ## How Firefox runs our code
 
-Nothing of Firefox's is changed but its installer (four small patches) and
-its launcher of programs (one, to Subprocess: the token Tor and
-Transmission are started with), all in `patches/` (`BUILDING.md`,
-Changing Firefox itself). Firefox is
-built with our branding (`build/mozconfig.common`:
-`--with-branding=mosaic/branding`), and the rest follows from there:
+Nothing of Firefox's is changed but its installer (four small patches) and its
+picture-in-picture (one, for a headless browser only), all in `patches/`
+(`BUILDING.md`, Changing Firefox itself). Firefox is built with our branding
+(`build/mozconfig.common`: `--with-branding=mosaic/branding`), and the rest
+follows from there:
 
 1. `branding/moz.build` builds our branding as Firefox builds its own, and
    adds `/mosaic/browser` to the build.
@@ -654,7 +625,7 @@ installer/
   Setup.cs, Setup.xaml      the installer people see: our window, Firefox's installer run silently inside it (Windows' own DLLs loaded from System32 alone: never one left beside it in Downloads)
   Uninstall.cs              the installed copy's uninstaller: our window, Firefox's run silently, and the data deleted if asked (started by Windows with an administrator's rights, for a copy installed for everyone: nothing run from, or unpacked into, a folder the user's programs can write to, and no data deleted as another account; the data deleted and the lists rewritten by handle, `ByHandle`, never through a link or by a path that could be pointed elsewhere meanwhile: the repository's `npm run uninstaller-check`)
   app.manifest              run as the user, made for Windows 10 and 11
-patches/                    our six patches to Firefox (installer; Subprocess; picture-in-picture) (the repository's npm run patches)
+patches/                    our five patches to Firefox (installer; picture-in-picture) (the repository's npm run patches)
 browser/
   moz.build, jar.mn         our code into the build, as chrome://mosaic/content/
   Mosaic.manifest         Firefox's startup categories, for us
@@ -749,7 +720,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `shell/panes.mjs` | Laying the pages out, and moving them: the toolbar folding away in a split, panes coming and going (each page takes its new size once, then only moves or is uncovered). Which pages draw (those showing), through Firefox's tab switcher while it's switching (setPageDrawing: a page turned off behind its back is never asked to draw again, left blank); the selected page drawn again if it's found not drawing. Splitting a pane, focusing one, moving a divider. |
 | `shell/state.mjs` | What the window tells its views: everything the strip and toolbar show and each pane's bar, put together from the tabs and sent a moment after something changes. |
 | `shell/closing.mjs` | Closing what the user asked to close: a tab, a pane or a whole split (a page with unsaved work asked first; a pane slides away as it goes), several at once, the window; the tab closed last opened again (Ctrl+Shift+T). |
-| `shell/sandboxes.mjs` | Tabs in sandboxes: a tab's page opened again in a new one, privately or with Tor, in its place or beside it, or back in a normal tab. Private, Tor and sandbox windows: their own new tabs in sandboxes, a link opened in one, and what Firefox or another app opens there taken into the window's own. |
+| `shell/sandboxes.mjs` | Tabs in sandboxes: a tab's page opened again in a new one, or privately, in its place or beside it, or back in a normal tab. Private and sandbox windows: their own new tabs in sandboxes, a link opened in one, and what Firefox or another app opens there taken into the window's own. A private tab or window offered where 1.1.3's taskbar entries ask for Tor. |
 | `shell/keeping.mjs` | The window kept with Firefox's session: the strip's entries, each split's layout and panes, which tabs are where, its workspaces and tab groups; saved a moment after something changes, and put back as the window comes back. |
 | `commands.mjs` | What each command does, and the keyboard shortcuts. |
 | `menus.mjs` | Right-click menus (tabs, pages, address fields, the strip) and what they do (a text box's Spell check: on or off there, its languages for the site); a tab's video into picture-in-picture; video sandboxing on or off. |
@@ -768,7 +739,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `sessions.mjs` | Tabs and windows closed lately, opened again (from the history page, the palette, or Ctrl+Shift+T, which takes a window closed last too, as Chrome's does); windows saved as sessions, by name (their entries, splits and all; not private tabs), opened again in a new window or this one, their pages loading as they're shown. |
 | `workspaces.mjs` | Workspaces: a window's tabs in named sets, the strip showing one at a time (shell.mjs: each entry's workspace, the strip's); switching, making, renaming, deleting them (its tabs closed, asked first), its switcher's menu, an entry moved to another. |
 | `sites.mjs` | The site menu (with a site's cookies and data: how many, managed in Settings, forgotten when its tabs close, cleared, always opened in a sandbox; extensions kept off it), blocking an element on a page (the picker started, from there, the page's menu or the palette), and blocked pop-ups. |
-| `downloads.mjs` | The downloads button and its menu; the order of the buttons; a magnet link clicked (offerTorrent: never from a private tab). |
+| `downloads.mjs` | The downloads button and its menu; the order of the buttons; where torrents that hadn't finished went (`Leftovers.sys.mjs`), said. |
 | `extensions.mjs` | The extensions button and its list; extensions' buttons pinned to the toolbar or in the address bar, and their popups; Firefox's notices about extensions hung from ours; the extensions page in place of Firefox's add-ons manager. |
 | `passwords.mjs` | Our questions about saved passwords: keeping a sign-in typed into a page, or its new password; making the vault's primary password, unlocking it (or Windows, or the recovery key), changing it; taking off a two-factor code. A site's two-factor codes offered under its code field. What the Passwords page asks and does. |
 | `welcome.mjs` | The welcome page, in a new profile's first window each time the browser starts until it's finished or skipped; what its import step asks. |
@@ -776,14 +747,14 @@ loaded in the order `settings.html` lists them. What the others share:
 | `pages.mjs` | Our pages in tabs, and our error, warning and crashed pages in place of Firefox's. |
 | `moving.mjs` | Dragging tabs and splits, within a window and between windows. |
 | `link-drops.mjs` | Links dragged out of a page (the new tab page's shortcuts too) let go near another page's edge (a new pane there) or on a row of tabs (a new tab there). |
-| `permissions.mjs` | A site's questions, in our prompt: a camera's, microphone's, screen's or speakers' with Firefox's lists of them, read and set. |
+| `permissions.mjs` | A site's questions, in our prompt: a camera's, microphone's, screen's or speakers' with Firefox's lists of them, read and set. A link to another app's too, and a magnet link's with no app for it, said. |
 | `dialogs.mjs` | A page's alert, confirm and prompt, "Leave site?", and sign-ins, in our prompt. |
 | `sidebar/` | A window's sidebar: its column of icons and the panel beside it (bookmarks, history, downloads, every window's tabs, notes), the sites pinned to it, each a page kept as it was, and custom panels; shown, pinned, resized, its button in a split's corner. Six parts: `sidebar.mjs` (started, turned on and off, the keyboard), `place.mjs` (where it is, and its button in a split), `panel.mjs` (its panel, its panels and what they show), `view.mjs` (its view told and heard), `site-pages.mjs` (pinned sites' pages) and `pinning.mjs` (pinning sites, and their menus); `common.mjs` is what they share. |
 | `bookmarks.mjs` | The star in the address bars (Ctrl+D: the page bookmarked, its name and folder asked), and the sidebar's Bookmarks panel's menus, new folders and dragging. |
 | `bookmarks-bar.mjs` | The bookmarks bar under the toolbar: what's in the "Bookmarks bar" folder, a folder as a menu, a menu for those that don't fit, and "Bookmarks" at its end. |
 | `profiles.mjs` | The profile button beside the window's own, and its menu: this profile edited (its name, colour or picture, deleting it), the others opened, one made; which open profile takes a link from another app. |
 | `tab-groups.mjs` | Tab groups: strip entries kept side by side under a named, coloured label that folds them away; made, added to, renamed, recoloured, ungrouped, closed. |
-| `links.mjs` | Links from other apps: where they open (a normal tab, a sandbox, a private tab, Tor, or asked each time), for the window's takeExternalLinks and Profiles.handleFirstLinks. |
+| `links.mjs` | Links from other apps: where they open (a normal tab, a sandbox, a private tab, or asked each time), for the window's takeExternalLinks and Profiles.handleFirstLinks. |
 | `media.mjs` | The media controls: the media button just before the profile's and its list, or the sidebar's Media panel, or neither (Settings > Toolbar); what's done from them (Media.sys.mjs). |
 | `gaming.mjs` | Gaming mode in a window: its button in the tab strip, left of the media button, and its menu; its panel in the sidebar; its commands; and telling Gaming.sys.mjs when the window comes to the front and which of its pages are heard. |
 
@@ -803,8 +774,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Icons.sys.mjs` | Site icons for shortcuts, saved splits and suggestions: a site's large one (Firefox's kept touch icon, or the largest its page and app manifest offer), fetched from the site itself, else its favicon. Its fetch (`fetchBytes`: nothing of the user's) is the media controls' for artwork too. An address elsewhere than the site is checked before it's asked (not this computer or its network: `mayFetch`), and again by Firefox as it connects (the request is marked as one from the internet, for local network access), so a name that answers differently the second time is refused too. |
 | `Sites.sys.mjs` | What sites are allowed (Firefox's permissions), their zoom and shields; their cookies (each to see and delete; blocked, or kept till the browser closes), their data cleared, forgotten once none of their tabs is open, and always opened in a sandbox (or a private tab); extensions kept off a site (Firefox's restricted sites, each of its hosts put there as it opens). |
 | `DownloadsList.sys.mjs` | Downloads as our button, menu and page show them; which are held back. |
-| `Torrents.sys.mjs` | Torrents: Transmission's background service (bundled: `BUILDING.md`) run as its own process, driven over a local connection with a password (new each run, given it in its own settings file salted and hashed, never on its command line; nothing's sent to its port until Windows says the service alone listens there); what each is, as the downloads list shows it; its settings (download only, seeding, speed limits); its files marked as from the internet. |
-| `Extensions.sys.mjs` | The extensions installed and running, how each one's button looks for a tab, where each is pinned; what the extensions page shows and changes (settings, permissions, updates, shortcuts); where each may run (private, Tor and sandbox tabs), and kept out of the rest; every one held to restricted sites, those Firefox recommends too, unless the user lets it on them; Firefox's own buttons for them told to open their popups from ours. |
+| `Extensions.sys.mjs` | The extensions installed and running, how each one's button looks for a tab, where each is pinned; what the extensions page shows and changes (settings, permissions, updates, shortcuts); where each may run (private and sandbox tabs), and kept out of the rest; every one held to restricted sites, those Firefox recommends too, unless the user lets it on them; Firefox's own buttons for them told to open their popups from ours. |
 | `ExtensionsContent.sys.mjs` | In each page's process: extensions' content scripts kept out of the sandboxes they aren't allowed in. |
 | `Passwords.sys.mjs` | Saved passwords: Firefox's login storage, on our vault in place of its own files; our questions in place of its panel; what the Passwords page shows and changes; sign-ins' two-factor codes (kept in their records, sealed; worked out, copied, filled into a site's code field); Firefox's saved passwords moved in; backups, restoring and importing. Passwords itself is here (started, the vault made, its settings); the rest of it is in `passwords/`, each file a part adding its methods to it: `fields.sys.mjs` (a page's sign-in fields), `always-ask.sys.mjs` (the vault locked again after each use), `sign-ins.sys.mjs` (what the Passwords page shows and does), `codes.sys.mjs` (two-factor codes), `backup.sys.mjs` (exported, backed up, restored, cleared) and `moving-in.sys.mjs` (what Firefox had kept); with `storage.sys.mjs` (Firefox's login storage, on the vault), `prompter.sys.mjs` (its questions as ours) and `common.sys.mjs` (what they share). |
 | `Totp.sys.mjs` | Two-factor codes (TOTP, RFC 6238): a site's setup key, or its otpauth:// link, read (and refused, saying why: a counter-based code, a wrong key); the code it gives now, and for how long. |
@@ -822,8 +792,8 @@ loaded in the order `settings.html` lists them. What the others share:
 | `ShieldsCatalogue.sys.mjs` | The filter lists Settings > Ad blocking offers, by category, and which each security level turns on. |
 | `TrackingProtection.sys.mjs` | Tracking protection's options (Settings > Ad blocking), each set through Firefox's own mechanism where it has one: its tracking protection, query stripping, Global Privacy Control, cookies deleted after a while or blocked, WebRTC's addresses, Referer (with it hidden, a YouTube player in a page still sent the page's origin, without which it won't play; and a site's own servers under another name, Facebook's videos on fbcdn.net, without which they never load). |
 | `Updates.sys.mjs` | Updates from the releases on GitHub (`REPO`): looked up after each launch and daily, a release taken only if its `SHA256SUMS` is signed by one of `SIGNERS` and its files come over https (`FROM`), its installer downloaded and checked, then run; and every release's notes for Settings > About. |
-| `Tor.sys.mjs` | Tor for private tabs with Tor: the bundled `tor.exe` started and stopped (its SOCKS port picked by Tor itself and read from what it says, not picked ahead for it), its circuits per tab (`BUILDING.md`: Tor). |
-| `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). |
+| `Leftovers.sys.mjs` | What a profile still has of what the browser no longer does (private tabs with Tor, and torrents: up to 1.1.3), cleared as the browser starts: their folders, settings and preferences; links from other apps set to open with Tor asked about instead, and a saved split's Tor tab an empty private one, its address gone, from `mosaic.json` and its backup at once. Torrents that hadn't finished: their `.torrent` files and magnet links put in the downloads folder first, and the user told. |
+| `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). And the taskbar button's tasks (handleTask), those 1.1.3 left for Tor with them. |
 | `PipPlayer.sys.mjs` | Firefox's picture-in-picture window, made ours: our look, any size, rounded corners. |
 | `PrintLook.sys.mjs` | Firefox's print dialog's preview in our look: the stylesheet for its sheets of paper and what they lie on (`ui/print/page.css`) put among the browser's own, in every process. The rest of the dialog's look is stylesheets alone (`ui/print/`, `window/window.css`). |
 | `Drm.sys.mjs` | Protected content (DRM), off until a site asks and the user allows it in our prompt (in place of Firefox's bar); on and off from Settings. |
@@ -838,11 +808,10 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Bookmarks.sys.mjs` | Bookmarks (Firefox's own, Places) for the sidebar's panel, the address bar's star, the bookmarks bar and suggestions. (Exported to and imported from an HTML file by `window/tools.mjs`.) |
 | `Sidebar.sys.mjs` | The sidebar's settings and its pinned sites, for every window. |
 | `Notes.sys.mjs` | The sidebar's notes (one general, one for each site with one), in `mosaic-notes.json`. |
-| `Media.sys.mjs` | Every tab with sound, in every window, for the media controls: Firefox's controller for each, what it plays (its media session), its artwork (fetched with nothing of the user's, kept only in memory, none for a Tor tab); play, pause, previous, next, volume, mute and going to it. |
+| `Media.sys.mjs` | Every tab with sound, in every window, for the media controls: Firefox's controller for each, what it plays (its media session), its artwork (fetched with nothing of the user's, kept only in memory); play, pause, previous, next, volume, mute and going to it. |
 | `Gaming.sys.mjs`, `gaming.worker.js` | Gaming mode: when it's on (a full-screen program in front, a listed game, or by hand) and what the browser yields while it isn't in front (processor, memory, graphics card, network), by its settings; and, in the worker, everything asked of Windows for it (the program in front, each process's use, its priority, efficiency mode, processor cap and memory limit set and put back). |
 | `Decoder.sys.mjs` | Pictures from outside (a site's icon, a search engine's logo, a background picture) decoded only in a sandboxed content process of their own, never in the browser's. |
-| `Confine.sys.mjs`, `confine.worker.js` | `tor.exe` and `transmission-daemon.exe` started confined: a restricted, low-integrity token of the browser's own, the folders each may reach granted to it (off the main thread), and a profile within their reach (one kept outside the user's own folder) made to deny them. |
-| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), and a promise with a time limit (`promises`). |
+| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), a promise with a time limit (`promises`), and what 1.1.3 kept of torrents, read (`old-torrents`). |
 | `vendor/ghostery.sys.mjs` | Ghostery's ad-blocking engine, bundled by the repository's `npm run vendor` (which changes one line of it: a scriptlet's argument, put in as text). Not edited by hand. |
 | `vendor/ghostery-selectors.sys.mjs` | Ghostery's matcher for procedural filters, for pages (a function of the page's window), bundled with it. Not edited by hand. |
 | `vendor/argon2.umd.min.js` | hash-wasm's Argon2 (MIT; its licence beside it), fetched by the repository's `npm run vendor -- argon2`. Not edited by hand. |
@@ -852,7 +821,7 @@ loaded in the order `settings.html` lists them. What the others share:
 
 | Files | What they do |
 |---|---|
-| `MosaicPageChild/Parent.sys.mjs` | In every page and frame: its tab's volume, freezing it while its tab hibernates, fingerprinting varied per site, when the user last clicked in it (for downloads); a sign-in field gone to while the passwords' vault is locked (asks to unlock it, then lists the site's sign-ins under it, or fills it in with filling on their own on); a two-factor code field gone to (said to be one, autocomplete="one-time-code", or named so; not a card's security code): the site's codes offered under it, and one chosen filled in; a frame going full screen in its pane (video sandboxing) kept to the pane's size, where Firefox would size it to the screen.; a magnet link clicked; WebRTC gone from a Tor tab's pages, and service workers from a private tab's. |
+| `MosaicPageChild/Parent.sys.mjs` | In every page and frame: its tab's volume, freezing it while its tab hibernates, fingerprinting varied per site, when the user last clicked in it (for downloads); a sign-in field gone to while the passwords' vault is locked (asks to unlock it, then lists the site's sign-ins under it, or fills it in with filling on their own on); a two-factor code field gone to (said to be one, autocomplete="one-time-code", or named so; not a card's security code): the site's codes offered under it, and one chosen filled in; a magnet link clicked with no app here that opens them, which Firefox says nothing of (said over the page); a frame going full screen in its pane (video sandboxing) kept to the pane's size, where Firefox would size it to the screen; service workers gone from a private tab's pages. |
 | `MosaicShieldsChild/Parent.sys.mjs` | The shields' part in the page: scriptlets that defuse its ads, styles hiding them, and what procedural filters pick out; the picker that blocks an element (drawn as anonymous content, the page kept from the pointer and keys meanwhile). |
 | `MosaicPanelChild/Parent.sys.mjs` | A custom panel's one way to ask the browser about the page the user's on (answered only for a panel let read pages). |
 | `MosaicDecoderChild/Parent.sys.mjs` | In the picture decoder's own process (`Decoder.sys.mjs`): a picture from outside decoded and handed back as pixels. |
@@ -1013,7 +982,7 @@ own parts follow after the restart.
 - So do the names in menus and in questions' lists (a group's, a bookmark's,
   a file's), so that a long one keeps its beginning. A menu's item says its
   label's a name (`isName`): they aren't all `dir="auto"`, as our own words
-  can begin with one written the other way ("Tor", a site's).
+  can begin with one written the other way ("GitHub", a site's).
 - And so do names everywhere else: a bookmark's on its bar, a page's in the
   suggestions, the palette and the history, a camera's or a window's in a
   site's question, a file's, a shortcut's, an extension's. An element with
@@ -1083,7 +1052,6 @@ All in the profile:
 | The session: windows, tabs and their history, and our groups and splits | Firefox's session restore (our entries kept as its window and tab values). Tabs come back asleep, loading when shown. After a crash, or Windows restarting, it starts as it always does (`browser.sessionstore.resume_from_crash` off: no "Sorry" page in its place). |
 | Each window's size and place | Firefox's own, as it's left |
 | Downloads | Firefox's download history |
-| Torrents | Transmission's own, while one's downloading, paused or seeding (`torrents/` in the profile: its settings and each torrent's state); those done with, as listed (`mosaic.json`); their files where they were downloaded to |
 | Saved passwords, addresses and cards | `passwords.vault`, encrypted (below); never in Firefox's `logins.db`, `logins.json` or `autofill-profiles.json` |
 | Which kinds of address and card fields are saved (their names, not what's in them), so a page knows to offer them while the vault's locked | `mosaic.json` |
 | Sites never offered for saving passwords | Firefox's permission manager |
@@ -1092,10 +1060,9 @@ All in the profile:
 | Whether its security level's been chosen (or skipped) | the pref `mosaic.securityChosen` |
 | Bookmarks | Firefox's Places |
 | The sidebar's notes | `mosaic-notes.json` |
-| `mosaic.json` as it was before each write | `mosaic-backup.json` (`Store.sys.mjs`) |
+| `mosaic.json` as it was before each write (the same as it after `saveWithBackup`, for what mustn't stay in either) | `mosaic-backup.json` (`Store.sys.mjs`) |
 | The new tab page's own background pictures | `backgrounds/` in the profile |
 | The phishing and malware lists (malware-filter's), as they last came | `safe-browsing/` in the profile |
-| Tor's own data | `tor/` in the profile |
 | Saved sandboxes: each one's name and colour | Firefox's containers (`containers.json`), under a name of ours; what its sites keep, where Firefox keeps any container's |
 | The sites each saved sandbox is for | `mosaic.json` |
 | The sites set to open in a sandbox or a private tab | `mosaic.json` (the first two as Firefox's permissions too) |
@@ -1217,7 +1184,7 @@ tab in front in the window in front.
   its own always does); or never (strict, in Settings), nothing loading then.
 - Whether a certificate was revoked comes from Firefox's lists (CRLite),
   never asked of its issuer (OCSP is off): no one is told which sites are
-  visited, and nothing about a Tor tab's sites goes out around Tor.
+  visited.
 - Global Privacy Control. Not Do Not Track: sites ignore it and few
   browsers send it any more, so it only marked ours out.
 - Fingerprinting protection in every window (below).
@@ -1250,7 +1217,7 @@ tab in front in the window in front.
   Search) is asked once, as a profile first starts, for its logo
   (`Engines.sys.mjs`: anonymously, no cookies or Referer; kept after), and
   the engine chosen for suggestions as the address bar's typed in (Settings:
-  Search suggestions; never in a private or Tor tab).
+  Search suggestions; never in a private tab).
 
 **Ours:**
 
@@ -1309,27 +1276,26 @@ tab in front in the window in front.
   (`$script,popup`) keeps the others; `~popup` is taken as everything.
   `$popunder` isn't done.
 - **Phishing and malware protection** (`SafeBrowsing.sys.mjs`): the
-  malware-filter lists, checked on the shields' requests, a known site
-  stopped before it loads, with our warning page. And Google Safe
-  Browsing's lists, unless turned off in Settings: Firefox's own Safe
-  Browsing (v5), its lists of hash prefixes kept in the profile and
-  fetched through our proxy (`mosaic-browser/proxy/safebrowsing`, a
-  Cloudflare Worker), which adds the API key, so none is in the browser
-  and Google sees the proxy, not the user. A page whose address matches a
-  prefix is checked with the prefix alone (`hashes:search`); Firefox's
-  real-time checks are off. Only the pages that go in the address bar
-  (and where they redirect) are checked, as Google asks. Google's lists
-  for downloads aren't given to an API key like ours, and a download is
-  never asked about (firefox-branding.js).
-  Firefox's blocked page becomes ours (`pages.mjs`: showClassified), its
-  words hedged ("suspected", "may") and "Advisory provided by Google"
-  linked to Google's advisory, as Google's terms ask, only for what
-  Google's lists flagged (asked of the page's process: the matched
-  provider). Going on anyway passes the site for the session, past both, in everyday
-  tabs (`urlclassifier.skipHostnames`, set on Firefox's defaults so it's
-  never written to the profile); in a sandbox, a private or a Tor tab,
-  for that sandbox alone, the page loaded past Google's lists that once. Google's lists are free for non-commercial use
-  only: a Mosaic that made money would need Google's paid Web Risk.
+  malware-filter lists, checked on the shields' requests, a known site stopped
+  before it loads, with our warning page. And Google Safe Browsing's lists,
+  unless turned off in Settings: Firefox's own Safe Browsing (v5), its lists of
+  hash prefixes kept in the profile and fetched through our proxy
+  (`mosaic-browser/proxy/safebrowsing`, a Cloudflare Worker), which adds the
+  API key, so none is in the browser and Google sees the proxy, not the user. A
+  page whose address matches a prefix is checked with the prefix alone
+  (`hashes:search`); Firefox's real-time checks are off. Only the pages that go
+  in the address bar (and where they redirect) are checked, as Google asks.
+  Google's lists for downloads aren't given to an API key like ours, and a
+  download is never asked about (firefox-branding.js). Firefox's blocked page
+  becomes ours (`pages.mjs`: showClassified), its words hedged ("suspected",
+  "may") and "Advisory provided by Google" linked to Google's advisory, as
+  Google's terms ask, only for what Google's lists flagged (asked of the page's
+  process: the matched provider). Going on anyway passes the site for the
+  session, past both, in everyday tabs (`urlclassifier.skipHostnames`, set on
+  Firefox's defaults so it's never written to the profile); in a sandbox or a
+  private tab, for that sandbox alone, the page loaded past Google's lists that
+  once. Google's lists are free for non-commercial use only: a Mosaic that made
+  money would need Google's paid Web Risk.
 - **Fingerprinting varied per site** (`actors/MosaicPageChild.sys.mjs`):
   Firefox varies canvas and WebGL pixels per site and session, as a page
   reads them as well as when it saves them as a picture (its quicker
@@ -1366,39 +1332,27 @@ tab in front in the window in front.
   written down as one, and never what's named as kept
   (`Sandboxes.sys.mjs`: fromBefore). Deleted, it ends as a sandbox does.
 - **Sandboxes** (`Sandboxes.sys.mjs`): a tab's sign-ins kept apart in a
-  container of its own, its pages out of history and form history, its tabs
-  out of the saved session (Firefox's session store, as it writes), what it
-  loads cached in memory only, its site permissions apart
+  container of its own, its pages out of history and form history, its tabs out
+  of the saved session (Firefox's session store, as it writes), what it loads
+  cached in memory only, its site permissions apart
   (`permissions.isolateBy.userContext`), its fingerprint varied apart
   (Firefox's canvas and WebGL variation is keyed by container; ours is too),
-  its downloads out of download history and off the list as it ends (a
-  save the browser itself makes of its page too: Ctrl+S, the PDF viewer's
-  button), and the
-  "https only from now on" (HSTS) sites first asked for in it forgotten as it
-  ends (Firefox keeps that for every container together, under the site it
-  was visited under: forgotten by the same), its tabs' zoom their own, not
-  kept for the site (`window/zoom.mjs`: isolateZoom), and a private tab with
-  Tor's site's icon never fetched for a saved split (it would be from here,
-  not through Tor: `Home.sys.mjs`); all of it wiped
-  once its last tab closes (and once more ten seconds after, and as the
-  browser next starts), or as the browser starts after a crash, before
-  any page loads. Once it's ended nothing's asked for in it, and an answer
-  still on its way isn't taken in (a page's last word as its tab closed:
-  its cookies would be kept under the sandbox's number, after the wipe);
-  and the key Firefox keeps for a site that used a camera or microphone in
-  it (`enumerate_devices.txt`, with the site's address) is forgotten, with
-  those of every site that first used one since. The tab's `<browser>` is marked `disableglobalhistory` as
-  Firefox makes it, so its first page is out of history too (setting the
-  page's context after the fact missed it).
-- **Tor tabs aren't Tor Browser.** Everything a Tor tab asks for goes
-  through Tor (DNS included; nothing falls back to a direct connection; an
-  extension with a proxy of its own, allowed in Tor tabs, is asked before
-  Tor is, never after), and WebRTC is gone from its pages; but to a site the browser is still Firefox
-  on Windows: the user agent, screen, fonts and time zone are the
-  computer's, not Tor Browser's one shape for everyone, so a site can tell a
-  Mosaic Browser Tor tab from Tor Browser, and the fingerprinting variation above
-  is what keeps it from telling two sessions apart. Search suggestions
-  aren't asked for while typing in a private or Tor tab.
+  its downloads out of download history and off the list as it ends (a save the
+  browser itself makes of its page too: Ctrl+S, the PDF viewer's button), and
+  the "https only from now on" (HSTS) sites first asked for in it forgotten as
+  it ends (Firefox keeps that for every container together, under the site it
+  was visited under: forgotten by the same), its tabs' zoom their own, not kept
+  for the site (`window/zoom.mjs`: isolateZoom); all of it wiped once its last
+  tab closes (and once more ten seconds after, and as the browser next starts),
+  or as the browser starts after a crash, before any page loads. Once it's
+  ended nothing's asked for in it, and an answer still on its way isn't taken
+  in (a page's last word as its tab closed: its cookies would be kept under the
+  sandbox's number, after the wipe); and the key Firefox keeps for a site that
+  used a camera or microphone in it (`enumerate_devices.txt`, with the site's
+  address) is forgotten, with those of every site that first used one since.
+  The tab's `<browser>` is marked `disableglobalhistory` as Firefox makes it,
+  so its first page is out of history too (setting the page's context after the
+  fact missed it).
 - **Downloads held back** (`DownloadsList.sys.mjs`): kinds that can run code, a web page or picture a page downloaded
   by itself, and anything over plain http wait to be kept (not what "Save
   link as" saves, under the name and in the place the user gave: Firefox
@@ -1440,12 +1394,12 @@ language, spell check and its languages), Downloads, Gaming mode, New tab
 page, About
 Mosaic Browser.
 
-Where Firefox has a setting of its own, it's kept there, as a preference:
-the theme, how it starts, secure DNS, always using https, where downloads go,
-fingerprinting protection, spell check and its languages, the display
-language, Google Safe Browsing, clearing on exit, protected content (DRM).
-A few of ours are preferences too (`mosaic.tracking.*`, `mosaic.torrents.*`,
-`mosaic.update.checkOnLaunch`); the rest is in `mosaic.json`.
+Where Firefox has a setting of its own, it's kept there, as a preference: the
+theme, how it starts, secure DNS, always using https, where downloads go,
+fingerprinting protection, spell check and its languages, the display language,
+Google Safe Browsing, clearing on exit, protected content (DRM). A few of ours
+are preferences too (`mosaic.tracking.*`, `mosaic.update.checkOnLaunch`); the
+rest is in `mosaic.json`.
 
 Fingerprinting protection is Standard by default (Firefox's own choice, plus
 canvas and WebGL pixels varied as pages read them, the graphics card's maker
@@ -1541,11 +1495,11 @@ user's.
 - **Errors** go to the Browser Console with `console.error("Mosaic Browser: ...")`.
   Nothing we do should leave a window or page broken when it fails: catch,
   say so, and carry on.
-- **Almost no patches.** Everything is done from outside Firefox's files,
-  but for six small patches (four to its installer, one to its launcher of
-  programs, one to its picture-in-picture: `patches/`). If something
-  else truly can't be, a patch goes there too (`BUILDING.md`,
-  Changing Firefox itself: how to make one), kept to a few lines.
+- **Almost no patches.** Everything is done from outside Firefox's files, but
+  for five small patches (four to its installer, one to its picture-in-picture:
+  `patches/`). If something else truly can't be, a patch goes there too
+  (`BUILDING.md`, Changing Firefox itself: how to make one), kept to a few
+  lines.
 - **Comments** say what something is and why, as the code around them does.
   Every file, class, function and method has a doc comment (`/** ... */`,
   as JSDoc and KDoc have them: what it is, then `@param` for each parameter
@@ -1588,10 +1542,5 @@ And in `browser/content/ui/vendor/`, for Settings' code editor:
 |---|---|---|
 | [CodeMirror](https://codemirror.net) (codemirror, @codemirror/view, state, commands, language, autocomplete, search, lint, lang-html, lang-css, lang-javascript; @lezer/common, lr, highlight, html, css, javascript; style-mod, w3c-keyname, crelt and @marijn/find-cluster-break: all Marijn Haverbeke's, in `codemirror.js`) | 6.0.2 (view 6.44.4) | MIT (`codemirror-LICENSE`) |
 
-Packaged, Mosaic Browser also carries the Tor Project's `tor.exe`, unchanged,
-under the GPL 3.0 (its licenses, and where its source is, beside it in
-`tor/docs`), and Transmission's `transmission-daemon.exe`, unchanged, under
-the GPL (2 or 3), with the curl, OpenSSL and zlib it came with (their
-licenses, and where its source is, in `transmission/docs`), and is Firefox
-itself: Mozilla's, under the MPL 2.0, its source at
-github.com/mozilla-firefox/firefox.
+Packaged, Mosaic Browser is Firefox itself: Mozilla's, under the MPL 2.0, its
+source at github.com/mozilla-firefox/firefox.

@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = بستن
 shell-window-private = پنجره ناشناس
 shell-window-private-tip = پنجره ناشناس: زبانه‌های جدیدش در یک سندباکس ناشناس مشترک‌اند که با بسته شدنشان پاک می‌شود
-shell-window-tor = پنجره ناشناس با Tor
-shell-window-tor-tip = پنجره ناشناس با Tor: زبانه‌های جدیدش در یک سندباکس ناشناس مشترک‌اند که از Tor می‌گذرد و با بسته شدنشان پاک می‌شود
 shell-window-sandbox = پنجره سندباکس
 shell-window-sandbox-tip = پنجره سندباکس: هر زبانه جدید سندباکس خودش را دارد
 shell-workspace-label = فضای کاری: { $name }، یکی از { $count }
@@ -103,7 +101,6 @@ shell-tab-close-tab = بستن زبانه
 shell-tab-close-split = بستن نمای تقسیم‌شده و همه زبانه‌هایش
 shell-tab-label-url = { $title }، { $url }
 shell-tab-label-sandboxed = { $label }، { $kind ->
-        [tor] Tor { $number }
         [private] ناشناس { $number }
        *[sandbox] سندباکس { $number }
     }
@@ -111,7 +108,6 @@ shell-tab-label-kept = { $label }، سندباکس { $name }
 shell-tab-split-label = نمای تقسیم‌شده، { $count } قاب: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] ناشناس { $number }
        *[sandbox] سندباکس { $number }
     }
@@ -148,7 +144,6 @@ shell-address-not-secure = ناامن
 shell-address-dangerous = خطرناک
 shell-address-site-info = نمایش اطلاعات سایت
 shell-address-site-secure = اتصال امن است: نمایش اطلاعات سایت
-shell-address-site-onion = سایت پیازی، از طریق Tor: نمایش اطلاعات سایت
 shell-address-site-not-secure = ناامن: نمایش اطلاعات سایت
 shell-address-site-dangerous = خطرناک: نمایش اطلاعات سایت
 shell-address-popups =
@@ -158,7 +153,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } پنجره بالاپر مسدود شد
     }
 shell-address-sandbox-tip = { $sandbox }: با ورود جداگانه به حساب‌ها؛ با بسته شدن آخرین زبانه‌اش چیزی نگه داشته نمی‌شود
-shell-address-sandbox-tor-tip = { $sandbox }: از طریق Tor و با ورود جداگانه به حساب‌ها؛ با بسته شدن آخرین زبانه‌اش چیزی نگه داشته نمی‌شود
 shell-address-kept-tip = { $sandbox }: با ورود جداگانه به حساب‌ها، که تا وقتی این سندباکس را حذف نکنید می‌ماند
 shell-percent = { $value }٪
 shell-address-zoom-tip = بزرگ‌نمایی: { $zoom }٪
@@ -321,12 +315,10 @@ shell-menu-to-sidebar = انتقال به نوار کناری
 shell-menu-to-workspace = انتقال به فضای کاری
 shell-menu-new-workspace = فضای کاری جدید…
 shell-menu-in-sandbox = { $kind ->
-        [tor] در زبانه ناشناس با Tor { $number }
         [private] در زبانه ناشناس { $number }
        *[sandbox] در سندباکس { $number }
     }
 shell-menu-own-sign-ins = ورود جداگانه
-shell-menu-tor-circuit = مدار Tor جدید برای این زبانه
 shell-menu-sandbox = بردن این زبانه به سندباکس
 shell-menu-sandbox-new = سندباکس جدید
 shell-menu-private = ناشناس کردن این زبانه
@@ -335,7 +327,6 @@ shell-menu-to-normal = باز کردن در زبانه معمولی
 shell-menu-signs-in = ورودهای خودتان
 shell-menu-sandbox-beside = باز کردن رونوشت سندباکس‌شده در کنارش
 shell-menu-private-beside = باز کردن زبانه ناشناس در کنارش
-shell-menu-tor-beside = باز کردن زبانه ناشناس با Tor در کنارش
 shell-menu-in-kept = در سندباکس { $name }
 shell-menu-kept-sign-ins = ورودها ماندگارند
 shell-menu-kept-rename = تغییر نام این سندباکس…
@@ -366,12 +357,8 @@ shell-menu-close-all = بستن همه زبانه‌ها
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = باز کردن { $name }
-shell-menu-download-choose-files = انتخاب پرونده‌ها
 shell-menu-download-cancel = لغو
-shell-menu-download-pause = مکث
-shell-menu-download-resume = ادامه
 shell-menu-download-show = نمایش در پوشه
-shell-menu-download-stop-seeding = توقف سید کردن
 shell-menu-download-remove = برداشتن از فهرست
 shell-menu-download-retry = تلاش دوباره
 shell-menu-download-discard = حذف
@@ -395,9 +382,6 @@ shell-menu-extension-unpin-toolbar = برداشتن سنجاق از نوار ا�
 shell-menu-extension-pin-address = سنجاق کردن درون نوار آدرس
 shell-menu-extension-unpin-address = برداشتن سنجاق از نوار آدرس
 
-shell-menu-save-in = ذخیره در
-shell-menu-all-files = همه پرونده‌ها
-shell-menu-files-chosen = { $chosen } از { $total }
 shell-menu-nothing-to-choose = چیزی برای انتخاب نیست.
 shell-menu-strength-very-weak = خیلی ضعیف
 shell-menu-strength-weak = ضعیف

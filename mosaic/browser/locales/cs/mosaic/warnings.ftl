@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Systém Windows potřeboval její paměť zp�
 warnings-crashed-launch-failed = Její proces se nepodařilo spustit.
 warnings-crashed-integrity-failure = Její proces neprošel kontrolou vlastního kódu.
 warnings-crashed-other = Při jejím zobrazování se něco pokazilo.
-
-warnings-onion-title = Toto je onion stránka
-warnings-onion-why = Onion stránky jsou dostupné jen přes Tor. Otevřete ji v anonymním panelu s Torem, který vede přes síť Tor.
-warnings-onion-open = Otevřít v anonymním panelu s Torem

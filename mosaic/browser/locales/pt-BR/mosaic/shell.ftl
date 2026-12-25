@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Fechar
 shell-window-private = Janela privativa
 shell-window-private-tip = Janela privativa: as novas abas compartilham um único sandbox privativo, apagado quando elas são fechadas
-shell-window-tor = Janela privativa com Tor
-shell-window-tor-tip = Janela privativa com Tor: as novas abas compartilham um único sandbox privativo que passa pelo Tor, apagado quando elas são fechadas
 shell-window-sandbox = Janela sandbox
 shell-window-sandbox-tip = Janela sandbox: cada nova aba ganha um sandbox próprio
 shell-workspace-label = Espaço de trabalho: { $name }, um de { $count }
@@ -103,7 +101,6 @@ shell-tab-close-tab = Fechar aba
 shell-tab-close-split = Fechar divisão e todas as suas abas
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] privativo { $number }
        *[sandbox] sandbox { $number }
     }
@@ -114,7 +111,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Privativo { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -151,7 +147,6 @@ shell-address-not-secure = Não seguro
 shell-address-dangerous = Perigoso
 shell-address-site-info = Ver informações do site
 shell-address-site-secure = Conexão segura: ver informações do site
-shell-address-site-onion = Site onion, via Tor: ver informações do site
 shell-address-site-not-secure = Conexão não segura: ver informações do site
 shell-address-site-dangerous = Site perigoso: ver informações do site
 shell-address-popups =
@@ -161,7 +156,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } pop-ups bloqueados
     }
 shell-address-sandbox-tip = { $sandbox }: logins próprios, nada é guardado quando a última aba dele é fechada
-shell-address-sandbox-tor-tip = { $sandbox }: via Tor, com logins próprios, nada é guardado quando a última aba dele é fechada
 shell-address-kept-tip = { $sandbox }: logins próprios, guardados até você excluir este sandbox
 shell-percent = { $value }%
 shell-address-zoom-tip = Zoom: { $zoom }%
@@ -349,12 +343,10 @@ shell-menu-to-sidebar = Mover para a barra lateral
 shell-menu-to-workspace = Mover para espaço de trabalho
 shell-menu-new-workspace = Novo espaço de trabalho…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Em aba privativa com Tor { $number }
         [private] Em aba privativa { $number }
        *[sandbox] No sandbox { $number }
     }
 shell-menu-own-sign-ins = logins próprios
-shell-menu-tor-circuit = Novo circuito Tor para esta aba
 shell-menu-sandbox = Colocar esta aba em sandbox
 shell-menu-sandbox-new = Novo sandbox
 shell-menu-private = Tornar esta aba privativa
@@ -363,7 +355,6 @@ shell-menu-to-normal = Abrir em uma aba normal
 shell-menu-signs-in = seus logins
 shell-menu-sandbox-beside = Abrir cópia em sandbox ao lado
 shell-menu-private-beside = Abrir aba privativa ao lado
-shell-menu-tor-beside = Abrir aba privativa com Tor ao lado
 shell-menu-in-kept = No sandbox { $name }
 shell-menu-kept-sign-ins = logins guardados
 shell-menu-kept-rename = Renomear este sandbox…
@@ -394,12 +385,8 @@ shell-menu-close-all = Fechar todas as abas
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Abrir { $name }
-shell-menu-download-choose-files = Escolher arquivos
 shell-menu-download-cancel = Cancelar
-shell-menu-download-pause = Pausar
-shell-menu-download-resume = Retomar
 shell-menu-download-show = Mostrar na pasta
-shell-menu-download-stop-seeding = Parar de semear
 shell-menu-download-remove = Remover da lista
 shell-menu-download-retry = Tentar novamente
 shell-menu-download-discard = Excluir
@@ -423,9 +410,6 @@ shell-menu-extension-unpin-toolbar = Desafixar da barra de ferramentas
 shell-menu-extension-pin-address = Fixar dentro da barra de endereços
 shell-menu-extension-unpin-address = Desafixar da barra de endereços
 
-shell-menu-save-in = Salvar em
-shell-menu-all-files = Todos os arquivos
-shell-menu-files-chosen = { $chosen } de { $total }
 shell-menu-nothing-to-choose = Nada para escolher.
 shell-menu-strength-very-weak = Muito fraca
 shell-menu-strength-weak = Fraca

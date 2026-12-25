@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = نیا ٹیب
 history-session-unnamed = محفوظ شدہ دریچہ
 history-save-nothing-title = یہاں محفوظ کرنے کو کچھ نہیں
-history-save-nothing-private = نجی ٹیبز، اور Tor والے ٹیبز، سیشن میں محفوظ نہیں ہوتے۔
+history-save-nothing-private = نجی ٹیبز سیشن میں محفوظ نہیں ہوتے۔
 history-save-nothing-text = اس دریچے میں کوئی صفحہ کھلا نہیں۔
 # $count: how many saved sessions there can be.
 history-save-full = آپ کے پاس { $count } محفوظ شدہ سیشنز ہیں، جتنوں کی گنجائش ہے۔ اس دریچے کو محفوظ کرنے کے لیے تاریخ کے صفحے پر کوئی ایک حذف کریں۔

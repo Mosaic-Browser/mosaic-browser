@@ -271,7 +271,7 @@ export const part = {
     const kinds = OURS[id] ? [OURS[id]] : mediaKinds(id, anchorId, message, options?.name);
     const tab = kinds && mainAction && !options?.dismissed ? this.tabOf(this.gBrowser.getTabForBrowser(browser)) : null;
     if (!tab) return show(...args);
-    // (A private or Tor tab's site asking to show notifications: refused,
+    // (A private tab's site asking to show notifications: refused,
     // as Firefox's private windows refuse them. Shown, they'd stay in
     // Windows' notification centre once the sandbox has ended.)
     if (id === "web-notifications" && this.sandboxOf?.(tab)?.private) {
@@ -323,7 +323,7 @@ export const part = {
       other: options.secondName ? String(options.secondName).slice(0, 200) : null,
       // (Allowed this time only, or from now on: when Firefox's panel would
       // have asked whether to remember it.)
-      // (Never from now on in a private or Tor tab: for this time only,
+      // (Never from now on in a private tab: for this time only,
       // nothing of it kept once its sandbox ends.)
       once: this.sandboxOf?.(tab)?.private ? false : media ? remembers : Boolean(options.checkbox?.show),
       media,
@@ -360,7 +360,8 @@ export const part = {
    * answered in its `outArgs`; dialogs.mjs takes it from its dialog box).
    * Asked here, with "Always allow" for the
    * site and kind of link (Firefox's open-protocol-handler permission, which
-   * it then keeps). `done()` once it's answered, or gone.
+   * it then keeps). A magnet link's in a private tab, with what a torrent
+   * program gives away. `done()` once it's answered, or gone.
    *
    * @param {MosaicTab} tab
    * @param {{ handler?: { type?: string }, principal?: nsIPrincipal,
@@ -383,19 +384,6 @@ export const part = {
       done();
       return true;
     };
-    // (Not from a Tor tab: the app would go online outside Tor, and could
-    // give away where the user is. Just a word that it didn't open.)
-    if (Mosaic.tor.isTor(tab.gtab.userContextId)) {
-      this.showNotice?.(t("prompts-app-tor", { scheme }));
-      return refuse();
-    }
-    // (Nor a magnet link, from a private tab: the torrent app would join
-    // its swarm, the computer's address with it. Said as for one clicked:
-    // offerTorrent.)
-    if (scheme === "magnet" && (this.private || Mosaic.sandboxes.isPrivate(tab.gtab.userContextId))) {
-      this.offerTorrent?.(tab.gtab.linkedBrowser, { magnet: "" });
-      return refuse();
-    }
     // (One question for another app at a time from a tab, as Firefox asks:
     // a page asking again and again meanwhile isn't heard.)
     if (tab.asks.some((a) => a.app)) return refuse();
@@ -408,6 +396,7 @@ export const part = {
       app: {
         scheme,
         canRemember: Boolean(args.canPersistPermission) && Boolean(site),
+        private: this.private || Mosaic.sandboxes.isPrivate(tab.gtab.userContextId),
         answer: (open, always) => {
           try {
             outArgs.setProperty("granted", Boolean(open));
@@ -424,6 +413,28 @@ export const part = {
     tab.gtab.addEventListener("TabClose", () => this.dropAsk(tab, ask), { once: true });
     this.updatePrompt();
     return true;
+  },
+
+  /**
+   * A magnet link clicked in the page in `browser` with no app on this
+   * computer that opens them (MosaicPageParent): Firefox does nothing then,
+   * and says nothing; that it takes a torrent program is said over the page.
+   * (Not for a page out of sight, nor again while it's said.)
+   *
+   * @param {FirefoxBrowser} browser the tab's browser
+   */
+  tellNoMagnetApp(browser) {
+    const tab = this.tabOf(this.gBrowser.getTabForBrowser(browser));
+    if (!tab || !this.tabShowing(tab) || this.menu?.about === "magnet-no-app") return;
+    this.ask(
+      {
+        title: t("prompts-magnet-no-app-title"),
+        text: t("prompts-magnet-no-app-text"),
+        buttons: [{ id: "ok", label: t("prompts-button-ok"), primary: true }],
+      },
+      "magnet-no-app",
+      this.overPage(browser),
+    ).then(() => this.focusPage());
   },
 
   /**
@@ -556,7 +567,9 @@ export const part = {
       width: model.wide ? PROMPT_WIDE : PROMPT_WIDTH,
     };
     // (Said for screen readers, with how to answer it: it never takes the keyboard by itself.)
-    const asks = new Intl.ListFormat(undefined, { type: "unit" }).format((model.lines ?? []).map((l) => l.text));
+    const asks = new Intl.ListFormat(undefined, { type: "unit" }).format(
+      model.note ? [model.text, model.note] : (model.lines ?? []).map((l) => l.text),
+    );
     this.announce(t("prompts-permission-announce", { question: model.title, asks, keys: keyLabel("Alt+Shift+A") }));
     // Laid out at its width, out of sight, to be measured; shown once it
     // says how tall it is ('size').
@@ -571,16 +584,17 @@ export const part = {
    *
    * @param {SiteAsk} ask the question (takeQuestion's or askToOpen's)
    * @returns {PromptModel} what ui/prompt.js draws: its id (the question's),
-   *   title, buttons, and its text and checkbox or its lines and choices
+   *   title, buttons, and its text, note and checkbox or its lines and choices
    */
   promptModel(ask) {
     if (ask.app) {
-      const { scheme, canRemember } = ask.app;
+      const { scheme, canRemember, private: privately } = ask.app;
       return {
         id: ask.id,
         app: true, // (its answers wait longer: ui/prompt.js)
         title: t("prompts-app-title"),
         text: ask.site ? t("prompts-app-text", { site: ask.site, scheme }) : t("prompts-app-text-unknown", { scheme }),
+        note: privately && scheme === "magnet" ? t("prompts-app-magnet-private") : null,
         checkbox: canRemember ? t("prompts-app-always", { site: ask.site, scheme }) : null,
         buttons: [
           { id: "open", label: t("prompts-app-open"), primary: true },

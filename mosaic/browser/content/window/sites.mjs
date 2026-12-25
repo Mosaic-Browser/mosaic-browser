@@ -107,7 +107,6 @@ export const part = {
               : ["menus-site-failed", "info", "menus-site-failed-more"]
             : {
                 secure: ["menus-site-secure", "lock", "menus-site-secure-more"],
-                onion: ["menus-site-onion", "tor", "menus-site-onion-more"],
                 insecure: ["menus-site-not-secure", "warning", "menus-site-insecure-more"],
                 local: ["menus-site-local", "info", "menus-site-local-more"],
                 file: ["menus-site-file", "info", "menus-site-file-more"],
@@ -214,9 +213,6 @@ export const part = {
       items.push({ id: "permissions-reset", label: t("menus-site-permissions-reset"), icon: "reset" });
     }
     if (site) items.push("-", { id: "site-settings", label: t("menus-site-settings"), icon: "settings" });
-    // (A Tor tab's: a new circuit, for a site that turned away the last one's exit.)
-    if (Mosaic.tor.isTor(tab.gtab.userContextId))
-      items.push("-", { id: "tor-circuit", label: t("menus-site-tor-circuit"), icon: "tor" });
     const point = { x: startX({ x: origin.x + rect.x, width: rect.width }), y: origin.y + rect.y + rect.height + 4 };
     this.openMenu({ kind: "site", site, origin: siteOrigin, tabId: tab.id, attrs }, { items }, point);
   },
@@ -224,7 +220,7 @@ export const part = {
   /**
    * What was chosen in the site menu (openSiteInfo), done for the site and tab
    * it was opened for: `type` is the item's id ('shields', 'popups',
-   * 'permission', 'clear-site-data', 'tor-circuit'...).
+   * 'permission', 'clear-site-data'...).
    *
    * @param {string} type
    * @param {*} arg for 'permission': which (its kind, as Sites.sys.mjs names
@@ -233,7 +229,6 @@ export const part = {
   runSiteAction(type, arg) {
     const { site, origin, tabId, attrs } = this.menu;
     this.closeMenu();
-    if (type === "tor-circuit") return this.newTorCircuit(this.tabs.get(tabId));
     if (type === "permission" && origin && describe(arg)) {
       const allowed = Sites.decision(origin, arg, attrs) === "allow";
       Sites.set(origin, arg, isBlockOnly(arg) ? null : !allowed ? "allow" : isAppKind(arg) ? null : "block", attrs);
@@ -257,10 +252,10 @@ export const part = {
   /**
    * Everything `site` keeps cleared (cookies, storage, cache), once asked:
    * its pages load again, signed out.
-   * Where it's asked (`attrs`, the tab's): from a private or Tor tab, in its
-   * sandbox alone; from any other, everywhere but private and Tor tabs'
-   * sandboxes. (Never both at once: from a Tor tab, the site's everyday
-   * tabs reloading signed out with it would tie the Tor visit to them.)
+   * Where it's asked (`attrs`, the tab's): from a private tab, in its sandbox
+   * alone; from any other, everywhere but private tabs' sandboxes. (Never both
+   * at once: from a private tab, the site's everyday tabs reloading signed out
+   * with it would tie the private visit to them.)
    *
    * @param {string} site its host, without "www."
    * @param {{ userContextId: number, privateBrowsingId: number }|null}

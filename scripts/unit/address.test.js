@@ -25,7 +25,6 @@ test('an address goes there, with or without its scheme', () => {
     'localhost:3000/x': 'http://localhost:3000/x',
     '192.168.1.1': 'http://192.168.1.1',
     '[::1]:8080': 'http://[::1]:8080',
-    'abcdefghij.onion': 'http://abcdefghij.onion',
     'пример.рф': 'https://пример.рф',
     'C:\\Users\\a b\\x.txt': 'file:///C:/Users/a%20b/x.txt',
   };

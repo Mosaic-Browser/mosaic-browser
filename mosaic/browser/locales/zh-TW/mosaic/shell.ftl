@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = 關閉
 shell-window-private = 隱私視窗
 shell-window-private-tip = 隱私視窗：其中新開的分頁共用一個隱私沙盒，分頁全部關閉後即清除
-shell-window-tor = Tor 隱私視窗
-shell-window-tor-tip = Tor 隱私視窗：其中新開的分頁共用一個經由 Tor 的隱私沙盒，分頁全部關閉後即清除
 shell-window-sandbox = 沙盒視窗
 shell-window-sandbox-tip = 沙盒視窗：每個新分頁都有自己的沙盒
 shell-workspace-label = 工作區：{ $name }（共 { $count } 個）
@@ -90,7 +88,6 @@ shell-tab-close-tab = 關閉分頁
 shell-tab-close-split = 關閉分割畫面及其中所有分頁
 shell-tab-label-url = { $title }，{ $url }
 shell-tab-label-sandboxed = { $label }，{ $kind ->
-        [tor] Tor { $number }
         [private] 隱私 { $number }
        *[sandbox] 沙盒 { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }，沙盒 { $name }
 shell-tab-split-label = 分割畫面，{ $count } 個窗格：{ $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] 隱私 { $number }
        *[sandbox] 沙盒 { $number }
     }
@@ -135,14 +131,12 @@ shell-address-not-secure = 不安全
 shell-address-dangerous = 危險
 shell-address-site-info = 檢視網站資訊
 shell-address-site-secure = 連線安全：檢視網站資訊
-shell-address-site-onion = 洋蔥網站，經由 Tor 連線：檢視網站資訊
 shell-address-site-not-secure = 連線不安全：檢視網站資訊
 shell-address-site-dangerous = 危險網站：檢視網站資訊
 shell-address-popups =
     .aria-label = 已封鎖彈出型視窗
 shell-address-popups-tip = 已封鎖 { $count } 個彈出型視窗
 shell-address-sandbox-tip = { $sandbox }：使用獨立的登入狀態，最後一個分頁關閉後不保留任何資料
-shell-address-sandbox-tor-tip = { $sandbox }：經由 Tor 連線，使用獨立的登入狀態，最後一個分頁關閉後不保留任何資料
 shell-address-kept-tip = { $sandbox }：使用獨立的登入狀態，在您刪除此沙盒前會一直保留
 shell-percent = { $value }%
 shell-address-zoom-tip = 縮放：{ $zoom }%
@@ -308,12 +302,10 @@ shell-menu-to-sidebar = 移至側邊欄
 shell-menu-to-workspace = 移至工作區
 shell-menu-new-workspace = 新增工作區…
 shell-menu-in-sandbox = { $kind ->
-        [tor] 位於 Tor 隱私分頁 { $number }
         [private] 位於隱私分頁 { $number }
        *[sandbox] 位於沙盒 { $number }
     }
 shell-menu-own-sign-ins = 獨立登入
-shell-menu-tor-circuit = 為此分頁建立新的 Tor 迴路
 shell-menu-sandbox = 將此分頁放入沙盒
 shell-menu-sandbox-new = 新增沙盒
 shell-menu-private = 將此分頁轉為隱私分頁
@@ -322,7 +314,6 @@ shell-menu-to-normal = 在一般分頁中開啟
 shell-menu-signs-in = 您的登入狀態
 shell-menu-sandbox-beside = 在旁邊開啟沙盒副本
 shell-menu-private-beside = 在旁邊開啟隱私分頁
-shell-menu-tor-beside = 在旁邊開啟 Tor 隱私分頁
 shell-menu-in-kept = 位於沙盒 { $name }
 shell-menu-kept-sign-ins = 保留登入
 shell-menu-kept-rename = 重新命名此沙盒…
@@ -353,12 +344,8 @@ shell-menu-close-all = 關閉所有分頁
 
 shell-menu-action-on = { $action }：{ $name }
 shell-menu-download-open = 開啟 { $name }
-shell-menu-download-choose-files = 選擇檔案
 shell-menu-download-cancel = 取消
-shell-menu-download-pause = 暫停
-shell-menu-download-resume = 繼續
 shell-menu-download-show = 在資料夾中顯示
-shell-menu-download-stop-seeding = 停止做種
 shell-menu-download-remove = 從清單移除
 shell-menu-download-retry = 重試
 shell-menu-download-discard = 刪除
@@ -382,9 +369,6 @@ shell-menu-extension-unpin-toolbar = 從工具列取消釘選
 shell-menu-extension-pin-address = 釘選到網址列中
 shell-menu-extension-unpin-address = 從網址列取消釘選
 
-shell-menu-save-in = 儲存至
-shell-menu-all-files = 所有檔案
-shell-menu-files-chosen = { $chosen } / { $total }
 shell-menu-nothing-to-choose = 沒有可選擇的項目。
 shell-menu-strength-very-weak = 非常弱
 shell-menu-strength-weak = 弱

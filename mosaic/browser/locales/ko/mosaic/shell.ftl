@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = 닫기
 shell-window-private = 사생활 보호 창
 shell-window-private-tip = 사생활 보호 창: 새 탭은 모두 하나의 사생활 보호 샌드박스를 함께 쓰며, 탭을 모두 닫으면 지워집니다
-shell-window-tor = Tor 사생활 보호 창
-shell-window-tor-tip = Tor 사생활 보호 창: 새 탭은 모두 Tor를 거치는 하나의 사생활 보호 샌드박스를 함께 쓰며, 탭을 모두 닫으면 지워집니다
 shell-window-sandbox = 샌드박스 창
 shell-window-sandbox-tip = 샌드박스 창: 새 탭마다 별도의 샌드박스가 생깁니다
 shell-workspace-label = 작업 공간: { $name } ({ $count }개 중 하나)
@@ -90,7 +88,6 @@ shell-tab-close-tab = 탭 닫기
 shell-tab-close-split = 분할 보기 및 그 안의 모든 탭 닫기
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] 사생활 보호 { $number }
        *[sandbox] 샌드박스 { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }, 샌드박스 { $name }
 shell-tab-split-label = 분할 보기, 분할 창 { $count }개: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] 사생활 보호 { $number }
        *[sandbox] 샌드박스 { $number }
     }
@@ -135,14 +131,12 @@ shell-address-not-secure = 안전하지 않음
 shell-address-dangerous = 위험
 shell-address-site-info = 사이트 정보 보기
 shell-address-site-secure = 안전한 연결: 사이트 정보 보기
-shell-address-site-onion = Tor 경유 Onion 사이트: 사이트 정보 보기
 shell-address-site-not-secure = 안전하지 않은 연결: 사이트 정보 보기
 shell-address-site-dangerous = 위험한 사이트: 사이트 정보 보기
 shell-address-popups =
     .aria-label = 팝업 차단됨
 shell-address-popups-tip = 팝업 { $count }개 차단됨
 shell-address-sandbox-tip = { $sandbox }: 자체 로그인을 사용하며, 마지막 탭을 닫으면 아무것도 남지 않습니다
-shell-address-sandbox-tor-tip = { $sandbox }: Tor를 거치고 자체 로그인을 사용하며, 마지막 탭을 닫으면 아무것도 남지 않습니다
 shell-address-kept-tip = { $sandbox }: 자체 로그인을 사용하며, 이 샌드박스를 삭제할 때까지 유지됩니다
 shell-percent = { $value }%
 shell-address-zoom-tip = 확대/축소: { $zoom }%
@@ -308,12 +302,10 @@ shell-menu-to-sidebar = 사이드바로 이동
 shell-menu-to-workspace = 작업 공간으로 이동
 shell-menu-new-workspace = 새 작업 공간…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Tor 사생활 보호 탭 { $number }
         [private] 사생활 보호 탭 { $number }
        *[sandbox] 샌드박스 { $number }
     }
 shell-menu-own-sign-ins = 자체 로그인
-shell-menu-tor-circuit = 이 탭의 새 Tor 회로
 shell-menu-sandbox = 이 탭을 샌드박스로 전환
 shell-menu-sandbox-new = 새 샌드박스
 shell-menu-private = 이 탭을 사생활 보호 탭으로 전환
@@ -322,7 +314,6 @@ shell-menu-to-normal = 일반 탭에서 열기
 shell-menu-signs-in = 내 로그인
 shell-menu-sandbox-beside = 옆에 샌드박스 사본 열기
 shell-menu-private-beside = 옆에 사생활 보호 탭 열기
-shell-menu-tor-beside = 옆에 Tor 사생활 보호 탭 열기
 shell-menu-in-kept = 샌드박스 { $name }
 shell-menu-kept-sign-ins = 로그인 유지됨
 shell-menu-kept-rename = 이 샌드박스 이름 바꾸기…
@@ -353,12 +344,8 @@ shell-menu-close-all = 모든 탭 닫기
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = { $name } 열기
-shell-menu-download-choose-files = 파일 선택
 shell-menu-download-cancel = 취소
-shell-menu-download-pause = 일시 중지
-shell-menu-download-resume = 다시 시작
 shell-menu-download-show = 폴더에서 보기
-shell-menu-download-stop-seeding = 시딩 중지
 shell-menu-download-remove = 목록에서 제거
 shell-menu-download-retry = 다시 시도
 shell-menu-download-discard = 삭제
@@ -382,9 +369,6 @@ shell-menu-extension-unpin-toolbar = 도구 모음에서 고정 해제
 shell-menu-extension-pin-address = 주소 표시줄 안에 고정
 shell-menu-extension-unpin-address = 주소 표시줄에서 고정 해제
 
-shell-menu-save-in = 저장 위치
-shell-menu-all-files = 모든 파일
-shell-menu-files-chosen = { $total } 중 { $chosen }
 shell-menu-nothing-to-choose = 선택할 항목이 없습니다.
 shell-menu-strength-very-weak = 매우 약함
 shell-menu-strength-weak = 약함

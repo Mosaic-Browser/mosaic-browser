@@ -74,54 +74,31 @@ async function load() {
   if (data.customize && !customizeDialog.open) openCustomize(); // (from settings)
 }
 
-// ---- A private tab's page (and a private tab with Tor's) -----------------------
+// ---- A private tab's page ------------------------------------------------------
 
 // In a private tab, the page is its own, not the clock, shortcuts and
-// saved splits: its mark, what's private there and what isn't, and (one
-// with Tor) how Tor's getting on (modules/Tor.sys.mjs); in a plain private
-// tab, Tor to be had in it.
-/** @type {Record<string, { title: string, points: string[][] }>} */
-const PRIVATE = {
-  private: {
-    title: 'newtab-private-title',
-    points: [
-      ['check', 'newtab-private-history'],
-      ['check', 'newtab-private-apart'],
-      ['note', 'newtab-private-seen'],
-    ],
-  },
-  tor: {
-    title: 'newtab-tor-title',
-    points: [
-      ['check', 'newtab-tor-address'],
-      ['check', 'newtab-tor-private'],
-      ['check', 'newtab-tor-wait'],
-      ['note', 'newtab-tor-not-tor-browser'],
-    ],
-  },
-};
-/** @type {string|null} */
-let privateKind = null; // the kind the page's drawn for
+// saved splits: its mark, and what's private there and what isn't.
+const PRIVATE_POINTS = [
+  ['check', 'newtab-private-history'],
+  ['check', 'newtab-private-apart'],
+  ['note', 'newtab-private-seen'],
+];
 
 /**
- * A private tab's page (`data.privately`: which kind, and its colour): its mark
- * and title, what's private there and what isn't, and Tor to be had in it (a
- * plain private tab) or how Tor's getting on (one with Tor). Built again only
- * when the kind changes; the first time, the page fades in.
+ * A private tab's page (`data.privately`: its colour): its mark and title,
+ * what's private there and what isn't. Built once; the first time, the page
+ * fades in.
  */
 function renderPrivate() {
-  const { kind, color } = data.privately;
-  const page = PRIVATE[kind] ?? PRIVATE.private;
   document.body.classList.add('private');
-  document.body.style.setProperty('--kind', color);
+  document.body.style.setProperty('--kind', data.privately.color);
   $('private').hidden = false;
-  if (privateKind !== kind) {
-    privateKind = kind;
-    document.title = t(page.title);
-    $('private-title').textContent = t(page.title);
-    $('private-mark').replaceChildren(SandboxMarks.icon(kind));
+  if (!$('private-mark').hasChildNodes()) {
+    document.title = t('newtab-private-title');
+    $('private-title').textContent = t('newtab-private-title');
+    $('private-mark').replaceChildren(SandboxMarks.icon('private'));
     $('private-points').replaceChildren(
-      ...page.points.map(([icon, text]) => {
+      ...PRIVATE_POINTS.map(([icon, text]) => {
         const li = document.createElement('li');
         li.className = icon;
         li.innerHTML = svg(icon);
@@ -131,67 +108,9 @@ function renderPrivate() {
         return li;
       }),
     );
-    $('use-tor').hidden = kind === 'tor';
   }
-  showTor(kind === 'tor' ? data.tor : null);
   if (!document.body.classList.contains('ready')) reveal();
 }
-
-/**
- * What Tor's doing as it connects, in words of the page's language: Tor
- * says it only in English, a tag (tor.tag) and a summary (tor.phase), told
- * apart here in three steps. (The first, before Tor's said anything, is
- * already ours.)
- *
- * @param {TorInfo} tor how Tor's getting on
- * @returns {string} '' when there's nothing to say
- */
-function torPhase(tor) {
-  const said = `${tor.tag ?? ''} ${tor.phase ?? ''}`;
-  if (/circuit|ap_/i.test(said)) return t('newtab-tor-phase-circuit');
-  if (/status|consensus|descriptor|key|dir/i.test(said)) return t('newtab-tor-phase-directory');
-  if (/conn|handshak|relay|transport|proxy/i.test(said)) return t('newtab-tor-phase-connecting');
-  return !tor.progress && !/^\s*starting\s*$/i.test(said) ? tor.phase : '';
-}
-
-/**
- * How Tor's getting on: connecting (how far, and what it's doing), connected,
- * or not able to (what to do, and trying again; what went wrong, as Tor
- * said it, under Details).
- *
- * @param {TorInfo|null} tor null: nothing shown
- */
-function showTor(tor) {
-  const el = $('tor');
-  el.hidden = !tor;
-  if (!tor) return;
-  el.dataset.status = tor.status;
-  const status = /** @type {Record<string, string>} */ ({
-    ready: 'newtab-tor-ready',
-    failed: 'newtab-tor-failed',
-    off: 'newtab-tor-off',
-  })[tor.status];
-  $('tor-text').textContent = status ? t(status) : t('newtab-tor-connecting', { progress: tor.progress });
-  $('tor-phase').textContent =
-    tor.status === 'starting' ? torPhase(tor) : tor.status === 'failed' ? t('newtab-tor-failed-about') : '';
-  torDetails.hidden = tor.status !== 'failed' || !tor.problem;
-  torDetails.querySelector('p').textContent = tor.status === 'failed' ? tor.problem : '';
-  $('tor-progress').style.width = `${tor.status === 'ready' ? 100 : tor.progress}%`;
-  $('tor-retry').hidden = tor.status !== 'failed' && tor.status !== 'off';
-}
-const torDetails = document.createElement('details');
-torDetails.className = 'tor-details';
-torDetails.hidden = true;
-torDetails.append(document.createElement('summary'), document.createElement('p'));
-torDetails.querySelector('summary').textContent = t('newtab-tor-details');
-$('tor-phase').after(torDetails);
-window.home?.onTor?.((info) => {
-  if (!data.tor) return;
-  data.tor = info;
-  showTor(info);
-});
-$('use-tor').addEventListener('click', () => window.home?.useTor());
-$('tor-retry').addEventListener('click', () => window.home?.retryTor());
 
 // The tiles and cards are built again only when they've changed: an icon
 // that's come since (they're fetched as the page asks for them, so they
@@ -641,15 +560,15 @@ const place = (el, r) =>
   Object.assign(el.style, { left: percent(r.x), top: percent(r.y), width: percent(r.w), height: percent(r.h) });
 
 /**
- * A private tab's colour, one with Tor's, or a sandbox's (as on tabs:
+ * A private tab's colour, or a sandbox's (as on tabs:
  * modules/Sandboxes.sys.mjs).
  *
  * @param {SessionTab} tab one of a saved split's pages
  * @returns {string} a CSS colour
  */
 const sandboxColor = (tab) => {
-  const kind = tab.tor ? 'tor' : tab.private ? 'private' : 'sandbox';
-  return data.sandboxColors?.[kind] ?? { tor: '#a77bf3', private: '#f0525f', sandbox: '#f2b31b' }[kind];
+  const kind = tab.private ? 'private' : 'sandbox';
+  return data.sandboxColors?.[kind] ?? { private: '#f0525f', sandbox: '#f2b31b' }[kind];
 };
 
 /**
@@ -665,11 +584,7 @@ function sandboxMark(el, tab) {
   el.classList.add('sandboxed');
   const badge = document.createElement('span');
   badge.className = 'sandbox';
-  SandboxMarks.show(
-    badge,
-    { number: tab.sandbox, color: sandboxColor(tab), private: tab.private, tor: tab.tor },
-    { colored: el },
-  );
+  SandboxMarks.show(badge, { number: tab.sandbox, color: sandboxColor(tab), private: tab.private }, { colored: el });
   return badge;
 }
 
@@ -714,12 +629,10 @@ function renderSplits() {
     const pages = split.panes.reduce((n, p) => n + p.tabs.length, 0);
     const tabs = split.panes.flatMap((p) => p.tabs);
     const sandboxed = tabs.filter((t) => t.sandbox).length;
-    const withTor = tabs.filter((t) => t.sandbox && t.tor).length;
-    const privately = tabs.filter((t) => t.sandbox && t.private && !t.tor).length;
+    const privately = tabs.filter((t) => t.sandbox && t.private).length;
     const kinds = [
-      sandboxed - privately - withTor && t('newtab-split-sandboxed', { count: sandboxed - privately - withTor }),
+      sandboxed - privately && t('newtab-split-sandboxed', { count: sandboxed - privately }),
       privately && t('newtab-split-private', { count: privately }),
-      withTor && t('newtab-split-tor', { count: withTor }),
     ].filter(Boolean);
     count.textContent = kinds.length
       ? t('newtab-split-count-kinds', { count: pages, kinds: KINDS_LIST.format(kinds) })
@@ -845,7 +758,6 @@ function pageRow(url, rows, tab = null) {
   row.className = 'page-row';
   row.dataset.sandbox = String(sandbox);
   row.dataset.private = String(Boolean(sandbox && tab.private));
-  row.dataset.tor = String(Boolean(sandbox && tab.tor));
   const input = document.createElement('input');
   input.value = url;
   input.placeholder = t('newtab-split-new-tab');
@@ -858,10 +770,8 @@ function pageRow(url, rows, tab = null) {
   row.append(input, remove);
   if (sandbox) {
     const badge = sandboxMark(row, tab);
-    const which = SandboxMarks.label({ number: sandbox, private: tab.private, tor: tab.tor });
-    badge.title = tab.tor
-      ? t('newtab-split-page-sandboxed-tor', { sandbox: which })
-      : t('newtab-split-page-sandboxed', { sandbox: which });
+    const which = SandboxMarks.label({ number: sandbox, private: tab.private });
+    badge.title = t('newtab-split-page-sandboxed', { sandbox: which });
     row.prepend(badge);
   }
   return row;
@@ -903,7 +813,6 @@ splitDialog.addEventListener('close', () => {
           title: old.tabs.find((t) => t.url === url)?.title ?? '',
           sandbox: Number(rows[i].dataset.sandbox) || 0,
           private: rows[i].dataset.private === 'true',
-          tor: rows[i].dataset.tor === 'true',
         })),
         active: Math.min(old.active, urls.length - 1),
         sticky: section.querySelector('.pin').getAttribute('aria-pressed') === 'true',

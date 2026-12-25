@@ -14,27 +14,6 @@ newtab-private-title = Gizli sekme
 newtab-private-history = Burada ziyaret ettiğin sayfalar geçmişinde saklanmaz, formlara yazdıkların da hatırlanmaz.
 newtab-private-apart = Oturumlar, çerezler ve sitelerin sakladıkları diğer sekmelerinden ayrı tutulur ve bunları kullanan son sekme kapanınca silinir.
 newtab-private-seen = İnternet servis sağlayıcın, işverenin veya okulun ve ziyaret ettiğin siteler yaptıklarını yine de görebilir. İndirdiğin dosyalar ve eklediğin yer imleri saklanır.
-newtab-private-use-tor = Bu sekmede Tor kullan
-
-newtab-tor-title = Tor ile gizli sekme
-newtab-tor-address = Ziyaret ettiğin siteler senin adresini değil, Tor ağına ait bir adresi görür; internet servis sağlayıcın Tor kullandığını görür ama hangi sitelere girdiğini göremez.
-newtab-tor-private = Her gizli sekmede olduğu gibi geçmişinde hiçbir şey saklanmaz; oturumlar diğer sekmelerinden ayrı tutulur ve sekme kapanınca silinir.
-newtab-tor-wait = Sayfalar Tor bağlanana kadar bekler ve adres çubuğu burada arama motorundan öneri istemez.
-newtab-tor-not-tor-browser = Bu, Tor Browser değil: siteler bu tarayıcıyı diğerlerinden yine de ayırt edebilir. En güçlü anonimlik için Tor Browser kullan.
-
-newtab-tor-ready = Tor üzerinden bağlanıldı
-newtab-tor-failed = Tor bağlanamadı
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = İnternete bağlı olduğunu denetle, sonra yeniden dene. Bazı ağlar Tor’u engeller.
-newtab-tor-off = Tor çalışmıyor
-newtab-tor-connecting = Tor’a bağlanılıyor… %{ $progress }
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Tor ağına ulaşılıyor…
-newtab-tor-phase-directory = Tor aktarıcılarının listesi alınıyor…
-newtab-tor-phase-circuit = Tor üzerinden bir yol kuruluyor…
-newtab-tor-retry = Yeniden dene
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Ayrıntılar
 
 newtab-shortcut-edit = Düzenle: { $name }
 newtab-shortcut-remove = Kaldır: { $name }
@@ -74,11 +53,6 @@ newtab-split-private =
         [one] { $count } gizli
        *[other] { $count } gizli
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } Tor ile
-       *[other] { $count } Tor ile
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, korumalı alandaki sayfalar oturum kapalı açılır
 newtab-split-sandboxed-tip = Korumalı alandaki sayfalar yeni korumalı alanlarda, oturum kapalı olarak açılır
@@ -91,7 +65,6 @@ newtab-split-pinned = Çubuk sabitlendi
 newtab-split-add-page = Sayfa ekle
 newtab-split-remove-page = Sayfayı kaldır
 newtab-split-page-sandboxed = { $sandbox }: oturum kapalı açılır
-newtab-split-page-sandboxed-tor = { $sandbox }: Tor üzerinden, oturum kapalı açılır
 newtab-dialog-delete = Sil
 
 newtab-split-name-two = { $first } + { $second }

@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = احتاج Windows إلى استعادة ذا
 warnings-crashed-launch-failed = تعذّر بدء عمليتها.
 warnings-crashed-integrity-failure = فشلت عمليتها في التحقق من سلامة شيفرتها.
 warnings-crashed-other = حدث خطأ أثناء عرضها.
-
-warnings-onion-title = هذا موقع onion
-warnings-onion-why = لا يمكن الوصول إلى مواقع onion إلا عبر Tor. افتحه في لسان خاص مع Tor، فاتصاله يمر عبر Tor.
-warnings-onion-open = افتح في لسان خاص مع Tor

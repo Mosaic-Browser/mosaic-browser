@@ -55,7 +55,6 @@ const pointer = computed(() => [{ x: 70, y: 30 }, { x: 150, y: 194 }, { x: 700, 
             <div class="menu-sep" />
             <div class="menu-item hot"><i class="w-mark">1</i>Open sandboxed copy beside it</div>
             <div class="menu-item"><i class="w-mark private" />Open private tab beside it</div>
-            <div class="menu-item"><i class="w-mark tor" />Open private tab with Tor beside it</div>
             <div class="menu-sep" />
             <div class="menu-item">Close tab</div>
           </div>

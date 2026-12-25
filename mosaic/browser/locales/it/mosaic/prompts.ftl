@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Premi { $keys } per rispo
 prompts-app-title = Aprire in un’altra app?
 prompts-app-text = { $site } vuole aprire un link { $scheme }: in un’app su questo computer.
 prompts-app-text-unknown = Questo sito vuole aprire un link { $scheme }: in un’app su questo computer.
+prompts-app-magnet-private = Ciò che fa l’app non è anonimo: chiunque condivida il torrent può vedere il tuo indirizzo IP, e l’app può tenerne traccia.
 prompts-app-always = Consenti sempre a { $site } di aprire i link { $scheme }:
 prompts-app-open = Apri
-prompts-app-tor = I link ad altre app non si aprono dalle schede Tor: l’app si connetterebbe senza Tor.
-prompts-translate-tor = Questa pagina non si può ancora tradurre in una scheda Tor: i suoi file di lingua verrebbero scaricati senza Tor. Traduci una volta una pagina in questa lingua in una scheda normale, e funzionerà anche qui.
+prompts-magnet-no-app-title = Qui nessuna app apre i link magnet
+prompts-magnet-no-app-text = Servono a scaricare i torrent, cosa che { -brand-name } non fa. Con un programma per torrent installato su questo computer, il link si apre lì.
+prompts-tor-gone-title = { -brand-name } non include più Tor
+prompts-tor-gone-text = Una scheda anonima non è la stessa cosa: i siti che visiti vedono il tuo indirizzo IP, e il tuo provider internet vede quali sono.
 
 prompts-drm-title = { $site } vuole riprodurre contenuti protetti
 prompts-drm-title-unknown = Questo sito vuole riprodurre contenuti protetti
@@ -123,8 +126,6 @@ prompts-external-link-sandbox = In una sandbox
 prompts-external-link-sandbox-hint = Disconnesso, sparisce quando si chiude
 prompts-external-link-private = In una scheda anonima
 prompts-external-link-private-hint = Disconnesso, non resta nulla
-prompts-external-link-tor = In una scheda anonima con Tor
-prompts-external-link-tor-hint = E attraverso Tor
 prompts-external-link-always = Apri sempre così i link delle altre app
 
 prompts-tab-group-new-title = Nuovo gruppo di schede
@@ -169,12 +170,6 @@ prompts-clear-site-text = Verrà effettuata la disconnessione da { $site } e ci�
 prompts-clear-site-button = Elimina
 
 prompts-new-tab-title = Nuova scheda
-
-prompts-tor-starting = Avvio di Tor in corso
-prompts-tor-missing = Tor non è incluso in questa build di { -brand-name }
-prompts-tor-stopped = Tor si è arrestato ({ $code })
-prompts-tor-proxy-script = Le schede Tor non possono connettersi finché è in uso uno script di configurazione del proxy (nelle impostazioni proxy di Windows, o trovato automaticamente): vedrebbe i loro indirizzi e li risolverebbe fuori da Tor.
-prompts-tor-not-confined = Non è stato possibile avviare Tor con meno accesso del browser, e non viene mai eseguito senza.
 
 prompts-picker-title = Blocca elemento
 prompts-picker-broader = Più ampio

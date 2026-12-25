@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows がメモリーを解放する必要�
 warnings-crashed-launch-failed = プロセスを開始できませんでした。
 warnings-crashed-integrity-failure = プロセスが自身のコードの検証に失敗しました。
 warnings-crashed-other = 表示中に問題が発生しました。
-
-warnings-onion-title = これは Onion サイトです
-warnings-onion-why = Onion サイトには Tor を経由しないとアクセスできません。Tor を経由する Tor プライベートタブで開いてください。
-warnings-onion-open = Tor プライベートタブで開く

@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Yanıtlamak için { $keys
 prompts-app-title = Başka bir uygulamada açılsın mı?
 prompts-app-text = { $site }, bir { $scheme }: bağlantısını bu bilgisayardaki bir uygulamada açmak istiyor.
 prompts-app-text-unknown = Bu site, bir { $scheme }: bağlantısını bu bilgisayardaki bir uygulamada açmak istiyor.
+prompts-app-magnet-private = Uygulamanın yaptıkları gizli değildir: torrenti paylaşan herkes IP adresini görebilir ve uygulama bunun kaydını tutabilir.
 prompts-app-always = { $site } sitesinin { $scheme }: bağlantılarını açmasına her zaman izin ver
 prompts-app-open = Aç
-prompts-app-tor = Diğer uygulamalara giden bağlantılar Tor sekmelerinden açılmaz: uygulama Tor olmadan bağlanırdı.
-prompts-translate-tor = Bu sayfa henüz bir Tor sekmesinde çevrilemez: dil dosyaları Tor olmadan indirilirdi. Bu dildeki bir sayfayı bir kez normal bir sekmede çevirin, sonra burada da çalışır.
+prompts-magnet-no-app-title = Burada magnet bağlantılarını açan bir uygulama yok
+prompts-magnet-no-app-text = Bunlar torrent indirmek içindir ve { -brand-name } bunu yapmaz. Bu bilgisayarda bir torrent programı yüklüyse bağlantı orada açılır.
+prompts-tor-gone-title = { -brand-name } artık Tor içermiyor
+prompts-tor-gone-text = Gizli sekme aynı şey değildir: orada ziyaret ettiğin siteler IP adresini, internet sağlayıcın da bunların hangi siteler olduğunu görür.
 
 prompts-drm-title = { $site } korumalı içerik oynatmak istiyor
 prompts-drm-title-unknown = Bu site korumalı içerik oynatmak istiyor
@@ -122,8 +125,6 @@ prompts-external-link-sandbox = Korumalı alanda
 prompts-external-link-sandbox-hint = Oturum kapalı, kapanınca silinir
 prompts-external-link-private = Gizli sekmede
 prompts-external-link-private-hint = Oturum kapalı, hiçbir şey saklanmaz
-prompts-external-link-tor = Tor ile gizli sekmede
-prompts-external-link-tor-hint = Ve Tor üzerinden
 prompts-external-link-always = Başka uygulamalardan gelen bağlantıları hep böyle aç
 
 prompts-tab-group-new-title = Yeni sekme grubu
@@ -168,12 +169,6 @@ prompts-clear-site-text = { $site } sitesindeki oturumun kapanır ve sitenin bu 
 prompts-clear-site-button = Temizle
 
 prompts-new-tab-title = Yeni sekme
-
-prompts-tor-starting = Tor başlatılıyor
-prompts-tor-missing = Bu { -brand-name } derlemesinde Tor yok
-prompts-tor-stopped = Tor durdu ({ $code })
-prompts-tor-proxy-script = Bir proxy kurulum betiği kullanılırken (Windows proxy ayarlarında ya da otomatik bulunan) Tor sekmeleri bağlanamaz: betik adreslerini görür ve onları Tor dışında arar.
-prompts-tor-not-confined = Tor, tarayıcıdan daha az erişimle başlatılamadı ve bu olmadan asla çalışmaz.
 
 prompts-picker-title = Öğeyi engelle
 prompts-picker-broader = Daha geniş

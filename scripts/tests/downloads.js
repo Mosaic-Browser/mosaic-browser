@@ -119,7 +119,7 @@ module.exports = [
      const list = DownloadsList.instance;
      const warned = Services.prefs.getBoolPref('browser.warnOnQuit', true);
      let asked = 0;
-     list.stillGoing = () => [{ name: 'pb-going.bin', torrent: false, private: false }];
+     list.stillGoing = () => [{ name: 'pb-going.bin', private: false }];
      list.askToQuit = async () => { asked++; return false; };
      try {
      Services.prefs.setBoolPref('browser.warnOnQuit', false);
@@ -134,6 +134,45 @@ module.exports = [
      delete list.stillGoing;
      delete list.askToQuit;
      Services.prefs.setBoolPref('browser.warnOnQuit', warned);
+     }`,
+  ],
+  [
+    'quitting while a file’s coming asks first, by its name, and what happens to it; Keep downloading leaves it coming; one in a private tab isn’t named, and two are counted',
+    `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
+     const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
+     const all = await Downloads.getList(Downloads.PUBLIC);
+     const target = PathUtils.join(PathUtils.tempDir, 'pb-quit-asks.bin');
+     const d = await Downloads.createDownload({ source: '` +
+      SIGN_IN +
+      `/pb-slow-download.bin', target });
+     const mine = DownloadsList.instance;
+     try {
+       await all.add(d);
+       d.start().catch(() => {});
+       await until(() => d.currentBytes > 0 && mine.stillGoing().length === 1, 15000).catch(() => expect(false, 'not coming: ' + JSON.stringify(mine.stillGoing())));
+       const cancel = Cc['@mozilla.org/supports-PRBool;1'].createInstance(Ci.nsISupportsPRBool);
+       Services.obs.notifyObservers(cancel, 'quit-application-requested');
+       expect(cancel.data, 'the quit not held for the question');
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'quit-downloads', 5000).catch(() => expect(false, 'not asked: ' + s.menu?.about));
+       const said = () => [s.menuView.frame.contentDocument.querySelector('.dialog-title').textContent, s.menuView.frame.contentDocument.querySelector('.dialog-text').textContent];
+       await until(() => /pb-quit-asks[.]bin/.test(said()[0]), 3000).catch(() => expect(false, 'it asks: ' + said()[0]));
+       expect(/It stops, and can be tried again/.test(said()[1]), 'it says: ' + said()[1]);
+       [...s.menuView.frame.contentDocument.querySelectorAll('.dialog-button')].find((b) => b.textContent === 'Keep downloading').click();
+       await until(() => !s.menu && !mine.askingToQuit, 5000);
+       expect(!d.stopped, 'not coming any more');
+       // Several, one a private tab's: counted, and none of them named.
+       const asked = mine.askToQuit([{ name: 'pb-quit-asks.bin', private: false }, { name: '', private: true }]);
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'quit-downloads', 5000).catch(() => expect(false, 'not asked again: ' + s.menu?.about));
+       await until(() => /2 downloads/.test(said()[0]), 3000).catch(() => expect(false, 'two of them: ' + said()[0]));
+       expect(/They stop, and can be tried again.*Private tabs’ downloads stop/.test(said()[1]), 'two of them, it says: ' + said()[1]);
+       s.closeMenu({ refocus: false });
+       expect((await asked) !== true, 'quits, with nothing answered');
+     } finally {
+       if (s.menu) s.closeMenu({ refocus: false });
+       await all.remove(d);
+       await d.finalize(true).catch(() => {});
+       await IOUtils.remove(target, { ignoreAbsent: true });
+       await IOUtils.remove(target + '.part', { ignoreAbsent: true });
      }`,
   ],
   [
@@ -269,7 +308,7 @@ module.exports = [
      expect(list.every((d, i) => i === 0 || when(list[i - 1]) >= when(d)), 'the downloads not newest first');`,
   ],
   [
-    'names: on the downloads page, a file’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start; a torrent’s files’ too',
+    'names: on the downloads page, a file’s too long keeps its beginning whichever way it’s written and the interface runs, a short one is at its start',
     `${NAMES}
      const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
      const list = await Downloads.getList(Downloads.PUBLIC);
@@ -288,13 +327,6 @@ module.exports = [
        page = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.includes('/downloads.html') && t.page?.window.document.readyState === 'complete'));
        const doc = page.page.window.document;
        await bothWays(doc, () => keepsNames('the downloads', doc, '.download .name'));
-       // A torrent’s files, drawn as its details are.
-       const w = page.page.window.wrappedJSObject;
-       const box = doc.createElement('div');
-       box.className = 'torrent-details';
-       doc.querySelector('main').prepend(box);
-       w.drawDetails('pb-names', w.JSON.parse(JSON.stringify({ phase: 'downloading', have: 1, selected: 4, size: 4, down: 0, up: 0, uploaded: 0, ratio: 0, available: 4, wasted: 0, files: FOUR.map((name, index) => ({ index, name, size: 1, done: 0, wanted: true })), trackers: [] })), box);
-       await bothWays(doc, () => keepsNames('a torrent’s files', doc, '.torrent-details .file .name'));
      } finally {
        if (page) s.askToClose([page]);
        for (const d of added) {

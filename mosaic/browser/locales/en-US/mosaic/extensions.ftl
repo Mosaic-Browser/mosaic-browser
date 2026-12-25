@@ -48,9 +48,8 @@ extensions-place-address = Address bar
 extensions-place-list = Extensions list
 extensions-runs = Where it runs
 extensions-runs-private = Private tabs
-extensions-runs-tor = Tor tabs
 extensions-runs-sandbox = Sandbox tabs
-extensions-runs-never = Never in private or Tor tabs: its maker says so.
+extensions-runs-never = Never in private tabs: its maker says so.
 extensions-runs-always = Always in private tabs: it’s set to. It can see and change what you do where it runs.
 extensions-runs-about = Private tabs go with private windows. It can see and change what you do where it runs.
 extensions-restricted = Run on restricted sites
@@ -135,14 +134,12 @@ extensions-button-badge = { $name } ({ $badge })
 # kind of tab that is.
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: not allowed in Tor tabs
         [private] { $name }: not allowed in private tabs
        *[sandbox] { $name }: not allowed in sandbox tabs
     }
 # Where an extension isn't allowed, in the list (in its own message
 # there: "Not in private tabs").
 extensions-kind-private = private tabs
-extensions-kind-tor = Tor tabs
 extensions-kind-sandbox = sandbox tabs
 
 ## An extension's menu (a right-click on its button), and where it may run
@@ -151,7 +148,6 @@ extensions-kind-sandbox = sandbox tabs
 extensions-menu-pin-toolbar = Pin to toolbar
 extensions-menu-pin-address = Pin inside address bar
 extensions-allow-private = Allow in private tabs
-extensions-allow-tor = Allow in Tor tabs
 extensions-allow-sandbox = Allow in sandbox tabs
 extensions-menu-manage-one = Manage extension
 extensions-menu-remove = Remove extension

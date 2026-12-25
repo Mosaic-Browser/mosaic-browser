@@ -65,10 +65,6 @@ sidebar-history-remove = इतिहास से हटाएँ
 sidebar-history-more = और दिखाएँ
 
 sidebar-downloads-empty = आपकी डाउनलोड की गई फ़ाइलें यहाँ दिखती हैं।
-sidebar-download-pause = रोकें
-sidebar-download-choose = फ़ाइलें चुनें
-sidebar-download-resume = फिर से शुरू करें
-sidebar-download-stop-seeding = सीडिंग बंद करें
 sidebar-download-cancel = रद्द करें
 sidebar-download-show = फ़ोल्डर में दिखाएँ
 sidebar-download-remove = सूची से हटाएँ
@@ -131,7 +127,7 @@ sidebar-menu-to-toolbar = टूलबार में ले जाएँ
 
 sidebar-pin-dialog-title = साइडबार में साइट पिन करें
 sidebar-pin-dialog-text = कोई दूसरी साइट दिखने के दौरान भी इसका पृष्ठ वैसा ही रहता है जैसा आपने छोड़ा था।
-sidebar-pin-dialog-not-private = साइडबार की साइटें Tor से होकर नहीं जातीं और निजी नहीं हैं: वे आपके रोज़ के साइन-इन इस्तेमाल करती हैं।
+sidebar-pin-dialog-not-private = साइडबार की साइटें निजी नहीं हैं: वे आपके रोज़ के साइन-इन इस्तेमाल करती हैं।
 sidebar-pin-dialog-address = पता
 sidebar-pin-dialog-pin = पिन करें
 sidebar-rename-dialog-title = नाम बदलें

@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Appuyez sur { $keys } pou
 prompts-app-title = Ouvrir dans une autre application ?
 prompts-app-text = { $site } souhaite ouvrir un lien { $scheme }: dans une application de cet ordinateur.
 prompts-app-text-unknown = Ce site souhaite ouvrir un lien { $scheme }: dans une application de cet ordinateur.
+prompts-app-magnet-private = Ce que fait l’application n’est pas privé : toutes les personnes qui partagent le torrent peuvent voir votre adresse IP, et l’application peut en garder une trace.
 prompts-app-always = Toujours autoriser { $site } à ouvrir les liens { $scheme }:
 prompts-app-open = Ouvrir
-prompts-app-tor = Les liens vers d’autres applications ne s’ouvrent pas depuis les onglets Tor : l’application se connecterait sans Tor.
-prompts-translate-tor = Cette page ne peut pas encore être traduite dans un onglet Tor : ses fichiers de langue seraient téléchargés sans Tor. Traduisez une fois une page dans cette langue dans un onglet ordinaire, et cela fonctionnera ici aussi.
+prompts-magnet-no-app-title = Aucune application n’ouvre ici les liens magnet
+prompts-magnet-no-app-text = Ils servent à télécharger des torrents, ce que { -brand-name } ne fait pas. Avec un logiciel de torrents installé sur cet ordinateur, le lien s’y ouvre.
+prompts-tor-gone-title = { -brand-name } n’inclut plus Tor
+prompts-tor-gone-text = Un onglet privé n’est pas équivalent : les sites que vous y visitez voient votre adresse IP, et votre fournisseur d’accès à Internet voit lesquels.
 
 prompts-drm-title = { $site } souhaite lire du contenu protégé
 prompts-drm-title-unknown = Ce site souhaite lire du contenu protégé
@@ -123,8 +126,6 @@ prompts-external-link-sandbox = Dans un bac à sable
 prompts-external-link-sandbox-hint = Déconnecté, effacé à sa fermeture
 prompts-external-link-private = Dans un onglet privé
 prompts-external-link-private-hint = Déconnecté, rien n’est gardé
-prompts-external-link-tor = Dans un onglet privé avec Tor
-prompts-external-link-tor-hint = Et par Tor
 prompts-external-link-always = Toujours ouvrir ainsi les liens des autres applications
 
 prompts-tab-group-new-title = Nouveau groupe d’onglets
@@ -169,12 +170,6 @@ prompts-clear-site-text = Cela vous déconnectera de { $site } et supprimera ce 
 prompts-clear-site-button = Effacer
 
 prompts-new-tab-title = Nouvel onglet
-
-prompts-tor-starting = Démarrage de Tor
-prompts-tor-missing = Tor ne fait pas partie de cette version de { -brand-name }
-prompts-tor-stopped = Tor s’est arrêté ({ $code })
-prompts-tor-proxy-script = Les onglets Tor ne peuvent pas se connecter tant qu’un script de configuration de proxy est utilisé (dans les paramètres de proxy de Windows, ou trouvé automatiquement) : il verrait leurs adresses et les résoudrait en dehors de Tor.
-prompts-tor-not-confined = Tor n’a pas pu être lancé avec moins d’accès que le navigateur, et il ne s’exécute jamais sans cela.
 
 prompts-picker-title = Bloquer un élément
 prompts-picker-broader = Plus large

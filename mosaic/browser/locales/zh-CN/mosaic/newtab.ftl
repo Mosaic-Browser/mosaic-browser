@@ -14,27 +14,6 @@ newtab-private-title = 隐私标签页
 newtab-private-history = 您在此访问的页面不会保存在历史记录中，您在表单中输入的内容也不会被记住。
 newtab-private-apart = 登录状态、Cookie 和网站保存的数据与您的其他标签页分开存放，并会在最后一个使用它们的标签页关闭后清除。
 newtab-private-seen = 您的网络服务提供商、雇主或学校，以及您访问的网站，仍然可以看到您的活动。您下载的文件和添加的书签会被保留。
-newtab-private-use-tor = 在此标签页中使用 Tor
-
-newtab-tor-title = Tor 隐私标签页
-newtab-tor-address = 您访问的网站看到的是 Tor 网络的地址，而不是您的地址；您的网络服务提供商能看到您在使用 Tor，但看不到您访问了哪些网站。
-newtab-tor-private = 与其他隐私标签页一样，历史记录中不会保留任何内容，登录状态与您的其他标签页分开，并在此标签页关闭后清除。
-newtab-tor-wait = 页面会等到 Tor 连接成功后再载入，在此地址栏也不会向搜索引擎请求建议。
-newtab-tor-not-tor-browser = 这不是 Tor 浏览器：网站仍然能将此浏览器与其他浏览器区分开来。如需最强的匿名性，请使用 Tor 浏览器。
-
-newtab-tor-ready = 已通过 Tor 连接
-newtab-tor-failed = Tor 无法连接
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = 请检查您是否已连接到网络，然后重试。某些网络会屏蔽 Tor。
-newtab-tor-off = Tor 未运行
-newtab-tor-connecting = 正在连接 Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = 正在连接 Tor 网络…
-newtab-tor-phase-directory = 正在获取 Tor 中继列表…
-newtab-tor-phase-circuit = 正在建立经由 Tor 的线路…
-newtab-tor-retry = 重试
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = 详细信息
 
 newtab-shortcut-edit = 编辑 { $name }
 newtab-shortcut-remove = 移除 { $name }
@@ -58,7 +37,6 @@ newtab-split-count = { $count } 个页面
 newtab-split-count-kinds = { $count } 个页面 · { $kinds }
 newtab-split-sandboxed = { $count } 个沙盒
 newtab-split-private = { $count } 个隐私
-newtab-split-tor = { $count } 个使用 Tor
 newtab-split-label = { $name }，{ $summary }
 newtab-split-label-sandboxed = { $name }，{ $summary }，沙盒页面以未登录状态打开
 newtab-split-sandboxed-tip = 沙盒页面会在新的沙盒中以未登录状态打开
@@ -71,7 +49,6 @@ newtab-split-pinned = 栏已固定
 newtab-split-add-page = 添加页面
 newtab-split-remove-page = 移除页面
 newtab-split-page-sandboxed = { $sandbox }：以未登录状态打开
-newtab-split-page-sandboxed-tor = { $sandbox }：以未登录状态打开，经由 Tor
 newtab-dialog-delete = 删除
 
 newtab-split-name-two = { $first } + { $second }

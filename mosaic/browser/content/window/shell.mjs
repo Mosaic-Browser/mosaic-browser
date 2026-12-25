@@ -107,9 +107,9 @@ export class Shell {
     this.withMica = false; // (its acrylic, and what Windows draws for it, held back meanwhile)
     this.backdrop = null;
     this.arrival = null; // (what a window opened for a drag out of another takes: startShell)
-    /** @type {"private"|"tor"|"sandbox"|null} */
+    /** @type {"private"|"sandbox"|null} */
     this.kind = null; // "private" or "sandbox": what its new tabs are in (becomeKind, newTabSandbox)
-    this.windowSandbox = 0; // a private (or Tor) window's sandbox, its new tabs' (newTabSandbox)
+    this.windowSandbox = 0; // a private window's sandbox, its new tabs' (newTabSandbox)
     this.selecting = false; // (we're choosing Firefox's selected tab: not news to us)
     this.closing = false;
     this.stateTimer = null;

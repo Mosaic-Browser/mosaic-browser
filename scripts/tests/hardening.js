@@ -1,186 +1,16 @@
 /**
  * @file
  * The checks of the browser's own code kept safe: privileged code, messages
- * between processes checked, helper programs confined. Run by scripts/test.js
- * (its header has how), in the order scripts/tests/index.js lists the files;
- * each is [title, body] or [title, body, { content }].
+ * between processes checked. Run by scripts/test.js (its header has how), in
+ * the order scripts/tests/index.js lists the files; each is [title, body] or
+ * [title, body, { content }].
  */
 const { SIGN_IN, SIGNER_PUBLIC } = require('./support/common');
 
 module.exports = [
   [
-    'Tor: what a confined program can reach, tried with cmd.exe started as one (Confine.sys.mjs): not the profile’s files, read or written, nor another program’s folder; its own folder, written; nothing more started',
-    `const { Confine } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Confine.sys.mjs');
-     const { Subprocess } = ChromeUtils.importESModule('resource://gre/modules/Subprocess.sys.mjs');
-     const profile = Services.dirsvc.get('ProfD', Ci.nsIFile);
-     const own = profile.clone();
-     own.append('pb-confine-probe');
-     const other = profile.clone();
-     other.append('pb-confine-other');
-     const system = Services.dirsvc.get('SysD', Ci.nsIFile);
-     const cmd = system.clone();
-     cmd.append('cmd.exe');
-     const secret = PathUtils.join(profile.path, 'pb-confine-secret.txt');
-     await IOUtils.writeUTF8(secret, 'secret');
-     const run = async (line) => {
-       const confined = await Confine.prepare('probe', { folder: own, programFolder: system });
-       try {
-         const proc = await Subprocess.call({ command: cmd.path, arguments: ['/C', line], stderr: 'stdout', token: confined.token });
-         let out = '';
-         for (let text; (text = await proc.stdout.readString()); ) out += text;
-         const { exitCode } = await proc.wait();
-         return { out, exitCode };
-       } finally {
-         confined.close();
-       }
-     };
-     try {
-     Confine.own(other, Confine.sidFor('another'));
-     const read = await run('type "' + secret + '"');
-     expect(!read.out.includes('secret'), 'it read the profile’s file: ' + read.out);
-     expect(!Confine.reaches(profile.path, Confine.sidFor('probe')), 'the profile’s permissions let it in');
-     const wrote = await run('echo x>"' + PathUtils.join(profile.path, 'pb-confine-written.txt') + '"');
-     expect(!(await IOUtils.exists(PathUtils.join(profile.path, 'pb-confine-written.txt'))), 'it wrote in the profile: ' + wrote.out);
-     await run('echo x>"' + PathUtils.join(other.path, 'w.txt') + '"');
-     expect(!(await IOUtils.exists(PathUtils.join(other.path, 'w.txt'))), 'it wrote in another program’s folder');
-     await run('echo x>"' + PathUtils.join(own.path, 'w.txt') + '"');
-     expect(await IOUtils.exists(PathUtils.join(own.path, 'w.txt')), 'it couldn’t write its own folder');
-     const started = await run('cmd /C echo started');
-     expect(!started.out.includes('started'), 'it started another program: ' + started.out);
-     } finally {
-     await IOUtils.remove(secret).catch(() => {});
-     await IOUtils.remove(PathUtils.join(profile.path, 'pb-confine-written.txt')).catch(() => {});
-     await IOUtils.remove(own.path, { recursive: true }).catch(() => {});
-     await IOUtils.remove(other.path, { recursive: true }).catch(() => {});
-     }`,
-  ],
-  [
-    'a profile kept where any program may read (a folder of another drive, not the user’s own) is made to deny a confined program: tried with cmd.exe started as one, at low integrity and at the browser’s, it reads and writes nothing there after, the browser as before; a folder in it of the program’s own, or granted it, is still written; a folder that can’t be made to deny it is said not kept',
-    `const { Confine } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Confine.sys.mjs');
-     const { Subprocess } = ChromeUtils.importESModule('resource://gre/modules/Subprocess.sys.mjs');
-     const profile = Services.dirsvc.get('ProfD', Ci.nsIFile);
-     const system = Services.dirsvc.get('SysD', Ci.nsIFile);
-     const cmd = system.clone();
-     cmd.append('cmd.exe');
-     const sid = Confine.sidFor('probe-elsewhere');
-     // (A stand-in for such a profile: a folder with permissions all its own, and Users let read it.)
-     const open = profile.clone();
-     open.append('pb-confine-elsewhere');
-     const own = open.clone();
-     own.append('own');
-     const granted = PathUtils.join(open.path, 'granted');
-     const secret = PathUtils.join(open.path, 'secret.txt');
-     const written = PathUtils.join(open.path, 'written.txt');
-     const run = async (line, low) => {
-       const confined = Confine.token(sid, { low });
-       try {
-         const proc = await Subprocess.call({ command: cmd.path, arguments: ['/C', line], stderr: 'stdout', token: confined.token });
-         let out = '';
-         for (let text; (text = await proc.stdout.readString()); ) out += text;
-         await proc.wait();
-         return out;
-       } finally {
-         confined.close();
-       }
-     };
-     try {
-       Confine.own(open, Confine.sidFor('another'), { low: false });
-       expect(Confine.readable(open), 'the stand-in not made readable by Users');
-       await IOUtils.writeUTF8(secret, 'secret');
-       expect(Confine.reaches(open.path, sid), 'a folder Users may read isn’t seen as one it reaches');
-       for (const low of [true, false]) {
-         const before = await run('type "' + secret + '"', low);
-         expect(before.includes('secret'), 'the stand-in isn’t read by a confined program (low: ' + low + '), so this check proves nothing: ' + before);
-       }
-       expect(await Confine.keepOut(open.path, sid), 'not kept from it');
-       expect(!Confine.reaches(open.path, sid), 'kept from it, and still seen as one it reaches');
-       for (const low of [true, false]) {
-         const after = await run('type "' + secret + '"', low);
-         expect(!after.includes('secret'), 'it still read the file (low: ' + low + '): ' + after);
-         await run('echo x>"' + written + '"', low);
-         expect(!(await IOUtils.exists(written)), 'it wrote there (low: ' + low + ')');
-       }
-       expect((await IOUtils.readUTF8(secret)) === 'secret', 'the browser no longer reads it');
-       expect(await Confine.keepOut(open.path, sid), 'kept already, and said not kept');
-       // (Its own folder in it, and one granted it after: theirs to write still.)
-       Confine.own(own, sid);
-       await run('echo x>"' + PathUtils.join(own.path, 'w.txt') + '"', true);
-       expect(await IOUtils.exists(PathUtils.join(own.path, 'w.txt')), 'it couldn’t write its own folder there');
-       expect(await Confine.allow(granted, sid), 'a folder there not granted it');
-       await run('echo x>"' + PathUtils.join(granted, 'w.txt') + '"', false);
-       expect(await IOUtils.exists(PathUtils.join(granted, 'w.txt')), 'it couldn’t write a folder granted it there');
-       expect(!(await Confine.keepOut(PathUtils.join(open.path, 'not-there'), sid)), 'a folder that isn’t there, said kept from it');
-       expect(!Confine.reaches(profile.path, sid), 'the profile’s permissions let it in');
-     } finally {
-       await IOUtils.remove(open.path, { recursive: true }).catch(() => {});
-     }`,
-  ],
-  [
-    'audit 2026-11-11, helpers and updates (S080, S079, S023): the torrent service is granted only folders the user chose (kept by the browser, not read from its own files), refuses one it can’t be granted, and neither it nor Tor starts unconfined; a release without a signed checksum for its installer isn’t offered, nor pointed to',
-    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const { Confine } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Confine.sys.mjs');
-     const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
-     const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
-     const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
-     const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
-     const { L10n } = ChromeUtils.importESModule('chrome://mosaic/content/modules/L10n.sys.mjs');
-     const torrents = Torrents.instance ?? Torrents;
-     const store = Store.instance;
-     const FOLDERS = 'torrentsFolders';
-     const foldersWas = store.getSetting(FOLDERS, null);
-     const allowWas = Confine.allow;
-     const prepareWas = Confine.prepare;
-     const resumeDir = PathUtils.join(torrents.files().config.path, 'resume');
-     const planted = PathUtils.join(resumeDir, 'zz-audit-check.resume');
-     const elsewhere = PathUtils.join(PathUtils.tempDir, 'audit-planted');
-     const encode = (text) => new TextEncoder().encode(text);
-     let step = 'folders';
-     try {
-       // S079: a folder named in the service's own files isn't granted, once the list's kept.
-       await IOUtils.makeDirectory(resumeDir, { ignoreExisting: true });
-       await IOUtils.write(planted, encode('d11:destination' + encode(elsewhere).length + ':' + elsewhere + 'e'));
-       store.setSetting(FOLDERS, []);
-       const kept = [...(await torrents.foldersInUse())];
-       expect(!kept.includes(elsewhere), 'a folder from its own files granted: ' + kept.join(', '));
-       // (Before there was a list: those of its torrents then, once.)
-       store.setSetting(FOLDERS, null);
-       const before = [...(await torrents.foldersInUse())];
-       expect(before.includes(elsewhere) && Array.isArray(store.getSetting(FOLDERS, null)), 'the folders from before not taken in once: ' + before.join(', '));
-       // A folder the user chose: kept; one that can't be granted: refused, saying so.
-       step = 'reach';
-       store.setSetting(FOLDERS, []);
-       Confine.allow = async () => true;
-       await torrents.reach('C:\\\\audit-chosen');
-       expect(store.getSetting(FOLDERS, []).includes('C:\\\\audit-chosen'), 'a folder chosen not kept');
-       Confine.allow = async () => false;
-       const refused = await torrents.reach('C:\\\\audit-refused').then(() => 'reached', (e) => e.message);
-       expect(refused === L10n.t('downloads-torrent-folder-refused', { folder: 'audit-refused' }), 'not refused: ' + refused);
-       expect(!store.getSetting(FOLDERS, []).includes('C:\\\\audit-refused'), 'a refused folder kept');
-       // S080: confinement that can't be made: not started, saying why.
-       step = 'confine';
-       Confine.prepare = () => { throw new Error('audit: no token'); };
-       if (!torrents.process) {
-         const portWas = torrents.port;
-         const problemWas = torrents.problem;
-         const why = await torrents.startNow().then(() => 'started', (e) => e.message);
-         expect(why !== 'started' && !torrents.process && torrents.problem === L10n.t('downloads-torrent-not-confined'), 'the torrent service: ' + why);
-         torrents.port = portWas;
-         torrents.problem = problemWas;
-       }
-       if (!Tor.process) {
-         const stateWas = Tor.state;
-         await Tor.start();
-         expect(!Tor.process && Tor.state.status === 'failed' && Tor.state.problem === L10n.t('prompts-tor-not-confined'), 'Tor: ' + JSON.stringify(Tor.state));
-         Tor.state = stateWas;
-       }
-     } catch (error) {
-       throw new Error(step + ': ' + error.message);
-     } finally {
-       Confine.allow = allowWas;
-       Confine.prepare = prepareWas;
-       store.setSetting(FOLDERS, foldersWas);
-       await IOUtils.remove(planted, { ignoreAbsent: true });
-     }
+    'audit 2026-11-11, updates (S023): a release without a signed checksum for its installer isn’t offered, nor pointed to',
+    `const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
      // S023: a release without a signed checksum for its installer, as one not signed.
      const latestWas = Updates.latest;
      const stateWas = Updates.state;
@@ -286,46 +116,19 @@ module.exports = [
      }`,
   ],
   [
-    'audit 2026-11-11, unconfirmed lows, helpers (S081, S089, S247, S086, S090): a confined helper’s job lets nothing break away; it gets Windows’ own environment, not the browser’s; a magnet’s trackers, web seeds and peers on this computer or its network dropped; a file named to hide that it runs code still taken for one; a torrent’s name shown without marks that turn it around',
-    `const { Confine } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Confine.sys.mjs');
-     const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
-     const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
-     const { runsCode } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
-     // S081
-     const worker = await (await fetch('resource://gre/modules/subprocess/subprocess_win.worker.js')).text();
-     expect(/LimitFlags =\\s*0x00000008/.test(worker), 'a confined helper’s job still lets one break away');
-     // S089
-     const folder = PathUtils.join(PathUtils.tempDir, 'helper-own');
-     const env = Confine.environment(folder);
-     expect(env.SystemRoot && env.TEMP === folder && env.TMP === folder, 'not Windows’ own, or its temporary files not its own: ' + JSON.stringify(env));
-     expect(!('USERPROFILE' in env) && !('APPDATA' in env) && !('LOCALAPPDATA' in env) && !('HOMEPATH' in env) && Object.keys(env).length <= 8, 'the browser’s environment given it: ' + Object.keys(env).join(' '));
-     // S247
-     const magnet = await Torrents.instance.publicOnly('magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=a%20b&tr=http%3A%2F%2F192.168.1.1%2Fannounce&tr=udp://127.0.0.1:6969&ws=http://localhost/seed&x.pe=10.0.0.1:6881&tr.1=http://[::1]/a&tr=http://printer/a&tr=http://93.184.215.14/announce');
-     expect(magnet === 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=a%20b&tr=http://93.184.215.14/announce', 'what’s left of it: ' + magnet);
-     // S086
-     for (const name of ['C:\\\\d\\\\a.exe.', 'C:\\\\d\\\\a.exe ', 'C:\\\\d\\\\a.exe:hidden', 'C:\\\\d\\\\a.EXE. . ']) expect(runsCode(name), 'not taken for one that runs code: ' + JSON.stringify(name));
-     expect(!runsCode('C:\\\\d\\\\a.pdf.'), 'a pdf taken for one that runs code');
-     // S090
-     const was = Mosaic.store.getSetting('torrentsFinished', []);
-     try {
-       Mosaic.store.setSetting('torrentsFinished', [{ hash: 'f'.repeat(40), name: 'pb-\u202Efdp.exe', path: PathUtils.join(PathUtils.tempDir, 'pb-x'), single: true, size: 1, uploaded: 0, magnet: '', addedAt: 1, doneAt: 2, files: [{ name: 'pb-\u202Efdp.exe', size: 1 }] }, ...was]);
-       const item = Torrents.instance.items().find((x) => x.id === 't:' + 'f'.repeat(40));
-       expect(item && item.name === 'pb-fdp.exe', 'its name: ' + JSON.stringify(item?.name));
-       const details = await Torrents.instance.details('t:' + 'f'.repeat(40));
-       expect(details.name === 'pb-fdp.exe' && details.files[0].name === 'pb-fdp.exe', 'its details’ names: ' + JSON.stringify([details.name, details.files[0].name]));
-     } finally {
-       Mosaic.store.setSetting('torrentsFinished', was);
-     }`,
+    'audit 2026-11-11, unconfirmed lows (S086): a file downloaded, named to hide that it runs code, is still held back as one that does; one that doesn’t isn’t',
+    `const { DownloadIntegration } = ChromeUtils.importESModule('resource://gre/modules/DownloadIntegration.sys.mjs');
+     const held = async (path) => (await DownloadIntegration.shouldBlockForReputationCheck({ target: { path, partFilePath: path + '.part' }, source: { url: 'https://example.com/a' }, pbAskedAt: Promise.resolve(Date.now()) })).shouldBlock;
+     for (const name of ['C:\\\\d\\\\a.exe.', 'C:\\\\d\\\\a.exe ', 'C:\\\\d\\\\a.exe:hidden', 'C:\\\\d\\\\a.EXE. . ']) expect(await held(name), 'not taken for one that runs code: ' + JSON.stringify(name));
+     expect(!(await held('C:\\\\d\\\\a.pdf.')), 'a pdf taken for one that runs code');`,
   ],
   [
-    'security audit 2026-12-04, findings 5 and 6: an icon’s address that’s out on the internet when checked and this computer when connected to isn’t asked (a plain request to the same name is; the site’s own still is); Tor’s port is the one its own process says it opened, no other’s word taken, and none is picked ahead for it; the torrents’ service’s password goes in its settings file salted and hashed, not as it is, and a port counts as the service’s only if its process alone listens on it',
+    'security audit 2026-12-04, finding 5: an icon’s address that’s out on the internet when checked and this computer when connected to isn’t asked (a plain request to the same name is; the site’s own still is)',
     `const { fetchBytes, mayFetch } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
      const { NetUtil } = ChromeUtils.importESModule('resource://gre/modules/NetUtil.sys.mjs');
-     const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
-     const { Torrents } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Torrents.sys.mjs');
      const port = Number(new URL('${SIGN_IN}').port);
      const asked = async () => Number(await (await fetch('${SIGN_IN}/pb-list-inside-asked', { cache: 'no-store' })).text());
-     // 5. A name answered as out on the internet when it's checked, and as
+     // A name answered as out on the internet when it's checked, and as
      // this computer once its request opens (Firefox's own stand-in for the
      // system's look-up, changed in between; plain http, not upgraded here).
      const names = Cc['@mozilla.org/network/native-dns-override;1'].getService(Ci.nsINativeDNSResolverOverride);
@@ -383,62 +186,7 @@ module.exports = [
          else if (typeof value === 'number') Services.prefs.setIntPref(name, value);
          else Services.prefs.setBoolPref(name, value);
        }
-     }
-     // 6. Tor's port: what its own process says it opened, once. (Tor may be
-     // running still, from a check before: what it has is put back, with
-     // nothing awaited in between.)
-     expect(Tor.freePort === undefined, 'a port is still picked ahead for Tor');
-     const torWas = { process: Tor.process, port: Tor.port };
-     const mine = {};
-     try {
-       Tor.process = mine;
-       Tor.port = 0;
-       const line = 'Dec 04 20:01:10.959 [notice] Opened Socks listener connection (ready) on 127.0.0.1:';
-       Tor.heard(line + '50001', {});
-       Tor.heard(line + '50002');
-       expect(Tor.port === 0, 'a port taken on another’s word: ' + Tor.port);
-       Tor.heard(line + '50003', mine);
-       expect(Tor.port === 50003, 'its own port not taken: ' + Tor.port);
-       Tor.heard(line + '50004', mine);
-       expect(Tor.port === 50003, 'its port changed afterwards: ' + Tor.port);
-     } finally {
-       Tor.process = torWas.process;
-       Tor.port = torWas.port;
-     }
-     // 6. The torrents' service's password: in its settings file as the
-     // service keeps one itself ("{", the SHA-1 of the password and a salt,
-     // the salt), the rest of the file left.
-     const torrents = Torrents.instance;
-     const folder = PathUtils.join(PathUtils.tempDir, 'pb-torrents-sign-in');
-     await IOUtils.remove(folder, { recursive: true, ignoreAbsent: true });
-     await IOUtils.makeDirectory(folder);
-     try {
-       const file = PathUtils.join(folder, 'settings.json');
-       await IOUtils.writeUTF8(file, JSON.stringify({ 'rpc-password': 'old', rpc_password: 'older', 'rpc-username': 'old', 'peer-port': 51413 }));
-       await torrents.keepSignIn({ path: folder }, 'pb-user', 'pb-password');
-       const text = await IOUtils.readUTF8(file);
-       const kept = JSON.parse(text);
-       const salted = String(kept['rpc-password']);
-       expect(kept['rpc-authentication-required'] === true && kept['rpc-username'] === 'pb-user' && kept['peer-port'] === 51413 && !('rpc_password' in kept), 'its settings: ' + Object.keys(kept).join());
-       expect(!text.includes('pb-password') && salted.startsWith('{') && salted.length === 49, 'its password not hashed: ' + salted.length);
-       const salt = salted.slice(41);
-       const digest = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode('pb-password' + salt)));
-       expect(salted === '{' + Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('') + salt, 'not hashed as the service hashes one');
-     } finally {
-       await IOUtils.remove(folder, { recursive: true, ignoreAbsent: true });
-     }
-     // 6. Whose a port is: the browser's own socket here; the test's server's, another's.
-     const socket = Cc['@mozilla.org/network/server-socket;1'].createInstance(Ci.nsIServerSocket);
-     socket.init(-1, true, -1);
-     const taken = socket.port;
-     try {
-       expect(torrents.listenerOn(taken, Services.appinfo.processID) === 'ours', 'the browser’s own port: ' + torrents.listenerOn(taken, Services.appinfo.processID));
-       expect(torrents.listenerOn(taken, Services.appinfo.processID + 4) === 'another', 'a port another process listens on taken for the service’s');
-       expect(torrents.listenerOn(port, Services.appinfo.processID) === 'another', 'the test server’s port taken for the browser’s');
-     } finally {
-       socket.close();
-     }
-     await until(() => torrents.listenerOn(taken, Services.appinfo.processID) === 'none', 5000).catch(() => expect(false, 'a port nothing listens on: ' + torrents.listenerOn(taken, Services.appinfo.processID)));`,
+     }`,
   ],
   [
     'audit 2026-11-11, unconfirmed lows, UI (S001, S065, S092, S100, S102): a saved session’s addresses only web ones, whatever the file says; an engine’s suggestion searched for, not gone to; the error page’s Retry and a page menu’s links loaded as a page would, not as typed; a link’s address shown at the bottom of the pages',

@@ -123,9 +123,9 @@ export const part = {
         ? t("menus-suggest-search", { engine: Mosaic.engines.current().name })
         : t("menus-suggest-go");
     const start = text.trim().toLowerCase();
-    // (Not in a private or Tor tab: what's typed would go to the engine as
-    // it's typed, and from here, not through Tor; as Firefox asks for none
-    // in a private window; nor in one of Firefox's own private windows.)
+    // (Not in a private tab: what's typed would go to the engine as it's
+    // typed; as Firefox asks for none in a private window; nor in one of
+    // Firefox's own private windows.)
     const ask =
       typed.kind === "search" &&
       this.store.getSetting("searchSuggestions", true) &&

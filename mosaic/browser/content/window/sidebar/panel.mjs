@@ -336,7 +336,6 @@ export const part = {
             ? {
                 color: shell.markOf(tab).color,
                 private: Boolean(shell.markOf(tab).private),
-                tor: Boolean(shell.markOf(tab).tor),
               }
             : null,
         };
@@ -373,8 +372,8 @@ export const part = {
   /**
    * A page from a panel (a bookmark, history), opened: here, in the tab in
    * front ('current'), or in a new one ('tab', shown; 'background'); one in
-   * a new sandbox ('sandbox'), a private one ('private'), one with Tor
-   * ('tor'); or in a new pane beside the tab in front ('split', at `side`).
+   * a new sandbox ('sandbox'), a private one ('private'); or in a new pane
+   * beside the tab in front ('split', at `side`).
    *
    * @param {string} url http, https, file or ftp; anything else isn't opened
    * @param {string} where
@@ -383,7 +382,6 @@ export const part = {
   openFromSidebar(url, where, side = "right") {
     if (!/^(https?|file|ftp):/i.test(url)) return;
     if (where === "sandbox" || where === "private") return void this.openPrivately(url, { kept: where === "sandbox" });
-    if (where === "tor") return void (/^https?:/i.test(url) && this.openPrivately(url, { tor: true }));
     const front = this.focusedTab();
     if (where === "split" && front && !this.popup) return this.splitWith(front, url, side);
     if (where === "current" && front) {

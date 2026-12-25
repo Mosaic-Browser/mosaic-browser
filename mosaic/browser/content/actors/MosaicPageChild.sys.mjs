@@ -5,8 +5,9 @@
  * from outside: what it can measure of the computer varied per site
  * (FARBLE), its tab's volume, and freezing it while its tab hibernates;
  * and its sign-in fields: the vault unlocked for one gone to, its sign-ins
- * listed under it; and a two-factor code field gone to: a saved code
- * offered under it, and filled.
+ * listed under it; a two-factor code field gone to: a saved code offered
+ * under it, and filled; and a magnet link clicked, which Firefox says nothing
+ * of where no app opens them.
  * (The parent end: MosaicPageParent.sys.mjs.)
  *
  * A tab's volume is put into each of its frames (Gecko has no volume of
@@ -246,30 +247,11 @@ const FARBLING_KEY = "mosaic:farbling";
 const LINK_TOLD = 400; // ms between words about a link dragged over the page, while it's the same (dragOver)
 // (Settings' fingerprinting protection: off, nothing's varied.)
 const FINGERPRINTING_ON = "privacy.fingerprintingProtection";
-// (Where Tor.sys.mjs shares which sandboxes are Tor's: { contexts }.)
-const TOR_KEY = "mosaic:tor";
-
-// In a Tor tab's frames, WebRTC gone (it can reach out round Tor, and say
-// where the computer is), in the frame's own world, as FARBLE is put in.
-// Speech recognition too, were it on (firefox-branding.js has it off): its
-// models are fetched by the browser, round Tor. And protected content (DRM):
-// its plugin keeps the site's name on disk, wherever it was used from.
-const NO_WEBRTC = `(() => {
-  try {
-    delete Navigator.prototype.requestMediaKeySystemAccess;
-  } catch {}
-  for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "mozRTCPeerConnection", "RTCDataChannel", "RTCRtpSender", "RTCRtpReceiver", "RTCRtpTransceiver", "RTCIceCandidate", "RTCSessionDescription", "SpeechRecognition", "webkitSpeechRecognition", "SpeechRecognitionEvent", "SpeechRecognitionErrorEvent", "SpeechRecognitionAlternative", "SpeechRecognitionResult", "SpeechRecognitionResultList", "SpeechGrammar", "SpeechGrammarList", "webkitSpeechGrammar", "webkitSpeechGrammarList"]) {
-    try {
-      delete window[name];
-    } catch {}
-  }
-})()`;
-
-// (Where Sandboxes.sys.mjs shares which sandboxes are private tabs', Tor's
-// among them: { contexts }.)
+// (Where Sandboxes.sys.mjs shares which sandboxes are private tabs':
+// { contexts }.)
 const PRIVATE_KEY = "mosaic:private";
 
-// In a private or Tor tab's frames, no service workers: Firefox keeps their
+// In a private tab's frames, no service workers: Firefox keeps their
 // registrations, and what they cache, on disk for a container (as it
 // doesn't for a private window) until the sandbox ends.
 const NO_SERVICE_WORKERS = `(() => {
@@ -502,10 +484,10 @@ function isSignInField(input) {
 export class MosaicPageChild extends JSWindowActorChild {
   /**
    * The frame's events. A field gone to or clicked: a sign-in's or a code's,
-   * told to the browser. A click: a magnet link's, taken. Its window made
-   * (DOMWindowCreated): a Tor or private tab's removals and the variation put
-   * in, and its tab's state asked for (again each time the page comes back from
-   * the back-forward cache).
+   * told to the browser. A click: a magnet link's, told too. Its window made
+   * (DOMWindowCreated): a private tab's removals and the variation put in, and
+   * its tab's state asked for (again each time the page comes back from the
+   * back-forward cache).
    *
    * @param {Event} event
    */
@@ -515,12 +497,13 @@ export class MosaicPageChild extends JSWindowActorChild {
       this.codeFieldUsed(event);
       return this.signInFocused(event);
     }
-    if (event.type === "click") this.signInFocused(event);
-    if (event.type === "click") this.codeFieldUsed(event);
-    if (event.type === "click" || event.type === "auxclick")
-      return this.magnetClicked(/** @type {MouseEvent} */ (event));
+    if (event.type === "click" || event.type === "auxclick") {
+      this.magnetClicked(/** @type {MouseEvent} */ (event));
+      if (event.type === "auxclick") return undefined;
+      this.signInFocused(event);
+      return this.codeFieldUsed(event);
+    }
     if (event.type !== "DOMWindowCreated") return;
-    this.torProof();
     this.privateProof();
     this.farble();
     // (A page back from the back-forward cache asks again: the tab's volume
@@ -642,6 +625,34 @@ export class MosaicPageChild extends JSWindowActorChild {
   }
 
   /**
+   * A magnet link clicked (or middle-clicked) by the user, told to the
+   * browser: only told, Firefox follows it as it would. (One the page itself
+   * took the click for is left to it. Heard as the click's system-group
+   * capture begins: the page's own listeners have had it.)
+   *
+   * @param {MouseEvent} event a click or an auxclick
+   */
+  magnetClicked(event) {
+    try {
+      if (!event.isTrusted || event.defaultPrevented || (event.button !== 0 && event.button !== 1)) return;
+      // (From where it was clicked, in a shadow root too: the link's found
+      // across them.)
+      let link = null;
+      for (
+        let node = /** @type {*} */ (event.composedTarget ?? event.target);
+        node && !link;
+        node = node.parentNode ?? node.host
+      ) {
+        if (node.nodeType === 1 && node.matches("a[href], area[href]")) link = node;
+      }
+      const href = String(link?.href?.baseVal ?? link?.href ?? "").trim();
+      if (/^magnet:/i.test(href)) this.sendAsyncMessage("MosaicPage:MagnetLink");
+    } catch (error) {
+      console.error("Mosaic Browser: a magnet link", error);
+    }
+  }
+
+  /**
    * A two-factor code field the user's gone to or clicked (not the page's
    * own focusing, nor the browser's: its codes' menu closing, or a code
    * filled in, which would offer them again), with a vault: the browser
@@ -701,37 +712,6 @@ export class MosaicPageChild extends JSWindowActorChild {
       input.focus();
       input.setUserInput(String(code));
     } catch {}
-  }
-
-  /**
-   * A magnet link clicked (or middle-clicked) by the user: downloaded among
-   * the browser's own downloads (Torrents.sys.mjs), not handed to another
-   * app. (One the page itself took the click for is left to it. Heard as the
-   * click's system-group capture begins: the page's own listeners have had
-   * it, and the link hasn't been followed yet, which it is on the way back.)
-   *
-   * @param {MouseEvent} event a click or an auxclick
-   */
-  magnetClicked(event) {
-    try {
-      if (!event.isTrusted || event.defaultPrevented || (event.button !== 0 && event.button !== 1)) return;
-      // (From where it was clicked, in a shadow root too: the link's found
-      // across them.)
-      let link = null;
-      for (
-        let node = /** @type {*} */ (event.composedTarget ?? event.target);
-        node && !link;
-        node = node.parentNode ?? node.host
-      ) {
-        if (node.nodeType === 1 && node.matches("a[href], area[href]")) link = node;
-      }
-      const href = String(link?.href?.baseVal ?? link?.href ?? "").trim();
-      if (!/^magnet:\?/i.test(href)) return;
-      event.preventDefault();
-      this.sendAsyncMessage("MosaicPage:Magnet", { magnet: href });
-    } catch (error) {
-      console.error("Mosaic Browser: a magnet link", error);
-    }
   }
 
   /**
@@ -1036,28 +1016,6 @@ export class MosaicPageChild extends JSWindowActorChild {
   }
 
   /**
-   * A frame of a Tor tab's (a sandbox Tor.sys.mjs says is one): no names
-   * looked up ahead of its links (that's done here, not through Tor), and
-   * no WebRTC.
-   */
-  torProof() {
-    try {
-      const userContextId = this.browsingContext.originAttributes?.userContextId || 0;
-      if (!userContextId || !Services.cpmm.sharedData.get(TOR_KEY)?.contexts?.includes(userContextId)) return;
-      if (this.docShell) this.docShell.allowDNSPrefetch = false;
-      const win = this.contentWindow;
-      if (!win) return;
-      const sandbox = Cu.Sandbox(/** @type {*} */ (win), {
-        sandboxPrototype: win,
-        wantXrays: false,
-        sameZoneAs: win,
-        sandboxName: "Mosaic Browser Tor",
-      });
-      Cu.evalInSandbox(NO_WEBRTC, sandbox);
-    } catch {}
-  }
-
-  /**
    * The page's text and what's selected in it, for a custom panel the user
    * let read the page they're on (asked by the browser: MosaicPanelParent).
    *
@@ -1072,7 +1030,7 @@ export class MosaicPageChild extends JSWindowActorChild {
     };
   }
 
-  /** A frame of a private or Tor tab's: no service workers (NO_SERVICE_WORKERS). */
+  /** A frame of a private tab's: no service workers (NO_SERVICE_WORKERS). */
   privateProof() {
     try {
       const userContextId = this.browsingContext.originAttributes?.userContextId || 0;

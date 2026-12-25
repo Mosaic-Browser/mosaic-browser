@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Zamknij
 shell-window-private = Okno prywatne
 shell-window-private-tip = Okno prywatne: jego nowe karty dzielą jedną prywatną piaskownicę, czyszczoną po ich zamknięciu
-shell-window-tor = Okno prywatne z Torem
-shell-window-tor-tip = Okno prywatne z Torem: jego nowe karty dzielą jedną prywatną piaskownicę idącą przez Tora, czyszczoną po ich zamknięciu
 shell-window-sandbox = Okno z piaskownicami
 shell-window-sandbox-tip = Okno z piaskownicami: każda nowa karta dostaje własną piaskownicę
 shell-workspace-label = Obszar roboczy: { $name }, jeden z { $count }
@@ -117,7 +115,6 @@ shell-tab-close-tab = Zamknij kartę
 shell-tab-close-split = Zamknij widok podzielony i wszystkie jego karty
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] prywatna { $number }
        *[sandbox] piaskownica { $number }
     }
@@ -130,7 +127,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Prywatna { $number }
        *[sandbox] Piaskownica { $number }
     }
@@ -167,7 +163,6 @@ shell-address-not-secure = Niezabezpieczona
 shell-address-dangerous = Niebezpieczna
 shell-address-site-info = Wyświetl informacje o witrynie
 shell-address-site-secure = Połączenie jest zabezpieczone: wyświetl informacje o witrynie
-shell-address-site-onion = Witryna onion, przez sieć Tor: wyświetl informacje o witrynie
 shell-address-site-not-secure = Niezabezpieczona: wyświetl informacje o witrynie
 shell-address-site-dangerous = Niebezpieczna: wyświetl informacje o witrynie
 shell-address-popups =
@@ -179,7 +174,6 @@ shell-address-popups-tip = { $count ->
        *[other] Zablokowano { $count } wyskakującego okna
     }
 shell-address-sandbox-tip = { $sandbox }: osobne logowanie do witryn, nic nie zostaje po zamknięciu ostatniej karty
-shell-address-sandbox-tor-tip = { $sandbox }: przez sieć Tor, z osobnym logowaniem do witryn, nic nie zostaje po zamknięciu ostatniej karty
 shell-address-kept-tip = { $sandbox }: osobne logowanie do witryn, zachowane do czasu usunięcia tej piaskownicy
 shell-percent = { $value }%
 shell-address-zoom-tip = Powiększenie: { $zoom }%
@@ -381,12 +375,10 @@ shell-menu-to-sidebar = Przenieś do paska bocznego
 shell-menu-to-workspace = Przenieś do obszaru roboczego
 shell-menu-new-workspace = Nowy obszar roboczy…
 shell-menu-in-sandbox = { $kind ->
-        [tor] W karcie prywatnej z Torem { $number }
         [private] W karcie prywatnej { $number }
        *[sandbox] W piaskownicy { $number }
     }
 shell-menu-own-sign-ins = osobne logowanie
-shell-menu-tor-circuit = Nowy obwód Tor dla tej karty
 shell-menu-sandbox = Umieść tę kartę w piaskownicy
 shell-menu-sandbox-new = Nowa piaskownica
 shell-menu-private = Zmień na kartę prywatną
@@ -395,7 +387,6 @@ shell-menu-to-normal = Otwórz w zwykłej karcie
 shell-menu-signs-in = twoje logowania
 shell-menu-sandbox-beside = Otwórz obok kopię w piaskownicy
 shell-menu-private-beside = Otwórz obok kartę prywatną
-shell-menu-tor-beside = Otwórz obok kartę prywatną z Torem
 shell-menu-in-kept = W piaskownicy { $name }
 shell-menu-kept-sign-ins = logowania zostają
 shell-menu-kept-rename = Zmień nazwę tej piaskownicy…
@@ -426,12 +417,8 @@ shell-menu-close-all = Zamknij wszystkie karty
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Otwórz { $name }
-shell-menu-download-choose-files = Wybierz pliki
 shell-menu-download-cancel = Anuluj
-shell-menu-download-pause = Wstrzymaj
-shell-menu-download-resume = Wznów
 shell-menu-download-show = Pokaż w folderze
-shell-menu-download-stop-seeding = Zatrzymaj udostępnianie
 shell-menu-download-remove = Usuń z listy
 shell-menu-download-retry = Spróbuj ponownie
 shell-menu-download-discard = Usuń
@@ -455,9 +442,6 @@ shell-menu-extension-unpin-toolbar = Odepnij od paska narzędzi
 shell-menu-extension-pin-address = Przypnij na pasku adresu
 shell-menu-extension-unpin-address = Odepnij od paska adresu
 
-shell-menu-save-in = Zapisz w
-shell-menu-all-files = Wszystkie pliki
-shell-menu-files-chosen = { $chosen } z { $total }
 shell-menu-nothing-to-choose = Nie ma z czego wybierać.
 shell-menu-strength-very-weak = Bardzo słabe
 shell-menu-strength-weak = Słabe

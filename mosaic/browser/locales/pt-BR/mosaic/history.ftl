@@ -61,7 +61,7 @@ history-session-name =
 history-session-new-tab = Nova aba
 history-session-unnamed = Janela salva
 history-save-nothing-title = Nada para salvar aqui
-history-save-nothing-private = Abas privativas, e as com Tor, não são salvas em sessões.
+history-save-nothing-private = Abas privativas não são salvas em sessões.
 history-save-nothing-text = Não há páginas abertas nesta janela.
 # $count: how many saved sessions there can be.
 history-save-full = Você tem { $count } sessões salvas, o máximo que cabe. Exclua uma na página do Histórico para salvar esta janela.

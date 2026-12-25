@@ -44,7 +44,7 @@ module.exports = [
      expect(s.navState(s.focusedTab()).url === 'https://example.com/', 'address bar: ' + s.navState(s.focusedTab()).url);`,
   ],
   [
-    "the page's own parts, in its process: a tab's volume on its sound and its frames' (each reading back what it set), and on a player that starts later by itself; a hibernating tab's page and frames (another site's, a sandboxed one) stopped, and going again once woken; what a page can measure varied per site, the same in its frames; no WebRTC in a Tor tab's page and frames, nor in a new frame one makes",
+    "the page's own parts, in its process: a tab's volume on its sound and its frames' (each reading back what it set), and on a player that starts later by itself; a hibernating tab's page and frames (another site's, a sandboxed one) stopped, and going again once woken; what a page can measure varied per site, the same in its frames; no service workers in a private tab's page and frames",
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const wg = s.focusedTab().gtab.linkedBrowser.browsingContext.currentWindowGlobal;
      wg.getActor('MosaicPage');
@@ -71,15 +71,13 @@ module.exports = [
        return roles.map((role) => found[role]?.count ?? 0);
      };
      const front = s.activeGroup();
-     const tor = Mosaic.tor;
      const opened = [];
      try {
        const tab = s.newTopTab();
        opened.push(tab);
        s.load(tab, site + '/parts?key=plain');
        const first = await ready('plain');
-       expect(roles.every((role) => first[role].info.rtc === 'function'), 'no WebRTC in a plain tab (the Tor tab’s below proves nothing): ' + roles.map((role) => first[role].info.rtc));
-       // (Speech recognition: off, its models fetched from Mozilla round a Tor tab's Tor.)
+       // (Speech recognition: off, its models fetched from Mozilla.)
        expect(roles.every((role) => first[role].info.speech === 'undefined/undefined'), 'speech recognition offered to a page: ' + roles.map((role) => first[role].info.speech));
        expect(first.page.info.sw === 'object', 'no service workers in a plain tab (the private tab’s below proves nothing): ' + first.page.info.sw);
        expect(!Services.prefs.getBoolPref('media.webspeech.recognition.enable', true) && Services.prefs.getStringPref('browser.ai.control.speechRecognition', '') === 'blocked', 'speech recognition’s prefs');
@@ -113,26 +111,14 @@ module.exports = [
        expect(still.every((n, i) => n === frozen[i]), 'still going while hibernating (the page, another site’s frame, a sandboxed one): ' + frozen + ' then ' + still);
        s.wakeTab(tab);
        await until(async () => (await counts()).every((n, i) => n > still[i]), 8000).catch(async () => expect(false, 'not going again once woken: ' + still + ' then ' + (await counts())));
-       // A Tor tab's (its sandbox one Tor.sys.mjs tells pages' processes is
-       // Tor's; Tor itself not started for it): no WebRTC in the page, its
-       // frames, or a frame made fresh by each. (The sandboxed frame's is
-       // out of its reach: Firefox gives it an origin of its own.)
+       // A private tab's: no service workers, which Firefox keeps on disk for a container.
        const box = Mosaic.sandboxes.create({ isPrivate: true });
-       Services.ppmm.sharedData.set('mosaic:tor', { contexts: [...tor.contexts, box.userContextId] });
-       Services.ppmm.sharedData.flush();
-       const torTab = s.newTopTab({ userContextId: box.userContextId });
-       opened.push(torTab);
-       s.load(torTab, site + '/parts?key=tor');
-       const proofed = await ready('tor');
-       const rtc = roles.map((role) => role + ' ' + proofed[role].info.rtc + ', its new frame ' + proofed[role].info.blank);
-       expect(roles.every((role) => proofed[role].info.rtc === 'undefined' && (proofed[role].info.blank === 'undefined' || (role === 'boxed' && proofed[role].info.blank === 'out of reach'))),'WebRTC in a Tor tab: ' + rtc.join('; '));
-       expect(roles.every((role) => proofed[role].info.speech === 'undefined/undefined'), 'speech recognition in a Tor tab: ' + roles.map((role) => proofed[role].info.speech));
-       // (Protected content: its plugin keeps the site's name on disk. Audit S204.)
-       expect(proofed.page.info.drm === 'undefined' && first.page.info.drm === 'function', 'protected content in a Tor tab, or none in a plain one: ' + proofed.page.info.drm + ' / ' + first.page.info.drm);
-       // (A private tab's, Tor's among them: no service workers, which Firefox keeps on disk for a container.)
+       const secret = s.newTopTab({ userContextId: box.userContextId });
+       opened.push(secret);
+       s.load(secret, site + '/parts?key=private');
+       const proofed = await ready('private');
        expect(roles.every((role) => proofed[role].info.sw === 'undefined'), 'service workers in a private tab: ' + roles.map((role) => role + ' ' + proofed[role].info.sw));
      } finally {
-       tor.share();
        for (const t of opened) if (s.tabs.has(t.id)) s.askToClose([t]);
        if (s.groups.includes(front)) s.activateGroup(front.id);
      }`,
@@ -361,7 +347,7 @@ module.exports = [
      // With nothing typed: a browser's menu, in Chrome's groups and order,
      // the rest after.
      const menu = (await s.queryPalette('')).map((i) => i.kind === 'command' ? i.value : i.kind === 'separator' ? '-' : i.kind);
-     const wanted = ['new-tab', 'new-private-tab', 'new-tor-tab', 'new-sandbox-tab', 'new-window', 'new-private-window', 'new-tor-window', 'new-sandbox-window', '-', 'history', 'downloads', 'bookmark-page', 'bookmarks', 'toggle-sidebar', 'extensions', 'passwords', 'clear-browsing-data', '-', 'zoom', '-', 'print', 'find', 'find-in-tabs', 'screenshot', 'devtools', '-', 'settings', 'quit', '-'];
+     const wanted = ['new-tab', 'new-private-tab', 'new-sandbox-tab', 'new-window', 'new-private-window', 'new-sandbox-window', '-', 'history', 'downloads', 'bookmark-page', 'bookmarks', 'toggle-sidebar', 'extensions', 'passwords', 'clear-browsing-data', '-', 'zoom', '-', 'print', 'find', 'find-in-tabs', 'screenshot', 'devtools', '-', 'settings', 'quit', '-'];
      expect(wanted.every((id, i) => menu[i] === id) && menu.includes('split-right'), 'not as a menu: ' + menu.slice(0, 20).join(' '));
      s.closePalette();
      expect(!s.paletteOpen, 'still open');

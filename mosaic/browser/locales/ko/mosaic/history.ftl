@@ -49,7 +49,7 @@ history-session-name = { $title } 외 탭 { $count }개
 history-session-new-tab = 새 탭
 history-session-unnamed = 저장된 창
 history-save-nothing-title = 저장할 항목이 없습니다
-history-save-nothing-private = 사생활 보호 탭과 Tor 사생활 보호 탭은 세션에 저장되지 않습니다.
+history-save-nothing-private = 사생활 보호 탭은 세션에 저장되지 않습니다.
 history-save-nothing-text = 이 창에 열린 페이지가 없습니다.
 # $count: how many saved sessions there can be.
 history-save-full = 저장된 세션이 이미 최대 개수인 { $count }개입니다. 이 창을 저장하려면 기록 페이지에서 하나를 삭제하세요.

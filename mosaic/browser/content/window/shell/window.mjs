@@ -21,7 +21,7 @@ export const part = {
    * What the window itself says, heard: its UI told as it's maximized, active
    * or full screen; menus, hints and previews put away as it's left or resized,
    * and the layout applied again; ours kept as it closes or the browser quits;
-   * another language chosen, Tor's state changing, and its end (stop).
+   * another language chosen, and its end (stop).
    */
   watchWindow() {
     const window = this.window;
@@ -110,8 +110,6 @@ export const part = {
       },
     };
     Services.obs.addObserver(this.localeObserver, "intl:app-locales-changed");
-    // How Tor's getting on (Tor.sys.mjs), on its tabs' new tab pages.
-    this.stopTorWatch = Mosaic.tor.onChange((info) => this.torChanged(info));
     window.addEventListener(
       "unload",
       own(() => this.stop()),
@@ -209,7 +207,6 @@ export const part = {
     this.stopHoverWatch?.();
     this.stopDragging?.();
     this.stopSidebar?.();
-    this.stopTorWatch?.();
     this.stopMedia?.();
     this.stopGaming?.();
   },

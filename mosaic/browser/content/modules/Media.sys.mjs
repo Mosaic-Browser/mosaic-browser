@@ -19,8 +19,7 @@
  * cookies, no referrer, nowhere on this computer or its network, nothing on
  * the safe browsing lists), kept nowhere on disk, decoded only in the
  * decoder's sandboxed process, and kept in memory only while its tab plays
- * it. None for a Tor tab, which would be fetched past Tor: its site's icon
- * stands in, as for a tab whose page gives none.
+ * it. For a tab whose page gives none, its site's icon stands in.
  */
 
 /**
@@ -240,12 +239,10 @@ export const Media = {
       }
       const supported = active ? [...(controller.supportedKeys ?? [])] : [];
       const url = shell.urlOf(tab);
-      const mark = shell.markOf?.(tab) ?? null;
-      const tor = Boolean(mark?.tor);
       const tabTitle = shell.titleOf(tab);
       // (Firefox's private windows have only its stand-in title: the tab's own is better.)
       const title = (!shell.private && String(metadata?.title ?? "").trim()) || tabTitle;
-      const source = tor ? null : pickArtwork(metadata?.artwork);
+      const source = pickArtwork(metadata?.artwork);
       if (source) wanted.add(source);
       list.push({
         key,
@@ -266,7 +263,6 @@ export const Media = {
         },
         volume: Number.isFinite(tab.volume) ? tab.volume : 1,
         muted: Boolean(gtab.muted),
-        tor,
         seen: this.seen.get(key),
       });
     }

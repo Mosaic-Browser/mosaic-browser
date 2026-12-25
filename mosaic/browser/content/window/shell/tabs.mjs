@@ -64,9 +64,7 @@ export const part = {
     // private one.)
     if (userContextId && Mosaic.sandboxes.ended.has(userContextId)) {
       const was = Mosaic.sandboxes.was(userContextId);
-      userContextId = Mosaic.sandboxes.create(
-        was ? { isPrivate: Boolean(was.private) && !was.tor, tor: Boolean(was.tor) } : { isPrivate: true },
-      ).userContextId;
+      userContextId = Mosaic.sandboxes.create({ isPrivate: was?.private ?? true }).userContextId;
     }
     const gBrowser = this.gBrowser;
     /** @type {MosaicTab|null} */

@@ -629,7 +629,7 @@ namespace Mosaic.Setup
     /// the vault's Windows Hello key (named by the profile's folder:
     /// browser/content/modules/Vault.sys.mjs). Everything else of ours is in
     /// the profile: history, passwords and cards (the vault), bookmarks,
-    /// cookies, sandboxes, Tor's state, settings, a downloaded update.
+    /// cookies, sandboxes, settings, a downloaded update.
     /// Downloaded files are the user's, wherever they are: not touched.
     ///
     /// Found before uninstalling (Firefox's uninstaller forgets the hash).

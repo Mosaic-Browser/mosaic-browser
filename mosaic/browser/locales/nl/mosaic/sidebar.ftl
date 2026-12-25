@@ -65,10 +65,6 @@ sidebar-history-remove = Verwijderen uit geschiedenis
 sidebar-history-more = Meer tonen
 
 sidebar-downloads-empty = Bestanden die u downloadt, verschijnen hier.
-sidebar-download-pause = Pauzeren
-sidebar-download-choose = Bestanden kiezen
-sidebar-download-resume = Hervatten
-sidebar-download-stop-seeding = Seeden stoppen
 sidebar-download-cancel = Annuleren
 sidebar-download-show = Tonen in map
 sidebar-download-remove = Verwijderen uit de lijst
@@ -131,7 +127,7 @@ sidebar-menu-to-toolbar = Naar de werkbalk verplaatsen
 
 sidebar-pin-dialog-title = Een website aan de zijbalk vastmaken
 sidebar-pin-dialog-text = De pagina blijft zoals u die achterliet terwijl een andere wordt getoond.
-sidebar-pin-dialog-not-private = Websites in de zijbalk gaan niet via Tor en zijn niet privé: ze gebruiken uw gewone aanmeldingen.
+sidebar-pin-dialog-not-private = Websites in de zijbalk zijn niet privé: ze gebruiken uw gewone aanmeldingen.
 sidebar-pin-dialog-address = Adres
 sidebar-pin-dialog-pin = Vastmaken
 sidebar-rename-dialog-title = Naam wijzigen

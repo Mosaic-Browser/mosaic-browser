@@ -16,7 +16,7 @@ Any tab can become a **split**: panes beside and above one another, as many as y
 | Drag a tab onto a page | The tab goes in a new pane at the side of the page you let go nearest. |
 | Drag a link out of a page | The link opens in a new pane at the edge you let go near. |
 | Right-click a link, picture or video | **Open link in split view**, then **Right**, **Left**, **Top** or **Bottom**. |
-| Right-click a tab | **Open sandboxed copy beside it**, **Open private tab beside it** or **Open private tab with Tor beside it**. See [Sandboxes](/privacy/sandboxes). |
+| Right-click a tab | **Open sandboxed copy beside it** or **Open private tab beside it**. See [Sandboxes](/privacy/sandboxes). |
 
 A new pane slides and fades in from the side it's split off to. A pane that's closed slides out the other way, as the others take its room.
 

@@ -27,10 +27,10 @@ welcome-intro-about = Um navegador feito para multitarefa pesada, e para seguran
 welcome-intro-splits = Páginas lado a lado, cada painel com suas próprias abas
 welcome-intro-tabs = Grupos de abas, espaços de trabalho e perfis para suas abas
 welcome-intro-find = Procure em todas as abas abertas de uma vez, e espie um link
-welcome-intro-private = Sandboxes, abas privativas e Tor, uma aba de cada vez
+welcome-intro-private = Sandboxes e abas privativas, uma aba de cada vez
 welcome-intro-shields = Anúncios, rastreadores e sites perigosos bloqueados
 welcome-intro-vault = Senhas em um cofre criptografado só delas
-welcome-intro-rest = Uma barra lateral, torrents, e todos os comandos a poucas teclas
+welcome-intro-rest = Uma barra lateral, e todos os comandos a poucas teclas
 
 welcome-import-title = Traga suas coisas
 welcome-import-lead = Seus favoritos, histórico e senhas de outro navegador deste computador. As senhas vão para o seu cofre, criptografadas.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Sandboxes e abas privativas
 welcome-sandboxes-lead = Uma aba sandbox tem logins próprios: duas contas no mesmo site, lado a lado. Nada do que ela faz vai para o histórico, e tudo o que ela guarda é apagado quando a última aba dela é fechada.
 welcome-sandboxes-tab = Clique com o botão direito em uma aba: coloque-a em sandbox, ou abra uma cópia em sandbox ao lado
 welcome-sandboxes-window = Uma janela privativa
-welcome-sandboxes-tor = Abas privativas com Tor: todas as requisições passam pelo Tor, sites onion também
 welcome-sandboxes-keep = Torne um sandbox permanente, com um nome: os logins dele ficam até você excluí-lo, e “Colocar esta aba em sandbox” o oferece naquele site
 welcome-sandboxes-always = Um site pode sempre abrir em um sandbox: pelo menu do site
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Downloads, favoritos e a barra deles, extensões: tudo a
 welcome-everyday-downloads = Downloads
 welcome-everyday-bookmark = Adicionar aos favoritos
 welcome-everyday-extensions = Extensões: você escolhe quais funcionam em abas privativas
-welcome-everyday-torrents = Torrents entre seus downloads: clique em um link magnet, ou abra um arquivo .torrent
 welcome-everyday-translate = Traduza uma página, ou leia sem distrações, pela barra de endereços
 welcome-everyday-spell = Ortografia verificada ao digitar, nos idiomas que escolher
 
@@ -130,7 +128,7 @@ welcome-sound-video = Clique com o botão direito em um vídeo para o picture-in
 
 welcome-menus-title = A um clique com o botão direito
 welcome-menus-lead = Há mais do que parece: clique com o botão direito em quase tudo para ver o que dá para fazer.
-welcome-menus-new-tab = Uma aba privativa, uma com Tor, ou um sandbox
+welcome-menus-new-tab = Uma aba privativa ou um sandbox
 welcome-menus-strip = Novas abas e janelas, e as opções da própria janela
 welcome-menus-address = Colar e acessar, de uma vez só
 welcome-menus-tab = Uma aba: fixar, agrupar, pôr em sandbox ou suspender

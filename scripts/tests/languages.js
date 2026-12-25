@@ -253,8 +253,8 @@ module.exports = [
      expect(tip.includes(FSI + hebrew + PDI), 'a Hebrew name not kept apart: ' + JSON.stringify(tip));
      const latin = L10n.t('shell-tab-group-tip', { name: 'Work (2)', count: 3 });
      expect(!latin.includes(FSI), 'an English name marked in English: ' + JSON.stringify(latin));
-     const label = L10n.t('shell-sandbox-label', { kind: 'tor', number: 1 });
-     expect(label === 'Tor 1', 'a message choosing by a word broken: ' + JSON.stringify(label));`,
+     const label = L10n.t('shell-sandbox-label', { kind: 'private', number: 1 });
+     expect(label === 'Private 1', 'a message choosing by a word broken: ' + JSON.stringify(label));`,
   ],
   [
     "audit: Firefox's language packs: every one installed",

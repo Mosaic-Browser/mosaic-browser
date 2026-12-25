@@ -22,8 +22,8 @@
 # artifact build, and then the test, headless. Kept from one run to the next
 # (a cache), for one Firefox release: what mach fetches into ~/.mozbuild (its
 # tools, and Firefox as Mozilla compiled it) and what the build fetches into
-# vendor/downloads (Tor, Transmission, the language packs). Firefox's source
-# isn't: half a million files, as long to put back as to fetch.
+# vendor/downloads (the language packs). Firefox's source isn't: half a million
+# files, as long to put back as to fetch.
 #
 # GitHub's computer is a server, and the checks were written on a desktop.
 # What's made the same here, each said at its step: Windows' animations on,
@@ -34,12 +34,6 @@
 # and keeps what the computer itself was doing, second by second
 # (system.csv, in smoke-test-log). Only such a run: Firefox's profiler, which
 # that takes, changes how fast things happen, and some checks mind.
-#
-# What's left as it is: GitHub keeps this folder, and so the test's profile,
-# where every program of the computer may read it, which a developer's own
-# folder isn't. The browser keeps the programs it confines (tor.exe,
-# transmission-daemon.exe) out of such a profile itself (Confine.sys.mjs,
-# keepOut), and the checks that they can't read it are run on one here.
 name: Smoke test
 
 on:

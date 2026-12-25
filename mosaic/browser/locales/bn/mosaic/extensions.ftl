@@ -31,9 +31,8 @@ extensions-place-address = ঠিকানা বার
 extensions-place-list = এক্সটেনশনের তালিকা
 extensions-runs = এটি কোথায় চলে
 extensions-runs-private = ব্যক্তিগত ট্যাব
-extensions-runs-tor = Tor ট্যাব
 extensions-runs-sandbox = স্যান্ডবক্স ট্যাব
-extensions-runs-never = ব্যক্তিগত বা Tor ট্যাবে কখনও নয়: এর নির্মাতা এমনটাই বলেছেন।
+extensions-runs-never = ব্যক্তিগত ট্যাবে কখনও নয়: এর নির্মাতা এমনটাই বলেছেন।
 extensions-runs-always = সবসময় ব্যক্তিগত ট্যাবে: এটি এভাবেই সেট করা। এটি যেখানে চলে সেখানে আপনি যা করেন তা দেখতে ও বদলাতে পারে।
 extensions-runs-about = ব্যক্তিগত ট্যাবের সঙ্গে ব্যক্তিগত উইন্ডোও এর মধ্যে পড়ে। এটি যেখানে চলে সেখানে আপনি যা করেন তা দেখতে ও বদলাতে পারে।
 extensions-restricted = সীমাবদ্ধ সাইটে চালান
@@ -89,18 +88,15 @@ extensions-menu-manage = এক্সটেনশন পরিচালনা �
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: Tor ট্যাবে অনুমতি নেই
         [private] { $name }: ব্যক্তিগত ট্যাবে অনুমতি নেই
        *[sandbox] { $name }: স্যান্ডবক্স ট্যাবে অনুমতি নেই
     }
 extensions-kind-private = ব্যক্তিগত ট্যাবে
-extensions-kind-tor = Tor ট্যাবে
 extensions-kind-sandbox = স্যান্ডবক্স ট্যাবে
 
 extensions-menu-pin-toolbar = টুলবারে পিন করুন
 extensions-menu-pin-address = ঠিকানা বারের ভেতরে পিন করুন
 extensions-allow-private = ব্যক্তিগত ট্যাবে অনুমতি দিন
-extensions-allow-tor = Tor ট্যাবে অনুমতি দিন
 extensions-allow-sandbox = স্যান্ডবক্স ট্যাবে অনুমতি দিন
 extensions-menu-manage-one = এক্সটেনশন পরিচালনা করুন
 extensions-menu-remove = এক্সটেনশন সরান

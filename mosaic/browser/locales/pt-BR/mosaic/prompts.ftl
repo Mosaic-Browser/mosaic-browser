@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Pressione { $keys } para 
 prompts-app-title = Abrir em outro aplicativo?
 prompts-app-text = { $site } quer abrir um link { $scheme }: em um aplicativo deste computador.
 prompts-app-text-unknown = Este site quer abrir um link { $scheme }: em um aplicativo deste computador.
+prompts-app-magnet-private = O que o aplicativo faz não é privado: todos que compartilham o torrent podem ver seu endereço IP, e o aplicativo pode manter um registro dele.
 prompts-app-always = Sempre permitir que { $site } abra links { $scheme }:
 prompts-app-open = Abrir
-prompts-app-tor = Links para outros aplicativos não abrem a partir de abas Tor: o aplicativo se conectaria sem o Tor.
-prompts-translate-tor = Esta página ainda não pode ser traduzida em uma aba do Tor: os arquivos do idioma seriam baixados sem o Tor. Traduza uma vez uma página nesse idioma em uma aba comum, e aqui também vai funcionar.
+prompts-magnet-no-app-title = Nenhum aplicativo aqui abre links magnet
+prompts-magnet-no-app-text = Eles servem para baixar torrents, o que o { -brand-name } não faz. Com um programa de torrents instalado neste computador, o link é aberto nele.
+prompts-tor-gone-title = O { -brand-name } não inclui mais o Tor
+prompts-tor-gone-text = Uma aba privativa não é a mesma coisa: os sites que você visita nela veem seu endereço IP, e seu provedor de internet vê quais são.
 
 prompts-drm-title = { $site } quer reproduzir conteúdo protegido
 prompts-drm-title-unknown = Este site quer reproduzir conteúdo protegido
@@ -121,8 +124,6 @@ prompts-external-link-sandbox = Em um sandbox
 prompts-external-link-sandbox-hint = Sem login, some ao fechar
 prompts-external-link-private = Em uma aba privativa
 prompts-external-link-private-hint = Sem login, nada é guardado
-prompts-external-link-tor = Em uma aba privativa com Tor
-prompts-external-link-tor-hint = E pelo Tor
 prompts-external-link-always = Sempre abrir assim os links de outros apps
 prompts-tab-group-new-title = Novo grupo de abas
 prompts-tab-group-edit-title = Grupo de abas
@@ -166,12 +167,6 @@ prompts-clear-site-text = Você será desconectado de { $site }, e o que ele gua
 prompts-clear-site-button = Limpar
 
 prompts-new-tab-title = Nova aba
-
-prompts-tor-starting = Iniciando o Tor
-prompts-tor-missing = O Tor não faz parte desta compilação do { -brand-name }
-prompts-tor-stopped = O Tor parou ({ $code })
-prompts-tor-proxy-script = As abas do Tor não podem se conectar enquanto um script de configuração de proxy estiver em uso (nas configurações de proxy do Windows, ou detectado automaticamente): ele veria os endereços delas e os consultaria fora do Tor.
-prompts-tor-not-confined = Não foi possível iniciar o Tor com menos acesso do que o navegador tem, e ele nunca é executado sem isso.
 
 prompts-picker-title = Bloquear elemento
 prompts-picker-broader = Mais amplo

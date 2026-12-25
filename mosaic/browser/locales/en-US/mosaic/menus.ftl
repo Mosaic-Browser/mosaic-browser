@@ -13,7 +13,6 @@
 
 menus-command-new-tab = New tab
 menus-command-new-private-tab = New private tab
-menus-command-new-tor-tab = New private tab with Tor
 menus-command-new-sandbox-tab = New sandbox tab
 menus-command-new-window = New window
 menus-command-close-tab = Close tab
@@ -76,15 +75,12 @@ menus-command-sandbox-tab = Sandbox this tab (sign-ins of its own; signs out)
 menus-command-private-tab = Make this tab private (signs out)
 menus-command-sandbox-beside = Open sandboxed copy beside this tab
 menus-command-private-beside = Open private tab beside this tab
-menus-command-tor-beside = Open private tab with Tor beside this tab
-menus-command-new-tor-circuit = New Tor circuit for this tab
 # A saved sandbox: a sandbox the user named, whose sign-ins stay until they
 # delete it.
 menus-command-keep-sandbox = Keep this tab’s sandbox…
 menus-command-rename-kept-sandbox = Rename this tab’s saved sandbox…
 menus-command-delete-kept-sandbox = Delete this tab’s saved sandbox…
 menus-command-new-private-window = New private window
-menus-command-new-tor-window = New private window with Tor
 menus-command-new-sandbox-window = New sandbox window
 menus-command-toggle-pane-bar = Keep pane bar visible (toggle)
 menus-command-toggle-scrollable-tabs = Scrollable tabs in split panes (toggle)
@@ -211,14 +207,12 @@ menus-page-split-top = Top
 menus-page-split-bottom = Bottom
 menus-page-link-window = Open link in new window
 menus-page-link-private = Open link in private tab
-menus-page-link-tor = Open link in private tab with Tor
 menus-page-link-pin = Pin link to sidebar
 menus-page-link-copy = Copy link address
 menus-page-link-save = Save link as…
 menus-page-image-tab = Open image in new tab
 menus-page-image-sandbox = Open image in new sandbox tab
 menus-page-image-private = Open image in private tab
-menus-page-image-tor = Open image in private tab with Tor
 menus-page-image-split = Open image in split view
 menus-page-image-save = Save image as…
 menus-page-image-copy = Copy image
@@ -235,7 +229,6 @@ menus-page-media-pip-exit = Exit picture-in-picture
 menus-page-video-tab = Open video in new tab
 menus-page-video-sandbox = Open video in new sandbox tab
 menus-page-video-private = Open video in private tab
-menus-page-video-tor = Open video in private tab with Tor
 menus-page-video-split = Open video in split view
 menus-page-video-save = Save video as…
 menus-page-video-copy-address = Copy video address
@@ -261,7 +254,6 @@ menus-page-inspect = Inspect
 
 menus-new-tab = New tab
 menus-new-private-tab = New private tab
-menus-new-tor-tab = New private tab with Tor
 menus-new-sandbox-tab = New sandbox tab
 menus-strip-new-window = New window
 menus-strip-minimize = Minimize
@@ -317,9 +309,6 @@ menus-site-insecure-more = Don’t enter passwords or card details: others could
 # A site without https, stopped by the warning page.
 menus-site-http-more = This site doesn’t offer a secure connection.
 menus-site-cert-more = The site’s certificate isn’t valid, so it wasn’t opened.
-# An onion site: one reached only through Tor.
-menus-site-onion = Onion site
-menus-site-onion-more = Through Tor, encrypted all the way.
 menus-site-local = A page on this computer
 menus-site-local-more = Served from this computer.
 menus-site-file = A file on this computer
@@ -381,7 +370,6 @@ menus-site-permission-blocked = Blocked
 menus-site-permission-asks = Asks first
 menus-site-permissions-reset = Reset permissions
 menus-site-settings = Site settings
-menus-site-tor-circuit = New Tor circuit for this tab
 
 ## Blocked pop-ups (the address bar's button for them): each to open, by its
 ## address.
@@ -441,7 +429,6 @@ menus-bookmark-open-tab = Open in new tab
 menus-bookmark-open-background = Open in background tab
 menus-bookmark-open-sandbox = Open in new sandbox tab
 menus-bookmark-open-private = Open in private tab
-menus-bookmark-open-tor = Open in private tab with Tor
 menus-bookmark-open-split = Open in split view
 menus-bookmark-edit = Edit…
 menus-bookmark-copy = Copy address

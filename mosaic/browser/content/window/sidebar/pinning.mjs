@@ -31,12 +31,9 @@ export const part = {
     if (!this.sidebarOn()) return;
     const focused = this.focusedTab();
     const url = focused ? this.urlOf(focused) : "";
-    // (Not a private or Tor tab's: a sidebar site goes the usual way, not
-    // through Tor, with the everyday sign-ins. In such a window, it says so.)
-    const kept =
-      Boolean(focused && (this.sandboxOf(focused)?.private || this.sandboxOf(focused)?.tor)) ||
-      this.kind === "private" ||
-      this.kind === "tor";
+    // (Not a private tab's: a sidebar site goes the usual way, with the
+    // everyday sign-ins. In such a window, it says so.)
+    const kept = Boolean(focused && this.sandboxOf(focused)?.private) || this.kind === "private";
     const offered = !kept && /^https?:/i.test(url) ? url : "";
     const dialog = {
       model: () => ({
@@ -101,7 +98,7 @@ export const part = {
   moveTabToSidebar(tab) {
     if (!this.sidebarOn()) return undefined;
     const url = this.urlOf(tab);
-    // (Never a private or Tor tab's: its address kept, its site outside its sandbox.)
+    // (Never a private tab's: its address kept, its site outside its sandbox.)
     if (!/^https?:/i.test(url) || this.sandboxOf(tab)?.private) return undefined;
     const site = Sidebar.addSite({ url, title: this.titleOf(tab) });
     if (!site) return this.showNotice?.(t("sidebar-full"));

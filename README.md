@@ -22,7 +22,7 @@ Each of these has a page of its own in the documentation.
 ### Privacy and security
 
 - [Sandboxes](https://mosaic-browser.github.io/mosaic-browser/privacy/sandboxes): tabs with sign-ins of their own, wiped when they close, or kept for a second account.
-- [Private tabs](https://mosaic-browser.github.io/mosaic-browser/privacy/private-tabs) right beside normal ones, and [private tabs with Tor](https://mosaic-browser.github.io/mosaic-browser/privacy/tor), Tor included.
+- [Private tabs](https://mosaic-browser.github.io/mosaic-browser/privacy/private-tabs) right beside normal ones.
 - [Shields](https://mosaic-browser.github.io/mosaic-browser/privacy/shields) block ads, trackers and cookie notices, from [65 filter lists you choose](https://mosaic-browser.github.io/mosaic-browser/privacy/filter-lists) and your own filters.
 - [Tracking protection](https://mosaic-browser.github.io/mosaic-browser/privacy/tracking-protection), [fingerprinting protection](https://mosaic-browser.github.io/mosaic-browser/privacy/fingerprinting), [dangerous sites stopped](https://mosaic-browser.github.io/mosaic-browser/privacy/dangerous-sites), and [secure DNS and HTTPS only](https://mosaic-browser.github.io/mosaic-browser/privacy/connections).
 - [Nothing about you is sent to Mozilla](https://mosaic-browser.github.io/mosaic-browser/privacy/what-is-sent): no telemetry, studies or crash reports, and no sponsored tiles or AI chat.
@@ -35,7 +35,7 @@ Each of these has a page of its own in the documentation.
 ### Everyday browsing
 
 - [The address bar](https://mosaic-browser.github.io/mosaic-browser/browsing/address-bar), [the new tab page](https://mosaic-browser.github.io/mosaic-browser/browsing/new-tab-page), [bookmarks](https://mosaic-browser.github.io/mosaic-browser/browsing/bookmarks) and the bookmarks bar, and [history](https://mosaic-browser.github.io/mosaic-browser/browsing/history).
-- [Downloads](https://mosaic-browser.github.io/mosaic-browser/browsing/downloads) (risky ones held back), [torrents](https://mosaic-browser.github.io/mosaic-browser/browsing/torrents), and [extensions](https://mosaic-browser.github.io/mosaic-browser/browsing/extensions) from addons.mozilla.org.
+- [Downloads](https://mosaic-browser.github.io/mosaic-browser/browsing/downloads) (risky ones held back), and [extensions](https://mosaic-browser.github.io/mosaic-browser/browsing/extensions) from addons.mozilla.org.
 - [Screenshots and other tools](https://mosaic-browser.github.io/mosaic-browser/browsing/tools), [sharing your screen](https://mosaic-browser.github.io/mosaic-browser/browsing/screen-sharing), [26 languages](https://mosaic-browser.github.io/mosaic-browser/browsing/languages), and [light, dark and your accent colour](https://mosaic-browser.github.io/mosaic-browser/browsing/appearance).
 - [Gaming mode](https://mosaic-browser.github.io/mosaic-browser/browsing/gaming-mode): while a game runs, the browser makes way for it, within limits you set on its processor, memory, graphics card and network use.
 
@@ -57,4 +57,4 @@ Mosaic Browser is open source. Its own code is in [`mosaic/`](mosaic) ([its READ
 
 ## Licenses
 
-Mosaic Browser's own code is under the Mozilla Public License 2.0 ([`LICENSE`](LICENSE)), as is [Firefox](https://www.firefox.com/), which it's built on. It ships Tor and Transmission unchanged (GNU GPL) and a few other open-source parts: [Licenses](https://mosaic-browser.github.io/mosaic-browser/reference/licenses) lists each one, its license and where its source is.
+Mosaic Browser's own code is under the Mozilla Public License 2.0 ([`LICENSE`](LICENSE)), as is [Firefox](https://www.firefox.com/), which it's built on. It ships a few other open-source parts: [Licenses](https://mosaic-browser.github.io/mosaic-browser/reference/licenses) lists each one, its license and where its source is.

@@ -27,10 +27,10 @@ welcome-intro-about = Un navegador hecho para la multitarea intensiva, y para la
 welcome-intro-splits = Páginas una junto a otra, cada panel con sus propias pestañas
 welcome-intro-tabs = Grupos, espacios de trabajo y perfiles para sus pestañas
 welcome-intro-find = Búsqueda en todas las pestañas, y vista previa de enlaces
-welcome-intro-private = Espacios aislados, pestañas privadas y Tor, pestaña a pestaña
+welcome-intro-private = Espacios aislados y pestañas privadas, pestaña a pestaña
 welcome-intro-shields = Anuncios, rastreadores y sitios peligrosos bloqueados
 welcome-intro-vault = Las contraseñas, en una bóveda cifrada propia
-welcome-intro-rest = Una barra lateral, torrents, y cada comando a pocas teclas
+welcome-intro-rest = Una barra lateral y cada comando a pocas teclas
 
 welcome-import-title = Traiga sus datos
 welcome-import-lead = Sus marcadores, historial y contraseñas de otro navegador de este equipo. Las contraseñas van a su bóveda, cifradas.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Espacios aislados y pestañas privadas
 welcome-sandboxes-lead = Una pestaña aislada tiene sus propias sesiones: dos cuentas en un mismo sitio, una junto a otra. Nada de lo que hace va al historial, y todo lo que guarda se borra cuando se cierra su última pestaña.
 welcome-sandboxes-tab = Clic derecho en una pestaña: aislarla o abrir una copia aislada a su lado
 welcome-sandboxes-window = Una ventana privada
-welcome-sandboxes-tor = Pestañas privadas con Tor: cada petición pasa por Tor, también hacia sitios onion
 welcome-sandboxes-keep = Un espacio aislado permanente, con nombre: conserva sus sesiones hasta que lo elimine, y «Aislar esta pestaña» lo ofrece en ese sitio
 welcome-sandboxes-always = Abrir siempre un sitio en un espacio aislado, desde su menú
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Descargas, marcadores y su barra, extensiones: todo est�
 welcome-everyday-downloads = Descargas
 welcome-everyday-bookmark = Añadir a marcadores
 welcome-everyday-extensions = Extensiones: usted elige cuáles van en pestañas privadas
-welcome-everyday-torrents = Torrents entre sus descargas: hacer clic en un enlace magnet o abrir un archivo .torrent
 welcome-everyday-translate = Traducir una página, o leerla sin distracciones, desde la barra de direcciones
 welcome-everyday-spell = Revisión ortográfica al escribir, en los idiomas que elija
 
@@ -130,7 +128,7 @@ welcome-sound-video = Clic derecho en un vídeo: Picture-in-Picture, o mantener 
 
 welcome-menus-title = A un clic derecho
 welcome-menus-lead = Hay más de lo que se ve: haga clic con el botón derecho en casi cualquier cosa para ver lo que puede hacer.
-welcome-menus-new-tab = Una pestaña privada, una con Tor o una aislada
+welcome-menus-new-tab = Una pestaña privada o una aislada
 welcome-menus-strip = Pestañas y ventanas nuevas, y las opciones de la propia ventana
 welcome-menus-address = Pegar e ir, de una vez
 welcome-menus-tab = Una pestaña: fijar, agrupar, aislar o poner en reposo

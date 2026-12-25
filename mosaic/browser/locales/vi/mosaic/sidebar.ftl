@@ -65,10 +65,6 @@ sidebar-history-remove = Xóa khỏi lịch sử
 sidebar-history-more = Hiện thêm
 
 sidebar-downloads-empty = Các tệp bạn tải xuống sẽ hiện ở đây.
-sidebar-download-pause = Tạm dừng
-sidebar-download-choose = Chọn tệp
-sidebar-download-resume = Tiếp tục
-sidebar-download-stop-seeding = Ngừng seed
 sidebar-download-cancel = Hủy
 sidebar-download-show = Hiển thị trong thư mục
 sidebar-download-remove = Xóa khỏi danh sách
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = Chuyển sang thanh công cụ
 
 sidebar-pin-dialog-title = Ghim một trang web vào thanh lề
 sidebar-pin-dialog-text = Trang của nó vẫn giữ nguyên như lúc bạn rời đi, trong khi một trang khác đang hiển thị.
-sidebar-pin-dialog-not-private = Các trang trong thanh bên không đi qua Tor và không riêng tư: chúng dùng các lần đăng nhập thường ngày của bạn.
+sidebar-pin-dialog-not-private = Các trang trong thanh bên không riêng tư: chúng dùng các lần đăng nhập thường ngày của bạn.
 sidebar-pin-dialog-address = Địa chỉ
 sidebar-pin-dialog-pin = Ghim
 sidebar-rename-dialog-title = Đổi tên

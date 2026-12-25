@@ -65,10 +65,6 @@ sidebar-history-remove = ลบออกจากประวัติ
 sidebar-history-more = แสดงเพิ่มเติม
 
 sidebar-downloads-empty = ไฟล์ที่คุณดาวน์โหลดจะแสดงที่นี่
-sidebar-download-pause = หยุดชั่วคราว
-sidebar-download-choose = เลือกไฟล์
-sidebar-download-resume = ทำต่อ
-sidebar-download-stop-seeding = หยุดการซีด
 sidebar-download-cancel = ยกเลิก
 sidebar-download-show = แสดงในโฟลเดอร์
 sidebar-download-remove = ลบออกจากรายการ
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = ย้ายไปที่แถบเครื่อ
 
 sidebar-pin-dialog-title = ปักหมุดไซต์ไว้ที่แถบข้าง
 sidebar-pin-dialog-text = หน้าของไซต์จะคงอยู่อย่างที่คุณทิ้งไว้ ขณะที่แผงอื่นแสดงอยู่
-sidebar-pin-dialog-not-private = เว็บไซต์ในแถบข้างไม่ได้ผ่าน Tor และไม่เป็นส่วนตัว: ใช้การลงชื่อเข้าตามปกติของคุณ
+sidebar-pin-dialog-not-private = เว็บไซต์ในแถบข้างไม่เป็นส่วนตัว: ใช้การลงชื่อเข้าตามปกติของคุณ
 sidebar-pin-dialog-address = ที่อยู่
 sidebar-pin-dialog-pin = ปักหมุด
 sidebar-rename-dialog-title = เปลี่ยนชื่อ

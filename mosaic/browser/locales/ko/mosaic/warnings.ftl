@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows에서 메모리를 회수해야 했�
 warnings-crashed-launch-failed = 이 페이지의 프로세스를 시작할 수 없었습니다.
 warnings-crashed-integrity-failure = 이 페이지의 프로세스가 자체 코드 검사를 통과하지 못했습니다.
 warnings-crashed-other = 페이지를 표시하는 중에 문제가 발생했습니다.
-
-warnings-onion-title = Onion 사이트입니다
-warnings-onion-why = Onion 사이트는 Tor를 통해서만 접속할 수 있습니다. Tor를 거쳐 연결되는 Tor 사생활 보호 탭에서 여세요.
-warnings-onion-open = Tor 사생활 보호 탭에서 열기

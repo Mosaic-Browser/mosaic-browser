@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }। উত্তর দি�
 prompts-app-title = অন্য অ্যাপে খুলবেন?
 prompts-app-text = { $site } এই কম্পিউটারের একটি অ্যাপে একটি { $scheme }: লিঙ্ক খুলতে চায়।
 prompts-app-text-unknown = এই সাইট এই কম্পিউটারের একটি অ্যাপে একটি { $scheme }: লিঙ্ক খুলতে চায়।
+prompts-app-magnet-private = অ্যাপটি যা করে তা ব্যক্তিগত নয়: টরেন্টটি যারা শেয়ার করছে তারা সবাই আপনার IP ঠিকানা দেখতে পারে, আর অ্যাপটি এর রেকর্ড রেখে দিতে পারে।
 prompts-app-always = { $site }-কে সবসময় { $scheme }: লিঙ্ক খুলতে দিন
 prompts-app-open = খুলুন
-prompts-app-tor = Tor সহ ট্যাব থেকে অন্য অ্যাপের লিঙ্ক খোলে না: অ্যাপটি Tor ছাড়াই সংযুক্ত হবে।
-prompts-translate-tor = এই পাতাটি এখনও Tor ট্যাবে অনুবাদ করা যাবে না: এর ভাষার ফাইলগুলো Tor ছাড়াই ডাউনলোড হবে। এই ভাষার একটি পাতা একবার সাধারণ ট্যাবে অনুবাদ করুন, তারপর এখানেও কাজ করবে।
+prompts-magnet-no-app-title = এখানে কোনো অ্যাপ magnet লিঙ্ক খোলে না
+prompts-magnet-no-app-text = এগুলো টরেন্ট ডাউনলোডের জন্য, যা { -brand-name } করে না। এই কম্পিউটারে একটি টরেন্ট প্রোগ্রাম ইনস্টল করা থাকলে লিঙ্কটি সেখানে খোলে।
+prompts-tor-gone-title = { -brand-name }-এ আর Tor নেই
+prompts-tor-gone-text = ব্যক্তিগত ট্যাব একই জিনিস নয়: এতে আপনি যেসব সাইটে যান সেগুলো আপনার IP ঠিকানা দেখে, আর আপনার ইন্টারনেট প্রদানকারী দেখে সেগুলো কোন সাইট।
 
 prompts-drm-title = { $site } সুরক্ষিত কনটেন্ট চালাতে চায়
 prompts-drm-title-unknown = এই সাইট সুরক্ষিত কনটেন্ট চালাতে চায়
@@ -115,8 +118,6 @@ prompts-external-link-sandbox = স্যান্ডবক্সে
 prompts-external-link-sandbox-hint = সাইন আউট অবস্থায়, বন্ধ হলে মুছে যায়
 prompts-external-link-private = ব্যক্তিগত ট্যাবে
 prompts-external-link-private-hint = সাইন আউট অবস্থায়, কিছুই রাখা হয় না
-prompts-external-link-tor = Tor সহ ব্যক্তিগত ট্যাবে
-prompts-external-link-tor-hint = আর Tor-এর মাধ্যমে
 prompts-external-link-always = অন্য অ্যাপের লিংক সবসময় এভাবে খুলুন
 
 prompts-tab-group-new-title = নতুন ট্যাব গ্রুপ
@@ -157,12 +158,6 @@ prompts-clear-site-text = আপনি { $site } থেকে সাইন আ�
 prompts-clear-site-button = মুছে ফেলুন
 
 prompts-new-tab-title = নতুন ট্যাব
-
-prompts-tor-starting = Tor চালু হচ্ছে
-prompts-tor-missing = { -brand-name }-এর এই বিল্ডে Tor নেই
-prompts-tor-stopped = Tor বন্ধ হয়ে গেছে ({ $code })
-prompts-tor-proxy-script = প্রক্সি সেটআপ স্ক্রিপ্ট চালু থাকা অবস্থায় (Windows-এর প্রক্সি সেটিংসে, বা নিজে থেকে খুঁজে পাওয়া) Tor ট্যাবগুলো সংযুক্ত হতে পারে না: সেটি তাদের ঠিকানা দেখতে পাবে এবং Tor-এর বাইরে খুঁজবে।
-prompts-tor-not-confined = Tor ব্রাউজারের চেয়ে কম অধিকারে চালু করা যায়নি, আর সেটি ছাড়া এটি কখনও চলে না।
 
 prompts-picker-title = উপাদান ব্লক করুন
 prompts-picker-broader = আরও বড়

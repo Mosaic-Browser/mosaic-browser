@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. اضغط { $keys } للإ
 prompts-app-title = أتريد الفتح في تطبيق آخر؟
 prompts-app-text = يريد { $site } فتح رابط { $scheme }: في تطبيق على هذا الحاسوب.
 prompts-app-text-unknown = يريد هذا الموقع فتح رابط { $scheme }: في تطبيق على هذا الحاسوب.
+prompts-app-magnet-private = ما يفعله التطبيق ليس خاصًا: يستطيع كل من يشارك ملف التورنت أن يرى عنوان IP الخاص بك، وقد يحتفظ التطبيق بسجل له.
 prompts-app-always = اسمح دائمًا للموقع { $site } بفتح روابط { $scheme }:
 prompts-app-open = افتح
-prompts-app-tor = لا تُفتح روابط التطبيقات الأخرى من ألسنة Tor: فالتطبيق سيتصل دون Tor.
-prompts-translate-tor = لا يمكن ترجمة هذه الصفحة في علامة تبويب Tor بعد: ستُنزَّل ملفات لغتها دون Tor. ترجم صفحة بهذه اللغة مرة واحدة في علامة تبويب عادية، وستعمل الترجمة هنا أيضًا.
+prompts-magnet-no-app-title = لا يوجد هنا تطبيق يفتح روابط magnet
+prompts-magnet-no-app-text = هي لتنزيل ملفات التورنت، وهو ما لا يفعله { -brand-name }. إذا ثُبِّت برنامج تورنت على هذا الحاسوب، فسيُفتح الرابط فيه.
+prompts-tor-gone-title = لم يعد Tor موجودًا في { -brand-name }
+prompts-tor-gone-text = اللسان الخاص ليس الشيء نفسه: ترى المواقع التي تزورها فيه عنوان IP الخاص بك، ويرى مزوّد الإنترنت لديك ما هي.
 
 prompts-drm-title = يريد { $site } تشغيل محتوى محمي
 prompts-drm-title-unknown = يريد هذا الموقع تشغيل محتوى محمي
@@ -128,8 +131,6 @@ prompts-external-link-sandbox = في بيئة معزولة
 prompts-external-link-sandbox-hint = خارج حساباتك، ويزول عند إغلاقه
 prompts-external-link-private = في لسان خاص
 prompts-external-link-private-hint = خارج حساباتك، ولا يُحفظ شيء
-prompts-external-link-tor = في لسان خاص مع Tor
-prompts-external-link-tor-hint = وعبر Tor
 prompts-external-link-always = افتح الروابط القادمة من تطبيقات أخرى هكذا دائمًا
 
 prompts-tab-group-new-title = مجموعة ألسنة جديدة
@@ -178,12 +179,6 @@ prompts-clear-site-text = سيُخرجك هذا من حسابك في { $site }،
 prompts-clear-site-button = امسح
 
 prompts-new-tab-title = لسان جديد
-
-prompts-tor-starting = يجري تشغيل Tor
-prompts-tor-missing = لا يتضمن هذا الإصدار من { -brand-name } برنامج Tor
-prompts-tor-stopped = توقّف Tor ({ $code })
-prompts-tor-proxy-script = لا يمكن لعلامات تبويب Tor الاتصال ما دام برنامج نصي لإعداد الوكيل قيد الاستخدام (في إعدادات الوكيل في Windows، أو مكتشف تلقائيًا): سيرى عناوينها ويبحث عنها خارج Tor.
-prompts-tor-not-confined = تعذّر تشغيل Tor بصلاحيات أقل من صلاحيات المتصفح، ولا يعمل أبدًا من دونها.
 
 prompts-picker-title = احجب عنصرًا
 prompts-picker-broader = أوسع

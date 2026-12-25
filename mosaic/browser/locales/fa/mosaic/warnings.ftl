@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows حافظه آن را پس گرفت.
 warnings-crashed-launch-failed = فرایند آن راه‌اندازی نشد.
 warnings-crashed-integrity-failure = فرایند آن در بررسی کد خودش رد شد.
 warnings-crashed-other = هنگام نمایش آن مشکلی پیش آمد.
-
-warnings-onion-title = این یک سایت پیازی (onion) است
-warnings-onion-why = سایت‌های پیازی فقط از طریق Tor در دسترس‌اند. آن را در زبانه ناشناس با Tor باز کنید که از Tor عبور می‌کند.
-warnings-onion-open = باز کردن در زبانه ناشناس با Tor

@@ -14,27 +14,6 @@ newtab-private-title = زبانه ناشناس
 newtab-private-history = صفحه‌هایی که اینجا بازدید می‌کنید در تاریخچه شما نگه داشته نمی‌شوند و آنچه در فرم‌هایشان می‌نویسید به خاطر سپرده نمی‌شود.
 newtab-private-apart = ورود به حساب‌ها، کوکی‌ها و آنچه سایت‌ها نگه می‌دارند جدا از زبانه‌های دیگرتان نگه داشته می‌شوند و با بسته شدن آخرین زبانه‌ای که از آن‌ها استفاده می‌کند پاک می‌شوند.
 newtab-private-seen = ارائه‌دهنده اینترنت، کارفرما یا مدرسه شما و سایت‌هایی که بازدید می‌کنید همچنان می‌توانند کارهای شما را ببینند. بارگیری‌ها و نشانک‌هایی که می‌سازید نگه داشته می‌شوند.
-newtab-private-use-tor = استفاده از Tor در این زبانه
-
-newtab-tor-title = زبانه ناشناس با Tor
-newtab-tor-address = سایت‌هایی که بازدید می‌کنید نشانی‌ای از شبکه Tor را می‌بینند، نه نشانی شما را؛ ارائه‌دهنده اینترنت شما می‌بیند که از Tor استفاده می‌کنید، نه اینکه از کدام سایت‌ها بازدید می‌کنید.
-newtab-tor-private = مانند هر زبانه ناشناس، چیزی در تاریخچه شما نگه داشته نمی‌شود و ورود به حساب‌ها جدا از زبانه‌های دیگرتان نگه داشته می‌شود و با بسته شدن این زبانه پاک می‌شود.
-newtab-tor-wait = صفحه‌ها تا وصل شدن Tor منتظر می‌مانند و نوار آدرس در اینجا از هیچ موتور جستجویی پیشنهاد نمی‌گیرد.
-newtab-tor-not-tor-browser = این Tor Browser نیست: سایت‌ها همچنان می‌توانند این مرورگر را از مرورگرهای دیگر تشخیص دهند. برای قوی‌ترین گمنامی، از Tor Browser استفاده کنید.
-
-newtab-tor-ready = از طریق Tor وصل شد
-newtab-tor-failed = اتصال به Tor برقرار نشد
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = مطمئن شوید که به اینترنت وصل هستید، سپس دوباره تلاش کنید. برخی شبکه‌ها Tor را مسدود می‌کنند.
-newtab-tor-off = Tor در حال اجرا نیست
-newtab-tor-connecting = در حال اتصال به Tor… { $progress }٪
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = در حال رسیدن به شبکه Tor…
-newtab-tor-phase-directory = در حال دریافت فهرست رله‌های Tor…
-newtab-tor-phase-circuit = در حال ساختن مسیری از میان Tor…
-newtab-tor-retry = تلاش دوباره
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = جزئیات
 
 newtab-shortcut-edit = ویرایش { $name }
 newtab-shortcut-remove = حذف { $name }
@@ -58,7 +37,6 @@ newtab-split-count = { $count } صفحه
 newtab-split-count-kinds = { $count } صفحه · { $kinds }
 newtab-split-sandboxed = { $count } سندباکس‌شده
 newtab-split-private = { $count } ناشناس
-newtab-split-tor = { $count } با Tor
 newtab-split-label = { $name }، { $summary }
 newtab-split-label-sandboxed = { $name }، { $summary }، صفحه‌های سندباکس‌شده بدون ورود به حساب باز می‌شوند
 newtab-split-sandboxed-tip = صفحه‌های سندباکس‌شده در سندباکس‌های جدید و بدون ورود به حساب باز می‌شوند
@@ -71,7 +49,6 @@ newtab-split-pinned = نوار سنجاق‌شده
 newtab-split-add-page = افزودن صفحه
 newtab-split-remove-page = حذف صفحه
 newtab-split-page-sandboxed = { $sandbox }: بدون ورود به حساب باز می‌شود
-newtab-split-page-sandboxed-tor = { $sandbox }: بدون ورود به حساب و از طریق Tor باز می‌شود
 newtab-dialog-delete = حذف
 
 newtab-split-name-two = { $first } + { $second }

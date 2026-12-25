@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = बंद करें
 shell-window-private = निजी विंडो
 shell-window-private-tip = निजी विंडो: इसके नए टैब एक ही निजी सैंडबॉक्स साझा करते हैं, जो उनके बंद होते ही मिटा दिया जाता है
-shell-window-tor = Tor के साथ निजी विंडो
-shell-window-tor-tip = Tor के साथ निजी विंडो: इसके नए टैब Tor से होकर चलने वाला एक ही निजी सैंडबॉक्स साझा करते हैं, जो उनके बंद होते ही मिटा दिया जाता है
 shell-window-sandbox = सैंडबॉक्स विंडो
 shell-window-sandbox-tip = सैंडबॉक्स विंडो: हर नए टैब को अपना अलग सैंडबॉक्स मिलता है
 shell-workspace-label = वर्कस्पेस: { $name }, { $count } में से एक
@@ -100,7 +98,6 @@ shell-tab-close-tab = टैब बंद करें
 shell-tab-close-split = स्प्लिट और उसके सभी टैब बंद करें
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] निजी { $number }
        *[sandbox] सैंडबॉक्स { $number }
     }
@@ -111,7 +108,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] निजी { $number }
        *[sandbox] सैंडबॉक्स { $number }
     }
@@ -148,7 +144,6 @@ shell-address-not-secure = सुरक्षित नहीं
 shell-address-dangerous = खतरनाक
 shell-address-site-info = साइट की जानकारी देखें
 shell-address-site-secure = कनेक्शन सुरक्षित है: साइट की जानकारी देखें
-shell-address-site-onion = ओनियन साइट, Tor के ज़रिए: साइट की जानकारी देखें
 shell-address-site-not-secure = सुरक्षित नहीं है: साइट की जानकारी देखें
 shell-address-site-dangerous = खतरनाक: साइट की जानकारी देखें
 shell-address-popups =
@@ -158,7 +153,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } पॉप-अप ब्लॉक किए गए
     }
 shell-address-sandbox-tip = { $sandbox }: अपने अलग साइन-इन, इसका आखिरी टैब बंद होते ही कुछ भी नहीं रखा जाता
-shell-address-sandbox-tor-tip = { $sandbox }: Tor के ज़रिए, अपने अलग साइन-इन के साथ, इसका आखिरी टैब बंद होते ही कुछ भी नहीं रखा जाता
 shell-address-kept-tip = { $sandbox }: अपने अलग साइन-इन, जो इस सैंडबॉक्स को हटाने तक बने रहते हैं
 shell-percent = { $value }%
 shell-address-zoom-tip = ज़ूम: { $zoom }%
@@ -346,12 +340,10 @@ shell-menu-to-sidebar = साइडबार में ले जाएँ
 shell-menu-to-workspace = वर्कस्पेस में ले जाएँ
 shell-menu-new-workspace = नया वर्कस्पेस…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Tor के साथ निजी टैब { $number } में
         [private] निजी टैब { $number } में
        *[sandbox] सैंडबॉक्स { $number } में
     }
 shell-menu-own-sign-ins = अपने अलग साइन-इन
-shell-menu-tor-circuit = इस टैब के लिए नया Tor सर्किट
 shell-menu-sandbox = इस टैब को सैंडबॉक्स में डालें
 shell-menu-sandbox-new = नया सैंडबॉक्स
 shell-menu-private = इस टैब को निजी बनाएँ
@@ -360,7 +352,6 @@ shell-menu-to-normal = सामान्य टैब में खोलें
 shell-menu-signs-in = आपके साइन-इन
 shell-menu-sandbox-beside = इसके बगल में सैंडबॉक्स वाली कॉपी खोलें
 shell-menu-private-beside = इसके बगल में निजी टैब खोलें
-shell-menu-tor-beside = इसके बगल में Tor के साथ निजी टैब खोलें
 shell-menu-in-kept = सैंडबॉक्स { $name } में
 shell-menu-kept-sign-ins = साइन-इन बने रहते हैं
 shell-menu-kept-rename = इस सैंडबॉक्स का नाम बदलें…
@@ -391,12 +382,8 @@ shell-menu-close-all = सभी टैब बंद करें
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = { $name } खोलें
-shell-menu-download-choose-files = फ़ाइलें चुनें
 shell-menu-download-cancel = रद्द करें
-shell-menu-download-pause = रोकें
-shell-menu-download-resume = फिर से शुरू करें
 shell-menu-download-show = फ़ोल्डर में दिखाएँ
-shell-menu-download-stop-seeding = सीडिंग बंद करें
 shell-menu-download-remove = सूची से हटाएँ
 shell-menu-download-retry = फिर से कोशिश करें
 shell-menu-download-discard = हटाएँ
@@ -420,9 +407,6 @@ shell-menu-extension-unpin-toolbar = टूलबार से अनपिन �
 shell-menu-extension-pin-address = पता पट्टी के अंदर पिन करें
 shell-menu-extension-unpin-address = पता पट्टी से अनपिन करें
 
-shell-menu-save-in = इसमें सहेजें
-shell-menu-all-files = सभी फ़ाइलें
-shell-menu-files-chosen = { $total } में से { $chosen }
 shell-menu-nothing-to-choose = चुनने के लिए कुछ नहीं है।
 shell-menu-strength-very-weak = बहुत कमज़ोर
 shell-menu-strength-weak = कमज़ोर

@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows cần lấy lại bộ nhớ của tr
 warnings-crashed-launch-failed = Không thể khởi động tiến trình của trang.
 warnings-crashed-integrity-failure = Tiến trình của trang không vượt qua bước kiểm tra mã của chính nó.
 warnings-crashed-other = Đã xảy ra lỗi khi hiển thị trang.
-
-warnings-onion-title = Đây là một trang onion
-warnings-onion-why = Chỉ có thể truy cập trang onion qua Tor. Hãy mở trang trong thẻ riêng tư dùng Tor, thẻ này kết nối qua mạng Tor.
-warnings-onion-open = Mở trong thẻ riêng tư dùng Tor

@@ -273,6 +273,19 @@ class StoreImpl {
   }
 
   /**
+   * The file written now, and its backup the same: for what mustn't be left
+   * in either (the backup has what the file had before its last write).
+   *
+   * @returns {Promise<void>} rejects if the file hasn't been read yet
+   *   (unread), or can't be copied. (One that can't be written, Firefox's
+   *   JSONFile says in the console.)
+   */
+  async saveWithBackup() {
+    await this.file._save();
+    await IOUtils.copy(this.file.path, this.backupPath);
+  }
+
+  /**
    * `callback(change)` for every change from now on; returns what stops it.
    *
    * @param {(change: { kind: string, key: string }) => void} callback `kind`:

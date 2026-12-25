@@ -485,9 +485,9 @@ module.exports = [
      const shields = Mosaic.shields;
      const page = 'https://pb-pages.pb-site.example/';
      const from = (url, extra = {}) => ({ url, type: 'script', tabId: -1, documentUrl: page, frameAncestors: [], ...extra });
-     expect(shields.uncloaking(from('https://pb-metrics.pb-site.example/a.js'), 0), 'another host of the site isn’t looked at by its real name');
-     expect(!shields.uncloaking(from(page + 'assets/index.js'), 0), 'the page’s own host is uncloaked');
-     expect(!shields.uncloaking(from('https://pb-frame.pb-other.example/a.js', { documentUrl: 'https://pb-frame.pb-other.example/', frameAncestors: [{ url: page }] }), 0), 'a frame’s own host is uncloaked');
+     expect(shields.uncloaking(from('https://pb-metrics.pb-site.example/a.js')), 'another host of the site isn’t looked at by its real name');
+     expect(!shields.uncloaking(from(page + 'assets/index.js')), 'the page’s own host is uncloaked');
+     expect(!shields.uncloaking(from('https://pb-frame.pb-other.example/a.js', { documentUrl: 'https://pb-frame.pb-other.example/', frameAncestors: [{ url: page }] })), 'a frame’s own host is uncloaked');
      // (This session isn't locked, or nothing would be running the check: by Windows' own word.)
      expect(Native.sessionLocked() === false, 'Windows said to be locked: ' + Native.sessionLocked());
      // A dialog asked again with what was wrong: marked as that.
@@ -558,17 +558,15 @@ module.exports = [
      expect(waiting.pageWanted?.channel === 'history:go' && waiting.pageWanted.args[0] === 'sessions', 'not kept for when it’s loaded: ' + JSON.stringify(waiting.pageWanted));`,
   ],
   [
-    'shields: CNAME uncloaking: a request let through by its own name is blocked by the name its host really has (another site’s, on the lists); not one on the page’s own site, nor one an exception lets through, nor in a Tor tab, nor with it turned off; a host whose name can’t be looked up goes through once it’s tried',
+    'shields: CNAME uncloaking: a request let through by its own name is blocked by the name its host really has (another site’s, on the lists); not one on the page’s own site, nor one an exception lets through, nor with it turned off; a host whose name can’t be looked up goes through once it’s tried',
     `const { Shields } = ChromeUtils.importESModule('resource://mosaic/modules/Shields.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');
-     const { Tor } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Tor.sys.mjs');
      const shields = Shields.instance;
      const filtersWas = Store.instance.getSetting('shieldsFilters', '');
      const P = Services.prefs;
      const page = 'https://pb-site.example/';
      const ask = (host, extra = {}) => shields.checkRequest({ url: 'https://' + host + '/collect.js?x=1', type: 'script', tabId: -1, documentUrl: page, originUrl: page, incognito: false, ...extra });
      const cloak = (host, cname) => shields.cnames.set(shields.cnameScope({ incognito: false }, 0, page).key + ' ' + host, { cname, at: Date.now() });
-     const torId = 990321;
      try {
        shields.setFilters('||pb-tracker.example^\\n||edge.pb-site.example^\\n@@||pb-excepted.pb-site.example^');
        await until(() => shields.mine, 5000);
@@ -580,9 +578,6 @@ module.exports = [
        expect(!ask('pb-cdn.pb-site.example')?.cancel, 'blocked by a name on the page’s own site');
        expect(!ask('pb-excepted.pb-site.example')?.cancel, 'blocked though an exception lets it through');
        expect(!ask('pb-plain.pb-site.example')?.cancel, 'one with no other name blocked');
-       Tor.contexts.add(torId);
-       expect(!shields.uncloaking({ url: 'https://pb-metrics.pb-site.example/' }, torId), 'a Tor tab’s host looked up outside Tor');
-       Tor.contexts.delete(torId);
        P.setBoolPref('mosaic.shields.uncloak', false);
        expect(!ask('pb-metrics.pb-site.example')?.cancel, 'uncloaked though it’s turned off');
        P.clearUserPref('mosaic.shields.uncloak');
@@ -596,7 +591,6 @@ module.exports = [
        const answer = await Promise.race([waiting, new Promise((r) => setTimeout(() => r('late'), 5000))]);
        expect(answer === undefined, 'one that can’t be looked up not let through in time: ' + JSON.stringify(answer));
      } finally {
-       Tor.contexts.delete(torId);
        P.clearUserPref('mosaic.shields.uncloak');
        shields.setFilters(filtersWas);
        for (const key of [...shields.cnames.keys()]) if (key.includes('pb-')) shields.cnames.delete(key);

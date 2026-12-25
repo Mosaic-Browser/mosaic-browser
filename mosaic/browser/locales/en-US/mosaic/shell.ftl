@@ -33,8 +33,6 @@ shell-close-window =
 # window (a sandbox: sign-ins of its own); then its hint.
 shell-window-private = Private window
 shell-window-private-tip = Private window: its new tabs share one private sandbox, wiped once they close
-shell-window-tor = Private window with Tor
-shell-window-tor-tip = Private window with Tor: its new tabs share one private sandbox that goes through Tor, wiped once they close
 shell-window-sandbox = Sandbox window
 shell-window-sandbox-tip = Sandbox window: each new tab gets a sandbox of its own
 # The workspace switcher, at the start of the tab strip. $name: the
@@ -165,7 +163,6 @@ shell-tab-label-url = { $title }, { $url }
 # title, or shell-tab-label-url), then its sandbox's kind ($kind) and
 # number ($number).
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] tor { $number }
         [private] private { $number }
        *[sandbox] sandbox { $number }
     }
@@ -180,11 +177,9 @@ shell-tab-split-label = { $count ->
 
 ## A sandbox's name: the sign-ins of its own a tab or a page has
 ## (ui/sandbox-marks.js; also on the new tab page and in the sidebar).
-## $kind: sandbox, private (a private tab's) or tor (a private tab with
-## Tor's); $number: its number.
+## $kind: sandbox or private (a private tab's); $number: its number.
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Private { $number }
        *[sandbox] Sandbox { $number }
     }
@@ -236,7 +231,6 @@ shell-address-not-secure = Not secure
 shell-address-dangerous = Dangerous
 shell-address-site-info = View site information
 shell-address-site-secure = Connection is secure: view site information
-shell-address-site-onion = Onion site, through Tor: view site information
 shell-address-site-not-secure = Not secure: view site information
 shell-address-site-dangerous = Dangerous: view site information
 # Pop-ups the page wasn't allowed to open. $count: how many.
@@ -248,7 +242,6 @@ shell-address-popups-tip = { $count ->
     }
 # The page's sandbox. $sandbox: its name (shell-sandbox-label).
 shell-address-sandbox-tip = { $sandbox }: sign-ins of its own, nothing kept once its last tab closes
-shell-address-sandbox-tor-tip = { $sandbox }: through Tor, with sign-ins of its own, nothing kept once its last tab closes
 # A saved sandbox's. $sandbox: its name, as the user called it.
 shell-address-kept-tip = { $sandbox }: sign-ins of its own, kept until you delete this sandbox
 # A zoom or a volume level. $value: the number (100 for 100%).
@@ -515,16 +508,13 @@ shell-menu-unpin-split = Unpin split
 shell-menu-to-sidebar = Move to sidebar
 shell-menu-to-workspace = Move to workspace
 shell-menu-new-workspace = New workspace…
-# The tab's sandbox (sign-ins of its own). $kind: sandbox, private (a
-# private tab's) or tor (a private tab with Tor's); $number: its number.
-# Then its hint (shell-menu-own-sign-ins), short.
+# The tab's sandbox (sign-ins of its own). $kind: sandbox or private (a
+# private tab's); $number: its number. Then its hint (shell-menu-own-sign-ins), short.
 shell-menu-in-sandbox = { $kind ->
-        [tor] In private tab with Tor { $number }
         [private] In private tab { $number }
        *[sandbox] In sandbox { $number }
     }
 shell-menu-own-sign-ins = own sign-ins
-shell-menu-tor-circuit = New Tor circuit for this tab
 shell-menu-sandbox = Sandbox this tab
 # Under it, where its site has saved sandboxes: after them, a new one, as
 # "Sandbox this tab" is with none.
@@ -532,13 +522,12 @@ shell-menu-sandbox-new = New sandbox
 shell-menu-private = Make this tab private
 # The hint after those two: the tab's page loses its sign-ins.
 shell-menu-signs-out = signs out
-# A sandbox’s tab, a private tab’s or a Tor tab’s: its page in a normal tab
+# A sandbox’s tab or a private tab’s: its page in a normal tab
 # in its place, with the user’s own sign-ins (the hint).
 shell-menu-to-normal = Open in a normal tab
 shell-menu-signs-in = your sign-ins
 shell-menu-sandbox-beside = Open sandboxed copy beside it
 shell-menu-private-beside = Open private tab beside it
-shell-menu-tor-beside = Open private tab with Tor beside it
 # A saved sandbox: one the user named, whose sign-ins stay until they delete
 # it. In a tab's menu: which one it's in ($name), then its hint, short; the
 # one it's in renamed or deleted; and a sandbox kept (then its hint, short).
@@ -588,12 +577,8 @@ shell-menu-close-all = Close all tabs
 shell-menu-action-on = { $action }: { $name }
 # $name: the file's name.
 shell-menu-download-open = Open { $name }
-shell-menu-download-choose-files = Choose files
 shell-menu-download-cancel = Cancel
-shell-menu-download-pause = Pause
-shell-menu-download-resume = Resume
 shell-menu-download-show = Show in folder
-shell-menu-download-stop-seeding = Stop seeding
 shell-menu-download-remove = Remove from list
 shell-menu-download-retry = Try again
 # A file that could harm the computer: deleted, or kept all the same.
@@ -615,7 +600,7 @@ shell-menu-download-gone = Moved or deleted
 shell-menu-download-blocked = Blocked: the page tried to download several files
 shell-menu-download-failed = Failed
 # An extension not allowed in the tab in front. $kind: that tab's kind
-# (Tor tabs, say).
+# (private tabs, say).
 shell-menu-extension-kept-out = Not in { $kind }
 shell-menu-extension-no-button = No button
 # $name: the extension's name.
@@ -628,11 +613,6 @@ shell-menu-extension-unpin-address = Unpin from address bar
 ## A question in the menus' view (a dialog: the rest of it comes from
 ## prompts.ftl).
 
-shell-menu-save-in = Save in
-shell-menu-all-files = All files
-# A torrent's files ticked. $chosen: how much they come to (1.5 MB, say);
-# $total: how much all its files do.
-shell-menu-files-chosen = { $chosen } of { $total }
 shell-menu-nothing-to-choose = Nothing to choose from.
 # How strong a new password is, as it's typed (one of five); then it's
 # good enough (shell-menu-strength-enough), or what's wrong with it

@@ -49,7 +49,7 @@ history-session-name = { $title } 及其他 { $count } 個分頁
 history-session-new-tab = 新分頁
 history-session-unnamed = 已儲存的視窗
 history-save-nothing-title = 這裡沒有可儲存的內容
-history-save-nothing-private = 隱私分頁與 Tor 隱私分頁不會儲存在工作階段中。
+history-save-nothing-private = 隱私分頁不會儲存在工作階段中。
 history-save-nothing-text = 此視窗中沒有開啟任何頁面。
 # $count: how many saved sessions there can be.
 history-save-full = 您已儲存 { $count } 個工作階段，已達上限。若要儲存此視窗，請先在瀏覽紀錄頁面中刪除一個。

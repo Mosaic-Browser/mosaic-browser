@@ -107,8 +107,6 @@ function render() {
   // Downloads
   $('folder').textContent = state.downloads.folder;
   $('folder-reset-row').hidden = !state.downloads.chosen;
-  // (Torrents that only download: nothing's shared, so no how long or how fast to set.)
-  $('torrent-seeding-row').hidden = $('torrent-up-row').hidden = state.downloads.torrentDownloadOnly;
   // New tab page
   const bg = state.newtab.background;
   $('background-name').textContent = bg

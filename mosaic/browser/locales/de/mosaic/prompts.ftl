@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Drücken Sie { $keys }, u
 prompts-app-title = In einer anderen App öffnen?
 prompts-app-text = { $site } möchte einen { $scheme }:-Link in einer App auf diesem Computer öffnen.
 prompts-app-text-unknown = Diese Website möchte einen { $scheme }:-Link in einer App auf diesem Computer öffnen.
+prompts-app-magnet-private = Was die App tut, ist nicht privat: Alle, die den Torrent teilen, können Ihre IP-Adresse sehen, und die App kann ihn in ihrem Verlauf behalten.
 prompts-app-always = { $site } immer erlauben, { $scheme }:-Links zu öffnen
 prompts-app-open = Öffnen
-prompts-app-tor = Links zu anderen Apps werden aus Tor-Tabs nicht geöffnet: Die App würde sich ohne Tor verbinden.
-prompts-translate-tor = Diese Seite kann in einem Tor-Tab noch nicht übersetzt werden: Ihre Sprachdateien würden ohne Tor heruntergeladen. Übersetzen Sie einmal eine Seite in dieser Sprache in einem normalen Tab, dann geht es auch hier.
+prompts-magnet-no-app-title = Hier öffnet keine App Magnet-Links
+prompts-magnet-no-app-text = Sie dienen zum Herunterladen von Torrents, was { -brand-name } nicht macht. Ist auf diesem Computer ein Torrent-Programm installiert, öffnet sich der Link dort.
+prompts-tor-gone-title = { -brand-name } enthält Tor nicht mehr
+prompts-tor-gone-text = Ein privater Tab ist nicht dasselbe: Die Websites, die Sie darin besuchen, sehen Ihre IP-Adresse, und Ihr Internetanbieter sieht, welche es sind.
 
 prompts-drm-title = { $site } möchte geschützte Inhalte abspielen
 prompts-drm-title-unknown = Diese Website möchte geschützte Inhalte abspielen
@@ -123,8 +126,6 @@ prompts-external-link-sandbox = In einer Sandbox
 prompts-external-link-sandbox-hint = Abgemeldet, weg, sobald sie geschlossen wird
 prompts-external-link-private = In einem privaten Tab
 prompts-external-link-private-hint = Abgemeldet, nichts wird behalten
-prompts-external-link-tor = In einem privaten Tab mit Tor
-prompts-external-link-tor-hint = Und über Tor
 prompts-external-link-always = Links aus anderen Apps immer so öffnen
 
 prompts-tab-group-new-title = Neue Tab-Gruppe
@@ -169,12 +170,6 @@ prompts-clear-site-text = Sie werden von { $site } abgemeldet, und was die Websi
 prompts-clear-site-button = Löschen
 
 prompts-new-tab-title = Neuer Tab
-
-prompts-tor-starting = Tor wird gestartet
-prompts-tor-missing = Tor ist in diesem Build von { -brand-name } nicht enthalten
-prompts-tor-stopped = Tor wurde beendet ({ $code })
-prompts-tor-proxy-script = Tor-Tabs können sich nicht verbinden, solange ein Proxy-Setupskript verwendet wird (in den Proxy-Einstellungen von Windows oder automatisch gefunden): Es würde ihre Adressen sehen und sie außerhalb von Tor nachschlagen.
-prompts-tor-not-confined = Tor konnte nicht mit weniger Rechten als der Browser gestartet werden, und ohne das läuft es nie.
 
 prompts-picker-title = Element blockieren
 prompts-picker-broader = Erweitern

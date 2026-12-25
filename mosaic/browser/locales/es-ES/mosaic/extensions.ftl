@@ -31,9 +31,8 @@ extensions-place-address = Barra de direcciones
 extensions-place-list = Lista de extensiones
 extensions-runs = Dónde se ejecuta
 extensions-runs-private = Pestañas privadas
-extensions-runs-tor = Pestañas con Tor
 extensions-runs-sandbox = Pestañas aisladas
-extensions-runs-never = Nunca en pestañas privadas ni con Tor: así lo indica su creador.
+extensions-runs-never = Nunca en pestañas privadas: así lo indica su creador.
 extensions-runs-always = Siempre en pestañas privadas: está configurada así. Puede ver y modificar lo que usted hace allí donde se ejecuta.
 extensions-runs-about = Las pestañas privadas incluyen las de las ventanas privadas. Puede ver y modificar lo que usted hace allí donde se ejecuta.
 extensions-restricted = Ejecutar en sitios restringidos
@@ -89,18 +88,15 @@ extensions-menu-manage = Administrar extensiones
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: no se permite en pestañas con Tor
         [private] { $name }: no se permite en pestañas privadas
        *[sandbox] { $name }: no se permite en pestañas aisladas
     }
 extensions-kind-private = pestañas privadas
-extensions-kind-tor = pestañas con Tor
 extensions-kind-sandbox = pestañas aisladas
 
 extensions-menu-pin-toolbar = Fijar a la barra de herramientas
 extensions-menu-pin-address = Fijar dentro de la barra de direcciones
 extensions-allow-private = Permitir en pestañas privadas
-extensions-allow-tor = Permitir en pestañas con Tor
 extensions-allow-sandbox = Permitir en pestañas aisladas
 extensions-menu-manage-one = Administrar extensión
 extensions-menu-remove = Eliminar extensión

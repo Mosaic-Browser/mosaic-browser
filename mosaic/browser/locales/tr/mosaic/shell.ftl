@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Kapat
 shell-window-private = Gizli pencere
 shell-window-private-tip = Gizli pencere: yeni sekmeleri ortak bir gizli korumalı alanda açılır, sekmeler kapanınca alan silinir
-shell-window-tor = Tor ile gizli pencere
-shell-window-tor-tip = Tor ile gizli pencere: yeni sekmeleri Tor üzerinden geçen ortak bir gizli korumalı alanda açılır, sekmeler kapanınca alan silinir
 shell-window-sandbox = Korumalı alan penceresi
 shell-window-sandbox-tip = Korumalı alan penceresi: her yeni sekmeye ayrı bir korumalı alan verilir
 shell-workspace-label = Çalışma alanı: { $name }, toplam { $count } alandan biri
@@ -104,7 +102,6 @@ shell-tab-close-tab = Sekmeyi kapat
 shell-tab-close-split = Bölünmüş görünümü ve tüm sekmelerini kapat
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] gizli { $number }
        *[sandbox] korumalı alan { $number }
     }
@@ -115,7 +112,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Gizli { $number }
        *[sandbox] Korumalı alan { $number }
     }
@@ -152,7 +148,6 @@ shell-address-not-secure = Güvenli değil
 shell-address-dangerous = Tehlikeli
 shell-address-site-info = Site bilgilerini göster
 shell-address-site-secure = Bağlantı güvenli: site bilgilerini göster
-shell-address-site-onion = Tor üzerinden onion sitesi: site bilgilerini göster
 shell-address-site-not-secure = Güvenli değil: site bilgilerini göster
 shell-address-site-dangerous = Tehlikeli: site bilgilerini göster
 shell-address-popups =
@@ -162,7 +157,6 @@ shell-address-popups-tip = { $count ->
        *[other] { $count } açılır pencere engellendi
     }
 shell-address-sandbox-tip = { $sandbox }: kendi oturumlarıyla; son sekmesi kapanınca hiçbir şey saklanmaz
-shell-address-sandbox-tor-tip = { $sandbox }: Tor üzerinden, kendi oturumlarıyla; son sekmesi kapanınca hiçbir şey saklanmaz
 shell-address-kept-tip = { $sandbox }: kendi oturumlarıyla; bu korumalı alanı silene kadar saklanır
 shell-percent = %{ $value }
 shell-address-zoom-tip = Yakınlaştırma: %{ $zoom }
@@ -350,12 +344,10 @@ shell-menu-to-sidebar = Kenar çubuğuna taşı
 shell-menu-to-workspace = Çalışma alanına taşı
 shell-menu-new-workspace = Yeni çalışma alanı…
 shell-menu-in-sandbox = { $kind ->
-        [tor] Tor ile gizli sekme { $number } içinde
         [private] Gizli sekme { $number } içinde
        *[sandbox] Korumalı alan { $number } içinde
     }
 shell-menu-own-sign-ins = ayrı oturumlar
-shell-menu-tor-circuit = Bu sekme için yeni Tor devresi
 shell-menu-sandbox = Bu sekmeyi korumalı alana al
 shell-menu-sandbox-new = Yeni korumalı alan
 shell-menu-private = Bu sekmeyi gizli yap
@@ -364,7 +356,6 @@ shell-menu-to-normal = Normal sekmede aç
 shell-menu-signs-in = oturumların
 shell-menu-sandbox-beside = Yanında korumalı alanda kopyasını aç
 shell-menu-private-beside = Yanında gizli sekme aç
-shell-menu-tor-beside = Yanında Tor ile gizli sekme aç
 shell-menu-in-kept = { $name } korumalı alanında
 shell-menu-kept-sign-ins = oturumlar saklanır
 shell-menu-kept-rename = Bu korumalı alanı yeniden adlandır…
@@ -395,12 +386,8 @@ shell-menu-close-all = Tüm sekmeleri kapat
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Aç: { $name }
-shell-menu-download-choose-files = Dosyaları seç
 shell-menu-download-cancel = İptal et
-shell-menu-download-pause = Duraklat
-shell-menu-download-resume = Sürdür
 shell-menu-download-show = Klasörde göster
-shell-menu-download-stop-seeding = Gönderimi durdur
 shell-menu-download-remove = Listeden kaldır
 shell-menu-download-retry = Yeniden dene
 shell-menu-download-discard = Sil
@@ -424,9 +411,6 @@ shell-menu-extension-unpin-toolbar = Araç çubuğundan kaldır
 shell-menu-extension-pin-address = Adres çubuğunun içine sabitle
 shell-menu-extension-unpin-address = Adres çubuğundan kaldır
 
-shell-menu-save-in = Kayıt yeri
-shell-menu-all-files = Tüm dosyalar
-shell-menu-files-chosen = { $chosen } / { $total }
 shell-menu-nothing-to-choose = Seçilecek bir şey yok.
 shell-menu-strength-very-weak = Çok zayıf
 shell-menu-strength-weak = Zayıf

@@ -413,9 +413,8 @@ export function openable(url, fromUrl) {
 
 /**
  * How safe the connection to the page at `url` (as the address bar shows
- * it) is: 'secure', 'onion' (an onion site's: through Tor, encrypted all the
- * way, http or not), 'insecure', 'local', 'file', 'other', or null (nothing
- * to say: the new tab page).
+ * it) is: 'secure', 'insecure', 'local', 'file', 'other', or null (nothing to
+ * say: the new tab page).
  *
  * @param {string} url
  * @returns {string|null}
@@ -428,27 +427,11 @@ export function securityOf(url) {
   } catch {
     return "other";
   }
-  if (isOnion(url)) return "onion";
   if (parsed.protocol === "https:") return "secure";
   if (parsed.protocol === "http:")
     return /^(localhost|127(\.\d+){3}|\[::1\])$/i.test(parsed.hostname) ? "local" : "insecure";
   if (parsed.protocol === "file:") return "file";
   return "other";
-}
-
-/**
- * Whether `url` is an onion site's (reached only through Tor).
- *
- * @param {string} url
- * @returns {boolean}
- */
-export function isOnion(url) {
-  try {
-    const { protocol, hostname } = new URL(url);
-    return (protocol === "http:" || protocol === "https:") && /\.onion\.?$/i.test(hostname);
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -530,7 +513,7 @@ export const withKeyLabels = (value) =>
       : value;
 
 /**
- * `sensitive`: from a private tab (or one with Tor), so kept out of Windows'
+ * `sensitive`: from a private tab, so kept out of Windows'
  * clipboard history and its cloud clipboard, as Firefox's private windows do.
  *
  * @param {string} text

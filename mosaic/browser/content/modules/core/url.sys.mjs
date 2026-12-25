@@ -48,9 +48,6 @@ const LOCAL_HOST = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\])(:\d+)?([/?
 // A host and its top-level domain (in any script), then a port and the rest.
 // (No "@" in it: "john@example.com" is searched for, not signed in to.)
 const DOMAIN = /^([^\s/?#@:\\]+\.[\p{L}][\p{L}\p{M}\p{N}-]{1,62})\.?(:\d+)?([/?#].*)?$/iu;
-// An onion site's address (Tor's): over http unless https is typed, as Tor
-// encrypts it all the way and many have no https.
-const ONION = /^[^\s/?#@:\\]+\.onion\.?(:\d+)?([/?#].*)?$/i;
 // A file's path on Windows (C:\..., or \\server\share\...).
 const WINDOWS_PATH = /^([a-z]:[\\/]|\\\\[^\\\s]+\\)/i;
 
@@ -99,7 +96,6 @@ function normalizeInput(raw) {
     }
   } else if (!/\s/.test(text)) {
     if (LOCAL_HOST.test(text)) return { url: `http://${text}`, isSearch: false };
-    if (ONION.test(text)) return { url: `http://${text}`, isSearch: false };
     const domain = DOMAIN.exec(text);
     if (domain && knownHost(domain[1])) return { url: `https://${text}`, isSearch: false };
   }

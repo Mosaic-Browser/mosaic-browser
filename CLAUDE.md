@@ -20,7 +20,7 @@ grep -n '^#' BUILDING.md mosaic/README.md
 | Any change to our code | `BUILDING.md`: Working on it; `mosaic/README.md`: What's where, Writing code here |
 | Text the browser shows | the `interface-text` skill |
 | A new Firefox | the `update-firefox` skill |
-| Tor, Transmission, a bundled library | `BUILDING.md`: Keeping things up to date |
+| A bundled library | `BUILDING.md`: Keeping things up to date |
 | A smoke test check | `BUILDING.md`: Writing a check |
 | Seeing a change work in the browser | the `try-change` skill |
 | A patch to Firefox | `BUILDING.md`: Changing Firefox itself |

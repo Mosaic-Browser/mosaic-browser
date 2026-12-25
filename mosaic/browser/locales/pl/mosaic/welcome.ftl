@@ -27,10 +27,10 @@ welcome-intro-about = Przeglądarka do intensywnej wielozadaniowości i bezpiecz
 welcome-intro-splits = Strony obok siebie, każde okienko z własnymi kartami
 welcome-intro-tabs = Grupy kart, obszary robocze i profile dla twoich kart
 welcome-intro-find = Szukanie we wszystkich kartach naraz i podgląd odnośników
-welcome-intro-private = Piaskownice, karty prywatne i Tor – osobno dla każdej karty
+welcome-intro-private = Piaskownice i karty prywatne – osobno dla każdej karty
 welcome-intro-shields = Reklamy, elementy śledzące i niebezpieczne witryny zablokowane
 welcome-intro-vault = Hasła w osobnym, zaszyfrowanym sejfie
-welcome-intro-rest = Pasek boczny, torrenty i każde polecenie o kilka klawiszy stąd
+welcome-intro-rest = Pasek boczny i każde polecenie o kilka klawiszy stąd
 
 welcome-import-title = Przenieś swoje dane
 welcome-import-lead = Zakładki, historia i hasła z innej przeglądarki na tym komputerze. Hasła trafiają do twojego sejfu, zaszyfrowane.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Piaskownice i karty prywatne
 welcome-sandboxes-lead = Karta w piaskownicy ma własne logowanie: dwa konta w jednej witrynie, obok siebie. Nic, co w niej robisz, nie trafia do historii, a wszystko, co przechowuje, jest usuwane, gdy zamkniesz ostatnią kartę tej piaskownicy.
 welcome-sandboxes-tab = Kliknij kartę prawym przyciskiem: umieść ją w piaskownicy albo otwórz obok kopię w piaskownicy
 welcome-sandboxes-window = Okno prywatne
-welcome-sandboxes-tor = Karty prywatne z Torem: każde żądanie przez sieć Tor, także do witryn onion
 welcome-sandboxes-keep = Stała piaskownica z nazwą: logowania zostają, dopóki jej nie usuniesz, a „Umieść tę kartę w piaskownicy” proponuje ją w tej witrynie
 welcome-sandboxes-always = Witryna może zawsze otwierać się w piaskownicy: menu witryny
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Pobrane pliki, zakładki i ich pasek, rozszerzenia: wszy
 welcome-everyday-downloads = Pobrane pliki
 welcome-everyday-bookmark = Dodaj do zakładek
 welcome-everyday-extensions = Rozszerzenia: wybierz, które działają w kartach prywatnych
-welcome-everyday-torrents = Torrenty wśród pobranych plików: kliknij odnośnik magnet lub otwórz plik .torrent
 welcome-everyday-translate = Przetłumacz stronę albo czytaj ją bez rozpraszaczy – z paska adresu
 welcome-everyday-spell = Sprawdzanie pisowni podczas pisania, w wybranych językach
 
@@ -130,7 +128,7 @@ welcome-sound-video = Kliknij wideo prawym przyciskiem: Obraz w obrazie albo pe�
 
 welcome-menus-title = Pod prawym przyciskiem
 welcome-menus-lead = Więcej, niż widać: kliknij prawym przyciskiem niemal wszystko, aby zobaczyć, co potrafi.
-welcome-menus-new-tab = Karta prywatna, z Torem lub w piaskownicy
+welcome-menus-new-tab = Karta prywatna lub w piaskownicy
 welcome-menus-strip = Nowe karty i okna oraz polecenia samego okna
 welcome-menus-address = Wklej i przejdź – za jednym razem
 welcome-menus-tab = Karta: przypięcie, grupa, piaskownica lub uśpienie

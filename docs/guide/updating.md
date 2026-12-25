@@ -29,6 +29,32 @@ Your tabs, passwords and settings are kept.
 
 You can also update by hand: download the new installer from the releases page and run it. Over an installed copy, it offers **Update**. See [Installing](/guide/installing#installing-over-a-copy-that-s-already-there).
 
+## From 1.1.3 or earlier
+
+Mosaic Browser had private tabs with Tor, and downloaded torrents, up to 1.1.3. Later versions have neither. The first time a later one starts:
+
+| | What happens |
+|---|---|
+| **Torrents still downloading or seeding** | They stop for good. The browser's list of them is deleted; **the files, and what had come of unfinished ones, stay in the folder you chose** |
+| **Torrents that hadn't finished** | What another program needs to go on with them is put in a folder named **Unfinished torrents**, in your downloads folder, and a message says so: see [below](#going-on-with-a-torrent) |
+| **[Links from other apps](/privacy/links-from-other-apps)** set to open with Tor | It's set to **Ask each time**, so none opens with your sign-ins by surprise |
+| **[Saved splits](/browsing/new-tab-page#saved-splits)** with a Tor tab in them | An empty private tab is in its place. Its address isn't opened, nor asked for its icon |
+| **Tor's own data**, and the settings of both | Deleted from your profile |
+
+A **magnet link** now goes to the torrent program you have, once you've said it may open. With none, a message says it needs one. **Onion addresses** don't open: they need [Tor Browser](https://www.torproject.org/).
+
+Right after updating, the taskbar button's menu can still have its two entries for Tor, until Windows shows the new one. Choose one, and Mosaic Browser says that it no longer has Tor, and offers a private tab or window instead. Those don't hide your IP address.
+
+### Going on with a torrent
+
+The **Unfinished torrents** folder has a `.torrent` file for each torrent, and a list, `Unfinished torrents.txt`: each one's name, the folder it was going to, and its `.torrent` file's name. One that hadn't found its files yet has its magnet link there instead.
+
+1. In the folder it was going to, take `.part` off the end of the name of each file that has it. That's how the unfinished ones were marked.
+2. Open the `.torrent` file, or the magnet link, in a torrent program, and choose that same folder.
+3. If the program doesn't look at what's there by itself, have it check the files. It goes on from what had come.
+
+The folder is yours: delete it once you're done.
+
 ## How an update is checked
 
 An update is taken only if all of this holds:

@@ -6,15 +6,12 @@
  * between sessions, Mark of the Web and all), with Firefox's verdicts on
  * them: one it held back (a program from an unusual site, a file that came
  * over plain http...) waits until it's kept or
- * thrown away. One from a sandbox (a private tab's, a Tor tab's) isn't
+ * thrown away. One from a sandbox (a private tab's too) isn't
  * written in download history (Sandboxes.sys.mjs), and comes off the list
  * once its sandbox ends (sandboxEnded), its file left where it was saved.
- * And a private tab's (or a Tor tab's) are its own (scopeOf): listed only
- * from its tabs, as a private window's are only in it; not among the
- * others, nor theirs among its.
- * Torrents (Torrents.sys.mjs) are listed among them, as downloads too: a
- * .torrent file downloaded is handed to it once it's here (not from a
- * private tab: there it's just a file).
+ * And a private tab's are its own (scopeOf): listed only from its tabs, as
+ * a private window's are only in it; not among the others, nor theirs among
+ * its.
  */
 
 /**
@@ -33,7 +30,6 @@
  *   L10n: typeof import("chrome://mosaic/content/modules/L10n.sys.mjs").L10n,
  *   Native: typeof import("chrome://mosaic/content/modules/Native.sys.mjs").Native,
  *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
- *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
  *   Sandboxes: typeof import("chrome://mosaic/content/modules/Sandboxes.sys.mjs").Sandboxes,
  *   setTimeout: typeof setTimeout,
  *   clearTimeout: typeof clearTimeout,
@@ -52,7 +48,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   L10n: "chrome://mosaic/content/modules/L10n.sys.mjs",
   Native: "chrome://mosaic/content/modules/Native.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
-  Torrents: "chrome://mosaic/content/modules/Torrents.sys.mjs",
   Sandboxes: "chrome://mosaic/content/modules/Sandboxes.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -120,19 +115,8 @@ export function fileIcon(path) {
 }
 
 /**
- * Whether the file at `path` is of a type that can run code (DANGEROUS):
- * a torrent's is shown in its folder rather than opened (Torrents.sys.mjs).
- *
- * @param {string} path
- * @returns {boolean}
- */
-export function runsCode(path) {
-  return DANGEROUS.has(extensionOf(path));
-}
-
-/**
  * One of Firefox's downloads (a Download, of its DownloadCore.sys.mjs), with
- * what's kept on it here (`pbScope`, `pbAskedAt`, `pbRisk`, `pbTorrent`).
+ * what's kept on it here (`pbScope`, `pbAskedAt`, `pbRisk`).
  * (Anything, to the checker: Firefox's types for it aren't among those it
  * has.)
  *
@@ -235,17 +219,17 @@ function shownHost(url) {
 }
 
 /**
- * The downloads list: Firefox's downloads and the torrents, as the windows and
- * the downloads page are shown them, and what the user does with one. There's
- * one for the whole browser (`DownloadsList.instance`).
+ * The downloads list: Firefox's downloads, as the windows and the downloads
+ * page are shown them, and what the user does with one. There's one for the
+ * whole browser (`DownloadsList.instance`).
  */
 class DownloadsListImpl {
   /**
    * Which downloads are listed together (`scope`): a private tab's sandbox's
-   * (or a Tor tab's) are its own, under its userContextId; a Firefox private
-   * window's (`privateWindow`: one opened from the taskbar, or "Never
-   * remember history") theirs, PRIVATE_WINDOW; everyone else's, a plain
-   * sandbox's too, 0.
+   * are its own, under its userContextId; a Firefox private window's
+   * (`privateWindow`: one opened from the taskbar, or "Never remember
+   * history") theirs, PRIVATE_WINDOW; everyone else's, a plain sandbox's too,
+   * 0.
    *
    * @param {number} userContextId the tab's sandbox; 0 or none: no sandbox
    * @param {boolean} [privateWindow=false]
@@ -271,9 +255,8 @@ class DownloadsListImpl {
 
   /**
    * The list, empty until Firefox's downloads are loaded into it (`ready` is
-   * kept once they are). From here on risky downloads are held back, quitting
-   * while one's coming is asked about, and the windows are told when a torrent
-   * changes.
+   * kept once they are). From here on risky downloads are held back, and
+   * quitting while one's coming is asked about.
    */
   constructor() {
     this.ids = new WeakMap(); // download -> id
@@ -285,7 +268,6 @@ class DownloadsListImpl {
     this.holdBack();
     this.guardQuit();
     this.ready = this.load().catch((error) => console.error("Mosaic Browser: downloads", error));
-    lazy.Torrents.instance.onChanged(() => this.changed());
   }
 
   /**
@@ -341,10 +323,9 @@ class DownloadsListImpl {
 
   /**
    * Quitting (or closing the last window, which quits) while something's
-   * still downloading, a torrent included: asked first, in the window in
-   * front, and quit only if the user says so. (Firefox's own question, for
-   * its downloads alone, is passed by, through its tests' way round it:
-   * ours asks for all of them.)
+   * still downloading: asked first, in the window in front, and quit only if
+   * the user says so. (Firefox's own question is passed by, through its
+   * tests' way round it.)
    */
   guardQuit() {
     try {
@@ -391,29 +372,21 @@ class DownloadsListImpl {
   }
 
   /**
-   * What's still downloading: Firefox's downloads coming, and torrents
-   * downloading (or finding their peers). { name, torrent, private }: a
-   * private tab's isn't named (the question's asked in any window).
+   * What's still downloading. { name, private }: a private tab's isn't named
+   * (the question's asked in any window).
    *
-   * @returns {{ name: string, torrent: boolean, private?: boolean }[]}
-   *   `private` only for Firefox's downloads
+   * @returns {{ name: string, private: boolean }[]}
    */
   stillGoing() {
-    const files = this.downloads
+    return this.downloads
       .filter((d) => this.stateOf(d) === "progressing")
       .map((d) => {
         const isPrivate = this.scopeOfDownload(d) !== 0;
         return {
           name: !isPrivate && d.target?.path ? PathUtils.filename(d.target.path) : "",
-          torrent: false,
           private: isPrivate,
         };
       });
-    const torrents = lazy.Torrents.instance
-      .items()
-      .filter((t) => ["downloading", "finding", "checking"].includes(t.torrent.phase))
-      .map((t) => ({ name: t.name, torrent: true }));
-    return [...files, ...torrents];
   }
 
   /**
@@ -421,15 +394,14 @@ class DownloadsListImpl {
    * `going` still downloading. True if they said to quit; true too if there's
    * no window to ask in.
    *
-   * @param {{ name: string, torrent: boolean, private?: boolean }[]} going
-   *   what's still downloading (stillGoing's), at least one
+   * @param {{ name: string, private: boolean }[]} going what's still
+   *   downloading (stillGoing's), at least one
    * @param {string|null} [data] 'restart' for a restart; anything else is a quit
    * @returns {Promise<boolean>}
    */
   async askToQuit(going, data) {
     const shell = Services.wm.getMostRecentWindow("navigator:browser")?.pbShell;
     if (!shell?.ask) return true;
-    const torrents = going.filter((g) => g.torrent).length;
     const privately = going.filter((g) => g.private).length;
     const count = going.length;
     const title =
@@ -438,11 +410,7 @@ class DownloadsListImpl {
         : going[0].private
           ? lazy.L10n.t("downloads-quit-title-private")
           : lazy.L10n.t("downloads-quit-title-one", { name: going[0].name });
-    let then = !torrents
-      ? lazy.L10n.t("downloads-quit-stop", { count })
-      : torrents === count
-        ? lazy.L10n.t("downloads-quit-torrents", { count })
-        : lazy.L10n.t("downloads-quit-torrents-and-others");
+    let then = lazy.L10n.t("downloads-quit-stop", { count });
     // (A private tab's isn't kept to be tried again: its tab won't be back.)
     if (privately === count) then = lazy.L10n.t("downloads-quit-private", { count });
     else if (privately) then = lazy.L10n.t("downloads-quit-private-too", { then });
@@ -482,9 +450,8 @@ class DownloadsListImpl {
   /**
    * Firefox's downloads listed (this session's, those in history, and a Firefox
    * private window's), and kept up with from then on: each new one in its place
-   * and given an id, one Firefox removes taken off, a .torrent file that's
-   * finished handed to the torrents. Then those held back last time and never
-   * kept are thrown away.
+   * and given an id, one Firefox removes taken off. Then those held back last
+   * time and never kept are thrown away.
    */
   async load() {
     // (This session's and those in history, as Firefox's own downloads page has them.)
@@ -517,23 +484,6 @@ class DownloadsListImpl {
           d.pbForgetWhenDone = false;
           this.drop(d).catch(() => {});
         }
-        if (d.succeeded && !d.pbTorrent && /\.torrent$/i.test(d.target?.path ?? "")) {
-          this.torrentFile(d).catch((error) => {
-            // (Said, as for a magnet link: it stays just a file.)
-            console.error("Mosaic Browser: a .torrent file", error);
-            const shell = Services.wm.getMostRecentWindow("navigator:browser")?.pbShell;
-            shell
-              ?.ask?.(
-                {
-                  title: lazy.L10n.t("downloads-torrent-add-failed"),
-                  text: String(error?.message ?? error),
-                  buttons: [{ id: "ok", label: lazy.L10n.t("downloads-torrent-ok"), primary: true }],
-                },
-                "torrent",
-              )
-              ?.catch?.(() => {});
-          });
-        }
         this.changed();
       },
       onDownloadRemoved: (/** @type {FirefoxDownload} */ d) => {
@@ -547,51 +497,6 @@ class DownloadsListImpl {
     await privateList.addView(view);
     // (Held back last time, and never kept: the browser didn't get to quit.)
     await this.discardHeldBack(this.startedAt);
-  }
-
-  /**
-   * A .torrent file downloaded (not from a private tab, or one with Tor):
-   * handed to the torrents (its data downloaded beside it), and its own row
-   * taken off the list and out of history (its file left where it is).
-   *
-   * @param {FirefoxDownload} d Firefox's Download, finished
-   */
-  async torrentFile(d) {
-    d.pbTorrent = true;
-    // (As it was when it started: its tab may have closed since, its sandbox
-    // ended with it.)
-    if (this.scopeOfDownload(d) !== 0 || !lazy.Torrents.instance.available()) return;
-    // (A page can have one downloaded without a click: nothing of it reaches
-    // the torrents' service, started for it, its folder granted it, until
-    // the user's said so. Not answered: it stays just a file.)
-    const shell = Services.wm.getMostRecentWindow("navigator:browser")?.pbShell;
-    let site = null;
-    try {
-      site = Services.io.newURI(d.source?.referrerInfo?.originalReferrer?.spec || d.source?.url).host || null;
-    } catch {}
-    const name = PathUtils.filename(d.target.path)
-      .replace(/\.torrent$/i, "")
-      .slice(0, 200);
-    const answer = await shell
-      ?.ask?.(
-        {
-          title: lazy.L10n.t("downloads-torrent-magnet-title"),
-          text: site
-            ? lazy.L10n.t("downloads-torrent-magnet-text", { name, site })
-            : lazy.L10n.t("downloads-torrent-magnet-text-unknown", { name }),
-          unasked: true,
-          buttons: [
-            { id: "start", label: lazy.L10n.t("downloads-torrent-download"), primary: true },
-            { id: "cancel", label: lazy.L10n.t("downloads-torrent-cancel") },
-          ],
-        },
-        "torrent-file",
-      )
-      ?.catch?.(/** @returns {null} */ () => null);
-    if (answer?.choice !== "start") return;
-    const bytes = await IOUtils.read(d.target.path, { maxBytes: 16 * 1024 * 1024 });
-    await lazy.Torrents.instance.add({ metainfo: bytes, folder: PathUtils.parent(d.target.path) });
-    await this.forget(d);
   }
 
   /**
@@ -735,29 +640,13 @@ class DownloadsListImpl {
     const recent = this.downloads.filter((d) => whenOf(d) >= this.startedAt && this.scopeOfDownload(d) === scope);
     const coming = recent.filter((d) => this.stateOf(d) === "progressing");
     const known = coming.filter((d) => d.hasProgress && d.totalBytes > 0);
-    // (Torrents this session's, or still going, among them; never a private
-    // tab's.)
-    const torrents = scope
-      ? []
-      : lazy.Torrents.instance
-          .items()
-          .filter(
-            (t) =>
-              t.startedAt >= this.startedAt ||
-              t.state === "progressing" ||
-              t.state === "paused" ||
-              t.torrent.phase === "seeding",
-          );
-    const torrentsComing = torrents.filter((t) => t.state === "progressing");
-    const torrentsKnown = torrentsComing.filter((t) => t.total > 0);
-    const total = known.reduce((sum, d) => sum + d.totalBytes, 0) + torrentsKnown.reduce((sum, t) => sum + t.total, 0);
-    const received =
-      known.reduce((sum, d) => sum + d.currentBytes, 0) + torrentsKnown.reduce((sum, t) => sum + t.received, 0);
-    const active = coming.length + torrentsComing.length;
+    const total = known.reduce((sum, d) => sum + d.totalBytes, 0);
+    const received = known.reduce((sum, d) => sum + d.currentBytes, 0);
+    const active = coming.length;
     return {
-      count: recent.length + torrents.length,
+      count: recent.length,
       active,
-      progress: active && known.length + torrentsKnown.length === active && total ? received / total : null,
+      progress: active && known.length === active && total ? received / total : null,
       attention: recent.some((d) => this.dangerous(d)),
     };
   }
@@ -771,9 +660,9 @@ class DownloadsListImpl {
    * @param {number} [options.limit=Infinity]
    * @param {string} [options.query=""] words, all of which must be in it
    * @param {number} [options.scope=0]
-   * @returns {Promise<ListedDownload[]>} newest first, torrents (Torrents' items) among
-   *   them; a download: { id, name, state, dangerous, risk, progress, received,
-   *   total, speed, host, url, icon, startedAt, removable }
+   * @returns {Promise<ListedDownload[]>} newest first; a download: { id, name,
+   *   state, dangerous, risk, progress, received, total, speed, host, url, icon,
+   *   startedAt, removable }
    */
   async list({ limit = Infinity, query = "", scope = 0 } = {}) {
     await this.ready;
@@ -791,13 +680,7 @@ class DownloadsListImpl {
           ),
         )
       : theirs;
-    // (Those done with that are no longer on the disk: looked for now and
-    // then, off the main thread; told once that changes.)
-    if (!scope) lazy.Torrents.instance.checkGone().catch(() => {});
-    const torrents = scope
-      ? []
-      : lazy.Torrents.instance.items().filter((t) => words.every((w) => t.name.toLowerCase().includes(w)));
-    const files = matching.slice(0, limit).map((d) => {
+    const items = matching.slice(0, limit).map((d) => {
       const state = this.stateOf(d);
       const gone = state === "completed" && !this.dangerous(d) && d.target && d.target.exists === false;
       const url = String(d.source?.url ?? "");
@@ -818,7 +701,8 @@ class DownloadsListImpl {
         removable: state !== "progressing" && !this.dangerous(d),
       };
     });
-    return [...files, ...torrents].sort((a, b) => b.startedAt - a.startedAt).slice(0, limit);
+    // (One tried again is as new as its last try, wherever it was listed.)
+    return items.sort((a, b) => b.startedAt - a.startedAt);
   }
 
   /**
@@ -830,8 +714,7 @@ class DownloadsListImpl {
    * @param {string} type 'open', 'show', 'copy', 'cancel', 'retry', 'keep',
    *   'discard', 'remove', 'delete'; and, for no one download, 'clear' and
    *   'folder' (the downloads folder shown)
-   * @param {string} id the download's (list's), or a torrent's ("t:" and its
-   *   hash): passed on to Torrents
+   * @param {string} id the download's (list's)
    * @param {MosaicShell|null} [shell=null] the window it was chosen in (its Shell):
    *   a file is sent to the Recycle Bin from it
    * @param {object} [options]
@@ -846,10 +729,8 @@ class DownloadsListImpl {
         if (this.scopeOfDownload(d) === scope && this.stateOf(d) !== "progressing" && !this.dangerous(d))
           await this.forget(d);
       }
-      if (!scope) lazy.Torrents.instance.clearFinished();
       return undefined;
     }
-    if (String(id).startsWith("t:")) return lazy.Torrents.instance.act(type, id);
     const d = this.byId.get(id);
     if (!d) return undefined;
     switch (type) {
@@ -859,7 +740,7 @@ class DownloadsListImpl {
       case "show":
         return d.showContainingDirectory().catch(() => {});
       case "copy":
-        // (A private or Tor tab's: kept out of Windows' clipboard history.)
+        // (A private tab's: kept out of Windows' clipboard history.)
         Cc["@mozilla.org/widget/clipboardhelper;1"]
           .getService(Ci.nsIClipboardHelper)
           .copyString(

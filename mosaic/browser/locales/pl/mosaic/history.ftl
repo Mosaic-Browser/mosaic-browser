@@ -67,7 +67,7 @@ history-session-name =
 history-session-new-tab = Nowa karta
 history-session-unnamed = Zapisane okno
 history-save-nothing-title = Nie ma tu nic do zapisania
-history-save-nothing-private = Karty prywatne, także te z Torem, nie są zapisywane w sesji.
+history-save-nothing-private = Karty prywatne nie są zapisywane w sesji.
 history-save-nothing-text = W tym oknie nie ma otwartych stron.
 # $count: how many saved sessions there can be.
 history-save-full = Masz już maksymalną liczbę zapisanych sesji ({ $count }). Usuń jedną na stronie historii, aby zapisać to okno.

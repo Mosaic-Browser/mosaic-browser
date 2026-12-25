@@ -8,7 +8,7 @@
  * at its end. Each is its extension's icon and badge; a click opens its
  * popup (or tells it it was clicked), the middle button as Firefox's does,
  * and a right-click its menu (where it's pinned, and the rest). One that
- * isn't allowed in the tab's sandbox (a Tor tab, say) is dimmed, and says
+ * isn't allowed in the tab's sandbox (a private tab, say) is dimmed, and says
  * so.
  *
  * `api`: window.shell or window.pane; `button`: the extensions button;

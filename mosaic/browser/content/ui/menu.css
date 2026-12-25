@@ -530,74 +530,6 @@ body.dialog-open {
   padding: 14px 10px;
   color: var(--muted);
 }
-/* Files to choose among (a torrent's), wider: one box for all of them and
-   how much is chosen, then a row each, scrolling; and where they're saved. */
-#panel.dialog.wide {
-  width: 560px;
-  max-width: calc(100vw - 16px);
-}
-.dialog-files {
-  margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.dialog-files-head,
-.dialog-file {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-}
-.dialog-files-head {
-  border-bottom: 1px solid var(--line);
-  font-weight: 600;
-}
-.dialog-file-list {
-  max-height: 260px;
-  overflow-y: auto;
-}
-.dialog-file:hover {
-  background: var(--hover);
-}
-.dialog-files input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  flex: none;
-  accent-color: var(--accent);
-}
-.dialog-files .name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: match-parent;
-}
-.dialog-files .size,
-.dialog-files .total {
-  flex: none;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.dialog-folder {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.dialog-folder .path {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: match-parent;
-  color: var(--text);
-}
 .dialog-button:disabled {
   opacity: 0.5;
 }
@@ -715,7 +647,7 @@ body.dialog-open {
 .download.dangerous .detail {
   color: var(--danger);
 }
-.download:is(.cancelled, .interrupted, .gone, .paused) .name {
+.download:is(.cancelled, .interrupted, .gone) .name {
   color: var(--muted);
 }
 .download.gone .name {

@@ -27,9 +27,8 @@ extensions-place-address = Bilah alamat
 extensions-place-list = Daftar ekstensi
 extensions-runs = Tempat ekstensi berjalan
 extensions-runs-private = Tab pribadi
-extensions-runs-tor = Tab Tor
 extensions-runs-sandbox = Tab sandbox
-extensions-runs-never = Tidak pernah di tab pribadi atau tab Tor: pembuatnya menetapkan demikian.
+extensions-runs-never = Tidak pernah di tab pribadi: pembuatnya menetapkan demikian.
 extensions-runs-always = Selalu di tab pribadi: memang diatur begitu. Ekstensi ini bisa melihat dan mengubah apa yang Anda lakukan di tempat ia berjalan.
 extensions-runs-about = Tab pribadi termasuk jendela pribadi. Ekstensi ini bisa melihat dan mengubah apa yang Anda lakukan di tempat ia berjalan.
 extensions-restricted = Jalankan di situs yang dibatasi
@@ -85,18 +84,15 @@ extensions-menu-manage = Kelola ekstensi
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: tidak diizinkan di tab Tor
         [private] { $name }: tidak diizinkan di tab pribadi
        *[sandbox] { $name }: tidak diizinkan di tab sandbox
     }
 extensions-kind-private = tab pribadi
-extensions-kind-tor = tab Tor
 extensions-kind-sandbox = tab sandbox
 
 extensions-menu-pin-toolbar = Sematkan ke bilah alat
 extensions-menu-pin-address = Sematkan di dalam bilah alamat
 extensions-allow-private = Izinkan di tab pribadi
-extensions-allow-tor = Izinkan di tab Tor
 extensions-allow-sandbox = Izinkan di tab sandbox
 extensions-menu-manage-one = Kelola ekstensi
 extensions-menu-remove = Hapus ekstensi

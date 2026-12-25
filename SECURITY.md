@@ -23,14 +23,13 @@ as an advisory, with your name if you'd like it there.
 ## What's covered
 
 - Mosaic Browser itself: the vault and sync of its passwords, Shields, private
-  and Tor tabs, how Tor and the torrents' service are confined, the installer,
-  and how updates are checked
+  tabs, the installer, and how updates are checked
 - The Safe Browsing proxy (`proxy/safebrowsing/`)
 - This repository's workflows and scripts
 
 **In Firefox itself** (it happens in Firefox of the same version too): report it
-to Mozilla, at <https://www.mozilla.org/security/>. **In Tor or Transmission**:
-to their own projects. If you aren't sure whose it is, report it here.
+to Mozilla, at <https://www.mozilla.org/security/>. If you aren't sure whose it
+is, report it here.
 
 ## Which versions get fixes
 

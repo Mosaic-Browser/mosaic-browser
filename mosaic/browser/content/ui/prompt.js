@@ -114,10 +114,11 @@ function render(model) {
   title.id = 'title';
   title.textContent = model.title;
   parts.push(title);
-  if (model.text) {
+  for (const words of [model.text, model.note]) {
+    if (!words) continue;
     const text = document.createElement('div');
     text.className = 'text';
-    text.textContent = model.text;
+    text.textContent = words;
     parts.push(text);
   }
   if (model.lines?.length) {

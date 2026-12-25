@@ -42,7 +42,7 @@ See [Splits](/tabs/splits).
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | New private window |
 
-Without keys to begin with: New private tab · New private tab with Tor · New sandbox tab · New private window with Tor · New sandbox window · Sandbox this tab · Make this tab private · Open sandboxed copy beside this tab · Open private tab beside this tab · Open private tab with Tor beside this tab · New Tor circuit for this tab · Keep this tab's sandbox… · Rename this tab's saved sandbox… · Delete this tab's saved sandbox…
+Without keys to begin with: New private tab · New sandbox tab · New sandbox window · Sandbox this tab · Make this tab private · Open sandboxed copy beside this tab · Open private tab beside this tab · Keep this tab's sandbox… · Rename this tab's saved sandbox… · Delete this tab's saved sandbox…
 
 ::: tip Give your favourites keys
 Commands you use often but that have no keys (a new private tab, a new sandbox tab, the next workspace) can be given some in Settings > Keyboard shortcuts.

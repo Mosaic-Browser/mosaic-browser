@@ -87,8 +87,8 @@ const paneApi = (() => {
     /** The bar's + button: a new tab in this pane. */
     newTab: () => send('new-tab'),
     /**
-     * The + button right-clicked: its menu (a new private tab, one with Tor, a
-     * sandbox, in this pane), there.
+     * The + button right-clicked: its menu (a new private tab, a sandbox, in
+     * this pane), there.
      *
      * @param {{ x: number, y: number }} point where, in this view
      */

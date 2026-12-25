@@ -27,9 +27,8 @@ extensions-place-address = アドレスバー
 extensions-place-list = 拡張機能の一覧
 extensions-runs = 実行する場所
 extensions-runs-private = プライベートタブ
-extensions-runs-tor = Tor タブ
 extensions-runs-sandbox = サンドボックスタブ
-extensions-runs-never = プライベートタブと Tor タブでは実行されません (作成者の指定によります)。
+extensions-runs-never = プライベートタブでは実行されません (作成者の指定によります)。
 extensions-runs-always = プライベートタブでは常に実行されます (そのように設定されています)。実行される場所では、あなたの操作を読み取ったり変更したりできます。
 extensions-runs-about = プライベートタブの設定はプライベートウィンドウにも適用されます。実行される場所では、あなたの操作を読み取ったり変更したりできます。
 extensions-restricted = 制限されたサイトで実行
@@ -85,18 +84,15 @@ extensions-menu-manage = 拡張機能を管理
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: Tor タブでは許可されていません
         [private] { $name }: プライベートタブでは許可されていません
        *[sandbox] { $name }: サンドボックスタブでは許可されていません
     }
 extensions-kind-private = プライベートタブ
-extensions-kind-tor = Tor タブ
 extensions-kind-sandbox = サンドボックスタブ
 
 extensions-menu-pin-toolbar = ツールバーにピン留め
 extensions-menu-pin-address = アドレスバー内にピン留め
 extensions-allow-private = プライベートタブで許可
-extensions-allow-tor = Tor タブで許可
 extensions-allow-sandbox = サンドボックスタブで許可
 extensions-menu-manage-one = 拡張機能を管理
 extensions-menu-remove = 拡張機能を削除

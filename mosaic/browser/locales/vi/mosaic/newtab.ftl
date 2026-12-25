@@ -14,27 +14,6 @@ newtab-private-title = Thẻ riêng tư
 newtab-private-history = Các trang bạn truy cập ở đây không được lưu vào lịch sử, và những gì bạn nhập vào biểu mẫu sẽ không được ghi nhớ.
 newtab-private-apart = Thông tin đăng nhập, cookie và dữ liệu trang web lưu giữ được tách biệt khỏi các thẻ khác của bạn, và được xóa sạch khi thẻ cuối cùng dùng chúng đóng lại.
 newtab-private-seen = Nhà cung cấp dịch vụ Internet, nơi làm việc hoặc trường học của bạn, và các trang web bạn truy cập vẫn có thể thấy những gì bạn làm. Các tệp tải xuống và dấu trang bạn tạo vẫn được giữ lại.
-newtab-private-use-tor = Dùng Tor trong thẻ này
-
-newtab-tor-title = Thẻ riêng tư dùng Tor
-newtab-tor-address = Các trang web bạn truy cập thấy một địa chỉ của mạng Tor, không phải địa chỉ của bạn; nhà cung cấp dịch vụ Internet thấy bạn dùng Tor, nhưng không biết bạn vào trang nào.
-newtab-tor-private = Như mọi thẻ riêng tư, không có gì được lưu vào lịch sử, và thông tin đăng nhập được tách biệt khỏi các thẻ khác của bạn và xóa sạch khi thẻ đóng.
-newtab-tor-wait = Các trang sẽ chờ cho đến khi Tor kết nối xong, và ở đây thanh địa chỉ không hỏi công cụ tìm kiếm nào để lấy gợi ý.
-newtab-tor-not-tor-browser = Đây không phải Tor Browser: các trang web vẫn có thể phân biệt trình duyệt này với các trình duyệt khác. Để ẩn danh tốt nhất, hãy dùng Tor Browser.
-
-newtab-tor-ready = Đã kết nối qua Tor
-newtab-tor-failed = Tor không thể kết nối
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Hãy kiểm tra xem bạn có đang trực tuyến không, rồi thử lại. Một số mạng chặn Tor.
-newtab-tor-off = Tor không chạy
-newtab-tor-connecting = Đang kết nối tới Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Đang kết nối tới mạng Tor…
-newtab-tor-phase-directory = Đang lấy danh sách các nút chuyển tiếp Tor…
-newtab-tor-phase-circuit = Đang tạo đường đi qua Tor…
-newtab-tor-retry = Thử lại
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Chi tiết
 
 newtab-shortcut-edit = Chỉnh sửa { $name }
 newtab-shortcut-remove = Xóa { $name }
@@ -58,7 +37,6 @@ newtab-split-count = { $count } trang
 newtab-split-count-kinds = { $count } trang · { $kinds }
 newtab-split-sandboxed = { $count } trong hộp cát
 newtab-split-private = { $count } riêng tư
-newtab-split-tor = { $count } dùng Tor
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, các trang trong hộp cát sẽ mở ở trạng thái đăng xuất
 newtab-split-sandboxed-tip = Các trang trong hộp cát sẽ mở trong hộp cát mới, ở trạng thái đăng xuất
@@ -71,7 +49,6 @@ newtab-split-pinned = Đã ghim thanh
 newtab-split-add-page = Thêm trang
 newtab-split-remove-page = Xóa trang
 newtab-split-page-sandboxed = { $sandbox }: mở ở trạng thái đăng xuất
-newtab-split-page-sandboxed-tor = { $sandbox }: mở ở trạng thái đăng xuất, qua Tor
 newtab-dialog-delete = Xóa
 
 newtab-split-name-two = { $first } + { $second }

@@ -49,7 +49,7 @@ history-session-name = { $title } এবং আরও { $count }টি ট্য
 history-session-new-tab = নতুন ট্যাব
 history-session-unnamed = সংরক্ষিত উইন্ডো
 history-save-nothing-title = এখানে সংরক্ষণ করার মতো কিছু নেই
-history-save-nothing-private = ব্যক্তিগত ট্যাব, এবং Tor সহ ট্যাব, সেশনে সংরক্ষিত হয় না।
+history-save-nothing-private = ব্যক্তিগত ট্যাব সেশনে সংরক্ষিত হয় না।
 history-save-nothing-text = এই উইন্ডোতে কোনো পাতা খোলা নেই।
 # $count: how many saved sessions there can be.
 history-save-full = আপনার { $count }টি সংরক্ষিত সেশন আছে, যতগুলোর জায়গা আছে। এই উইন্ডো সংরক্ষণ করতে ইতিহাস পাতায় একটি মুছে ফেলুন।

@@ -65,10 +65,6 @@ sidebar-history-remove = Usuń z historii
 sidebar-history-more = Pokaż więcej
 
 sidebar-downloads-empty = Tutaj pojawią się pobierane pliki.
-sidebar-download-pause = Wstrzymaj
-sidebar-download-choose = Wybierz pliki
-sidebar-download-resume = Wznów
-sidebar-download-stop-seeding = Zatrzymaj udostępnianie
 sidebar-download-cancel = Anuluj
 sidebar-download-show = Pokaż w folderze
 sidebar-download-remove = Usuń z listy
@@ -137,7 +133,7 @@ sidebar-menu-to-toolbar = Przenieś na pasek narzędzi
 
 sidebar-pin-dialog-title = Przypnij witrynę do paska bocznego
 sidebar-pin-dialog-text = Jej strona zostaje w takim stanie, w jakim ją zostawisz, gdy wyświetlasz inną.
-sidebar-pin-dialog-not-private = Witryny na pasku bocznym nie idą przez Tora i nie są prywatne: używają twoich zwykłych logowań.
+sidebar-pin-dialog-not-private = Witryny na pasku bocznym nie są prywatne: używają twoich zwykłych logowań.
 sidebar-pin-dialog-address = Adres
 sidebar-pin-dialog-pin = Przypnij
 sidebar-rename-dialog-title = Zmień nazwę

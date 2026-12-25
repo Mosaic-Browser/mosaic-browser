@@ -184,7 +184,7 @@ module.exports = [
      }`,
   ],
   [
-    'site icons: a private tab’s page has none fetched for it (in a Tor tab, that would be outside Tor); a normal new tab page does, for a shortcut that has none yet',
+    'site icons: a private tab’s page has none fetched for it; a normal new tab page does, for a shortcut that has none yet',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Icons } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Icons.sys.mjs');
      const icons = Icons.instance;

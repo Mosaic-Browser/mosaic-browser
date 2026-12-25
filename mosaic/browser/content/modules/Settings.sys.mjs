@@ -33,7 +33,6 @@
  *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
  *   Accent: typeof import("chrome://mosaic/content/modules/Accent.sys.mjs").Accent,
  *   Updates: typeof import("chrome://mosaic/content/modules/Updates.sys.mjs").Updates,
- *   Torrents: typeof import("chrome://mosaic/content/modules/Torrents.sys.mjs").Torrents,
  *   Spelling: typeof import("chrome://mosaic/content/modules/Spelling.sys.mjs").Spelling,
  *   Shields: typeof import("resource://mosaic/modules/Shields.sys.mjs").Shields,
  *   TrackingProtection: typeof import("chrome://mosaic/content/modules/TrackingProtection.sys.mjs").TrackingProtection,
@@ -62,7 +61,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   SafeBrowsing: "chrome://mosaic/content/modules/SafeBrowsing.sys.mjs",
   Accent: "chrome://mosaic/content/modules/Accent.sys.mjs",
   Updates: "chrome://mosaic/content/modules/Updates.sys.mjs",
-  Torrents: "chrome://mosaic/content/modules/Torrents.sys.mjs",
   Spelling: "chrome://mosaic/content/modules/Spelling.sys.mjs",
   Shields: "resource://mosaic/modules/Shields.sys.mjs",
   TrackingProtection: "chrome://mosaic/content/modules/TrackingProtection.sys.mjs",
@@ -135,17 +133,13 @@ const SHORTCUT_GROUPS = [
     "settings-shortcuts-private",
     [
       "new-private-tab",
-      "new-tor-tab",
       "new-sandbox-tab",
       "new-private-window",
-      "new-tor-window",
       "new-sandbox-window",
       "sandbox-tab",
       "private-tab",
       "sandbox-beside",
       "private-beside",
-      "tor-beside",
-      "new-tor-circuit",
       "keep-sandbox",
       "rename-kept-sandbox",
       "delete-kept-sandbox",
@@ -218,15 +212,10 @@ const VOLUME_KEYS = ["ctrl", "shift", "alt"];
 const OPENED_TABS = ["after", "next", "end"]; // where a tab opened from another goes (openedTabs): the first, to start with
 /** @type {('pane'|'split')[]} */
 const PEEK_IN_SPLIT = ["pane", "split"]; // what a link's peek is over in a split (peekInSplit: window/peek.mjs): the first, to start with
-const EXTERNAL_LINKS = ["normal", "sandbox", "private", "tor", "ask"]; // where links from other apps open (externalLinks: window/links.mjs): the first, to start with
+const EXTERNAL_LINKS = ["normal", "sandbox", "private", "ask"]; // where links from other apps open (externalLinks: window/links.mjs): the first, to start with
 const MEDIA_PLACES = ["strip", "sidebar", "off"];
 const SCREENSHOT_PLACES = ["off", "toolbar", "address"]; // where the screenshot button is (screenshotButton: window/tools.mjs): the first, to start with // where the media controls are (mediaControls: window/media.mjs): the first, to start with
 const NOTIFY_AFTER = 50; // ms: changes that come together are told of once
-// Torrents' settings (Torrents.sys.mjs: DOWNLOAD_ONLY, SEEDING, DOWN_LIMIT, UP_LIMIT).
-const TORRENT_DOWNLOAD_ONLY = "mosaic.torrents.downloadOnly";
-const TORRENT_SEEDING = "mosaic.torrents.seeding";
-const TORRENT_DOWN = "mosaic.torrents.downLimit";
-const TORRENT_UP = "mosaic.torrents.upLimit";
 
 // Secure DNS: over HTTPS with a provider (DnsProviders.sys.mjs: DEFAULT_DNS
 // unless another's chosen, one of the user's own ('custom') by its address),
@@ -603,7 +592,6 @@ export const Settings = {
       "privacy.fingerprintingProtection",
       "browser.safebrowsing.phishing.enabled",
       "browser.safebrowsing.malware.enabled",
-      "mosaic.torrents.",
       "mosaic.update.checkOnLaunch",
       "mosaic.tracking.",
       "layout.spellcheckDefault",
@@ -720,11 +708,6 @@ export const Settings = {
         folder: await lazy.DownloadsList.instance.folder(),
         chosen: prefs.getIntPref("browser.download.folderList", 1) === 2,
         ask: !prefs.getBoolPref("browser.download.useDownloadDir", true),
-        // (Torrents: whether they're shared at all, how long, and how fast: Torrents.sys.mjs.)
-        torrentDownloadOnly: lazy.Torrents.instance.downloadOnly(),
-        torrentSeeding: lazy.Torrents.instance.seeding(),
-        torrentDown: String(prefs.getIntPref(TORRENT_DOWN, 0)),
-        torrentUp: String(prefs.getIntPref(TORRENT_UP, 0)),
       },
       newtab: {
         frosted: newtab.frosted,
@@ -768,16 +751,6 @@ export const Settings = {
         return s.setSetting(key, value === true);
       case "downloadsAsk":
         return prefs.setBoolPref("browser.download.useDownloadDir", value !== true);
-      case "torrentDownloadOnly":
-        return prefs.setBoolPref(TORRENT_DOWNLOAD_ONLY, value === true);
-      case "torrentSeeding":
-        return ["even", "done", "always"].includes(value) ? prefs.setStringPref(TORRENT_SEEDING, value) : undefined;
-      case "torrentDown":
-      case "torrentUp": {
-        const speed = Math.round(Number(value));
-        if (!Number.isFinite(speed) || speed < 0 || speed > 1024 * 1024) return undefined;
-        return prefs.setIntPref(key === "torrentDown" ? TORRENT_DOWN : TORRENT_UP, speed);
-      }
       case "httpsOnly":
         return prefs.setBoolPref("dom.security.https_only_mode", value === true);
       case "updateCheckOnLaunch":
@@ -1336,20 +1309,9 @@ export const Settings = {
   },
 
   /**
-   * A folder chosen: its path, or null (none chosen, or one on a network share).
-   *
-   * @param {Window} window the browser window the picker's over
-   * @param {string} title the picker's
-   * @returns {Promise<string|null>}
-   */
-  async pickFolder(window, title) {
-    return (await this.pickFolderOrShare(window, title))?.path ?? null;
-  },
-
-  /**
-   * The same as { path }, or { share: true } for a folder on another
-   * computer (\\server\share), which Firefox won't open
-   * (network.file.disable_unc_paths: firefox-branding.js), or null.
+   * A folder chosen: { path }, or { share: true } for one on another computer
+   * (\\server\share), which Firefox won't open
+   * (network.file.disable_unc_paths: firefox-branding.js); null, none chosen.
    *
    * @param {Window} window the browser window the picker's over
    * @param {string} title the picker's
@@ -1386,8 +1348,7 @@ export const Settings = {
    * @param {number} [options.since=0]
    * @param {boolean} [options.history=false] what's typed in forms, and sites'
    *   icons, go with it
-   * @param {boolean} [options.downloads=false] finished torrents' entries too
-   *   (their files stay)
+   * @param {boolean} [options.downloads=false] the list; their files stay
    * @param {boolean} [options.cookies=false]
    * @param {boolean} [options.cache=false]
    * @returns {Promise<{ cleared: boolean }>}
@@ -1412,18 +1373,6 @@ export const Settings = {
       } catch (error) {
         failed = true;
         console.error("Mosaic Browser: clearing data", items, error);
-      }
-    }
-    // (Torrents done with are on the downloads list too, kept by ours: those
-    // started in the range off it, their files kept.)
-    if (downloads) {
-      try {
-        const torrents = lazy.Torrents.instance;
-        if (!from) torrents.clearFinished();
-        else for (const f of torrents.finished()) if ((f.addedAt || f.doneAt) >= from) torrents.forget(f.hash);
-      } catch (error) {
-        failed = true;
-        console.error("Mosaic Browser: clearing finished torrents", error);
       }
     }
     if (cache) {

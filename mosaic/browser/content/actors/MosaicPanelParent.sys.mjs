@@ -4,8 +4,8 @@
  * What a custom panel's page asks of the page the user's on
  * (MosaicPanelChild): answered only for one of our panels' own pages (its
  * extension the one the browser started for it) that the user let read pages,
- * of the tab in front in its window, and never of a private or Tor tab's, or
- * a page that isn't a site's (the browser's own, say). Read by the browser,
+ * of the tab in front in its window, and never of a private tab's, or a
+ * page that isn't a site's (the browser's own, say). Read by the browser,
  * with its own code: the panel has no way of its own into any page.
  */
 
@@ -36,7 +36,7 @@ export class MosaicPanelParent extends JSWindowActorParent {
    * "MosaicPanel:Ask" answered, of the tab in front in the panel's window. For
    * `data.what` "state": { url, title, tab } (the tab's id). For "page": { url,
    * title, text, selection }, the last two null for a page that isn't a site's
-   * or a file. Null with no tab, for a private or Tor tab, or for anything else
+   * or a file. Null with no tab, for a private tab, or for anything else
    * asked.
    *
    * @param {object} message

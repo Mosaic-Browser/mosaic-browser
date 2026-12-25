@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = ปิด
 shell-window-private = หน้าต่างส่วนตัว
 shell-window-private-tip = หน้าต่างส่วนตัว: แท็บใหม่ในหน้าต่างนี้ใช้แซนด์บ็อกซ์ส่วนตัวร่วมกันหนึ่งแห่ง ซึ่งจะถูกล้างเมื่อแท็บเหล่านั้นปิดลง
-shell-window-tor = หน้าต่างส่วนตัวที่ใช้ Tor
-shell-window-tor-tip = หน้าต่างส่วนตัวที่ใช้ Tor: แท็บใหม่ในหน้าต่างนี้ใช้แซนด์บ็อกซ์ส่วนตัวที่ผ่าน Tor ร่วมกันหนึ่งแห่ง ซึ่งจะถูกล้างเมื่อแท็บเหล่านั้นปิดลง
 shell-window-sandbox = หน้าต่างแซนด์บ็อกซ์
 shell-window-sandbox-tip = หน้าต่างแซนด์บ็อกซ์: แท็บใหม่แต่ละแท็บจะได้แซนด์บ็อกซ์ของตัวเอง
 shell-workspace-label = พื้นที่ทำงาน: { $name } จากทั้งหมด { $count } แห่ง
@@ -90,7 +88,6 @@ shell-tab-close-tab = ปิดแท็บ
 shell-tab-close-split = ปิดมุมมองแยกและแท็บทั้งหมดในนั้น
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] ส่วนตัว { $number }
        *[sandbox] แซนด์บ็อกซ์ { $number }
     }
@@ -98,7 +95,6 @@ shell-tab-label-kept = { $label }, แซนด์บ็อกซ์ { $name }
 shell-tab-split-label = มุมมองแยก { $count } บานหน้าต่าง: { $titles }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] ส่วนตัว { $number }
        *[sandbox] แซนด์บ็อกซ์ { $number }
     }
@@ -135,7 +131,6 @@ shell-address-not-secure = ไม่ปลอดภัย
 shell-address-dangerous = อันตราย
 shell-address-site-info = ดูข้อมูลไซต์
 shell-address-site-secure = การเชื่อมต่อปลอดภัย: ดูข้อมูลไซต์
-shell-address-site-onion = ไซต์ Onion ผ่าน Tor: ดูข้อมูลไซต์
 shell-address-site-not-secure = ไม่ปลอดภัย: ดูข้อมูลไซต์
 shell-address-site-dangerous = อันตราย: ดูข้อมูลไซต์
 shell-address-popups =
@@ -145,7 +140,6 @@ shell-address-popups-tip = { $count ->
        *[other] บล็อกป๊อปอัปแล้ว { $count } รายการ
     }
 shell-address-sandbox-tip = { $sandbox }: มีการเข้าสู่ระบบแยกต่างหาก และไม่เก็บสิ่งใดไว้เมื่อแท็บสุดท้ายปิดลง
-shell-address-sandbox-tor-tip = { $sandbox }: ผ่าน Tor มีการเข้าสู่ระบบแยกต่างหาก และไม่เก็บสิ่งใดไว้เมื่อแท็บสุดท้ายปิดลง
 shell-address-kept-tip = { $sandbox }: มีการเข้าสู่ระบบแยกต่างหาก และเก็บไว้จนกว่าคุณจะลบแซนด์บ็อกซ์นี้
 shell-percent = { $value }%
 shell-address-zoom-tip = ซูม: { $zoom }%
@@ -311,12 +305,10 @@ shell-menu-to-sidebar = ย้ายไปยังแถบข้าง
 shell-menu-to-workspace = ย้ายไปยังพื้นที่ทำงาน
 shell-menu-new-workspace = พื้นที่ทำงานใหม่…
 shell-menu-in-sandbox = { $kind ->
-        [tor] ในแท็บส่วนตัวที่ใช้ Tor { $number }
         [private] ในแท็บส่วนตัว { $number }
        *[sandbox] ในแซนด์บ็อกซ์ { $number }
     }
 shell-menu-own-sign-ins = เข้าสู่ระบบแยกต่างหาก
-shell-menu-tor-circuit = วงจร Tor ใหม่สำหรับแท็บนี้
 shell-menu-sandbox = ใส่แท็บนี้ในแซนด์บ็อกซ์
 shell-menu-sandbox-new = แซนด์บ็อกซ์ใหม่
 shell-menu-private = ทำให้แท็บนี้เป็นแท็บส่วนตัว
@@ -325,7 +317,6 @@ shell-menu-to-normal = เปิดในแท็บปกติ
 shell-menu-signs-in = การเข้าสู่ระบบของคุณ
 shell-menu-sandbox-beside = เปิดสำเนาในแซนด์บ็อกซ์ข้างแท็บนี้
 shell-menu-private-beside = เปิดแท็บส่วนตัวข้างแท็บนี้
-shell-menu-tor-beside = เปิดแท็บส่วนตัวที่ใช้ Tor ข้างแท็บนี้
 shell-menu-in-kept = ในแซนด์บ็อกซ์ { $name }
 shell-menu-kept-sign-ins = เก็บการเข้าสู่ระบบไว้
 shell-menu-kept-rename = เปลี่ยนชื่อแซนด์บ็อกซ์นี้…
@@ -356,12 +347,8 @@ shell-menu-close-all = ปิดแท็บทั้งหมด
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = เปิด { $name }
-shell-menu-download-choose-files = เลือกไฟล์
 shell-menu-download-cancel = ยกเลิก
-shell-menu-download-pause = หยุดชั่วคราว
-shell-menu-download-resume = ทำต่อ
 shell-menu-download-show = แสดงในโฟลเดอร์
-shell-menu-download-stop-seeding = หยุดการซีด
 shell-menu-download-remove = ลบออกจากรายการ
 shell-menu-download-retry = ลองอีกครั้ง
 shell-menu-download-discard = ลบ
@@ -385,9 +372,6 @@ shell-menu-extension-unpin-toolbar = เลิกปักหมุดจาก�
 shell-menu-extension-pin-address = ปักหมุดไว้ในแถบที่อยู่
 shell-menu-extension-unpin-address = เลิกปักหมุดจากแถบที่อยู่
 
-shell-menu-save-in = บันทึกใน
-shell-menu-all-files = ไฟล์ทั้งหมด
-shell-menu-files-chosen = { $chosen } จาก { $total }
 shell-menu-nothing-to-choose = ไม่มีสิ่งใดให้เลือก
 shell-menu-strength-very-weak = อ่อนมาก
 shell-menu-strength-weak = อ่อน

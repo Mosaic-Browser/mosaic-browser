@@ -41,7 +41,6 @@ And more:
 | **A password, address or card typed there** | Not offered for saving |
 | **Two-factor codes** | Not offered |
 | **Search suggestions** | Not asked of the search engine as you type |
-| **Torrents** | Never downloaded from a private tab |
 
 ## Cookies
 
@@ -62,6 +61,12 @@ A private tab's downloads are its own, as a private window's are in other browse
 
 The files you downloaded stay where you saved them.
 
+## Links that open another app
+
+A link can open another app on your computer: an email address, a video call, a magnet link. You're asked first, as in any tab. **What the app does then isn't private.** It goes online by itself, and may keep a record of what it opened.
+
+A **magnet link** opens a torrent program, and everyone sharing that torrent can see your IP address. In a private tab the question says so.
+
 ## Private windows
 
 In a private window, every new tab shares **one private sandbox**: signed in once for all of them, wiped once they've all closed. A mask beside the window's buttons marks it.
@@ -70,31 +75,31 @@ Unlike Firefox's private windows, tabs can move in and out. Each keeps its sandb
 
 Links clicked in other apps that open in a private window go into its sandbox.
 
-## Private, sandbox or Tor?
+## Private, or a sandbox?
 
-| | A [sandbox](/privacy/sandboxes) | A private tab | A [Tor tab](/privacy/tor) |
-|---|---|---|---|
-| Sign-ins of its own | Yes | Yes | Yes |
-| Wiped when it closes | Yes | Yes | Yes |
-| Fills in saved passwords | Yes | No | No |
-| Cookies in memory only | No | Yes | Yes |
-| Hides your IP address from sites | No | No | Yes |
+| | A [sandbox](/privacy/sandboxes) | A private tab |
+|---|---|---|
+| Sign-ins of its own | Yes | Yes |
+| Wiped when it closes | Yes | Yes |
+| Fills in saved passwords | Yes | No |
+| Cookies in memory only | No | Yes |
+| Hides your IP address from sites | No | No |
 
 ::: tip What private doesn't mean
-A private tab keeps what you do out of this computer's history. It doesn't hide you from the sites you visit, your network or your internet provider: they still see your IP address. For that, use a [private tab with Tor](/privacy/tor).
+A private tab keeps what you do out of this computer's history. It doesn't hide you from the sites you visit, your network or your internet provider: they still see your IP address.
 :::
 
 ## Extensions in private tabs
 
-By default, extensions are kept out of private and Tor tabs. Each can be allowed in on its card on the extensions page. See [Extensions](/browsing/extensions#where-each-extension-runs).
+By default, extensions are kept out of private tabs. Each can be allowed in on its card on the extensions page. See [Extensions](/browsing/extensions#where-each-extension-runs).
 
 ## Blocking an element in a private tab
 
-An element you [block](/privacy/shields#blocking-an-element) in a private or Tor tab is hidden in that tab alone, and forgotten when it closes. It isn't added to your own filters.
+An element you [block](/privacy/shields#blocking-an-element) in a private tab is hidden in that tab alone, and forgotten when it closes. It isn't added to your own filters.
 
 ## Dangerous sites in a private tab
 
-Going on past a [dangerous-site warning](/privacy/dangerous-sites) in a sandbox, a private or a Tor tab passes the site for that sandbox alone.
+Going on past a [dangerous-site warning](/privacy/dangerous-sites) in a sandbox or a private tab passes the site for that sandbox alone.
 
 ## Leaving a private tab
 

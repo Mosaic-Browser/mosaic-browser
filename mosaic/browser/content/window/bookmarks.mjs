@@ -195,9 +195,6 @@ export const part = {
           { id: "open-background", label: t("menus-bookmark-open-background"), icon: "new-tab" },
           { id: "open-sandbox", label: t("menus-bookmark-open-sandbox"), icon: "sandbox" },
           { id: "open-private", label: t("menus-bookmark-open-private"), icon: "private" },
-          ...(/^https?:/i.test(entry.url ?? "")
-            ? [{ id: "open-tor", label: t("menus-bookmark-open-tor"), icon: "tor" }]
-            : []),
           {
             id: "open-split",
             label: t("menus-bookmark-open-split"),
@@ -223,7 +220,7 @@ export const part = {
   /**
    * What's chosen in a bookmark's or folder's menu, done to the entry it was
    * opened on: opened (here, in a new tab, in one behind, in a sandbox, in a
-   * private tab, with Tor, or in a split at side `arg`), its address copied,
+   * private tab, or in a split at side `arg`), its address copied,
    * edited, renamed (a folder), a new folder made in it or beside it, or
    * deleted.
    *
@@ -261,8 +258,6 @@ export const part = {
         return this.openFromSidebar?.(entry.url, "sandbox");
       case "open-private":
         return this.openFromSidebar?.(entry.url, "private");
-      case "open-tor":
-        return this.openFromSidebar?.(entry.url, "tor");
       case "open-split":
         return this.openFromSidebar?.(entry.url, "split", SPLIT_SIDES.includes(arg) ? arg : "right");
       case "copy":

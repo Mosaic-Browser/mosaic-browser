@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks } กด { $keys } เพื
 prompts-app-title = เปิดในแอปอื่นหรือไม่?
 prompts-app-text = { $site } ต้องการเปิดลิงก์ { $scheme }: ในแอปบนคอมพิวเตอร์นี้
 prompts-app-text-unknown = ไซต์นี้ต้องการเปิดลิงก์ { $scheme }: ในแอปบนคอมพิวเตอร์นี้
+prompts-app-magnet-private = สิ่งที่แอปทำไม่เป็นส่วนตัว: ทุกคนที่แชร์ทอร์เรนต์นี้จะเห็นที่อยู่ IP ของคุณ และแอปอาจเก็บบันทึกไว้
 prompts-app-always = อนุญาตให้ { $site } เปิดลิงก์ { $scheme }: เสมอ
 prompts-app-open = เปิด
-prompts-app-tor = ลิงก์ไปยังแอปอื่นจะไม่เปิดจากแท็บที่ใช้ Tor เพราะแอปจะเชื่อมต่อโดยไม่ผ่าน Tor
-prompts-translate-tor = ยังแปลหน้านี้ในแท็บ Tor ไม่ได้: ไฟล์ภาษาของหน้าจะถูกดาวน์โหลดโดยไม่ผ่าน Tor แปลหน้าในภาษานี้ในแท็บปกติสักครั้ง แล้วที่นี่ก็จะแปลได้ด้วย
+prompts-magnet-no-app-title = ที่นี่ไม่มีแอปที่เปิดลิงก์ magnet
+prompts-magnet-no-app-text = ลิงก์เหล่านี้ใช้ดาวน์โหลดทอร์เรนต์ ซึ่ง { -brand-name } ไม่ทำ หากติดตั้งโปรแกรมทอร์เรนต์ในคอมพิวเตอร์นี้ ลิงก์จะเปิดในโปรแกรมนั้น
+prompts-tor-gone-title = { -brand-name } ไม่มี Tor แล้ว
+prompts-tor-gone-text = แท็บส่วนตัวไม่เหมือนกัน: เว็บไซต์ที่คุณเข้าชมในแท็บนี้จะเห็นที่อยู่ IP ของคุณ และผู้ให้บริการอินเทอร์เน็ตจะเห็นว่าเป็นเว็บไซต์ใด
 
 prompts-drm-title = { $site } ต้องการเล่นเนื้อหาที่มีการป้องกัน
 prompts-drm-title-unknown = ไซต์นี้ต้องการเล่นเนื้อหาที่มีการป้องกัน
@@ -114,8 +117,6 @@ prompts-external-link-sandbox = ในแซนด์บ็อกซ์
 prompts-external-link-sandbox-hint = ไม่ได้เข้าสู่ระบบ หายไปเมื่อปิด
 prompts-external-link-private = ในแท็บส่วนตัว
 prompts-external-link-private-hint = ไม่ได้เข้าสู่ระบบ ไม่เก็บอะไรไว้
-prompts-external-link-tor = ในแท็บส่วนตัวที่ใช้ Tor
-prompts-external-link-tor-hint = และผ่าน Tor
 prompts-external-link-always = เปิดลิงก์จากแอปอื่นแบบนี้เสมอ
 
 prompts-tab-group-new-title = กลุ่มแท็บใหม่
@@ -156,12 +157,6 @@ prompts-clear-site-text = คุณจะออกจากระบบ { $site 
 prompts-clear-site-button = ล้าง
 
 prompts-new-tab-title = แท็บใหม่
-
-prompts-tor-starting = กำลังเริ่ม Tor
-prompts-tor-missing = Tor ไม่ได้รวมอยู่ในบิลด์นี้ของ { -brand-name }
-prompts-tor-stopped = Tor หยุดทำงาน ({ $code })
-prompts-tor-proxy-script = แท็บ Tor เชื่อมต่อไม่ได้ขณะที่มีการใช้สคริปต์ตั้งค่าพร็อกซี (ในการตั้งค่าพร็อกซีของ Windows หรือที่พบโดยอัตโนมัติ): สคริปต์จะเห็นที่อยู่ของแท็บและค้นหาที่อยู่นอก Tor
-prompts-tor-not-confined = เริ่ม Tor ด้วยสิทธิ์ที่น้อยกว่าเบราว์เซอร์ไม่ได้ และ Tor จะไม่ทำงานหากไม่มีสิ่งนั้น
 
 prompts-picker-title = บล็อกองค์ประกอบ
 prompts-picker-broader = กว้างขึ้น

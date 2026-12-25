@@ -63,7 +63,6 @@ See [Shields](/privacy/shields).
 ### More
 
 - **Zoom** for the site.
-- **New Tor circuit for this tab**, in a Tor tab.
 - **Site settings**, which opens the site's page in Settings.
 
 ## A site's questions

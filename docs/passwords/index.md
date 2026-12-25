@@ -73,9 +73,9 @@ It has five parts: **Your passwords**, **Addresses**, **Payment methods**, **Che
 
 See [Importing](/passwords/managing#importing).
 
-## In private and Tor tabs
+## In private tabs
 
-Nothing is filled in or offered for saving in [private](/privacy/private-tabs) or [Tor](/privacy/tor) tabs: no sign-in, address, card or two-factor code. Their sign-in fields don't ask to unlock the vault.
+Nothing is filled in or offered for saving in [private tabs](/privacy/private-tabs): no sign-in, address, card or two-factor code. Their sign-in fields don't ask to unlock the vault.
 
 A plain [sandbox](/privacy/sandboxes) fills in, and saves, as any tab does.
 

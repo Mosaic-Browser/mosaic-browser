@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Nhấn { $keys } để tr
 prompts-app-title = Mở bằng ứng dụng khác?
 prompts-app-text = { $site } muốn mở liên kết { $scheme }: bằng một ứng dụng trên máy tính này.
 prompts-app-text-unknown = Trang web này muốn mở liên kết { $scheme }: bằng một ứng dụng trên máy tính này.
+prompts-app-magnet-private = Những gì ứng dụng làm không riêng tư: mọi người chia sẻ torrent này đều có thể thấy địa chỉ IP của bạn, và ứng dụng có thể lưu lại dấu vết.
 prompts-app-always = Luôn cho phép { $site } mở liên kết { $scheme }:
 prompts-app-open = Mở
-prompts-app-tor = Liên kết đến ứng dụng khác không mở được từ thẻ dùng Tor: ứng dụng sẽ kết nối mà không qua Tor.
-prompts-translate-tor = Chưa thể dịch trang này trong thẻ Tor: các tệp ngôn ngữ của nó sẽ được tải xuống không qua Tor. Hãy dịch một trang bằng ngôn ngữ này một lần trong thẻ thường, rồi ở đây cũng dịch được.
+prompts-magnet-no-app-title = Không có ứng dụng nào ở đây mở liên kết magnet
+prompts-magnet-no-app-text = Chúng dùng để tải torrent, việc mà { -brand-name } không làm. Nếu máy tính này có cài chương trình torrent, liên kết sẽ mở trong đó.
+prompts-tor-gone-title = { -brand-name } không còn Tor nữa
+prompts-tor-gone-text = Thẻ riêng tư không giống vậy: các trang bạn truy cập trong đó thấy địa chỉ IP của bạn, và nhà cung cấp internet của bạn thấy đó là những trang nào.
 
 prompts-drm-title = { $site } muốn phát nội dung được bảo vệ
 prompts-drm-title-unknown = Trang web này muốn phát nội dung được bảo vệ
@@ -114,8 +117,6 @@ prompts-external-link-sandbox = Trong hộp cát
 prompts-external-link-sandbox-hint = Đã đăng xuất, mất khi đóng
 prompts-external-link-private = Trong thẻ riêng tư
 prompts-external-link-private-hint = Đã đăng xuất, không lưu gì
-prompts-external-link-tor = Trong thẻ riêng tư dùng Tor
-prompts-external-link-tor-hint = Và qua Tor
 prompts-external-link-always = Luôn mở liên kết từ ứng dụng khác theo cách này
 
 prompts-tab-group-new-title = Nhóm thẻ mới
@@ -156,12 +157,6 @@ prompts-clear-site-text = Bạn sẽ bị đăng xuất khỏi { $site }, và nh
 prompts-clear-site-button = Xóa
 
 prompts-new-tab-title = Thẻ mới
-
-prompts-tor-starting = Đang khởi động Tor
-prompts-tor-missing = Tor không có trong bản dựng này của { -brand-name }
-prompts-tor-stopped = Tor đã dừng ({ $code })
-prompts-tor-proxy-script = Thẻ Tor không thể kết nối khi đang dùng tập lệnh thiết lập proxy (trong cài đặt proxy của Windows, hoặc được tự động tìm thấy): tập lệnh sẽ thấy địa chỉ của chúng và tra cứu chúng bên ngoài Tor.
-prompts-tor-not-confined = Không thể khởi động Tor với ít quyền hơn trình duyệt, và Tor không bao giờ chạy nếu thiếu điều đó.
 
 prompts-picker-title = Chặn phần tử
 prompts-picker-broader = Rộng hơn

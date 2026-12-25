@@ -22,7 +22,7 @@ interface Row {
 const all: Row[] = [
   { label: 'Find in all open tabs', keys: 'Ctrl+Shift+F' },
   { label: 'New sandbox tab' },
-  { label: 'New private tab with Tor' },
+  { label: 'New private tab' },
   { label: 'Split pane right', keys: 'Ctrl+\\' },
   { label: 'Splitting the bill fairly', history: 'notes.example.com' },
   { label: 'Split pane down', keys: 'Ctrl+Shift+\\' },

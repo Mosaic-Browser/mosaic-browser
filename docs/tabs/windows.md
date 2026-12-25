@@ -1,5 +1,5 @@
 ---
-description: Windows in Mosaic Browser - normal, private, Tor and sandbox windows, moving tabs between them, sites' pop-up windows, and quitting.
+description: Windows in Mosaic Browser - normal, private and sandbox windows, moving tabs between them, sites' pop-up windows, and quitting.
 ---
 
 # Windows and pop-ups
@@ -10,16 +10,15 @@ description: Windows in Mosaic Browser - normal, private, Tor and sandbox window
 |---|---|---|
 | **A normal window** | Normal tabs | <kbd>Ctrl</kbd>+<kbd>N</kbd> |
 | **A private window** | All share one private sandbox: signed in once for all of them, wiped once they've closed | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or the profile menu's **Private window** |
-| **A private window with Tor** | All share one private sandbox that goes through Tor | The command palette: **New private window with Tor** |
 | **A sandbox window** | Each gets a sandbox of its own | The command palette: **New sandbox window** |
 
 A mask or a box beside the window's buttons says which kind a window is. Point at it for what that means.
 
-See [Private tabs and windows](/privacy/private-tabs), [Private tabs with Tor](/privacy/tor) and [Sandboxes](/privacy/sandboxes) for what each keeps and wipes.
+See [Private tabs and windows](/privacy/private-tabs) and [Sandboxes](/privacy/sandboxes) for what each keeps and wipes.
 
 ## Tabs move between windows
 
-Unlike Firefox's private windows, tabs can move in and out of private, Tor and sandbox windows as between any windows. Each tab keeps its sandbox, or none:
+Unlike Firefox's private windows, tabs can move in and out of private and sandbox windows as between any windows. Each tab keeps its sandbox, or none:
 
 - A private tab dragged into a normal window is still private there.
 - A normal tab dragged into a private window is still a normal tab.
@@ -69,7 +68,7 @@ While a site shares your screen, a window, your camera or your microphone, a sma
 
 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>, or **Exit** in the menu, closes every window of the profile.
 
-If anything is still downloading, torrents included, the browser asks first: **Keep downloading** or **Quit anyway**. A private tab's download isn't named there, and is stopped as the browser quits, its partial file deleted.
+If anything is still downloading, the browser asks first: **Keep downloading** or **Quit anyway**. A private tab's download isn't named there, and is stopped as the browser quits, its partial file deleted.
 
 With **Continue where you left off**, your windows and tabs come back the next time.
 

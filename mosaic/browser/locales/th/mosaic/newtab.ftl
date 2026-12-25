@@ -14,27 +14,6 @@ newtab-private-title = แท็บส่วนตัว
 newtab-private-history = หน้าที่คุณเยี่ยมชมที่นี่จะไม่ถูกเก็บไว้ในประวัติ และสิ่งที่คุณพิมพ์ในแบบฟอร์มจะไม่ถูกจดจำ
 newtab-private-apart = การเข้าสู่ระบบ คุกกี้ และสิ่งที่ไซต์เก็บไว้ จะแยกจากแท็บอื่นของคุณ และถูกล้างเมื่อแท็บสุดท้ายที่ใช้สิ่งเหล่านั้นปิดลง
 newtab-private-seen = ผู้ให้บริการอินเทอร์เน็ต นายจ้างหรือโรงเรียนของคุณ และไซต์ที่คุณเยี่ยมชม ยังคงเห็นสิ่งที่คุณทำได้ การดาวน์โหลดและที่คั่นหน้าที่คุณสร้างจะถูกเก็บไว้
-newtab-private-use-tor = ใช้ Tor ในแท็บนี้
-
-newtab-tor-title = แท็บส่วนตัวที่ใช้ Tor
-newtab-tor-address = ไซต์ที่คุณเยี่ยมชมจะเห็นที่อยู่ของเครือข่าย Tor ไม่ใช่ของคุณ ผู้ให้บริการอินเทอร์เน็ตของคุณจะเห็นว่าคุณใช้ Tor แต่ไม่เห็นว่าคุณเข้าไซต์ใด
-newtab-tor-private = เช่นเดียวกับแท็บส่วนตัวทั่วไป จะไม่มีสิ่งใดถูกเก็บไว้ในประวัติ และการเข้าสู่ระบบจะแยกจากแท็บอื่นของคุณและถูกล้างเมื่อแท็บนี้ปิดลง
-newtab-tor-wait = หน้าเว็บจะรอจนกว่า Tor จะเชื่อมต่อ และแถบที่อยู่จะไม่ขอคำแนะนำจากเครื่องมือค้นหาใดที่นี่
-newtab-tor-not-tor-browser = นี่ไม่ใช่ Tor Browser: ไซต์ยังแยกแยะเบราว์เซอร์นี้ออกจากเบราว์เซอร์อื่นได้ หากต้องการการไม่เปิดเผยตัวตนที่ดีที่สุด ให้ใช้ Tor Browser
-
-newtab-tor-ready = เชื่อมต่อผ่าน Tor แล้ว
-newtab-tor-failed = Tor ไม่สามารถเชื่อมต่อได้
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = ตรวจสอบว่าคุณออนไลน์อยู่ แล้วลองอีกครั้ง บางเครือข่ายบล็อก Tor
-newtab-tor-off = Tor ไม่ได้ทำงานอยู่
-newtab-tor-connecting = กำลังเชื่อมต่อกับ Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = กำลังเข้าถึงเครือข่าย Tor…
-newtab-tor-phase-directory = กำลังดึงรายชื่อรีเลย์ของ Tor…
-newtab-tor-phase-circuit = กำลังสร้างเส้นทางผ่าน Tor…
-newtab-tor-retry = ลองอีกครั้ง
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = รายละเอียด
 
 newtab-shortcut-edit = แก้ไข { $name }
 newtab-shortcut-remove = เอา { $name } ออก
@@ -58,7 +37,6 @@ newtab-split-count = { $count } หน้า
 newtab-split-count-kinds = { $count } หน้า · { $kinds }
 newtab-split-sandboxed = ในแซนด์บ็อกซ์ { $count } หน้า
 newtab-split-private = ส่วนตัว { $count } หน้า
-newtab-split-tor = ผ่าน Tor { $count } หน้า
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, หน้าในแซนด์บ็อกซ์จะเปิดโดยยังไม่ได้เข้าสู่ระบบ
 newtab-split-sandboxed-tip = หน้าในแซนด์บ็อกซ์จะเปิดในแซนด์บ็อกซ์ใหม่ โดยยังไม่ได้เข้าสู่ระบบ
@@ -71,7 +49,6 @@ newtab-split-pinned = ปักหมุดแถบแล้ว
 newtab-split-add-page = เพิ่มหน้า
 newtab-split-remove-page = เอาหน้าออก
 newtab-split-page-sandboxed = { $sandbox }: เปิดโดยยังไม่ได้เข้าสู่ระบบ
-newtab-split-page-sandboxed-tor = { $sandbox }: เปิดโดยยังไม่ได้เข้าสู่ระบบ ผ่าน Tor
 newtab-dialog-delete = ลบ
 
 newtab-split-name-two = { $first } + { $second }

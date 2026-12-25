@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows ต้องการหน่วย�
 warnings-crashed-launch-failed = เริ่มกระบวนการของหน้านี้ไม่ได้
 warnings-crashed-integrity-failure = กระบวนการของหน้านี้ไม่ผ่านการตรวจสอบโค้ดของตัวเอง
 warnings-crashed-other = มีบางอย่างผิดพลาดขณะแสดงหน้านี้
-
-warnings-onion-title = นี่คือไซต์ onion
-warnings-onion-why = ไซต์ onion เข้าถึงได้ผ่าน Tor เท่านั้น เปิดไซต์นี้ในแท็บส่วนตัวที่ใช้ Tor ซึ่งเชื่อมต่อผ่าน Tor
-warnings-onion-open = เปิดในแท็บส่วนตัวที่ใช้ Tor

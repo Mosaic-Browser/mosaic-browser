@@ -22,8 +22,6 @@ With the switch on, this is deleted:
 - History, bookmarks and cookies
 - Saved passwords, addresses and cards (the vault)
 - Sandboxes, and saved sandboxes
-- Tor's data
-- Your torrents' list and their progress
 - Settings
 - Your profiles' pictures
 - The profiles' Windows Hello keys
@@ -34,7 +32,7 @@ Deleted data doesn't go to the Recycle Bin. If you might want your passwords aga
 
 ## What's never deleted
 
-- **Your downloaded files.** They stay where you saved them, torrents' files too.
+- **Your downloaded files.** They stay where you saved them.
 - **Other Windows accounts' data.** Only the account that's uninstalling is touched.
 - **Another Firefox on the same computer.** Mosaic Browser's profile is listed alongside Firefox's own, and the uninstaller removes only its own entries. A profile another install uses too, or one outside Firefox's Profiles folder, is left alone.
 

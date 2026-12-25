@@ -49,7 +49,7 @@ history-session-name = { $title } 及另外 { $count } 个标签页
 history-session-new-tab = 新标签页
 history-session-unnamed = 已保存的窗口
 history-save-nothing-title = 此处没有可保存的内容
-history-save-nothing-private = 隐私标签页和 Tor 隐私标签页不会保存到会话中。
+history-save-nothing-private = 隐私标签页不会保存到会话中。
 history-save-nothing-text = 此窗口中没有打开的页面。
 # $count: how many saved sessions there can be.
 history-save-full = 您已保存 { $count } 个会话，已达上限。要保存此窗口，请先在历史记录页面中删除一个。

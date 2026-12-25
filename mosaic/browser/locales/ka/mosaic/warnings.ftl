@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows-ს მისი მეხსიე�
 warnings-crashed-launch-failed = მისი პროცესი ვერ გაეშვა.
 warnings-crashed-integrity-failure = მისმა პროცესმა საკუთარი კოდის შემოწმება ვერ გაიარა.
 warnings-crashed-other = მისი ჩვენებისას რაღაც შეფერხდა.
-
-warnings-onion-title = ეს onion-საიტია
-warnings-onion-why = onion-საიტები მხოლოდ Tor-ით იხსნება. გახსენით პირად ჩანართში Tor-ით, რომლის კავშირიც Tor-ის ქსელზე გადის.
-warnings-onion-open = გახსნა პირად ჩანართში Tor-ით

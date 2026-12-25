@@ -14,27 +14,6 @@ newtab-private-title = לשונית פרטית
 newtab-private-history = דפים שביקרת בהם כאן אינם נשמרים בהיסטוריה שלך, ומה שהקלדת בטפסים שלהם אינו נזכר.
 newtab-private-apart = התחברויות, עוגיות ומה שאתרים שומרים מופרדים משאר הלשוניות שלך, ונמחקים כשהלשונית האחרונה שמשתמשת בהם נסגרת.
 newtab-private-seen = ספק האינטרנט שלך, המעסיק או מוסד הלימודים שלך, והאתרים שבהם ביקרת עדיין יכולים לראות את הפעילות שלך. הורדות וסימניות שיצרת נשמרות.
-newtab-private-use-tor = שימוש ב־Tor בלשונית זו
-
-newtab-tor-title = לשונית פרטית עם Tor
-newtab-tor-address = אתרים שביקרת בהם רואים כתובת של רשת Tor, ולא את הכתובת שלך; ספק האינטרנט שלך רואה שנעשה שימוש ב־Tor, אבל לא באילו אתרים.
-newtab-tor-private = כמו בכל לשונית פרטית, דבר אינו נשמר בהיסטוריה שלך, וההתחברויות מופרדות משאר הלשוניות שלך ונמחקות כשהיא נסגרת.
-newtab-tor-wait = הדפים ממתינים עד שהחיבור ל־Tor מוכן, ושורת הכתובת לא מבקשת כאן הצעות ממנוע חיפוש.
-newtab-tor-not-tor-browser = זה אינו Tor Browser: אתרים עדיין יכולים להבחין בין דפדפן זה לאחרים. לאנונימיות החזקה ביותר, יש להשתמש ב־Tor Browser.
-
-newtab-tor-ready = מחובר דרך Tor
-newtab-tor-failed = לא ניתן היה להתחבר ל־Tor
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = יש לוודא שיש חיבור לאינטרנט, ואז לנסות שוב. יש רשתות שחוסמות את Tor.
-newtab-tor-off = Tor אינו פועל
-newtab-tor-connecting = מתחבר ל־Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = יצירת קשר עם רשת Tor…
-newtab-tor-phase-directory = קבלת רשימת הממסרים של Tor…
-newtab-tor-phase-circuit = בניית נתיב דרך Tor…
-newtab-tor-retry = ניסיון חוזר
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = פרטים
 
 newtab-shortcut-edit = עריכת { $name }
 newtab-shortcut-remove = הסרת { $name }
@@ -76,11 +55,6 @@ newtab-split-private =
         [one] { $count } פרטי
        *[other] { $count } פרטיים
     }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } עם Tor
-       *[other] { $count } עם Tor
-    }
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, דפים בארגז חול נפתחים ללא התחברות
 newtab-split-sandboxed-tip = דפים בארגז חול נפתחים בארגזי חול חדשים, ללא התחברות
@@ -93,7 +67,6 @@ newtab-split-pinned = הסרגל מוצמד
 newtab-split-add-page = הוספת דף
 newtab-split-remove-page = הסרת דף
 newtab-split-page-sandboxed = { $sandbox }: נפתח ללא התחברות
-newtab-split-page-sandboxed-tor = { $sandbox }: נפתח ללא התחברות, דרך Tor
 newtab-dialog-delete = מחיקה
 
 newtab-split-name-two = { $first } + { $second }

@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. יש ללחוץ על { $k
 prompts-app-title = לפתוח ביישום אחר?
 prompts-app-text = האתר { $site } מבקש לפתוח קישור { $scheme }: ביישום במחשב זה.
 prompts-app-text-unknown = אתר זה מבקש לפתוח קישור { $scheme }: ביישום במחשב זה.
+prompts-app-magnet-private = מה שהיישום עושה אינו פרטי: כל מי שמשתף את הטורנט יכול לראות את כתובת ה־IP שלך, והיישום עשוי לשמור תיעוד שלו.
 prompts-app-always = לאפשר תמיד ל־{ $site } לפתוח קישורי { $scheme }:
 prompts-app-open = פתיחה
-prompts-app-tor = קישורים ליישומים אחרים אינם נפתחים מלשוניות עם Tor: היישום היה מתחבר ללא Tor.
-prompts-translate-tor = עדיין אי אפשר לתרגם את הדף הזה בכרטיסיית Tor: קובצי השפה שלו היו יורדים בלי Tor. תרגמו פעם אחת דף בשפה הזו בכרטיסייה רגילה, ואז זה יעבוד גם כאן.
+prompts-magnet-no-app-title = אין כאן יישום שפותח קישורי magnet
+prompts-magnet-no-app-text = הם מיועדים להורדת טורנטים, ו־{ -brand-name } לא עושה זאת. אם מותקנת במחשב זה תוכנת טורנטים, הקישור ייפתח בה.
+prompts-tor-gone-title = Tor כבר לא כלול ב־{ -brand-name }
+prompts-tor-gone-text = לשונית פרטית אינה אותו הדבר: האתרים שתבקרו בהם רואים את כתובת ה־IP שלך, וספק האינטרנט שלך רואה אילו אתרים אלה.
 
 prompts-drm-title = האתר { $site } מבקש לנגן תוכן מוגן
 prompts-drm-title-unknown = אתר זה מבקש לנגן תוכן מוגן
@@ -125,8 +128,6 @@ prompts-external-link-sandbox = בארגז חול
 prompts-external-link-sandbox-hint = מנותק, נעלם כשהוא נסגר
 prompts-external-link-private = בלשונית פרטית
 prompts-external-link-private-hint = מנותק, דבר לא נשמר
-prompts-external-link-tor = בלשונית פרטית עם Tor
-prompts-external-link-tor-hint = ודרך Tor
 prompts-external-link-always = תמיד לפתוח כך קישורים מיישומים אחרים
 
 prompts-tab-group-new-title = קבוצת לשוניות חדשה
@@ -172,12 +173,6 @@ prompts-clear-site-text = החשבון שלך ב־{ $site } ינותק, ומה �
 prompts-clear-site-button = ניקוי
 
 prompts-new-tab-title = לשונית חדשה
-
-prompts-tor-starting = מתבצעת הפעלה של Tor
-prompts-tor-missing = בבנייה זו של { -brand-name } אין Tor
-prompts-tor-stopped = פעולת Tor נעצרה ({ $code })
-prompts-tor-proxy-script = כרטיסיות Tor לא יכולות להתחבר כל עוד נעשה שימוש בסקריפט הגדרת שרת מתווך (בהגדרות שרת המתווך של Windows, או שנמצא אוטומטית): הוא היה רואה את הכתובות שלהן ומחפש אותן מחוץ ל-Tor.
-prompts-tor-not-confined = לא ניתן היה להפעיל את Tor עם פחות גישה מזו של הדפדפן, והוא לעולם לא פועל בלי זה.
 
 prompts-picker-title = חסימת רכיב
 prompts-picker-broader = רחב יותר

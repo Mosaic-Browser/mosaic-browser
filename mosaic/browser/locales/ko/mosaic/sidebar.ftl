@@ -65,10 +65,6 @@ sidebar-history-remove = 기록에서 삭제
 sidebar-history-more = 더 보기
 
 sidebar-downloads-empty = 다운로드한 파일이 여기에 표시됩니다.
-sidebar-download-pause = 일시 중지
-sidebar-download-choose = 파일 선택
-sidebar-download-resume = 다시 시작
-sidebar-download-stop-seeding = 시딩 중지
 sidebar-download-cancel = 취소
 sidebar-download-show = 폴더에서 보기
 sidebar-download-remove = 목록에서 제거
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = 도구 모음으로 이동
 
 sidebar-pin-dialog-title = 사이드바에 사이트 고정
 sidebar-pin-dialog-text = 다른 사이트를 보는 동안에도 페이지가 그대로 유지됩니다.
-sidebar-pin-dialog-not-private = 사이드바의 사이트는 Tor를 거치지 않고 사생활 보호도 되지 않습니다. 평소의 로그인을 사용합니다.
+sidebar-pin-dialog-not-private = 사이드바의 사이트는 사생활 보호가 되지 않습니다. 평소의 로그인을 사용합니다.
 sidebar-pin-dialog-address = 주소
 sidebar-pin-dialog-pin = 고정
 sidebar-rename-dialog-title = 이름 바꾸기

@@ -77,6 +77,11 @@ const USER_PREFS = [
   ['media.navigator.streams.fake', true],
   // (Firefox's translations on, as they are for users: Marionette has them off.)
   ['browser.translations.enable', true],
+  // (Every visit kept in history: Firefox leaves out a site's once it has had
+  // a few within seconds with nobody at the mouse or keyboard, as the test's
+  // own address does; a check that a visit's there would fail now and then,
+  // and one that a private tab's isn't would prove nothing.)
+  ['places.history.floodingPrevention.enabled', false],
 ];
 const START_TIMEOUT = 60 * 1000;
 // How long a check may run (Marionette's script timeout: the session's, not

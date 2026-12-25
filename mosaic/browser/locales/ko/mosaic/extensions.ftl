@@ -27,9 +27,8 @@ extensions-place-address = 주소 표시줄
 extensions-place-list = 확장 기능 목록
 extensions-runs = 실행 위치
 extensions-runs-private = 사생활 보호 탭
-extensions-runs-tor = Tor 탭
 extensions-runs-sandbox = 샌드박스 탭
-extensions-runs-never = 사생활 보호 탭이나 Tor 탭에서는 실행되지 않습니다. 제작자가 그렇게 지정했습니다.
+extensions-runs-never = 사생활 보호 탭에서는 실행되지 않습니다. 제작자가 그렇게 지정했습니다.
 extensions-runs-always = 항상 사생활 보호 탭에서 실행되도록 설정되어 있습니다. 실행되는 곳에서는 사용자의 활동을 보고 변경할 수 있습니다.
 extensions-runs-about = 사생활 보호 탭 설정은 사생활 보호 창에도 적용됩니다. 실행되는 곳에서는 사용자의 활동을 보고 변경할 수 있습니다.
 extensions-restricted = 제한된 사이트에서 실행
@@ -85,18 +84,15 @@ extensions-menu-manage = 확장 기능 관리
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: Tor 탭에서 허용되지 않음
         [private] { $name }: 사생활 보호 탭에서 허용되지 않음
        *[sandbox] { $name }: 샌드박스 탭에서 허용되지 않음
     }
 extensions-kind-private = 사생활 보호 탭
-extensions-kind-tor = Tor 탭
 extensions-kind-sandbox = 샌드박스 탭
 
 extensions-menu-pin-toolbar = 도구 모음에 고정
 extensions-menu-pin-address = 주소 표시줄 안에 고정
 extensions-allow-private = 사생활 보호 탭에서 허용
-extensions-allow-tor = Tor 탭에서 허용
 extensions-allow-sandbox = 샌드박스 탭에서 허용
 extensions-menu-manage-one = 확장 기능 관리
 extensions-menu-remove = 확장 기능 제거

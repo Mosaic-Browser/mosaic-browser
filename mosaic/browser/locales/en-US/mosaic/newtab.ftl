@@ -22,39 +22,13 @@ newtab-footer-split = split
 newtab-footer-right-click = Right-click a tab for more
 
 ## A private tab's page, in place of the rest: what's private there and
-## what isn't; and a private tab with Tor's.
+## what isn't.
 
 # Its title, and the tab's (short).
 newtab-private-title = Private tab
 newtab-private-history = Pages you visit here aren’t kept in your history, and what you type in their forms isn’t remembered.
 newtab-private-apart = Sign-ins, cookies and what sites keep are kept apart from your other tabs, and wiped once the last tab using them closes.
 newtab-private-seen = Your internet provider, your employer or school, and the sites you visit can still see what you do. Downloads and bookmarks you make are kept.
-# The button that makes it a private tab with Tor.
-newtab-private-use-tor = Use Tor in this tab
-
-# Its title, and the tab's (short).
-newtab-tor-title = Private tab with Tor
-newtab-tor-address = Sites you visit see an address of the Tor network, not yours; your internet provider sees that you use Tor, not which sites.
-newtab-tor-private = As in any private tab, nothing’s kept in your history, and sign-ins are kept apart from your other tabs and wiped once it closes.
-newtab-tor-wait = Pages wait until Tor’s connected, and the address bar asks no search engine for suggestions here.
-newtab-tor-not-tor-browser = It isn’t Tor Browser: sites can still tell this browser apart from others. For the strongest anonymity, use Tor Browser.
-
-## How Tor's getting on, in a private tab with Tor.
-
-newtab-tor-ready = Connected through Tor
-newtab-tor-failed = Tor couldn’t connect
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Check that you’re online, then try again. Some networks block Tor.
-newtab-tor-off = Tor isn’t running
-# $progress: how far it's got, 0 to 100 (percent).
-newtab-tor-connecting = Connecting to Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Reaching the Tor network…
-newtab-tor-phase-directory = Getting the list of Tor relays…
-newtab-tor-phase-circuit = Building a path through Tor…
-newtab-tor-retry = Try again
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Details
 
 ## Shortcuts: their tiles, and the dialog for adding or editing one.
 
@@ -93,16 +67,15 @@ newtab-split-count =
         [one] { $count } page
        *[other] { $count } pages
     }
-# $count: how many pages it has; $kinds: how many of them open sandboxed,
-# in a private tab or with Tor (newtab-split-sandboxed, -private, -tor, in
-# a list: “1 sandboxed, 2 private”).
+# $count: how many pages it has; $kinds: how many of them open sandboxed or
+# in a private tab (newtab-split-sandboxed, -private, in a list: “1
+# sandboxed, 2 private”).
 newtab-split-count-kinds =
     { $count ->
         [one] { $count } page
        *[other] { $count } pages
     } · { $kinds }
-# $count: how many of its pages open in a sandbox, in a private tab, in a
-# private tab with Tor.
+# $count: how many of its pages open in a sandbox, in a private tab.
 newtab-split-sandboxed =
     { $count ->
         [one] { $count } sandboxed
@@ -112,11 +85,6 @@ newtab-split-private =
     { $count ->
         [one] { $count } private
        *[other] { $count } private
-    }
-newtab-split-tor =
-    { $count ->
-        [one] { $count } with Tor
-       *[other] { $count } with Tor
     }
 # What a screen reader says of a card. $name: the split's name; $summary:
 # its pages (newtab-split-count or newtab-split-count-kinds).
@@ -137,9 +105,8 @@ newtab-split-pinned = Bar pinned
 newtab-split-add-page = Add page
 newtab-split-remove-page = Remove page
 # The tooltip of the mark on a page saved as sandboxed. $sandbox: which
-# sandbox it was (“Sandbox 2”, “Private 1”, “Tor 3”).
+# sandbox it was (“Sandbox 2”, “Private 1”).
 newtab-split-page-sandboxed = { $sandbox }: opens signed out
-newtab-split-page-sandboxed-tor = { $sandbox }: opens signed out, through Tor
 newtab-dialog-delete = Delete
 
 ## The name a saved split is given from its pages (modules/Home.sys.mjs),

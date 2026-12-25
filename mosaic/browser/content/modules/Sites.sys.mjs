@@ -252,7 +252,7 @@ const FORGET_MOST = 5000; // ms, at most, that tabs closing or moving on one aft
 // to start again empty (its file damaged) doesn't lose them (reconcile).
 const SANDBOX_RULES = { sandbox: "mosaic-always-sandbox", private: "mosaic-always-private" };
 
-// What's chosen for a site in a private tab (or one with Tor): kept for its
+// What's chosen for a site in a private tab: kept for its
 // sandbox alone, in memory, and gone as it ends (not in our store, where
 // it'd outlast it and be every tab's). userContextId -> { id, shields,
 // leave, forget, sandbox: Map(site -> what's chosen), seen: the sites to

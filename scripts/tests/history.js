@@ -80,7 +80,7 @@ module.exports = [
      const recent = 'https://example.com/?cleared-recent=' + now;
      const older = 'https://example.com/?cleared-older=' + now;
      const closed = Sandboxes.closed.slice();
-     const entry = (url, closedAt) => ({ url, closedAt, userContextId: 990007, private: true, tor: false });
+     const entry = (url, closedAt) => ({ url, closedAt, userContextId: 990007, private: true });
      try {
        await PlacesUtils.history.insert({ url: recent, title: 'Cleared', visits: [{ date: new Date(now - 1000) }] });
        await PlacesUtils.history.insert({ url: older, title: 'Kept', visits: [{ date: new Date(now - 2 * 86400000) }] });

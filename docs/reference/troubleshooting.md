@@ -1,5 +1,5 @@
 ---
-description: Fixing common problems in Mosaic Browser - sites that break, public Wi-Fi sign-in pages, video that won't play, being signed out, Tor, torrents, passwords, updates and installing.
+description: Fixing common problems in Mosaic Browser - sites that break, public Wi-Fi sign-in pages, video that won't play, being signed out, passwords, updates and installing.
 ---
 
 # Troubleshooting
@@ -29,7 +29,6 @@ If a filter list breaks a site, the list's own makers want to know: each list's 
 - Set **Fingerprinting protection** to **Standard**, if it's on Strict.
 - Put shields down for the site while you get through its check.
 - A secure DNS provider that blocks things can get in the way of a check's own servers: try another provider (Settings > Privacy and security > Secure DNS).
-- In a [Tor tab](/privacy/tor), many sites challenge everyone who comes through Tor. That's the site's choice.
 
 ## Public Wi-Fi's sign-in page doesn't open
 
@@ -110,7 +109,7 @@ Settings > Sidebar > **Show the sidebar**. With it off there's no sidebar, no bu
 
 ## An extension doesn't work in a private tab
 
-Extensions are kept out of private and Tor tabs until you allow each one: its card on the extensions page > **Where it runs**. Some extensions never run in private tabs, by their makers' choice. See [Where each extension runs](/browsing/extensions#where-each-extension-runs).
+Extensions are kept out of private tabs until you allow each one: its card on the extensions page > **Where it runs**. Some extensions never run in private tabs, by their makers' choice. See [Where each extension runs](/browsing/extensions#where-each-extension-runs).
 
 ## A download is waiting, or was blocked
 
@@ -118,27 +117,14 @@ Extensions are kept out of private and Tor tabs until you allow each one: its ca
 - **"Blocked: the page tried to download several files"**: **Download anyway** lets it through.
 - **A network share can't be chosen** as the downloads folder: choose a folder on this computer, or a share with a drive letter.
 
+## A magnet link doesn't open
+
+Magnet links are for downloading torrents, which Mosaic Browser doesn't do. They open in a torrent program, if this computer has one: Mosaic Browser asks first, and says so if there's none. Torrents you had in version 1.1.3 or earlier: see [Going on with a torrent](/guide/updating#going-on-with-a-torrent).
+
 ## Video calls don't connect
 
 - **Prevent IP address leaks through WebRTC** can make some calls connect less easily: Settings > Ad blocking > Tracking protection > Other.
-- Calls don't work in [Tor tabs](/privacy/tor): WebRTC is off there.
 - Check what the site may use: its site menu > Camera, Microphone.
-
-## Tor tabs don't connect
-
-| The browser says | What to do |
-|---|---|
-| **Starting Tor**, and it never finishes | Your network may block Tor. Bridges aren't included. Try another network. |
-| **Tor tabs can't connect while a proxy setup script is in use** | A proxy script is set in Windows' proxy settings, or found automatically. It would see Tor tabs' addresses, so they don't connect. Turn it off in Windows' Settings > Network & internet > Proxy. |
-| **Tor couldn't be started with less access than the browser has** | Tor is never run unconfined. Restart the browser. If your profile is on a drive formatted FAT or exFAT (many USB sticks are), that's why: such a drive can't keep a program out of a folder, so keep the profile on an NTFS drive. Otherwise, if it keeps happening, [report it](#reporting-a-problem). |
-| **Tor stopped** | Open a new Tor tab to start it again |
-| **Tor isn't part of this build** | Install Mosaic Browser again |
-
-See [Where Tor doesn't work](/privacy/tor#where-tor-doesn-t-work).
-
-## Torrents don't start
-
-See [If torrents don't work](/browsing/torrents#if-torrents-don-t-work). In short: torrents never start from private or Tor tabs; a torrent stuck at **finding peers…** has no one sharing it, or your network blocks BitTorrent.
 
 ## Passwords
 
@@ -147,7 +133,7 @@ See [If torrents don't work](/browsing/torrents#if-torrents-don-t-work). In shor
 | **I forgot my primary password** | Use your recovery key, if you made one. Without either, the vault can't be opened by anyone. See [If you've forgotten your primary password](/passwords/unlocking#if-you-ve-forgotten-your-primary-password). |
 | **Windows Hello stopped unlocking** | It turns itself off when the vault's key changes. Unlock with your primary password and turn it on again. See [When it turns itself off](/passwords/unlocking#when-it-turns-itself-off). |
 | **It keeps asking me to unlock** | Change when it locks: the Passwords page > Settings. See [When it locks](/passwords/unlocking#when-it-locks). |
-| **It doesn't offer to fill** | Private and Tor tabs fill nothing in. Elsewhere, click the sign-in field for the site's sign-ins. See [Filling in](/passwords/filling). |
+| **It doesn't offer to fill** | Private tabs fill nothing in. Elsewhere, click the sign-in field for the site's sign-ins. See [Filling in](/passwords/filling). |
 
 ## Updating
 

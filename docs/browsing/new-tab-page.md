@@ -1,5 +1,5 @@
 ---
-description: The new tab page in Mosaic Browser - shortcuts, saved splits, a background picture of your own, frosted panels, and what a private or Tor tab's new tab page shows.
+description: The new tab page in Mosaic Browser - shortcuts, saved splits, a background picture of your own, frosted panels, and what a private tab's new tab page shows.
 ---
 
 # The new tab page
@@ -45,7 +45,7 @@ Right-click a split in the tab strip and choose **Save split to new tab page**.
 
 ### What a saved split shows
 
-Its card shows its pages laid out as they are in the split, with how many there are ("3 pages"), and how many are sandboxed, private or with Tor.
+Its card shows its pages laid out as they are in the split, with how many there are ("3 pages"), and how many are sandboxed or private.
 
 ### Opening one
 
@@ -93,21 +93,6 @@ A private tab's says what private means:
 - Pages you visit there aren't kept in your history, and what you type in their forms isn't remembered.
 - Sign-ins, cookies and what sites keep are kept apart from your other tabs, and wiped once the last tab using them closes.
 - Your internet provider, your employer or school, and the sites you visit can still see what you do. Downloads and bookmarks you make are kept.
-
-**Use Tor in this tab** turns it into a Tor tab.
-
-## A Tor tab's new tab page
-
-A Tor tab's shows how Tor is getting on as it connects:
-
-1. Reaching the Tor network…
-2. Getting the list of Tor relays…
-3. Building a path through Tor…
-4. **Connected through Tor**
-
-Pages wait until Tor is connected. If it can't connect ("Check that you're online, then try again. Some networks block Tor"), **Try again** tries again, and **Details** says what went wrong.
-
-It also says plainly that it isn't Tor Browser: see [Private tabs with Tor](/privacy/tor#a-tor-tab-isn-t-tor-browser).
 
 ## Settings
 

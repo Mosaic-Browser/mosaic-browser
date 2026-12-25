@@ -51,7 +51,7 @@ What's saved:
 
 What isn't:
 
-- **Private tabs, and those with Tor**, aren't saved in a session.
+- **Private tabs** aren't saved in a session.
 - **A sandbox's tabs** are saved, but open again in new sandboxes, signed out.
 
 Up to 50 sessions can be saved. Past that, delete one first.

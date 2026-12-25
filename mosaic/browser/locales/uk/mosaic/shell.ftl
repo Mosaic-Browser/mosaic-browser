@@ -17,8 +17,6 @@ shell-close-window =
     .aria-label = Закрити
 shell-window-private = Приватне вікно
 shell-window-private-tip = Приватне вікно: нові вкладки в ньому мають одну спільну приватну пісочницю, яку стирають, щойно їх закрито
-shell-window-tor = Приватне вікно з Tor
-shell-window-tor-tip = Приватне вікно з Tor: нові вкладки в ньому мають одну спільну приватну пісочницю, що працює через Tor, яку стирають, щойно їх закрито
 shell-window-sandbox = Вікно з пісочницями
 shell-window-sandbox-tip = Вікно з пісочницями: кожна нова вкладка отримує власну пісочницю
 shell-workspace-label = Робочий простір: { $name }, один із { $count }
@@ -117,7 +115,6 @@ shell-tab-close-tab = Закрити вкладку
 shell-tab-close-split = Закрити розділений перегляд з усіма вкладками
 shell-tab-label-url = { $title }, { $url }
 shell-tab-label-sandboxed = { $label }, { $kind ->
-        [tor] Tor { $number }
         [private] приватна { $number }
        *[sandbox] пісочниця { $number }
     }
@@ -130,7 +127,6 @@ shell-tab-split-label = { $count ->
     }
 
 shell-sandbox-label = { $kind ->
-        [tor] Tor { $number }
         [private] Приватна { $number }
        *[sandbox] Пісочниця { $number }
     }
@@ -167,7 +163,6 @@ shell-address-not-secure = Незахищено
 shell-address-dangerous = Небезпечно
 shell-address-site-info = Переглянути інформацію про сайт
 shell-address-site-secure = З’єднання захищене: переглянути інформацію про сайт
-shell-address-site-onion = Onion-сайт, через Tor: переглянути інформацію про сайт
 shell-address-site-not-secure = Не захищено: переглянути інформацію про сайт
 shell-address-site-dangerous = Небезпечно: переглянути інформацію про сайт
 shell-address-popups =
@@ -180,7 +175,6 @@ shell-address-popups-tip = { $count ->
        *[other] Заблоковано { $count } спливного вікна
     }
 shell-address-sandbox-tip = { $sandbox }: власні входи в облікові записи; після закриття останньої вкладки нічого не зберігається
-shell-address-sandbox-tor-tip = { $sandbox }: через Tor, з власними входами в облікові записи; після закриття останньої вкладки нічого не зберігається
 shell-address-kept-tip = { $sandbox }: власні входи в облікові записи, які зберігаються, доки ви не видалите цю пісочницю
 shell-percent = { $value }%
 shell-address-zoom-tip = Масштаб: { $zoom }%
@@ -382,12 +376,10 @@ shell-menu-to-sidebar = Перемістити на бічну панель
 shell-menu-to-workspace = Перемістити до робочого простору
 shell-menu-new-workspace = Новий робочий простір…
 shell-menu-in-sandbox = { $kind ->
-        [tor] У приватній вкладці з Tor { $number }
         [private] У приватній вкладці { $number }
        *[sandbox] У пісочниці { $number }
     }
 shell-menu-own-sign-ins = власні входи
-shell-menu-tor-circuit = Новий ланцюжок Tor для цієї вкладки
 shell-menu-sandbox = Перенести вкладку в пісочницю
 shell-menu-sandbox-new = Нова пісочниця
 shell-menu-private = Зробити вкладку приватною
@@ -396,7 +388,6 @@ shell-menu-to-normal = Відкрити у звичайній вкладці
 shell-menu-signs-in = ваші входи
 shell-menu-sandbox-beside = Відкрити поруч копію в пісочниці
 shell-menu-private-beside = Відкрити поруч приватну вкладку
-shell-menu-tor-beside = Відкрити поруч приватну вкладку з Tor
 shell-menu-in-kept = У пісочниці { $name }
 shell-menu-kept-sign-ins = входи зберігаються
 shell-menu-kept-rename = Перейменувати цю пісочницю…
@@ -427,12 +418,8 @@ shell-menu-close-all = Закрити всі вкладки
 
 shell-menu-action-on = { $action }: { $name }
 shell-menu-download-open = Відкрити { $name }
-shell-menu-download-choose-files = Вибрати файли
 shell-menu-download-cancel = Скасувати
-shell-menu-download-pause = Призупинити
-shell-menu-download-resume = Відновити
 shell-menu-download-show = Показати в теці
-shell-menu-download-stop-seeding = Зупинити роздачу
 shell-menu-download-remove = Прибрати зі списку
 shell-menu-download-retry = Спробувати знову
 shell-menu-download-discard = Видалити
@@ -456,9 +443,6 @@ shell-menu-extension-unpin-toolbar = Відкріпити від панелі і
 shell-menu-extension-pin-address = Закріпити в адресному рядку
 shell-menu-extension-unpin-address = Відкріпити від адресного рядка
 
-shell-menu-save-in = Зберегти в
-shell-menu-all-files = Усі файли
-shell-menu-files-chosen = { $chosen } з { $total }
 shell-menu-nothing-to-choose = Немає з чого вибирати.
 shell-menu-strength-very-weak = Дуже слабкий
 shell-menu-strength-weak = Слабкий

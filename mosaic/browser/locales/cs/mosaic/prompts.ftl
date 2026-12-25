@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Odpovědět můžete stis
 prompts-app-title = Otevřít v jiné aplikaci?
 prompts-app-text = Server { $site } chce otevřít odkaz { $scheme }: v aplikaci v tomto počítači.
 prompts-app-text-unknown = Tento server chce otevřít odkaz { $scheme }: v aplikaci v tomto počítači.
+prompts-app-magnet-private = To, co aplikace dělá, není anonymní: všichni, kdo torrent sdílejí, vidí vaši IP adresu a aplikace si o něm může uchovat záznam.
 prompts-app-always = Vždy povolit serveru { $site } otevírat odkazy { $scheme }:
 prompts-app-open = Otevřít
-prompts-app-tor = Odkazy do jiných aplikací se z panelů s Torem neotevírají: aplikace by se připojila bez Toru.
-prompts-translate-tor = Tuto stránku zatím nelze v panelu s Torem přeložit: jazykové soubory by se stáhly bez Toru. Přeložte jednou stránku v tomto jazyce v běžném panelu a pak to bude fungovat i zde.
+prompts-magnet-no-app-title = Odkazy magnet tu žádná aplikace neotevírá
+prompts-magnet-no-app-text = Slouží ke stahování torrentů, což { -brand-name } nedělá. S torrentovým programem nainstalovaným v tomto počítači se odkaz otevře v něm.
+prompts-tor-gone-title = { -brand-name } už neobsahuje Tor
+prompts-tor-gone-text = Anonymní panel není totéž: servery, které v něm navštívíte, vidí vaši IP adresu a váš poskytovatel internetu vidí, které to jsou.
 
 prompts-drm-title = Server { $site } chce přehrát chráněný obsah
 prompts-drm-title-unknown = Tento server chce přehrát chráněný obsah
@@ -127,8 +130,6 @@ prompts-external-link-sandbox = V sandboxu
 prompts-external-link-sandbox-hint = Bez přihlášení, po zavření zmizí
 prompts-external-link-private = V anonymním panelu
 prompts-external-link-private-hint = Bez přihlášení, nic se neuloží
-prompts-external-link-tor = V anonymním panelu s Torem
-prompts-external-link-tor-hint = A přes Tor
 prompts-external-link-always = Odkazy z jiných aplikací vždy otevírat takto
 prompts-tab-group-new-title = Nová skupina panelů
 prompts-tab-group-edit-title = Skupina panelů
@@ -174,12 +175,6 @@ prompts-clear-site-text = Budete ze serveru { $site } odhlášeni a smaže se, c
 prompts-clear-site-button = Vymazat
 
 prompts-new-tab-title = Nový panel
-
-prompts-tor-starting = Spouštění Toru
-prompts-tor-missing = Tor není součástí tohoto sestavení prohlížeče { -brand-name }
-prompts-tor-stopped = Tor se zastavil ({ $code })
-prompts-tor-proxy-script = Panely s Torem se nemohou připojit, dokud se používá skript pro nastavení proxy (v nastavení proxy ve Windows nebo nalezený automaticky): viděl by jejich adresy a vyhledával je mimo Tor.
-prompts-tor-not-confined = Tor nešel spustit s menším přístupem, než má prohlížeč, a bez toho se nikdy nespouští.
 
 prompts-picker-title = Zablokovat prvek
 prompts-picker-broader = Širší

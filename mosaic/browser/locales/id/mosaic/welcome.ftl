@@ -27,10 +27,10 @@ welcome-intro-about = Peramban yang dibuat untuk multitugas berat, dan untuk kea
 welcome-intro-splits = Laman berdampingan, setiap panel dengan tabnya sendiri
 welcome-intro-tabs = Grup tab, ruang kerja, dan profil untuk tab Anda
 welcome-intro-find = Cari di semua tab terbuka sekaligus, dan intip tautan
-welcome-intro-private = Sandbox, tab pribadi, dan Tor, per tab
+welcome-intro-private = Sandbox dan tab pribadi, per tab
 welcome-intro-shields = Iklan, pelacak, dan situs berbahaya diblokir
 welcome-intro-vault = Sandi di brankas terenkripsi tersendiri
-welcome-intro-rest = Bilah samping, torrent, dan semua perintah lewat beberapa tombol
+welcome-intro-rest = Bilah samping, dan semua perintah lewat beberapa tombol
 
 welcome-import-title = Bawa data Anda ke sini
 welcome-import-lead = Markah, riwayat, dan sandi Anda dari peramban lain di komputer ini. Sandi masuk ke brankas Anda, dalam keadaan terenkripsi.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Sandbox dan tab pribadi
 welcome-sandboxes-lead = Tab sandbox punya login tersendiri: dua akun di satu situs, berdampingan. Aktivitasnya tidak masuk ke riwayat, dan semua yang disimpannya dihapus begitu tab terakhirnya ditutup.
 welcome-sandboxes-tab = Klik kanan tab: pindahkan ke sandbox, atau buka salinan dalam sandbox di sebelahnya
 welcome-sandboxes-window = Jendela pribadi
-welcome-sandboxes-tor = Tab pribadi dengan Tor: setiap permintaan melalui Tor, termasuk ke situs onion
 welcome-sandboxes-keep = Simpan sandbox dengan nama: loginnya tetap ada sampai Anda hapus, dan “Pindahkan tab ini ke sandbox” menawarkannya di situs itu
 welcome-sandboxes-always = Situs bisa selalu dibuka di sandbox: lewat menu situsnya
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Unduhan, markah dan bilahnya, ekstensi: semua ada di sin
 welcome-everyday-downloads = Unduhan
 welcome-everyday-bookmark = Markahi laman ini
 welcome-everyday-extensions = Ekstensi: Anda pilih mana yang berjalan di tab pribadi
-welcome-everyday-torrents = Torrent di antara unduhan Anda: klik tautan magnet, atau buka berkas .torrent
 welcome-everyday-translate = Terjemahkan laman, atau baca tanpa gangguan, dari bilah alamat
 welcome-everyday-spell = Pemeriksaan ejaan saat mengetik, dalam bahasa pilihan Anda
 
@@ -130,7 +128,7 @@ welcome-sound-video = Klik kanan video untuk gambar-dalam-gambar, atau biarkan l
 
 welcome-menus-title = Cukup klik kanan
 welcome-menus-lead = Lebih dari yang terlihat: klik kanan hampir apa saja untuk melihat apa yang bisa dilakukannya.
-welcome-menus-new-tab = Tab pribadi, tab dengan Tor, atau sandbox
+welcome-menus-new-tab = Tab pribadi atau sandbox
 welcome-menus-strip = Tab dan jendela baru, serta menu jendela itu sendiri
 welcome-menus-address = Tempel dan buka, sekaligus
 welcome-menus-tab = Tab: sematkan, kelompokkan, pindahkan ke sandbox, atau istirahatkan

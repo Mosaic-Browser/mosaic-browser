@@ -359,7 +359,7 @@ export const Autofill = {
       return secrets;
     };
     // (Where it's filled: the top page's own site, as the parent knows it.
-    // Never into a private tab's, or one with Tor's.)
+    // Never into a private tab's.)
     const autofillFields = FormAutofillParent.prototype.autofillFields;
     /** @type {(this: *, elementId: *, profile: AutofillRecord) => *} */
     FormAutofillParent.prototype.autofillFields = function (elementId, profile) {
@@ -377,8 +377,7 @@ export const Autofill = {
     // A page asking for what's saved, the vault locked: unlocked first
     // (asking the user, who's just clicked an address or card field; not
     // again for a while for a site they said no for, as they type on). A
-    // private tab's, or one with Tor's, gets none (nothing's filled in there:
-    // Sandboxes.sys.mjs).
+    // private tab's gets none (nothing's filled in there: Sandboxes.sys.mjs).
     const getRecords = FormAutofillParent.prototype.getRecords;
     /** @type {(this: *, options: *) => *} */
     FormAutofillParent.prototype.getRecords = function (options) {
@@ -569,7 +568,7 @@ export const Autofill = {
    * @returns {Promise<*>} nothing a caller uses
    */
   async offerToKeep(type, browser, storage, flowId, { oldRecord = {}, newRecord }) {
-    // (Never from a private tab, or one with Tor: nothing typed there is kept.)
+    // (Never from a private tab: nothing typed there is kept.)
     if (lazy.Passwords.isPrivate(browser?.browsingContext)) return undefined;
     if (this.saving) return this.keep(storage, oldRecord, newRecord);
     const shell = shellOf(browser);

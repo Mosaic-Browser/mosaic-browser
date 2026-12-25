@@ -118,7 +118,7 @@ In the site menu, **Always open example.com in a sandbox** opens that site in a 
 
 ## Extensions in sandboxes
 
-Each extension runs in sandboxes only if you allow it. By default, extensions run in sandboxes, and are kept out of private and Tor tabs. See [Extensions](/browsing/extensions#where-each-extension-runs).
+Each extension runs in sandboxes only if you allow it. By default, extensions run in sandboxes, and are kept out of private tabs. See [Extensions](/browsing/extensions#where-each-extension-runs).
 
 ## Saved splits and sessions
 
@@ -132,5 +132,4 @@ Each extension runs in sandboxes only if you allow it. By default, extensions ru
 | **A sandbox** | Its own | Not kept | Yes | Until its last tab closes |
 | **A saved sandbox** | Its own | Kept | Yes | Until you delete it |
 | **A [private tab](/privacy/private-tabs)** | Its own | Not kept | No | Until its last tab closes |
-| **A [Tor tab](/privacy/tor)** | Its own | Not kept | No | Until it closes |
 | **A [profile](/tabs/profiles)** | Its own, with its own passwords, bookmarks and settings | Kept | Yes | Until you delete it |

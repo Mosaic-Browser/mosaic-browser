@@ -67,7 +67,7 @@ history-session-name =
 history-session-new-tab = Nový panel
 history-session-unnamed = Uložené okno
 history-save-nothing-title = Není co uložit
-history-save-nothing-private = Anonymní panely, ani ty s Torem, se do relace neukládají.
+history-save-nothing-private = Anonymní panely se do relace neukládají.
 history-save-nothing-text = V tomto okně nejsou otevřené žádné stránky.
 # $count: how many saved sessions there can be.
 history-save-full = Uložených relací už máte nejvyšší možný počet ({ $count }). Chcete-li uložit toto okno, smažte jednu na stránce historie.

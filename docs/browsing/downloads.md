@@ -37,7 +37,6 @@ It has everything the button's list has, and:
 - **Copy link**: the address a file came from.
 - **Open folder**: your downloads folder.
 - **Clear all**: clears the whole list. Your files stay where they are.
-- For [torrents](/browsing/torrents), their **Details**.
 
 ## The sidebar's panel
 
@@ -85,7 +84,7 @@ A download can still be marked **"Possibly malware: Google Safe Browsing flags w
 
 A page that tries to download several files by itself is blocked after the first: "Blocked: the page tried to download several files". **Download anyway** lets one through.
 
-## Downloads in private and Tor tabs
+## Downloads in private tabs
 
 A [private tab](/privacy/private-tabs)'s downloads are its own:
 
@@ -103,7 +102,7 @@ Quitting while anything is still downloading asks first:
 | Button | What happens |
 |---|---|
 | **Keep downloading** | The browser stays open |
-| **Quit anyway** | Ordinary downloads stop, and can be tried again from the downloads page. Torrents pick up where they left off when you open the browser again. Private tabs' downloads stop, and aren't kept. |
+| **Quit anyway** | Ordinary downloads stop, and can be tried again from the downloads page. Private tabs' downloads stop, and aren't kept. |
 
 The same question comes before restarting for an update.
 

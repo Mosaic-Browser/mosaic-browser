@@ -200,7 +200,7 @@ const sidebarApi = (() => {
      *
      * @param {string} url
      * @param {string} where 'current' (if it's not said), 'tab' (a new one,
-     *   shown) or 'background'; also 'sandbox', 'private', 'tor' and 'split'
+     *   shown) or 'background'; also 'sandbox', 'private' and 'split'
      */
     open: (url, where) => ipcRenderer.send('sidebar:open', String(url ?? ''), String(where ?? 'current')),
     /**
@@ -229,8 +229,8 @@ const sidebarApi = (() => {
      * Something done to download `id` from the Downloads panel
      * (DownloadsList.sys.mjs: act).
      *
-     * @param {string} type 'open', 'show', 'retry', 'pause', 'resume', 'cancel',
-     *   'choose', 'stop-seeding', 'remove', 'keep' or 'discard'
+     * @param {string} type 'open', 'show', 'retry', 'cancel', 'remove', 'keep'
+     *   or 'discard'
      * @param {string} id
      */
     download: (type, id) => ipcRenderer.send('sidebar:download', String(type), String(id ?? '')),

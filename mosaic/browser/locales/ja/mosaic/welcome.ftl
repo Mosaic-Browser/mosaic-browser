@@ -27,10 +27,10 @@ welcome-intro-about = 多くの作業を同時にこなすため、そして安�
 welcome-intro-splits = ページを並べて表示、ペインごとに専用のタブ
 welcome-intro-tabs = タブを整理するタブグループ、ワークスペース、プロファイル
 welcome-intro-find = 開いているすべてのタブを一度に検索、リンクをプレビュー
-welcome-intro-private = タブごとに使えるサンドボックス、プライベートタブ、Tor
+welcome-intro-private = タブごとに使えるサンドボックスとプライベートタブ
 welcome-intro-shields = 広告、トラッカー、危険なサイトをブロック
 welcome-intro-vault = パスワードは暗号化された専用の保管庫に
-welcome-intro-rest = サイドバー、トレント、すべてのコマンドを数キーで
+welcome-intro-rest = サイドバー、すべてのコマンドを数キーで
 
 welcome-import-title = データを引き継ぐ
 welcome-import-lead = このコンピューター上の他のブラウザーから、ブックマーク、履歴、パスワードを取り込めます。パスワードは暗号化されて保管庫に入ります。
@@ -68,7 +68,6 @@ welcome-sandboxes-title = サンドボックスとプライベートタブ
 welcome-sandboxes-lead = サンドボックスタブには専用のログイン状態があり、1 つのサイトで 2 つのアカウントを並べて使えます。履歴には何も残らず、最後のタブを閉じると保存したデータはすべて消去されます。
 welcome-sandboxes-tab = タブを右クリック: サンドボックス化、またはサンドボックス化したコピーを隣に開く
 welcome-sandboxes-window = プライベートウィンドウ
-welcome-sandboxes-tor = Tor プライベートタブ: すべての通信が Tor を経由し、Onion サイトも開けます
 welcome-sandboxes-keep = サンドボックスに名前を付けて保存: 削除するまでログイン状態が保持され、そのサイトでは「このタブをサンドボックス化」から選べます
 welcome-sandboxes-always = サイトを常にサンドボックスで開く: サイトメニューから
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = ダウンロード、ブックマークとブックマ�
 welcome-everyday-downloads = ダウンロード
 welcome-everyday-bookmark = このページをブックマーク
 welcome-everyday-extensions = 拡張機能: プライベートタブで実行するものを選べます
-welcome-everyday-torrents = トレントもダウンロードの一覧に: マグネットリンクをクリック、または .torrent ファイルを開く
 welcome-everyday-translate = アドレスバーから、ページを翻訳、または余計な要素なしで閲覧
 welcome-everyday-spell = 選んだ言語で、入力中にスペルチェック
 
@@ -130,7 +128,7 @@ welcome-sound-video = 動画を右クリック: ピクチャーインピクチ�
 
 welcome-menus-title = 右クリックですぐに
 welcome-menus-lead = 見た目以上の機能があります。ほとんど何でも、右クリックするとできることが表示されます。
-welcome-menus-new-tab = プライベートタブ、Tor プライベートタブ、サンドボックス
+welcome-menus-new-tab = プライベートタブ、サンドボックス
 welcome-menus-strip = 新しいタブとウィンドウ、ウィンドウ自体の操作
 welcome-menus-address = 貼り付けと移動を一度に
 welcome-menus-tab = タブ: ピン留め、グループ化、サンドボックス化、休止

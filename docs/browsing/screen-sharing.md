@@ -59,7 +59,7 @@ The question lists your cameras, microphones or speakers, to choose which one th
 | **Block** | |
 
 - **Over plain http, a site can't be allowed from now on**: only this time.
-- **In a private or Tor tab, allowing is always for this time only.** Nothing of it is kept once the tab's sandbox ends.
+- **In a private tab, allowing is always for this time only.** Nothing of it is kept once the tab's sandbox ends.
 - **Speakers are chosen each time**, like a screen.
 - What you've allowed a site is in its [site menu](/privacy/site-settings), and in Settings > Site settings, to change or take back.
 
@@ -99,13 +99,9 @@ Such a tab never [rests](/tabs/resting-tabs): a call isn't put to sleep under yo
 - Close the tab, or leave the page.
 - The site's own button for it.
 
-## In sandboxes, private and Tor tabs
+## In sandboxes and private tabs
 
 A site asks the same way. What you allow in a sandbox is for that sandbox only, and gone with it; in a private tab, it's for this time only.
-
-::: warning Calls in Tor tabs
-Video calls (WebRTC) connect directly between computers, and would give away your IP address, so WebRTC is off in [Tor tabs](/privacy/tor). Calls don't work there.
-:::
 
 ## Protecting your IP address in calls
 

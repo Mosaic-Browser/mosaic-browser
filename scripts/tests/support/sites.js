@@ -8,8 +8,7 @@
  *
  * How the browser comes to them: every request for one of their names (HOSTS)
  * is given a proxy, this file's server (127.0.0.1:2832), by a filter put into
- * the browser as it starts (startScript). A Tor tab's still go through Tor,
- * whose filter is asked after. All other names go where they would.
+ * the browser as it starts (startScript). All other names go where they would.
  *
  * The browser fetches its filter lists as it starts, before that filter's in:
  * so its profile is made with them in it (seed), as they're served here, and

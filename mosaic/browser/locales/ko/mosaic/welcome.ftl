@@ -27,10 +27,10 @@ welcome-intro-about = 강도 높은 멀티태스킹과 보안을 위해 만든 �
 welcome-intro-splits = 페이지를 나란히 배치하고 분할 창마다 탭을 따로 사용
 welcome-intro-tabs = 탭을 정리하는 탭 그룹, 작업 공간, 프로필
 welcome-intro-find = 열린 모든 탭에서 한 번에 찾기, 링크 미리 보기
-welcome-intro-private = 샌드박스, 사생활 보호 탭, Tor를 탭 단위로 사용
+welcome-intro-private = 샌드박스와 사생활 보호 탭을 탭 단위로 사용
 welcome-intro-shields = 광고, 추적기, 위험한 사이트 차단
 welcome-intro-vault = 비밀번호는 암호화된 전용 보관함에 보관
-welcome-intro-rest = 사이드바, 토렌트, 그리고 키 몇 개로 실행하는 모든 명령
+welcome-intro-rest = 사이드바, 그리고 키 몇 개로 실행하는 모든 명령
 
 welcome-import-title = 기존 데이터 가져오기
 welcome-import-lead = 이 컴퓨터에 있는 다른 브라우저의 북마크, 기록, 비밀번호를 가져옵니다. 비밀번호는 암호화되어 보관함에 저장됩니다.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = 샌드박스와 사생활 보호 탭
 welcome-sandboxes-lead = 샌드박스 탭은 자체 로그인을 사용하므로 한 사이트에 두 계정으로 나란히 로그인할 수 있습니다. 샌드박스 탭에서 한 일은 기록에 남지 않으며, 저장된 모든 데이터는 마지막 탭을 닫으면 지워집니다.
 welcome-sandboxes-tab = 탭을 오른쪽 클릭: 샌드박스로 전환하거나 옆에 샌드박스 사본 열기
 welcome-sandboxes-window = 사생활 보호 창
-welcome-sandboxes-tor = Tor 사생활 보호 탭: 모든 요청이 Tor를 거치며 Onion 사이트도 열림
 welcome-sandboxes-keep = 샌드박스에 이름을 붙여 저장: 삭제할 때까지 로그인이 유지되고, 해당 사이트에서 “이 탭을 샌드박스로 전환”에 표시됨
 welcome-sandboxes-always = 사이트를 항상 샌드박스에서 열기: 사이트 메뉴
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = 다운로드, 북마크와 북마크 도구 모음, 확�
 welcome-everyday-downloads = 다운로드
 welcome-everyday-bookmark = 이 페이지 북마크
 welcome-everyday-extensions = 확장 기능: 사생활 보호 탭에서 실행할 항목을 직접 선택
-welcome-everyday-torrents = 다운로드와 함께 받는 토렌트: 마그넷 링크를 클릭하거나 .torrent 파일 열기
 welcome-everyday-translate = 주소 표시줄에서 페이지를 번역하거나 군더더기 없이 읽기
 welcome-everyday-spell = 선택한 언어로 입력할 때 맞춤법 검사
 
@@ -130,7 +128,7 @@ welcome-sound-video = 동영상을 오른쪽 클릭해 PIP 모드로 보거나, 
 
 welcome-menus-title = 오른쪽 클릭 한 번으로
 welcome-menus-lead = 보이는 것보다 더 많은 기능이 있습니다. 거의 모든 곳을 오른쪽 클릭해 할 수 있는 일을 확인하세요.
-welcome-menus-new-tab = 사생활 보호 탭, Tor 사생활 보호 탭 또는 샌드박스
+welcome-menus-new-tab = 사생활 보호 탭 또는 샌드박스
 welcome-menus-strip = 새 탭과 새 창, 그리고 창 자체 명령
 welcome-menus-address = 붙여넣기와 이동을 한 번에
 welcome-menus-tab = 탭: 고정, 그룹, 샌드박스 또는 절전

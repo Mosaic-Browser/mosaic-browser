@@ -118,7 +118,7 @@ module.exports = [
      }`,
   ],
   [
-    'menus: a name (a workspace’s, a search engine’s, a profile’s, an extension’s, a file’s; a question’s folders, profiles and files) keeps its beginning whichever way it’s written and the interface runs, at its item’s start; our own words run the interface’s way',
+    'menus: a name (a workspace’s, a search engine’s, a profile’s, an extension’s, a file’s; a question’s folders and profiles) keeps its beginning whichever way it’s written and the interface runs, at its item’s start; our own words run the interface’s way',
     `const doc = s.menuView.frame.contentDocument;
      const LONG = { ltr: 'Quarterly planning and research for the new garden shed, the greenhouse beside it and all that grows there', rtl: 'تخطيط الربع الأول والبحث عن مشروع الحديقة الجديد في المدينة الكبيرة وكل ما ينمو فيها من الأشجار والزهور' };
      const wasDir = doc.documentElement.dir;
@@ -191,17 +191,15 @@ module.exports = [
          names('what’s playing', '#panel .title', 2);
          await close();
          // One of ours that begins with a name written the other way.
-         await open([{ id: 'none', label: 'Tor کے ساتھ نیا نجی ٹیب' }]);
+         await open([{ id: 'none', label: 'Mosaic Browser کے بارے میں' }]);
          expect(doc.defaultView.getComputedStyle(doc.querySelector('#panel .label')).direction === dir, 'our own words don’t run the interface’s way');
          await close();
          // A question’s lists.
-         const lists = { choices: four.map((label, i) => ({ id: 'c' + i, label })), files: four.map((name, i) => ({ id: 'f' + i, name, size: 1000 })), pick: four.map((label, i) => ({ id: 'p' + i, label, ...looks })) };
-         for (const [list, selector] of [['choices', '.dialog-choice .name'], ['files', '.dialog-file .name'], ['pick', '.dialog-pick .name']]) {
-           asking = s.ask({ title: 'Names test', [list]: lists[list], folder: 'C:\\\\' + LONG.ltr.replaceAll(' ', '\\\\'), buttons: [{ id: 'ok', label: 'OK', primary: true }] }, 'pb-names-test');
+         const lists = { choices: four.map((label, i) => ({ id: 'c' + i, label })), pick: four.map((label, i) => ({ id: 'p' + i, label, ...looks })) };
+         for (const [list, selector] of [['choices', '.dialog-choice .name'], ['pick', '.dialog-pick .name']]) {
+           asking = s.ask({ title: 'Names test', [list]: lists[list], buttons: [{ id: 'ok', label: 'OK', primary: true }] }, 'pb-names-test');
            await until(() => !doc.getElementById('panel').hidden && doc.querySelector(selector), 5000).catch(() => expect(false, 'no ' + list));
            names('a question’s ' + list, selector, 2);
-           const path = look(doc.querySelector('.dialog-folder .path'));
-           expect(path.long && path.begins, 'a folder’s path loses its beginning, ' + dir);
            await close();
            await asking.catch(() => {});
          }
@@ -267,13 +265,13 @@ module.exports = [
      expect(!side.includes('open-link-split') && !side.includes('inspect') && side.includes('open-link-tab'), 'the sidebar’s site: ' + side.join());`,
   ],
   [
-    'menus: a link, a picture or a video opens in a new tab, a new sandbox’s, a private one, one with Tor (web addresses only), or a split’s new pane at the side chosen (right, left, top, bottom); not audio, nor a split from a pop-up; a bookmark in a split too',
+    'menus: a link, a picture or a video opens in a new tab, a new sandbox’s, a private one, or a split’s new pane at the side chosen (right, left, top, bottom); not audio, nor a split from a pop-up; a bookmark in a split too',
     `const { pageMenuItems } = ChromeUtils.importESModule('chrome://mosaic/content/modules/core/context-menu.sys.mjs');
      const params = (o) => Object.assign({ isEditable: false, linkURL: '', srcURL: '', mediaType: 'none', selectionText: '', editFlags: {}, dictionarySuggestions: [], mediaFlags: {} }, o);
      const ids = (items) => items.map((i) => i.id ?? String(i));
      const sides = (items, id) => (items.find((i) => i.id === id)?.submenu ?? []).map((i) => i.id + ':' + i.arg + ':' + Boolean(i.label)).join();
      const offered = (items, what) => {
-       for (const where of ['tab', 'sandbox', 'private', 'tor', 'split']) expect(ids(items).includes('open-' + what + '-' + where), what + ': no ' + where + ': ' + ids(items).join());
+       for (const where of ['tab', 'sandbox', 'private', 'split']) expect(ids(items).includes('open-' + what + '-' + where), what + ': no ' + where + ': ' + ids(items).join());
        const id = 'open-' + what + '-split';
        expect(sides(items, id) === ['right', 'left', 'top', 'bottom'].map((side) => id + ':' + side + ':true').join(), what + ': its split’s sides: ' + sides(items, id));
      };
@@ -281,7 +279,7 @@ module.exports = [
      offered(pageMenuItems(params({ mediaType: 'image', srcURL: 'https://example.org/a.png' }), {}), 'image');
      offered(pageMenuItems(params({ mediaType: 'video', srcURL: 'https://example.org/a.mp4', mediaFlags: { isPaused: true } }), { mediaControls: true }), 'media');
      const data = ids(pageMenuItems(params({ mediaType: 'image', srcURL: 'data:image/png;base64,AA' }), {}));
-     expect(data.includes('open-image-private') && !data.includes('open-image-tor'), 'a data: picture: ' + data.join());
+     expect(data.includes('open-image-private'), 'a data: picture: ' + data.join());
      const audio = ids(pageMenuItems(params({ mediaType: 'audio', srcURL: 'https://example.org/a.mp3' }), {}));
      expect(!audio.some((id) => id.startsWith('open-media')), 'audio: ' + audio.join());
      const popup = ids(pageMenuItems(params({ mediaType: 'image', srcURL: 'https://example.org/a.png' }), { split: false }));
@@ -315,7 +313,7 @@ module.exports = [
          await closeOpened();
        }
        const boxed = await fresh(() => s.runPageAction(tab, {}, params({ linkURL: '${SIGN_IN}/done?boxed' }), 'open-link-sandbox'));
-       expect(s.sandboxOf(boxed) && !s.sandboxOf(boxed).private && !s.sandboxOf(boxed).tor, 'not in a sandbox of its own: ' + JSON.stringify(s.sandboxOf(boxed)));
+       expect(s.sandboxOf(boxed) && !s.sandboxOf(boxed).private, 'not in a sandbox of its own: ' + JSON.stringify(s.sandboxOf(boxed)));
        const priv = await fresh(() => s.runPageAction(tab, {}, params({ mediaType: 'image', srcURL: '${SIGN_IN}/favicon.ico' }), 'open-image-private'));
        expect(s.sandboxOf(priv)?.private, 'the picture not in a private tab');
        await closeOpened();

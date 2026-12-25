@@ -14,27 +14,6 @@ newtab-private-title = 隱私分頁
 newtab-private-history = 您在這裡造訪的頁面不會留在瀏覽紀錄中，在表單中輸入的內容也不會被記住。
 newtab-private-apart = 登入資訊、Cookie 與網站儲存的資料都與您的其他分頁分開，並在最後一個使用它們的分頁關閉後清除。
 newtab-private-seen = 您的網路服務供應商、雇主或學校，以及您造訪的網站，仍然可以看見您的活動。您的下載項目與新增的書籤會保留下來。
-newtab-private-use-tor = 在此分頁使用 Tor
-
-newtab-tor-title = Tor 隱私分頁
-newtab-tor-address = 您造訪的網站看到的是 Tor 網路的位址，而不是您的位址；您的網路服務供應商只會看到您在使用 Tor，看不到您造訪了哪些網站。
-newtab-tor-private = 和所有隱私分頁一樣，瀏覽紀錄中不會留下任何內容，登入資訊也與您的其他分頁分開，並在分頁關閉後清除。
-newtab-tor-wait = 頁面會等到 Tor 連線完成才載入，網址列在這裡也不會向搜尋引擎要求建議。
-newtab-tor-not-tor-browser = 這不是 Tor Browser：網站仍可分辨出此瀏覽器與其他瀏覽器的不同。若需要最強的匿名性，請使用 Tor Browser。
-
-newtab-tor-ready = 已透過 Tor 連線
-newtab-tor-failed = Tor 無法連線
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = 請確認您已連上網路，然後再試一次。某些網路會封鎖 Tor。
-newtab-tor-off = Tor 未執行
-newtab-tor-connecting = 正在連線至 Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = 正在連線至 Tor 網路…
-newtab-tor-phase-directory = 正在取得 Tor 中繼站清單…
-newtab-tor-phase-circuit = 正在建立經由 Tor 的路徑…
-newtab-tor-retry = 重試
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = 詳細資訊
 
 newtab-shortcut-edit = 編輯 { $name }
 newtab-shortcut-remove = 移除 { $name }
@@ -58,7 +37,6 @@ newtab-split-count = { $count } 個頁面
 newtab-split-count-kinds = { $count } 個頁面 · { $kinds }
 newtab-split-sandboxed = { $count } 個在沙盒中
 newtab-split-private = { $count } 個為隱私分頁
-newtab-split-tor = { $count } 個經由 Tor
 newtab-split-label = { $name }，{ $summary }
 newtab-split-label-sandboxed = { $name }，{ $summary }，沙盒頁面開啟時為登出狀態
 newtab-split-sandboxed-tip = 沙盒頁面會在新的沙盒中開啟，且為登出狀態
@@ -71,7 +49,6 @@ newtab-split-pinned = 窗格列已釘選
 newtab-split-add-page = 新增頁面
 newtab-split-remove-page = 移除頁面
 newtab-split-page-sandboxed = { $sandbox }：開啟時為登出狀態
-newtab-split-page-sandboxed-tor = { $sandbox }：開啟時為登出狀態，經由 Tor 連線
 newtab-dialog-delete = 刪除
 
 newtab-split-name-two = { $first } + { $second }

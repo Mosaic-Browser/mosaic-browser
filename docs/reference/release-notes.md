@@ -12,13 +12,15 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
 
+Versions after 1.1.3 have no private tabs with Tor and don't download torrents. What happens to yours: [Updating from 1.1.3 or earlier](/guide/updating#from-1-1-3-or-earlier).
+
 ## 1.1
 
 | Version | Date | Firefox | What changed |
 |---|---|---|---|
 | 1.1.3 | 2026-12-23 | 162.0.2 | Spaces typed in a question's box just as it opens (a new tab group's name, say) are no longer lost. A name, title or web address too long to fit keeps its beginning, whichever way it's written and the interface runs: see [Right to left](/browsing/languages#right-to-left). On the [History page](/browsing/history), the site stays in view beside a long title. |
-| 1.1.2 | 2026-12-23 | 162.0.2 | Firefox 162.0.2, with its fixes: tabs that crashed on some sites, pages left blank after a link was followed, and Hebrew and Arabic text with its letters reversed on some sites. A new tab opened with Ctrl+T just as a new window shows keeps its own page. A [custom panel](/tabs/custom-panels) you save starts again as it should. What a site can measure of how your computer processes sound differs properly from site to site: see [Fingerprinting](/privacy/fingerprinting). [Tor](/privacy/tor) turned off while it's still starting stops. Newer domain endings are known. |
-| 1.1.1 | 2026-12-16 | 162.0.1 | Firefox 162.0.1, with its security fix, rated high, and its fix for a freeze of up to 30 seconds after starting. A profile kept outside your own Windows folder is kept from Tor and the torrents' service: see [Tor](/privacy/tor) and [Torrents](/browsing/torrents). A picture-in-picture window opened before its video has a size takes the video's shape once it has. Newer domain endings are known. |
+| 1.1.2 | 2026-12-23 | 162.0.2 | Firefox 162.0.2, with its fixes: tabs that crashed on some sites, pages left blank after a link was followed, and Hebrew and Arabic text with its letters reversed on some sites. A new tab opened with Ctrl+T just as a new window shows keeps its own page. A [custom panel](/tabs/custom-panels) you save starts again as it should. What a site can measure of how your computer processes sound differs properly from site to site: see [Fingerprinting](/privacy/fingerprinting). Tor turned off while it's still starting stops. Newer domain endings are known. |
+| 1.1.1 | 2026-12-16 | 162.0.1 | Firefox 162.0.1, with its security fix, rated high, and its fix for a freeze of up to 30 seconds after starting. A profile kept outside your own Windows folder is kept from Tor and the torrents' service. A picture-in-picture window opened before its video has a size takes the video's shape once it has. Newer domain endings are known. |
 | 1.1 | 2026-12-13 | 162.0 | Gaming mode: while a game runs, the browser makes way for it, within limits you set on its processor, memory, graphics card and network use. It turns on by itself when a game fills the screen, or for programs you list, and its button in the tab strip and its sidebar panel show what the browser uses. See [Gaming mode](/browsing/gaming-mode). Firefox's notification bars, across the top of a page, are no longer see-through. A window is put back as it was after a video in a frame from another site leaves full screen. Newer domain endings are known. |
 
 ## 1.0
@@ -27,7 +29,7 @@ An installed copy finds a new release when it starts (or at once: Settings > Abo
 |---|---|---|---|
 | 1.0.3 | 2026-12-09 | 162.0 | A bookmark right-clicked in one of the bookmarks bar's menus, or an extension in the extensions list, has its own menu over the one it's in, which stays open: see [Bookmarks](/browsing/bookmarks#the-bookmarks-bar) and [Extensions](/browsing/extensions#an-extension-s-right-click-menu). A loop between the toolbar and Firefox's translations, which logged errors over and over, is fixed. |
 | 1.0.2 | 2026-12-09 | 162.0 | Firefox 162.0, Tor 16.0.4 and Transmission 4.1.5, with their security fixes. In the bookmarks bar's menus, the middle button opens a bookmark in a tab behind, and a right-click gives it its own menu: see [Bookmarks](/browsing/bookmarks#the-bookmarks-bar). A saved split's name is changed in its edit dialog. |
-| 1.0.1 | 2026-12-07 | 161.0.1 | Torrents can download only: Settings > Downloads > Torrents > **Download only**. See [Torrents](/browsing/torrents#download-only). |
+| 1.0.1 | 2026-12-07 | 161.0.1 | Torrents can download only: Settings > Downloads > Torrents > **Download only**. |
 | 1.0 | 2026-12-05 | 161.0.1 | The first release: everything this documentation describes. |
 
 ## How versions are numbered

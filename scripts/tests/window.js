@@ -101,7 +101,7 @@ module.exports = [
      }`,
   ],
   [
-    "the taskbar button's jump list: after a new tab and window, a private tab, a private window (ours: Firefox's private browsing window had Firefox's page), a private tab with Tor and a private window with Tor; chosen with the browser running, each happens in the window in front, Firefox opening no window of its own; a Tor window's tabs share one Tor sandbox, and it's marked so",
+    "the taskbar button's jump list: after a new tab and window, a private tab, a private window (ours: Firefox's private browsing window had Firefox's page); chosen with the browser running, each happens in the window in front, Firefox opening no window of its own; a private window's tabs share one sandbox, and it's marked so",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { PrivateBrowsingUtils } = ChromeUtils.importESModule('resource://gre/modules/PrivateBrowsingUtils.sys.mjs');
@@ -113,12 +113,12 @@ module.exports = [
      ];
      const flags = (list) => list.map((t) => (t.mosaicArgs ?? t.args)[0]).join();
      expect(Profiles.ownTasks(tasks), 'nothing changed');
-     expect(flags(tasks) === '-new-tab,-browser,-mosaic-private-tab,-mosaic-private-window,-mosaic-tor-tab,-mosaic-tor-window', 'its tasks: ' + flags(tasks));
-     expect(tasks.map((t) => t.title).join() === 'Open new tab,Open new window,New private tab,New private window,New private tab with Tor,New private window with Tor', 'their titles: ' + tasks.map((t) => t.title).join());
-     expect(!Profiles.ownTasks(tasks) && tasks.length === 6, 'made twice');
+     expect(flags(tasks) === '-new-tab,-browser,-mosaic-private-tab,-mosaic-private-window', 'its tasks: ' + flags(tasks));
+     expect(tasks.map((t) => t.title).join() === 'Open new tab,Open new window,New private tab,New private window', 'their titles: ' + tasks.map((t) => t.title).join());
+     expect(!Profiles.ownTasks(tasks) && tasks.length === 4, 'made twice');
      const without = [{ title: 'Open new tab', args: ['-new-tab', 'about:blank'] }];
      Profiles.ownTasks(without);
-     expect(flags(without) === '-new-tab,-mosaic-private-tab,-mosaic-private-window,-mosaic-tor-tab,-mosaic-tor-window', 'without Firefox’s private window: ' + flags(without));
+     expect(flags(without) === '-new-tab,-mosaic-private-tab,-mosaic-private-window', 'without Firefox’s private window: ' + flags(without));
      // Chosen, with the browser running.
      const handler = Cc['@mosaic-browser/profiles-link-clh;1'].createInstance(Ci.nsICommandLineHandler);
      const run = (flag) => {
@@ -138,28 +138,20 @@ module.exports = [
      };
      const opened = [];
      try {
-       const torTab = await newTab('-mosaic-tor-tab');
-       opened.push(torTab);
-       expect(torTab && s.sandboxOf(torTab)?.tor, 'no Tor tab: ' + JSON.stringify(torTab && s.sandboxOf(torTab)));
        const privateTab = await newTab('-mosaic-private-tab');
        opened.push(privateTab);
-       expect(privateTab && s.sandboxOf(privateTab)?.private && !s.sandboxOf(privateTab).tor, 'no private tab: ' + JSON.stringify(privateTab && s.sandboxOf(privateTab)));
+       expect(privateTab && s.sandboxOf(privateTab)?.private, 'no private tab: ' + JSON.stringify(privateTab && s.sandboxOf(privateTab)));
        const p = await newWindow('-mosaic-private-window', 'private');
        opened.push(p);
        expect(p, 'no private window of ours');
        expect(!PrivateBrowsingUtils.isWindowPrivate(p.window), 'Firefox’s private browsing window');
        const p1 = await until(() => p.focusedTab(), 5000);
-       expect(p.sandboxOf(p1)?.private && !p.sandboxOf(p1).tor && p.isNewTabPage(p1), 'its tab isn’t a private one on our new tab page: ' + p.urlOf(p1));
-       const w = await newWindow('-mosaic-tor-window', 'tor');
-       opened.push(w);
-       expect(w, 'no private window with Tor');
-       const w1 = await until(() => w.focusedTab(), 5000);
-       expect(w.sandboxOf(w1)?.tor && w.isNewTabPage(w1), 'its tab isn’t a Tor one on our new tab page: ' + JSON.stringify(w.sandboxOf(w1)));
-       const w2 = w.newTopTab();
-       expect(w2.gtab.userContextId === w1.gtab.userContextId, 'a new tab of it isn’t in its Tor sandbox');
-       const mark = w.shellView.frame.contentDocument.getElementById('window-kind');
-       await until(() => !mark.hidden && mark.dataset.kind === 'tor', 5000).catch(() => expect(false, 'not marked a Tor window: ' + mark.dataset.kind));
-       expect(mark.getAttribute('aria-label') === 'Private window with Tor', 'its mark’s label: ' + mark.getAttribute('aria-label'));
+       expect(p.sandboxOf(p1)?.private && p.isNewTabPage(p1), 'its tab isn’t a private one on our new tab page: ' + p.urlOf(p1));
+       const p2 = p.newTopTab();
+       expect(p2.gtab.userContextId === p1.gtab.userContextId, 'a new tab of it isn’t in its private sandbox');
+       const mark = p.shellView.frame.contentDocument.getElementById('window-kind');
+       await until(() => !mark.hidden && mark.dataset.kind === 'private', 5000).catch(() => expect(false, 'not marked a private window: ' + mark.dataset.kind));
+       expect(mark.getAttribute('aria-label') === 'Private window', 'its mark’s label: ' + mark.getAttribute('aria-label'));
      } finally {
        for (const x of opened) {
          if (!x) continue;
@@ -168,6 +160,45 @@ module.exports = [
          } else if (s.tabs.has(x.id)) s.askToClose([x]);
        }
        await until(() => opened.every((x) => !x?.window || !Mosaic.shells.has(x)), 10000).catch(() => {});
+       s.window.focus();
+     }`,
+  ],
+  [
+    'a task for Tor that 1.1.3 left in the taskbar button’s jump list, chosen: no normal window opens as if it were; that there’s no Tor any more is said, a click beside it doing nothing, and a private tab or window opens only if it’s asked for',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const handler = Cc['@mosaic-browser/profiles-link-clh;1'].createInstance(Ci.nsICommandLineHandler);
+     const choose = async (flag, button) => {
+       const line = Cu.createCommandLine([flag], null, Ci.nsICommandLine.STATE_REMOTE_AUTO);
+       handler.handle(line);
+       expect(line.preventDefault, flag + ': Firefox would open a normal window');
+       await until(() => s.menu?.kind === 'ask' && s.menu.about === 'tor-gone', 5000).catch(() => expect(false, flag + ': nothing said: ' + s.menu?.kind));
+       const text = s.menuView.frame.contentDocument.body.textContent;
+       expect(text.includes('no longer has Tor') && text.includes('see your IP address') && text.includes(button), flag + ': what’s said: ' + text);
+       expect(s.menu.stays, flag + ': a click beside it puts it away');
+     };
+     const tabs = new Set(s.tabs.keys());
+     const windows = new Set(Mosaic.shells);
+     let tab = null;
+     let shell = null;
+     try {
+       await choose('-mosaic-tor-tab', 'New private tab');
+       s.runAskAction('cancel', '{}');
+       await wait(500);
+       expect(s.tabs.size === tabs.size && Mosaic.shells.size === windows.size, 'cancelled, and something opened');
+       await choose('-mosaic-tor-tab', 'New private tab');
+       expect(s.tabs.size === tabs.size, 'a tab opened before it was asked for');
+       s.runAskAction('open', '{}');
+       tab = await until(() => [...s.tabs.values()].find((t) => !tabs.has(t.id)), 5000).catch(() => null);
+       expect(tab && s.sandboxOf(tab)?.private, 'no private tab: ' + JSON.stringify(tab && s.sandboxOf(tab)));
+       await choose('-mosaic-tor-window', 'New private window');
+       s.runAskAction('open', '{}');
+       shell = await until(() => [...Mosaic.shells].find((x) => !windows.has(x) && x.kind === 'private' && x.shown), 20000).catch(() => null);
+       expect(shell, 'no private window');
+     } finally {
+       if (s.menu) s.closeMenu({ refocus: false });
+       if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
+       if (shell && Mosaic.shells.has(shell)) shell.window.close();
+       await until(() => !shell || !Mosaic.shells.has(shell), 10000).catch(() => {});
        s.window.focus();
      }`,
   ],
@@ -581,7 +612,7 @@ module.exports = [
      await until(() => s.groups.length === before, 5000).catch(() => expect(false, 'its tabs not closed'));`,
   ],
   [
-    'a pinned tab in a sandbox (private, with Tor) is as wide as its icon and its mark; a plain one, as it was',
+    'a pinned tab in a sandbox (private or not) is as wide as its icon and its mark; a plain one, as it was',
     `const ui = s.shellView.frame.contentDocument;
      const pin = (tab) => {
        s.groupForTab(tab.id).pinned = true;

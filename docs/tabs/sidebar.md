@@ -20,7 +20,7 @@ The pages you've visited, by day (**Today**, **Yesterday**, then dates), searcha
 
 ### Downloads
 
-Your downloads as they come, with their progress, and pause, resume, cancel, **Show in folder**, **Keep** or **Delete** for a held-back file, and **Remove from the list**. Torrents are there too. **Open the downloads page** goes to the full [downloads page](/browsing/downloads).
+Your downloads as they come, with their progress, and pause, resume, cancel, **Show in folder**, **Keep** or **Delete** for a held-back file, and **Remove from the list**. **Open the downloads page** goes to the full [downloads page](/browsing/downloads).
 
 ### Tabs
 
@@ -53,7 +53,7 @@ A site pinned to the sidebar lives apart from your tabs: a chat or a music site,
 - Or use the sidebar's **Pin a site** button, and type its address.
 
 ::: warning Sidebar sites aren't private
-Sites in the sidebar don't go through Tor, and aren't private: they use your everyday sign-ins, unless you give one a sign-in of its own (below).
+Sites in the sidebar aren't private: they use your everyday sign-ins, unless you give one a sign-in of its own (below).
 :::
 
 ### A pinned site's panel

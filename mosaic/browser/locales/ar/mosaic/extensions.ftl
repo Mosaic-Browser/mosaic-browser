@@ -34,9 +34,8 @@ extensions-place-address = شريط العناوين
 extensions-place-list = قائمة الامتدادات
 extensions-runs = أين يعمل
 extensions-runs-private = الألسنة الخاصة
-extensions-runs-tor = ألسنة Tor
 extensions-runs-sandbox = الألسنة المعزولة
-extensions-runs-never = لا يعمل أبدًا في الألسنة الخاصة أو ألسنة Tor: هكذا قرّر صانعه.
+extensions-runs-never = لا يعمل أبدًا في الألسنة الخاصة: هكذا قرّر صانعه.
 extensions-runs-always = يعمل دائمًا في الألسنة الخاصة: فهو مضبوط على ذلك. يمكنه أن يرى ما تفعله ويغيّره حيث يعمل.
 extensions-runs-about = الألسنة الخاصة تشمل النوافذ الخاصة. يمكنه أن يرى ما تفعله ويغيّره حيث يعمل.
 extensions-restricted = شغّله في المواقع المقيّدة
@@ -92,18 +91,15 @@ extensions-menu-manage = أدِر الامتدادات
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: غير مسموح في ألسنة Tor
         [private] { $name }: غير مسموح في الألسنة الخاصة
        *[sandbox] { $name }: غير مسموح في الألسنة المعزولة
     }
 extensions-kind-private = الألسنة الخاصة
-extensions-kind-tor = ألسنة Tor
 extensions-kind-sandbox = الألسنة المعزولة
 
 extensions-menu-pin-toolbar = ثبّت في شريط الأدوات
 extensions-menu-pin-address = ثبّت داخل شريط العناوين
 extensions-allow-private = اسمح في الألسنة الخاصة
-extensions-allow-tor = اسمح في ألسنة Tor
 extensions-allow-sandbox = اسمح في الألسنة المعزولة
 extensions-menu-manage-one = أدِر الامتداد
 extensions-menu-remove = أزِل الامتداد

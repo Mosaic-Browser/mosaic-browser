@@ -27,10 +27,10 @@ welcome-intro-about = Prohlížeč stvořený pro náročný multitasking a pro 
 welcome-intro-splits = Stránky vedle sebe, každé podokno s vlastními panely
 welcome-intro-tabs = Skupiny panelů, pracovní prostory a profily
 welcome-intro-find = Hledání ve všech panelech najednou a náhled odkazu
-welcome-intro-private = Sandboxy, anonymní panely a Tor, pro každý panel zvlášť
+welcome-intro-private = Sandboxy a anonymní panely, pro každý panel zvlášť
 welcome-intro-shields = Blokované reklamy, sledovací prvky a nebezpečné servery
 welcome-intro-vault = Hesla ve vlastním šifrovaném trezoru
-welcome-intro-rest = Postranní lišta, torrenty a každý příkaz na pár stisků kláves
+welcome-intro-rest = Postranní lišta a každý příkaz na pár stisků kláves
 
 welcome-import-title = Přeneste si svá data
 welcome-import-lead = Záložky, historii a hesla z jiného prohlížeče v tomto počítači. Hesla se šifrovaně uloží do vašeho trezoru.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Sandboxy a anonymní panely
 welcome-sandboxes-lead = Panel v sandboxu má vlastní přihlášení: dva účty na jednom serveru, vedle sebe. Nic z toho, co v něm děláte, se neukládá do historie a vše, co si uchová, se vymaže, jakmile se zavře jeho poslední panel.
 welcome-sandboxes-tab = Klepněte pravým tlačítkem na panel: přesuňte ho do sandboxu, nebo vedle něj otevřete kopii v sandboxu
 welcome-sandboxes-window = Anonymní okno
-welcome-sandboxes-tor = Anonymní panely s Torem: každý požadavek jde přes Tor, i na servery .onion
 welcome-sandboxes-keep = Trvalý sandbox s názvem: přihlášení zůstanou, dokud ho nesmažete, a „Přesunout tento panel do sandboxu“ ho na daném serveru nabídne
 welcome-sandboxes-always = Server se může vždy otevírat v sandboxu: nabídka serveru
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Stahování, záložky a jejich lišta, rozšíření: v
 welcome-everyday-downloads = Stahování
 welcome-everyday-bookmark = Přidat do záložek
 welcome-everyday-extensions = Rozšíření: zvolte, která poběží v anonymních panelech
-welcome-everyday-torrents = Torrenty ve stahování: klepněte na magnet odkaz, nebo otevřete soubor .torrent
 welcome-everyday-translate = Přeložte stránku, nebo ji čtěte bez rušivých prvků, z adresního řádku
 welcome-everyday-spell = Kontrola pravopisu při psaní, v jazycích, které si zvolíte
 
@@ -130,7 +128,7 @@ welcome-sound-video = Klepnutím pravým tlačítkem na video zapnete obraz v ob
 
 welcome-menus-title = Na jedno klepnutí pravým tlačítkem
 welcome-menus-lead = Umí víc, než ukazují: klepněte pravým tlačítkem téměř na cokoli a uvidíte, co se s tím dá dělat.
-welcome-menus-new-tab = Anonymní panel, panel s Torem nebo sandbox
+welcome-menus-new-tab = Anonymní panel nebo sandbox
 welcome-menus-strip = Nové panely a okna i nabídka okna
 welcome-menus-address = Vložit a přejít, najednou
 welcome-menus-tab = Panel: připnutí, skupina, sandbox nebo uspání

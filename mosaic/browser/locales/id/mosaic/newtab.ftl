@@ -14,27 +14,6 @@ newtab-private-title = Tab pribadi
 newtab-private-history = Laman yang Anda kunjungi di sini tidak disimpan di riwayat, dan apa yang Anda ketik di formulirnya tidak diingat.
 newtab-private-apart = Login, kuki, dan data yang disimpan situs dipisahkan dari tab Anda yang lain, dan dihapus begitu tab terakhir yang menggunakannya ditutup.
 newtab-private-seen = Penyedia internet, kantor atau sekolah Anda, serta situs yang Anda kunjungi tetap bisa melihat aktivitas Anda. Unduhan dan markah yang Anda buat tetap disimpan.
-newtab-private-use-tor = Gunakan Tor di tab ini
-
-newtab-tor-title = Tab pribadi dengan Tor
-newtab-tor-address = Situs yang Anda kunjungi melihat alamat dari jaringan Tor, bukan alamat Anda; penyedia internet Anda melihat bahwa Anda menggunakan Tor, tetapi tidak tahu situs mana yang Anda buka.
-newtab-tor-private = Seperti di tab pribadi lainnya, tidak ada yang disimpan di riwayat, dan login dipisahkan dari tab Anda yang lain serta dihapus begitu tab ini ditutup.
-newtab-tor-wait = Laman menunggu hingga Tor terhubung, dan di sini bilah alamat tidak meminta saran dari mesin pencari.
-newtab-tor-not-tor-browser = Ini bukan Tor Browser: situs masih bisa membedakan peramban ini dari peramban lain. Untuk anonimitas terkuat, gunakan Tor Browser.
-
-newtab-tor-ready = Terhubung melalui Tor
-newtab-tor-failed = Tor tidak dapat terhubung
-# Under “Tor couldn’t connect”: what to do.
-newtab-tor-failed-about = Pastikan Anda sedang daring, lalu coba lagi. Beberapa jaringan memblokir Tor.
-newtab-tor-off = Tor tidak berjalan
-newtab-tor-connecting = Menghubungkan ke Tor… { $progress }%
-# What Tor's doing as it connects, under how far it's got.
-newtab-tor-phase-connecting = Menjangkau jaringan Tor…
-newtab-tor-phase-directory = Mengambil daftar relai Tor…
-newtab-tor-phase-circuit = Membangun jalur melalui Tor…
-newtab-tor-retry = Coba lagi
-# Opens what Tor said went wrong, as Tor said it (in English) (short).
-newtab-tor-details = Detail
 
 newtab-shortcut-edit = Edit { $name }
 newtab-shortcut-remove = Hapus { $name }
@@ -58,7 +37,6 @@ newtab-split-count = { $count } laman
 newtab-split-count-kinds = { $count } laman · { $kinds }
 newtab-split-sandboxed = { $count } dalam sandbox
 newtab-split-private = { $count } pribadi
-newtab-split-tor = { $count } dengan Tor
 newtab-split-label = { $name }, { $summary }
 newtab-split-label-sandboxed = { $name }, { $summary }, laman dalam sandbox terbuka tanpa login
 newtab-split-sandboxed-tip = Laman dalam sandbox terbuka di sandbox baru, tanpa login
@@ -71,7 +49,6 @@ newtab-split-pinned = Bilah disematkan
 newtab-split-add-page = Tambah laman
 newtab-split-remove-page = Hapus laman
 newtab-split-page-sandboxed = { $sandbox }: terbuka tanpa login
-newtab-split-page-sandboxed-tor = { $sandbox }: terbuka tanpa login, melalui Tor
 newtab-dialog-delete = Hapus
 
 newtab-split-name-two = { $first } + { $second }

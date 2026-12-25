@@ -86,7 +86,3 @@ warnings-crashed-memory-eviction = Windows had het geheugen ervan weer nodig.
 warnings-crashed-launch-failed = Het proces ervan kon niet worden gestart.
 warnings-crashed-integrity-failure = Het proces ervan kwam niet door een controle van de eigen code.
 warnings-crashed-other = Er is iets misgegaan bij het weergeven.
-
-warnings-onion-title = Dit is een onion-website
-warnings-onion-why = Onion-websites zijn alleen via Tor bereikbaar. Open deze in een privétabblad met Tor, dat via Tor verloopt.
-warnings-onion-open = Openen in een privétabblad met Tor

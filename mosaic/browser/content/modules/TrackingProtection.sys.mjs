@@ -22,7 +22,7 @@
  *    those older are deleted (sweep), every minute or so while either's on;
  *    0 blocks them (Firefox's cookieBehavior: third-party ones refused, or,
  *    first-party, all). Only normal tabs' cookies: never a sandbox's, a
- *    private or Tor tab's, a sidebar site's own (they're kept apart, and go
+ *    private tab's, a sidebar site's own (they're kept apart, and go
  *    as they end), nor those of a site whose cookies the user keeps (theirs,
  *    keptSites, or Firefox's own exception allowing them) or one pinned to
  *    the sidebar, which is there to stay signed in. While all cookies are
@@ -32,7 +32,7 @@
  *    (the stricter of Firefox's policies, an extension's
  *    disable_non_proxied_udp); the browser's own (firefox-branding.js) is
  *    kept either way: the default interface only, and only through a proxy
- *    when there is one (Tor tabs').
+ *    when there is one.
  *  - Hide Referer from third parties: no Referer to another site at all
  *    (Firefox's XOriginPolicy: only to the same site). But a YouTube player
  *    put in a page (EMBEDDED_PLAYER) is sent the page's origin, as every

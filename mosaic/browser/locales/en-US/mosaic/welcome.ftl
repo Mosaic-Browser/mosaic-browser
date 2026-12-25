@@ -52,10 +52,10 @@ welcome-intro-about = A browser built for heavy multitasking, and for security. 
 welcome-intro-splits = Pages side by side, each pane with its own tabs
 welcome-intro-tabs = Tab groups, workspaces and profiles for your tabs
 welcome-intro-find = Find in every open tab at once, and peek at a link
-welcome-intro-private = Sandboxes, private tabs and Tor, a tab at a time
+welcome-intro-private = Sandboxes and private tabs, a tab at a time
 welcome-intro-shields = Ads, trackers and dangerous sites blocked
 welcome-intro-vault = Passwords in an encrypted vault of their own
-welcome-intro-rest = A sidebar, torrents, and every command a few keys away
+welcome-intro-rest = A sidebar, and every command a few keys away
 
 welcome-import-title = Bring your things over
 welcome-import-lead = Your bookmarks, history and passwords from another browser on this computer. Passwords go into your vault, encrypted.
@@ -104,7 +104,6 @@ welcome-sandboxes-title = Sandboxes and private tabs
 welcome-sandboxes-lead = A sandbox tab has sign-ins of its own: two accounts on one site, side by side. Nothing it does goes into history, and all it keeps is wiped once its last tab closes.
 welcome-sandboxes-tab = Right-click a tab: sandbox it, or open a sandboxed copy beside it
 welcome-sandboxes-window = A private window
-welcome-sandboxes-tor = Private tabs with Tor: every request through Tor, onion sites too
 # “Sandbox this tab”: the item in a tab's right-click menu, as it's called
 # there.
 welcome-sandboxes-keep = Keep a sandbox under a name: its sign-ins stay until you delete it, and “Sandbox this tab” offers it on that site
@@ -160,7 +159,6 @@ welcome-everyday-lead = Downloads, bookmarks and their bar, extensions: all here
 welcome-everyday-downloads = Downloads
 welcome-everyday-bookmark = Bookmark this page
 welcome-everyday-extensions = Extensions: you choose which run in private tabs
-welcome-everyday-torrents = Torrents among your downloads: click a magnet link, or open a .torrent file
 welcome-everyday-translate = Translate a page, or read it without clutter, from the address bar
 welcome-everyday-spell = Spell check as you type, in the languages you choose
 
@@ -179,7 +177,7 @@ welcome-sound-video = Right-click a video for picture-in-picture, or keep its fu
 welcome-menus-title = A right-click away
 welcome-menus-lead = More than they show: right-click almost anything for what it can do.
 # Beside Right-click and + (the tab strip's + button).
-welcome-menus-new-tab = A private tab, one with Tor, or a sandbox
+welcome-menus-new-tab = A private tab, or a sandbox
 # Beside Right-click and strip (welcome-key-strip).
 welcome-menus-strip = New tabs and windows, and the window’s own
 # Beside Right-click and address (welcome-key-address).

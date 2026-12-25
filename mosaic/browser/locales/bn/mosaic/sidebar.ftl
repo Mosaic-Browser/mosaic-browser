@@ -65,10 +65,6 @@ sidebar-history-remove = ইতিহাস থেকে সরান
 sidebar-history-more = আরও দেখান
 
 sidebar-downloads-empty = আপনার ডাউনলোড করা ফাইল এখানে দেখাবে।
-sidebar-download-pause = বিরতি দিন
-sidebar-download-choose = ফাইল বেছে নিন
-sidebar-download-resume = আবার শুরু করুন
-sidebar-download-stop-seeding = সিডিং বন্ধ করুন
 sidebar-download-cancel = বাতিল করুন
 sidebar-download-show = ফোল্ডারে দেখান
 sidebar-download-remove = তালিকা থেকে সরান
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = টুলবারে নিয়ে যান
 
 sidebar-pin-dialog-title = সাইডবারে একটি সাইট পিন করুন
 sidebar-pin-dialog-text = অন্য একটি দেখানোর সময়ও এর পাতা আপনি যেমন রেখে গেছেন তেমনই থাকে।
-sidebar-pin-dialog-not-private = সাইডবারের সাইটগুলো Tor দিয়ে যায় না, ব্যক্তিগতও নয়: এগুলো আপনার রোজকার সাইন-ইন ব্যবহার করে।
+sidebar-pin-dialog-not-private = সাইডবারের সাইটগুলো ব্যক্তিগত নয়: এগুলো আপনার রোজকার সাইন-ইন ব্যবহার করে।
 sidebar-pin-dialog-address = ঠিকানা
 sidebar-pin-dialog-pin = পিন করুন
 sidebar-rename-dialog-title = নাম বদলান

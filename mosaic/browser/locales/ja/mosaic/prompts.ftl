@@ -39,10 +39,13 @@ prompts-permission-announce = { $question }: { $asks }。応答するには { $k
 prompts-app-title = 別のアプリで開きますか？
 prompts-app-text = { $site } が、このコンピューター上のアプリで { $scheme }: リンクを開こうとしています。
 prompts-app-text-unknown = このサイトが、このコンピューター上のアプリで { $scheme }: リンクを開こうとしています。
+prompts-app-magnet-private = アプリでの操作はプライベートではありません。トレントを共有している全員にあなたの IP アドレスが見え、アプリに記録が残ることもあります。
 prompts-app-always = { $site } が { $scheme }: リンクを開くことを常に許可
 prompts-app-open = 開く
-prompts-app-tor = Tor タブからは他のアプリへのリンクを開けません: アプリが Tor を経由せずに接続してしまうためです。
-prompts-translate-tor = このページはまだ Tor タブでは翻訳できません: 言語ファイルが Tor を経由せずにダウンロードされるためです。通常のタブでこの言語のページを一度翻訳すると、ここでも翻訳できるようになります。
+prompts-magnet-no-app-title = magnet リンクを開くアプリがありません
+prompts-magnet-no-app-text = トレントをダウンロードするためのリンクですが、{ -brand-name } はトレントをダウンロードしません。このコンピューターにトレントソフトをインストールすると、リンクはそこで開きます。
+prompts-tor-gone-title = { -brand-name } に Tor はもう含まれていません
+prompts-tor-gone-text = プライベートタブは同じものではありません。アクセスしたサイトにはあなたの IP アドレスが見え、インターネットプロバイダーにはどのサイトかが見えます。
 
 prompts-drm-title = { $site } が保護されたコンテンツの再生を求めています
 prompts-drm-title-unknown = このサイトが保護されたコンテンツの再生を求めています
@@ -113,8 +116,6 @@ prompts-external-link-sandbox = サンドボックスで
 prompts-external-link-sandbox-hint = ログアウト状態、閉じると消えます
 prompts-external-link-private = プライベートタブで
 prompts-external-link-private-hint = ログアウト状態、何も残りません
-prompts-external-link-tor = Tor プライベートタブで
-prompts-external-link-tor-hint = さらに Tor を経由
 prompts-external-link-always = ほかのアプリからのリンクを常にこの方法で開く
 
 prompts-tab-group-new-title = 新しいタブグループ
@@ -155,12 +156,6 @@ prompts-clear-site-text = { $site } からログアウトし、このコンピ�
 prompts-clear-site-button = 消去
 
 prompts-new-tab-title = 新しいタブ
-
-prompts-tor-starting = Tor を起動中
-prompts-tor-missing = このビルドの { -brand-name } には Tor が含まれていません
-prompts-tor-stopped = Tor が停止しました ({ $code })
-prompts-tor-proxy-script = プロキシ設定スクリプトが使われている間 (Windows のプロキシ設定、または自動検出)、Tor タブは接続できません: スクリプトにアドレスが見え、Tor の外で名前解決されてしまうためです。
-prompts-tor-not-confined = Tor をブラウザーより少ない権限で起動できませんでした。それなしでは決して実行しません。
 
 prompts-picker-title = 要素をブロック
 prompts-picker-broader = 広げる

@@ -35,7 +35,7 @@ Filled in only when you pick it, your password goes only where you chose to put 
 
 ### Rules that always hold
 
-- **Never in a private or Tor tab.**
+- **Never in a private tab.**
 - **A sign-in saved for an https site isn't filled on an http page.**
 - **Only on the site it was saved for.**
 
@@ -108,7 +108,7 @@ If a sign-in has a two-factor key saved, its six-digit code is offered under the
 
 A site that asks for a username and password with the browser's own **Sign in** box (rather than a form in the page) can use a saved sign-in too, asking to unlock the vault first. The box warns when your connection to the site isn't private. A frame or a picture from another site can't put up this box.
 
-## In private and Tor tabs
+## In private tabs
 
 Nothing is filled in or offered for saving:
 
@@ -131,7 +131,7 @@ Firefox keeps what you type into forms (names, emails, searches) to offer again,
 |---|---|
 | "No sign-ins kept for this site" | None is saved for this site |
 | Nothing under the field at all | The field isn't one the browser recognises as a sign-in field. Copy the password from the Passwords page. |
-| Nothing in a private or Tor tab | By design: see above |
+| Nothing in a private tab | By design: see above |
 | "Saving and filling are switched off" on the Passwords page | The browser found Firefox's own storage where the vault should be, and switched both off to be safe. Update or reinstall Mosaic Browser. |
 
 See [Troubleshooting](/reference/troubleshooting).

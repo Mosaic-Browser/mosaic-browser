@@ -65,10 +65,6 @@ sidebar-history-remove = أزِل من التأريخ
 sidebar-history-more = اعرض المزيد
 
 sidebar-downloads-empty = تظهر هنا الملفات التي تنزّلها.
-sidebar-download-pause = أوقِف مؤقتًا
-sidebar-download-choose = اختر الملفات
-sidebar-download-resume = استأنِف
-sidebar-download-stop-seeding = أوقِف البذر
 sidebar-download-cancel = ألغِ
 sidebar-download-show = اعرض في المجلد
 sidebar-download-remove = أزِل من القائمة
@@ -141,7 +137,7 @@ sidebar-menu-to-toolbar = انقله إلى شريط الأدوات
 
 sidebar-pin-dialog-title = ثبّت موقعًا في الشريط الجانبي
 sidebar-pin-dialog-text = تبقى صفحته كما تركتها بينما تُعرض صفحة أخرى.
-sidebar-pin-dialog-not-private = المواقع في الشريط الجانبي لا تمر عبر Tor وليست خاصة: إنها تستخدم جلسات دخولك المعتادة.
+sidebar-pin-dialog-not-private = المواقع في الشريط الجانبي ليست خاصة: إنها تستخدم جلسات دخولك المعتادة.
 sidebar-pin-dialog-address = العنوان
 sidebar-pin-dialog-pin = ثبّت
 sidebar-rename-dialog-title = غيّر الاسم

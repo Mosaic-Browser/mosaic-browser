@@ -65,10 +65,6 @@ sidebar-history-remove = 履歴から削除
 sidebar-history-more = さらに表示
 
 sidebar-downloads-empty = ダウンロードしたファイルがここに表示されます。
-sidebar-download-pause = 一時停止
-sidebar-download-choose = ファイルを選択
-sidebar-download-resume = 再開
-sidebar-download-stop-seeding = シードを停止
 sidebar-download-cancel = キャンセル
 sidebar-download-show = フォルダーに表示
 sidebar-download-remove = 一覧から削除
@@ -120,7 +116,7 @@ sidebar-menu-to-toolbar = ツールバーに移動
 
 sidebar-pin-dialog-title = サイトをサイドバーにピン留め
 sidebar-pin-dialog-text = 他のページを表示している間も、そのページは離れたときの状態のまま保たれます。
-sidebar-pin-dialog-not-private = サイドバーのサイトは Tor を経由せず、プライベートでもありません。いつものログインが使われます。
+sidebar-pin-dialog-not-private = サイドバーのサイトはプライベートではありません。いつものログインが使われます。
 sidebar-pin-dialog-address = アドレス
 sidebar-pin-dialog-pin = ピン留め
 sidebar-rename-dialog-title = 名前を変更

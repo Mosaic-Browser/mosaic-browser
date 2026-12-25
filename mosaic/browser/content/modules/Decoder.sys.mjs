@@ -13,8 +13,8 @@
  * frame) and hands back only its pixels. Here those are checked and
  * written out afresh, as a PNG (or a JPEG, for a large photo): what our
  * pages show is only ever what we made. It fetches nothing (it's handed
- * bytes), so it's the same for a private tab's or Tor's. Made as it's first
- * needed, kept for the next picture, and closed after a while unused; if it
+ * bytes), so it's the same for a private tab's. Made as it's first needed,
+ * kept for the next picture, and closed after a while unused; if it
  * fails or crashes, there's no picture (it's never decoded here instead).
  */
 

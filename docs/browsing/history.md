@@ -39,7 +39,7 @@ What you type in the [address bar](/browsing/address-bar) and the [command palet
 
 ## What isn't kept in history
 
-- **Pages opened in a [sandbox](/privacy/sandboxes), a [private tab](/privacy/private-tabs) or a [Tor tab](/privacy/tor)**, nor their icons.
+- **Pages opened in a [sandbox](/privacy/sandboxes) or a [private tab](/privacy/private-tabs)**, nor their icons.
 - **What you type into pages' forms.** That's never remembered, in any tab.
 
 A [saved sandbox](/privacy/sandboxes#saved-sandboxes)'s pages are kept in history, like any tab's.

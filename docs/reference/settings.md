@@ -39,7 +39,7 @@ See [Closed tabs and saved sessions](/tabs/sessions).
 | Setting | What it does | Starts as |
 |---|---|---|
 | **Default browser** | Says whether Mosaic Browser opens links from other apps. **Make default** takes you to Windows' own choice. | |
-| **Links from other apps** | Where links from your email, chats and other apps open: In a normal tab · In a sandbox · In a private tab · In a private tab with Tor · Ask each time | In a normal tab |
+| **Links from other apps** | Where links from your email, chats and other apps open: In a normal tab · In a sandbox · In a private tab · Ask each time | In a normal tab |
 
 See [Links from other apps](/privacy/links-from-other-apps).
 
@@ -122,7 +122,7 @@ A panel's own page:
 | **Name** | As its icon's hint and its header say |
 | **Icon** | An emoji, or a letter or two |
 | **When it runs** | **Like a tab** (starts when you open it, and sleeps when unused) or **Keep running** (starts with the browser and never sleeps) |
-| **Can read the page you're on** | Its address, title, text and what's selected, in any tab but private and Tor tabs. Only for a panel you trust. |
+| **Can read the page you're on** | Its address, title, text and what's selected, in any tab but private tabs. Only for a panel you trust. |
 | Its code | HTML, CSS and JavaScript, in an editor |
 | **Save**, **Export…**, **Open in the sidebar**, **Delete** | |
 
@@ -273,16 +273,7 @@ See [Languages and spell check](/browsing/languages).
 | **Ask where to save each file** | Instead of saving straight to the location above | Off |
 | **Download history** | Everything you've downloaded (<kbd>Ctrl</kbd>+<kbd>J</kbd>) | |
 
-### Torrents
-
-| Setting | Choices |
-|---|---|
-| **Download only** | On or off; off to start with. On: nothing is uploaded to others, while a torrent downloads or after. Downloads can be slower, and everyone sharing a torrent still sees your IP address. **Keep sharing after downloading** and **Upload speed** leave the page while it's on |
-| **Keep sharing after downloading** | Until as much is shared as downloaded · No, stop once it's downloaded · Until I stop it |
-| **Download speed** | The most torrents may download at, together: No limit, or a speed |
-| **Upload speed** | The most torrents may share at, together: No limit, or a speed |
-
-See [Downloads](/browsing/downloads), [Torrents](/browsing/torrents).
+See [Downloads](/browsing/downloads).
 
 ## Gaming mode
 
@@ -304,8 +295,8 @@ While it's on, and the browser isn't in front:
 | **Let the game draw first** | The browser's work on the graphics card waits behind the game's | On |
 | **Graphics memory limit** | Over it, tabs out of sight are put to sleep, the longest unused first: No limit, or 0.5 GB to 8 GB | No limit |
 | **Frame rate** | How often pages are drawn, at most: As often as the screen, or 30 to 120 FPS | 60 FPS |
-| **Download speed** | The most downloads may download at, all together: No limit, or a speed. Torrents keep to it too | No limit |
-| **Upload speed** | The most pages may upload at, all together: No limit, or a speed. Torrents keep to it too | No limit |
+| **Download speed** | The most downloads may download at, all together: No limit, or a speed | No limit |
+| **Upload speed** | The most pages may upload at, all together: No limit, or a speed | No limit |
 | **Button in the tab strip** | While gaming mode is on, left of the media controls: what it's doing, and how much the browser uses | On |
 | **Panel in the sidebar** | Turn it on or off, and see how much the browser uses while you play (the same as Settings > Sidebar's **Gaming mode**) | Off |
 

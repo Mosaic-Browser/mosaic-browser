@@ -112,10 +112,6 @@ sidebar-history-more = Show more
 ## under its name.
 
 sidebar-downloads-empty = Files you download show here.
-sidebar-download-pause = Pause
-sidebar-download-choose = Choose files
-sidebar-download-resume = Resume
-sidebar-download-stop-seeding = Stop seeding
 sidebar-download-cancel = Cancel
 sidebar-download-show = Show in folder
 sidebar-download-remove = Remove from the list
@@ -213,8 +209,8 @@ sidebar-menu-to-toolbar = Move to toolbar
 
 sidebar-pin-dialog-title = Pin a site to the sidebar
 sidebar-pin-dialog-text = Its page stays as you left it while another shows.
-# After it, in a private or Tor tab or window (its address isn’t offered there).
-sidebar-pin-dialog-not-private = Sites in the sidebar don’t go through Tor, and aren’t private: they use your everyday sign-ins.
+# After it, in a private tab or window (its address isn’t offered there).
+sidebar-pin-dialog-not-private = Sites in the sidebar aren’t private: they use your everyday sign-ins.
 sidebar-pin-dialog-address = Address
 sidebar-pin-dialog-pin = Pin
 sidebar-rename-dialog-title = Rename

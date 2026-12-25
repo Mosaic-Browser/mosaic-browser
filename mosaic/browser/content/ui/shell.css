@@ -883,7 +883,7 @@ body.split #tab-highlight::after {
   min-width: 40px;
   padding-inline: 0; /* (not all four: the selected one's padding below is .tab.focused's) */
 }
-/* One in a sandbox (a private tab, one with Tor): as wide as its icon and
+/* One in a sandbox (a private tab too): as wide as its icon and
    its mark beside it, however many digits its number has. */
 .tab.pinned.sandboxed:not(.split) {
   width: auto;

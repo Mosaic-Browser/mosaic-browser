@@ -28,7 +28,7 @@ A resting tab's preview says **Hibernating** (with how much is still in memory, 
 | How | Opens |
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>T</kbd>, or the **+** button | A new tab |
-| Right-click the **+** button | **New tab**, **New private tab**, **New private tab with Tor**, **New sandbox tab** |
+| Right-click the **+** button | **New tab**, **New private tab**, **New sandbox tab** |
 | Right-click an empty part of the strip | New tabs and windows, and the window's own Minimize, Maximize or Restore, and Close window |
 
 A new tab opens on the [new tab page](/browsing/new-tab-page). Typing there goes straight into the address bar.
@@ -87,7 +87,7 @@ The strip scrolls sideways: turn the mouse wheel over it. It fades out at an end
 | A ring turning round its icon | Its page is loading |
 | A speaker | It's playing sound. Click to mute; turn the wheel over it for its volume. See [Sound and media controls](/tabs/sound-and-media). |
 | A box and a number, in a colour | It's in a [sandbox](/privacy/sandboxes) |
-| A mask and a number | It's a [private tab](/privacy/private-tabs), or one with [Tor](/privacy/tor) |
+| A mask and a number | It's a [private tab](/privacy/private-tabs) |
 | A letter in a colour | It's in a [saved sandbox](/privacy/sandboxes#saved-sandboxes): the first letter of its name |
 | A tint, under a label | It's in a [tab group](/tabs/tab-groups) |
 | Blurred, with **Wake up** | It's [resting](/tabs/resting-tabs) |
@@ -98,7 +98,7 @@ At the end of the strip, beside the window's own Minimize, Maximize and Close:
 
 - **Your profile's avatar**, a round button that opens the [profiles](/tabs/profiles) menu.
 - **The media controls**, three moving bars, there while any tab has sound. See [Sound and media controls](/tabs/sound-and-media).
-- **A mask or a box**, in a private, Tor or sandbox [window](/tabs/windows), saying which it is.
+- **A mask or a box**, in a private or sandbox [window](/tabs/windows), saying which it is.
 - **Restart to update**, once an update has been downloaded. See [Updating](/guide/updating).
 
 At the start of the strip, once there are two or more [workspaces](/tabs/workspaces), a pill shows the one in front and switches between them.

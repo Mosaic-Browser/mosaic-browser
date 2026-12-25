@@ -76,7 +76,6 @@ Artwork is the picture a site gives for what it's playing (an album cover, a vid
 - It's fetched **without your cookies**, and without saying which page asked.
 - It's **kept only in memory**, while its tab is listed, and never in the browser's cache.
 - It isn't fetched from addresses on your local network, or from a site on the dangerous-sites lists.
-- **A Tor tab's artwork is never fetched**: that would go past Tor. Its site's icon shows instead.
 
 ## Picture-in-picture
 

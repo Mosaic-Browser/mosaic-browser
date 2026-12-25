@@ -65,10 +65,6 @@ sidebar-history-remove = Supprimer de l’historique
 sidebar-history-more = Afficher plus
 
 sidebar-downloads-empty = Les fichiers que vous téléchargez s’affichent ici.
-sidebar-download-pause = Mettre en pause
-sidebar-download-choose = Choisir les fichiers
-sidebar-download-resume = Reprendre
-sidebar-download-stop-seeding = Arrêter de partager
 sidebar-download-cancel = Annuler
 sidebar-download-show = Afficher dans le dossier
 sidebar-download-remove = Retirer de la liste
@@ -131,7 +127,7 @@ sidebar-menu-to-toolbar = Déplacer dans la barre d’outils
 
 sidebar-pin-dialog-title = Épingler un site à la barre latérale
 sidebar-pin-dialog-text = Sa page reste telle que vous l’avez laissée pendant qu’une autre s’affiche.
-sidebar-pin-dialog-not-private = Les sites du panneau latéral ne passent pas par Tor et ne sont pas privés : ils utilisent vos connexions habituelles.
+sidebar-pin-dialog-not-private = Les sites du panneau latéral ne sont pas privés : ils utilisent vos connexions habituelles.
 sidebar-pin-dialog-address = Adresse
 sidebar-pin-dialog-pin = Épingler
 sidebar-rename-dialog-title = Renommer

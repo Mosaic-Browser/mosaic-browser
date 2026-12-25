@@ -8,7 +8,7 @@
  * windows closed and saved sessions: ../sessions.mjs). (Part of a window's
  * Shell: ../shell.mjs.)
  */
-import { Mosaic, NEW_TAB_URL } from "../common.mjs";
+import { Mosaic } from "../common.mjs";
 
 /**
  * This part of a window's Shell: its methods, added to the Shell's own
@@ -361,7 +361,7 @@ export const part = {
    * in front; or a window, if one closed since (as Chrome does), as it was.
    * One from a sandbox that's ended since (everything kept in it gone,
    * Firefox's record of the tab too) comes back as its address, in a new
-   * sandbox: signed out, as a sandbox starts. (Not a private or Tor tab's:
+   * sandbox: signed out, as a sandbox starts. (Not a private tab's:
    * nothing of those is kept once their sandbox ends, Sandboxes.tabClosed.)
    *
    * @param {number} [tries=25] how many sidebar sites' tabs in a row it passes
@@ -379,10 +379,8 @@ export const part = {
       return this.reopenClosed(window.id);
     const sandboxed = Mosaic.sandboxes.takeClosed(since);
     if (sandboxed) {
-      // (As it was: private, or with Tor, its page then once Tor's connected.)
-      const { userContextId } = Mosaic.sandboxes.create({ isPrivate: sandboxed.private, tor: sandboxed.tor });
-      const tab = this.openTab(sandboxed.tor ? NEW_TAB_URL : sandboxed.url, { userContextId, place });
-      if (sandboxed.tor) this.load(tab, sandboxed.url);
+      const { userContextId } = Mosaic.sandboxes.create({ isPrivate: sandboxed.private });
+      const tab = this.openTab(sandboxed.url, { userContextId, place });
       this.showTab(tab);
       return;
     }

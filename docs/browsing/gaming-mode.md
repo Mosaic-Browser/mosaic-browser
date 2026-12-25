@@ -50,8 +50,6 @@ Only while gaming mode is on and the browser isn't in front:
 | **Download speed** | No limit | The most downloads may download at, all together |
 | **Upload speed** | No limit | The most pages may upload at, all together |
 
-Torrents keep to the same two speeds, counted apart from downloads and pages, or to their own in [Settings > Downloads](/browsing/torrents) if those are lower.
-
 ### Efficiency mode
 
 With **Let the game go first** on, the browser's pages run at the lowest priority and in Windows' efficiency mode: together, that's what Task Manager shows as **Efficiency mode**, with its leaf. The browser itself (its main process, and the ones that carry its sound, its downloads and every page's traffic) runs in efficiency mode too, but a step above the lowest priority, so what you hear from it and what it downloads keep going. **Efficiency mode** chooses how far that goes:

@@ -31,9 +31,8 @@ extensions-place-address = მისამართების ველი
 extensions-place-list = გაფართოებების სია
 extensions-runs = სად მუშაობს
 extensions-runs-private = პირადი ჩანართები
-extensions-runs-tor = Tor-ჩანართები
 extensions-runs-sandbox = იზოლირებული ჩანართები
-extensions-runs-never = არასოდეს მუშაობს პირად ან Tor-ჩანართებში: ასე ითხოვს მისი შემქმნელი.
+extensions-runs-never = არასოდეს მუშაობს პირად ჩანართებში: ასე ითხოვს მისი შემქმნელი.
 extensions-runs-always = ყოველთვის მუშაობს პირად ჩანართებში: ასეა მითითებული. მას შეუძლია დაინახოს და შეცვალოს, რას აკეთებთ იქ, სადაც მუშაობს.
 extensions-runs-about = პირადი ჩანართების პარამეტრი პირად ფანჯრებსაც მოიცავს. მას შეუძლია დაინახოს და შეცვალოს, რას აკეთებთ იქ, სადაც მუშაობს.
 extensions-restricted = შეზღუდულ საიტებზე მუშაობა
@@ -89,18 +88,15 @@ extensions-menu-manage = გაფართოებების მართვ
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: არ არის დაშვებული Tor-ჩანართებში
         [private] { $name }: არ არის დაშვებული პირად ჩანართებში
        *[sandbox] { $name }: არ არის დაშვებული იზოლირებულ ჩანართებში
     }
 extensions-kind-private = პირადი ჩანართები
-extensions-kind-tor = Tor-ჩანართები
 extensions-kind-sandbox = იზოლირებული ჩანართები
 
 extensions-menu-pin-toolbar = ხელსაწყოთა ზოლზე მიმაგრება
 extensions-menu-pin-address = მისამართების ველში მიმაგრება
 extensions-allow-private = დაშვება პირად ჩანართებში
-extensions-allow-tor = დაშვება Tor-ჩანართებში
 extensions-allow-sandbox = დაშვება იზოლირებულ ჩანართებში
 extensions-menu-manage-one = გაფართოების მართვა
 extensions-menu-remove = გაფართოების მოცილება

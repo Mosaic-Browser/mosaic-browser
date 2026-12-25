@@ -39,10 +39,13 @@ prompts-permission-announce = { $question } { $asks }. Druk op { $keys } om te a
 prompts-app-title = Openen in een andere app?
 prompts-app-text = { $site } wil een koppeling van het type { $scheme }: openen in een app op deze computer.
 prompts-app-text-unknown = Deze website wil een koppeling van het type { $scheme }: openen in een app op deze computer.
+prompts-app-magnet-private = Wat de app doet, is niet privé: iedereen die de torrent deelt, kan uw IP-adres zien, en de app kan er een spoor van bewaren.
 prompts-app-always = Altijd toestaan dat { $site } koppelingen van het type { $scheme }: opent
 prompts-app-open = Openen
-prompts-app-tor = Koppelingen naar andere apps worden niet geopend vanuit Tor-tabbladen: de app zou verbinding maken zonder Tor.
-prompts-translate-tor = Deze pagina kan nog niet worden vertaald in een Tor-tabblad: de taalbestanden zouden zonder Tor worden gedownload. Vertaal één keer een pagina in deze taal in een gewoon tabblad, dan werkt het hier ook.
+prompts-magnet-no-app-title = Geen app hier opent magnetkoppelingen
+prompts-magnet-no-app-text = Ze zijn voor het downloaden van torrents, en dat doet { -brand-name } niet. Met een torrentprogramma op deze computer wordt de koppeling daarin geopend.
+prompts-tor-gone-title = { -brand-name } bevat Tor niet meer
+prompts-tor-gone-text = Een privétabblad is niet hetzelfde: de websites die u erin bezoekt, zien uw IP-adres, en uw internetprovider ziet welke dat zijn.
 
 prompts-drm-title = { $site } wil beveiligde inhoud afspelen
 prompts-drm-title-unknown = Deze website wil beveiligde inhoud afspelen
@@ -123,8 +126,6 @@ prompts-external-link-sandbox = In een sandbox
 prompts-external-link-sandbox-hint = Afgemeld, weg zodra hij sluit
 prompts-external-link-private = In een privétabblad
 prompts-external-link-private-hint = Afgemeld, niets bewaard
-prompts-external-link-tor = In een privétabblad met Tor
-prompts-external-link-tor-hint = En via Tor
 prompts-external-link-always = Links uit andere apps altijd zo openen
 
 prompts-tab-group-new-title = Nieuwe tabbladgroep
@@ -169,12 +170,6 @@ prompts-clear-site-text = U wordt afgemeld bij { $site }, en wat de website op d
 prompts-clear-site-button = Wissen
 
 prompts-new-tab-title = Nieuw tabblad
-
-prompts-tor-starting = Tor wordt gestart
-prompts-tor-missing = Tor maakt geen deel uit van deze build van { -brand-name }
-prompts-tor-stopped = Tor is gestopt ({ $code })
-prompts-tor-proxy-script = Tor-tabbladen kunnen geen verbinding maken zolang een proxy-installatiescript wordt gebruikt (in de proxy-instellingen van Windows, of automatisch gevonden): het zou hun adressen zien en ze buiten Tor opzoeken.
-prompts-tor-not-confined = Tor kon niet worden gestart met minder toegang dan de browser heeft, en zonder dat draait het nooit.
 
 prompts-picker-title = Element blokkeren
 prompts-picker-broader = Breder

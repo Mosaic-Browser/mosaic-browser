@@ -30,7 +30,6 @@ At the top are the folders every profile has: **Bookmarks bar** (what shows on t
 | **Open in background tab** | Without going to it |
 | **Open in new sandbox tab** | In a fresh [sandbox](/privacy/sandboxes) |
 | **Open in private tab** | |
-| **Open in private tab with Tor** | |
 | **Open in split view** | In a pane on the side you choose |
 | **Edit…** | Its name, address and folder |
 | **Copy address** | |

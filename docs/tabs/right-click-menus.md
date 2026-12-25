@@ -20,7 +20,6 @@ Almost anything in Mosaic Browser can be right-clicked for what it can do. The m
 | **Manage saved sandboxes…** | Goes to Settings > Site settings |
 | **Open sandboxed copy beside it** | The same page in a sandbox, in a pane beside it |
 | **Open private tab beside it** | A private tab in a pane beside it |
-| **Open private tab with Tor beside it** | A [Tor tab](/privacy/tor) in a pane beside it |
 | **Wake up**, **Hibernate**, **Put to sleep** | [Rests](/tabs/resting-tabs) the tab, or wakes it |
 | **Picture-in-picture** | Pops its video out, for a tab with a video |
 | **Video sandboxing** | Keeps its full screen inside its pane; ticked while on |
@@ -30,13 +29,12 @@ Almost anything in Mosaic Browser can be right-clicked for what it can do. The m
 
 ### A tab in a sandbox
 
-A sandboxed, private or Tor tab's menu says which it's in ("In sandbox 2", "own sign-ins"), and has in place of the sandboxing items:
+A sandboxed or private tab's menu says which it's in ("In sandbox 2", "own sign-ins"), and has in place of the sandboxing items:
 
 | Item | What it does |
 |---|---|
 | **Open in a normal tab** | Opens its page again in its place, with your sign-ins |
 | **Keep this sandbox…** | Saves the sandbox under a name, so its sign-ins stay (not for private tabs) |
-| **New Tor circuit for this tab** | For a Tor tab |
 
 A tab in a [saved sandbox](/privacy/sandboxes#saved-sandboxes) says "In the sandbox Work", and has **Open in a normal tab**, **Rename this sandbox…** and **Delete this sandbox…**.
 
@@ -46,7 +44,7 @@ A tab in a [saved sandbox](/privacy/sandboxes#saved-sandboxes) says "In the sand
 
 ## The + button
 
-**New tab**, **New private tab**, **New private tab with Tor**, **New sandbox tab**.
+**New tab**, **New private tab**, **New sandbox tab**.
 
 ## The tab strip
 
@@ -59,7 +57,6 @@ Right-click an empty part of it: new tabs, **New window**, and the window's own 
 | **Open link in new tab** | |
 | **Open link in new sandbox tab** | In a fresh [sandbox](/privacy/sandboxes) |
 | **Open link in private tab** | |
-| **Open link in private tab with Tor** | |
 | **Open link in split view** > **Right**, **Left**, **Top**, **Bottom** | In a new pane on that side |
 | **Peek at link** | In a card over the page: see [Peek at a link](/tabs/peek) |
 | **Open link in new window** | |
@@ -70,7 +67,7 @@ Right-click an empty part of it: new tabs, **New window**, and the window's own 
 
 ## A picture
 
-**Open image in new tab**, in a new sandbox tab, in a private tab, in a private tab with Tor, or in split view; **Save image as…**, **Copy image**, **Copy image address**.
+**Open image in new tab**, in a new sandbox tab, in a private tab, or in split view; **Save image as…**, **Copy image**, **Copy image address**.
 
 ## A video or sound
 
@@ -107,7 +104,7 @@ The usual editing items, and **Paste and go** (or **Paste and search**, when wha
 
 In the sidebar's Bookmarks panel and on the bookmarks bar:
 
-**Open**, **Open in new tab**, **Open in background tab**, **Open in new sandbox tab**, **Open in private tab**, **Open in private tab with Tor**, **Open in split view**; **Edit…**, **Copy address**, **Delete**.
+**Open**, **Open in new tab**, **Open in background tab**, **Open in new sandbox tab**, **Open in private tab**, **Open in split view**; **Edit…**, **Copy address**, **Delete**.
 
 A folder: **New folder…**, **Rename…**, **Delete folder**.
 
@@ -131,8 +128,8 @@ See [The sidebar](/tabs/sidebar).
 
 ## A download
 
-In the downloads button's list: **Open**, **Show in folder**, **Pause** / **Resume**, **Cancel**, **Try again**, **Keep** or **Delete** for a held-back file, **Delete file (to the Recycle Bin)**, **Remove from list**. A torrent also has **Choose files** and **Stop seeding**. See [Downloads](/browsing/downloads).
+In the downloads button's list: **Open**, **Show in folder**, **Pause** / **Resume**, **Cancel**, **Try again**, **Keep** or **Delete** for a held-back file, **Delete file (to the Recycle Bin)**, **Remove from list**. See [Downloads](/browsing/downloads).
 
 ## The taskbar button
 
-Right-click Mosaic Browser on the Windows taskbar: a new tab or window, a private tab or window, or a private tab or window with Tor.
+Right-click Mosaic Browser on the Windows taskbar: a new tab or window, or a private tab or window.

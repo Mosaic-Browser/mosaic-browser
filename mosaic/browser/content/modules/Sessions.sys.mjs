@@ -12,8 +12,8 @@
  * A saved session is a window as it was: its strip's entries, each split's
  * layout and panes, each pane's tabs (their addresses and titles; nothing
  * they kept, so they open signed in as the browser is, or a sandbox's
- * signed out, as a saved split's do). Private tabs, and those with Tor,
- * aren't saved. Kept in our store's settings.
+ * signed out, as a saved split's do). Private tabs aren't saved. Kept in our
+ * store's settings.
  */
 
 /**

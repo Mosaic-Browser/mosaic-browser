@@ -465,11 +465,6 @@ svg {
 #address-form.site[data-security="dangerous"] #engine {
   color: var(--danger);
 }
-/* An onion site: Tor's onion, in a Tor tab's colour (COLORS.tor). */
-#address-form.site[data-security="onion"] #engine .onion {
-  display: block;
-  color: #a77bf3;
-}
 #engine .site-label {
   font-weight: 600;
 }

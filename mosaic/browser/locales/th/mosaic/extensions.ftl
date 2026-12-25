@@ -27,9 +27,8 @@ extensions-place-address = แถบที่อยู่
 extensions-place-list = รายการส่วนขยาย
 extensions-runs = ทำงานที่ใด
 extensions-runs-private = แท็บส่วนตัว
-extensions-runs-tor = แท็บ Tor
 extensions-runs-sandbox = แท็บแซนด์บ็อกซ์
-extensions-runs-never = ไม่ทำงานในแท็บส่วนตัวหรือแท็บ Tor เลย: ผู้พัฒนากำหนดไว้เช่นนั้น
+extensions-runs-never = ไม่ทำงานในแท็บส่วนตัวเลย: ผู้พัฒนากำหนดไว้เช่นนั้น
 extensions-runs-always = ทำงานในแท็บส่วนตัวเสมอ: ตั้งค่าไว้เช่นนั้น ส่วนขยายสามารถดูและเปลี่ยนแปลงสิ่งที่คุณทำในที่ที่ส่วนขยายทำงานได้
 extensions-runs-about = แท็บส่วนตัวรวมถึงหน้าต่างส่วนตัวด้วย ส่วนขยายสามารถดูและเปลี่ยนแปลงสิ่งที่คุณทำในที่ที่ส่วนขยายทำงานได้
 extensions-restricted = ทำงานบนไซต์ที่มีข้อจำกัด
@@ -85,18 +84,15 @@ extensions-menu-manage = จัดการส่วนขยาย
 extensions-button-badge = { $name } ({ $badge })
 extensions-button-kept-out =
     { $kind ->
-        [tor] { $name }: ไม่อนุญาตในแท็บ Tor
         [private] { $name }: ไม่อนุญาตในแท็บส่วนตัว
        *[sandbox] { $name }: ไม่อนุญาตในแท็บแซนด์บ็อกซ์
     }
 extensions-kind-private = แท็บส่วนตัว
-extensions-kind-tor = แท็บ Tor
 extensions-kind-sandbox = แท็บแซนด์บ็อกซ์
 
 extensions-menu-pin-toolbar = ปักหมุดไว้ที่แถบเครื่องมือ
 extensions-menu-pin-address = ปักหมุดไว้ในแถบที่อยู่
 extensions-allow-private = อนุญาตในแท็บส่วนตัว
-extensions-allow-tor = อนุญาตในแท็บ Tor
 extensions-allow-sandbox = อนุญาตในแท็บแซนด์บ็อกซ์
 extensions-menu-manage-one = จัดการส่วนขยาย
 extensions-menu-remove = เอาส่วนขยายออก

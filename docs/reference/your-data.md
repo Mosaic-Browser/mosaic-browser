@@ -44,8 +44,6 @@ Uninstalling either one leaves the other's profiles alone.
 | `safe-browsing\` | The community lists of phishing and malware sites, as they last came |
 | `sidebar-panels\` | Your [custom panels](/tabs/custom-panels): their code, and the pages made from it |
 | `backgrounds\` | The new tab page's background pictures |
-| `torrents\` | Each torrent's state, while it's downloading, paused or seeding |
-| `tor\` | Tor's own data |
 | `updates\` | A downloaded update, until it's installed |
 | `mosaic-sandboxes.json` | What's still to be cleaned up after sandboxes. There only while there's something to clean up. |
 
@@ -71,7 +69,7 @@ Mosaic Browser uses Firefox's own storage for what Firefox already keeps well:
 
 - **Saved passwords are never in Firefox's own password files** (`logins.json`, `logins.db`), nor addresses and cards in `autofill-profiles.json`. They're only in the vault.
 - **What you type into pages' forms** isn't remembered at all.
-- **Nothing of sandboxes, private tabs and Tor tabs** once they've closed, except a [saved sandbox](/privacy/sandboxes#saved-sandboxes)'s own cookies and data.
+- **Nothing of sandboxes and private tabs** once they've closed, except a [saved sandbox](/privacy/sandboxes#saved-sandboxes)'s own cookies and data.
 
 ## What's kept outside the profile
 

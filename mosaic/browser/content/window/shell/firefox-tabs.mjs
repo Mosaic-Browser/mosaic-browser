@@ -360,8 +360,7 @@ export const part = {
    * one: Firefox moves its page, which stays as it was): what's ours of its
    * page goes with it, so the page goes on as it was there. Our own page
    * in it answers to that window from now on (../pages.mjs); one resting
-   * wakes once it shows there; one waiting for Tor loads there once Tor's
-   * connected.
+   * wakes once it shows there.
    *
    * @param {MosaicTab} from our tab here, that's going
    * @param {FirefoxTab} gtab Firefox's tab taking it, in the other window
@@ -389,18 +388,6 @@ export const part = {
       page.tab = to;
       page.shell = shell;
       to.page = page;
-    }
-    const waiting = from.torWaiting;
-    const waitingAs = from.torWaitingAs ?? {};
-    from.torWaiting = null;
-    from.torWaitingAs = null;
-    if (waiting) {
-      to.torWaiting = waiting;
-      to.torWaitingAs = waitingAs;
-      // (Once it's there: Firefox moves the page after this.)
-      shell.window.setTimeout(() => {
-        if (to.torWaiting === waiting && shell.tabs.get(to.id) === to) shell.load(to, waiting, waitingAs);
-      }, 0);
     }
   },
 

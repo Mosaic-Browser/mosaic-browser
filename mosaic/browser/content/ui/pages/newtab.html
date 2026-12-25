@@ -46,22 +46,11 @@
   </main>
 
   <!-- A private tab's page, in place of the rest: what's private there and
-       what isn't; in a private tab with Tor, how Tor's getting on too
-       (newtab.js: renderPrivate). -->
+       what isn't (newtab.js: renderPrivate). -->
   <main id="private" class="private-page" hidden>
     <div id="private-mark" class="private-mark" aria-hidden="true"></div>
     <h1 id="private-title"></h1>
-    <div id="tor" class="tor" role="status" hidden>
-      <div id="tor-text" class="tor-state"></div>
-      <div class="tor-bar" aria-hidden="true"><div id="tor-progress"></div></div>
-      <p id="tor-phase" class="tor-phase"></p>
-      <button id="tor-retry" type="button" class="tor-retry" hidden data-l10n-id="newtab-tor-retry"></button>
-    </div>
     <ul id="private-points" class="private-points"></ul>
-    <button id="use-tor" type="button" class="use-tor" hidden>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75v1.5M8 3.25c1.9 1.2 5 3.1 5 6.25a5 5 0 0 1-10 0c0-3.15 3.1-5.05 5-6.25zM8 6.25c1.2.8 2.75 1.85 2.75 3.25a2.75 2.75 0 0 1-5.5 0c0-1.4 1.55-2.45 2.75-3.25z"/></svg>
-      <span data-l10n-id="newtab-private-use-tor"></span>
-    </button>
   </main>
 
   <footer>

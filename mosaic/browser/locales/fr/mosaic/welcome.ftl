@@ -27,10 +27,10 @@ welcome-intro-about = Un navigateur conçu pour le multitâche intensif, et pour
 welcome-intro-splits = Des pages côte à côte, chaque volet avec ses propres onglets
 welcome-intro-tabs = Groupes, espaces de travail et profils pour vos onglets
 welcome-intro-find = Recherche dans tous les onglets ouverts, et aperçu des liens
-welcome-intro-private = Bacs à sable, onglets privés et Tor, onglet par onglet
+welcome-intro-private = Bacs à sable et onglets privés, onglet par onglet
 welcome-intro-shields = Publicités, traqueurs et sites dangereux bloqués
 welcome-intro-vault = Vos mots de passe dans un coffre-fort chiffré rien qu’à eux
-welcome-intro-rest = Barre latérale, torrents, et chaque commande à quelques touches
+welcome-intro-rest = Une barre latérale, et chaque commande à quelques touches
 
 welcome-import-title = Récupérez vos données
 welcome-import-lead = Vos marque-pages, votre historique et vos mots de passe d’un autre navigateur de cet ordinateur. Les mots de passe rejoignent votre coffre-fort, chiffrés.
@@ -68,7 +68,6 @@ welcome-sandboxes-title = Bacs à sable et onglets privés
 welcome-sandboxes-lead = Un onglet bac à sable a ses propres connexions : deux comptes sur un même site, côte à côte. Rien de ce qu’il fait ne va dans l’historique, et tout ce qu’il conserve est effacé une fois son dernier onglet fermé.
 welcome-sandboxes-tab = Clic droit sur un onglet : le mettre en bac à sable, ou ouvrir une copie en bac à sable à côté
 welcome-sandboxes-window = Une fenêtre privée
-welcome-sandboxes-tor = Onglets privés avec Tor : chaque requête passe par Tor, sites onion compris
 welcome-sandboxes-keep = Conserver un bac à sable sous un nom : ses connexions restent jusqu’à sa suppression, et « Mettre cet onglet en bac à sable » le propose sur ce site
 welcome-sandboxes-always = Toujours ouvrir un site dans un bac à sable : le menu du site
 
@@ -116,7 +115,6 @@ welcome-everyday-lead = Téléchargements, marque-pages et leur barre, extension
 welcome-everyday-downloads = Téléchargements
 welcome-everyday-bookmark = Marquer cette page
 welcome-everyday-extensions = Extensions : vous choisissez celles actives en onglet privé
-welcome-everyday-torrents = Torrents parmi vos téléchargements : cliquez sur un lien magnet, ou ouvrez un .torrent
 welcome-everyday-translate = Traduire une page, ou la lire sans distraction, depuis la barre d’adresse
 welcome-everyday-spell = Orthographe vérifiée à la saisie, dans les langues choisies
 
@@ -130,7 +128,7 @@ welcome-sound-video = Clic droit sur une vidéo : incrustation vidéo, ou plei
 
 welcome-menus-title = À portée de clic droit
 welcome-menus-lead = Plus qu’il n’y paraît : un clic droit sur presque n’importe quel élément montre tout ce qu’il permet de faire.
-welcome-menus-new-tab = Un onglet privé, un onglet avec Tor, ou un bac à sable
+welcome-menus-new-tab = Un onglet privé, ou un bac à sable
 welcome-menus-strip = Nouveaux onglets et fenêtres, et le menu de la fenêtre
 welcome-menus-address = Coller et y aller, en une fois
 welcome-menus-tab = Un onglet : épingler, grouper, bac à sable ou veille
