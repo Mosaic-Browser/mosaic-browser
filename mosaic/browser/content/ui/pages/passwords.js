@@ -1472,27 +1472,29 @@ function renderSettings() {
           minutesSelect(state.browserLock, t('passwords-settings-browser-lock'), 'browser-lock'),
         ),
       );
-    security.append(
-      row(
-        t('passwords-settings-hello'),
-        !state.hello
-          ? t('passwords-settings-hello-missing')
-          : state.windowsRotated && !state.ways?.windows
-            ? t('passwords-settings-hello-rotated')
-            : t('passwords-settings-hello-about'),
-        toggle(
-          Boolean(state.ways?.windows),
+    // (Only Windows has it; a vault brought from there with it on can let go of it.)
+    if (navigator.platform.startsWith('Win') || state.ways?.windows)
+      security.append(
+        row(
           t('passwords-settings-hello'),
-          async (on, input) => {
-            input.disabled = true;
-            const problem = await actSaying('windows', on);
-            if (problem) say(problem);
-            refresh();
-          },
-          !state.hello && !state.ways?.windows,
+          !state.hello
+            ? t('passwords-settings-hello-missing')
+            : state.windowsRotated && !state.ways?.windows
+              ? t('passwords-settings-hello-rotated')
+              : t('passwords-settings-hello-about'),
+          toggle(
+            Boolean(state.ways?.windows),
+            t('passwords-settings-hello'),
+            async (on, input) => {
+              input.disabled = true;
+              const problem = await actSaying('windows', on);
+              if (problem) say(problem);
+              refresh();
+            },
+            !state.hello && !state.ways?.windows,
+          ),
         ),
-      ),
-    );
+      );
     if (recoveryCode) {
       const shown = element('div', 'row shown-once');
       const text = element('div', 'text');

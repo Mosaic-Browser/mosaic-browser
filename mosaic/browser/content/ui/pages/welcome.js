@@ -438,7 +438,7 @@ const STEPS = [
       [null, 'welcome-passwords-card'],
       [null, 'welcome-passwords-codes'],
       [null, 'welcome-passwords-checkup'],
-      [null, 'welcome-passwords-hello'],
+      ...(navigator.platform.startsWith('Win') ? [[null, 'welcome-passwords-hello']] : []),
     ],
   },
   {

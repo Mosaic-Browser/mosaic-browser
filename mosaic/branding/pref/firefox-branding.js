@@ -58,6 +58,10 @@ pref("extensions.formautofill.passports.supported", "off");
 // filling on their own back on (modules/Passwords.sys.mjs: filling).
 pref("signon.autofillForms", false);
 pref("browser.tabs.warnOnClose", false);
+// The window's title bar is ours, on every Linux desktop too, whatever
+// Firefox makes of it by itself there (not set, it's the desktop's word, and
+// one that has its own would show both).
+pref("browser.tabs.inTitlebar", 1);
 // Our new tab page isn't loaded ahead in a hidden tab, as Firefox's is.
 pref("browser.newtab.preload", false);
 // A window shows once ours is drawn (window/shell.mjs: showWhenReady), not

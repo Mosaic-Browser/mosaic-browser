@@ -275,9 +275,10 @@ export const Vault = {
    * name in it (this account's, this profile's: not kept in the file).
    *
    * @returns {Promise<{ available: boolean, name: string }>} { available:
-   *   false, name: "" } if it couldn't be asked
+   *   false, name: "" } if it couldn't be asked, or this isn't Windows
    */
   helloAbout() {
+    if (Services.appinfo.OS !== "WINNT") return Promise.resolve({ available: false, name: "" });
     this.hello ??= profileSuffix().then((suffix) => helloCall("about", { suffix }));
     return this.hello.catch(() => ({ available: false, name: "" }));
   },
