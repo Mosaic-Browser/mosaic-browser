@@ -8,16 +8,17 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 ## The latest version
 
-**1.1.3**, on Firefox 162.0.2. To see which version you have: Settings > About.
+**1.1.4**, on Firefox 162.0.2. To see which version you have: Settings > About.
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
 
-Versions after 1.1.3 have no private tabs with Tor and don't download torrents. What happens to yours: [Updating from 1.1.3 or earlier](/guide/updating#from-1-1-3-or-earlier).
+It has no private tabs with Tor and doesn't download torrents, as versions up to 1.1.3 did. What happens to yours: [Updating from 1.1.3 or earlier](/guide/updating#from-1-1-3-or-earlier).
 
 ## 1.1
 
 | Version | Date | Firefox | What changed |
 |---|---|---|---|
+| 1.1.4 | 2026-12-25 | 162.0.2 | No more private tabs with Tor, and no more torrent downloads. What you had of them is cleared as the new version first starts, and torrents that hadn't finished can go on in another program: see [Updating from 1.1.3 or earlier](/guide/updating#from-1-1-3-or-earlier). A magnet link opens the torrent program you have, once you've said it may; in a [private tab](/privacy/private-tabs), the question says what that gives away. |
 | 1.1.3 | 2026-12-23 | 162.0.2 | Spaces typed in a question's box just as it opens (a new tab group's name, say) are no longer lost. A name, title or web address too long to fit keeps its beginning, whichever way it's written and the interface runs: see [Right to left](/browsing/languages#right-to-left). On the [History page](/browsing/history), the site stays in view beside a long title. |
 | 1.1.2 | 2026-12-23 | 162.0.2 | Firefox 162.0.2, with its fixes: tabs that crashed on some sites, pages left blank after a link was followed, and Hebrew and Arabic text with its letters reversed on some sites. A new tab opened with Ctrl+T just as a new window shows keeps its own page. A [custom panel](/tabs/custom-panels) you save starts again as it should. What a site can measure of how your computer processes sound differs properly from site to site: see [Fingerprinting](/privacy/fingerprinting). Tor turned off while it's still starting stops. Newer domain endings are known. |
 | 1.1.1 | 2026-12-16 | 162.0.1 | Firefox 162.0.1, with its security fix, rated high, and its fix for a freeze of up to 30 seconds after starting. A profile kept outside your own Windows folder is kept from Tor and the torrents' service. A picture-in-picture window opened before its video has a size takes the video's shape once it has. Newer domain endings are known. |

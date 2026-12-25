@@ -176,7 +176,7 @@ A security problem is better reported privately: [how](https://github.com/Mosaic
 
 [Open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues) on GitHub. It helps to say:
 
-- **The version**: Settings > About ("Version 1.1.3 · Firefox 162.0.2").
+- **The version**: Settings > About ("Version 1.1.4 · Firefox 162.0.2").
 - **Your Windows version.**
 - **What you did, what you expected, and what happened**, step by step.
 - **The site**, if it's about one, and whether it works with shields down.
