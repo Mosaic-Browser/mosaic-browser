@@ -1407,10 +1407,12 @@ export const Vault = {
     this.lastUsed = Date.now();
     this.used = { observe: () => Services.focus.activeWindow && (this.lastUsed = Date.now()) };
     Services.obs.addObserver(this.used, "user-interaction-active-non-synthesized");
-    this.lockedTimer = lazy.setInterval(() => {
+    const timer = (this.lockedTimer = lazy.setInterval(async () => {
       const unused = this.browserLockMinutes();
-      if (lazy.Native.sessionLocked() || (unused > 0 && Date.now() - this.lastUsed >= unused * 60 * 1000)) this.lock();
-    }, LOCKED_EVERY);
+      const over = unused > 0 && Date.now() - this.lastUsed >= unused * 60 * 1000;
+      // (Told a moment later: not if it's been locked, and unlocked again, since.)
+      if (over || ((await lazy.Native.sessionLocked()) && this.lockedTimer === timer)) this.lock();
+    }, LOCKED_EVERY));
   },
 
   /** What watchForLocking set watching, stopped. */

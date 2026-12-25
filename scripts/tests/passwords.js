@@ -1122,6 +1122,37 @@ module.exports = [
      }`,
   ],
   [
+    'passwords: the vault locks as the computer’s locked, and stays open while it isn’t, or what was said comes once it’s been locked and unlocked again',
+    READY_VAULT +
+      `
+     const { Vault } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Vault.sys.mjs');
+     const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
+     const { sessionLocked } = Native;
+     let asked = 0;
+     let say = () => Promise.resolve(false);
+     Native.sessionLocked = () => (asked++, say());
+     try {
+       await readyVault();
+       await until(() => asked >= 2, 10000);
+       expect(Vault.unlocked, 'locked, with the computer not');
+       // Asked, and told late: of a time before it was unlocked again.
+       let tell = null;
+       say = () => new Promise((resolve) => (tell = resolve));
+       await until(() => tell, 5000);
+       const late = tell;
+       say = () => Promise.resolve(false);
+       await Vault.lock();
+       await readyVault();
+       late(true);
+       await wait(200);
+       expect(Vault.unlocked, 'locked by what was said of before');
+       say = () => Promise.resolve(true);
+       await until(() => !Vault.unlocked, 8000).catch(() => expect(false, 'open still, the computer locked'));
+     } finally {
+       Native.sessionLocked = sessionLocked;
+     }`,
+  ],
+  [
     'private tabs keep nothing typed in them: a sign-in page open in one',
     `const url = '` +
       SIGN_IN +
