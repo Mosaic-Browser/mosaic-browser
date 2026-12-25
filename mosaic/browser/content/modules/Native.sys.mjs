@@ -23,8 +23,10 @@
  *  - a file put in the Recycle Bin (a download deleted).
  * Elsewhere than Windows, or if a call can't be made, each does nothing
  * (and says so: null or false). But on Linux the pointer's known, from our
- * windows' own events (core/pointer.sys.mjs: watchPointer), and a window's
- * moved from a press (GDK).
+ * windows' own events (core/pointer.sys.mjs: watchPointer); a window's moved
+ * from a press (GDK); a file's put in the Trash (GIO); the desktop says whether
+ * the screen's locked (desktop-worker.js); and a secret's sealed with a key
+ * its keyring keeps (KWallet, GNOME's: Firefox's own OS key store).
  */
 
 const { Pointer } = ChromeUtils.importESModule("chrome://mosaic/content/modules/core/pointer.sys.mjs");
@@ -367,6 +369,105 @@ function loadGdk() {
     gdkApi = null;
   }
   return gdkApi;
+}
+
+/** @type {WinApi|null|undefined} GIO's functions, as loadGio() gives them */
+let gioApi = undefined;
+
+/**
+ * GIO's functions that put a file in the Trash, loaded the first time; null if
+ * they can't be.
+ *
+ * @returns {WinApi|null}
+ */
+function loadGio() {
+  if (gioApi !== undefined) return gioApi;
+  try {
+    const { ctypes } = lazy;
+    const { voidptr_t: P, int: INT, char: CHAR, void_t: VOID } = ctypes;
+    const gio = ctypes.open("libgio-2.0.so.0"); // (GObject's come with it)
+    const declare = (/** @type {string} */ name, /** @type {*[]} */ ...types) =>
+      gio.declare(name, ctypes.default_abi, ...types);
+    gioApi = {
+      fileAt: declare("g_file_new_for_path", P, CHAR.ptr),
+      trash: declare("g_file_trash", INT, P, P, P),
+      release: declare("g_object_unref", VOID, P),
+    };
+  } catch (error) {
+    console.error("Mosaic Browser: GIO's functions couldn't be loaded", error);
+    gioApi = null;
+  }
+  return gioApi;
+}
+
+/**
+ * Files put in the Trash, on Linux.
+ *
+ * @param {string[]} paths
+ * @returns {boolean} whether they all went (one can't from where there's no
+ *   Trash: /tmp, say)
+ */
+function trashByGio(paths) {
+  const g = loadGio();
+  if (!g) return false;
+  try {
+    return paths
+      .map((path) => {
+        const file = g.fileAt(path);
+        const went = g.trash(file, null, null) !== 0;
+        g.release(file);
+        return went;
+      })
+      .every(Boolean);
+  } catch (error) {
+    console.error("Mosaic Browser: putting a file in the Trash", error);
+    return false;
+  }
+}
+
+/** @type {ChromeWorker|null} desktop-worker.js, once it's been asked something */
+let desktop = null;
+let nextAsk = 1;
+/** @type {Map<number, (result: boolean|null) => void>} what waits for its answer, by its id */
+const asked = new Map();
+
+/**
+ * Something asked of the desktop, on Linux (desktop-worker.js).
+ *
+ * @param {'locked'|'keyring'} op
+ * @returns {Promise<boolean|null>} null if it can't say
+ */
+function askDesktop(op) {
+  if (!desktop) {
+    desktop = new ChromeWorker("resource://mosaic/modules/desktop-worker.js");
+    desktop.onmessage = (/** @type {MessageEvent} */ { data: { id, result } }) => {
+      asked.get(id)?.(result);
+      asked.delete(id);
+    };
+    desktop.onerror = (event) => {
+      console.error("Mosaic Browser: asking the desktop", event.message);
+      for (const answer of asked.values()) answer(null);
+      asked.clear();
+      desktop = null;
+    };
+  }
+  const id = nextAsk++;
+  return new Promise((resolve) => {
+    asked.set(id, resolve);
+    desktop.postMessage({ id, op });
+  });
+}
+
+/**
+ * Firefox's store of keys in the desktop's keyring, on Linux, if the keyring's
+ * there and open. (Not headless: it's someone's own, and there's nobody to
+ * ask.)
+ *
+ * @returns {Promise<nsIOSKeyStore|null>}
+ */
+async function keyring() {
+  if (HEADLESS || !(await askDesktop("keyring"))) return null;
+  return Cc["@mozilla.org/security/oskeystore;1"].getService(Ci.nsIOSKeyStore);
 }
 
 /**
@@ -785,11 +886,13 @@ export const Native = {
 
   /**
    * Whether Windows is locked (or another user's at the screen): the desktop
-   * taking input then isn't ours to open. False if that can't be told.
+   * taking input then isn't ours to open. On Linux, whether the screen's
+   * locked. False if that can't be told.
    *
-   * @returns {boolean}
+   * @returns {Promise<boolean>}
    */
-  sessionLocked() {
+  async sessionLocked() {
+    if (LINUX) return (await askDesktop("locked")) === true;
     const w = load();
     if (!w) return false;
     // (As Windows itself says of this session, first: with Windows' lock
@@ -812,14 +915,25 @@ export const Native = {
   /**
    * `bytes` sealed by Windows for this Windows account alone (`purpose`:
    * what it's for, mixed in, so it opens only for the same); null if it
-   * can't be.
+   * can't be. On Linux, with a key for that purpose in the desktop's keyring.
    *
    * @param {Uint8Array} bytes
    * @param {string} purpose
-   * @returns {Uint8Array<ArrayBuffer>|null}
+   * @returns {Promise<Uint8Array<ArrayBuffer>|null>}
    */
-  protect(bytes, purpose) {
-    return dataProtection("CryptProtectData", bytes, purpose);
+  async protect(bytes, purpose) {
+    if (!LINUX) return dataProtection("CryptProtectData", bytes, purpose);
+    try {
+      const store = await keyring();
+      if (!store) return null;
+      const label = `${NAME}: ${purpose}`;
+      // (Made once: another would leave what's sealed with it closed for good.)
+      if (!(await store.asyncSecretAvailable(label))) await store.asyncGenerateSecret(label);
+      return new TextEncoder().encode(await store.asyncEncryptBytes(label, [...bytes]));
+    } catch (error) {
+      console.error("Mosaic Browser: sealing with the desktop's keyring", error);
+      return null;
+    }
   },
 
   /**
@@ -827,15 +941,22 @@ export const Native = {
    *
    * @param {Uint8Array} sealed
    * @param {string} purpose the one it was sealed for
-   * @returns {Uint8Array<ArrayBuffer>|null}
+   * @returns {Promise<Uint8Array<ArrayBuffer>|null>}
    */
-  unprotect(sealed, purpose) {
-    return dataProtection("CryptUnprotectData", sealed, purpose);
+  async unprotect(sealed, purpose) {
+    if (!LINUX) return dataProtection("CryptUnprotectData", sealed, purpose);
+    try {
+      const store = await keyring();
+      if (!store) return null;
+      return new Uint8Array(await store.asyncDecryptBytes(`${NAME}: ${purpose}`, new TextDecoder().decode(sealed)));
+    } catch {
+      return null; // (another account's, or its key's gone from the keyring)
+    }
   },
 
   /**
    * The file at `path` (a full one, or a list of them) put in the Recycle
-   * Bin. True if it went. (`window`: the browser window asking, whose
+   * Bin, or the Trash on Linux. True if it went. (`window`: the browser window asking, whose
    * Windows' "delete for good?" question is, for a file the bin can't take.)
    *
    * @param {string|string[]} path
@@ -843,8 +964,9 @@ export const Native = {
    * @returns {boolean}
    */
   recycle(path, window) {
-    const w = load();
     const paths = (Array.isArray(path) ? path : [path]).map(String).filter((p) => p && !p.includes("\0"));
+    if (LINUX) return paths.length > 0 && trashByGio(paths);
+    const w = load();
     if (!w || !paths.length) return false;
     try {
       // (A list of paths, ended by an empty one: two NULs.)

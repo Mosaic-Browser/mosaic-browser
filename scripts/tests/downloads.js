@@ -177,8 +177,9 @@ module.exports = [
   ],
   [
     "medium: Native.recycle puts a file in the Recycle Bin, and says false for one that isn't there or no path",
+    // (In the profile: Linux has no Trash for what's in /tmp.)
     `const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
-     const path = PathUtils.join(PathUtils.tempDir, 'pb-recycle-check.txt');
+     const path = PathUtils.join(PathUtils.profileDir, 'pb-recycle-check.txt');
      try {
      await IOUtils.writeUTF8(path, 'Mosaic recycle check');
      expect(Native.recycle(path) === true, 'not recycled');
@@ -194,7 +195,7 @@ module.exports = [
     `const { DownloadsList } = ChromeUtils.importESModule('chrome://mosaic/content/modules/DownloadsList.sys.mjs');
      const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
      const list = DownloadsList.instance;
-     const target = PathUtils.join(PathUtils.tempDir, 'pb-delete-check.txt');
+     const target = PathUtils.join(PathUtils.profileDir, 'pb-delete-check.txt');
      const find = async () => (await list.list()).find((x) => x.name === 'pb-delete-check.txt');
      let d = null;
      try {

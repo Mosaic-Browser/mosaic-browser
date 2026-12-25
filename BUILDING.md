@@ -465,12 +465,12 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
 
 Mosaic Browser is for Windows. It can be built and run from here on Linux too,
 to work on, from Mozilla's own compiled Firefox for Linux (the artifact
-build), but it isn't finished there. What asks Windows directly
-(`modules/Native.sys.mjs`: the Recycle Bin; whether the computer's locked,
-which locks the passwords) does nothing, there's no Windows Hello, gaming mode
-is off, and there's no package or installer (`npm run package` says so and
+build), but it isn't finished there. There's no Windows Hello, gaming mode is
+off, and there's no package or installer (`npm run package` says so and
 stops). A tab can't be dragged into another window, and the desktop, not us,
-says where a new window goes (on Wayland, neither is an app's to do).
+says where a new window goes (on Wayland, neither is an app's to do). The
+passwords lock with the screen, as on Windows, but "the computer idle" is the
+browser unused, except on X11 and GNOME: Firefox can't ask other desktops.
 
 It needs git, Node.js 26 and Python 3.10 to 3.14, and none of what
 [Setting up a new computer](#setting-up-a-new-computer) installs. Then, as on
@@ -501,6 +501,10 @@ What's different (`scripts/env.js`, `scripts/build.js`):
 - Headless there's no pointer (`Native.cursorIn` and the rest say so), as on
   Windows, so the smoke test doesn't try it: `npm run unit` has its rules, and
   hovering and dragging have to be tried by hand, in a window.
+- Headless, the desktop's keyring isn't asked either: it's the person's own. The
+  two checks of the passwords that need it fail there, and pass in a window
+  with a wallet open. The two that put a file in the Trash fail with the
+  repository in `/tmp`, which has none.
 
 ## Working on it
 
