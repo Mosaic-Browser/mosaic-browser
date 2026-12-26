@@ -1409,8 +1409,9 @@ tab in front in the window in front.
   last look was a day ago), and once a day after; Check for updates there
   looks at once. A hotfix (the first two numbers this copy's, or the
   skipped version's: `Updates.hotfix`) has no popup, only the button at the
-  strip's end (`ui/shell.js`: `renderUpdate`), and a version skipped in the
-  popup neither (`updateSkipped` in `mosaic.json`). It takes a release only if its `SHA256SUMS` is signed
+  strip's end (`ui/shell.js`: `renderUpdate`; not in a page's pop-up window),
+  and a version skipped in the popup neither (`updateSkipped` in
+  `mosaic.json`). It takes a release only if its `SHA256SUMS` is signed
   (Ed25519) by one of the keys built in (`SIGNERS`) and says
   that release's version, so someone who got into the GitHub account can't
   put out an update; then it downloads the installer into the profile and

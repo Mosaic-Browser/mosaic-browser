@@ -674,6 +674,19 @@ module.exports = [
        expect(ps.popup && popup.document.documentElement.hasAttribute('customtitlebar'), 'its title bar isn’t ours');
        expect(ui.body.classList.contains('popup') && ui.getElementById('address').readOnly, 'its address can be typed in');
        expect(!shown('new-tab') && !shown('toolbar-end') && !shown('sidebar') && shown('reload') && shown('win-close') && ps.tabs.size === 1, 'its strip and toolbar aren’t a pop-up’s');
+       // (A hotfix found: its button is in the window behind, not in the pop-up, where it would do nothing.)
+       const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
+       const hotfix = Updates.version().split('.').slice(0, 2).join('.') + '.999';
+       const updateWas = Updates.state;
+       try {
+         Updates.set({ state: 'available', version: hotfix, size: 1, release: { version: hotfix } });
+         for (const shell of [ps, s]) shell.sendState(); // (the pop-up first: it has drawn this by the time the other has)
+         await until(() => !s.shellView.frame.contentDocument.getElementById('update').hidden, 5000).catch(() => expect(false, 'no update button in the window behind it'));
+         expect(!shown('update'), 'the update button in a pop-up');
+       } finally {
+         Updates.set({ release: null }); // (the button gone again)
+         Updates.state = updateWas;
+       }
        const browser = ps.focusedTab().gtab.linkedBrowser;
        await until(() => browser.clientWidth === 420 && browser.clientHeight === 380, 5000).catch(() => expect(false, 'not the size its page asked for: ' + browser.clientWidth + ' by ' + browser.clientHeight));
        await until(() => tab.gtab.linkedBrowser.contentTitle === 'got hello', 5000).catch(() => expect(false, 'its page couldn’t tell its opener: ' + tab.gtab.linkedBrowser.contentTitle));

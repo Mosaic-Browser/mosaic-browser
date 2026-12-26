@@ -319,7 +319,7 @@ export const part = {
         pageRadius: this.pageRadius(),
         nav: focused && this.navState(focused),
         engine: Mosaic.engines.info(),
-        update: Updates.hotfix(),
+        update: this.popup ? null : Updates.hotfix(), // (the update button: not in a page's pop-up, as with the next four)
         profile: this.profileState?.() ?? null,
         media: this.mediaState?.() ?? null, // (the media button, beside the profile's: ../media.mjs)
         agents: this.agentsState?.() ?? null, // (the AI agents' button, left of the gaming button's, while one's at it: ../agents.mjs)
