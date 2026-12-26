@@ -17,7 +17,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { ROOT, SRC, program, identity } = require('./env');
+const { ROOT, SRC, program, identity, IDENTITY_ENV } = require('./env');
 
 /**
  * The build the command line names (artifact if none) started with its profile
@@ -41,6 +41,7 @@ function main() {
   const driven = args.includes('--marionette');
   const env = {
     ...process.env,
+    ...IDENTITY_ENV,
     MOZ_CRASHREPORTER_DISABLE: '1',
     ...(driven ? { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } : {}),
   };
