@@ -125,7 +125,7 @@ interface WindowViewState extends SlideStep {
   /** The tab in front's; none: there's none yet. */
   nav?: NavState | null;
   engine: EngineInfo;
-  /** A new version downloaded, to restart into; null: none. */
+  /** A hotfix found, told of by the update button: its version; null: none. */
   update: string | null;
   profile: { name: string; initial: string; color: string; picture: string | null } | null;
   /** The media button's: how many tabs have sound, and whether one's playing; null: no button. */

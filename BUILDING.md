@@ -2336,11 +2336,15 @@ nothing):
 - With **Check for updates on every launch** on (Settings > About; the
   default, `mosaic.update.checkOnLaunch`), it looks 30 seconds after the
   browser starts, and if there's a newer release says so in a small popup in
-  the window in front, whose button opens Settings > About. With it off, it
+  the window in front, whose button opens Settings > About, and which can be
+  told to skip that version. With it off, it
   looks 30 seconds after starting if the last look was a day ago or more.
   Either way, then once a day (`app.update.interval`, 86400 s), or an hour
   after a look that couldn't be made.
 - **Settings > About > Check for updates** looks at once.
+- A hotfix (1.1.3 to 1.1.4: the first two numbers the same) has no popup,
+  only a button at the top of the window. A release everyone should hear of,
+  a serious security fix say, needs a new second number (1.2).
 - It takes the latest release only if `SHA256SUMS.sig` is a signature of
   `SHA256SUMS` by one of `SIGNERS`, and `SHA256SUMS`'s first line is that
   release's version; then, on **Download** (Settings > About), it downloads the installer

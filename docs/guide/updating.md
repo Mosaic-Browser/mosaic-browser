@@ -16,7 +16,18 @@ Mosaic Browser updates itself from its [releases on GitHub](https://github.com/M
 
 Both are in **Settings > About**. If a look can't be made (no connection, say), it tries again an hour later.
 
-When there's a newer release, a small popup says so in the window in front. Its button opens Settings > About.
+How you're told depends on the version's number:
+
+| From 1.1.3 to | How you're told |
+|---|---|
+| 1.2, or 2.0 | With **Check for updates on every launch** on, a small popup in the window in front, whose button opens Settings > About. Tick **Skip this version** in it, and that version isn't brought up again: the next one is. |
+| 1.1.4 (a hotfix: the first two numbers stay the same) | No popup: a small button with an arrow at the top of the window, near the minimize button. It opens Settings > About. |
+
+A hotfix of a version you skipped has the button too, not the popup. A version you skipped can still be installed from Settings > About.
+
+::: tip
+Hotfixes often bring Firefox's security fixes. When the button's there, it's worth installing soon.
+:::
 
 ## Installing an update
 

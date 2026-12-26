@@ -129,7 +129,7 @@ const RUN = {
   "toggle-gaming-mode": () => (Mosaic.gaming.state().on ? Mosaic.gaming.turnOff() : Mosaic.gaming.turnOn()),
   // Every AI agent paused, or let go on (Agents.sys.mjs).
   "toggle-agents-paused": () => Mosaic.agents.set("paused", !Mosaic.agents.state().paused),
-  "install-update": () => {},
+  "install-update": (shell) => shell.openSettingsPage?.("about"),
   // Splits
   "split-right": (shell) => shell.split("row"),
   "split-down": (shell) => shell.split("column"),

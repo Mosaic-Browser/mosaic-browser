@@ -14,11 +14,9 @@ shell-tabs =
 shell-new-tab =
     .data-tip = New tab
     .aria-label = New tab
-# A new version is downloaded: the button that restarts the browser into it.
-shell-update =
-    .aria-label = Restart to update
-# $version: the new version's number (0.6.0, say).
-shell-update-tip = Restart to update to { $version }
+# The button there while a hotfix is out: its hint, and what screen readers
+# call it. $version: the new version’s number (1.1.4, say).
+shell-update-tip = Version { $version } is available
 shell-minimize =
     .data-tip = Minimize
     .aria-label = Minimize
