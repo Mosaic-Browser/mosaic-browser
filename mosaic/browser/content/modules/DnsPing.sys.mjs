@@ -5,11 +5,20 @@
  * (Settings > Privacy and security: Ping, DNSSEC). A secure one is asked for a
  * name over HTTPS as Firefox asks it (POST, application/dns-message), once to
  * connect and then timed, as look-ups go over a connection that's kept. The
- * computer's own is asked by Windows, past its cache (dns-ping-worker.js).
- * Only when the user presses its button.
+ * computer's own is asked by Windows, past its cache (dns-ping-worker.js); on
+ * Linux, the servers it's set to use are asked themselves, over UDP. Only when
+ * the user presses its button.
  */
 
 import { clearTimeout, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
+import {
+  AUTHENTIC,
+  CHECKING_DISABLED,
+  isSystemds,
+  nameservers,
+  query,
+  readAnswer,
+} from "chrome://mosaic/content/modules/core/dns.sys.mjs";
 
 const ASKED = "example.com"; // (a name every provider has at hand: its time to answer, not another's; signed)
 const FORGED = "dnssec-failed.org"; // (signed wrongly on purpose, for this: one that checks refuses it)
@@ -17,27 +26,11 @@ const TIMES = 3; // look-ups timed, the middle one told
 const FORGED_TIMES = 4; // look-ups of FORGED: some refuse it only at times (AdGuard, 2026-12-01)
 const LONGEST = 6000; // ms, for one
 
-const CHECKING_DISABLED = 0x10; // (CD, in a query's fourth byte: answered whether it checks out or not)
-const AUTHENTIC = 0x20; // (AD, there: asks to be told, and tells, that it does)
-const SERVER_FAILURE = 2; // (the code a name that doesn't check out is answered with)
+const RESOLVERS = "/etc/resolv.conf"; // the servers a Linux computer asks
+const SYSTEMDS_RESOLVERS = "/run/systemd/resolve/resolv.conf"; // and those systemd's own asks, if it's the one there
 
 const WINDOWS_SERVER_FAILURE = 9002; // (DNS_ERROR_RCODE_SERVER_FAILURE)
 const WINDOWS_CHECKING_DISABLED = 0x2000000; // (DNS_QUERY_DNSSEC_CHECKING_DISABLED)
-
-/**
- * A DNS query for a name's IPv4 address (RFC 1035), its id 0 (RFC 8484), with
- * the user's address kept from sites' DNS servers, as Firefox asks for (an
- * empty client subnet: RFC 7871).
- *
- * @param {string} name
- * @param {number} [flags=0] CHECKING_DISABLED, AUTHENTIC
- * @returns {Uint8Array<ArrayBuffer>}
- */
-function query(name, flags = 0) {
-  const parts = name.split(".").flatMap((part) => [part.length, ...new TextEncoder().encode(part)]);
-  const options = [0, 0, 41, 16, 0, 0, 0, 0, 0, 0, 8, 0, 8, 0, 4, 0, 1, 0, 0];
-  return new Uint8Array([0, 0, 1, flags, 0, 1, 0, 0, 0, 0, 0, 1, ...parts, 0, 0, 1, 0, 1, ...options]);
-}
 
 /**
  * The provider at `url` asked for a name.
@@ -68,14 +61,8 @@ async function ask(url, name, flags = 0) {
     const bytes = new Uint8Array(await response.arrayBuffer());
     const ms = ChromeUtils.now() - from;
     if (response.status >= 500) return { answered: false, refused: true, authentic: false, ms };
-    if (!response.ok || bytes.length < 12 || !(bytes[2] & 0x80)) return null;
-    const code = bytes[3] & 0x0f;
-    return {
-      answered: code === 0 && bytes[6] * 256 + bytes[7] > 0,
-      refused: code === SERVER_FAILURE,
-      authentic: code === 0 && (bytes[3] & AUTHENTIC) !== 0,
-      ms,
-    };
+    const answer = response.ok ? readAnswer(bytes) : null;
+    return answer && { ...answer, ms };
   } catch {
     return null;
   } finally {
@@ -84,27 +71,121 @@ async function ask(url, name, flags = 0) {
 }
 
 /**
+ * A name the computer's own DNS is asked for (`unchecked`: with DNSSEC's
+ * checking off).
+ *
+ * @typedef {{ name: string, unchecked?: boolean }} Asked
+ */
+/**
+ * What it says: as ask()'s, but not whether it checks out.
+ *
+ * @typedef {{ answered: boolean, refused: boolean, ms: number }} Told
+ */
+
+/**
  * The computer's own DNS asked, by Windows.
  *
- * @param {{name: string, options?: number}[]} asks one after the other
- * @returns {Promise<{status: number, ms: number}[]|null>} status: 0 if it's
- *   answered, or Windows' error; null if it couldn't be asked
+ * @param {Asked[]} asks one after the other
+ * @returns {Promise<Told[]|null>} null if it couldn't be asked
  */
-async function askComputers(asks) {
+async function askWindows(asks) {
   const worker = new ChromeWorker("resource://mosaic/modules/dns-ping-worker.js");
   try {
-    return await new Promise((resolve) => {
+    /** @type {{ status: number, ms: number }[]|null} status: 0 if it's answered, or Windows' error */
+    const answers = await new Promise((resolve) => {
       worker.onmessage = (/** @type {MessageEvent} */ { data }) => resolve(data);
       worker.onerror = (event) => {
         event.preventDefault();
         resolve(null);
       };
-      worker.postMessage(asks);
+      worker.postMessage(
+        asks.map(({ name, unchecked }) => ({ name, options: unchecked ? WINDOWS_CHECKING_DISABLED : 0 })),
+      );
     });
+    return (
+      answers?.map(({ status, ms }) => ({ answered: status === 0, refused: status === WINDOWS_SERVER_FAILURE, ms })) ??
+      null
+    );
   } finally {
     worker.terminate();
   }
 }
+
+/**
+ * A DNS server asked for a name, over UDP.
+ *
+ * @param {string} server its address
+ * @param {Asked} asked
+ * @returns {Promise<Told>} neither answered nor refused if it says nothing
+ */
+function askServer(server, { name, unchecked = false }) {
+  const id = crypto.getRandomValues(new Uint16Array(1))[0];
+  const socket = Cc["@mozilla.org/network/udp-socket;1"].createInstance(Ci.nsIUDPSocket);
+  const from = ChromeUtils.now();
+  return new Promise((resolve) => {
+    const done = (/** @type {*} */ answer) => {
+      clearTimeout(timer);
+      const ms = ChromeUtils.now() - from;
+      try {
+        socket.close();
+      } catch {}
+      resolve({ answered: Boolean(answer?.answered), refused: Boolean(answer?.refused), ms });
+    };
+    const timer = setTimeout(() => done(null), LONGEST);
+    try {
+      const any = server.includes(":") ? "::" : "0.0.0.0";
+      socket.init2(any, -1, Services.scriptSecurityManager.getSystemPrincipal(), true);
+      socket.asyncListen({
+        QueryInterface: ChromeUtils.generateQI(["nsIUDPSocketListener"]),
+        onPacketReceived: (/** @type {nsIUDPSocket} */ _socket, /** @type {nsIUDPMessage} */ message) => {
+          const answer = readAnswer(new Uint8Array(/** @type {*} */ (message.rawData)), id);
+          if (answer) done(answer);
+        },
+        onStopListening: () => {},
+      });
+      socket.send(server, 53, /** @type {*} */ ([...query(name, unchecked ? CHECKING_DISABLED : 0, id)]));
+    } catch {
+      done(null);
+    }
+  });
+}
+
+/**
+ * The servers a Linux computer's set to use.
+ *
+ * @param {string} file RESOLVERS or SYSTEMDS_RESOLVERS
+ * @returns {Promise<string[]>} their addresses; none if it can't be read
+ */
+const serversIn = async (file) => nameservers(await IOUtils.readUTF8(file).catch(() => ""));
+
+/**
+ * The computer's own DNS asked, on Linux: the first of its servers that
+ * answers. (Those systemd's asks, where it's systemd's: it would answer from
+ * what it's kept.)
+ *
+ * @param {Asked[]} asks one after the other
+ * @returns {Promise<Told[]|null>} null if none could be asked
+ */
+async function askServers(asks) {
+  const own = await serversIn(RESOLVERS);
+  const past = own.some(isSystemds) ? await serversIn(SYSTEMDS_RESOLVERS) : [];
+  for (const server of past.length ? past : own) {
+    const first = await askServer(server, asks[0]);
+    if (!first.answered && !first.refused) continue;
+    const answers = [first];
+    for (const asked of asks.slice(1)) answers.push(await askServer(server, asked));
+    return answers;
+  }
+  return null;
+}
+
+/**
+ * The computer's own DNS asked.
+ *
+ * @param {Asked[]} asks one after the other
+ * @returns {Promise<Told[]|null>} null if it couldn't be asked
+ */
+const askComputers = (asks) => (Services.appinfo.OS === "Linux" ? askServers(asks) : askWindows(asks));
 
 /**
  * The middle one of `times`.
@@ -138,7 +219,7 @@ export async function pingDns(url) {
  */
 export async function pingComputersDns() {
   const answers = await askComputers(Array.from({ length: TIMES }, () => ({ name: ASKED })));
-  if (!answers || answers.some((answer) => answer.status)) return null;
+  if (!answers || answers.some((answer) => !answer.answered)) return null;
   return middle(answers.map((answer) => answer.ms));
 }
 
@@ -185,12 +266,15 @@ export async function computersChecksDnssec() {
   const asks = [
     { name: ASKED },
     ...Array.from({ length: FORGED_TIMES }, () => ({ name: FORGED })),
-    { name: FORGED, options: WINDOWS_CHECKING_DISABLED },
+    { name: FORGED, unchecked: true },
   ];
   const answers = await askComputers(asks);
-  if (!answers || answers[0].status) return null;
-  const forged = answers
-    .slice(1, -1)
-    .map(({ status }) => ({ answered: status === 0, refused: status === WINDOWS_SERVER_FAILURE }));
-  return verdict(forged, answers.at(-1).status === 0);
+  if (!answers?.[0].answered) return null;
+  const said = verdict(answers.slice(1, -1), answers.at(-1).answered);
+  if (said === "yes") return said;
+  // (Systemd's own can check what the servers it asks don't.)
+  const systemds = Services.appinfo.OS === "Linux" ? (await serversIn(RESOLVERS)).find(isSystemds) : undefined;
+  if (!systemds) return said;
+  for (let i = 0; i < FORGED_TIMES; i++) if (!(await askServer(systemds, { name: FORGED })).refused) return said;
+  return said === "unclear" ? said : "yes";
 }

@@ -25,6 +25,8 @@
  */
 import { FRAME, STRIP_HEIGHT } from "./common.mjs";
 
+const { Native } = ChromeUtils.importESModule("chrome://mosaic/content/modules/Native.sys.mjs");
+
 /** @type {{ dragService: nsIDragService }} */
 const lazy = /** @type {*} */ ({});
 ChromeUtils.defineLazyGetter(lazy, "dragService", () =>
@@ -161,8 +163,7 @@ export const part = {
     // (The middle stays the page's: it hands the link back, dropLinks.)
     if (zone.side === "middle") {
       if (this.linkDrops.catcher) this.linkDrops.catcher.hidden = true;
-      clearTimeout(this.linkDrops.hideTimer);
-      this.linkDrops.hideTimer = setTimeout(() => this.hideLinkZone(), HIDE_AFTER);
+      this.hideLinkZoneSoon();
       return undefined;
     }
     this.placeLinkCatcher(found.pane, zone);
@@ -173,8 +174,7 @@ export const part = {
       event.preventDefault();
       event.dataTransfer.dropEffect = "link";
     }
-    clearTimeout(this.linkDrops.hideTimer);
-    this.linkDrops.hideTimer = setTimeout(() => this.hideLinkZone(), HIDE_AFTER);
+    this.hideLinkZoneSoon();
   },
 
   /**
@@ -387,6 +387,15 @@ export const part = {
       console.error("Mosaic Browser: a link dropped in a pane", error);
       return false;
     }
+  },
+
+  /** The preview gone in a moment, unless there's another drag over a page (or it rests there). */
+  hideLinkZoneSoon() {
+    clearTimeout(this.linkDrops.hideTimer);
+    this.linkDrops.hideTimer = setTimeout(
+      () => (Native.dragRestsOver(this.window) ? this.hideLinkZoneSoon() : this.hideLinkZone()),
+      HIDE_AFTER,
+    );
   },
 
   /** The preview taken away, and the edge's catcher, if they're there. */

@@ -26,6 +26,7 @@ reference.
 - [What's what](#whats-what)
 - [Setting up a new computer](#setting-up-a-new-computer)
 - [Getting the code and the first build](#getting-the-code-and-the-first-build)
+- [On Linux](#on-linux)
 - [Working on it](#working-on-it)
 - [Commands](#commands)
 - [Profiles](#profiles)
@@ -460,6 +461,82 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
    npm.cmd test
    ```
 
+## On Linux
+
+Mosaic Browser is for Windows. It can be built and run from here on Linux too,
+from Mozilla's own compiled Firefox for Linux (the artifact build), and
+installed on Arch Linux and what's made from it (below), but none of our
+releases are for it. There's no Windows Hello, and gaming mode is off. A tab can't be dragged into another window, and the desktop, not us,
+says where a new window goes (on Wayland, neither is an app's to do). The
+passwords lock with the screen, as on Windows, but "the computer idle" is the
+browser unused, except on X11 and GNOME: Firefox can't ask other desktops.
+
+It needs git, Node.js 26 and Python 3.10 to 3.14, and none of what
+[Setting up a new computer](#setting-up-a-new-computer) installs. Then, as on
+Windows:
+
+```bash
+npm install
+npm run sync
+npm run build
+npm run run
+```
+
+If mach says a tool is missing, `./mach bootstrap --application-choice
+browser_artifact_mode` in `src/` fetches it.
+
+What's different (`scripts/env.js`, `scripts/build.js`):
+
+- mach runs as it is, with no MozillaBuild.
+- The program is `dist/bin/mosaic` and `mosaic-bin`, copies of Mozilla's
+  `firefox` and `firefox-bin` (the first only starts the second).
+- Who it is comes from `dist/bin/browser/mosaic.ini`, which the build writes
+  and `npm run run` and `npm test` start the program with (`-app`, which
+  Firefox takes only as its first argument): a name of its own to the desktop
+  (`mosaic-browser`), a folder of its own for profiles (`~/.mosaic-browser`)
+  and a build ID of its own. Started without it, the program is Firefox to the
+  desktop, and uses Firefox's profiles. Its `Name` there stays `Firefox`: the
+  user agent is made from it.
+- Headless there's no pointer (`Native.cursorIn` and the rest say so), as on
+  Windows, so the smoke test doesn't try it: `npm run unit` has its rules, and
+  hovering and dragging have to be tried by hand, in a window.
+- Headless, the desktop's keyring isn't asked either: it's the person's own. The
+  two checks of the passwords that need it fail there, and pass in a window
+  with a wallet open. The two that put a file in the Trash fail with the
+  repository in `/tmp`, which has none.
+
+### Installing it on Arch Linux
+
+For Arch Linux and what's made from it (CachyOS, EndeavourOS, Manjaro):
+
+```bash
+npm run build
+npm run package
+sudo pacman -U src/obj-artifact/dist/arch/mosaic-browser-*.pkg.tar.zst
+```
+
+`npm run package` makes Firefox's own kind of archive
+(`dist/mosaic-<Firefox's version>.en-US.linux-x86_64.tar.xz`) and, where
+there's `makepkg`, a package from it (`scripts/arch.js`), in `dist/arch`.
+Elsewhere the archive is all there is. The package has:
+
+- the browser, in `/opt/mosaic-browser`;
+- its command, `/usr/bin/mosaic-browser` (`mosaic/installer/linux`), which
+  starts it with `mosaic.ini`, says where its profiles are
+  (`MOZ_LEGACY_HOME`: always `~/.mosaic-browser`), and which of the desktop's
+  apps it is (`MOZ_APP_LAUNCHER`), without which Settings has no "Make
+  default". One link or file alone, as the desktop hands them over, it passes
+  on as Windows does (`-osint -url`), for the settings for links from other
+  apps;
+- its menu entry and icons. The entry's file name, its `StartupWMClass` and
+  `mosaic.ini`'s `RemotingName` are one name, or the desktop shows its windows
+  with no icon (`npm run unit` checks they are).
+
+It doesn't update itself: the browser's own updates are Windows' alone. **A new
+Firefox's security fixes reach it only when it's made and installed again**:
+`git pull`, `npm run sync`, then the three commands above. To remove it,
+`sudo pacman -R mosaic-browser`; that leaves `~/.mosaic-browser`.
+
 ## Working on it
 
 The usual round:
@@ -635,7 +712,7 @@ Every command is run from this folder. In PowerShell, `npm.cmd` for `npm`.
 | `npm run l10n` | The interface's translations checked ([Languages](#languages)). |
 | `npm run uninstaller-check` | What the uninstaller does with "Also delete my data", checked without uninstalling anything (`scripts/uninstaller-check.cs`, compiled with the installer's own sources): stand-ins for a profile and for Firefox's folders deleted, with links in them and on the way to them, some put there by another thread while it deletes, and the profile lists rewritten. Seconds; no administrator's rights. `npm run package` runs it too, and stops if a check fails. |
 | `npm run vendor` | The ad-blocking engine bundled again into our code. `-- codemirror`, `-- argon2`, `-- zxcvbn`: the others ([The bundled libraries](#the-bundled-libraries)). |
-| `npm run package -- <name>` | The installer, the zip and `SHA256SUMS`, in `src/obj-<name>/dist/`, after checks ([Releasing](#releasing)). Leave out `<name>` for the artifact build. After a full `npm run build`. |
+| `npm run package -- <name>` | The installer, the zip and `SHA256SUMS`, in `src/obj-<name>/dist/`, after checks ([Releasing](#releasing)). Leave out `<name>` for the artifact build. After a full `npm run build`. On Linux, an archive and a package for Arch Linux ([Installing it on Arch Linux](#installing-it-on-arch-linux)). |
 | `npm run signing-keys` | Once ever: the two keys releases are signed with ([Signing keys](#signing-keys)). |
 | `npm run sign` | After `npm run package`: its `SHA256SUMS` signed (`SHA256SUMS.sig`), asking the passphrase. `-- --spare <file>`: with the spare key. |
 | `npm run docs:dev` | The documentation site on this computer (http://localhost:5173/mosaic-browser/), each page again as it's saved, until Ctrl+C. First, once: `npm install` in `docs/` (VitePress, a package of its own there). |
@@ -850,6 +927,7 @@ what's taken out of a filter list.
 | `address.test.js` | What's typed in the address bar, as an address or a search (`core/url.sys.mjs`); selected text that's an address; secure DNS addresses, and the providers offered. |
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
 | `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |
+| `arch.test.js` | The package for Arch Linux (`scripts/arch.js`, `mosaic/installer/linux`): its version and sums filled in, what its command makes of what it's given, and its parts agreeing on the browser's name. |
 | `core.test.js` | The vault's ChaCha20, against its RFC's own example and OpenSSL's; keyboard shortcuts; when tabs rest; the easing. |
 | `old-torrents.test.js` | What 1.1.3 kept of torrents (`core/old-torrents.sys.mjs`): its bencoded files, damaged ones too, and which torrents hadn't finished. |
 
@@ -1736,7 +1814,8 @@ The five there are:
   installer) takes our uninstaller, from `dist/bin/uninstall`, and the
   language packs, from `dist/bin/distribution`; and leaves out Mozilla's
   `private_browsing.exe`, which starts `firefox.exe` (not installed: ours
-  is `mosaic.exe`). Installing over a copy that has it takes it away.
+  is `mosaic.exe`). Installing over a copy that has it takes it away. On
+  Linux, it takes `browser/mosaic.ini`, which says who the program is.
 - `toolkit-components-pictureinpicture-PictureInPicture.sys.mjs.patch`:
   Firefox's picture-in-picture doesn't set its window's icon in a headless
   browser (`npm test`'s). The call (`setWindowIconNoData`,

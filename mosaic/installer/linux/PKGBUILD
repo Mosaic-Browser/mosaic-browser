@@ -1,0 +1,72 @@
+# Mosaic Browser as a package for Arch Linux, and what's made from it (CachyOS,
+# EndeavourOS, Manjaro...). npm run package makes it (scripts/arch.js), on Linux:
+# this file, its version and its files' sums filled in, beside what it's made of.
+
+pkgname=mosaic-browser
+pkgver=0
+pkgrel=1
+pkgdesc='Web browser with pages side by side, workspaces and sandboxes, made from Firefox'
+arch=(x86_64)
+url='https://github.com/Mosaic-Browser/mosaic-browser'
+license=(MPL-2.0)
+# What Mozilla's own build is linked to, or opens as it runs (NSS and NSPR come with it).
+depends=(
+  alsa-lib
+  at-spi2-core
+  bash
+  cairo
+  dbus
+  ffmpeg
+  fontconfig
+  freetype2
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libgcc
+  libpulse
+  libstdc++
+  libx11
+  libxcb
+  libxcomposite
+  libxcursor
+  libxdamage
+  libxext
+  libxfixes
+  libxi
+  libxrandr
+  libxrender
+  mime-types
+  pango
+  ttf-font
+)
+optdepends=(
+  'libsecret: which sites have a saved sign-in, known while the passwords are locked'
+  'libnotify: notifications'
+  'speech-dispatcher: text to speech'
+  'xdg-desktop-portal: sharing the screen on Wayland'
+)
+# (Mozilla's program as it is.)
+options=(!strip !debug)
+_sizes=(16 22 24 32 48 64 128 256)
+source=(
+  "$pkgname.tar.xz"
+  mosaic-browser
+  mosaic-browser.desktop
+  LICENSE
+  "${_sizes[@]/%/.png}"
+)
+sha256sums=()
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -r mosaic "$pkgdir/opt/$pkgname"
+  install -Dm755 mosaic-browser -t "$pkgdir/usr/bin"
+  install -Dm644 mosaic-browser.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  local size
+  for size in "${_sizes[@]}"; do
+    install -Dm644 "$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/$pkgname.png"
+  done
+}

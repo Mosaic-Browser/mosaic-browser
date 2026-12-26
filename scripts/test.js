@@ -37,7 +37,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { ROOT, SRC } = require('./env');
+const { ROOT, SRC, program, identity, IDENTITY_ENV } = require('./env');
 const { Marionette } = require('./drive');
 const { serveSignIn } = require('./tests/support/server');
 const { serveSites } = require('./tests/support/sites');
@@ -232,10 +232,15 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog, freeze
   // (Our checks run in the window's chrome, which Marionette reaches only with
   // system access: since Firefox 159, from the environment alone. Mozilla's
   // crash reporter, which the artifact build's program has, off.)
-  const env = { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', MOZ_CRASHREPORTER_DISABLE: '1' };
+  const env = {
+    ...process.env,
+    ...IDENTITY_ENV,
+    MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1',
+    MOZ_CRASHREPORTER_DISABLE: '1',
+  };
   // (Its output: nowhere, or added to the file asked for, a run's every start.)
   const output = browserLog ? fs.openSync(browserLog, 'a') : null;
-  const child = spawn(exe, ['-no-remote', '-profile', profile, '--marionette'], {
+  const child = spawn(exe, [...identity(exe), '-no-remote', '-profile', profile, '--marionette'], {
     env,
     stdio: output === null ? 'ignore' : ['ignore', output, output],
     detached: keep,
@@ -375,7 +380,7 @@ async function main() {
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
   const feature = args.includes('--feature') ? args[args.indexOf('--feature') + 1] : null;
   const checks = chosenChecks(feature, only);
-  const exe = given ? path.resolve(given) : path.join(SRC, `obj-${name}`, 'dist', 'bin', 'firefox.exe');
+  const exe = given ? path.resolve(given) : path.join(SRC, `obj-${name}`, 'dist', 'bin', program('firefox'));
   if (!fs.existsSync(exe))
     throw new Error(given ? `No program at ${exe}` : `No build at ${exe} (npm run build -- ${name})`);
   const recordedTo = process.env.JS_CODE_COVERAGE_OUTPUT_DIR

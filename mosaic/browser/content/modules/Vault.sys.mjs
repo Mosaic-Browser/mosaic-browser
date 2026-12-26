@@ -275,9 +275,10 @@ export const Vault = {
    * name in it (this account's, this profile's: not kept in the file).
    *
    * @returns {Promise<{ available: boolean, name: string }>} { available:
-   *   false, name: "" } if it couldn't be asked
+   *   false, name: "" } if it couldn't be asked, or this isn't Windows
    */
   helloAbout() {
+    if (Services.appinfo.OS !== "WINNT") return Promise.resolve({ available: false, name: "" });
     this.hello ??= profileSuffix().then((suffix) => helloCall("about", { suffix }));
     return this.hello.catch(() => ({ available: false, name: "" }));
   },
@@ -1406,10 +1407,12 @@ export const Vault = {
     this.lastUsed = Date.now();
     this.used = { observe: () => Services.focus.activeWindow && (this.lastUsed = Date.now()) };
     Services.obs.addObserver(this.used, "user-interaction-active-non-synthesized");
-    this.lockedTimer = lazy.setInterval(() => {
+    const timer = (this.lockedTimer = lazy.setInterval(async () => {
       const unused = this.browserLockMinutes();
-      if (lazy.Native.sessionLocked() || (unused > 0 && Date.now() - this.lastUsed >= unused * 60 * 1000)) this.lock();
-    }, LOCKED_EVERY);
+      const over = unused > 0 && Date.now() - this.lastUsed >= unused * 60 * 1000;
+      // (Told a moment later: not if it's been locked, and unlocked again, since.)
+      if (over || ((await lazy.Native.sessionLocked()) && this.lockedTimer === timer)) this.lock();
+    }, LOCKED_EVERY));
   },
 
   /** What watchForLocking set watching, stopped. */

@@ -7,13 +7,13 @@
  * typed and sent that's kept already isn't offered for keeping again
  * (hasAccount). Nothing of a password is kept here: only the sites and the
  * usernames, each as a fingerprint (HMAC-SHA-256) under a key of its own,
- * which Windows seals for this Windows account (Native.protect), in the
- * profile's FILE. They're made again each time the vault's unlocked or its
- * sign-ins change. Where Windows can't seal the key, nothing's written:
- * they last until the browser closes.
+ * which Windows seals for this Windows account (Native.protect; on Linux, the
+ * desktop's keyring, while it's open), in the profile's FILE. They're made
+ * again each time the vault's unlocked or its sign-ins change. Where the key
+ * can't be sealed, nothing's written: they last until the browser closes.
  *
  * The fingerprints are short on purpose (BITS), but that hides little: any
- * program running as the user can have Windows unseal the key, and asked
+ * program running as the user can have the key unsealed, and asked
  * of a list of sites or usernames it guessed, one in 65,536 matches by
  * chance for each kept, so it can tell almost exactly which of them have
  * sign-ins (as the browser's history, readable as well, says which sites
@@ -160,7 +160,7 @@ export const SignInSites = {
    * @param {number[]|undefined} sites as the file has them
    */
   async adopt(sealed, sites) {
-    const raw = lazy.Native.unprotect(unb64(sealed), PURPOSE);
+    const raw = await lazy.Native.unprotect(unb64(sealed), PURPOSE);
     if (!raw) return;
     this.key = await importKey(raw);
     this.sealed = sealed;
@@ -169,7 +169,7 @@ export const SignInSites = {
 
   /**
    * The sealed key and the fingerprints written to FILE. Nothing's written
-   * where Windows couldn't seal the key.
+   * where the key couldn't be sealed.
    */
   async save() {
     if (!this.sealed) return;
@@ -249,7 +249,7 @@ export const SignInSites = {
     if (!Vault.unlocked) return;
     if (!this.key) {
       const raw = /** @type {Uint8Array<ArrayBuffer>} */ (crypto.getRandomValues(new Uint8Array(32)));
-      const sealed = lazy.Native.protect(raw, PURPOSE);
+      const sealed = await lazy.Native.protect(raw, PURPOSE);
       this.key = await importKey(raw);
       this.sealed = sealed ? b64(sealed) : null;
       raw.fill(0);

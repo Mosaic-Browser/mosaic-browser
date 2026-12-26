@@ -7,7 +7,9 @@
  *
  * mach's own bootstrap, for a desktop browser, without asking: clang, Rust,
  * Node, the Windows SDK and the rest, into %USERPROFILE%\.mozbuild. Needs
- * MozillaBuild (BUILDING.md: Setting up a new computer).
+ * MozillaBuild (BUILDING.md: Setting up a new computer). On Linux, into
+ * ~/.mozbuild, and what it needs of the system's packages is installed too
+ * (it asks for your password).
  */
 const { mach } = require('./env');
 

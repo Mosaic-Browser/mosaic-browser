@@ -779,12 +779,14 @@ export const part = {
     if (Native.mainButtonHeld() === false && !click) return; // let go already: the press only closed the menu
     const send = (/** @type {string} */ type, /** @type {Offset} */ { x, y }, /** @type {number} */ buttons) => {
       try {
-        view.frame.contentWindow?.synthesizeMouseEvent(
-          type,
-          x,
-          y,
-          { button: 0, buttons, inputSource: MOZ_SOURCE_MOUSE },
-          { toWindow: true, isDOMEventSynthesized: false },
+        Native.madeUp(() =>
+          view.frame.contentWindow?.synthesizeMouseEvent(
+            type,
+            x,
+            y,
+            { button: 0, buttons, inputSource: MOZ_SOURCE_MOUSE },
+            { toWindow: true, isDOMEventSynthesized: false },
+          ),
         );
         return true;
       } catch {

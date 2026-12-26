@@ -489,7 +489,8 @@ module.exports = [
      expect(!shields.uncloaking(from(page + 'assets/index.js')), 'the page’s own host is uncloaked');
      expect(!shields.uncloaking(from('https://pb-frame.pb-other.example/a.js', { documentUrl: 'https://pb-frame.pb-other.example/', frameAncestors: [{ url: page }] })), 'a frame’s own host is uncloaked');
      // (This session isn't locked, or nothing would be running the check: by Windows' own word.)
-     expect(Native.sessionLocked() === false, 'Windows said to be locked: ' + Native.sessionLocked());
+     const locked = await Native.sessionLocked();
+     expect(locked === false, 'Windows said to be locked: ' + locked);
      // A dialog asked again with what was wrong: marked as that.
      const doc = () => s.menuView.frame.contentDocument;
      let tries = 0;
