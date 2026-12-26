@@ -81,7 +81,7 @@ Where things are (more in [What's where](#whats-where)):
 | `browser/content/actors/` | What runs in web pages' own processes |
 | `browser/locales/` | The interface's text: English and 25 more languages |
 | `branding/` | Icons, names, and `pref/firefox-branding.js`: our defaults for Firefox's settings, and `mosaic.version` |
-| `installer/` | Our installer and uninstaller (C#, built by the repository's `npm run package`) |
+| `installer/` | Our installer and uninstaller (C#, built by the repository's `npm run package`); in `linux/`, what makes it an app on Linux |
 | `patches/` | Our five patches to Firefox: four to its installer, one to its picture-in-picture (no window icon set in a headless browser, where setting it writes past the window's memory) (put on by `npm run sync` and `npm run patches`) |
 | `build/` | The mozconfigs: `artifact` (the one we use), `dev` |
 | `tools/` | `branding.ps1`, which makes `branding/` from the logo |
@@ -625,6 +625,7 @@ installer/
   Setup.cs, Setup.xaml      the installer people see: our window, Firefox's installer run silently inside it (Windows' own DLLs loaded from System32 alone: never one left beside it in Downloads)
   Uninstall.cs              the installed copy's uninstaller: our window, Firefox's run silently, and the data deleted if asked (started by Windows with an administrator's rights, for a copy installed for everyone: nothing run from, or unpacked into, a folder the user's programs can write to, and no data deleted as another account; the data deleted and the lists rewritten by handle, `ByHandle`, never through a link or by a path that could be pointed elsewhere meanwhile: the repository's `npm run uninstaller-check`)
   app.manifest              run as the user, made for Windows 10 and 11
+  linux/                    the command, the menu entry and the PKGBUILD of the package for Arch Linux (the repository's scripts/arch.js)
 patches/                    our five patches to Firefox (installer; picture-in-picture) (the repository's npm run patches)
 browser/
   moz.build, jar.mn         our code into the build, as chrome://mosaic/content/
@@ -793,7 +794,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `TrackingProtection.sys.mjs` | Tracking protection's options (Settings > Ad blocking), each set through Firefox's own mechanism where it has one: its tracking protection, query stripping, Global Privacy Control, cookies deleted after a while or blocked, WebRTC's addresses, Referer (with it hidden, a YouTube player in a page still sent the page's origin, without which it won't play; and a site's own servers under another name, Facebook's videos on fbcdn.net, without which they never load). |
 | `Updates.sys.mjs` | Updates from the releases on GitHub (`REPO`): looked up after each launch and daily, a release taken only if its `SHA256SUMS` is signed by one of `SIGNERS` and its files come over https (`FROM`), its installer downloaded and checked, then run; and every release's notes for Settings > About. |
 | `Leftovers.sys.mjs` | What a profile still has of what the browser no longer does (private tabs with Tor, and torrents: up to 1.1.3), cleared as the browser starts: their folders, settings and preferences; links from other apps set to open with Tor asked about instead, and a saved split's Tor tab an empty private one, its address gone, from `mosaic.json` and its backup at once. Torrents that hadn't finished: their `.torrent` files and magnet links put in the downloads folder first, and the user told. |
-| `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). And the taskbar button's tasks (handleTask), those 1.1.3 left for Tor with them. |
+| `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). And the taskbar button's tasks (handleTask), those 1.1.3 left for Tor with them. On Linux, another profile is started with the file that says it's Mosaic Browser (programArgs). |
 | `PipPlayer.sys.mjs` | Firefox's picture-in-picture window, made ours: our look, any size, rounded corners. |
 | `PrintLook.sys.mjs` | Firefox's print dialog's preview in our look: the stylesheet for its sheets of paper and what they lie on (`ui/print/page.css`) put among the browser's own, in every process. The rest of the dialog's look is stylesheets alone (`ui/print/`, `window/window.css`). |
 | `Drm.sys.mjs` | Protected content (DRM), off until a site asks and the user allows it in our prompt (in place of Firefox's bar); on and off from Settings. |

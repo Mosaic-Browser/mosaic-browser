@@ -10,7 +10,8 @@
  *   npm run clobber -- <name>        the build folder emptied, for when mach asks
  *                                    (a new Firefox that changed its CLOBBER file)
  *   npm run package -- <name>        a zip of the browser, to run anywhere, and
- *                                    its installer, to give to someone
+ *                                    its installer, to give to someone; on Linux, an
+ *                                    archive of it, and a package for Arch Linux
  *   npm run uninstaller-check        what the uninstaller deletes with "Also delete my
  *                                    data", checked on stand-ins: seconds (a package
  *                                    is made only if it passes)
@@ -353,7 +354,8 @@ async function langpacksIntoDist(dist) {
 }
 
 /**
- * The same language packs, in the package's zip (so in the installer):
+ * The same language packs, in the package's zip (so in the installer), or its
+ * archive on Linux, and there the file that says who the program is:
  * Firefox's packaging takes distribution/ only for Mozilla's own builds,
  * ours by patches/browser-installer-package-manifest.in.patch. Without
  * them, Firefox's own text (its dialogs, PDF viewer, about: pages) stays in
@@ -363,7 +365,7 @@ async function langpacksIntoDist(dist) {
  */
 function langpacksInZip(dist) {
   const zip = path.join(dist, fs.readFileSync(path.join(dist, 'package_name.txt'), 'utf8').trim());
-  const tar = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
+  const tar = WINDOWS ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
   const listed = spawnSync(tar, ['-tf', zip], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (listed.status !== 0) throw new Error(`Couldn't read ${path.basename(zip)} (tar exit ${listed.status})`);
   const names = new Set(listed.stdout.split(/\r?\n/));
@@ -374,6 +376,31 @@ function langpacksInZip(dist) {
     throw new Error(
       `${path.basename(zip)} hasn't Firefox's language packs for ${missing.join(', ')} (mosaic/patches/browser-installer-package-manifest.in.patch)`,
     );
+  if (!WINDOWS && !names.has(`${APP}/browser/${APP}.ini`))
+    throw new Error(`${path.basename(zip)} hasn't ${APP}.ini, so it would be Firefox to the desktop (the same patch)`);
+}
+
+/**
+ * The package on Linux: the archive mach makes, and from it a package for Arch
+ * Linux (scripts/arch.js), where there's makepkg. Nothing to sign, nor sums: the
+ * browser's own updates are Windows' alone.
+ *
+ * @param {string} name the build's (artifact, dev)
+ * @param {string} dist its dist folder
+ */
+async function packageOnLinux(name, dist) {
+  programOnLinux(dist);
+  await langpacksIntoDist(dist);
+  mach(['package'], { mozconfig: name });
+  langpacksInZip(dist);
+  const archive = path.join(dist, fs.readFileSync(path.join(dist, 'package_name.txt'), 'utf8').trim());
+  const made = require('./arch').archPackage(dist, archive, setupVersions().version);
+  console.log(`\nThe archive: ${path.relative(ROOT, archive)}`);
+  console.log(
+    made
+      ? `The package: sudo pacman -U ${path.relative(ROOT, made)}`
+      : "No makepkg here, so no package: that's Arch Linux's",
+  );
 }
 
 /**
@@ -801,15 +828,15 @@ async function main() {
   const name = args[0] ?? 'artifact';
   if (!fs.existsSync(path.join(CORE, 'build', `mozconfig.${name}`)))
     throw new Error(`No build called ${name} (mosaic/build/mozconfig.${name})`);
-  if (!WINDOWS && (process.argv.includes('--package') || process.argv.includes('--uninstaller-check')))
-    throw new Error('Only on Windows: the package and its installer are made for it (BUILDING.md: On Linux)');
+  if (!WINDOWS && process.argv.includes('--uninstaller-check'))
+    throw new Error("Only on Windows: there's no uninstaller of ours elsewhere (BUILDING.md: On Linux)");
   if (process.argv.includes('--configure')) return mach(['configure'], { mozconfig: name });
   if (process.argv.includes('--clobber')) return mach(['clobber'], { mozconfig: name });
   if (process.argv.includes('--uninstaller-check')) return uninstallerChecked(name);
   os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
   const started = Date.now();
   if (process.argv.includes('--package')) {
-    noMozillaPings();
+    if (WINDOWS) noMozillaPings();
     require('./patches').check();
     // (The translations checked too, as npm run l10n does: a variable or a
     // file one dropped breaks that language.)
@@ -817,18 +844,20 @@ async function main() {
     if (l10n.status !== 0) throw new Error(`The translations aren't right (npm run l10n: exit ${l10n.status})`);
     const dist = path.join(SRC, `obj-${name}`, 'dist');
     builtVersionIsSources(name, dist);
-    programAsOurs(dist);
-    visualElementsAsOurs(dist);
-    await langpacksIntoDist(dist);
-    const stub = compileSetup(name);
-    uninstallerChecked(name);
-    uninstallerIntoDist(dist, stub);
-    helperAsOurs(name, dist);
-    mach(['package'], { mozconfig: name });
-    langpacksInZip(dist);
-    installerAsOurs(name, dist);
-    setupAsOurs(name, dist, stub);
-    sumsAsOurs(dist);
+    if (WINDOWS) {
+      programAsOurs(dist);
+      visualElementsAsOurs(dist);
+      await langpacksIntoDist(dist);
+      const stub = compileSetup(name);
+      uninstallerChecked(name);
+      uninstallerIntoDist(dist, stub);
+      helperAsOurs(name, dist);
+      mach(['package'], { mozconfig: name });
+      langpacksInZip(dist);
+      installerAsOurs(name, dist);
+      setupAsOurs(name, dist, stub);
+      sumsAsOurs(dist);
+    } else await packageOnLinux(name, dist);
   } else {
     mach(args[1] === 'faster' ? ['build', 'faster'] : ['build'], { mozconfig: name });
     linksAsCopies(path.join(SRC, `obj-${name}`, 'dist'));
@@ -855,7 +884,8 @@ async function main() {
     }
   }
   const minutes = Math.round((Date.now() - started) / 60000);
-  if (process.argv.includes('--package')) console.log(`\nPackaged ${name} in ${minutes} min: src\\obj-${name}\\dist`);
+  if (process.argv.includes('--package'))
+    console.log(`\nPackaged ${name} in ${minutes} min: ${path.join('src', `obj-${name}`, 'dist')}`);
   else
     console.log(
       `\nBuilt ${name} in ${minutes} min: ${path.join('src', `obj-${name}`, 'dist', 'bin', program('firefox'))} (npm run run -- ${name})`,

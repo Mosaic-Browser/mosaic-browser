@@ -449,11 +449,15 @@ const dnsStrict = () => prefs.getIntPref("network.trr.mode", 0) === TRR_ONLY;
 
 /**
  * Whether Windows knows this browser (its installer registers it), so it can
- * be made the default; a build run from where it was built can't be.
+ * be made the default; a build run from where it was built can't be. On Linux,
+ * whether it was started by its installed command, which says so
+ * (mosaic/installer/linux): made the default otherwise, links would open
+ * Mozilla's program as Firefox.
  *
- * @returns {boolean} always true off Windows
+ * @returns {boolean} always true elsewhere
  */
-function registeredWithWindows() {
+function registered() {
+  if (Services.appinfo.OS === "Linux") return Services.env.get("MOZ_APP_LAUNCHER") !== "";
   if (Services.appinfo.OS !== "WINNT") return true;
   const exe = Services.dirsvc.get("XREExeF", Ci.nsIFile).path.toLowerCase();
   for (const root of [Ci.nsIWindowsRegKey.ROOT_KEY_CURRENT_USER, Ci.nsIWindowsRegKey.ROOT_KEY_LOCAL_MACHINE]) {
@@ -623,7 +627,7 @@ export const Settings = {
     const newtab = lazy.Home.instance.background.info();
     let isDefault = "unavailable";
     try {
-      if (registeredWithWindows()) isDefault = lazy.ShellService.isDefaultBrowser(false, false);
+      if (registered()) isDefault = lazy.ShellService.isDefaultBrowser(false, false);
     } catch {}
     return {
       general: {

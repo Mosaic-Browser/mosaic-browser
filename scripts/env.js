@@ -100,6 +100,15 @@ function identity(exe) {
 }
 
 /**
+ * What a build's program has in its environment for the same (identity): its
+ * folder in the home folder is ~/.mosaic-browser, always, as the installed
+ * command has it (mosaic/installer/linux/mosaic-browser says why).
+ *
+ * @type {Record<string, string>}
+ */
+const IDENTITY_ENV = WINDOWS ? {} : { MOZ_LEGACY_HOME: '1' };
+
+/**
  * mach, with `args`, in MozillaBuild's shell (on Linux, as it is), building with `mozconfig`
  * (mosaic/build/mozconfig.<name>, as Firefox's tree has it). `options.quiet`: its output kept
  * and handed back rather than shown.
@@ -166,4 +175,5 @@ module.exports = {
   msysPath,
   program,
   identity,
+  IDENTITY_ENV,
 };
