@@ -154,7 +154,8 @@ branch holds the built site.
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `master`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `master` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, and on a pull request `npm run credits`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`, `credits`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
-| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says on the pull request how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
+| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
+| `.github/workflows/coverage-comment.yml` | What that says of a pull request, put in a comment on it, once the run is done ([Coverage on a pull request](#coverage-on-a-pull-request)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `master`](#how-a-change-gets-into-master)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
 | `.git-blame-ignore-revs` | The commits `git blame` looks past: the ones that only laid the code out again (Prettier's). GitHub's blame view reads it by itself; on a computer, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`. A commit that only runs `npm run format` over many files goes in it, by its whole id. | yes |
@@ -1581,10 +1582,12 @@ The same here, after `npm run coverage` (`scripts/coverage-pr.js`):
 npm run coverage:pr
 ```
 
-The comment is put up by a job of its own, the only one that may write to a
-pull request, and it runs none of the pull request's code. A pull request
-from a fork gets no comment: GitHub doesn't let its run write one, and the
-run's page has it.
+The comment is put up by a workflow of its own, `coverage-comment.yml`, once
+the smoke test is done, as GitHub lets nothing a pull request from a fork runs
+write to it. It's the only one that may, is always `master`'s own, and runs none
+of the pull request's code: it takes the report the run left (`coverage`, under
+its Artifacts for a day) and puts it up, if that commit is still the pull
+request's last. So a change to it shows only once it's on `master`.
 
 ## Driving a running build
 

@@ -1,0 +1,55 @@
+# What a pull request's smoke test says of its coverage (smoke-test.yml), put
+# in a comment on it: one, written over by each run (BUILDING.md: Coverage on a
+# pull request).
+#
+# Apart from the smoke test, as GitHub lets nothing that a pull request from
+# outside runs write to it. This is always master's own, whatever the pull
+# request makes of it, and never fetches or runs its code: it takes the text
+# the smoke test left, and only puts it up. That text was made by the pull
+# request's code, so it's never put in a command, only so much of it is taken,
+# and it can call nobody by name.
+name: Coverage comment
+
+on:
+  workflow_run:
+    workflows: [Smoke test]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+# (One at a time for a commit, each let finish.)
+concurrency:
+  group: coverage-comment-${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  comment:
+    # (Failed too: a check that wasn't ok is said in it. Not one still held, or stopped by a newer push.)
+    if: >-
+      ${{ github.event.workflow_run.event == 'pull_request'
+      && contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Coverage, on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # (The newest, if the run was made again.)
+          report=$(gh api "repos/$GH_REPO/actions/runs/$RUN/artifacts?name=coverage" --jq '[.artifacts[].id] | max // empty')
+          if [ -z "$report" ]; then echo "The run left no coverage."; exit 0; fi
+          # (Whose last commit it still is: a newer one's run has its own to say.)
+          numbers=$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[] | select(.head.sha == $ENV.COMMIT) | .number')
+          if [ -z "$numbers" ]; then echo "$COMMIT isn't the last commit of an open pull request."; exit 0; fi
+          gh api "repos/$GH_REPO/actions/artifacts/$report/zip" > coverage.zip
+          # (GitHub takes 65,536 characters. An @ is followed by a space of no width, so it names nobody.)
+          { unzip -p coverage.zip coverage.md || true; } | { head -c 60000; cat > /dev/null; } | sed 's/@/@\xe2\x80\x8b/g' > coverage.md
+          if [ ! -s coverage.md ]; then echo "Its coverage is empty."; exit 1; fi
+          for number in $numbers; do
+            gh pr comment "$number" --edit-last --create-if-none --body-file coverage.md
+          done
