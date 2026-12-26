@@ -568,6 +568,9 @@ reporter off.
 `master` is protected on GitHub (Settings > Branches), so a `git push origin
 master` of a new commit is refused. A change is a branch and a pull request:
 
+- **Only the maintainer can merge one** ("Restrict who can push to matching
+  branches"), whoever wrote it: its author can't, approved and with every
+  check green.
 - **The checks must have passed** on the pull request's last commit: the
   `checks` job of `.github/workflows/checks.yml`, which passes when its
   six have, each shown by itself on the pull request (`format`: `npm run
@@ -578,6 +581,8 @@ master` of a new commit is refused. A change is a branch and a pull request:
   run here, before the pull request (step 4). GitHub runs it too, for a
   pull request that changes the browser, and shows how it went beside the
   checks, but the merge doesn't wait for it ([On GitHub](#on-github)).
+  The maintainer can't merge without `checks` either ("Do not allow bypassing
+  the above settings").
 - **Nothing credits Claude**: GitHub shows whoever a commit credits as a
   contributor. `.claude/settings.json` has Claude Code add no such line, and
   `credits` fails for a commit by Claude or co-authored by it, and for
@@ -1345,8 +1350,10 @@ of each command (`browser.log`), and what never ran (`never-ran.txt`,
 `lcov.info`), kept two weeks. A pull request from
 someone who isn't a member of the organization runs nothing on GitHub until
 the maintainer approves the run (Settings > Actions > General, "Require
-approval for all external contributors"); read what it changes in
-`scripts/` and `.github/` first, since that's what the run runs.
+approval for all external contributors"): on the pull request, Files changed >
+Awaiting approval > Approve workflows to run, again for each new commit. That's
+apart from approving the pull request, which starts nothing. Read what it
+changes in `scripts/` and `.github/` first, since that's what the run runs.
 
 GitHub's computer is a server, and three things about it are made a
 desktop's for the run, in the workflow. None changes a check:
