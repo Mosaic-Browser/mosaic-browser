@@ -71,9 +71,11 @@ const partsOf = (path) =>
  * is put; or one on another computer, which would be told who the user is.
  *
  * A path is taken only as it's plainly written, from its drive on: Windows has
- * many ways to write one that ends up elsewhere (".." past the drive, a short
- * name, a stream's name after a colon), and none is needed. Where it leads by
- * links, only Windows can say: `real`.
+ * many ways to write one that ends up elsewhere (".." past the drive, a
+ * stream's name after a colon), and none is needed. Where it leads by links or
+ * short names, only Windows can say: `real`. (Short names are met with: the
+ * folder for temporary files is written with one for some users' names,
+ * C:\Users\RUNNER~1\....) One that Windows can't say that of is refused.
  *
  * @param {string} path whole
  * @param {string[]} guarded the browser's own folders, each as it's written and
@@ -86,12 +88,10 @@ export function fileProblem(path, guarded, real = null) {
   if (!/^[a-z]:[\\/](?![\\/])/i.test(path))
     return "Only files on this computer can be used, by a path such as C:\\Users\\me\\a.png.";
   const names = path.slice(3).split(/[\\/]+/);
-  if (
-    names.some(
-      (name) => name === ".." || /~\d+(\.|$)/.test(name.replace(/[. ]+$/, "")) || /[:*?"<>|\0-\x1f]/.test(name),
-    )
-  )
-    return "Give the file's whole path as it is, with no .., shortened names or signs a name can't have in it.";
+  if (names.some((name) => name === ".." || /[:*?"<>|\0-\x1f]/.test(name)))
+    return "Give the file's whole path as it is, with no .. or signs a name can't have in it.";
+  if (real === null && names.some((name) => /~\d+(\.|$)/.test(name.replace(/[. ]+$/, ""))))
+    return "There's no such file, or its shortened name can't be told: give its whole path, with no ~1 in it.";
   const inside = [path, real ?? path].some((each) => {
     const parts = partsOf(each);
     return guarded.some((folder) => {

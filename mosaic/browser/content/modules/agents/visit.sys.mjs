@@ -75,12 +75,15 @@ export function pathProblem(path) {
       return []; // (a profile started from a folder of its own has no others)
     }
   });
-  // (Written wrong, it isn't looked for: a network path would be asked for by that.)
-  const problem = fileProblem(path, ownFolders);
+  // (Written wrong, it isn't looked for: a network path would be asked for by
+  // that. As if it were where it says, for now: a short name's not wrong.)
+  const problem = fileProblem(path, ownFolders, path);
   if (problem) return problem;
   const real = lazy.Native.realPath(path);
-  if (real === null && new lazy.FileUtils.File(path).exists()) return "That file can't be read.";
-  return fileProblem(path, ownFolders, real);
+  return (
+    fileProblem(path, ownFolders, real) ??
+    (real === null && new lazy.FileUtils.File(path).exists() ? "That file can't be read." : null)
+  );
 }
 
 /**
