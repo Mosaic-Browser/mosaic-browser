@@ -93,7 +93,7 @@ once more: if `master` has moved, it's a new build and a new signature, not a
 merge. Then the guide's steps 7 and 8:
 
 - Push, pull request, every check GitHub starts for it green (not only the
-  required one), merged by rebase, `master` pulled.
+  required ones), merged by rebase, `master` pulled.
 - `git diff release-X.Y.Z master` shows nothing. If it shows anything, don't
   tag: `master` isn't what was built and signed. Say so and stop.
 - The tag, then `gh release create` with `--verify-tag` and the three files
