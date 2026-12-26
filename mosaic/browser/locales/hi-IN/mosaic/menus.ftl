@@ -47,6 +47,7 @@ menus-command-import = दूसरे ब्राउज़र से आया
 menus-command-welcome = स्वागत: { -brand-name } क्या करता है
 menus-command-toggle-downloads-button = डाउनलोड बटन हमेशा दिखाएँ (चालू/बंद)
 menus-command-toggle-gaming-mode = गेमिंग मोड (चालू/बंद)
+menus-command-toggle-agents-paused = एआई एजेंट रोकना (चालू/बंद)
 menus-command-settings = सेटिंग्स
 menus-command-focus-prompt = किसी साइट के सवाल का जवाब दें (अनुमति अनुरोध)
 menus-command-clear-browsing-data = ब्राउज़िंग डेटा साफ़ करें…

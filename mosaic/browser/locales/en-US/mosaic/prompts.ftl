@@ -97,6 +97,16 @@ prompts-drm-text = It uses DRM, which { -brand-name } keeps off until you allow 
 prompts-drm-allow = Allow protected content
 prompts-drm-not-now = Not now
 
+## AI agents (Settings > AI agents): one wants to change a setting that
+## matters, and is asked about first. $agent: its name. $setting: the
+## setting’s name, as Settings has it. $value: what it’d be.
+
+prompts-agents-setting-title = Let { $agent } change a setting?
+prompts-agents-setting-text = { $setting }: { $value }
+# What a setting’d be, that’s on or off.
+prompts-agents-setting-on = On
+prompts-agents-setting-off = Off
+
 ## Notices for a moment at the top of the window, where a page's full
 ## screen notice is. $key: a key, shown as one (Esc), in its place in the
 ## sentence.

@@ -1527,6 +1527,9 @@ interface ShellFields {
   gamingLook?: () => void;
   gamingKey?: string;
   stopGamingListen?: (() => void) | null;
+  /** The AI agents' watch, and their button as last sent (agents.mjs). */
+  stopAgentsListen?: (() => void) | null;
+  agentsKey?: string;
   stopPanelWatch?: (() => void) | null;
   panelWatchTimer?: number;
   /** The links' peeks, by the id of the tab each is over; Esc closing the one in front (peek.mjs). */

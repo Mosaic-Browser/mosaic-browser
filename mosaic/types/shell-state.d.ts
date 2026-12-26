@@ -27,6 +27,8 @@ interface ShownTab {
   audible: boolean;
   capturing: boolean;
   muted: boolean;
+  /** An AI agent's using it (Agents.sys.mjs). */
+  agent: boolean;
   sandbox: SandboxMark | null;
 }
 
@@ -128,6 +130,8 @@ interface WindowViewState extends SlideStep {
   profile: { name: string; initial: string; color: string; picture: string | null } | null;
   /** The media button's: how many tabs have sound, and whether one's playing; null: no button. */
   media: { count: number; playing: boolean } | null;
+  /** The AI agents' button's: whether one's at it, and whether they're paused; null: no button. */
+  agents: { busy: boolean; paused: boolean } | null;
   /** The gaming button's; null: no button. */
   gaming: { active: boolean; why: string; program: string } | null;
   downloads: DownloadsSummary | null;

@@ -107,6 +107,9 @@ export const part = {
         return this.openMediaMenu?.(this.shellView, a);
       case "shell:media-button-menu":
         return this.openMediaButtonMenu?.(this.shellView, a);
+      // The AI agents' button, while one's at it: what they did, under it (../agents.mjs).
+      case "shell:agents-menu":
+        return this.openAgentsMenu?.(this.shellView, a);
       // The gaming button, while gaming mode's on: what it's doing, under it (../gaming.mjs).
       case "shell:gaming-menu":
         return this.openGamingMenu?.(this.shellView, a);

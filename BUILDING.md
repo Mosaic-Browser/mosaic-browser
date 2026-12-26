@@ -684,7 +684,7 @@ one's place; a field the vault's file doesn't have.
 **Every file, by its first line.** It checks the files with `// @ts-check`
 as their first line; any other would only be read, for what the checked
 ones use of it. Every module of ours has it (`modules/`, `actors/`,
-`window/`: 143) and every script of the views (`ui/`: 81, below), and
+`window/`: 157) and every script of the views (`ui/`: 82, below), and
 `npm run types` begins by seeing that they all do: one that hasn't (a new
 one, or one whose line was taken off, moved down, misspelled, or taken
 back with a `// @ts-nocheck` below it) is named, and nothing's checked
@@ -851,6 +851,7 @@ what's taken out of a filter list.
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
 | `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |
 | `core.test.js` | The vault's ChaCha20, against its RFC's own example and OpenSSL's; keyboard shortcuts; when tabs rest; the easing. |
+| `agents.test.js` | What AI agents' requests may be (`core/http.sys.mjs`, `core/mcp.sys.mjs`, both of MCP's ways), what a tool takes (`core/tool-arguments.sys.mjs`), and what each access allows: addresses, files, settings (`core/agent-access.sys.mjs`). |
 | `old-torrents.test.js` | What 1.1.3 kept of torrents (`core/old-torrents.sys.mjs`): its bencoded files, damaged ones too, and which torrents hadn't finished. |
 
 `support.js` loads our modules in Node as the browser does: `ours('modules/core/url.sys.mjs')`
@@ -1091,6 +1092,14 @@ now, are in `scripts/tests/`, a file for each feature):
 - sites: one always opened in a sandbox: a new tab going there replaced by
   the sandboxed one; a tab with a page keeps it, the sandboxed one beside
   it; a private tab's rule, a private tab
+- AI agents (`agents.js`), by a client that speaks to the browser's server as
+  they do: nobody in until it's turned on, nor without a key, nor from a web
+  page; each one's tools by its access; a page read, filled in and sent out
+  of sight; private tabs, our own pages, the profile's files and (if set so)
+  the user's tabs not there for one; a script, a file, history, bookmarks; a
+  PDF read whole, a download told of; a setting that guards the user asked
+  about first; paused; Settings' own page for them; and the program Claude
+  Desktop starts
 - the history page (Ctrl+H): pages visited, by day, searched, and taken out
   of history
 - recently closed: a closed tab listed (not a sandbox's), found by the

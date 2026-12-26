@@ -99,6 +99,12 @@
   visibility: hidden;
 }
 
+/* (A page out of sight that an AI agent uses, shell/panes.mjs, runBehind: it
+   still isn't drawn, but Firefox slows down one that's `hidden`.) */
+:root[mosaic] #tabbrowser-tabpanels > .pb-behind {
+  visibility: visible;
+}
+
 :root[mosaic] #tabbrowser-tabpanels > .pb-shown {
   -moz-subtree-hidden-only-visually: 0;
   visibility: visible;

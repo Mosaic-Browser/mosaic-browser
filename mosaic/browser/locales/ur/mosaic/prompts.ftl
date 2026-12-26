@@ -52,6 +52,10 @@ prompts-drm-title-unknown = یہ سائٹ تحفظ یافتہ مواد چلان�
 prompts-drm-text = اس مواد میں DRM استعمال ہوتا ہے، جسے { -brand-name } اس وقت تک بند رکھتا ہے جب تک آپ اجازت نہ دیں۔ اجازت دینے سے Google کا Widevine (محفوظ ویڈیو کے لیے) اور Cisco کا OpenH264 (کچھ ویڈیو کالز کے لیے) ڈاؤن لوڈ ہوتے ہیں، اور یہ ہر سائٹ کے لیے آن ہو جاتا ہے۔ آپ اسے ترتیبات میں دوبارہ بند کر سکتے ہیں۔
 prompts-drm-allow = تحفظ یافتہ مواد کی اجازت دیں
 prompts-drm-not-now = ابھی نہیں
+prompts-agents-setting-title = { $agent } کو ایک ترتیب بدلنے دیں؟
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = آن
+prompts-agents-setting-off = بند
 
 prompts-fullscreen = { $site } پوری اسکرین پر ہے۔ باہر نکلنے کے لیے { $key } دبائیں
 prompts-fullscreen-page = یہ صفحہ پوری اسکرین پر ہے۔ باہر نکلنے کے لیے { $key } دبائیں

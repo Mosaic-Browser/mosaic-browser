@@ -223,6 +223,31 @@ svg {
   outline-offset: 1px;
   border-radius: 50%;
 }
+/* A tab an AI agent's using: a ring round its icon in the accent, fading in
+   and out (the camera's, if it has both); a split, or a tab with no icon, has
+   its title in it. */
+.tab.agent:not(.has-icon) .title,
+.tab.agent.split .title {
+  color: var(--accent);
+}
+.tab.agent:not(.capturing) .favicon,
+.tab.agent:not(.capturing) .globe {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 50%;
+  animation: agent-ring 1.4s ease-in-out infinite alternate;
+}
+@keyframes agent-ring {
+  to {
+    outline-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab.agent:not(.capturing) .favicon,
+  .tab.agent:not(.capturing) .globe {
+    animation: none;
+  }
+}
 .tab.audible .audio,
 .tab.muted .audio {
   display: grid;

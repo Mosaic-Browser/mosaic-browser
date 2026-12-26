@@ -323,6 +323,13 @@ const shellApi = (() => {
      */
     openMediaButtonMenu: (rect) => ipcRenderer.send('shell:media-button-menu', rect),
     /**
+     * The AI agents' button's menu, under it (`rect`): what they did, and
+     * pausing them (window/agents.mjs).
+     *
+     * @param {Rect} rect
+     */
+    openAgentsMenu: (rect) => ipcRenderer.send('shell:agents-menu', rect),
+    /**
      * The gaming button's menu, under it (`rect`): what gaming mode's doing,
      * and the browser's readings.
      *

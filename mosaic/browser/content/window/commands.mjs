@@ -127,6 +127,8 @@ const RUN = {
   "toggle-downloads-button": (shell) => shell.pinDownloads?.(!shell.downloadsPinned()),
   // Gaming mode (Gaming.sys.mjs) on by hand, or off.
   "toggle-gaming-mode": () => (Mosaic.gaming.state().on ? Mosaic.gaming.turnOff() : Mosaic.gaming.turnOn()),
+  // Every AI agent paused, or let go on (Agents.sys.mjs).
+  "toggle-agents-paused": () => Mosaic.agents.set("paused", !Mosaic.agents.state().paused),
   "install-update": () => {},
   // Splits
   "split-right": (shell) => shell.split("row"),
@@ -309,6 +311,7 @@ const POPUP_ELSEWHERE = new Set([
   "bookmarks",
   "toggle-sidebar",
   "toggle-gaming-mode",
+  "toggle-agents-paused",
 ]);
 // Those of them for a tab in a sandbox: with no browser's window to open it
 // in, done in a new one (never an ordinary tab in its place).

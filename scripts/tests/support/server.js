@@ -116,6 +116,53 @@ const FP_SCRIPT = [
   '})();',
 ].join('\n');
 
+/**
+ * A PDF of a page for each text, as little as makes one.
+ *
+ * @param {string[]} texts
+ * @returns {string}
+ */
+function pdfOf(texts) {
+  const pages = texts.map((_, i) => 4 + i * 2);
+  const things = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    `<</Type/Pages/Kids[${pages.map((n) => `${n} 0 R`).join(' ')}]/Count ${texts.length}>>`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+    ...texts.flatMap((text, i) => {
+      const draws = `BT /F1 24 Tf 40 100 Td (${text}) Tj ET`;
+      return [
+        `<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents ${pages[i] + 1} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`,
+        `<</Length ${draws.length}>>stream\n${draws}\nendstream`,
+      ];
+    }),
+  ];
+  let pdf = '%PDF-1.4\n';
+  const at = things.map((thing, i) => {
+    const from = pdf.length;
+    pdf += `${i + 1} 0 obj${thing}endobj\n`;
+    return `${String(from).padStart(10, '0')} 00000 n \n`;
+  });
+  const size = things.length + 1;
+  return `${pdf}xref\n0 ${size}\n0000000000 65535 f \n${at.join('')}trailer<</Size ${size}/Root 1 0 R>>\nstartxref\n${pdf.length}\n%%EOF`;
+}
+
+// The page an AI agent uses in its checks (agents.js): what it did shows in
+// its #did, and the password's never to be told.
+const AGENTS_PAGE = `<h1>Orders</h1>
+<p>Three orders are waiting.</p>
+<form onsubmit="did.textContent = 'sent ' + who.value + ' ' + size.value + ' ' + agree.checked; return false">
+<label>Your name <input id="who"></label>
+<label>Password <input id="secret" type="password" value="hunter2"></label>
+<label>Size <select id="size"><option>Small</option><option>Large</option></select></label>
+<label><input id="agree" type="checkbox"> I agree</label>
+<button>Send order</button>
+</form>
+<button id="ask" onclick="did.textContent = confirm('Delete it?') ? 'deleted' : 'kept'">Delete</button>
+<a href="/article" target="_blank">The article</a>
+<input id="file" type="file" aria-label="Attachment" onchange="did.textContent = this.files[0].name">
+<p id="did">nothing yet</p>
+<script>let secretCount = 7; console.warn('stock is low');</script>`;
+
 // What a /dialogs page asks as its address's #... changes: what's answered
 // in its title.
 const DIALOGS_SCRIPT = [
@@ -379,6 +426,16 @@ function serveSignIn() {
           PARTS_SCRIPT +
           '</script></body>',
       );
+    }
+    // (A page for an AI agent to use: fields, buttons, a question, a link to a
+    // new tab, and a file's field; and a PDF of thirty pages.)
+    if (request.url.startsWith('/pb-agents.pdf')) {
+      response.setHeader('Content-Type', 'application/pdf');
+      return response.end(pdfOf(Array.from({ length: 30 }, (_, i) => `Words of sheet ${i + 1}`)));
+    }
+    if (request.url.startsWith('/pb-agents')) {
+      response.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return response.end('<!doctype html><meta charset="utf-8"><title>For an agent</title>' + AGENTS_PAGE);
     }
     // (The page dialogs' check: a page asking with alert(), confirm() and
     // prompt(), or asking to be stayed on, as its address's #... says; and

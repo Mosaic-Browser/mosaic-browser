@@ -62,6 +62,10 @@ A browser connects to the sites you open. This page is about everything else: wh
 | **Google (Widevine) and Cisco (OpenH264)** | Only after you allow protected content | A download of the component | Settings > Privacy and security > **Play protected content (DRM)** |
 | **A background picture's address** | Once, when you set your new tab page's picture from a link | A request for the picture, with nothing of yours. The picture is kept after. | Use a file, or none |
 
+### If you let AI agents in
+
+The browser itself connects to no AI service. If you turn on [AI agents](/browsing/ai-agents) (off to begin with), a program you've given a key can ask the browser, on this computer, for what's in your tabs, and more if you let it. **What it's given, that program may send to its AI service**: Claude's to Anthropic, for one. What's kept there is up to that service. Private tabs and saved passwords are never given.
+
 ## What sites are told about you
 
 Beyond what you type into them:

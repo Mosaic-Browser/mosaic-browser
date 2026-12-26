@@ -47,6 +47,7 @@ menus-command-import = অন্য ব্রাউজার থেকে ইম
 menus-command-welcome = স্বাগতম: { -brand-name } কী কী করে
 menus-command-toggle-downloads-button = ডাউনলোড বোতাম সবসময় দেখান (চালু/বন্ধ)
 menus-command-toggle-gaming-mode = গেমিং মোড (চালু/বন্ধ)
+menus-command-toggle-agents-paused = এআই এজেন্ট বিরতিতে রাখা (চালু/বন্ধ)
 menus-command-settings = সেটিংস
 menus-command-focus-prompt = সাইটের প্রশ্নের উত্তর দিন (অনুমতির অনুরোধ)
 menus-command-clear-browsing-data = ব্রাউজিং ডেটা মুছুন…

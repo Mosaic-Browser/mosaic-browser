@@ -302,6 +302,8 @@ export const part = {
     if (this.placing) return this.placing(tab);
     if (this.restoring) return; // (placed once it's all back: restoreGroups)
     const opener = this.tabOf(gtab.openerTab ?? gtab.owner ?? null) ?? (detail?.adoptedTab ? null : null);
+    // (By a page an AI agent's using, maybe.)
+    if (gtab.openerTab && opener) Mosaic.agents.tabOpened(gtab, gtab.openerTab, this.isShown(opener));
     const foreground = false; // (Firefox selects it next if it's to show: onTabSelect)
     if (opener && this.groupForTab(opener.id)) this.placeOpenedTab(tab.id, opener.id, foreground);
     else {
@@ -452,6 +454,9 @@ export const part = {
     // (A sidebar site's, chosen by an extension: Firefox's selected tab goes
     // back to the focused pane's, the page the user's looking at.)
     if (gtab.pbSidebarSite) return void this.selectFocused();
+    // (One that a page opened as an AI agent used it out of sight: it stays
+    // behind what the user's doing.)
+    if (Mosaic.agents.staysBehind(gtab)) return void this.selectFocused();
     const tab = this.tabOf(gtab);
     if (!tab) return;
     const group = this.groupForTab(tab.id);

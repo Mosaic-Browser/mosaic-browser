@@ -84,7 +84,7 @@ Without keys to begin with: Stop loading
 | <kbd>Ctrl</kbd>+<kbd>,</kbd> | Settings |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Delete</kbd> | Clear browsing data… |
 
-Without keys to begin with: Bookmarks bar · Passwords, addresses and payment methods · Addresses · Payment methods · Import from another browser · Welcome: what Mosaic Browser does · Gaming mode
+Without keys to begin with: Bookmarks bar · Passwords, addresses and payment methods · Addresses · Payment methods · Import from another browser · Welcome: what Mosaic Browser does · Gaming mode · Pause AI agents
 
 ## More
 

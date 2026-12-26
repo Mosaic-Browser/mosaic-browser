@@ -209,6 +209,7 @@ export const part = {
     this.stopSidebar?.();
     this.stopMedia?.();
     this.stopGaming?.();
+    this.stopAgents?.();
   },
 
   /**

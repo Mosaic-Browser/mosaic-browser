@@ -936,6 +936,46 @@ body:not(.searching) .card.folded {
   border-color: var(--danger);
 }
 
+/* ---- AI agents (settings/agents.js) ---- */
+
+/* What connects one: a command, or lines for a file, whole and copied with a button. */
+.row.connect {
+  align-items: flex-start;
+}
+.row.connect code {
+  display: block;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  font:
+    12px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+/* (Gone to from its top, not with its heading under the search box.) */
+#agents-connect {
+  scroll-margin-top: 90px;
+}
+#agents-connect .hint {
+  margin: 0 4px 12px;
+}
+#agents-connect-name:focus {
+  outline: none;
+}
+.card.agent > .row:first-child .name {
+  text-align: match-parent; /* (at the row's start, whichever way it runs itself: dir="auto") */
+}
+.card.agent {
+  margin-bottom: 14px;
+}
+#agents-form {
+  margin-bottom: 22px;
+}
+
 /* ---- Site settings ---- */
 
 .back {

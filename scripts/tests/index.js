@@ -31,6 +31,7 @@ const FEATURES = [
   'languages', // and spell check, translation
   'tools', // screenshots, the print dialog, reader view, the task manager, zoom
   'gaming', // gaming mode: making way for a game, its button, panel and settings
+  'agents', // AI agents, over MCP: what they may do, and what the user sees of it
   'history',
   'sessions', // recently closed, saved sessions and splits
   'workspaces',

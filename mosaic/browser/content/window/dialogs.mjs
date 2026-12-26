@@ -224,7 +224,8 @@ export const part = {
    * A page's alert(), confirm() or prompt(): over its tab, saying whose it
    * is. A tab that isn't showing gets no say: its page is answered at once
    * (OK, or no), as is one told not to show more; from the second on, it can
-   * be told so (until another page loads: onNavigated).
+   * be told so (until another page loads: onNavigated). One an AI agent's
+   * using has its say wherever it is: the agent's told, and can answer.
    *
    * @param {MosaicTab} tab
    * @param {string} type 'alert', 'alertCheck', 'confirm', 'confirmCheck' or
@@ -238,7 +239,7 @@ export const part = {
     const prompt = type === "prompt";
     const alert = type.startsWith("alert");
     const no = () => done(alert ? { ok: true, buttonNumClicked: 0 } : { ok: false, buttonNumClicked: 1 });
-    if (tab.dialogsBlocked || this.asleep(tab) || !this.tabShowing(tab)) {
+    if (tab.dialogsBlocked || this.asleep(tab) || (!this.tabShowing(tab) && !Mosaic.agents.using(tab))) {
       no();
       return null;
     }

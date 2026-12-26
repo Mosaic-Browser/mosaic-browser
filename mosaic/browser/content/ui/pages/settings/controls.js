@@ -58,6 +58,7 @@ function render() {
   renderDisplayLanguage();
   renderDns();
   renderGaming();
+  renderAgents();
   // (Each read as a field: a box to tick, a slider and a list have what's read of one; a group has its buttons.)
   for (const control of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('[data-setting]'))) {
     const value = VALUES[control.dataset.setting]?.(state);

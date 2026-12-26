@@ -20,7 +20,9 @@
  *  - a secret sealed so only this Windows account opens it (Windows' data
  *    protection, DPAPI): the key of the fingerprints of the sites with
  *    sign-ins (SignInSites.sys.mjs);
- *  - a file put in the Recycle Bin (a download deleted).
+ *  - a file put in the Recycle Bin (a download deleted);
+ *  - where a file really is, whatever links its path goes through
+ *    (AI agents: agents/visit.sys.mjs).
  * Elsewhere than Windows, or if a call can't be made, each does nothing
  * (and says so: null or false).
  */
@@ -67,6 +69,10 @@ const GA_ROOT = 2;
 const LWA_ALPHA = 0x2;
 const DESKTOP_SWITCHDESKTOP = 0x0100;
 const FO_DELETE = 3;
+const FILE_SHARE_ALL = 0x7; // (read, write, delete)
+const OPEN_EXISTING = 3;
+const FILE_FLAG_BACKUP_SEMANTICS = 0x02000000; // (a folder too)
+const LONGEST_PATH = 32768; // characters
 // SILENT NOCONFIRMATION ALLOWUNDO NOERRORUI, and WANTNUKEWARNING: Windows asks
 // before deleting for good one too big for the Recycle Bin.
 const FOF_RECYCLE = 0x0004 | 0x0010 | 0x0040 | 0x0400 | 0x4000;
@@ -298,6 +304,27 @@ function load() {
         DWORD,
       ),
       OpenProcess: kernel32.declare("OpenProcess", ctypes.winapi_abi, HANDLE, DWORD, BOOL, DWORD),
+      CreateFileW: kernel32.declare(
+        "CreateFileW",
+        ctypes.winapi_abi,
+        HANDLE,
+        ctypes.char16_t.ptr,
+        DWORD,
+        DWORD,
+        ctypes.voidptr_t,
+        DWORD,
+        DWORD,
+        HANDLE,
+      ),
+      GetFinalPathNameByHandleW: kernel32.declare(
+        "GetFinalPathNameByHandleW",
+        ctypes.winapi_abi,
+        DWORD,
+        HANDLE,
+        ctypes.char16_t.ptr,
+        DWORD,
+        DWORD,
+      ),
       CloseHandle: kernel32.declare("CloseHandle", ctypes.winapi_abi, BOOL, HANDLE),
       EmptyWorkingSet: kernel32.declare("K32EmptyWorkingSet", ctypes.winapi_abi, BOOL, HANDLE),
       LocalFree: kernel32.declare("LocalFree", ctypes.winapi_abi, HANDLE, HANDLE),
@@ -713,6 +740,39 @@ export const Native = {
    */
   unprotect(sealed, purpose) {
     return dataProtection("CryptUnprotectData", sealed, purpose);
+  },
+
+  /**
+   * Where a file or folder really is: its path with every link on the way
+   * (a junction, a symbolic link, a drive made of a folder) followed and
+   * every short name whole, as Windows has it. Nothing of it is read.
+   *
+   * @param {string} path whole
+   * @returns {string|null} null: there's none, or it can't be told
+   */
+  realPath(path) {
+    const w = load();
+    if (!w || !path || path.includes("\0")) return null;
+    const { ctypes } = w;
+    try {
+      const file = w.CreateFileW(path, 0, FILE_SHARE_ALL, null, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, null);
+      // (INVALID_HANDLE_VALUE: -1.)
+      if (file.isNull() || ctypes.cast(file, ctypes.intptr_t).value.toString() === "-1") return null;
+      try {
+        const buffer = ctypes.char16_t.array(LONGEST_PATH)();
+        const length = w.GetFinalPathNameByHandleW(file, buffer.addressOfElement(0), LONGEST_PATH, 0);
+        if (!length || length >= LONGEST_PATH) return null;
+        return buffer
+          .readString()
+          .replace(/^\\\\\?\\UNC\\/i, "\\\\")
+          .replace(/^\\\\\?\\/, "");
+      } finally {
+        w.CloseHandle(file);
+      }
+    } catch (error) {
+      console.error("Mosaic Browser: where a file is", error);
+      return null;
+    }
   },
 
   /**

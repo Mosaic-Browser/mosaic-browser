@@ -52,6 +52,10 @@ prompts-drm-title-unknown = এই সাইট সুরক্ষিত কন�
 prompts-drm-text = এটি DRM ব্যবহার করে, যা আপনি অনুমতি না দেওয়া পর্যন্ত { -brand-name } বন্ধ রাখে। অনুমতি দিলে Google-এর Widevine (সুরক্ষিত ভিডিওর জন্য) ও Cisco-র OpenH264 (কিছু ভিডিও কলের জন্য) ডাউনলোড হয়, এবং এটি সব সাইটের জন্য চালু হয়ে যায়। সেটিংসে গিয়ে আবার এটি বন্ধ করতে পারবেন।
 prompts-drm-allow = সুরক্ষিত কনটেন্টের অনুমতি দিন
 prompts-drm-not-now = এখন নয়
+prompts-agents-setting-title = { $agent }-কে একটি সেটিং পরিবর্তন করতে দেবেন?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = চালু
+prompts-agents-setting-off = বন্ধ
 
 prompts-fullscreen = { $site } পূর্ণ পর্দায় আছে। বের হতে { $key } চাপুন
 prompts-fullscreen-page = এই পাতাটি পূর্ণ পর্দায় আছে। বের হতে { $key } চাপুন

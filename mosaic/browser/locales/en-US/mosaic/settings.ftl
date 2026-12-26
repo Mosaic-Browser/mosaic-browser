@@ -22,6 +22,7 @@ settings-nav-sites = Site settings
 settings-nav-languages = Languages
 settings-nav-downloads = Downloads
 settings-nav-gaming = Gaming mode
+settings-nav-agents = AI agents
 settings-nav-newtab = New tab page
 settings-nav-about = About { -brand-name }
 # Each section's name, as the search finds it: its name down the side.
@@ -47,6 +48,8 @@ settings-section-downloads =
     .data-title = { settings-nav-downloads }
 settings-section-gaming =
     .data-title = { settings-nav-gaming }
+settings-section-agents =
+    .data-title = { settings-nav-agents }
 settings-section-newtab =
     .data-title = { settings-nav-newtab }
 settings-section-about =
@@ -1316,6 +1319,62 @@ settings-gaming-left-program =
 settings-gaming-bring-back-label = Turn on for { $program } again
 settings-gaming-pick-title = Choose a program
 settings-gaming-not-a-program = That isn’t a program’s file name.
+
+## Settings > AI agents: Claude and other programs let in through MCP (the
+## Model Context Protocol), to use the browser (modules/Agents.sys.mjs).
+
+settings-agents = AI agents
+settings-agents-on-row =
+    .data-keywords = ai agents mcp model context protocol claude assistant automation control connect
+settings-agents-on-name = Let AI agents use the browser
+settings-agents-on-about = Claude and other programs that speak MCP (Model Context Protocol) can connect, from this computer only, each with a key you give it
+settings-agents-paused-row =
+    .data-keywords = ai agents pause stop
+settings-agents-paused-name = Pause agents
+settings-agents-paused-about = They stay connected, but can’t do anything until you turn this off
+settings-agents-port-row =
+    .data-keywords = ai agents port address url mcp server
+settings-agents-port-name = Port
+# $url: the address (http://127.0.0.1:27615/mcp).
+settings-agents-port-about = Agents connect to { $url }. If you change it, connect them again.
+settings-agents-port-taken = Another program is using this port, so agents can’t connect. Choose another, from 1024 to 65535.
+settings-agents-hint = An agent acts as you on the sites you’re signed in to, and what it reads goes to the AI service it uses. A page can try to mislead it, so allow it no more than it needs. Private tabs, saved passwords and these settings are never open to it.
+# The agents let in, each with a name, a key, and how much it may do.
+settings-agents-list = Your agents
+settings-agents-new-name =
+    .placeholder = Name (Claude, say)
+    .aria-label = The agent’s name
+settings-agents-add = Add agent
+# $when: how long ago (settings-ago-...), or a date.
+settings-agents-used = Last used { $when }
+settings-agents-never-used = Not used yet
+# How much an agent may do: a list of three, each with what it lets it do,
+# beyond the one before.
+settings-agents-access = What it may do
+settings-agents-access-look = Look
+settings-agents-access-look-about = See your tabs and read what’s in them
+settings-agents-access-browse = Use pages
+settings-agents-access-browse-about = Also open and close tabs, click, type and fill in forms
+settings-agents-access-full = Everything
+settings-agents-access-full-about = Also run scripts in pages, upload files, and use your history, bookmarks, downloads and settings
+settings-agents-own-tabs = Only tabs it opens
+settings-agents-own-tabs-about = It can’t see or use your other tabs
+# A button: the agent’s old key stops working, and it’s given another.
+settings-agents-new-key = New key
+# How to connect the agent just added: a heading over what to copy, for each
+# kind of program. $agent: its name.
+settings-agents-connect = Connect { $agent }
+settings-agents-connect-about = Its key is in each of these, and is shown only this once. Copy the one for your program and keep it to yourself: with it, a program on this computer can use your browser.
+settings-agents-claude-code-about = Run this in a terminal
+# “Developer” and “Edit Config”: Claude’s own words, in English.
+settings-agents-claude-desktop-about = In Claude’s settings, under Developer, choose Edit Config. Add this to the file, then restart Claude.
+settings-agents-other = Other programs
+settings-agents-other-about = For any that connect to MCP servers over HTTP. The program’s own help says where this goes.
+# A button beside each, and what it says for a moment once pressed.
+settings-agents-copy = Copy
+settings-agents-copied = Copied
+# Puts what’s to be copied away.
+settings-agents-connect-done = Done
 
 ## New tab page
 

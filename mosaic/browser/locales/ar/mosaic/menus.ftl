@@ -47,6 +47,7 @@ menus-command-import = استورد من متصفح آخر
 menus-command-welcome = الترحيب: ما يقدّمه { -brand-name }
 menus-command-toggle-downloads-button = أظهِر زر التنزيلات دائمًا (تبديل)
 menus-command-toggle-gaming-mode = وضع الألعاب (تبديل)
+menus-command-toggle-agents-paused = إيقاف وكلاء الذكاء الاصطناعي مؤقتًا (تبديل)
 menus-command-settings = الإعدادات
 menus-command-focus-prompt = أجِب عن سؤال موقع (طلب تصريح)
 menus-command-clear-browsing-data = امسح بيانات التصفح…

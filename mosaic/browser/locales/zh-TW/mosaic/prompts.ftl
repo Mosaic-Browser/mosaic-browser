@@ -52,6 +52,10 @@ prompts-drm-title-unknown = 此網站想要播放受保護的內容
 prompts-drm-text = 這需要用到 DRM，{ -brand-name } 會讓它保持關閉，直到您允許為止。允許後會下載 Google 的 Widevine（用於受保護的視訊）與 Cisco 的 OpenH264（用於部分視訊通話），並為所有網站開啟。您之後可以在設定中再次關閉。
 prompts-drm-allow = 允許受保護的內容
 prompts-drm-not-now = 現在不要
+prompts-agents-setting-title = 允許 { $agent } 變更一項設定嗎？
+prompts-agents-setting-text = { $setting }：{ $value }
+prompts-agents-setting-on = 開啟
+prompts-agents-setting-off = 關閉
 
 prompts-fullscreen = { $site } 已進入全螢幕。按 { $key } 即可離開
 prompts-fullscreen-page = 此頁面已進入全螢幕。按 { $key } 即可離開

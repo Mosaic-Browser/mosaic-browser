@@ -29,6 +29,7 @@
  *   Icons: typeof import("chrome://mosaic/content/modules/Icons.sys.mjs").Icons,
  *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
  *   Drm: typeof import("chrome://mosaic/content/modules/Drm.sys.mjs").Drm,
+ *   Agents: typeof import("chrome://mosaic/content/modules/Agents.sys.mjs").Agents,
  *   Gaming: typeof import("chrome://mosaic/content/modules/Gaming.sys.mjs").Gaming,
  *   SafeBrowsing: typeof import("chrome://mosaic/content/modules/SafeBrowsing.sys.mjs").SafeBrowsing,
  *   Accent: typeof import("chrome://mosaic/content/modules/Accent.sys.mjs").Accent,
@@ -57,6 +58,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Icons: "chrome://mosaic/content/modules/Icons.sys.mjs",
   Sidebar: "chrome://mosaic/content/modules/Sidebar.sys.mjs",
   Drm: "chrome://mosaic/content/modules/Drm.sys.mjs",
+  Agents: "chrome://mosaic/content/modules/Agents.sys.mjs",
   Gaming: "chrome://mosaic/content/modules/Gaming.sys.mjs",
   SafeBrowsing: "chrome://mosaic/content/modules/SafeBrowsing.sys.mjs",
   Accent: "chrome://mosaic/content/modules/Accent.sys.mjs",
@@ -187,6 +189,7 @@ const SHORTCUT_GROUPS = [
       "settings",
       "clear-browsing-data",
       "toggle-gaming-mode",
+      "toggle-agents-paused",
       "quit",
     ],
   ],
@@ -688,6 +691,7 @@ export const Settings = {
         why: lazy.Gaming.state().why,
         program: lazy.Gaming.state().program,
       }, // (Gaming.sys.mjs)
+      agents: { ...lazy.Agents.state(), windows: Services.appinfo.OS === "WINNT" }, // (Agents.sys.mjs)
       shortcuts: this.shortcuts(),
       keyNames: keyNames(),
       sites: await lazy.Sites.siteSettings(),
@@ -741,6 +745,8 @@ export const Settings = {
     if (key.startsWith("tracking.")) return lazy.TrackingProtection.instance.set(key.slice("tracking.".length), value);
     // (Gaming mode's: Gaming.sys.mjs, "gaming.cpuLimit" and the like.)
     if (key.startsWith("gaming.")) return lazy.Gaming.set(key.slice("gaming.".length), value);
+    // (AI agents': Agents.sys.mjs, "agents.on" and the like.)
+    if (key.startsWith("agents.")) return lazy.Agents.set(key.slice("agents.".length), value);
     switch (key) {
       case "searchEngine":
         return lazy.Engines.choose(String(value));
@@ -1101,6 +1107,16 @@ export const Settings = {
       }
       case "gaming-remove-game":
         return lazy.Gaming.removeProgram("games", a.program);
+      // An AI agent let in, or given a new key (they answer how it's told of
+      // the browser, the key in it), changed, or let in no more (Agents.sys.mjs).
+      case "agent-add":
+        return lazy.Agents.add(a);
+      case "agent-new-key":
+        return lazy.Agents.newKey(String(a.id));
+      case "agent-update":
+        return lazy.Agents.update(String(a.id), a);
+      case "agent-remove":
+        return lazy.Agents.remove(String(a.id));
       case "reset-button-order":
         store().setSetting("buttonOrder.toolbar", null);
         store().setSetting("buttonOrder.pane", null);

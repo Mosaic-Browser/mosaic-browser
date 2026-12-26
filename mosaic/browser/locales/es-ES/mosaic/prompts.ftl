@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Este sitio quiere reproducir contenido protegido
 prompts-drm-text = Usa DRM, que { -brand-name } mantiene desactivado hasta que usted lo permita. Al permitirlo se descargan Widevine de Google (para vídeo protegido) y OpenH264 de Cisco (para algunas videollamadas), y se activa para todos los sitios. Puede volver a desactivarlo en Ajustes.
 prompts-drm-allow = Permitir contenido protegido
 prompts-drm-not-now = Ahora no
+prompts-agents-setting-title = ¿Permitir que { $agent } cambie un ajuste?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Activado
+prompts-agents-setting-off = Desactivado
 
 prompts-fullscreen = { $site } está en pantalla completa. Pulse { $key } para salir
 prompts-fullscreen-page = Esta página está en pantalla completa. Pulse { $key } para salir

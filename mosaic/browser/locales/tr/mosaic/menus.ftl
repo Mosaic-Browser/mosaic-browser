@@ -47,6 +47,7 @@ menus-command-import = Başka bir tarayıcıdan içe aktar
 menus-command-welcome = Hoş geldin: { -brand-name } neler yapar
 menus-command-toggle-downloads-button = İndirmeler düğmesini her zaman göster (aç/kapat)
 menus-command-toggle-gaming-mode = Oyun modu (aç/kapat)
+menus-command-toggle-agents-paused = Yapay zekâ ajanlarını duraklat (aç/kapat)
 menus-command-settings = Ayarlar
 menus-command-focus-prompt = Bir sitenin sorusunu yanıtla (izin istemi)
 menus-command-clear-browsing-data = Gezinti verilerini temizle…

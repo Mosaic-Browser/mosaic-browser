@@ -84,6 +84,7 @@ shell.onState((next) => {
   renderPanes();
   traceCardRing();
   renderUpdate();
+  renderAgents();
   renderGaming();
   renderMedia();
   renderProfile();
@@ -107,6 +108,28 @@ updateButton.addEventListener('click', () => shell.command('install-update'));
 function renderUpdate() {
   updateButton.hidden = !state.update;
   updateButton.dataset.tip = state.update ? t('shell-update-tip', { version: state.update }) : '';
+  renderStripActions();
+}
+
+// AI agents (window/agents.mjs): while one's using the browser, or did
+// lately, a button left of the gaming button's, what they did in a menu under it.
+const agentsButton = $('agents');
+agentsButton.addEventListener('click', () => {
+  const r = agentsButton.getBoundingClientRect();
+  shell.openAgentsMenu({ x: r.x, y: r.y, width: r.width, height: r.height });
+});
+/** The AI agents' button from the state: moving while one's at it, faint while they're paused. */
+function renderAgents() {
+  const agents = state.agents;
+  agentsButton.hidden = !agents;
+  agentsButton.classList.toggle('busy', Boolean(agents?.busy && !agents.paused));
+  agentsButton.classList.toggle('paused', Boolean(agents?.paused));
+  if (agents) {
+    agentsButton.dataset.tip = t(
+      agents.paused ? 'shell-agents-paused' : agents.busy ? 'shell-agents-working' : 'shell-agents-idle',
+    );
+    agentsButton.setAttribute('aria-label', agentsButton.dataset.tip);
+  }
   renderStripActions();
 }
 
@@ -678,6 +701,7 @@ function renderTabs() {
     el.classList.toggle('hibernating', tab.hibernating);
     el.classList.toggle('audible', tab.audible);
     el.classList.toggle('capturing', Boolean(tab.capturing));
+    el.classList.toggle('agent', Boolean(tab.agent));
     el.classList.toggle('muted', tab.muted);
     showSandbox(el, tab.sandbox);
     el.setAttribute('aria-selected', String(tab.active));

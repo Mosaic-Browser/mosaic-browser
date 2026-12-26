@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Tento server chce přehrát chráněný obsah
 prompts-drm-text = Používá DRM, které má { -brand-name } vypnuté, dokud ho nepovolíte. Povolením se stáhne Widevine od Googlu (pro chráněné video) a OpenH264 od Cisca (pro některé videohovory) a DRM se zapne pro všechny servery. V Nastavení ho můžete zase vypnout.
 prompts-drm-allow = Povolit chráněný obsah
 prompts-drm-not-now = Teď ne
+prompts-agents-setting-title = Povolit agentovi { $agent } změnit nastavení?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Zapnuto
+prompts-agents-setting-off = Vypnuto
 
 prompts-fullscreen = Server { $site } je na celé obrazovce. Pro ukončení stiskněte { $key }
 prompts-fullscreen-page = Tato stránka je na celé obrazovce. Pro ukončení stiskněte { $key }

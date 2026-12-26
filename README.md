@@ -38,6 +38,7 @@ Each of these has a page of its own in the documentation.
 - [Downloads](https://mosaic-browser.github.io/mosaic-browser/browsing/downloads) (risky ones held back), and [extensions](https://mosaic-browser.github.io/mosaic-browser/browsing/extensions) from addons.mozilla.org.
 - [Screenshots and other tools](https://mosaic-browser.github.io/mosaic-browser/browsing/tools), [sharing your screen](https://mosaic-browser.github.io/mosaic-browser/browsing/screen-sharing), [26 languages](https://mosaic-browser.github.io/mosaic-browser/browsing/languages), and [light, dark and your accent colour](https://mosaic-browser.github.io/mosaic-browser/browsing/appearance).
 - [Gaming mode](https://mosaic-browser.github.io/mosaic-browser/browsing/gaming-mode): while a game runs, the browser makes way for it, within limits you set on its processor, memory, graphics card and network use.
+- [AI agents](https://mosaic-browser.github.io/mosaic-browser/browsing/ai-agents): let Claude, or another program that speaks MCP, read and use your tabs, as far as you allow each one. Off until you turn it on.
 
 Every setting is in [Settings](https://mosaic-browser.github.io/mosaic-browser/reference/settings), every key in [Keyboard shortcuts](https://mosaic-browser.github.io/mosaic-browser/reference/keyboard-shortcuts), and what the browser keeps on your computer in [Your data on this computer](https://mosaic-browser.github.io/mosaic-browser/reference/your-data).
 

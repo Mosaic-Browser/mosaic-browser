@@ -145,6 +145,7 @@ These are the commands as the palette names them.
 | Clear browsing data… | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Delete</kbd> |
 | Task manager: memory and processor use of each tab | |
 | Gaming mode (toggle) | |
+| Pause AI agents (toggle) | |
 | Exit | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> |
 
 ### More
