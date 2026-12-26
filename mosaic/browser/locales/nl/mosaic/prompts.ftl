@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Deze website wil beveiligde inhoud afspelen
 prompts-drm-text = Hiervoor is DRM nodig, dat { -brand-name } uitgeschakeld laat totdat u het toestaat. Als u het toestaat, worden Widevine van Google (voor beveiligde video) en OpenH264 van Cisco (voor sommige videogesprekken) gedownload, en wordt DRM voor elke website ingeschakeld. U kunt het in Instellingen weer uitschakelen.
 prompts-drm-allow = Beveiligde inhoud toestaan
 prompts-drm-not-now = Niet nu
+prompts-agents-setting-title = { $agent } een instelling laten wijzigen?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Aan
+prompts-agents-setting-off = Uit
 
 prompts-fullscreen = { $site } wordt nu op volledig scherm weergegeven. Druk op { $key } om dit te verlaten
 prompts-fullscreen-page = Deze pagina wordt nu op volledig scherm weergegeven. Druk op { $key } om dit te verlaten

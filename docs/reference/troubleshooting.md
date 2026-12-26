@@ -126,6 +126,10 @@ Magnet links are for downloading torrents, which Mosaic Browser doesn't do. They
 - **Prevent IP address leaks through WebRTC** can make some calls connect less easily: Settings > Ad blocking > Tracking protection > Other.
 - Check what the site may use: its site menu > Camera, Microphone.
 
+## An AI agent can't connect
+
+The browser has to be open, with Settings > AI agents > **Let AI agents use the browser** on, and the agent needs the key it was added with. See [If it doesn't connect](/browsing/ai-agents#if-it-doesn-t-connect).
+
 ## Passwords
 
 | Problem | What to do |

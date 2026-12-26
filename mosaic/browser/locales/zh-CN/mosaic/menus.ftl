@@ -47,6 +47,7 @@ menus-command-import = 从其他浏览器导入
 menus-command-welcome = 欢迎：了解 { -brand-name } 的功能
 menus-command-toggle-downloads-button = 始终显示下载按钮（切换）
 menus-command-toggle-gaming-mode = 游戏模式（切换）
+menus-command-toggle-agents-paused = 暂停 AI 智能体（切换）
 menus-command-settings = 设置
 menus-command-focus-prompt = 回应网站的请求（权限提示）
 menus-command-clear-browsing-data = 清除浏览数据…

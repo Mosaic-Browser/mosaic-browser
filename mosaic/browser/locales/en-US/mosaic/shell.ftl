@@ -76,6 +76,21 @@ shell-media-elsewhere = in another window
 # the sidebar instead, or nowhere (Settings > Toolbar puts them back).
 shell-media-to-sidebar = Move to sidebar
 shell-media-remove = Remove from toolbar
+# AI agents (Settings > AI agents): while one’s using the browser, or did
+# lately, a button in the tab strip, left of gaming mode’s, says how things
+# are; its menu has what they did last, which agent and on which site beside it.
+shell-agents-working = AI agents are using the browser
+shell-agents-idle = AI agents aren’t doing anything now
+shell-agents-paused = AI agents are paused
+shell-agents-did-read = Read a page
+shell-agents-did-act = Used a page
+shell-agents-did-open = Opened a page
+shell-agents-did-tabs = Managed tabs
+shell-agents-did-script = Ran a script in a page
+shell-agents-did-browser = Used the browser’s data or settings
+shell-agents-pause = Pause agents
+shell-agents-resume = Let agents go on
+shell-agents-settings = AI agent settings
 # Gaming mode (Settings > Gaming mode): while it's on, the browser makes way
 # for a game. Its button in the tab strip, left of the media controls',
 # shows what it's doing and how much the browser uses (with

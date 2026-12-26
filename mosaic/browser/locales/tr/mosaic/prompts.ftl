@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Bu site korumalı içerik oynatmak istiyor
 prompts-drm-text = Bu içerik DRM kullanıyor; { -brand-name } sen izin verene kadar DRM’i kapalı tutar. İzin verirsen Google’ın Widevine’ı (korumalı videolar için) ve Cisco’nun OpenH264’ü (bazı görüntülü aramalar için) indirilir ve DRM tüm siteler için açılır. İstediğin zaman Ayarlar’dan yeniden kapatabilirsin.
 prompts-drm-allow = Korumalı içeriğe izin ver
 prompts-drm-not-now = Şimdi değil
+prompts-agents-setting-title = { $agent } bir ayarı değiştirsin mi?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Açık
+prompts-agents-setting-off = Kapalı
 
 prompts-fullscreen = { $site } tam ekranda. Çıkmak için { $key } tuşuna bas
 prompts-fullscreen-page = Bu sayfa tam ekranda. Çıkmak için { $key } tuşuna bas

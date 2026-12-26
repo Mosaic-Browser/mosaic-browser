@@ -47,6 +47,7 @@ menus-command-import = Nhập từ trình duyệt khác
 menus-command-welcome = Chào mừng: những gì { -brand-name } làm được
 menus-command-toggle-downloads-button = Luôn hiện nút tải xuống (bật/tắt)
 menus-command-toggle-gaming-mode = Chế độ chơi game (bật/tắt)
+menus-command-toggle-agents-paused = Tạm dừng tác nhân AI (bật/tắt)
 menus-command-settings = Cài đặt
 menus-command-focus-prompt = Trả lời câu hỏi của trang web (yêu cầu cấp quyền)
 menus-command-clear-browsing-data = Xóa dữ liệu duyệt web…

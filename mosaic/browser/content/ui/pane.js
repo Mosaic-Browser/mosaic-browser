@@ -300,6 +300,7 @@ function renderTabs() {
     el.classList.toggle('hibernating', tab.hibernating);
     el.classList.toggle('audible', tab.audible);
     el.classList.toggle('capturing', Boolean(tab.capturing));
+    el.classList.toggle('agent', Boolean(tab.agent));
     el.classList.toggle('muted', tab.muted);
     el.classList.toggle('sandboxed', Boolean(tab.sandbox));
     if (tab.sandbox)

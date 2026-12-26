@@ -6,6 +6,22 @@
  * noticed on the other.
  */
 
+/** An AI agent let in, as the settings page shows it (Agents.sys.mjs: state). */
+interface ShownAgent {
+  id: string;
+  name: string;
+  /** How much it may do (core/agent-access.sys.mjs). */
+  access: "look" | "browse" | "full";
+  /** It has only the tabs it opens itself. */
+  ownTabs: boolean;
+  /** When it was let in, and last did something (ms since 1970); 0: never yet. */
+  addedAt: number;
+  usedAt: number;
+}
+
+/** How an agent's connected: what each kind of program is given, its key in it (Agents.sys.mjs: add, newKey). */
+type AgentConnection = import("chrome://mosaic/content/modules/Agents.sys.mjs").Connection;
+
 /** The sidebar's settings (Sidebar.sys.mjs: settings). */
 interface SidebarSettings {
   enabled: boolean;
@@ -155,6 +171,17 @@ interface SettingsState {
     securityLevel: string | null;
   };
   sidebar: SidebarSettings;
+  /** The AI agents let in, and what they connect to (Agents.sys.mjs: state); `windows`: this is Windows. */
+  agents: {
+    on: boolean;
+    /** Why none can connect: "port", another program's using it; "": nothing's wrong. */
+    problem: string;
+    port: number;
+    url: string;
+    paused: boolean;
+    list: ShownAgent[];
+    windows: boolean;
+  };
   /** Gaming mode's settings, and how it is now (Gaming.sys.mjs). */
   gaming: import("chrome://mosaic/content/modules/Gaming.sys.mjs").GamingSettings & {
     windows: boolean;

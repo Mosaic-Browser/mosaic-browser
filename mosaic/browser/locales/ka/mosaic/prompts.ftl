@@ -52,6 +52,10 @@ prompts-drm-title-unknown = ეს საიტი ითხოვს დაც�
 prompts-drm-text = ის იყენებს DRM-ს, რომელსაც { -brand-name } გამორთულს ტოვებს, სანამ თავად არ დაუშვებთ. დაშვებისას ჩამოიტვირთება Google-ის Widevine (დაცული ვიდეოსთვის) და Cisco-ს OpenH264 (ზოგიერთი ვიდეოზარისთვის), და DRM ყველა საიტისთვის ჩაირთვება. მისი ხელახლა გამორთვა პარამეტრებში შეგიძლიათ.
 prompts-drm-allow = დაცული შიგთავსის დაშვება
 prompts-drm-not-now = ახლა არა
+prompts-agents-setting-title = მისცემთ აგენტს „{ $agent }“ პარამეტრის შეცვლის ნებას?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = ჩართული
+prompts-agents-setting-off = გამორთული
 
 prompts-fullscreen = { $site } სრულ ეკრანზეა. გასასვლელად დააჭირეთ { $key } კლავიშს
 prompts-fullscreen-page = ეს გვერდი სრულ ეკრანზეა. გასასვლელად დააჭირეთ { $key } კლავიშს

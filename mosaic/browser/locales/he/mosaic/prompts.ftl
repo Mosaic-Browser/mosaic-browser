@@ -52,6 +52,10 @@ prompts-drm-title-unknown = אתר זה מבקש לנגן תוכן מוגן
 prompts-drm-text = התוכן משתמש ב־DRM, שכבוי ב־{ -brand-name } עד שמאשרים אותו. האישור מוריד את Widevine של Google (לווידאו מוגן) ואת OpenH264 של Cisco (לחלק משיחות הווידאו), ומפעיל את התכונה בכל האתרים. ניתן לכבות אותה שוב בהגדרות.
 prompts-drm-allow = לאפשר תוכן מוגן
 prompts-drm-not-now = לא כעת
+prompts-agents-setting-title = לאפשר לסוכן { $agent } לשנות הגדרה?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = פעיל
+prompts-agents-setting-off = כבוי
 
 prompts-fullscreen = האתר { $site } במסך מלא. יש ללחוץ על { $key } כדי לצאת
 prompts-fullscreen-page = דף זה במסך מלא. יש ללחוץ על { $key } כדי לצאת

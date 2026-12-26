@@ -47,6 +47,7 @@ menus-command-import = นำเข้าจากเบราว์เซอร
 menus-command-welcome = ยินดีต้อนรับ: สิ่งที่ { -brand-name } ทำได้
 menus-command-toggle-downloads-button = แสดงปุ่มการดาวน์โหลดเสมอ (เปิด/ปิด)
 menus-command-toggle-gaming-mode = โหมดเกม (เปิด/ปิด)
+menus-command-toggle-agents-paused = หยุดเอเจนต์ AI ชั่วคราว (เปิด/ปิด)
 menus-command-settings = การตั้งค่า
 menus-command-focus-prompt = ตอบคำถามของไซต์ (คำขอสิทธิ์)
 menus-command-clear-browsing-data = ล้างข้อมูลการท่องเว็บ…

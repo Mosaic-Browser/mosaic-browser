@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Этот сайт хочет воспроизвес�
 prompts-drm-text = Для этого используется DRM, который { -brand-name } не включает без вашего разрешения. Если разрешить, будут загружены Widevine от Google (для защищённого видео) и OpenH264 от Cisco (для некоторых видеозвонков), и DRM включится для всех сайтов. Его можно снова выключить в настройках.
 prompts-drm-allow = Разрешить защищённое содержимое
 prompts-drm-not-now = Не сейчас
+prompts-agents-setting-title = Разрешить агенту «{ $agent }» изменить настройку?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Вкл.
+prompts-agents-setting-off = Выкл.
 
 prompts-fullscreen = { $site } в полноэкранном режиме. Нажмите { $key }, чтобы выйти
 prompts-fullscreen-page = Эта страница в полноэкранном режиме. Нажмите { $key }, чтобы выйти

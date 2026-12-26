@@ -358,6 +358,39 @@ A browser built for heavy multitasking, and for security, on Firefox:
   doing and the browser's readings in its menu; the sidebar has a Gaming mode
   panel if that's turned on (Settings > Sidebar). Never on by itself in a
   headless browser (the checks').
+- **AI agents** (`Agents.sys.mjs`, `agents/`, `window/agents.mjs`; Settings >
+  AI agents, `agents`): Claude, or any program that speaks MCP (Model Context
+  Protocol), let use the browser. Off until it's turned on: until then nothing
+  listens. Then a server of our own on 127.0.0.1 (`agents/server.sys.mjs`:
+  Firefox's server socket, on the loopback alone; HTTP read by
+  `core/http.sys.mjs`) answers `/mcp`, and only a request that names this
+  computer as its host, comes from no web page (any `Origin` is refused) and
+  has an agent's key. A key is shown once, as the agent's added; its SHA-256
+  is what's kept. What's said is `core/mcp.sys.mjs`: MCP as it is since
+  2026-07-28 (each request on its own) and as it was before (`initialize`
+  first), for the clients of both. A program that only starts programs (Claude
+  Desktop) is given one: `agents/mosaic-mcp.ps1`, written to the profile's
+  `agents/`, passes its lines on. Each agent has its access
+  (`core/agent-access.sys.mjs`): `look`, `browse` or `full`, each what the one
+  before has and more, and `ownTabs` (it's told of no tab but those it
+  opened). A tool is an entry of `agents/*-tools.sys.mjs`: its name, what it
+  says of itself, the access it needs, what it takes (checked by
+  `core/tool-arguments.sys.mjs`) and what it does. A request is a `Visit`
+  (`agents/visit.sys.mjs`), which is where every tab and frame is come by, and
+  so where what no agent may have is kept from it: private tabs, our own pages
+  and Firefox's, the profile's files (by where a path really leads:
+  `Native.realPath`), network paths; a frame of a page is looked at for itself,
+  and a picture isn't taken of a page that has one of those in it. A page is read and used in
+  its own process (`MosaicAgentChild`): as an outline with a number for each
+  thing in it, clicks and keys sent as the user's are, its tab in front or not.
+  Settings that guard the user are asked about first
+  (`settingAccess`), in the words Settings has for what they'd be (`choicesOf`:
+  a value that's none of them is refused, not taken for another), and those
+  that let agents in can't be reached. What's
+  being used shows: a ring round the tab's icon, a button in the strip with what
+  was done lately, and a pause (`toggle-agents-paused`, with no keys till it's
+  given some) that stops what's under way and refuses the rest, as taking an
+  agent out or changing what it may do stops its own (`halt`).
 - **Picture-in-picture** from a video's right-click menu, and from a tab's
   for a tab with a video (one Firefox counts, as its address bar's button
   would): the video in a window of its own, on top; the same items take it
@@ -757,6 +790,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `links.mjs` | Links from other apps: where they open (a normal tab, a sandbox, a private tab, or asked each time), for the window's takeExternalLinks and Profiles.handleFirstLinks. |
 | `media.mjs` | The media controls: the media button just before the profile's and its list, or the sidebar's Media panel, or neither (Settings > Toolbar); what's done from them (Media.sys.mjs). |
 | `gaming.mjs` | Gaming mode in a window: its button in the tab strip, left of the media button, and its menu; its panel in the sidebar; its commands; and telling Gaming.sys.mjs when the window comes to the front and which of its pages are heard. |
+| `agents.mjs` | AI agents in a window: which tabs they're using, for the ring round each; the strip's button, there while they're at work and a while after, and its menu (what they did lately, the pause); telling Agents.sys.mjs of the tabs opened, and those that stay behind. |
 
 ### `browser/content/modules/`: what's the same for every window
 
@@ -810,8 +844,13 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Notes.sys.mjs` | The sidebar's notes (one general, one for each site with one), in `mosaic-notes.json`. |
 | `Media.sys.mjs` | Every tab with sound, in every window, for the media controls: Firefox's controller for each, what it plays (its media session), its artwork (fetched with nothing of the user's, kept only in memory); play, pause, previous, next, volume, mute and going to it. |
 | `Gaming.sys.mjs`, `gaming.worker.js` | Gaming mode: when it's on (a full-screen program in front, a listed game, or by hand) and what the browser yields while it isn't in front (processor, memory, graphics card, network), by its settings; and, in the worker, everything asked of Windows for it (the program in front, each process's use, its priority, efficiency mode, processor cap and memory limit set and put back). |
+| `Agents.sys.mjs` | AI agents: whether they're let in, the port, the list of them and their keys (made, shown once, kept as a SHA-256); the server started and stopped; each request's agent, its limits (so many at once, so many a minute), the pause; what's needed to connect one (`Connection`); what's being used, for the windows. |
+| `agents/server.sys.mjs` | The server: this computer's loopback alone; connections, requests read and answered, those refused before anything's looked at. |
+| `agents/tools.sys.mjs`, `agents/page-tools.sys.mjs`, `agents/tab-tools.sys.mjs`, `agents/browser-tools.sys.mjs` | The tools agents have, all together and by what they're for: a page; tabs, splits, groups and workspaces; history, bookmarks, downloads, settings and commands. |
+| `agents/visit.sys.mjs`, `agents/uses.sys.mjs` | One request's way to tabs and pages (what an agent mayn't have is kept from it here), and to what changed after; and which agent uses which tabs, and what was done lately. |
+| `agents/mosaic-mcp.ps1` | The program for agents that only start programs: lines in, requests to the server, answers out. |
 | `Decoder.sys.mjs` | Pictures from outside (a site's icon, a search engine's logo, a background picture) decoded only in a sandboxed content process of their own, never in the browser's. |
-| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), a promise with a time limit (`promises`), and what 1.1.3 kept of torrents, read (`old-torrents`). |
+| `core/*.sys.mjs` | What doesn't depend on the browser engine: the split layout, commands, menus' contents, addresses, snap layouts, rest times, a CSS curve's easing (`easing`), a promise with a time limit (`promises`), what 1.1.3 kept of torrents, read (`old-torrents`); and for AI agents, HTTP (`http`), MCP (`mcp`), what a tool's given checked (`tool-arguments`) and what each access allows (`agent-access`). |
 | `vendor/ghostery.sys.mjs` | Ghostery's ad-blocking engine, bundled by the repository's `npm run vendor` (which changes one line of it: a scriptlet's argument, put in as text). Not edited by hand. |
 | `vendor/ghostery-selectors.sys.mjs` | Ghostery's matcher for procedural filters, for pages (a function of the page's window), bundled with it. Not edited by hand. |
 | `vendor/argon2.umd.min.js` | hash-wasm's Argon2 (MIT; its licence beside it), fetched by the repository's `npm run vendor -- argon2`. Not edited by hand. |
@@ -824,6 +863,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `MosaicPageChild/Parent.sys.mjs` | In every page and frame: its tab's volume, freezing it while its tab hibernates, fingerprinting varied per site, when the user last clicked in it (for downloads); a sign-in field gone to while the passwords' vault is locked (asks to unlock it, then lists the site's sign-ins under it, or fills it in with filling on their own on); a two-factor code field gone to (said to be one, autocomplete="one-time-code", or named so; not a card's security code): the site's codes offered under it, and one chosen filled in; a magnet link clicked with no app here that opens them, which Firefox says nothing of (said over the page); a frame going full screen in its pane (video sandboxing) kept to the pane's size, where Firefox would size it to the screen; service workers gone from a private tab's pages. |
 | `MosaicShieldsChild/Parent.sys.mjs` | The shields' part in the page: scriptlets that defuse its ads, styles hiding them, and what procedural filters pick out; the picker that blocks an element (drawn as anonymous content, the page kept from the pointer and keys meanwhile). |
 | `MosaicPanelChild/Parent.sys.mjs` | A custom panel's one way to ask the browser about the page the user's on (answered only for a panel let read pages). |
+| `MosaicAgentChild/Parent.sys.mjs` | A page for an AI agent: its outline, text, console and what it loaded read; clicks, keys, choices, files and scripts done in it. Only what `agents/visit.sys.mjs` asks for. |
 | `MosaicDecoderChild/Parent.sys.mjs` | In the picture decoder's own process (`Decoder.sys.mjs`): a picture from outside decoded and handed back as pixels. |
 
 ## A window
@@ -1044,6 +1084,8 @@ All in the profile:
 | What | Where |
 |---|---|
 | Our settings, and our state (the new tab page's shortcuts and saved splits, saved sessions, the order of the toolbar's buttons...) | `mosaic.json`, written soon after each change (`Store.sys.mjs`) |
+| The AI agents let in: each one's name, access, and its key's SHA-256 (never the key) | `mosaic.json` (`agents`) |
+| The program that takes Claude Desktop to the browser, as this version has it | `agents/` in the profile |
 | History | Firefox's Places |
 | Site permissions, zoom per site | Firefox's permission manager and content preferences |
 | Shields put down for a site; filter lists added, the user's own filters, updating on its own | `mosaic.json` |
@@ -1390,8 +1432,8 @@ panes), Keyboard shortcuts, Sidebar, Custom panels, Privacy and security
 (clearing browsing data, ads and trackers, security, secure DNS), Ad
 blocking (the security level, the filter list catalogue, tracking
 protection, the user's own filters), Site settings (on a site's page, the user's own filters that name it, each to remove: ui/pages/settings/sites.js filtersFor), Languages (display
-language, spell check and its languages), Downloads, Gaming mode, New tab
-page, About
+language, spell check and its languages), Downloads, Gaming mode, AI agents,
+New tab page, About
 Mosaic Browser.
 
 Where Firefox has a setting of its own, it's kept there, as a preference: the

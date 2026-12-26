@@ -86,6 +86,7 @@ const COMMANDS = [
   { id: "welcome", titleId: "menus-command-welcome", keys: [] },
   { id: "toggle-downloads-button", titleId: "menus-command-toggle-downloads-button", keys: [] },
   { id: "toggle-gaming-mode", titleId: "menus-command-toggle-gaming-mode", keys: [] },
+  { id: "toggle-agents-paused", titleId: "menus-command-toggle-agents-paused", keys: [] },
   { id: "settings", titleId: "menus-command-settings", keys: ["Ctrl+,"] },
   { id: "focus-prompt", titleId: "menus-command-focus-prompt", keys: ["Alt+Shift+A"] },
   { id: "clear-browsing-data", titleId: "menus-command-clear-browsing-data", keys: ["Ctrl+Shift+Delete"] },

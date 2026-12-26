@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Цей сайт хоче відтворити зах
 prompts-drm-text = Він використовує DRM, який браузер { -brand-name } тримає вимкненим, доки ви його не дозволите. Якщо дозволити, буде завантажено Widevine від Google (для захищеного відео) та OpenH264 від Cisco (для деяких відеодзвінків), і DRM увімкнеться для всіх сайтів. Ви можете знову вимкнути його в налаштуваннях.
 prompts-drm-allow = Дозволити захищений вміст
 prompts-drm-not-now = Не зараз
+prompts-agents-setting-title = Дозволити агенту «{ $agent }» змінити налаштування?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Увімкнено
+prompts-agents-setting-off = Вимкнено
 
 prompts-fullscreen = { $site } у повноекранному режимі. Натисніть { $key }, щоб вийти
 prompts-fullscreen-page = Ця сторінка в повноекранному режимі. Натисніть { $key }, щоб вийти

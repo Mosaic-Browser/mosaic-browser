@@ -71,6 +71,9 @@ const VALUES = {
   'sidebar.panel.tabs': (s) => s.sidebar.panels.tabs,
   'sidebar.panel.notes': (s) => s.sidebar.panels.notes,
   'sidebar.panel.gaming': (s) => s.sidebar.panels.gaming,
+  // AI agents (Agents.sys.mjs).
+  'agents.on': (s) => s.agents.on,
+  'agents.paused': (s) => s.agents.paused,
   // Gaming mode (Gaming.sys.mjs): each limit 0 for none.
   'gaming.auto': (s) => s.gaming.auto,
   'gaming.yieldCpu': (s) => s.gaming.yieldCpu,

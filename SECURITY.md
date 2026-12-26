@@ -23,7 +23,7 @@ as an advisory, with your name if you'd like it there.
 ## What's covered
 
 - Mosaic Browser itself: the vault and sync of its passwords, Shields, private
-  tabs, the installer, and how updates are checked
+  tabs, what AI agents are let do, the installer, and how updates are checked
 - The Safe Browsing proxy (`proxy/safebrowsing/`)
 - This repository's workflows and scripts
 

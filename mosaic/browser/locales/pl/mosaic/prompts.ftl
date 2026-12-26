@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Ta witryna chce odtworzyć treści chronione
 prompts-drm-text = Korzysta z DRM, który przeglądarka { -brand-name } pozostawia wyłączony, dopóki na to nie zezwolisz. Zezwolenie pobiera Widevine od Google (do chronionego wideo) i OpenH264 od Cisco (do niektórych rozmów wideo) oraz włącza DRM dla wszystkich witryn. Możesz go ponownie wyłączyć w Ustawieniach.
 prompts-drm-allow = Zezwól na treści chronione
 prompts-drm-not-now = Nie teraz
+prompts-agents-setting-title = Pozwolić agentowi { $agent } zmienić ustawienie?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Włączone
+prompts-agents-setting-off = Wyłączone
 
 prompts-fullscreen = Witryna { $site } jest w trybie pełnoekranowym. Naciśnij { $key }, aby wyjść
 prompts-fullscreen-page = Ta strona jest w trybie pełnoekranowym. Naciśnij { $key }, aby wyjść

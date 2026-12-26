@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Situs ini ingin memutar konten yang dilindungi
 prompts-drm-text = Situs ini menggunakan DRM, yang dinonaktifkan oleh { -brand-name } hingga Anda mengizinkannya. Jika diizinkan, Widevine dari Google (untuk video yang dilindungi) dan OpenH264 dari Cisco (untuk beberapa panggilan video) akan diunduh, dan DRM diaktifkan untuk semua situs. Anda bisa menonaktifkannya lagi di Pengaturan.
 prompts-drm-allow = Izinkan konten yang dilindungi
 prompts-drm-not-now = Jangan sekarang
+prompts-agents-setting-title = Izinkan { $agent } mengubah pengaturan?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Aktif
+prompts-agents-setting-off = Nonaktif
 
 prompts-fullscreen = { $site } dalam mode layar penuh. Tekan { $key } untuk keluar
 prompts-fullscreen-page = Laman ini dalam mode layar penuh. Tekan { $key } untuk keluar

@@ -47,6 +47,7 @@ menus-command-import = სხვა ბრაუზერიდან გად�
 menus-command-welcome = მოგესალმებით: რას აკეთებს { -brand-name }
 menus-command-toggle-downloads-button = ჩამოტვირთვების ღილაკის მუდმივად ჩვენება (ჩართვა/გამორთვა)
 menus-command-toggle-gaming-mode = სათამაშო რეჟიმი (ჩართვა/გამორთვა)
+menus-command-toggle-agents-paused = AI აგენტების შეჩერება (ჩართვა/გამორთვა)
 menus-command-settings = პარამეტრები
 menus-command-focus-prompt = საიტის შეკითხვაზე პასუხი (ნებართვის მოთხოვნა)
 menus-command-clear-browsing-data = დათვალიერების მონაცემების გასუფთავება…

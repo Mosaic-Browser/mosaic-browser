@@ -52,6 +52,10 @@ prompts-drm-title-unknown = このサイトが保護されたコンテンツの�
 prompts-drm-text = このサイトは DRM を使用しています。{ -brand-name } では、許可するまで DRM はオフになっています。許可すると Google の Widevine (保護された動画用) と Cisco の OpenH264 (一部のビデオ通話用) がダウンロードされ、すべてのサイトで有効になります。設定でいつでもオフに戻せます。
 prompts-drm-allow = 保護されたコンテンツを許可
 prompts-drm-not-now = 後で
+prompts-agents-setting-title = { $agent } に設定の変更を許可しますか？
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = オン
+prompts-agents-setting-off = オフ
 
 prompts-fullscreen = { $site } が全画面表示になりました。{ $key } キーで終了します
 prompts-fullscreen-page = このページが全画面表示になりました。{ $key } キーで終了します

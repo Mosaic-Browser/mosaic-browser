@@ -31,6 +31,7 @@
  *   Bookmarks: typeof import("chrome://mosaic/content/modules/Bookmarks.sys.mjs").Bookmarks,
  *   Notes: typeof import("chrome://mosaic/content/modules/Notes.sys.mjs").Notes,
  *   Media: typeof import("chrome://mosaic/content/modules/Media.sys.mjs").Media,
+ *   Agents: typeof import("chrome://mosaic/content/modules/Agents.sys.mjs").Agents,
  *   Gaming: typeof import("chrome://mosaic/content/modules/Gaming.sys.mjs").Gaming,
  *   Sidebar: typeof import("chrome://mosaic/content/modules/Sidebar.sys.mjs").Sidebar,
  *   Panels: typeof import("chrome://mosaic/content/modules/Panels.sys.mjs").Panels,
@@ -66,6 +67,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Bookmarks: "chrome://mosaic/content/modules/Bookmarks.sys.mjs",
   Notes: "chrome://mosaic/content/modules/Notes.sys.mjs",
   Media: "chrome://mosaic/content/modules/Media.sys.mjs",
+  Agents: "chrome://mosaic/content/modules/Agents.sys.mjs",
   Gaming: "chrome://mosaic/content/modules/Gaming.sys.mjs",
   Sidebar: "chrome://mosaic/content/modules/Sidebar.sys.mjs",
   Panels: "chrome://mosaic/content/modules/Panels.sys.mjs",
@@ -285,6 +287,14 @@ export const Mosaic = {
     return lazy.Media;
   },
   /**
+   * AI agents the user lets use the browser (Agents.sys.mjs).
+   *
+   * @type {typeof import("./Agents.sys.mjs").Agents}
+   */
+  get agents() {
+    return lazy.Agents;
+  },
+  /**
    * Gaming mode: the browser making way for a game (Gaming.sys.mjs).
    *
    * @type {typeof import("./Gaming.sys.mjs").Gaming}
@@ -398,6 +408,7 @@ export const Mosaic = {
     step("sidebar", () => lazy.Sidebar.init()); // (after: its sites' tabs are left out of the session as sandboxes' are)
     lazy.Panels.start().catch((error) => console.error("Mosaic Browser: custom panels", error)); // (the user's own, in the sidebar)
     step("downloads", () => lazy.DownloadsList.instance); // (watching Firefox's downloads from the start)
+    step("agents", () => lazy.Agents.init()); // (AI agents let in, if that's on)
     step("gaming mode", () => lazy.setTimeout(() => lazy.Gaming.init(), 5000)); // (a game in front looked for, once the browser's up)
     try {
       lazy.SiteFixes.apply();
@@ -531,6 +542,8 @@ export const Mosaic = {
    * What runs in pages' own processes (actors/), made known to Firefox:
    * MosaicPage and MosaicShields, in every page and its frames, and
    * MosaicPanel, in a custom panel's page. If one can't be, said so.
+   * (MosaicAgent is made known only while AI agents are let in:
+   * Agents.sys.mjs.)
    */
   registerActors() {
     try {

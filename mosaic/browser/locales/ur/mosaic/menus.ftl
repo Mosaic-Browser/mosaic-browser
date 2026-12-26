@@ -47,6 +47,7 @@ menus-command-import = کسی دوسرے براؤزر سے درآمد کریں
 menus-command-welcome = خوش آمدید: { -brand-name } کیا کرتا ہے
 menus-command-toggle-downloads-button = ڈاؤن لوڈز بٹن ہمیشہ دکھائیں (آن/آف)
 menus-command-toggle-gaming-mode = گیمنگ موڈ (آن/آف)
+menus-command-toggle-agents-paused = اے آئی ایجنٹس کو روکنا (آن/آف)
 menus-command-settings = ترتیبات
 menus-command-focus-prompt = سائٹ کے سوال کا جواب دیں (اجازت کی درخواست)
 menus-command-clear-browsing-data = براؤزنگ ڈیٹا صاف کریں…

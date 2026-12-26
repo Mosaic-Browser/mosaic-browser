@@ -47,6 +47,7 @@ menus-command-import = Importa da un altro browser
 menus-command-welcome = Benvenuto: cosa fa { -brand-name }
 menus-command-toggle-downloads-button = Mostra sempre il pulsante dei download (attiva/disattiva)
 menus-command-toggle-gaming-mode = Modalità gioco (attiva/disattiva)
+menus-command-toggle-agents-paused = Agenti IA in pausa (attiva/disattiva)
 menus-command-settings = Impostazioni
 menus-command-focus-prompt = Rispondi alla domanda di un sito (richiesta di permesso)
 menus-command-clear-browsing-data = Elimina dati di navigazione…

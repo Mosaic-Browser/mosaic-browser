@@ -9,6 +9,7 @@
  * Shell: ../shell.mjs.)
  */
 import {
+  Mosaic,
   NEW_TAB_URL,
   STRIP_HEIGHT,
   TOOLBAR_HEIGHT,
@@ -667,10 +668,52 @@ export const part = {
   hidePage(tab) {
     const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
     if (panel?.classList.contains("pb-shown")) panel.classList.remove("pb-shown");
+    if (Mosaic.agents.using(tab)) return this.runBehind(tab);
+    panel?.classList.remove("pb-behind");
     if (tab.gtab === this.gBrowser.selectedTab) return;
     try {
       this.setPageDrawing(tab.gtab, false);
     } catch {}
+  },
+
+  /**
+   * A page out of sight that an AI agent uses, as it'd be if it showed: as
+   * big (one that's never shown has no size, and would be laid out as if on
+   * the narrowest of screens), and running at full speed, which pages out of
+   * sight don't. Until the agent's done with it (slowBehind).
+   *
+   * @param {MosaicTab} tab
+   */
+  runBehind(tab) {
+    const browser = tab.gtab.linkedBrowser;
+    const panel = tab.gtab.linkedPanel && this.document.getElementById(tab.gtab.linkedPanel);
+    if (!panel || this.asleep(tab)) return;
+    if (!panel.classList.contains("pb-shown")) {
+      panel.classList.add("pb-behind");
+      if (!panel.style.width) {
+        const { width, height } = this.pageArea();
+        panel.style.width = `${Math.round(width)}px`;
+        panel.style.height = `${Math.round(height)}px`;
+      }
+    }
+    if (browser.docShellIsActive) return;
+    try {
+      // (The one selected isn't drawing either while the window's minimized.)
+      if (tab.gtab === this.gBrowser.selectedTab) browser.docShellIsActive = true;
+      else this.setPageDrawing(tab.gtab, true);
+    } catch (error) {
+      console.error("Mosaic Browser: a page an agent uses", error);
+    }
+  },
+
+  /**
+   * A page an AI agent is done with, as slow again as any out of sight.
+   *
+   * @param {MosaicTab} tab
+   */
+  slowBehind(tab) {
+    if (!this.isShown(tab)) this.hidePage(tab);
+    else if (this.document.hidden && tab.gtab.linkedBrowser) tab.gtab.linkedBrowser.docShellIsActive = false;
   },
 
   /**

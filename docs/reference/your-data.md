@@ -35,7 +35,7 @@ Uninstalling either one leaves the other's profiles alone.
 
 | File or folder | What it keeps |
 |---|---|
-| `mosaic.json` | Your settings, and the browser's state: the new tab page's shortcuts and saved splits, saved sessions, the order of the toolbar's buttons, workspaces, which filter lists are on, lists you added, your own filters, sites whose shields are down, the sites each saved sandbox is for, changed keyboard shortcuts. Written soon after each change. |
+| `mosaic.json` | Your settings, and the browser's state: the new tab page's shortcuts and saved splits, saved sessions, the order of the toolbar's buttons, workspaces, which filter lists are on, lists you added, your own filters, sites whose shields are down, the sites each saved sandbox is for, changed keyboard shortcuts, the [AI agents](/browsing/ai-agents) you let in (a fingerprint of each one's key, not the key). Written soon after each change. |
 | `mosaic-backup.json` | `mosaic.json` as it was before its last write |
 | `passwords.vault` | Your saved passwords, addresses and cards, encrypted. See [How the vault is protected](/passwords/how-its-protected). |
 | `sign-in-sites.json` | Short fingerprints of the sites you have sign-ins for, under a key Windows seals for your account. No site's name is readable in it, and nothing of a password. See [What's kept outside the vault](/passwords/how-its-protected#what-s-kept-outside-the-vault). |
@@ -45,6 +45,7 @@ Uninstalling either one leaves the other's profiles alone.
 | `sidebar-panels\` | Your [custom panels](/tabs/custom-panels): their code, and the pages made from it |
 | `backgrounds\` | The new tab page's background pictures |
 | `updates\` | A downloaded update, until it's installed |
+| `agents\` | The small program that connects Claude Desktop to the browser. There once you've added an [AI agent](/browsing/ai-agents). |
 | `mosaic-sandboxes.json` | What's still to be cleaned up after sandboxes. There only while there's something to clean up. |
 
 ### Firefox's files

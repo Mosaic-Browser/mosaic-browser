@@ -52,6 +52,10 @@ prompts-drm-title-unknown = ไซต์นี้ต้องการเล่�
 prompts-drm-text = เนื้อหานี้ใช้ DRM ซึ่ง { -brand-name } ปิดไว้จนกว่าคุณจะอนุญาต การอนุญาตจะดาวน์โหลด Widevine ของ Google (สำหรับวิดีโอที่มีการป้องกัน) และ OpenH264 ของ Cisco (สำหรับการโทรวิดีโอบางประเภท) และเปิดใช้งานสำหรับทุกไซต์ คุณปิดอีกครั้งได้ในการตั้งค่า
 prompts-drm-allow = อนุญาตเนื้อหาที่มีการป้องกัน
 prompts-drm-not-now = ไม่ใช่ตอนนี้
+prompts-agents-setting-title = ให้ { $agent } เปลี่ยนการตั้งค่าหรือไม่
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = เปิด
+prompts-agents-setting-off = ปิด
 
 prompts-fullscreen = { $site } อยู่ในโหมดเต็มหน้าจอ กด { $key } เพื่อออก
 prompts-fullscreen-page = หน้านี้อยู่ในโหมดเต็มหน้าจอ กด { $key } เพื่อออก

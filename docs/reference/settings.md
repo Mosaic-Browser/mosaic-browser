@@ -9,7 +9,7 @@ description: Every setting in Mosaic Browser, section by section - what each doe
 ## Finding a setting
 
 - **Search settings**, at the top, finds a setting by its name or by what it's about, in every section at once. It finds filter lists by name too, under **Lists found**.
-- The sections are listed down the side: General, Tabs and panes, Sidebar, Custom panels, Keyboard shortcuts, Privacy and security, Ad blocking, Site settings, Languages, Downloads, New tab page, About Mosaic Browser.
+- The sections are listed down the side: General, Tabs and panes, Sidebar, Custom panels, Keyboard shortcuts, Privacy and security, Ad blocking, Site settings, Languages, Downloads, Gaming mode, AI agents, New tab page, About Mosaic Browser.
 - A change takes effect at once. There's no Save button, except where a page says so (your own filters, a custom panel's code).
 
 Each [profile](/tabs/profiles) has its own settings.
@@ -308,6 +308,25 @@ Under **Programs**, two lists of programs by their file names (*game.exe*), each
 | **Programs it doesn't turn on for** | Gaming mode never turns on by itself for these. **Never for** in the gaming button's menu adds to it too. Each has **Turn on for it again** |
 
 See [Gaming mode](/browsing/gaming-mode).
+
+## AI agents
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **Let AI agents use the browser** | Claude and other programs that speak MCP can connect, from this computer only, each with a key you give it | Off |
+| **Pause agents** | They stay connected, but can't do anything until you turn this off | Off |
+| **Port** | Where on this computer they connect, from 1024 to 65535. If you change it, connect them again. | 27615, or the next that's free |
+
+Under **Your agents**, type a name and choose **Add agent**. What connects it is shown once, with its key: for Claude Code, Claude Desktop and other programs, each with **Copy**. Each agent then has:
+
+| Setting | What it does | Starts as |
+|---|---|---|
+| **What it may do** | **Look** (see your tabs and read them), **Use pages** (also open and close tabs, click, type and fill in forms) or **Everything** (also run scripts, upload files, and use your history, bookmarks, downloads and settings) | Use pages |
+| **Only tabs it opens** | It can't see or use your other tabs | Off |
+| **New key** | Makes another key, and the old one stops working | |
+| **Remove** | It can't connect any more | |
+
+See [AI agents](/browsing/ai-agents).
 
 ## New tab page
 

@@ -13,8 +13,8 @@
  * one using what those before it define as it loads (and any of them once the
  * page has): base.js, values.js, accent.js, controls.js, dns.js, durations.js,
  * changing.js, clear-data.js, panels.js, adblock.js, tracking.js,
- * spellcheck.js, sites.js, gaming.js, updates.js, changelog.js, shortcuts.js,
- * sections.js, search.js, and start.js, which starts the page.
+ * spellcheck.js, sites.js, gaming.js, agents.js, updates.js, changelog.js,
+ * shortcuts.js, sections.js, search.js, and start.js, which starts the page.
  *
  * Here, what they all share: an element found by its id, one made, a chevron
  * drawn; the sections, the times, and the state as last told.
@@ -40,6 +40,7 @@ const SECTIONS = [
   'languages',
   'downloads',
   'gaming',
+  'agents',
   'newtab',
   'about',
 ];

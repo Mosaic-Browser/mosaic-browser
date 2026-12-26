@@ -162,6 +162,7 @@ export class Shell {
     this.startBookmarksBar?.();
     this.startMedia?.();
     this.startGaming?.();
+    this.startAgents?.();
     this.watchExternalLinks();
     this.focusOnShow();
     this.applyTaskbarGroup?.(); // (on its profile's taskbar button before it's shown)
@@ -439,6 +440,7 @@ const PARTS = [
   "tab-groups",
   "media",
   "gaming",
+  "agents",
   "links",
 ];
 for (const part of PARTS) {

@@ -439,6 +439,24 @@ body.menu-open #tabstrip {
   height: 18px;
 }
 /* (shell.js widens --window-controls for each one showing.) */
+/* AI agents: brighter and dimmer while one's at it; grey while they're paused. */
+#agents.busy svg {
+  animation: agents-busy 900ms ease-in-out infinite alternate;
+}
+#agents.paused {
+  color: var(--muted);
+}
+@keyframes agents-busy {
+  to {
+    opacity: 0.4;
+    transform: scale(0.88);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #agents.busy svg {
+    animation: none;
+  }
+}
 /* Media controls: three bars, moving up and down while something plays. */
 #media svg {
   stroke-width: 2;

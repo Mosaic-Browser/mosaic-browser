@@ -47,6 +47,7 @@ menus-command-import = 從其他瀏覽器匯入
 menus-command-welcome = 歡迎：{ -brand-name } 能做些什麼
 menus-command-toggle-downloads-button = 總是顯示下載按鈕（切換）
 menus-command-toggle-gaming-mode = 遊戲模式（切換）
+menus-command-toggle-agents-paused = 暫停 AI 代理程式（切換）
 menus-command-settings = 設定
 menus-command-focus-prompt = 回答網站的詢問（權限提示）
 menus-command-clear-browsing-data = 清除瀏覽資料…

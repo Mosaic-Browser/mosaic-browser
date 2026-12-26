@@ -52,6 +52,10 @@ prompts-drm-title-unknown = Trang web này muốn phát nội dung được bả
 prompts-drm-text = Nội dung này dùng DRM, vốn được { -brand-name } để tắt cho đến khi bạn cho phép. Khi cho phép, trình duyệt sẽ tải xuống Widevine của Google (cho video được bảo vệ) và OpenH264 của Cisco (cho một số cuộc gọi video), và bật DRM cho mọi trang web. Bạn có thể tắt lại trong Cài đặt.
 prompts-drm-allow = Cho phép nội dung được bảo vệ
 prompts-drm-not-now = Không phải bây giờ
+prompts-agents-setting-title = Cho phép { $agent } thay đổi một cài đặt?
+prompts-agents-setting-text = { $setting }: { $value }
+prompts-agents-setting-on = Bật
+prompts-agents-setting-off = Tắt
 
 prompts-fullscreen = { $site } đang ở chế độ toàn màn hình. Nhấn { $key } để thoát
 prompts-fullscreen-page = Trang này đang ở chế độ toàn màn hình. Nhấn { $key } để thoát

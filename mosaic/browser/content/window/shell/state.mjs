@@ -197,6 +197,7 @@ export const part = {
       audible: tabs.some((t) => t.gtab.soundPlaying && !t.gtab.muted),
       // (Its camera, microphone or screen in use: Firefox marks the tab so, its own sign of it hidden with its strip.)
       capturing: tabs.some((t) => t.gtab.hasAttribute("sharing")),
+      agent: tabs.some((t) => Mosaic.agents.using(t)), // (an AI agent's using it: ../agents.mjs)
       muted: tabs.every((t) => t.gtab.muted),
       sandbox: layout.isSplit ? null : this.markOf(lead),
       split: null,
@@ -244,6 +245,7 @@ export const part = {
             hibernating: t.hibernating,
             audible: t.gtab.soundPlaying && !t.gtab.muted,
             capturing: t.gtab.hasAttribute("sharing"),
+            agent: Mosaic.agents.using(t),
             muted: t.gtab.muted,
             sandbox: this.markOf(t),
           };
@@ -319,6 +321,7 @@ export const part = {
         update: null,
         profile: this.profileState?.() ?? null,
         media: this.mediaState?.() ?? null, // (the media button, beside the profile's: ../media.mjs)
+        agents: this.agentsState?.() ?? null, // (the AI agents' button, left of the gaming button's, while one's at it: ../agents.mjs)
         gaming: this.gamingState?.() ?? null, // (the gaming button, left of the media button's, while gaming mode's on: ../gaming.mjs)
         downloads: Mosaic.downloads?.summary(this.downloadsScope?.(focused) ?? 0) ?? null,
         downloadsPinned: this.downloadsPinned?.() ?? false,
