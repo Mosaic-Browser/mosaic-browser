@@ -154,7 +154,7 @@ branch holds the built site.
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `master`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `master` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, and on a pull request `npm run credits`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`, `credits`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
-| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). No merge waits for it ([On GitHub](#on-github)). | yes |
+| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). A merge waits for it ([On GitHub](#on-github)). | yes |
 | `.github/workflows/coverage-comment.yml` | What that says of a pull request, put in a comment on it, once the run is done ([Coverage on a pull request](#coverage-on-a-pull-request)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `master`](#how-a-change-gets-into-master)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
@@ -521,9 +521,8 @@ The usual round:
 
    (`gh pr checks --watch` waits for the checks and says how they went.
    Asked in the first seconds, it can say there are none yet: once more.
-   For a change to the browser it waits for the smoke test too, a quarter
-   of an hour; `gh pr checks --watch --required` waits only for the one
-   the merge needs.)
+   For a change to the browser that's a quarter of an hour, the smoke
+   test's.)
 
    `--fill` makes the pull request's description of the commit's message.
    Opened on GitHub's own page, or by `gh pr create` without it, the
@@ -571,18 +570,16 @@ master` of a new commit is refused. A change is a branch and a pull request:
 - **Only the maintainer can merge one** ("Restrict who can push to matching
   branches"), whoever wrote it: its author can't, approved and with every
   check green.
-- **The checks must have passed** on the pull request's last commit: the
-  `checks` job of `.github/workflows/checks.yml`, which passes when its
+- **The checks must have passed** on the pull request's last commit, for the
+  maintainer too ("Do not allow bypassing the above settings"). Two are
+  required. `checks`, of `.github/workflows/checks.yml`, passes when its
   six have, each shown by itself on the pull request (`format`: `npm run
   format:check`; `lint`: `npm run lint`; `parse`: `npm run check`;
   `unit`: `npm run unit`; `types`: `npm run types`; `credits`: `npm run
-  credits`, below). The
-  smoke test isn't one of them: it's
-  run here, before the pull request (step 4). GitHub runs it too, for a
-  pull request that changes the browser, and shows how it went beside the
-  checks, but the merge doesn't wait for it ([On GitHub](#on-github)).
-  The maintainer can't merge without `checks` either ("Do not allow bypassing
-  the above settings").
+  credits`, below). `smoke-test` is the whole smoke test, a quarter of an
+  hour, run here before the pull request all the same (step 4); one that
+  doesn't change the browser passes it in a minute, with nothing to test
+  ([On GitHub](#on-github)).
 - **Nothing credits Claude**: GitHub shows whoever a commit credits as a
   contributor. `.claude/settings.json` has Claude Code add no such line, and
   `credits` fails for a commit by Claude or co-authored by it, and for
@@ -1341,8 +1338,15 @@ nothing, so the run installs MozillaBuild, fetches Firefox's source, makes
 the artifact build and then tests it: about a quarter of an hour, half of
 it the test.
 
-It shows on the pull request as `smoke-test`, beside `checks`. **No merge
-waits for it**: it's there to be looked at. The run's page (the check's
+It shows on the pull request as `smoke-test`, beside `checks`, and **a merge
+waits for it** ([How a change gets into
+`master`](#how-a-change-gets-into-master)). So every pull request has it:
+`what-changed` looks first whether anything above changed, and if not, `test`
+is skipped and `smoke-test` passes. GitHub's computer is slower than ours, and
+now and then a check fails there for that alone: run it again (Checks > Re-run
+failed jobs, or `gh run rerun <run> --failed`). A run started by hand shows as
+`smoke-test-by-hand`, and no merge counts it, as it can be of some features
+only. The run's page (the check's
 Details) has a summary, the count and each check that wasn't ok with why,
 and under Artifacts `smoke-test-log`: every check's line
 (`smoke-test.log`) and the browser's own output with Marionette's account

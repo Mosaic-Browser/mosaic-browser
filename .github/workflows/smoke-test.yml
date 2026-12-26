@@ -3,7 +3,10 @@
 # builds and tests it (the paths below), for such a change once it's on master,
 # and by hand (Actions > Smoke test > Run workflow, or
 # `gh workflow run smoke-test.yml`). A quarter of an hour.
-# No merge waits for it: `checks` (checks.yml) is the one that's required.
+# A merge waits for it, as for `checks` (checks.yml): `smoke-test`, the last job
+# below, is asked for by master's protection (BUILDING.md: How a change gets
+# into master). So every pull request has that job, one that changes nothing the
+# test could notice too: there, it passes without the test.
 #
 # The test is run as npm run coverage runs it, so each run says how much of
 # our code the checks ran, and a pull request's how much of what it changes
@@ -48,16 +51,18 @@ on:
         description: "Say what the window was doing where it stood still (slower: some checks may not pass)."
         type: boolean
         default: false
+  # (Any: with paths here, one that changes none of them would have no
+  # `smoke-test` at all, and wait for it for good.)
   pull_request:
-    paths: &paths
+  # (The same as what-changed looks for, below.)
+  push:
+    branches: [master]
+    paths:
       - mosaic/**
       - scripts/**
       - package.json
       - package-lock.json
       - .github/workflows/smoke-test.yml
-  push:
-    branches: [master]
-    paths: *paths
 
 permissions:
   contents: read
@@ -68,7 +73,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  smoke-test:
+  # Whether a pull request changes the browser, or what builds and tests it.
+  # Not told, the test is run.
+  what-changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      browser: ${{ steps.look.outputs.browser }}
+    steps:
+      # (As the test's own, below: the pull request merged into master, and master before it.)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - name: Look
+        id: look
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          browser=true
+          if [ "$EVENT" = "pull_request" ] && git diff --quiet HEAD^1 HEAD -- \
+            mosaic scripts package.json package-lock.json .github/workflows/smoke-test.yml; then
+            browser=false
+          fi
+          echo "The browser changed, or what builds and tests it: $browser"
+          echo "browser=$browser" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: what-changed
+    if: ${{ !cancelled() && needs.what-changed.outputs.browser != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:
@@ -275,3 +307,23 @@ jobs:
             artifacts/coverage/lcov.info
             artifacts/coverage/never-ran.txt
           retention-days: 14
+
+  # The one a merge waits for. (Always run, whatever came of the others: a job
+  # that's skipped counts as passed where a check is required. By hand it has
+  # another name, as such a run can be of some features only.)
+  smoke-test:
+    name: ${{ github.event_name == 'workflow_dispatch' && 'smoke-test-by-hand' || 'smoke-test' }}
+    needs: [what-changed, test]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: It passed, or there was nothing for it to test
+        env:
+          LOOKED: ${{ needs.what-changed.result }}
+          BROWSER: ${{ needs.what-changed.outputs.browser }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "the test: $TEST (the browser changed: ${BROWSER:-not told})"
+          if [ "$TEST" = "success" ]; then exit 0; fi
+          [ "$TEST" = "skipped" ] && [ "$LOOKED" = "success" ] && [ "$BROWSER" = "false" ]
