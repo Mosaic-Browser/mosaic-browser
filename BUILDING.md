@@ -1367,6 +1367,12 @@ desktop's for the run, in the workflow. None changes a check:
   fonts many times. The library of Windows' own media controls, which a
   tab's first sound loads, is read with them (7.6 s there, once).
 
+One thing is left as it is there: its folder for temporary files is written
+with a short name (`C:\Users\RUNNER~1\AppData\Local\Temp`), as Windows
+writes it for some people too. A check that uses a file there meets one only
+on such a computer; to have it so here, start the test with `TEMP` and `TMP`
+set to a folder's short name.
+
 A check that's not ok there and ok here: download `smoke-test-log` and look
 in `browser.log` near the check for an error of the browser's (`JavaScript
 error:`, `Failed to load`). The same file from a run here:

@@ -356,7 +356,15 @@ test('the browser’s own files are out of reach, however their path is put', ()
     '',
   ])
     assert.notEqual(problem(other), null, other);
-  // By a link, it's where it leads that counts.
+  // By a link or a short name, it's where it leads that counts.
+  const short = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\a.png';
+  assert.notEqual(problem(short), null);
+  assert.equal(access.fileProblem(short, guarded, 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\a.png'), null);
+  assert.match(
+    access.fileProblem('D:\\p\\XDEFAU~1\\key4.db', guarded, 'D:\\p\\x.default\\key4.db') ?? '',
+    /browser's own/,
+  );
+  assert.notEqual(access.fileProblem('C:\\a\\..\\RUNNER~1\\a.png', guarded, 'C:\\a.png'), null);
   assert.equal(access.fileProblem('C:\\link\\a.png', guarded, 'C:\\Users\\Me\\Pictures\\a.png'), null);
   assert.match(access.fileProblem('C:\\link\\key4.db', guarded, 'd:\\P\\x.default\\key4.db') ?? '', /browser's own/);
 });

@@ -239,6 +239,23 @@ module.exports = [
        await refused(key, 'open_tab', { url: PathUtils.toFileURI(mine) }, /browser's own/);
        const tab = idOf(await use(key, 'open_tab', { url: '${SIGN_IN}/pb-agents' }));
        await refused(key, 'upload_file', { tab, selector: '#file', paths: [mine] }, /browser's own/);
+       // By a short name (PROFIL~1) as well; one that's only the user's own is taken.
+       // (A disk that keeps none gives the whole one.)
+       const { ctypes } = ChromeUtils.importESModule('resource://gre/modules/ctypes.sys.mjs');
+       const short = (path) => {
+         const kernel32 = ctypes.open('kernel32.dll');
+         try {
+           const buffer = ctypes.char16_t.array(1024)();
+           const ask = kernel32.declare('GetShortPathNameW', ctypes.winapi_abi, ctypes.uint32_t, ctypes.char16_t.ptr, ctypes.char16_t.ptr, ctypes.uint32_t);
+           return ask(path, buffer.addressOfElement(0), 1024) ? buffer.readString() : '';
+         } finally {
+           kernel32.close();
+         }
+       };
+       const shortOwn = short(PathUtils.join(PathUtils.profileDir, 'prefs.js'));
+       expect(/^[A-Z]:.*prefs\\.js$/i.test(shortOwn), 'no short name was told: ' + shortOwn);
+       await refused(key, 'open_tab', { url: PathUtils.toFileURI(shortOwn) }, /browser's own/);
+       await refused(key, 'upload_file', { tab, selector: '#file', paths: [shortOwn] }, /browser's own/);
        // A page kept as a file isn’t its to open; opened by the user, one with the profile’s files in frames is read without them.
        const prefs = PathUtils.toFileURI(PathUtils.join(PathUtils.profileDir, 'prefs.js'));
        await IOUtils.writeUTF8(file, '<!doctype html><title>Frames</title><p>Mine</p><iframe sandbox src="' + prefs + '"></iframe>' + '<iframe src="' + prefs + '"></iframe>');
@@ -246,7 +263,7 @@ module.exports = [
        await refused(key, 'open_tab', { url: PathUtils.toFileURI(PathUtils.tempDir) }, /only PDFs, pictures/);
        const note = PathUtils.join(PathUtils.tempDir, 'mosaic-smoke-note.txt');
        await IOUtils.writeUTF8(note, 'only words');
-       await use(key, 'open_tab', { url: PathUtils.toFileURI(note) });
+       await use(key, 'open_tab', { url: PathUtils.toFileURI(short(note)) });
        expect((await use(key, 'read_page')).includes('only words'), 'a text file isn’t read');
        await IOUtils.remove(note);
        const theirs = s.openTab(PathUtils.toFileURI(file));
