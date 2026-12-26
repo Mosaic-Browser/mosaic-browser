@@ -166,6 +166,7 @@ export const Profiles = {
    * profile changes one (Firefox tells every one).
    */
   start() {
+    this.startOthersAsOurs();
     Services.obs.addObserver(() => this.refresh(), "sps-profiles-updated");
     this.refresh();
     this.nameInstallProfile();
@@ -173,6 +174,33 @@ export const Profiles = {
     lazy.AsyncShutdown.appShutdownConfirmed.addBlocker("Mosaic: another profile opened by default", () =>
       this.handOverDefault(),
     );
+  },
+
+  /**
+   * What the program's started with, before `args`, to be Mosaic Browser: on
+   * Linux, the file that says so (scripts/build.js: identityAsOurs), which
+   * Firefox takes only as its first argument, and forgets once it's running.
+   *
+   * @param {string[]} args
+   * @returns {string[]} `args` themselves elsewhere, or if there's no such file
+   */
+  programArgs(args) {
+    if (Services.appinfo.OS !== "Linux") return args;
+    const ini = Services.dirsvc.get("XREExeF", Ci.nsIFile).parent;
+    ini.append("browser");
+    ini.append("mosaic.ini");
+    return ini.exists() ? ["-app", ini.path, ...args] : args;
+  },
+
+  /**
+   * Another profile, which Firefox starts as its program alone, started as
+   * Mosaic Browser too (programArgs): it would be Firefox to the desktop, with
+   * its icon, and no link from here would reach it.
+   */
+  startOthersAsOurs() {
+    const sps = lazy.SelectableProfileService;
+    const start = sps.execProcess;
+    sps.execProcess = (/** @type {string[]} */ args) => start.call(sps, this.programArgs(args));
   },
 
   /**
@@ -861,6 +889,8 @@ export const Profiles = {
         } catch (error) {
           console.error("Mosaic Browser: a link from another app, as the browser starts", error);
         }
+        // (Left on the command line, Firefox takes it away on Windows alone: a flag it doesn't know elsewhere.)
+        if (Services.appinfo.OS !== "WINNT") cmdLine.handleFlag("osint", false);
       },
     };
     const factory = /** @type {nsIFactory} */ (
@@ -959,8 +989,9 @@ export const Profiles = {
   },
 
   /**
-   * A link (or a file) Windows hands over from another app ("-osint -url",
-   * to this profile, the one used last): with another profile running too,
+   * A link (or a file) Windows hands over from another app ("-osint -url", as
+   * our command on Linux says it too, mosaic/installer/linux; to this
+   * profile, the one used last): with another profile running too,
    * which to open it in is asked first, in the window in front
    * (window/profiles.mjs: askForLinkProfile); else it opens here, as ever.
    * (What we send another profile isn't "-osint", so it isn't asked again.)

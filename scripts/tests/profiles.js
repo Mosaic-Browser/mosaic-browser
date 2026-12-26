@@ -241,7 +241,8 @@ module.exports = [
        // None other open: not asked.
        running.clear();
        line = fromApp();
-       expect(!line.preventDefault && line.length === 3 && !s.menu, 'asked with no other profile open');
+       // (Elsewhere than on Windows, without -osint, which Firefox takes away on Windows alone.)
+       expect(!line.preventDefault && line.length === (Services.appinfo.OS === 'WINNT' ? 3 : 2) && line.findFlag('url', false) >= 0 && !s.menu, 'asked with no other profile open');
      } finally {
        if (s.menu) s.closeMenu();
        for (const tab of tabsAt()) s.gBrowser.removeTab(tab, { animate: false, skipPermitUnload: true });
@@ -602,6 +603,28 @@ module.exports = [
      } finally {
        Profiles.service = before;
        await IOUtils.remove(dir, { recursive: true, ignoreAbsent: true }).catch(() => {});
+     }`,
+  ],
+  [
+    'profiles: on Linux another is started as Mosaic Browser too (the file that says who it is comes first), and it can be made the default browser only when started by its installed command',
+    `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
+     const { Settings } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Settings.sys.mjs');
+     const args = Profiles.programArgs(['--profile', '/a/profile']);
+     if (Services.appinfo.OS !== 'Linux') {
+       expect(args.join(' ') === '--profile /a/profile', 'started with more elsewhere: ' + args.join(' '));
+       return;
+     }
+     expect(args[0] === '-app' && args.slice(2).join(' ') === '--profile /a/profile', 'started as Firefox: ' + args.join(' '));
+     expect((await IOUtils.readUTF8(args[1])).includes('RemotingName=mosaic-browser'), 'not by the file that says who it is: ' + args[1]);
+     const COMMAND = 'MOZ_APP_LAUNCHER';
+     const had = Services.env.get(COMMAND);
+     try {
+       Services.env.set(COMMAND, '');
+       expect((await Settings.state()).general.defaultBrowser === 'unavailable', 'a build run from here offered as the default browser');
+       Services.env.set(COMMAND, '/usr/bin/mosaic-browser');
+       expect(typeof (await Settings.state()).general.defaultBrowser === 'boolean', 'the installed one can’t be made the default browser');
+     } finally {
+       Services.env.set(COMMAND, had);
      }`,
   ],
 ];

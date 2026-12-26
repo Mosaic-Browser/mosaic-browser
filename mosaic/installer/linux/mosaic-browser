@@ -1,0 +1,18 @@
+#!/bin/sh
+# Mosaic Browser's command. The file it's started with (-app, which has to come
+# first) says it's Mosaic Browser, not Firefox: scripts/build.js, identityAsOurs.
+# By MOZ_APP_LAUNCHER, Firefox knows which of the desktop's apps it is, to be made
+# the default browser.
+export MOZ_APP_LAUNCHER=/usr/bin/mosaic-browser
+# Its profiles in ~/.mosaic-browser, always. Without this Firefox makes an empty
+# ~/mosaic-browser as well, and once that's deleted, starts with new profiles in it.
+export MOZ_LEGACY_HOME=1
+# Mozilla's crash reporter, which Mozilla's program has, off.
+export MOZ_CRASHREPORTER_DISABLE=1
+# One thing to open, and nothing else: a link or a file from another app. Said so as
+# Windows says it, for the settings for those (which profile, a private tab...).
+case "$#:$1" in
+  1:-*) ;;
+  1:?*) set -- -osint -url "$1" ;;
+esac
+exec /opt/mosaic-browser/mosaic -app /opt/mosaic-browser/browser/mosaic.ini "$@"

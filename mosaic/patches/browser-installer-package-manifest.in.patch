@@ -1,5 +1,5 @@
 diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
-index 04bd23515e..43d7292fb8 100644
+index 04bd23515e..f5c4775726 100644
 --- a/browser/installer/package-manifest.in
 +++ b/browser/installer/package-manifest.in
 @@ -56,6 +56,8 @@
@@ -11,7 +11,7 @@ index 04bd23515e..43d7292fb8 100644
  #endif
  @RESPATH@/default.locale
  #ifdef MOZ_UPDATER
-@@ -150,13 +152,14 @@
+@@ -150,19 +152,24 @@
  ; [Base Browser Files]
  #ifndef XP_UNIX
  @BINPATH@/@MOZ_APP_NAME@.exe
@@ -31,7 +31,17 @@ index 04bd23515e..43d7292fb8 100644
  #else
  #ifndef XP_MACOSX
  @BINPATH@/@MOZ_APP_NAME@-bin
-@@ -473,3 +476,5 @@ bin/libfreebl_64int_3.so
+ #endif
+ @BINPATH@/@MOZ_APP_NAME@
+ #endif
++#ifdef MOZ_WIDGET_GTK
++; Mosaic Browser: who the program is on Linux (written there by scripts/build.js: identityAsOurs).
++@RESPATH@/browser/mosaic.ini
++#endif
+ @RESPATH@/application.ini
+ #ifdef MOZ_UPDATER
+ # update-settings.ini has been removed on macOS.
+@@ -473,3 +480,5 @@ bin/libfreebl_64int_3.so
  #if defined(BUILT_BY_MOZILLA)
  @RESPATH@/distribution/*
  #endif
