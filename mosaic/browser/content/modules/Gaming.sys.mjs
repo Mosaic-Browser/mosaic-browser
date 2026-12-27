@@ -289,14 +289,7 @@ export function gameInFront(s, win) {
  * @param {GamingSettings} s the settings
  * @returns {boolean}
  */
-const detects = (s) => (s.auto || s.games.length > 0) && !headless();
-
-/**
- * Whether the browser has no window on a screen (headless).
- *
- * @returns {boolean}
- */
-const headless = () => Cc["@mozilla.org/gfx/info;1"].getService(Ci.nsIGfxInfo).isHeadless;
+const detects = (s) => (s.auto || s.games.length > 0) && Gaming.onScreen();
 
 /** Whoever listens told: it's turned on or off, or made way or stopped, or its readings changed. */
 function changed() {
@@ -344,11 +337,15 @@ async function tick() {
   try {
     const s = Gaming.settings();
     if (detects(s) || state.on) {
-      const front = await ask("front", { exe: exe(), game: state.why === "auto" ? state.pid : 0, games: s.games });
+      const game = state.why === "auto" ? state.pid : 0;
+      const front = await ask("front", { exe: exe(), game, games: s.games });
       // (No window in front, for a moment, as windows change places: as it was.)
       if (front.window) oursInFront = front.window.ours;
       if (detects(s)) detect(s, front);
-      if (state.on && state.why === "auto" && (!front.gameRunning || Date.now() - seen > SESSION_IDLE)) stop();
+      // (Only the game that was asked about: one it's come on for just now
+      // wasn't, and that it isn't running is no answer.)
+      const asked = state.on && state.why === "auto" && state.pid === game;
+      if (asked && (!front.gameRunning || Date.now() - seen > SESSION_IDLE)) stop();
     }
     const active = state.on && !oursInFront;
     if (active !== state.active) {
@@ -908,6 +905,16 @@ export const Gaming = {
    */
   state() {
     return { on: state.on, why: state.why, program: state.program, since: state.since, active: state.active, readings };
+  },
+
+  /**
+   * Whether the browser has windows on a screen: headless it has none, and
+   * looks for no game.
+   *
+   * @returns {boolean}
+   */
+  onScreen() {
+    return !Cc["@mozilla.org/gfx/info;1"].getService(Ci.nsIGfxInfo).isHeadless;
   },
 
   /** Turned on by hand: on till it's turned off. */
