@@ -119,9 +119,11 @@ h2.first {
   text-decoration: none;
 }
 .row:first-child,
-.card > .row.hidden-by-search ~ .row:not(.hidden-by-search):not(.row:not(.hidden-by-search) ~ .row) {
+.card
+  > .row:is([hidden], .hidden-by-search)
+  ~ .row:not([hidden], .hidden-by-search):not(.row:not([hidden], .hidden-by-search) ~ .row) {
   border-top: 0;
-} /* (and the first one a search leaves) */
+} /* (and the first one showing, those before it hidden or left out by a search) */
 label.row,
 a.row {
   cursor: pointer;
@@ -145,6 +147,11 @@ label.row:hover {
 }
 .card > .row:first-child:not(:has(~ .row:not([hidden]))) {
   border-radius: 12px;
+}
+/* (The first row showing, when those before it are.) */
+.card > .row:first-child[hidden] ~ .row:not([hidden]):not(.row:not([hidden]) ~ .row) {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
 }
 .row .about.path {
   overflow-wrap: anywhere;

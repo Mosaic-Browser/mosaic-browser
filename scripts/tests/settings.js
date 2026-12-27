@@ -461,4 +461,33 @@ module.exports = [
      }`,
     { notOnLinux: '1.1.3, whose torrents these are, was for Windows alone' },
   ],
+  [
+    'settings: the first setting showing in a card has no divider above it, the ones before it hidden or not',
+    `const { SETTINGS_URL } = ChromeUtils.importESModule('chrome://mosaic/content/window/common.mjs');
+     const tab = s.newTopTab();
+     s.load(tab, SETTINGS_URL);
+     const page = () => tab.gtab.linkedBrowser.contentDocument;
+     try {
+       await until(() => page()?.querySelector('#accent .swatch') && page().querySelector('#gaming-yield-gpu'), 30000);
+       const look = (el) => page().defaultView.getComputedStyle(el);
+       const line = (el) => parseFloat(look(el).borderTopWidth);
+       const wrong = () =>
+         [...page().querySelectorAll('.card')]
+           .map((card) => [...card.children].filter((el) => look(el).display !== 'none'))
+           .filter(([first]) => first?.classList.contains('row') && line(first))
+           .map(([first]) => first.id || first.dataset.l10nId || first.textContent.trim().slice(0, 40));
+       expect(!wrong().length, 'a divider above the first: ' + wrong().join(', '));
+       const card = page().querySelector('#gaming-yield-gpu').closest('.card');
+       const [first, second, ...rest] = card.querySelectorAll(':scope > .row');
+       const was = first.hidden;
+       first.hidden = false;
+       expect(line(second) && rest.every(line), 'no divider between two that show');
+       first.hidden = true;
+       expect(!line(second) && rest.every(line), 'a divider above the first, the one before it hidden, or none after it');
+       expect(parseFloat(look(second).borderTopLeftRadius) === parseFloat(look(card).borderTopLeftRadius) || parseFloat(look(second).borderTopLeftRadius) === 12, 'its corners aren’t the card’s');
+       first.hidden = was;
+     } finally {
+       if (s.tabs.has(tab.id)) s.askToClose([tab]);
+     }`,
+  ],
 ];
