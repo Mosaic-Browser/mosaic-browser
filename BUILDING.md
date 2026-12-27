@@ -1451,10 +1451,10 @@ changes in `scripts/` and `.github/` first, since that's what the run runs.
 (`test-linux`; `smoke-test-linux` on the pull request): the artifact build, the
 test without the checks skipped there ([On Linux](#on-linux)), and
 `npm run package`, its package then made and installed on Arch Linux in a
-container, and started. That computer has no graphics driver, without which no
-page has WebGL, so it's given Mesa's, which needs no card. No merge waits for
-it, since our releases are for Windows, but a red one says the change broke
-Linux. Its page lists what was
+container, and started. That computer has no screen, and without one Firefox on
+Linux has no WebGL, headless too: it's given Xvfb's, which is only memory, and
+Mesa's graphics driver, which needs no card. No merge waits for it, since our
+releases are for Windows, but a red one says the change broke Linux. Its page lists what was
 skipped and why, and its log is `smoke-test-linux-log`.
 
 GitHub's Windows computer is a server, and three things about it are made a

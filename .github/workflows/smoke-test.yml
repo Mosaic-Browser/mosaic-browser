@@ -315,8 +315,8 @@ jobs:
           retention-days: 14
 
   # On Linux (BUILDING.md: On Linux). None of what makes a Windows server a
-  # desktop is needed, nor MozillaBuild; the sound's stand-in is, and one for
-  # the graphics card.
+  # desktop is needed, nor MozillaBuild; the sound's stand-in is, and one each
+  # for the graphics card and the screen.
   test-linux:
     name: smoke-test-linux
     needs: what-changed
@@ -337,13 +337,15 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # (This computer has no graphics card, nor a driver for one, so no page
-      # had WebGL, which the fingerprinting checks read: Mesa's, which draws
-      # with the processor.)
-      - name: A stand-in for the graphics card
+      # (This computer has no graphics card, nor a driver for one, nor a screen,
+      # so no page had WebGL, which the fingerprinting checks read. Mesa's
+      # driver, which draws with the processor; and Xvfb, a screen that's only
+      # said to be there: headless, Firefox shows nothing on it, but on Linux it
+      # gets to the driver by one.)
+      - name: Stand-ins for the graphics card and the screen
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libgbm1 > /dev/null
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri > /dev/null
 
       - name: Which Firefox
         id: computer
@@ -379,7 +381,8 @@ jobs:
           FEATURE: ${{ inputs.feature }}
         run: |
           mkdir -p artifacts
-          npm test -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
+          xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' \
+            npm test -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
 
       - name: How it went
         if: ${{ !cancelled() }}
