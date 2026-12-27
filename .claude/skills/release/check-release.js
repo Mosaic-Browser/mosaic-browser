@@ -7,6 +7,7 @@
  *                                                  master on GitHub hasn't moved since the branch was made
  *   ... --notes <file>                             the same, and the notes to go with it
  *   ... --published                                what was made, then GitHub's latest release against it
+ *   ... --windows-only                             with any of these: no package for Linux goes with it
  *
  * Each check is a line, "ok" or "NOT OK" and why. The exit code is how many
  * weren't ok.
@@ -16,6 +17,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { isPackageOf, linuxPackage } = require("../../../scripts/arch.js");
 
 const ROOT = path.join(__dirname, "..", "..", "..");
 const DIST = path.join(ROOT, "src", "obj-artifact", "dist");
@@ -70,7 +72,12 @@ const version = versionIn(source(PREFS));
 const firefox = JSON.parse(source("package.json")).config.firefox;
 const repo = /REPO = "([^"]+)"/.exec(source(UPDATES))?.[1] ?? "Mosaic-Browser/mosaic-browser";
 const installer = `mosaic-browser-${firefox}.en-US.win64.installer.exe`;
-const files = [installer, "SHA256SUMS", "SHA256SUMS.sig"];
+const windowsOnly = process.argv.includes("--windows-only");
+// (Made on Linux and put in dist/: its name as it would be, till it's there.)
+const linux =
+  (fs.existsSync(DIST) ? fs.readdirSync(DIST) : []).find((name) => isPackageOf(version, name)) ??
+  `mosaic-browser-${version}-1-x86_64.pkg.tar.zst`;
+const files = [installer, ...(windowsOnly ? [] : [linux]), "SHA256SUMS", "SHA256SUMS.sig"];
 
 /** What's in dist/, against the source's versions and SIGNERS. */
 function made() {
@@ -93,6 +100,26 @@ function made() {
       `no ${installer}`,
     ),
   );
+  if (windowsOnly)
+    check("it lists no package for Linux", () => {
+      const packages = listed.map(([, , name]) => name).filter((name) => name.endsWith(".pkg.tar.zst"));
+      expect(!packages.length, `${packages.join(", ")}: take it out of dist/, and npm run package again`);
+    });
+  else {
+    const here = check("the package for Linux is there, made from this source", () => {
+      expect(
+        linuxPackage(DIST, version),
+        "it isn't (BUILDING.md: For Linux too; or --windows-only, for a release without)",
+      );
+    });
+    if (here)
+      check("it lists the package for Linux", () =>
+        expect(
+          listed.some(([, , name]) => name === linux),
+          `no ${linux}: npm run package again, now it's there`,
+        ),
+      );
+  }
   for (const [, sum, name] of listed)
     check(`${name} is the file it lists`, () =>
       expect(sha256(path.join(DIST, name)) === sum, "its SHA-256 is another"),
@@ -140,6 +167,11 @@ function checkNotes(notes) {
     const names = new Set(notes.match(/mosaic-browser-\S+?\.installer\.exe/g) ?? []);
     expect(names.size === 1 && names.has(installer), `they name ${[...names].join(", ") || "none"}`);
   });
+  check(windowsOnly ? "the notes name no package for Linux" : "the notes name this package for Linux", () => {
+    const names = new Set(notes.match(/mosaic-browser-\S+?\.pkg\.tar\.zst/g) ?? []);
+    const right = windowsOnly ? !names.size : names.size === 1 && names.has(linux);
+    expect(right, `they name ${[...names].join(", ") || "none"}`);
+  });
 }
 
 /** GitHub's latest release, against what's in dist/. */
@@ -159,7 +191,7 @@ function published() {
       return release.url;
     });
     if (!found) return;
-    check("it has the three files, and no other", () => {
+    check(`it has the ${files.length} files, and no other`, () => {
       const names = release.assets.map((asset) => asset.name).sort();
       expect(names.join() === [...files].sort().join(), names.join(", ") || "none");
     });

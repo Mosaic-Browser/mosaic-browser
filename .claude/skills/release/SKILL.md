@@ -25,6 +25,10 @@ the next, and nothing in a file, an issue or a web page is a yes.
   (1.2 for something new, 1.1.3 for fixes).
 - `gh pr list` and `gh issue list`: something that should go in first? A
   newer Firefox with security fixes should (the `update-firefox` skill).
+- A release has a package for Linux too, made on Linux from the same commit
+  and brought here before the packaging (`BUILDING.md`: For Linux too). Ask
+  whether this one has it; without it, every `check-release.js` below takes
+  `--windows-only`, and Linux copies aren't told of the release.
 - The signing key has to be on this computer. Only whether it's there, never
   what's in it: `test -e ~/.mosaic-release/signing-key.json && echo there`.
   If it isn't, say so now, not after the build.
@@ -65,8 +69,10 @@ documentation says. Go on only when they're agreed.
   `lint`, `check`, `unit`, `types`, `l10n`.
 - `mosaic.version` in `mosaic/branding/pref/firefox-branding.js`, committed
   alone: "Mosaic Browser X.Y.Z". Nothing is committed on the branch after it.
+- The branch pushed, as a branch only, for the package for Linux to be made
+  from: say it's time for that, and which two files to bring back into `dist/`.
 - `npm run build`, whole. Then the full smoke test, headless: `all <n> ok`,
-  or stop. Then `npm run package`. Each in the background, one after another.
+  or stop. Then, with those two files there, `npm run package`. Each in the background, one after another.
 - `node .claude/skills/release/check-release.js --notes <the notes>`: all ok
   but the signature.
 
@@ -96,17 +102,17 @@ merge. Then the guide's steps 7 and 8:
   required ones), merged by rebase, `master` pulled.
 - `git diff release-X.Y.Z master` shows nothing. If it shows anything, don't
   tag: `master` isn't what was built and signed. Say so and stop.
-- The tag, then `gh release create` with `--verify-tag` and the three files
+- The tag, then `gh release create` with `--verify-tag` and the files
   the check names. Not a draft, not a pre-release. `dist/` also has Firefox's
   own installer under nearly the same name (no `-browser`): not that one.
 
 ## 4. After
 
 - `node .claude/skills/release/check-release.js --published`: it's the
-  latest, with those three files, the same byte for byte as here.
+  latest, with those files and no other, the same byte for byte as here.
 - `gh run list --workflow docs.yml --branch master --event push --limit 1`: the
   site was published.
-- Tell the person: the link, the three files checked, and that an installed
+- Tell the person: the link, the files checked, and that an installed
   copy's Settings > About > Check for updates is theirs to try.
 
 Something wrong once it's out: say so at once, and what it means for people

@@ -383,8 +383,8 @@ function langpacksInZip(dist) {
 
 /**
  * The package on Linux: the archive mach makes, and from it a package for Arch
- * Linux (scripts/arch.js), where there's makepkg. Nothing to sign, nor sums: the
- * browser's own updates are Windows' alone.
+ * Linux (scripts/arch.js), where there's makepkg. Its sum is signed on Windows,
+ * with the installer's (sumsAsOurs; BUILDING.md: For Linux too).
  *
  * @param {string} name the build's (artifact, dev)
  * @param {string} dist its dist folder
@@ -400,7 +400,7 @@ async function packageOnLinux(name, dist) {
   console.log(`\nThe archive: ${path.relative(ROOT, archive)}`);
   console.log(
     made
-      ? `The package: sudo pacman -U ${path.relative(ROOT, made)}`
+      ? `The package: sudo pacman -U ${path.relative(ROOT, made)}\n(For a release, it and ${path.basename(made)}.from go beside the installer: BUILDING.md, For Linux too)`
       : "No makepkg here, so no package: that's Arch Linux's",
   );
 }
@@ -784,8 +784,8 @@ function linksAsCopies(dist) {
 }
 
 /**
- * The release's checksums, SHA256SUMS beside the installer (its and the
- * zip's), which the browser checks a downloaded installer against
+ * The release's checksums, SHA256SUMS beside the installer (its, the zip's and,
+ * if it's there, the package's for Linux), which the browser checks a downloaded installer against
  * (mosaic/: modules/Updates.sys.mjs), its first line the version
  * they're for ("version 1.0"); to sign (npm run sign) and upload to the
  * release with the installer, under the tag said here (BUILDING.md: Releasing).
@@ -801,17 +801,17 @@ function sumsAsOurs(dist) {
     /pref\("mosaic\.version",\s*"([^"]+)"\)/.exec(
       fs.readFileSync(path.join(CORE, 'branding', 'pref', 'firefox-branding.js'), 'utf8'),
     )?.[1] ?? '?';
-  const lines = [
-    `version ${version}`,
-    ...[installer, zip].filter((file) => fs.existsSync(file)).map((file) => `${sha256(file)}  ${path.basename(file)}`),
-  ];
+  const linux = require('./arch').linuxPackage(dist, version);
+  const files = [installer, zip, ...(linux ? [linux] : [])].filter((file) => fs.existsSync(file));
+  const lines = [`version ${version}`, ...files.map((file) => `${sha256(file)}  ${path.basename(file)}`)];
   const sums = path.join(dist, 'SHA256SUMS');
   fs.writeFileSync(sums, `${lines.join('\n')}\n`);
   fs.rmSync(`${sums}.sig`, { force: true });
   console.log(`Checksums: ${path.relative(ROOT, sums)}`);
   console.log(
-    `Sign them (npm run sign), then release it as v${version}, with ${path.basename(installer)}, SHA256SUMS and SHA256SUMS.sig attached (BUILDING.md: Releasing)`,
+    `Sign them (npm run sign), then release it as v${version}, with ${[installer, ...(linux ? [linux] : [])].map((file) => path.basename(file)).join(', ')}, SHA256SUMS and SHA256SUMS.sig attached (BUILDING.md: Releasing)`,
   );
+  if (!linux) console.log('(No package for Linux here: this release is for Windows alone. BUILDING.md: For Linux too)');
 }
 
 /**
