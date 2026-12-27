@@ -162,7 +162,9 @@ export const part = {
         limit: s.vramLimit ? sizeText(s.vramLimit * 1024 ** 3) : "",
       },
     ];
-    return rows;
+    // (On Linux, some graphics cards' drivers don't tell: NVIDIA's.)
+    const untold = Services.appinfo.OS === "Linux" && r?.vram === null;
+    return untold ? rows.filter(({ id }) => id !== "gpu" && id !== "vram") : rows;
   },
 
   /**
@@ -325,7 +327,7 @@ export const part = {
       ...this.gamingWords(),
       on: now.on,
       active: now.active,
-      windows: Services.appinfo.OS === "WINNT",
+      available: Mosaic.gaming.AVAILABLE,
       program: now.why === "auto" ? now.program : "",
       readings: this.gamingReadings(),
       rested: now.readings?.rested ?? 0,

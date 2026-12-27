@@ -44,6 +44,12 @@
  * on by itself, whatever's on the screen it runs beside.
  * Tabs never rest if they're showing, playing sound, pinned, in a call or
  * holding unsaved work.
+ *
+ * On Linux, what's asked of Windows here is asked of GamingLinux.sys.mjs,
+ * whose header has what differs: a game is known by how it was started, not
+ * by its window, and is taken to be in front whenever the browser isn't; the
+ * processor's share and the limits are the whole browser's, not each
+ * process's; and its work on the graphics card has no priority to lower.
  */
 
 /**
@@ -54,6 +60,8 @@
  *   Store: typeof import("chrome://mosaic/content/modules/Store.sys.mjs").Store,
  *   Mosaic: typeof import("chrome://mosaic/content/modules/Mosaic.sys.mjs").Mosaic,
  *   Settings: typeof import("chrome://mosaic/content/modules/Settings.sys.mjs").Settings,
+ *   GamingLinux: typeof import("chrome://mosaic/content/modules/GamingLinux.sys.mjs").GamingLinux,
+ *   nameOf: typeof import("chrome://mosaic/content/modules/GamingLinux.sys.mjs").nameOf,
  *   Downloads: *,
  *   setInterval: typeof setInterval,
  *   setTimeout: typeof setTimeout,
@@ -66,6 +74,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Store: "chrome://mosaic/content/modules/Store.sys.mjs",
   Mosaic: "chrome://mosaic/content/modules/Mosaic.sys.mjs",
   Settings: "chrome://mosaic/content/modules/Settings.sys.mjs",
+  GamingLinux: "chrome://mosaic/content/modules/GamingLinux.sys.mjs",
+  nameOf: "chrome://mosaic/content/modules/GamingLinux.sys.mjs",
   Downloads: "resource://gre/modules/Downloads.sys.mjs",
   setInterval: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -73,6 +83,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
+const LINUX = Services.appinfo.OS === "Linux";
+const AVAILABLE = LINUX || Services.appinfo.OS === "WINNT";
 const SETTING = "gaming";
 /**
  * Gaming mode's settings (DEFAULTS says what each is).
@@ -194,13 +206,15 @@ const downloads = {
 let uploads = null;
 
 /**
- * The worker asked to do `op` (gaming.worker.js), started the first time.
+ * The worker asked to do `op` (gaming.worker.js), started the first time; or
+ * GamingLinux.
  *
- * @param {string} op
- * @param {object} [args]
+ * @param {"front"|"measure"|"apply"|"restore"} op
+ * @param {*} [args]
  * @returns {Promise<*>}
  */
 function ask(op, args = {}) {
+  if (LINUX) return lazy.GamingLinux[op](args);
   if (!worker) {
     worker = new ChromeWorker("chrome://mosaic/content/modules/gaming.worker.js");
     worker.onmessage = (/** @type {MessageEvent} */ { data: { id, result, error } }) => {
@@ -233,7 +247,8 @@ const exe = () => Services.dirsvc.get("XREExeF", Ci.nsIFile).path;
  * A program's file name as the lists keep it, from what was typed or picked
  * (`program`: a name, cs2 or CS2.exe, or a whole path): its file's name
  * alone, in lower case, with .exe if it has no ending of its own (a
- * program's file may end otherwise: saver.scr). '' if it's no file's name.
+ * program's file may end otherwise: saver.scr). On Linux with no .exe, a
+ * Windows game's neither: cs2 is the same game there. '' if it's no file's name.
  *
  * @param {*} program
  * @returns {string}
@@ -244,7 +259,8 @@ function programName(program) {
     .replace(/^"+|"+$/g, "");
   let name = typed.split(/[\\/]/).pop().trim().toLowerCase();
   if (!name || name === ".exe" || /[<>:"|?*\u0000-\u001f]/.test(name)) return "";
-  if (!name.includes(".")) name += ".exe";
+  if (LINUX) name = lazy.nameOf(name);
+  else if (!name.includes(".")) name += ".exe";
   return name.length < 260 ? name : "";
 }
 
@@ -327,7 +343,7 @@ async function tick() {
   try {
     const s = Gaming.settings();
     if (detects(s) || state.on) {
-      const front = await ask("front", { exe: exe(), game: state.why === "auto" ? state.pid : 0 });
+      const front = await ask("front", { exe: exe(), game: state.why === "auto" ? state.pid : 0, games: s.games });
       // (No window in front, for a moment, as windows change places: as it was.)
       if (front.window) oursInFront = front.window.ours;
       if (detects(s)) detect(s, front);
@@ -507,6 +523,9 @@ async function measure(s) {
       gpu: s.yieldGpu,
       caps: s.cpuLimit ? caps : null,
       ram: holds,
+      // (For Linux: the limits as they are, not shared out.)
+      cpuLimit: s.cpuLimit,
+      ramLimit: s.ramHard ? s.ramLimit * GB : 0,
     }));
     if (state.active) {
       // (Held to it by Windows, no tab need rest for it.)
@@ -788,10 +807,12 @@ function choice(key, value) {
 export const Gaming = {
   DEFAULTS,
   CHOICES,
+  /** Whether it's to be had on this system. */
+  AVAILABLE,
 
   /** As the browser starts: the window in front looked at, if it turns on by itself. */
   init() {
-    if (Services.appinfo.OS !== "WINNT") return;
+    if (!AVAILABLE) return;
     schedule();
   },
 
@@ -815,6 +836,8 @@ export const Gaming = {
     for (const list of LISTS)
       if (Array.isArray(kept[list]))
         s[list] = kept[list].filter((p) => typeof p === "string" && p.length > 0 && p.length < 260).slice(0, LIST_MAX);
+    // (A profile brought from Windows has them with .exe.)
+    if (LINUX) for (const list of LISTS) s[list] = [...new Set(s[list].map(programName).filter(Boolean))];
     return s;
   },
 
@@ -869,7 +892,7 @@ export const Gaming = {
 
   /** Turned on by hand: on till it's turned off. */
   turnOn() {
-    if (Services.appinfo.OS !== "WINNT") return;
+    if (!AVAILABLE) return;
     if (state.on && state.why === "hand") return;
     stop();
     snoozed = 0;

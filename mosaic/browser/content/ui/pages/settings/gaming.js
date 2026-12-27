@@ -30,9 +30,11 @@ function renderGaming() {
       ? t('shell-gaming-off-auto')
       : '';
   detail.hidden = !detail.textContent;
-  $('gaming-turn-on').hidden = g.on || !g.windows;
+  $('gaming-turn-on').hidden = g.on || !g.available;
   $('gaming-turn-off').hidden = !g.on;
-  $('gaming-windows-only').hidden = g.windows;
+  $('gaming-windows-only').hidden = g.available;
+  // (Linux gives no program's work on the graphics card a priority: GamingLinux.sys.mjs.)
+  $('gaming-yield-gpu').hidden = navigator.platform.startsWith('Linux');
   /** @type {HTMLInputElement} */ (document.querySelector('[data-setting="gaming.efficiency"]')).disabled = !g.yieldCpu; // (it's how far "Let the game go first" goes)
   /** @type {HTMLInputElement} */ (document.querySelector('[data-setting="gaming.ramHard"]')).disabled = !g.ramLimit; // (there's no limit to hold it to)
   renderGamingList('games', g.games, 'settings-gaming-remove', 'settings-gaming-remove-label', 'gaming-remove-game');

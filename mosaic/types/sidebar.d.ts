@@ -131,8 +131,8 @@ interface GamingPanel {
   on: boolean;
   /** Making way now (a game's in front). */
   active: boolean;
-  /** It can be turned on here (Windows only). */
-  windows: boolean;
+  /** It can be turned on here (Windows and Linux). */
+  available: boolean;
   /** The game that turned it on; "": it wasn't one. */
   program: string;
   /** The browser's readings, each in words ("": not measured yet), against its limit if it has one. */
