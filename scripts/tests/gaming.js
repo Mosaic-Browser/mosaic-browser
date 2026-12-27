@@ -265,6 +265,41 @@ module.exports = [
     WINDOWS_ALONE,
   ],
   [
+    'gaming mode turns on by itself for a listed game that comes to the front, stays on while it runs, a look every couple of seconds, and is off once it’s ended',
+    `${GAMING}
+     const { GamingLinux } = ChromeUtils.importESModule('chrome://mosaic/content/modules/GamingLinux.sys.mjs');
+     const { onScreen } = g;
+     const { front } = GamingLinux;
+     const GAME = 4194999; // (no process has this number: Linux's go up to 4194304)
+     let runs = true;
+     let looks = 0;
+     GamingLinux.front = async ({ game }) => {
+       looks++;
+       await wait(20); // (as long as a look at all the processes takes)
+       return { window: { pid: runs ? GAME : 0, program: runs ? 'some' : '', ours: false, fullScreen: false }, gameRunning: runs && game === GAME };
+     };
+     g.onScreen = () => true; // (headless, it looks for no game)
+     try {
+       g.set('left', []);
+       g.set('games', ['some']);
+       await until(() => g.state().on, 5000).catch(() => expect(false, 'not on for it'));
+       const before = looks;
+       for (let i = 0; i < 25; i++) {
+         await wait(200);
+         const { on, why, program } = g.state();
+         expect(on && why === 'auto' && program === 'some', 'off again while it runs, after ' + (looks - before) + ' looks');
+       }
+       expect(looks - before <= 6, looks - before + ' looks in 5 seconds');
+       runs = false;
+       await until(() => !g.state().on, 6000).catch(() => expect(false, 'still on once it’s ended'));
+     } finally {
+       GamingLinux.front = front;
+       g.onScreen = onScreen;
+       putBack();
+     }`,
+    { onlyOnLinux: 'the game in front is made up in the place of what Linux says' },
+  ],
+  [
     'gaming mode’s download speed: a download is held to it while the browser makes way, and goes on at its own speed once it’s off',
     `${GAMING}
      const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
