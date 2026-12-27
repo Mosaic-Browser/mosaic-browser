@@ -1125,6 +1125,12 @@ settings-gaming-games-program =
     .aria-label = যে প্রোগ্রামের জন্য এটি সবসময় চালু হয়
 settings-gaming-add = যোগ করুন
 settings-gaming-choose = ফাইল বেছে নিন…
+settings-gaming-choose-running = চলমান প্রোগ্রাম বেছে নিন…
+settings-gaming-running =
+    .aria-label = চলমান প্রোগ্রাম
+settings-gaming-running-none = উইন্ডোসহ অন্য কোনো প্রোগ্রাম চলছে না।
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = { $program } যোগ করুন
 settings-gaming-remove = সরান
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = { $program } সরান

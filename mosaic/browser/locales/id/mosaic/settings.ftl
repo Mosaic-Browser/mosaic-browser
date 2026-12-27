@@ -1089,6 +1089,12 @@ settings-gaming-games-program =
     .aria-label = Program yang selalu mengaktifkannya
 settings-gaming-add = Tambah
 settings-gaming-choose = Pilih berkas…
+settings-gaming-choose-running = Pilih program yang berjalan…
+settings-gaming-running =
+    .aria-label = Program yang berjalan
+settings-gaming-running-none = Tidak ada program lain dengan jendela yang sedang berjalan.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = Tambah { $program }
 settings-gaming-remove = Hapus
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = Hapus { $program }

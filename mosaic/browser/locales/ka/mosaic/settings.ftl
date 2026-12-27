@@ -1125,6 +1125,12 @@ settings-gaming-games-program =
     .aria-label = პროგრამა, რომელზეც ყოველთვის ირთვება
 settings-gaming-add = დამატება
 settings-gaming-choose = ფაილის არჩევა…
+settings-gaming-choose-running = გაშვებული პროგრამის არჩევა…
+settings-gaming-running =
+    .aria-label = გაშვებული პროგრამები
+settings-gaming-running-none = ფანჯრიანი სხვა პროგრამა გაშვებული არ არის.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = დამატება – { $program }
 settings-gaming-remove = მოცილება
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = მოცილება – { $program }

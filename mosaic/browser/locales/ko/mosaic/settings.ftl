@@ -1089,6 +1089,12 @@ settings-gaming-games-program =
     .aria-label = 항상 켜지는 프로그램
 settings-gaming-add = 추가
 settings-gaming-choose = 파일 선택…
+settings-gaming-choose-running = 실행 중인 프로그램 선택…
+settings-gaming-running =
+    .aria-label = 실행 중인 프로그램
+settings-gaming-running-none = 창이 있는 다른 프로그램이 실행되고 있지 않습니다.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = { $program } 추가
 settings-gaming-remove = 제거
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = { $program } 제거

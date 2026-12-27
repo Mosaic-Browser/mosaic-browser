@@ -1149,6 +1149,12 @@ settings-gaming-games-program =
     .aria-label = Program, pro který se zapíná vždy
 settings-gaming-add = Přidat
 settings-gaming-choose = Vybrat soubor…
+settings-gaming-choose-running = Vybrat spuštěný program…
+settings-gaming-running =
+    .aria-label = Spuštěné programy
+settings-gaming-running-none = Není spuštěný žádný jiný program s oknem.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = Přidat { $program }
 settings-gaming-remove = Odebrat
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = Odebrat { $program }

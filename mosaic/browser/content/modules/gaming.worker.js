@@ -8,6 +8,8 @@
  *  - front: the program in front: its process, its file's name, whether
  *    it's the browser, and whether its window fills its screen (a game, full
  *    screen or borderless); and whether the game's still running;
+ *  - programs: the programs with a window open, and its title, for the user
+ *    to pick one: the last used first, the browser left out;
  *  - measure: each of the browser's processes' processor time, memory in
  *    RAM (its private working set, as Task Manager has it) and memory it
  *    holds, in RAM or not (what it's committed), and the
@@ -76,6 +78,9 @@ const RAM_STEP = 8 * 1024 * 1024; // a share isn't raised for less (nor for a te
 const PRIORITIES = [IDLE_PRIORITY_CLASS, BELOW_NORMAL_PRIORITY_CLASS, 0x20, 0x8000, 0x80, 0x100];
 const ECO = 1; // PROCESS_POWER_THROTTLING_EXECUTION_SPEED
 const STILL_ACTIVE = 259;
+const GW_HWNDNEXT = 2;
+const WINDOWS_MOST = 5000; // windows looked through for programs (they may change places meanwhile)
+const DWMWA_CLOAKED = 14;
 const GWL_STYLE = -16;
 const WS_MAXIMIZE = 0x01000000;
 const WS_CAPTION = 0x00c00000;
@@ -135,6 +140,7 @@ function lib() {
   const shell32 = ctypes.open("shell32.dll");
   const gdi32 = ctypes.open("gdi32.dll");
   const ntdll = ctypes.open("ntdll.dll");
+  const dwmapi = ctypes.open("dwmapi.dll");
   const RECT = new ctypes.StructType("RECT", [
     { left: ctypes.int32_t },
     { top: ctypes.int32_t },
@@ -282,6 +288,18 @@ function lib() {
       ctypes.uint32_t.ptr,
     ),
     GetForegroundWindow: user32.declare("GetForegroundWindow", WINAPI, HANDLE),
+    GetTopWindow: user32.declare("GetTopWindow", WINAPI, HANDLE, HANDLE),
+    GetWindow: user32.declare("GetWindow", WINAPI, HANDLE, HANDLE, ctypes.uint32_t),
+    GetWindowTextW: user32.declare("GetWindowTextW", WINAPI, ctypes.int, HANDLE, ctypes.char16_t.ptr, ctypes.int),
+    DwmGetWindowAttribute: dwmapi.declare(
+      "DwmGetWindowAttribute",
+      WINAPI,
+      ctypes.int32_t,
+      HANDLE,
+      DWORD,
+      ctypes.voidptr_t,
+      DWORD,
+    ),
     GetWindowThreadProcessId: user32.declare("GetWindowThreadProcessId", WINAPI, DWORD, HANDLE, DWORD.ptr),
     GetWindowRect: user32.declare("GetWindowRect", WINAPI, BOOL, HANDLE, RECT.ptr),
     IsWindowVisible: user32.declare("IsWindowVisible", WINAPI, BOOL, HANDLE),
@@ -409,6 +427,52 @@ function programOf(win) {
 }
 
 /**
+ * The app whose window `win` is. (A Store app's window is Windows' frame's, the
+ * app's own inside it: the app is the program, as its name's known and listed.)
+ *
+ * @param {*} win a window's handle
+ * @returns {{ pid: number, path: string, name: string }} as programOf's
+ */
+function appOf(win) {
+  const w = lib();
+  const its = programOf(win);
+  if (its.name.toLowerCase() !== STORE_FRAME) return its;
+  try {
+    const inside = w.FindWindowExW(win, null, "Windows.UI.Core.CoreWindow", null);
+    const app = inside.isNull() ? null : programOf(inside);
+    if (app?.name && app.pid !== its.pid) return app;
+  } catch {}
+  return its;
+}
+
+/**
+ * The programs with a window open (minimized too), each once with its title,
+ * the last used first. Not the browser (`exe`), nor a window Windows keeps out
+ * of sight (a Store app's at rest, one on another desktop).
+ *
+ * @param {{ exe: string }} args
+ * @returns {{ program: string, title: string }[]}
+ */
+function programs({ exe }) {
+  const w = lib();
+  /** @type {Map<string, { program: string, title: string }>} */
+  const found = new Map();
+  let win = w.GetTopWindow(null);
+  for (let i = 0; i < WINDOWS_MOST && !win.isNull(); i++, win = w.GetWindow(win, GW_HWNDNEXT)) {
+    if (!w.IsWindowVisible(win)) continue;
+    const cloaked = DWORD(0);
+    if (w.DwmGetWindowAttribute(win, DWMWA_CLOAKED, cloaked.address(), DWORD.size) === 0 && cloaked.value) continue;
+    const title = ctypes.char16_t.array(256)();
+    if (!w.GetWindowTextW(win, title, 256)) continue;
+    const { path, name } = appOf(win);
+    const key = name.toLowerCase();
+    if (!name || found.has(key) || path.toLowerCase() === exe.toLowerCase()) continue;
+    found.set(key, { program: name, title: title.readString() });
+  }
+  return [...found.values()];
+}
+
+/**
  * The window in front, as front has it.
  *
  * @param {string} exe the browser's program file
@@ -418,16 +482,7 @@ function inFront(exe) {
   const w = lib();
   const win = w.GetForegroundWindow();
   if (win.isNull()) return null;
-  let { pid, path, name } = programOf(win);
-  // (A Store app's window is Windows' frame's, the app's own inside it: the
-  // app is the program, as its name's known and listed.)
-  if (name.toLowerCase() === STORE_FRAME) {
-    try {
-      const inside = w.FindWindowExW(win, null, "Windows.UI.Core.CoreWindow", null);
-      const app = inside.isNull() ? null : programOf(inside);
-      if (app?.name && app.pid !== pid) ({ pid, path, name } = app);
-    } catch {}
-  }
+  const { pid, path, name } = appOf(win);
   if (path && exe && path.toLowerCase() === exe.toLowerCase())
     return { pid, program: name, ours: true, fullScreen: false };
   const cls = ctypes.char16_t.array(256)();
@@ -997,7 +1052,7 @@ function restore({ self = 0, pids = [] } = {}) {
   return true;
 }
 
-const OPS = { front, measure, apply, restore };
+const OPS = { front, programs, measure, apply, restore };
 
 onmessage = ({ data: { id, op, args } }) => {
   try {

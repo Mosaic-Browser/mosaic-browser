@@ -1169,6 +1169,12 @@ settings-gaming-games-program =
     .aria-label = برنامج يعمل لأجله دائمًا
 settings-gaming-add = أضِف
 settings-gaming-choose = اختر ملفًا…
+settings-gaming-choose-running = اختر برنامجًا قيد التشغيل…
+settings-gaming-running =
+    .aria-label = البرامج قيد التشغيل
+settings-gaming-running-none = لا يوجد برنامج آخر له نافذة قيد التشغيل.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = أضِف { $program }
 settings-gaming-remove = أزِل
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = أزِل { $program }
