@@ -1453,7 +1453,9 @@ test without the checks skipped there ([On Linux](#on-linux)), and
 `npm run package`, its package then made and installed on Arch Linux in a
 container, and started. That computer has no screen, and without one Firefox on
 Linux has no WebGL, headless too: it's given Xvfb's, which is only memory, and
-Mesa's graphics driver, which needs no card. No merge waits for it, since our
+Mesa's graphics driver, which needs no card, and `--no-graphics-card` has WebGL
+there however slow Firefox's own look at the graphics is as it starts (over 4
+seconds, some days, and it goes without). No merge waits for it, since our
 releases are for Windows, but a red one says the change broke Linux. Its page lists what was
 skipped and why, and its log is `smoke-test-linux-log`.
 

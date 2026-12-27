@@ -22,6 +22,7 @@
  *   npm test -- --skipped-too   the checks skipped on Linux as well (scripts/tests/support/skips.js: which, and why)
  *   npm test -- --real-sites    the internet's own sites and filter lists, not the test's stand-ins for them
  *   npm test -- --stand-in-sound on a computer with no sound device (GitHub's): Firefox's own stand-in for one
+ *   npm test -- --no-graphics-card on a computer with none (GitHub's Linux one): WebGL whatever Firefox's look at the graphics says
  *   npm test -- --browser-log <file> the browser's own output, and Marionette's account of each command, in that file
  *   npm test -- --freezes       what the window was doing, told after a check during which it stood still (Firefox's profiler, running throughout)
  *
@@ -193,7 +194,8 @@ async function settled(client) {
  * The build started on profile-smoke, made new, and answering: its window's
  * chrome ready for the checks.
  *
- * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, browserLog: string|null, freezes: boolean,
+ * @param {{ exe: string, keep: boolean, recordedTo: string|null, standInSound: boolean, noGraphicsCard: boolean,
+ *   browserLog: string|null, freezes: boolean,
  *   sites: Awaited<ReturnType<typeof serveSites>>|null }} options the program;
  *   whether it's left running after the run (`--keep`); the folder coverage
  *   is recorded to, if it is; and the internet's sites stood in for (null:
@@ -202,7 +204,7 @@ async function settled(client) {
  *   gone: Promise<{ code: number|null, signal: string|null }> }>} the browser:
  *   its process, the connection to it, its window (the run's), and its exit
  */
-async function started({ exe, keep, recordedTo, standInSound, browserLog, freezes: profiled, sites }) {
+async function started({ exe, keep, recordedTo, standInSound, noGraphicsCard, browserLog, freezes: profiled, sites }) {
   // A new profile each time, answering on its own port. (A browser just gone
   // may hold a file of the last one a moment longer: tried again.)
   const profile = path.join(ROOT, 'profile-smoke');
@@ -222,6 +224,10 @@ async function started({ exe, keep, recordedTo, standInSound, browserLog, freeze
   // (No sound device, as on a server: nothing plays, so nothing is heard
   // playing. Firefox's own tests' stand-in for one, which plays to nowhere.)
   if (standInSound) prefs.push(['media.cubeb.force_mock_context', true]);
+  // (No graphics card: drawn by the processor, WebGL too. As it starts, Firefox
+  // on Linux has a program of its own look at the graphics, waits 4 seconds for
+  // it, and has no WebGL at all if it's slower, as it is there some days.)
+  if (noGraphicsCard) prefs.push(['webgl.force-enabled', true]);
   if (browserLog) prefs.push(['remote.log.level', 'Trace']);
   fs.writeFileSync(
     path.join(profile, 'user.js'),
@@ -403,6 +409,7 @@ async function main() {
     keep: args.includes('--keep'),
     recordedTo,
     standInSound: args.includes('--stand-in-sound'),
+    noGraphicsCard: args.includes('--no-graphics-card'),
     browserLog,
     freezes: args.includes('--freezes'),
     sites,
