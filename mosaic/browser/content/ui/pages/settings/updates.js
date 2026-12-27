@@ -26,7 +26,7 @@ function renderUpdate(update) {
   // (The notes drawn again once a newer release is found signed: marked so now.)
   if (changelogLoaded && update.version && (update.state !== was?.state || update.version !== was?.version))
     loadChangelog();
-  const { state: s, version, size, progress, checkedAt, why } = update;
+  const { state: s, version, size, progress, checkedAt, why, byPackage } = update;
   const checked = checkedAt ? 'settings-update-checked' : '';
   const ids = /** @type {Record<string, string[]>} */ ({
     unsupported: [
@@ -40,7 +40,12 @@ function renderUpdate(update) {
     checking: ['settings-update-checking', ''],
     available: [
       'settings-update-available',
-      size ? 'settings-update-available-size' : 'settings-update-available-about',
+      // (On Linux it's the user's to install, as any package: got from the release's page.)
+      byPackage
+        ? 'settings-update-unsupported-about'
+        : size
+          ? 'settings-update-available-size'
+          : 'settings-update-available-about',
     ],
     downloading: ['settings-update-downloading', progress ? 'settings-percent' : ''],
     ready: ['settings-update-ready', 'settings-update-ready-about'],
@@ -61,7 +66,7 @@ function renderUpdate(update) {
   $('update-check').hidden =
     !['idle', 'latest', 'error', 'checking'].includes(s) || (s === 'error' && why === 'download');
   $('update-check').disabled = s === 'checking';
-  $('update-download').hidden = s !== 'available' && !(s === 'error' && why === 'download');
+  $('update-download').hidden = byPackage || (s !== 'available' && !(s === 'error' && why === 'download'));
   // (Only for a release whose signature's been checked: never sending anyone
   // to fetch by hand one that wasn't, or whose download didn't match.)
   $('update-releases').hidden = s !== 'available';
