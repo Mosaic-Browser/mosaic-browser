@@ -711,6 +711,7 @@ module.exports = [
        popup?.close();
        s.askToClose([tab]);
      }`,
+    { notHeadlessOnLinux: 'headless there, a pop-up window has no title bar of ours' },
   ],
   [
     'pages: one hidden mid-switch is turned off through Firefox’s tab switcher (which asks it to draw again once it’s back), and the selected page, found not drawing, draws again (else left blank: the switcher’s “waiting to draw” mark hiding it)',

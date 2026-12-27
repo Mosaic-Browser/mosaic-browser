@@ -390,6 +390,7 @@ module.exports = [
        const tabs = opened.filter((t) => t && s.tabs.has(t.id));
        if (tabs.length) s.askToClose(tabs);
      }`,
+    { notHeadlessOnLinux: 'headless there, Firefox has no dragging' },
   ],
   [
     'a link dragged over a page that takes a drag anywhere on it (as Google’s results do): its edges still offered, and kept once its process has had its say; not where a list of its own at its edge takes it',
@@ -444,6 +445,7 @@ module.exports = [
        s.hideLinkZone();
        if (s.tabs.has(tab.id)) s.askToClose([tab]);
      }`,
+    { notHeadlessOnLinux: 'headless there, Firefox has no dragging' },
   ],
   [
     'the new tab page’s shortcuts dragged out: a link Firefox lets go beside a page (the drag allows a link, not only a move); let go near the page’s edge, a new pane there with the shortcut’s site; over the shortcuts (this page’s or another’s) still moved, not copied; nothing dragged out of a saved split',
@@ -517,6 +519,7 @@ module.exports = [
        const tabs = opened.filter((t) => t && s.tabs.has(t.id));
        if (tabs.length) s.askToClose(tabs);
      }`,
+    { notHeadlessOnLinux: 'headless there, Firefox has no dragging' },
   ],
   [
     'audit: a split moved to another window takes all its tabs, its name, focused pane, pinned bar and volumes, wakes a hibernating tab, and has an id no other window has',

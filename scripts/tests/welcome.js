@@ -157,6 +157,7 @@ module.exports = [
      if (made) await Passwords.clearAll();
      else if (wasLocked) await Vault.lock();
      }`,
+    { notOnLinux: 'it makes its file one that can’t be deleted in a way only Windows has (setWindowsAttributes)' },
   ],
   [
     'audit: import: listing the browsers again doesn’t take away the sources an import in progress uses',

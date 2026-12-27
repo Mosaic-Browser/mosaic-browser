@@ -206,9 +206,11 @@ module.exports = [
        for (const url of ['chrome://mosaic/content/ui/pages/settings.html', 'about:config', 'javascript:alert(1)'])
          await refused(all.key, 'open_tab', { url }, /Only websites/);
        const mine = PathUtils.join(PathUtils.profileDir, 'prefs.js');
-       await refused(all.key, 'open_tab', { url: PathUtils.toFileURI(mine) }, /browser's own/);
+       // (On Linux, no file is an agent's yet.)
+       const notIts = Services.appinfo.OS === 'WINNT' ? /browser's own/ : /^Only files on this computer/;
+       await refused(all.key, 'open_tab', { url: PathUtils.toFileURI(mine) }, notIts);
        const tab = idOf(await use(all.key, 'open_tab', { url: '${SIGN_IN}/pb-agents' }));
-       await refused(all.key, 'upload_file', { tab, selector: '#file', paths: [mine] }, /browser's own/);
+       await refused(all.key, 'upload_file', { tab, selector: '#file', paths: [mine] }, notIts);
        await refused(own.key, 'snapshot', { tab }, /no tab/i);
        const its = idOf(await use(own.key, 'open_tab', { url: '${SIGN_IN}/article' }));
        const listed = await use(own.key, 'list_tabs');
@@ -297,6 +299,10 @@ module.exports = [
        await IOUtils.remove(file, { ignoreAbsent: true });
        await done();
      }`,
+    {
+      notOnLinux:
+        'its links and short names are made with Windows’ own programs; there, an agent is refused every file',
+    },
   ],
   [
     'with full access an AI agent runs a script in the page, gives it a file, and reads its console; history, bookmarks and the browser’s look are open to it',
@@ -330,6 +336,7 @@ module.exports = [
        await IOUtils.remove(file, { ignoreAbsent: true });
        await done();
      }`,
+    { notOnLinux: 'an agent can’t be given a file there yet: only a Windows path is taken for one' },
   ],
   [
     'an AI agent reads a PDF whole, its pages out of sight too and not the viewer’s own words, and is told of a download it started',

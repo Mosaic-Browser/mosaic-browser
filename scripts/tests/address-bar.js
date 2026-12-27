@@ -146,7 +146,7 @@ module.exports = [
      expect(!go('пример.рф').isSearch && !go('例子.中国').isSearch, 'an address in another script was searched for: ' + go('пример.рф').url);
      expect(!go('smoke.test').isSearch && !go('localhost:3000').isSearch, 'a local host was searched for');
      const path = 'C:' + BS + 'Windows' + BS + 'win.ini';
-     expect(go(path).url === 'file:///C:/Windows/win.ini', 'a Windows path went to ' + go(path).url);`,
+     if (Services.appinfo.OS === 'WINNT') expect(go(path).url === 'file:///C:/Windows/win.ini', 'a Windows path went to ' + go(path).url);`,
   ],
   [
     'audit: address bar: one word typed letter by letter searches history once, after typing pauses',

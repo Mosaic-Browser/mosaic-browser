@@ -567,6 +567,7 @@ module.exports = [
      Profiles.syncJumpListTasks(Profiles.summary);
      }
      }`,
+    { notOnLinux: 'the taskbar button’s jump list is Windows’ alone' },
   ],
   [
     'audit: profiles: changes to what’s kept beside the profiles’ database, made close together, are all kept; one that couldn’t be written doesn’t hold up the next',
