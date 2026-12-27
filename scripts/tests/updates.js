@@ -383,4 +383,34 @@ module.exports = [
      Updates.state = was;
      }`,
   ],
+  [
+    'updates on Linux: an installed package looks for a release with a package for Linux, and tells of it without downloading it; one for Windows alone is none; one unsigned isn’t offered',
+    `const { Updates } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Updates.sys.mjs');
+     const names = ['byPackage', 'version', 'latest'];
+     const own = Object.fromEntries(names.map((name) => [name, Updates[name]]));
+     const release = (file, more = {}) => ({ version: '999.0', page: Updates.RELEASES, installer: file && { name: file, url: 'https://example.com/' + file, size: 5e6 }, sums: null, signature: null, sha256: file && 'a'.repeat(64), ...more });
+     const asset = (name) => ({ name, browser_download_url: 'https://example.com/' + name });
+     const LINUX = 'mosaic-browser-999.0-1-x86_64.pkg.tar.zst';
+     try {
+       expect(!Updates.byPackage(), 'a build run from the build folder taken for a package');
+       Updates.byPackage = () => true;
+       const both = { tag_name: 'v999.0', assets: [asset('mosaic-browser-999.0.0.en-US.win64.installer.exe'), asset(LINUX)] };
+       expect(Updates.read(both).installer.name === LINUX, 'not the package for Linux: ' + JSON.stringify(Updates.read(both)));
+       expect(Updates.read({ ...both, assets: both.assets.slice(0, 1) }).installer === null, 'an installer for Windows taken on Linux');
+       Updates.latest = async () => release(null);
+       await Updates.check();
+       expect(Updates.state.state === 'latest', 'a release for Windows alone: ' + JSON.stringify(Updates.state));
+       Updates.latest = async () => release(LINUX, { sha256: null, unsigned: true });
+       await Updates.check();
+       expect(Updates.state.state === 'error' && Updates.state.why === 'unsigned', 'one unsigned: ' + JSON.stringify(Updates.state));
+       Updates.latest = async () => release(LINUX);
+       await Updates.check();
+       expect(Updates.state.state === 'available' && Updates.state.version === '999.0', 'not told of: ' + JSON.stringify(Updates.state));
+       await Updates.download();
+       expect(Updates.state.state === 'available' && !Updates.state.path, 'downloaded: ' + JSON.stringify(Updates.state));
+     } finally {
+       Object.assign(Updates, own);
+       await Updates.reset();
+     }`,
+  ],
 ];

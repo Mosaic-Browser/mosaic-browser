@@ -19,6 +19,11 @@
  * from where it was built (firefox.exe, or mosaic.exe in the build
  * folder) checks nothing: installing is for an installed copy.
  *
+ * On Linux the browser's a package, which the system's package manager installs
+ * and only an administrator may: a newer version is looked up, checked and told
+ * of all the same, if the release has a package for Linux (byPackage), but it's
+ * the user's to download and install.
+ *
  * What the check is good for: a download that didn't arrive whole, or isn't
  * the file the release lists; and a release made by someone
  * who got into the project's GitHub account. Its SHA256SUMS must be signed
@@ -71,6 +76,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 // repository's releases.)
 const REPO = "Mosaic-Browser/mosaic-browser";
 const INSTALLER = /^[\w.-]+\.win64\.installer\.exe$/i; // the release's installer, among its files (a plain name: it's saved under it)
+const PACKAGE = /^mosaic-browser-[\w.-]+-x86_64\.pkg\.tar\.zst$/; // its package for Arch Linux and what's made from it (mosaic/installer/linux)
 const SUMS = "SHA256SUMS"; // and its checksums
 const SIGNATURE = "SHA256SUMS.sig"; // and their signature (base64 of Ed25519's 64 bytes)
 const FIRST_CHECK_AFTER = 30 * 1000; // ms after starting
@@ -145,7 +151,7 @@ function parseVersion(text) {
  *
  * @typedef {{ state: string, checkedAt?: number, version?: string|null,
  *   size?: number, progress?: number, why?: string, release?: Release|null,
- *   path?: string|null }} UpdateState
+ *   path?: string|null, byPackage?: boolean }} UpdateState
  */
 
 /**
@@ -277,17 +283,43 @@ export const Updates = {
   },
 
   /**
+   * Whether this copy is a package of Linux's, installed: started by its
+   * command (mosaic/installer/linux), not from where it was built.
+   *
+   * @returns {boolean}
+   */
+  byPackage() {
+    try {
+      const { parent } = Services.dirsvc.get("XREExeF", Ci.nsIFile);
+      const started = Services.env.get("MOZ_APP_LAUNCHER") !== "";
+      return Services.appinfo.OS === "Linux" && started && !/\/dist\/bin$/.test(parent.path);
+    } catch {
+      return false;
+    }
+  },
+
+  /**
+   * The kind of file a release has for this copy.
+   *
+   * @returns {RegExp} its name's
+   */
+  wants() {
+    return this.byPackage() ? PACKAGE : INSTALLER;
+  },
+
+  /**
    * As the browser starts: the first check soon, or when the last one's a
    * day old, then daily. (Checked on every launch, if that's chosen: the
    * first check soon whatever, and it's the one that tells, checkOnLaunch;
    * the daily ones count from it.)
    */
   init() {
-    if (!this.installable()) {
+    const byPackage = this.byPackage();
+    if (!this.installable() && !byPackage) {
       this.state = { state: "unsupported", why: Services.appinfo.OS === "WINNT" ? "source" : "platform" };
       return;
     }
-    this.state = { state: "idle", checkedAt: Number(store().getState(CHECKED_AT, 0)) || 0 };
+    this.state = { state: "idle", checkedAt: Number(store().getState(CHECKED_AT, 0)) || 0, byPackage };
     const onLaunch = Services.prefs.getBoolPref(CHECK_ON_LAUNCH, true);
     this.schedule(onLaunch ? FIRST_CHECK_AFTER : this.due(), { onLaunch });
     // (An installer downloaded before, installed or not, goes: a session
@@ -387,7 +419,7 @@ export const Updates = {
     const answer = await shell.ask(
       {
         title: lazy.L10n.t("settings-update-offer-title", { version }),
-        text: lazy.L10n.t("settings-update-offer-text"),
+        text: lazy.L10n.t(this.byPackage() ? "settings-update-unsupported-about" : "settings-update-offer-text"),
         checkbox: lazy.L10n.t("settings-update-offer-skip"),
         buttons: [
           { id: "go", label: lazy.L10n.t("settings-update-offer-go"), primary: true },
@@ -446,7 +478,9 @@ export const Updates = {
       }
       // (One downloaded for a release since superseded, or withdrawn: gone.)
       if (kept.path) await IOUtils.remove(kept.path, { ignoreAbsent: true }).catch(() => {});
-      if (!release || this.compareVersions(release.version, this.version()) <= 0) {
+      // (A release for Windows alone is none for Linux.)
+      const notForUs = this.byPackage() && !release?.installer;
+      if (!release || notForUs || this.compareVersions(release.version, this.version()) <= 0) {
         this.set({ state: "latest", checkedAt, version: null, size: 0, release: null, path: null });
         return true;
       }
@@ -623,7 +657,7 @@ export const Updates = {
     const name = String(text)
       .split(/\r?\n/)
       .map((line) => /^[0-9a-f]{64}\s+\*?(.+?)\s*$/i.exec(line)?.[1])
-      .find((n) => n && INSTALLER.test(n));
+      .find((n) => n && this.wants().test(n));
     if (!name) return release;
     release.installer = {
       name,
@@ -691,7 +725,7 @@ export const Updates = {
       typeof asset?.browser_download_url === "string" && this.FROM.test(asset.browser_download_url)
         ? asset.browser_download_url
         : null;
-    const installer = assets.find((a) => INSTALLER.test(String(a?.name ?? "")) && from(a));
+    const installer = assets.find((a) => this.wants().test(String(a?.name ?? "")) && from(a));
     const sums = assets.find((a) => a?.name === SUMS && from(a));
     const signature = assets.find((a) => a?.name === SIGNATURE && from(a));
     return {
@@ -729,6 +763,7 @@ export const Updates = {
   async download() {
     const { release } = this.state;
     if (!["available", "error"].includes(this.state.state) || !release?.installer || !release.sha256) return;
+    if (this.byPackage()) return;
     // (In a folder of its own, new, named at random: nothing put beside it
     // beforehand, where it would be run from. What was downloaded before goes.)
     const updates = PathUtils.join(PathUtils.profileDir, "updates");
