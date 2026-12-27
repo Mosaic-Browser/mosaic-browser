@@ -1089,6 +1089,12 @@ settings-gaming-games-program =
     .aria-label = 常にオンにするプログラム
 settings-gaming-add = 追加
 settings-gaming-choose = ファイルを選択…
+settings-gaming-choose-running = 実行中のプログラムを選択…
+settings-gaming-running =
+    .aria-label = 実行中のプログラム
+settings-gaming-running-none = ウィンドウのあるプログラムはほかに実行されていません。
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = { $program } を追加
 settings-gaming-remove = 削除
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = { $program } を削除

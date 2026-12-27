@@ -332,7 +332,9 @@ A browser built for heavy multitasking, and for security, on Firefox:
   for ten minutes; or by hand, till it's turned off by hand (its command,
   `toggle-gaming-mode`, which has no keys until it's given some; its button's
   menu; the sidebar's panel; Settings). Two lists of programs' file names,
-  typed or picked as a file: `games`, on the moment one's in front, in a window
+  typed, or picked as a file or of the programs running (`running`: on Windows
+  those with a window, on Linux those that draw with the graphics card):
+  `games`, on the moment one's in front, in a window
   too; and `left`, never on for. Nothing's limited while the browser's in
   front. While it isn't: its processes at a lower priority and in Windows'
   efficiency mode (`yieldCpu`; pages at the lowest, which Task Manager shows as

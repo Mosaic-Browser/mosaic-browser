@@ -27,7 +27,7 @@ Settings > Gaming mode has two lists under **Programs**, each of programs by the
 | **Programs it always turns on for** | Gaming mode turns on within a couple of seconds of one of these coming to the front, in a window too. It does so even with **Turn on for full-screen games** off, so you can have it on for your own games only |
 | **Programs it doesn't turn on for** | Gaming mode never turns on by itself for these, whatever fills the screen: a video player, say |
 
-To add a program, type its file name and choose **Add**, or choose **Choose a file…** and pick the program's .exe file. A name typed without *.exe* gets it, and only the file's name is kept, not its folder: every program of that name counts. Each program has **Remove**, or **Turn on for it again**, beside it. A program is in one list at most: added to one, it leaves the other.
+To add a program, type its file name and choose **Add**, choose **Choose a file…** and pick the program's .exe file, or start the program and choose **Choose a running program…**, which lists those with a window open. A name typed without *.exe* gets it, and only the file's name is kept, not its folder: every program of that name counts. Each program has **Remove**, or **Turn on for it again**, beside it. A program is in one list at most: added to one, it leaves the other.
 
 The name is the one Task Manager shows under **Details**. A game's launcher is often another program than the game itself: add the game's.
 

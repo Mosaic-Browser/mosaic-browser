@@ -300,6 +300,50 @@ module.exports = [
     { onlyOnLinux: 'the game in front is made up in the place of what Linux says' },
   ],
   [
+    'gaming mode: a program that’s running picked for one of its lists: those running looked up, each once and never the browser; offered but for those listed already; one added goes in the list, and Escape puts them away',
+    `${GAMING}
+     const { SETTINGS_URL } = ChromeUtils.importESModule('chrome://mosaic/content/window/common.mjs');
+     const found = await g.running();
+     const names = found.map(({ program }) => program);
+     const own = Services.dirsvc.get('XREExeF', Ci.nsIFile).leafName.toLowerCase().replace(/\\.exe$/, '');
+     expect(Array.isArray(found) && names.every((name) => name && name === name.toLowerCase() && !/[\\\\/]/.test(name)), 'not programs’ names: ' + JSON.stringify(names));
+     expect(new Set(names).size === names.length && !names.some((name) => name.replace(/\\.exe$/, '') === own), 'one twice, or the browser: ' + JSON.stringify(names));
+     const { running } = g;
+     let tab = null;
+     try {
+       g.set('games', [named('listed')]);
+       g.set('left', []);
+       g.running = async () => [{ program: named('some'), title: 'Some Game' }, { program: named('listed'), title: '' }, { program: named('other'), title: '' }];
+       tab = s.newTopTab();
+       s.load(tab, SETTINGS_URL);
+       const $ = (id) => tab.gtab.linkedBrowser.contentDocument?.getElementById(id);
+       await until(() => $('gaming-games')?.children.length === 1, 30000).catch(() => expect(false, 'its list isn’t there'));
+       const [choose, list] = [$('gaming-games-choose-running'), $('gaming-games-running')];
+       expect(list.hidden && choose.textContent && choose.getAttribute('aria-expanded') === 'false', 'open to begin with, or no button');
+       choose.click();
+       await until(() => !list.hidden, 5000).catch(() => expect(false, 'nothing offered'));
+       const offered = [...list.querySelectorAll('bdi')].map((el) => el.textContent);
+       expect(offered.join() === [named('some'), named('other')].join(), 'offered: ' + offered);
+       expect(list.textContent.includes('Some Game') && choose.getAttribute('aria-expanded') === 'true', 'no title, or not said to be open');
+       list.querySelector('button').click();
+       await until(() => g.settings().games.includes(named('some')) && list.hidden, 5000).catch(() => expect(false, 'not added: ' + g.settings().games));
+       await until(() => $('gaming-games').children.length === 2, 5000).catch(() => expect(false, 'not in its list on the page'));
+       choose.click();
+       await until(() => !list.hidden, 5000);
+       expect(list.querySelectorAll('button').length === 1, 'offered though it’s listed');
+       list.dispatchEvent(new (tab.gtab.linkedBrowser.contentWindow.KeyboardEvent)('keydown', { key: 'Escape', bubbles: true }));
+       expect(list.hidden && choose.getAttribute('aria-expanded') === 'false', 'Escape doesn’t put them away');
+       g.running = async () => [];
+       $('gaming-left-choose-running').click();
+       await until(() => !$('gaming-left-running').hidden, 5000);
+       expect(!$('gaming-left-running').querySelector('button') && $('gaming-left-running').textContent.trim(), 'nothing said of there being none');
+     } finally {
+       g.running = running;
+       if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
+       putBack();
+     }`,
+  ],
+  [
     'gaming mode’s download speed: a download is held to it while the browser makes way, and goes on at its own speed once it’s off',
     `${GAMING}
      const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');

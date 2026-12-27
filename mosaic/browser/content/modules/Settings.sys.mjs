@@ -1109,6 +1109,9 @@ export const Settings = {
         const name = a.list === "left" ? lazy.Gaming.leaveOut(program) : lazy.Gaming.addGame(program);
         return name ? { ok: true, program: name } : { error: lazy.L10n.t("settings-gaming-not-a-program") };
       }
+      // The programs running, to pick one of (Gaming.sys.mjs: running).
+      case "gaming-running":
+        return lazy.Gaming.running();
       case "gaming-remove-game":
         return lazy.Gaming.removeProgram("games", a.program);
       // An AI agent let in, or given a new key (they answer how it's told of

@@ -1089,6 +1089,12 @@ settings-gaming-games-program =
     .aria-label = โปรแกรมที่จะเปิดให้เสมอ
 settings-gaming-add = เพิ่ม
 settings-gaming-choose = เลือกไฟล์…
+settings-gaming-choose-running = เลือกโปรแกรมที่กำลังทำงาน…
+settings-gaming-running =
+    .aria-label = โปรแกรมที่กำลังทำงาน
+settings-gaming-running-none = ไม่มีโปรแกรมอื่นที่มีหน้าต่างกำลังทำงานอยู่
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = เพิ่ม { $program }
 settings-gaming-remove = เอาออก
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = เอา { $program } ออก

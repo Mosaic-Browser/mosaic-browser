@@ -1137,6 +1137,12 @@ settings-gaming-games-program =
     .aria-label = תוכנה שהוא תמיד נדלק עבורה
 settings-gaming-add = הוספה
 settings-gaming-choose = בחירת קובץ…
+settings-gaming-choose-running = בחירת תוכנה פועלת…
+settings-gaming-running =
+    .aria-label = תוכנות פועלות
+settings-gaming-running-none = לא פועלת אף תוכנה אחרת עם חלון.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = הוספת { $program }
 settings-gaming-remove = הסרה
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = הסרת { $program }

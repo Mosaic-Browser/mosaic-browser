@@ -951,7 +951,8 @@
       </div>
       <!-- Its two lists of programs, by their files' names: those it always
            turns on for, and those it never does; each added to by typing a
-           name or picking the file, and taken out of (settings/gaming.js). -->
+           name or picking the file or one that's running, and taken out of
+           (settings/gaming.js). -->
       <h3 data-l10n-id="settings-gaming-programs"></h3>
       <div class="card">
         <div class="row kept-row" data-l10n-id="settings-gaming-games-row" data-l10n-attrs="data-keywords">
@@ -963,7 +964,9 @@
               <input type="text" class="field" id="gaming-games-program" dir="ltr" maxlength="259" spellcheck="false" autocomplete="off" data-l10n-id="settings-gaming-games-program" aria-describedby="gaming-games-note">
               <button type="submit" class="button" data-l10n-id="settings-gaming-add"></button>
               <button type="button" class="button" id="gaming-games-choose" data-l10n-id="settings-gaming-choose"></button>
+              <button type="button" class="button" id="gaming-games-choose-running" aria-expanded="false" aria-controls="gaming-games-running" data-l10n-id="settings-gaming-choose-running"></button>
             </form>
+            <ul class="kept-sites running" id="gaming-games-running" data-l10n-id="settings-gaming-running" hidden></ul>
             <div class="about error" id="gaming-games-note" role="status"></div>
           </div>
         </div>
@@ -976,7 +979,9 @@
               <input type="text" class="field" id="gaming-left-program" dir="ltr" maxlength="259" spellcheck="false" autocomplete="off" data-l10n-id="settings-gaming-left-program" aria-describedby="gaming-left-note">
               <button type="submit" class="button" data-l10n-id="settings-gaming-add"></button>
               <button type="button" class="button" id="gaming-left-choose" data-l10n-id="settings-gaming-choose"></button>
+              <button type="button" class="button" id="gaming-left-choose-running" aria-expanded="false" aria-controls="gaming-left-running" data-l10n-id="settings-gaming-choose-running"></button>
             </form>
+            <ul class="kept-sites running" id="gaming-left-running" data-l10n-id="settings-gaming-running" hidden></ul>
             <div class="about error" id="gaming-left-note" role="status"></div>
           </div>
         </div>

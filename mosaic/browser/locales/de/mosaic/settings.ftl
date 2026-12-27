@@ -1125,6 +1125,12 @@ settings-gaming-games-program =
     .aria-label = Ein Programm, für das er sich immer einschaltet
 settings-gaming-add = Hinzufügen
 settings-gaming-choose = Datei auswählen…
+settings-gaming-choose-running = Laufendes Programm auswählen…
+settings-gaming-running =
+    .aria-label = Laufende Programme
+settings-gaming-running-none = Es läuft kein anderes Programm mit einem Fenster.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = { $program } hinzufügen
 settings-gaming-remove = Entfernen
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = { $program } entfernen

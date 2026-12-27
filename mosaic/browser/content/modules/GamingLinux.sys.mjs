@@ -45,6 +45,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const LOOKS = 3; // times a new process is looked at: it's a copy of what started it for a moment
 const COMMAND_MOST = 8192; // bytes of a process's command read
+const MAPS_MOST = 4 * 1024 * 1024; // bytes read of what a process has mapped into its memory
 /** @type {Record<string, number>} */
 const SIZES = { KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3 };
 const TICK = 10; // ms: what Linux counts a process's time in
@@ -77,7 +78,10 @@ export const nameOf = (path) =>
  *   for what Steam or Proton runs one with), and whether it's a game
  */
 export function programOf(args) {
-  const own = nameOf(args[0] ?? "");
+  // (Some programs write over their own command, Discord and others made as it
+  // is: all of it in one piece then, its first part the file.)
+  const whole = args.filter(Boolean).length === 1 ? args[0].split(/\s--?[a-z]/i)[0] : args[0];
+  const own = nameOf(whole ?? "");
   const steam = own === "reaper" && args.includes("SteamLaunch");
   const proton = args.indexOf("waitforexitandrun");
   if (!steam && proton === -1) return { name: own, game: false };
@@ -284,6 +288,19 @@ let graphicsAge = 0;
 let graphicsBefore = null;
 
 /**
+ * How much of the graphics card's memory process `pid` holds.
+ *
+ * @param {number} pid
+ * @returns {Promise<number|null>} bytes; null if it doesn't draw with the card,
+ *   isn't the user's, or its driver doesn't say
+ */
+async function drawnWith(pid) {
+  const files = await IOUtils.getChildren(`/proc/${pid}/fdinfo`).catch(/** @returns {string[]} */ () => []);
+  const texts = await Promise.all(files.map((file) => start(file)));
+  return graphicsIn(texts.filter((text) => text !== null))?.memory || null;
+}
+
+/**
  * What the graphics card's driver says of the browser, from its files' texts:
  * each part of the card's work so far, and the memory held. (A file opened
  * twice says the same twice: counted once.)
@@ -464,6 +481,48 @@ export const GamingLinux = {
       window: { pid: found?.pid ?? 0, program: found?.program ?? "", ours, fullScreen: found?.game ?? false },
       gameRunning,
     };
+  },
+
+  /**
+   * The programs running that draw with the graphics card, for the user to
+   * pick one: games as they're known first, then whichever holds most of its
+   * memory. (On Wayland nothing says which have a window.) Not the browser, nor
+   * what's of the desktop itself or Steam's own.
+   *
+   * @returns {Promise<{ program: string, title: string }[]>} no titles
+   */
+  async programs() {
+    await lookOver();
+    const ours = new Set([
+      processes.get(Services.appinfo.processID)?.name,
+      nameOf(Services.dirsvc.get("XREExeF", Ci.nsIFile).path),
+    ]);
+    const others = [...processes].filter(([, { name }]) => name && !ours.has(name) && !HELPERS.has(name));
+    const looked = await Promise.all(
+      others.map(async ([pid, { name, game }]) => {
+        const place = await start(`/proc/${pid}/cgroup`);
+        const memory = place?.includes("/session.slice/") ? null : await drawnWith(pid);
+        return { pid, name, game, memory };
+      }),
+    );
+    // (NVIDIA's own driver doesn't say what a program holds: that it has the
+    // card open does, in what's mapped into its memory.)
+    if (looked.every(({ memory }) => memory === null))
+      await Promise.all(
+        looked.map(async (its) => {
+          if ((await start(`/proc/${its.pid}/maps`, MAPS_MOST))?.includes("/dev/nvidia")) its.memory = 0;
+        }),
+      );
+    /** @type {Map<string, { game: boolean, memory: number }>} */
+    const programs = new Map();
+    for (const { name, game, memory } of looked) {
+      if (!game && memory === null) continue;
+      const had = programs.get(name) ?? { game: false, memory: 0 };
+      programs.set(name, { game: had.game || game, memory: had.memory + (memory ?? 0) });
+    }
+    return [...programs]
+      .sort(([, a], [, b]) => Number(b.game) - Number(a.game) || b.memory - a.memory)
+      .map(([program]) => ({ program, title: "" }));
   },
 
   /**

@@ -60,6 +60,20 @@ test('a game is known by how it was started: by Steam, or by Proton outside it',
     assert.deepEqual(programOf(args), { name, game: false }, args.join(' '));
 });
 
+test('a program that’s written over its own command is known by its file', () => {
+  const { programOf } = linux;
+  const discord = '/home/me/.config/discord/0.0.99/discord';
+  for (const [command, name] of [
+    [`${discord} --type=gpu-process --shared-files --path=/opt/lib/libopenh264.so --lang=en-US`, 'discord'],
+    [`${discord} --url --`, 'discord'],
+    ['/usr/bin/konsole', 'konsole'],
+    ['/opt/My Game - Deluxe/Run Me', 'run me'],
+  ])
+    assert.deepEqual(programOf([command, '', '']), { name, game: false }, command);
+  // (One in its parts, as usual: a dash in its file's name is its own.)
+  assert.deepEqual(programOf(['/opt/odd -name', '--windowed', '']), { name: 'odd -name', game: false });
+});
+
 test('of the games running: the one it’s on for, then one listed, then the first started', () => {
   const { gameAmong } = linux;
   const running = new Map([

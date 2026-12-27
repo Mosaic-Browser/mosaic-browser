@@ -1089,6 +1089,12 @@ settings-gaming-games-program =
     .aria-label = 一律為其開啟的程式
 settings-gaming-add = 新增
 settings-gaming-choose = 選擇檔案…
+settings-gaming-choose-running = 選擇執行中的程式…
+settings-gaming-running =
+    .aria-label = 執行中的程式
+settings-gaming-running-none = 沒有其他有視窗的程式正在執行。
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = 新增 { $program }
 settings-gaming-remove = 移除
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = 移除 { $program }

@@ -1125,6 +1125,12 @@ settings-gaming-games-program =
     .aria-label = پروگرام جس کے لیے یہ ہمیشہ آن ہوتا ہے
 settings-gaming-add = شامل کریں
 settings-gaming-choose = فائل منتخب کریں…
+settings-gaming-choose-running = چلتا ہوا پروگرام منتخب کریں…
+settings-gaming-running =
+    .aria-label = چلتے ہوئے پروگرام
+settings-gaming-running-none = ونڈو والا کوئی دوسرا پروگرام نہیں چل رہا۔
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = { $program } شامل کریں
 settings-gaming-remove = ہٹائیں
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = { $program } ہٹائیں

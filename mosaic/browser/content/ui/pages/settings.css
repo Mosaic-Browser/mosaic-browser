@@ -939,6 +939,23 @@ body:not(.searching) .card.folded {
   width: auto;
   max-width: 280px;
 }
+/* (Gaming mode's lists, with a button more than there's always room for; and
+   the programs running, to pick one: settings/gaming.js.) */
+.kept-add[data-list] {
+  flex-wrap: wrap;
+}
+.kept-add[data-list] .field {
+  min-width: 160px;
+}
+.kept-sites.running {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.kept-sites.running .title {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
 .field[aria-invalid="true"] {
   border-color: var(--danger);
 }

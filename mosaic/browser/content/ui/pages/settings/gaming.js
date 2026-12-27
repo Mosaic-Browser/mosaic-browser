@@ -5,8 +5,8 @@
  * controls show (settings/controls.js): what it's doing now, with a button
  * to turn it on or off by hand; and its two lists of programs, by their
  * files' names (cs2.exe): those it always turns on for and those it never
- * does, each added to by typing a name or picking the file, and taken out
- * of.
+ * does, each added to by typing a name, or picking the file or one of the
+ * programs running, and taken out of.
  */
 
 /**
@@ -88,9 +88,10 @@ function renderGamingList(list, programs, text, label, act) {
 }
 
 // A program added to one of the lists: its file's name typed (with or
-// without .exe; a whole path does too), or its file picked.
+// without .exe; a whole path does too), its file picked, or itself, of those
+// running now.
 for (const form of [$('gaming-games-form'), $('gaming-left-form')]) {
-  const list = form.dataset.list;
+  const list = /** @type {'games'|'left'} */ (form.dataset.list);
   const input = /** @type {HTMLInputElement} */ ($(`gaming-${list}-program`));
   const note = $(`gaming-${list}-note`);
   /**
@@ -115,6 +116,55 @@ for (const form of [$('gaming-games-form'), $('gaming-left-form')]) {
   $(`gaming-${list}-choose`).addEventListener('click', async () =>
     added(await settings.act('gaming-pick-program', { list }).catch(/** @returns {null} */ () => null)),
   );
+  const chooseRunning = $(`gaming-${list}-choose-running`);
+  const running = $(`gaming-${list}-running`);
+  /** The programs running put away. */
+  const putAway = () => {
+    running.hidden = true;
+    chooseRunning.setAttribute('aria-expanded', 'false');
+    chooseRunning.focus();
+  };
+  /**
+   * One of the programs running, with a button that adds it.
+   *
+   * @param {{ program: string, title: string }} its its file's name, and its
+   *   window's title if that's known
+   * @returns {HTMLElement}
+   */
+  const offer = ({ program, title }) => {
+    const item = el('li', 'kept-site');
+    const text = el('span', 'path');
+    const name = el('bdi', '', program);
+    name.dir = 'ltr';
+    text.append(name);
+    if (title) text.append(el('span', 'title', title));
+    const add = el('button', 'button', t('settings-gaming-add'));
+    add.type = 'button';
+    add.setAttribute('aria-label', t('settings-gaming-add-label', { program }));
+    add.addEventListener('click', async () => {
+      added(await settings.act('gaming-add-program', { list, program }).catch(/** @returns {null} */ () => null));
+      putAway();
+    });
+    item.append(text, add);
+    return item;
+  };
+  chooseRunning.addEventListener('click', async () => {
+    if (!running.hidden) return putAway();
+    /** @type {{ program: string, title: string }[]} */
+    const programs = await settings.act('gaming-running').catch(/** @returns {never[]} */ () => []);
+    const offered = programs.filter(({ program }) => !state.gaming[list].includes(program));
+    running.replaceChildren(
+      ...(offered.length ? offered.map(offer) : [el('li', 'about', t('settings-gaming-running-none'))]),
+    );
+    running.hidden = false;
+    chooseRunning.setAttribute('aria-expanded', 'true');
+    return running.querySelector('button')?.focus();
+  });
+  running.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    putAway();
+  });
   input.addEventListener('input', () => {
     input.removeAttribute('aria-invalid');
     note.textContent = '';

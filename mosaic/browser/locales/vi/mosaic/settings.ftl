@@ -1086,6 +1086,12 @@ settings-gaming-games-program =
     .aria-label = Một chương trình luôn bật cho
 settings-gaming-add = Thêm
 settings-gaming-choose = Chọn tệp…
+settings-gaming-choose-running = Chọn chương trình đang chạy…
+settings-gaming-running =
+    .aria-label = Chương trình đang chạy
+settings-gaming-running-none = Không có chương trình nào khác có cửa sổ đang chạy.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = Thêm { $program }
 settings-gaming-remove = Gỡ bỏ
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = Gỡ bỏ { $program }

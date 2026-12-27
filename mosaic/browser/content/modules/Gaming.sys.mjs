@@ -210,7 +210,7 @@ let uploads = null;
  * The worker asked to do `op` (gaming.worker.js), started the first time; or
  * GamingLinux.
  *
- * @param {"front"|"measure"|"apply"|"restore"} op
+ * @param {"front"|"programs"|"measure"|"apply"|"restore"} op
  * @param {*} [args]
  * @returns {Promise<*>}
  */
@@ -962,6 +962,27 @@ export const Gaming = {
     const s = this.settings();
     if (!s.games.includes(name)) this.set("games", [...s.games, name]);
     return name;
+  },
+
+  /**
+   * The programs running that the user may want in one of the lists, the
+   * likeliest first: on Windows those with a window open, on Linux those that
+   * draw with the graphics card.
+   *
+   * @returns {Promise<{ program: string, title: string }[]>} each one's name as
+   *   the lists keep it, and its window's title ('' if that's not known)
+   */
+  async running() {
+    if (!AVAILABLE) return [];
+    /** @type {{ program: string, title: string }[]} */
+    const found = await ask("programs", { exe: exe() });
+    /** @type {Map<string, string>} */
+    const programs = new Map();
+    for (const { program, title } of found) {
+      const name = programName(program);
+      if (name && !SHELL_PROGRAMS.has(name) && !programs.has(name)) programs.set(name, title);
+    }
+    return [...programs].slice(0, LIST_MAX).map(([program, title]) => ({ program, title }));
   },
 
   /**

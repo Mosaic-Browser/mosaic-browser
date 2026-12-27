@@ -1125,6 +1125,12 @@ settings-gaming-games-program =
     .aria-label = Her zaman açıldığı bir program
 settings-gaming-add = Ekle
 settings-gaming-choose = Dosya seç…
+settings-gaming-choose-running = Çalışan bir program seç…
+settings-gaming-running =
+    .aria-label = Çalışan programlar
+settings-gaming-running-none = Penceresi olan başka bir program çalışmıyor.
+# $program: a program’s file name (game.exe).
+settings-gaming-add-label = { $program } programını ekle
 settings-gaming-remove = Kaldır
 # $program: a program’s file name (game.exe).
 settings-gaming-remove-label = { $program } programını kaldır
