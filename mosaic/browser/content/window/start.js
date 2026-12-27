@@ -11,6 +11,7 @@
       global: "current",
     });
     startShell(window);
+    ChromeUtils.importESModule("chrome://mosaic/content/modules/HighContrast.sys.mjs").followHighContrast(window);
   } catch (error) {
     console.error("Mosaic Browser: the window's Shell didn't start", error);
     try {
