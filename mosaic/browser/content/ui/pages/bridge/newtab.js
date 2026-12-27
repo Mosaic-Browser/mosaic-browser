@@ -95,10 +95,10 @@ const homeApi = (() => {
      */
     restoreSplit: (split, index) => send('split-restore', split, Number(index)),
     /**
-     * Its background picture ({ bytes, type } or null), and setting it ({ ok } or { error }).
+     * Its background picture's address, and setting it ({ ok } or { error }).
      *
-     * @returns {Promise<{ bytes: Uint8Array, type: string }|null>} null: none,
-     *   or its file is gone
+     * @returns {Promise<string|null>} the same in every new tab page; null:
+     *   none, or its file is gone
      */
     backgroundImage: () => ipcRenderer.invoke('home:background'),
     /**

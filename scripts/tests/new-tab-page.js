@@ -274,6 +274,103 @@ module.exports = [
      expect(down.failed === 'status' && down.status === 503, 'an HTTP error not said: ' + JSON.stringify(down));`,
   ],
   [
+    'home: the background picture is decoded once for every new tab page, not once for each',
+    `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
+     const home = Home.instance;
+     const c = new OffscreenCanvas(1600, 1000);
+     const x = c.getContext('2d');
+     x.fillStyle = '#2a6f97';
+     x.fillRect(0, 0, 1600, 1000);
+     const bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg' })).arrayBuffer());
+     await home.background.keep(bytes, 'image/jpeg', { source: 'file', name: 'pb-shared.jpeg' });
+     home.notify();
+     const tabs = [];
+     try {
+       const shown = [];
+       for (let i = 0; i < 3; i++) {
+         const tab = s.newTopTab();
+         tabs.push(tab);
+         const wallpaper = await until(() => s.urlOf(tab)?.endsWith('/newtab.html') && tab.page?.window.document.getElementById('wallpaper'), 15000);
+         await until(() => wallpaper.classList.contains('shown'), 15000).catch(() => expect(false, 'no background shown in page ' + (i + 1)));
+         shown.push(wallpaper.style.backgroundImage);
+       }
+       expect(new Set(shown).size === 1, 'not one address for them all: ' + shown.join(' '));
+       // The copies at the picture's own size, in this process: Firefox's memory report has each.
+       const { file } = home.store.getSetting('home.background', null);
+       let copies = 0;
+       const mgr = Cc['@mozilla.org/memory-reporter-manager;1'].getService(Ci.nsIMemoryReporterManager);
+       await new Promise((resolve) =>
+         mgr.getReports((who, path, kind, units, amount) => {
+           if (path.startsWith('explicit/images/') && path.includes(file) && path.includes('surface(1600x1000') && path.includes('/decoded-')) copies += amount;
+         }, null, resolve, null, false));
+       copies /= 1600 * 1000 * 4;
+       expect(copies > 0.9 && copies < 1.5, copies.toFixed(1) + ' copies held decoded, for ' + tabs.length + ' pages');
+     } finally {
+       await home.background.remove();
+       home.notify();
+       s.askToClose(tabs);
+     }`,
+  ],
+  [
+    'home: a background picture kept by 1.2 (backgrounds/) is moved to where they’re kept now, and shown',
+    `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
+     const { background, store } = Home.instance;
+     const c = new OffscreenCanvas(40, 30);
+     c.getContext('2d').fillRect(0, 0, 40, 30);
+     const bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+     const file = 'background-pbtest.png';
+     const old = PathUtils.join(PathUtils.profileDir, 'backgrounds');
+     await IOUtils.makeDirectory(old, { ignoreExisting: true });
+     await IOUtils.write(PathUtils.join(old, file), bytes);
+     store.setSetting('home.background', { file, type: 'image/png', source: 'file', name: 'old.png', updatedAt: 1 });
+     background.moved = null; // (as at a start)
+     try {
+       const asked = await Promise.all([background.image(), background.image(), background.image()]);
+       expect(asked.every((url) => url === 'moz-newtab-wallpaper://mosaic/' + file), 'not found: ' + JSON.stringify(asked));
+       expect(!(await IOUtils.exists(old)), 'the old folder left behind');
+       const img = new Image();
+       img.src = asked[0];
+       await img.decode().catch((e) => expect(false, 'it doesn’t load: ' + e));
+       expect(img.naturalWidth === 40, 'another picture: ' + img.naturalWidth);
+     } finally {
+       await background.remove();
+       await IOUtils.remove(old, { recursive: true, ignoreAbsent: true });
+     }
+     expect(!(await IOUtils.exists(PathUtils.join(background.dir, file))), 'its file kept once it’s removed');`,
+  ],
+  [
+    'home: a website can’t load the background picture, by its address',
+    `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
+     const { background } = Home.instance;
+     const c = new OffscreenCanvas(40, 30);
+     c.getContext('2d').fillRect(0, 0, 40, 30);
+     await background.keep(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()), 'image/png', { source: 'file', name: 'mine.png' });
+     const tab = s.newTopTab();
+     try {
+       const url = await background.image();
+       s.load(tab, '` +
+      SIGN_IN +
+      `/');
+       await until(() => s.urlOf(tab)?.startsWith('` +
+      SIGN_IN +
+      `') && !tab.gtab.hasAttribute('busy'), 15000);
+       const mm = tab.gtab.linkedBrowser.messageManager;
+       const load = (address) => new Promise((resolve) => {
+         const heard = (m) => { mm.removeMessageListener('pb-test:picture', heard); resolve(m.data); };
+         mm.addMessageListener('pb-test:picture', heard);
+         mm.loadFrameScript('data:,' + encodeURIComponent('{ const s = content.document.createElement("script"); s.textContent = ' + JSON.stringify('{ const i = new Image(); const say = (how) => { document.documentElement.dataset.picture = how; }; i.onload = () => say("loaded"); i.onerror = () => say("refused"); i.src = ' + JSON.stringify(address) + '; }') + '; content.document.documentElement.append(s); const look = () => { const how = content.document.documentElement.dataset.picture; if (!how) return content.setTimeout(look, 50); delete content.document.documentElement.dataset.picture; sendAsyncMessage("pb-test:picture", how); }; look(); }'), false);
+         setTimeout(() => resolve('no answer'), 5000);
+       });
+       const plain = await load('data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==');
+       expect(plain === 'loaded', 'the test’s own picture doesn’t load: ' + plain);
+       const ours = await load(url);
+       expect(ours === 'refused', 'the background: ' + ours);
+     } finally {
+       await background.remove();
+       s.askToClose([tab]);
+     }`,
+  ],
+  [
     "audit: home: a background picture that can't be read isn't kept",
     `const { Home } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Home.sys.mjs');
      const bg = Home.instance.background;
