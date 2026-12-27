@@ -28,7 +28,7 @@ export default defineConfig({
   title: 'Mosaic Browser',
   titleTemplate: ':title · Mosaic Browser',
   description:
-    'Documentation for Mosaic Browser: a browser for Windows, built on Firefox for heavy multitasking and for security.',
+    'Documentation for Mosaic Browser: a browser for Windows and Arch Linux, built on Firefox for heavy multitasking and for security.',
   base: BASE,
   cleanUrls: true,
   head: [['link', { rel: 'icon', type: 'image/png', href: `${BASE}favicon.png` }]],
@@ -97,6 +97,7 @@ export default defineConfig({
           { text: 'The first start', link: '/guide/first-start' },
           { text: 'Updating', link: '/guide/updating' },
           { text: 'Uninstalling', link: '/guide/uninstalling' },
+          { text: 'On Linux', link: '/guide/linux' },
           { text: 'Checking the download', link: '/guide/verifying-downloads' },
         ],
       },

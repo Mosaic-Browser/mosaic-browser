@@ -60,7 +60,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <i v-for="(t, i) in tiles" :key="i" :class="{ tall: t.tall }" :style="{ animationDelay: t.delay }" />
       </div>
       <div class="hero-text">
-        <p class="eyebrow">A browser for Windows, built on Firefox</p>
+        <p class="eyebrow">A browser for Windows and Arch Linux, built on Firefox</p>
         <h1>Many pages at once, <span class="grad">kept apart and kept private.</span></h1>
         <p class="lead">
           Split any tab into panes, keep a second account in a sandbox beside the first, and block ads and trackers everywhere. Your passwords stay in a vault on your computer, and nothing about you is sent to Mozilla.
@@ -76,6 +76,7 @@ onBeforeUnmount(() => observer?.disconnect())
           <span v-if="release.version">Version {{ release.version }}</span>
           <span v-if="release.firefox">Firefox {{ release.firefox }}</span>
           <span>Windows, 64-bit</span>
+          <span><a :href="withBase('/guide/linux')">Arch Linux and CachyOS</a></span>
           <span>Free and open source</span>
         </p>
       </div>
@@ -230,7 +231,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <img :src="withBase('/logo.png')" alt="" width="88" height="88" />
       <h2>Get Mosaic Browser</h2>
       <p>
-        Free and open source, for 64-bit Windows. It tells you when a new version is out, and takes only one signed with the project's key.
+        Free and open source, for 64-bit Windows and Arch Linux. It tells you when a new version is out, and takes only one signed with the project's key.
       </p>
       <div class="actions">
         <a class="btn brand" :href="DOWNLOAD">
@@ -238,6 +239,7 @@ onBeforeUnmount(() => observer?.disconnect())
           Download for Windows
         </a>
         <a class="btn alt" :href="withBase('/guide/installing')">How to install it</a>
+        <a class="btn alt" :href="withBase('/guide/linux')">Get it for Linux</a>
         <a class="btn alt" :href="REPO">The source on GitHub</a>
       </div>
     </section>

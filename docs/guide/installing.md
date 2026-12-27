@@ -4,14 +4,17 @@ description: How to download and install Mosaic Browser on Windows, what the ins
 
 # Installing
 
+This page is for Windows. For Arch Linux, CachyOS and others made from Arch, see [On Linux](/guide/linux).
+
 ## Download
 
-Get the installer from the [latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest) on GitHub. Each release has three files:
+Get the installer from the [latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest) on GitHub. Each release has these files:
 
 | File | What it is |
 |---|---|
 | `mosaic-browser-<Firefox version>.en-US.win64.installer.exe` | The installer. This is the one to download and run. |
-| `SHA256SUMS` | The installer's checksum, to [check the download](/guide/verifying-downloads) against. |
+| `mosaic-browser-<version>-1-x86_64.pkg.tar.zst` | The package for [Arch Linux](/guide/linux). |
+| `SHA256SUMS` | Their checksums, to [check the download](/guide/verifying-downloads) against. |
 | `SHA256SUMS.sig` | The project's signature on `SHA256SUMS`. |
 
 The installer is named after the Firefox version it's built on, not Mosaic Browser's own version. `en-US` in the name is the language it starts in; the other [25 languages](/browsing/languages) are inside it.

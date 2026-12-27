@@ -50,7 +50,7 @@ Only the Passwords page keeps the vault unlocked, and only while it's the tab in
 
 ## Windows Hello
 
-Unlock with your face, fingerprint or PIN, as Windows asks for them, in place of typing your primary password.
+Unlock with your face, fingerprint or PIN, as Windows asks for them, in place of typing your primary password. (On Windows alone: [Linux](/guide/linux#what-s-different) has none.)
 
 ### Turning it on
 
