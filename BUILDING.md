@@ -155,7 +155,7 @@ branch holds the built site.
 | `.github/workflows/firefox-release.yml` | The release watcher: a daily check for new versions of what we ship ([Keeping things up to date](#keeping-things-up-to-date)). | yes |
 | `.github/workflows/docs.yml` | The documentation site built and published to GitHub Pages: by itself when a change to `docs/` reaches `master`, and when asked ([Releasing](#releasing), step 11). A pull request that changes `docs/` is built, not published. | yes |
 | `.github/workflows/checks.yml` | The checks GitHub runs on every push to `master` and every pull request: `npm run format:check`, `npm run lint`, `npm run check`, `npm run unit` and `npm run types`, and on a pull request `npm run credits`, each a result of its own (`format`, `lint`, `parse`, `unit`, `types`, `credits`), and `checks`, which passes when they all have ([Working on it](#working-on-it)). | yes |
-| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). A merge waits for it ([On GitHub](#on-github)). | yes |
+| `.github/workflows/smoke-test.yml` | The smoke test on one of GitHub's Windows computers (MozillaBuild, `npm run sync`, the artifact build, `npm run coverage`), for a pull request that changes `mosaic/`, `scripts/` or the packages, for such a change once it's on `master`, or started by hand. It says how much of the change the checks ran ([Coverage on a pull request](#coverage-on-a-pull-request)). A merge waits for it ([On GitHub](#on-github)). And the same on a Linux computer, with the package for Arch Linux made and installed, which no merge waits for. | yes |
 | `.github/workflows/coverage-comment.yml` | What that says of a pull request, put in a comment on it, once the run is done ([Coverage on a pull request](#coverage-on-a-pull-request)). | yes |
 | `.github/CODEOWNERS` | Whose review a pull request asks for: every file, the maintainer ([How a change gets into `master`](#how-a-change-gets-into-master)). | yes |
 | `.github/pull_request_template.md` | What a new pull request's description starts as on GitHub: what and why, what was tried, what goes with it. | yes |
@@ -502,9 +502,17 @@ What's different (`scripts/env.js`, `scripts/build.js`):
   Windows, so the smoke test doesn't try it: `npm run unit` has its rules, and
   hovering and dragging have to be tried by hand, in a window.
 - Headless, the desktop's keyring isn't asked either: it's the person's own. The
-  two checks of the passwords that need it fail there, and pass in a window
-  with a wallet open. The two that put a file in the Trash fail with the
+  two checks of the passwords that need it are skipped there, and pass in a
+  window with a wallet open. The two that put a file in the Trash fail with the
   repository in `/tmp`, which has none.
+- The smoke test skips the checks that can't pass there, and says why: what
+  they check is Windows' alone (gaming mode, the taskbar button's jump list),
+  doesn't work there yet (forced colours, a file given to an AI agent), or, for
+  a few, needs a window. Each has its reason beside it (`notOnLinux`,
+  `notHeadlessOnLinux`: `scripts/tests/support/skips.js`).
+  `npm test -- --skipped-too` runs them as well: one that passes by now
+  shouldn't be skipped any more. GitHub runs the test on Linux for every pull
+  request that changes the browser ([On GitHub](#on-github)).
 
 ### Installing it on Arch Linux
 
@@ -926,6 +934,7 @@ what's taken out of a filter list.
 | File | What it tests |
 |---|---|
 | `layout.test.js` | Splits (`core/layout.sys.mjs`): panes made, removed and sized, their least size, right to left; a few hundred layouts made at random, the same each run, none with a gap or two panes over one another. And the ready-made ones. |
+| `skips.test.js` | Which checks of the smoke test are skipped on Linux (`scripts/tests/support/skips.js`), and that each says why. |
 | `credits.test.js` | What counts as crediting Claude in a commit or a pull request (`scripts/credits.js`), and what only speaks of it. |
 | `address.test.js` | What's typed in the address bar, as an address or a search (`core/url.sys.mjs`); selected text that's an address; secure DNS addresses, and the providers offered. |
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
@@ -957,7 +966,8 @@ control (Marionette, on port 2829, so a build being driven on 2828 can stay
 open), runs each check in the browser window itself, and quits. Each check
 prints `ok - <title>` or `not ok - <title>: <why>`; it ends with
 `all <n> ok` or `<n> of <total> not ok`, and the exit code is how many
-weren't ok.
+weren't ok. On Linux, those that can't pass there are `skipped - <title>:
+<why>`, and not counted ([On Linux](#on-linux)).
 
 If the browser goes during a check (a crash, mostly), the run carries on.
 That check is `not ok` with the browser's exit code, and so is the rest of
@@ -1437,7 +1447,15 @@ Awaiting approval > Approve workflows to run, again for each new commit. That's
 apart from approving the pull request, which starts nothing. Read what it
 changes in `scripts/` and `.github/` first, since that's what the run runs.
 
-GitHub's computer is a server, and three things about it are made a
+**On Linux too**, at the same time, on one of GitHub's Linux computers
+(`test-linux`; `smoke-test-linux` on the pull request): the artifact build, the
+test without the checks skipped there ([On Linux](#on-linux)), and
+`npm run package`, its package then made and installed on Arch Linux in a
+container, and started. No merge waits for it, since our releases are for
+Windows, but a red one says the change broke Linux. Its page lists what was
+skipped and why, and its log is `smoke-test-linux-log`.
+
+GitHub's Windows computer is a server, and three things about it are made a
 desktop's for the run, in the workflow. None changes a check:
 
 - **Windows' animations are turned on.** Off, as a server has them, pages
@@ -1524,6 +1542,11 @@ Each check is an entry in its file's list:
   prints). It passes by returning nothing.
 - An optional third part, `{ content: '<script>' }`, is run first in the
   page of the tab in front; its failing counts against the check.
+- The third part also says why a check can't pass on Linux, if it can't:
+  `{ notOnLinux: '<why>' }`, or `notHeadlessOnLinux` if it does in a window.
+  It's skipped there then, and nowhere else. For one line of a check that's
+  about Windows, ask in the check instead (`Services.appinfo.OS === 'WINNT'`),
+  so that the rest still runs.
 - `SIGN_IN` is `http://127.0.0.1:2830`, the test's own server (a file
   using it has `const { SIGN_IN } = require('./support/common');` at its
   top). The body is a string, so it's put in by closing the template and

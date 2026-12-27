@@ -51,5 +51,7 @@ const FEATURES = [
   'fingerprinting',
 ];
 
-/** @type {{ name: string, checks: Array<[string, string, object?]> }[]} */
+// (Each check: its title, its body, and what else it's told by, if anything: `content`, a script for its page first
+// (scripts/test.js); `notOnLinux` or `notHeadlessOnLinux`, why it's skipped there (support/skips.js).)
+/** @type {{ name: string, checks: Array<[string, string, { content?: string, notOnLinux?: string, notHeadlessOnLinux?: string }?]> }[]} */
 module.exports = FEATURES.map((name) => ({ name, checks: require(`./${name}`) }));

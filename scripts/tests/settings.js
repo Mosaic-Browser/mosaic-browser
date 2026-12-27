@@ -162,6 +162,7 @@ module.exports = [
        Services.prefs.clearUserPref(PREF);
        if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
      }`,
+    { notOnLinux: 'the window’s views don’t follow forced colours there yet' },
   ],
   [
     'settings: a damaged mosaic.json (a power cut halfway through a write) is kept aside, and what it had before its last write read instead and put back in its place',
@@ -459,5 +460,6 @@ module.exports = [
        if (telling && s.menu) s.runAskAction('ok', '{}');
        for (const path of [folder, ...(await made())]) await IOUtils.remove(path, { recursive: true, ignoreAbsent: true });
      }`,
+    { notOnLinux: '1.1.3, whose torrents these are, was for Windows alone' },
   ],
 ];

@@ -12,6 +12,7 @@
  */
 const { SIGN_IN } = require('./support/common');
 const OTHER_SITE = SIGN_IN.replace('127.0.0.1', 'localhost'); // (the same server, as another site: its pages in another process)
+const WINDOWS_ALONE = { notOnLinux: 'gaming mode is made of what only Windows has (kernel32.dll)' };
 
 // Gaming mode, and its settings as they were when a check began (put back
 // after it); and a check's end: off, its settings back, any menu closed.
@@ -81,6 +82,7 @@ module.exports = [
        putBack();
        k32.close();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode turned off puts back only what it set: a priority Firefox has set meanwhile (a tab shown as the game’s left) stays as Firefox has it',
@@ -100,6 +102,7 @@ module.exports = [
        putBack();
        k32.close();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode holds a page that’s heard back less than the others: a tab playing sound a step under the game, a silent one out of sight at the lowest; with it heard, Whole browser while it’s silent leaves the browser itself a step under the game too, and Whole browser doesn’t; the one heard not left at the lowest once it’s off',
@@ -140,6 +143,7 @@ module.exports = [
        putBack();
        k32.close();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode’s Efficiency mode: Pages only leaves the browser itself a step under the game; Whole browser while it’s silent, with nothing heard, has it at the lowest priority in efficiency mode, as Whole browser does; turned off, it’s as it was',
@@ -164,6 +168,7 @@ module.exports = [
        putBack();
        k32.close();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode’s Hard memory limit: with it, Windows holds the browser’s memory to the limit while it makes way, more than the limit held by the browser itself and in use; turned off, its memory is its own again',
@@ -215,6 +220,7 @@ module.exports = [
        putBack();
        k32.close();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode and a process started while the browser makes way: Windows starts it at the browser’s lowered priority, and it’s neither taken for a page that’s heard (held back as the other pages are) nor left lowered once gaming mode is off',
@@ -253,6 +259,7 @@ module.exports = [
        putBack();
        k32.close();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode’s download speed: a download is held to it while the browser makes way, and goes on at its own speed once it’s off',
@@ -288,6 +295,7 @@ module.exports = [
        await IOUtils.remove(target, { ignoreAbsent: true }).catch(() => {});
        putBack();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode’s upload speed: what’s uploaded is held to it while the browser makes way, and not once it’s off',
@@ -315,6 +323,7 @@ module.exports = [
      } finally {
        putBack();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'gaming mode puts to rest only tabs out of sight: not the one showing, a pinned one or one asleep already',
@@ -444,6 +453,7 @@ module.exports = [
      } finally {
        putBack();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'the sidebar’s Gaming mode panel: off to begin with; turned on, it says what gaming mode is doing, and its button turns it on and off',
@@ -471,6 +481,7 @@ module.exports = [
        Sidebar.set('panel.gaming', panelWas);
        putBack();
      }`,
+    WINDOWS_ALONE,
   ],
   [
     'Settings > Gaming mode: a limit chosen there kept, Efficiency mode chosen only with Let the game go first on and Hard memory limit only with a memory limit, Turn on and Turn off, a program left out listed with Turn on for it again; a game typed or its file picked listed with Remove, and in one list at most',
@@ -537,5 +548,6 @@ module.exports = [
        if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
        putBack();
      }`,
+    WINDOWS_ALONE,
   ],
 ];

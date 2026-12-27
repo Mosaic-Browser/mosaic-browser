@@ -38,6 +38,12 @@
 # and keeps what the computer itself was doing, second by second
 # (system.csv, in smoke-test-log). Only such a run: Firefox's profiler, which
 # that takes, changes how fast things happen, and some checks mind.
+#
+# And on Linux (test-linux, `smoke-test-linux` on a pull request): the same test
+# on one of GitHub's Linux computers, without the checks that can't pass there
+# (scripts/tests/support/skips.js: each says why), and the package for Arch Linux
+# made and installed on Arch. No merge waits for it: our releases are for
+# Windows. It's there to be looked at.
 name: Smoke test
 
 on:
@@ -306,6 +312,120 @@ jobs:
             artifacts/system.csv
             artifacts/coverage/lcov.info
             artifacts/coverage/never-ran.txt
+          retention-days: 14
+
+  # On Linux (BUILDING.md: On Linux). None of what makes a Windows server a
+  # desktop is needed, nor MozillaBuild; the sound's stand-in is.
+  test-linux:
+    name: smoke-test-linux
+    needs: what-changed
+    if: ${{ !cancelled() && needs.what-changed.outputs.browser != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # (Named, though it's the shell there anyway: by name, a step fails where any
+    # part of a pipe does, and the test's is piped.)
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # (Each by its commit, as the test's own, above.)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+
+      - name: Which Firefox
+        id: computer
+        run: echo "firefox=$(node -p "require('./package.json').config.commit")" >> "$GITHUB_OUTPUT"
+      - name: What mach and the build fetched last time
+        id: fetched
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.mozbuild
+            vendor/downloads
+          key: fetched-${{ runner.os }}-${{ steps.computer.outputs.firefox }}-${{ hashFiles('scripts/build.js') }}
+          restore-keys: fetched-${{ runner.os }}-${{ steps.computer.outputs.firefox }}-
+
+      - name: Firefox's source, and ours beside it
+        run: npm run sync
+      - name: The artifact build
+        id: build
+        run: npm run build
+
+      - name: Keep what mach and the build fetched
+        if: steps.fetched.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.mozbuild
+            vendor/downloads
+          key: ${{ steps.fetched.outputs.cache-primary-key }}
+
+      - name: The smoke test, headless
+        env:
+          MOZ_HEADLESS: 1
+          FEATURE: ${{ inputs.feature }}
+        run: |
+          mkdir -p artifacts
+          npm test -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
+
+      - name: How it went
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### The smoke test, on Linux"
+            if [ -f artifacts/smoke-test.log ]; then
+              echo "**$(grep -E '^(all [0-9]+ ok|[0-9]+ of [0-9]+ not ok)$' artifacts/smoke-test.log | tail -n 1)** ($(grep -c '^ok - ' artifacts/smoke-test.log) ok, $(grep -c '^not ok - ' artifacts/smoke-test.log) not ok, $(grep -c '^skipped - ' artifacts/smoke-test.log) skipped)"
+              echo
+              grep -E '^(not ok - |# )' artifacts/smoke-test.log | cut -c1-400 | sed 's/^/- /' || true
+              echo
+              echo "<details><summary>Skipped on Linux, and why</summary>"
+              echo
+              grep '^skipped - ' artifacts/smoke-test.log | sed 's/^skipped - /- /' || true
+              echo
+              echo "</details>"
+            else
+              echo "Not run: something before it stopped."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The package (npm run package): there's no makepkg here, so its parts are
+      # put together here, and made into it and installed on Arch itself, in a
+      # container given those alone. Arch's own packages are what it's for: one
+      # it needs that's been renamed there stops this, and so does a library
+      # the browser's linked to and doesn't find (--version loads those).
+      - name: The package for Arch Linux, its parts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        id: parts
+        run: npm run package
+      - name: The package, made and installed on Arch Linux
+        if: ${{ !cancelled() && steps.parts.outcome == 'success' }}
+        run: |
+          docker run --rm -v "$PWD/src/obj-artifact/dist/arch:/parts:ro" archlinux:base-devel bash -euc '
+            pacman -Syu --noconfirm --needed > /tmp/update.log 2>&1 || { tail -30 /tmp/update.log; exit 1; }
+            useradd --create-home maker
+            cp -r /parts /home/maker/package
+            chown -R maker: /home/maker/package
+            cd /home/maker/package
+            su maker -c "makepkg --force --nodeps"
+            pacman -U --noconfirm mosaic-browser-*.pkg.tar.zst > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; exit 1; }
+            pacman -Qi mosaic-browser | grep -E "^(Name|Version|Installed Size)"
+            pacman -Qkk mosaic-browser
+            su maker -c "mosaic-browser --version"
+          '
+
+      - name: The test's whole output, to download
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: smoke-test-linux-log
+          path: |
+            artifacts/smoke-test.log
+            artifacts/browser.log
+          if-no-files-found: ignore
           retention-days: 14
 
   # The one a merge waits for. (Always run, whatever came of the others: a job

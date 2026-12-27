@@ -19,16 +19,16 @@
  *   npm test -- --exe <path>    another program: a package's, unpacked (its mosaic.exe)
  *   npm test -- --feature <name> one feature's checks (its file's name; several: a|b), and the first (the window coming up)
  *   npm test -- --only <text>   the checks whose names have it (several: a|b), and the first
+ *   npm test -- --skipped-too   the checks skipped on Linux as well (scripts/tests/support/skips.js: which, and why)
  *   npm test -- --real-sites    the internet's own sites and filter lists, not the test's stand-ins for them
  *   npm test -- --stand-in-sound on a computer with no sound device (GitHub's): Firefox's own stand-in for one
  *   npm test -- --browser-log <file> the browser's own output, and Marionette's account of each command, in that file
  *   npm test -- --freezes       what the window was doing, told after a check during which it stood still (Firefox's profiler, running throughout)
  *
- * Each check prints "ok" or "not ok" and why; the exit code is the number
- * that weren't ok. If the
- * browser goes during a check (a crash), the rest of that feature's checks
- * are not ok, not run, and the build is started again for the features
- * after it.
+ * Each check prints "ok" or "not ok" and why (on Linux, some "skipped", and
+ * why); the exit code is the number that weren't ok. If the browser goes
+ * during a check (a crash), the rest of that feature's checks are not ok, not
+ * run, and the build is started again for the features after it.
  *
  * Started by npm run coverage (scripts/coverage.js: with
  * JS_CODE_COVERAGE_OUTPUT_DIR set), it also has what the engine counted of
@@ -46,6 +46,7 @@ const FEATURES = require('./tests');
 const coverage = require('./tests/support/coverage');
 const freezes = require('./tests/support/freezes');
 const front = require('./tests/support/front');
+const { whySkipped } = require('./tests/support/skips');
 
 const PORT = 2829; // (not the test build's 2828, so one can be running)
 // The profile's prefs: on its own port; its welcome had (a check shows it);
@@ -138,6 +139,9 @@ const PRELUDE = `
   };
   const expect = (ok, what) => { if (!ok) throw new Error(what); };
   const shown = (tab) => Boolean(tab.gtab.linkedBrowser?.closest('.pb-shown'));
+  // (Before each check: somebody's just used the computer. What a check clicks and types is nobody's to
+  // Firefox, which on Linux knows of no other use: five minutes into a run, the vault would lock as it's made.)
+  Cc['@mozilla.org/widget/useridleservice;1'].getService(Ci.nsIUserIdleServiceInternal).resetIdleTimeOut(0);
   // (Before each check: the sandboxes' "end the unused" timer, set by a tab
   // the check before closed, has gone off. Many checks make a sandbox with
   // no tab of its own, which that timer would end under them.)
@@ -379,7 +383,9 @@ async function main() {
     ) ?? 'artifact';
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
   const feature = args.includes('--feature') ? args[args.indexOf('--feature') + 1] : null;
-  const checks = chosenChecks(feature, only);
+  const chosen = chosenChecks(feature, only);
+  const skipped = args.includes('--skipped-too') ? [] : chosen.filter(({ check }) => whySkipped(check));
+  const checks = chosen.filter((each) => !skipped.includes(each));
   const exe = given ? path.resolve(given) : path.join(SRC, `obj-${name}`, 'dist', 'bin', program('firefox'));
   if (!fs.existsSync(exe))
     throw new Error(given ? `No program at ${exe}` : `No build at ${exe} (npm run build -- ${name})`);
@@ -410,6 +416,9 @@ async function main() {
     sites?.close();
     throw error;
   }
+  for (const { check } of skipped) console.log(`skipped - ${check[0]}: ${whySkipped(check)}`);
+  if (skipped.length)
+    console.log(`# ${skipped.length} checks skipped on this computer, each with why (--skipped-too runs them)`);
   let failed = 0;
   let restarts = 0;
   let stopped = null;

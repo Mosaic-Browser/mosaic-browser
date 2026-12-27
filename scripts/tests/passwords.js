@@ -237,6 +237,10 @@ module.exports = [
      s.load(tab, url);
      await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy') && tab.gtab.linkedBrowser.contentTitle.startsWith('fields:'), 15000);
      await wait(500);`,
+    {
+      notHeadlessOnLinux:
+        'headless, the desktop’s keyring isn’t asked, and the sites with sign-ins aren’t known without it',
+    },
   ],
   [
     'passwords: locked, a site with no sign-in kept (localhost) offers no menu under its sign-in field; a search for a page’s form finds nothing and asks nothing, locked, even on a site with sign-ins (127.0.0.1), though a site’s HTTP sign-in asks; with no fingerprints of every site yet (a profile from before), a site with none offers its menu too; the accounts kept known by their usernames, as fingerprints',
@@ -313,6 +317,10 @@ module.exports = [
        if (s.menu) s.closeMenu({ refocus: false });
      }
      s.askToClose([s.focusedTab()]);`,
+    {
+      notHeadlessOnLinux:
+        'headless, the desktop’s keyring isn’t asked, and the sites with sign-ins aren’t known without it',
+    },
   ],
   [
     'passwords: locked, its sign-in page open again',

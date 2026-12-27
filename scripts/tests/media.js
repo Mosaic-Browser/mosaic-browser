@@ -485,6 +485,7 @@ module.exports = [
        Services.xulStore.removeDocument(PLAYER);
        s.askToClose([tab]);
      }`,
+    { notHeadlessOnLinux: 'headless there, its window isn’t given the size it’s made' },
   ],
   [
     'picture-in-picture: a window with no size yet (opened before its video had one) has no shape to keep, so the first fit is the video’s, a square one’s too; one with a size keeps it for the same shape, and is fitted to another',
