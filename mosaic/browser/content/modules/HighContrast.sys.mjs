@@ -35,7 +35,8 @@ export function followHighContrast(window) {
   wanted.addEventListener("change", follow);
   if (wanted.matches) follow();
   // (The tab may go on to a website, which is left as Firefox has it.)
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("pagehide", (/** @type {Event} */ event) => {
+    if (event.target !== window.document) return; // (a page's in the window)
     wanted.removeEventListener("change", follow);
     if (!browsingContext.isDiscarded && wanted.matches) browsingContext.forcedColorsOverride = "none"; // (never set, otherwise)
   });
