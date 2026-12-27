@@ -8,11 +8,17 @@ Each release's full notes are on [GitHub's releases page](https://github.com/Mos
 
 ## The latest version
 
-**1.1.4**, on Firefox 162.0.2. To see which version you have: Settings > About.
+**1.2**, on Firefox 162.0.2. To see which version you have: Settings > About.
 
 An installed copy finds a new release when it starts (or at once: Settings > About > **Check for updates**). See [Updating](/guide/updating).
 
 It has no private tabs with Tor and doesn't download torrents, as versions up to 1.1.3 did. What happens to yours: [Updating from 1.1.3 or earlier](/guide/updating#from-1-1-3-or-earlier).
+
+## 1.2
+
+| Version | Date | Firefox | What changed |
+|---|---|---|---|
+| 1.2 | 2026-12-28 | 162.0.2 | It runs on Arch Linux and what's made from it, such as CachyOS: see [On Linux](/guide/linux). [AI agents](/browsing/ai-agents): Claude, or another program that speaks MCP, can read and use your tabs, as far as you allow each one; off until you turn it on. [Gaming mode](/browsing/gaming-mode) stays on when it turns on by itself, where it turned off again at once, and a program that's running can be chosen for its lists. A new version can be skipped, and a hotfix is told of by a button alone: see [Updating](/guide/updating). |
 
 ## 1.1
 

@@ -18,10 +18,10 @@ Both are in **Settings > About**. If a look can't be made (no connection, say), 
 
 How you're told depends on the version's number:
 
-| From 1.1.3 to | How you're told |
+| From 1.2 to | How you're told |
 |---|---|
-| 1.2, or 2.0 | With **Check for updates on every launch** on, a small popup in the window in front, whose button opens Settings > About. Tick **Skip this version** in it, and that version isn't brought up again: the next one is. |
-| 1.1.4 (a hotfix: the first two numbers stay the same) | No popup: a small button with an arrow at the top of the window, near the minimize button. It opens Settings > About. |
+| 1.3, or 2.0 | With **Check for updates on every launch** on, a small popup in the window in front, whose button opens Settings > About. Tick **Skip this version** in it, and that version isn't brought up again: the next one is. |
+| 1.2.1 (a hotfix: the first two numbers stay the same) | No popup: a small button with an arrow at the top of the window, near the minimize button. It opens Settings > About. |
 
 A hotfix of a version you skipped has the button too, not the popup. A version you skipped can still be installed from Settings > About.
 
