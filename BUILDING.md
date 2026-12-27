@@ -467,8 +467,14 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
 Mosaic Browser is for Windows. It can be built and run from here on Linux too,
 from Mozilla's own compiled Firefox for Linux (the artifact build), and
 installed on Arch Linux and what's made from it (below), but none of our
-releases are for it. There's no Windows Hello, and gaming mode is off. A tab can't be dragged into another window, and the desktop, not us,
-says where a new window goes (on Wayland, neither is an app's to do). The
+releases are for it. There's no Windows Hello. Gaming mode knows a game by how
+it was started (by Steam, or with Proton) or by the user's list, has the browser
+make way through systemd, and has no say over the graphics card
+(`GamingLinux.sys.mjs`). A tab dragged into another window goes where it's let
+go, with no space opening for it before that; a window's only tab can't be; and
+the desktop, not us, says where a new window goes (on Wayland, none of that is an
+app's to know). A newer version is told of, if the release has a package for
+Linux, and is the user's to install. The
 passwords lock with the screen, as on Windows, but "the computer idle" is the
 browser unused, except on X11 and GNOME: Firefox can't ask other desktops.
 
@@ -506,10 +512,11 @@ What's different (`scripts/env.js`, `scripts/build.js`):
   window with a wallet open. The two that put a file in the Trash fail with the
   repository in `/tmp`, which has none.
 - The smoke test skips the checks that can't pass there, and says why: what
-  they check is Windows' alone (gaming mode, the taskbar button's jump list),
-  doesn't work there yet (forced colours, a file given to an AI agent), or, for
-  a few, needs a window. Each has its reason beside it (`notOnLinux`,
-  `notHeadlessOnLinux`: `scripts/tests/support/skips.js`).
+  they check is Windows' alone (what gaming mode does to each process, the
+  taskbar button's jump list), or, for a few, needs a window. Each has its
+  reason beside it (`notOnLinux`, `notHeadlessOnLinux`:
+  `scripts/tests/support/skips.js`). A check of Linux's own is skipped on
+  Windows (`onlyOnLinux`).
   `npm test -- --skipped-too` runs them as well: one that passes by now
   shouldn't be skipped any more. GitHub runs the test on Linux for every pull
   request that changes the browser ([On GitHub](#on-github)).
@@ -1547,7 +1554,8 @@ Each check is an entry in its file's list:
 - An optional third part, `{ content: '<script>' }`, is run first in the
   page of the tab in front; its failing counts against the check.
 - The third part also says why a check can't pass on Linux, if it can't:
-  `{ notOnLinux: '<why>' }`, or `notHeadlessOnLinux` if it does in a window.
+  `{ notOnLinux: '<why>' }`, or `notHeadlessOnLinux` if it does in a window;
+  one of Linux's own has `onlyOnLinux`.
   It's skipped there then, and nowhere else. For one line of a check that's
   about Windows, ask in the check instead (`Services.appinfo.OS === 'WINNT'`),
   so that the rest still runs.
@@ -1821,6 +1829,9 @@ hi-IN id it ja ka ko nl pl pt-BR ru th tr uk ur vi zh-CN zh-TW`).
    English), but every language is kept complete. Keep each variable
    (`{ $name }`), attribute (`.placeholder`) and `data-l10n-name` element
    that English's has.
+   What names the system says `{ -brand-system }` (Windows or Linux:
+   `brand.ftl`); what's otherwise put on Linux is a select on `PLATFORM()`,
+   in every language.
 4. Changing English's meaning means changing every translation too; taking
    a string out means taking it out of every language.
 5. Check, then build and look:
