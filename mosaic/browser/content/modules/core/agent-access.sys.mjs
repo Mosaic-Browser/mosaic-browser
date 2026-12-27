@@ -52,6 +52,9 @@ export function addressProblem(url, access) {
   return `Only websites can be opened (http and https), not ${scheme} addresses.`;
 }
 
+/** Why an agent may not have a file of the browser's own, in words for it. */
+export const OWN_FILE = "That's one of the browser's own files, which agents can't have.";
+
 /**
  * A path as its parts, each as Windows would find it: without the dots and
  * spaces it drops at their ends, in lower case.
@@ -82,9 +85,11 @@ const partsOf = (path) =>
  *   as it really is
  * @param {string|null} [real=null] where the file really is (Native.realPath);
  *   null: there's none
+ * @param {boolean} [linux=false] whether the paths are Linux's (linuxFileProblem)
  * @returns {string|null} in words for the agent; null: it may
  */
-export function fileProblem(path, guarded, real = null) {
+export function fileProblem(path, guarded, real = null, linux = false) {
+  if (linux) return linuxFileProblem(path, guarded, real);
   if (!/^[a-z]:[\\/](?![\\/])/i.test(path))
     return "Only files on this computer can be used, by a path such as C:\\Users\\me\\a.png.";
   const names = path.slice(3).split(/[\\/]+/);
@@ -99,7 +104,45 @@ export function fileProblem(path, guarded, real = null) {
       return own.length > 0 && own.every((part, i) => part === parts[i]);
     });
   });
-  return inside ? "That's one of the browser's own files, which agents can't have." : null;
+  return inside ? OWN_FILE : null;
+}
+
+/**
+ * fileProblem on Linux, where a path starts at / and a name may have any sign
+ * in it but that. What's no file of a disk is refused as well: a running
+ * program's memory and the browser's own secrets with it (/proc), devices
+ * (/dev, /sys), and the folders in /run/user where the desktop shows other
+ * computers' files. (Disks plugged in are in /run/media, which may be had.)
+ *
+ * Names are compared whatever their case: most disks tell a from A, but not
+ * all, and nobody has a folder beside the browser's that differs by that alone.
+ *
+ * @param {string} path
+ * @param {string[]} guarded
+ * @param {string|null} real
+ * @returns {string|null}
+ */
+function linuxFileProblem(path, guarded, real) {
+  if (!/^\/(?!\/)/.test(path)) return "Only files on this computer can be used, by a path such as /home/me/a.png.";
+  if (path.split("/").includes("..") || /[\0-\x1f]/.test(path))
+    return "Give the file's whole path as it is, with no .. or signs a name can't have in it.";
+  const partsOfIt = (/** @type {string} */ each) =>
+    each
+      .toLowerCase()
+      .split("/")
+      .filter((part) => part && part !== ".");
+  const ways = [path, real ?? path].map(partsOfIt);
+  const within = (/** @type {string} */ folder) => {
+    const own = partsOfIt(folder);
+    return own.length > 0 && ways.some((parts) => own.every((part, i) => part === parts[i]));
+  };
+  if (guarded.some(within)) return OWN_FILE;
+  const systems = ways.some(
+    ([top, next]) => ["proc", "sys", "dev"].includes(top) || (top === "run" && next !== "media"),
+  );
+  return systems
+    ? "Only ordinary files can be used, not what the system shows as files (/proc, /sys, /dev, /run)."
+    : null;
 }
 
 /**
