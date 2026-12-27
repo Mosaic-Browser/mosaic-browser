@@ -80,6 +80,7 @@ const FILE_SHARE_ALL = 0x7; // (read, write, delete)
 const OPEN_EXISTING = 3;
 const FILE_FLAG_BACKUP_SEMANTICS = 0x02000000; // (a folder too)
 const LONGEST_PATH = 32768; // characters
+const PATH_MAX = 4096; // bytes: Linux's longest path
 // SILENT NOCONFIRMATION ALLOWUNDO NOERRORUI, and WANTNUKEWARNING: Windows asks
 // before deleting for good one too big for the Recycle Bin.
 const FOF_RECYCLE = 0x0004 | 0x0010 | 0x0040 | 0x0400 | 0x4000;
@@ -402,8 +403,8 @@ function loadGdk() {
 let gioApi = undefined;
 
 /**
- * GIO's functions that put a file in the Trash, loaded the first time; null if
- * they can't be.
+ * GIO's functions that put a file in the Trash and tell what one is on its
+ * disk, loaded the first time; null if they can't be.
  *
  * @returns {WinApi|null}
  */
@@ -418,6 +419,8 @@ function loadGio() {
     gioApi = {
       fileAt: declare("g_file_new_for_path", P, CHAR.ptr),
       trash: declare("g_file_trash", INT, P, P, P),
+      about: declare("g_file_query_info", P, P, CHAR.ptr, INT, P, P),
+      textOf: declare("g_file_info_get_attribute_string", CHAR.ptr, P, CHAR.ptr),
       release: declare("g_object_unref", VOID, P),
     };
   } catch (error) {
@@ -449,6 +452,45 @@ function trashByGio(paths) {
   } catch (error) {
     console.error("Mosaic Browser: putting a file in the Trash", error);
     return false;
+  }
+}
+
+/** @type {WinApi|null|undefined} the C library's function that follows links, as loadLibc() gives it */
+let libcApi = undefined;
+
+/**
+ * The C library's realpath, loaded the first time; null if it can't be.
+ *
+ * @returns {WinApi|null}
+ */
+function loadLibc() {
+  if (libcApi !== undefined) return libcApi;
+  try {
+    const { ctypes } = lazy;
+    const text = ctypes.char.ptr;
+    libcApi = { ctypes, realpath: ctypes.open("libc.so.6").declare("realpath", ctypes.default_abi, text, text, text) };
+  } catch (error) {
+    console.error("Mosaic Browser: the C library's functions couldn't be loaded", error);
+    libcApi = null;
+  }
+  return libcApi;
+}
+
+/**
+ * Native.realPath, on Linux.
+ *
+ * @param {string} path
+ * @returns {string|null}
+ */
+function realPathByLibc(path) {
+  const c = loadLibc();
+  if (!c || !path || path.includes("\0")) return null;
+  try {
+    const buffer = c.ctypes.char.array(PATH_MAX + 1)();
+    return c.realpath(path, buffer.addressOfElement(0)).isNull() ? null : buffer.readString();
+  } catch (error) {
+    console.error("Mosaic Browser: where a file is", error);
+    return null; // (a name that isn't text)
   }
 }
 
@@ -984,12 +1026,14 @@ export const Native = {
   /**
    * Where a file or folder really is: its path with every link on the way
    * (a junction, a symbolic link, a drive made of a folder) followed and
-   * every short name whole, as Windows has it. Nothing of it is read.
+   * every short name whole, as Windows has it (on Linux: every symbolic link
+   * followed). Nothing of it is read.
    *
    * @param {string} path whole
    * @returns {string|null} null: there's none, or it can't be told
    */
   realPath(path) {
+    if (LINUX) return realPathByLibc(path);
     const w = load();
     if (!w || !path || path.includes("\0")) return null;
     const { ctypes } = w;
@@ -1010,6 +1054,31 @@ export const Native = {
       }
     } catch (error) {
       console.error("Mosaic Browser: where a file is", error);
+      return null;
+    }
+  },
+
+  /**
+   * What a file or folder is on its disk, on Linux: the same however it's
+   * reached, and no other's.
+   *
+   * @param {string} path
+   * @returns {string|null} null: there's none, or it can't be told
+   */
+  idOnDisk(path) {
+    const g = LINUX ? loadGio() : null;
+    if (!g || path.includes("\0")) return null;
+    try {
+      const file = g.fileAt(path);
+      const about = g.about(file, "id::file", 0, null, null);
+      g.release(file);
+      if (about.isNull()) return null;
+      const id = g.textOf(about, "id::file");
+      const told = id.isNull() ? null : id.readString();
+      g.release(about);
+      return told;
+    } catch (error) {
+      console.error("Mosaic Browser: what a file is on its disk", error);
       return null;
     }
   },

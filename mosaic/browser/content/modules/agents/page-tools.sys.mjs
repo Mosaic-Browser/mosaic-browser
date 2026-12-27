@@ -735,7 +735,7 @@ export const PAGE_TOOLS = [
         type: "array",
         maxItems: 20,
         items: { type: "string", minLength: 1, maxLength: 1000 },
-        description: "Each file's path, such as C:\\Users\\me\\Pictures\\a.png.",
+        description: `Each file's path, such as ${Services.appinfo.OS === "WINNT" ? "C:\\Users\\me\\Pictures\\a.png" : "/home/me/Pictures/a.png"}.`,
       },
       snapshot: SNAPSHOT_AFTER,
     },

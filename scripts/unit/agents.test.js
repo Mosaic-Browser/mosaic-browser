@@ -369,6 +369,57 @@ test('the browser’s own files are out of reach, however their path is put', ()
   assert.match(access.fileProblem('C:\\link\\key4.db', guarded, 'd:\\P\\x.default\\key4.db') ?? '', /browser's own/);
 });
 
+test('on Linux too: the browser’s own files however their path is put, and what’s no file of a disk', () => {
+  const guarded = ['/home/me/.mosaic-browser', '/mnt/p/x.default'];
+  const problem = (file, real = null) => access.fileProblem(file, guarded, real, true);
+  for (const fine of [
+    '/home/me/Pictures/a.png',
+    '/home/me/.mosaic-browser-2/a.txt',
+    '/mnt/p',
+    '/home/me/What: a "name"? *.txt',
+    '/home/me/a\\b.txt',
+    '/home/me/..a/b...',
+    '/run/media/me/USB/a.png',
+    '/home/me/proc/a',
+  ])
+    assert.equal(problem(fine), null, fine);
+  for (const own of [
+    '/home/me/.mosaic-browser',
+    '/home/me/.mosaic-browser/',
+    '/home/me/.mosaic-browser/a/passwords.vault',
+    '/home/./me//.mosaic-browser/a',
+    '/home/me/.Mosaic-Browser/a',
+    '/mnt/p/x.default/key4.db',
+  ])
+    assert.match(problem(own) ?? '', /browser's own/, own);
+  for (const other of [
+    '/proc/self/mem',
+    '/proc',
+    '/dev/zero',
+    '/sys/kernel',
+    '/run/user/1000/gvfs/smb-share:server=a,share=b/c.txt',
+    '/./proc/self/environ',
+  ])
+    assert.match(problem(other) ?? '', /ordinary files/, other);
+  for (const wrong of [
+    '',
+    'a.txt',
+    './a.txt',
+    '~/a.txt',
+    '//server/share/a',
+    '/home/me/../me/a',
+    '/home/me/a\0b',
+    'C:\\a.txt',
+  ])
+    assert.notEqual(problem(wrong), null, wrong);
+  // By a link, it's where it leads that counts.
+  assert.match(problem('/tmp/link/key4.db', '/mnt/p/x.default/key4.db') ?? '', /browser's own/);
+  assert.match(problem('/tmp/link', '/proc/1/environ') ?? '', /ordinary files/);
+  assert.equal(problem('/tmp/link/a.png', '/home/me/Pictures/a.png'), null);
+  // Windows' rules are as they were: a path of Linux's isn't one there.
+  assert.notEqual(access.fileProblem('/home/me/a.png', guarded), null);
+});
+
 test('the settings an agent may change: how things look by itself, what guards the user once asked', () => {
   const { settingAccess, ASKED_SETTINGS } = access;
   for (const key of ['theme', 'sidebar.side', 'newtab.blur', 'gaming.auto'])

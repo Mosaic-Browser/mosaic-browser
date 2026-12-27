@@ -206,11 +206,9 @@ module.exports = [
        for (const url of ['chrome://mosaic/content/ui/pages/settings.html', 'about:config', 'javascript:alert(1)'])
          await refused(all.key, 'open_tab', { url }, /Only websites/);
        const mine = PathUtils.join(PathUtils.profileDir, 'prefs.js');
-       // (On Linux, no file is an agent's yet.)
-       const notIts = Services.appinfo.OS === 'WINNT' ? /browser's own/ : /^Only files on this computer/;
-       await refused(all.key, 'open_tab', { url: PathUtils.toFileURI(mine) }, notIts);
+       await refused(all.key, 'open_tab', { url: PathUtils.toFileURI(mine) }, /browser's own/);
        const tab = idOf(await use(all.key, 'open_tab', { url: '${SIGN_IN}/pb-agents' }));
-       await refused(all.key, 'upload_file', { tab, selector: '#file', paths: [mine] }, notIts);
+       await refused(all.key, 'upload_file', { tab, selector: '#file', paths: [mine] }, /browser's own/);
        await refused(own.key, 'snapshot', { tab }, /no tab/i);
        const its = idOf(await use(own.key, 'open_tab', { url: '${SIGN_IN}/article' }));
        const listed = await use(own.key, 'list_tabs');
@@ -224,18 +222,18 @@ module.exports = [
     `${AGENTS}
      const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
      const { Subprocess } = ChromeUtils.importESModule('resource://gre/modules/Subprocess.sys.mjs');
-     const cmd = async (...args) => {
-       const run = await Subprocess.call({ command: Services.dirsvc.get('SysD', Ci.nsIFile).path + '\\\\cmd.exe', arguments: ['/d', '/c', ...args] });
-       return (await run.wait()).exitCode;
-     };
+     const onWindows = Services.appinfo.OS === 'WINNT';
+     const run = async (command, ...args) => (await (await Subprocess.call({ command, arguments: args })).wait()).exitCode;
+     const cmd = (...args) => run(Services.dirsvc.get('SysD', Ci.nsIFile).path + '\\\\cmd.exe', '/d', '/c', ...args);
      const link = PathUtils.join(PathUtils.tempDir, 'mosaic-smoke-link');
      const file = PathUtils.join(PathUtils.tempDir, 'mosaic-smoke-frames.html');
      let shells = [];
      try {
        const { key } = turnOn('full');
        const own = a.add({ name: 'Own', access: 'full', ownTabs: true });
-       // A junction to the profile: another way to the same files.
-       expect((await cmd('mklink', '/J', link, PathUtils.profileDir)) === 0, 'no link could be made');
+       // A junction to the profile (a symbolic link, on Linux): another way to the same files.
+       const linked = onWindows ? await cmd('mklink', '/J', link, PathUtils.profileDir) : await run('/usr/bin/ln', '-s', PathUtils.profileDir, link);
+       expect(linked === 0, 'no link could be made');
        const mine = PathUtils.join(link, 'prefs.js');
        expect((await IOUtils.stat(mine)).size > 0 && Native.realPath(mine).toLowerCase() === PathUtils.join(PathUtils.profileDir, 'prefs.js').toLowerCase(), 'the file by the link: ' + Native.realPath(mine));
        await refused(key, 'open_tab', { url: PathUtils.toFileURI(mine) }, /browser's own/);
@@ -245,6 +243,7 @@ module.exports = [
        // (A disk that keeps none gives the whole one.)
        const { ctypes } = ChromeUtils.importESModule('resource://gre/modules/ctypes.sys.mjs');
        const short = (path) => {
+         if (!onWindows) return path;
          const kernel32 = ctypes.open('kernel32.dll');
          try {
            const buffer = ctypes.char16_t.array(1024)();
@@ -255,7 +254,15 @@ module.exports = [
          }
        };
        const shortOwn = short(PathUtils.join(PathUtils.profileDir, 'prefs.js'));
-       expect(/^[A-Z]:.*prefs\\.js$/i.test(shortOwn), 'no short name was told: ' + shortOwn);
+       expect(/^([A-Z]:|\\/).*prefs\\.js$/i.test(shortOwn), 'no short name was told: ' + shortOwn);
+       if (!onWindows) {
+         // By what it is on its disk as well, where a path wouldn't say; and nothing that's no file of one.
+         const real = PathUtils.join(PathUtils.profileDir, 'prefs.js');
+         expect(Native.idOnDisk(mine) && Native.idOnDisk(mine) === Native.idOnDisk(real) && Native.idOnDisk(real) !== Native.idOnDisk(PathUtils.profileDir), 'what a file is on its disk: ' + Native.idOnDisk(mine) + ', ' + Native.idOnDisk(real));
+         expect(Native.idOnDisk(real + '-none') === null && Native.realPath(real + '-none') === null, 'a file that isn’t there is told of');
+         for (const path of ['/proc/self/root' + real, '/proc/self/environ', '/dev/zero']) await refused(key, 'upload_file', { tab, selector: '#file', paths: [path] }, /ordinary files/);
+         await refused(key, 'open_tab', { url: 'file:///proc/self/environ' }, /ordinary files/);
+       }
        await refused(key, 'open_tab', { url: PathUtils.toFileURI(shortOwn) }, /browser's own/);
        await refused(key, 'upload_file', { tab, selector: '#file', paths: [shortOwn] }, /browser's own/);
        // A page kept as a file isn’t its to open; opened by the user, one with the profile’s files in frames is read without them.
@@ -295,14 +302,10 @@ module.exports = [
        expect(!(await use(key, 'list_tabs')).includes('w' + p.window.docShell.outerWindowID), 'the private window is listed');
      } finally {
        for (const shell of shells) shell.window.close();
-       await cmd('rmdir', link); // (the link alone)
+       await (onWindows ? cmd('rmdir', link) : run('/usr/bin/rm', '-f', link)); // (the link alone)
        await IOUtils.remove(file, { ignoreAbsent: true });
        await done();
      }`,
-    {
-      notOnLinux:
-        'its links and short names are made with Windows’ own programs; there, an agent is refused every file',
-    },
   ],
   [
     'with full access an AI agent runs a script in the page, gives it a file, and reads its console; history, bookmarks and the browser’s look are open to it',
@@ -336,7 +339,6 @@ module.exports = [
        await IOUtils.remove(file, { ignoreAbsent: true });
        await done();
      }`,
-    { notOnLinux: 'an agent can’t be given a file there yet: only a Windows path is taken for one' },
   ],
   [
     'an AI agent reads a PDF whole, its pages out of sight too and not the viewer’s own words, and is told of a download it started',

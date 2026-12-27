@@ -12,7 +12,7 @@
  *   use them;
  * - nor can it have the files in the browser's own folders.
  */
-import { addressProblem, fileProblem } from "chrome://mosaic/content/modules/core/agent-access.sys.mjs";
+import { addressProblem, fileProblem, OWN_FILE } from "chrome://mosaic/content/modules/core/agent-access.sys.mjs";
 
 /**
  * Loaded when first used. (Their types, for the checker.)
@@ -38,6 +38,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
+const LINUX = Services.appinfo.OS === "Linux";
 const LOAD_WAIT = 20 * 1000; // ms a page is given to load, before what's there is used
 const LOOK_EVERY = 60; // ms
 const STARTS_WITHIN = 180; // ms after something's done in a page, for it to start going somewhere
@@ -77,17 +78,35 @@ export function pathProblem(path) {
   });
   // (Written wrong, it isn't looked for: a network path would be asked for by
   // that. As if it were where it says, for now: a short name's not wrong.)
-  const problem = fileProblem(path, ownFolders, path);
+  const problem = fileProblem(path, ownFolders, path, LINUX);
   if (problem) return problem;
   const real = lazy.Native.realPath(path);
   return (
-    fileProblem(path, ownFolders, real) ??
+    fileProblem(path, ownFolders, real, LINUX) ??
+    (LINUX && real !== null && isInOneOf(real, ownFolders) ? OWN_FILE : null) ??
     (real === null && new lazy.FileUtils.File(path).exists() ? "That file can't be read." : null)
   );
 }
 
 /**
- * The same, by a file's address.
+ * Whether a file is in one of `folders` by another way than its path says, on
+ * Linux: a folder shown in a second place (a bind mount), or by another name
+ * its disk has for it. Told by what each folder on the way to it is on its disk.
+ *
+ * @param {string} real the file's path, its links followed
+ * @param {string[]} folders
+ * @returns {boolean}
+ */
+function isInOneOf(real, folders) {
+  const ids = new Set(folders.map((folder) => lazy.Native.idOnDisk(folder)));
+  ids.delete(null);
+  for (let way = /** @type {string|null} */ (real); way; way = PathUtils.parent(way))
+    if (ids.has(lazy.Native.idOnDisk(way))) return true;
+  return false;
+}
+
+/**
+ * Why no agent may have a file, by its address (as pathProblem).
  *
  * @param {string} url
  * @returns {string|null}
