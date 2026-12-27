@@ -428,7 +428,8 @@ module.exports = [
          expect(await eventually(async () => (await now('cpu.weight')) === '40'), 'its share of the processor: ' + (await now('cpu.weight')));
          expect(/^\\d+ \\d+$/.test(await now('cpu.max')) && (await now('memory.high')) === String(16 * 1024 ** 3), 'its limits: ' + (await now('cpu.max')) + ', ' + (await now('memory.high')));
          g.turnOff();
-         expect(await eventually(async () => (await now('cpu.weight')) === '100' && (await now('cpu.max')).startsWith('max') && (await now('memory.high')) === 'max'), 'not as it was: ' + (await now('cpu.weight')) + ', ' + (await now('cpu.max')) + ', ' + (await now('memory.high')));
+         // (Some systemds take the processor's files away once none there needs them: no limit either.)
+         expect(await eventually(async () => ['100', ''].includes(await now('cpu.weight')) && /^(max|$)/.test(await now('cpu.max')) && ['max', ''].includes(await now('memory.high'))), 'not as it was: ' + (await now('cpu.weight')) + ', ' + (await now('cpu.max')) + ', ' + (await now('memory.high')));
        }
      } finally {
        putBack();
