@@ -311,9 +311,9 @@ module.exports = [
      const { running } = g;
      let tab = null;
      try {
-       g.set('games', [named('listed')]);
+       g.set('games', [named('listed.exe')]);
        g.set('left', []);
-       g.running = async () => [{ program: named('some'), title: 'Some Game' }, { program: named('listed'), title: '' }, { program: named('other'), title: '' }];
+       g.running = async () => [{ program: named('some.exe'), title: 'Some Game' }, { program: named('listed.exe'), title: '' }, { program: named('other.exe'), title: '' }];
        tab = s.newTopTab();
        s.load(tab, SETTINGS_URL);
        const $ = (id) => tab.gtab.linkedBrowser.contentDocument?.getElementById(id);
@@ -323,10 +323,10 @@ module.exports = [
        choose.click();
        await until(() => !list.hidden, 5000).catch(() => expect(false, 'nothing offered'));
        const offered = [...list.querySelectorAll('bdi')].map((el) => el.textContent);
-       expect(offered.join() === [named('some'), named('other')].join(), 'offered: ' + offered);
+       expect(offered.join() === [named('some.exe'), named('other.exe')].join(), 'offered: ' + offered);
        expect(list.textContent.includes('Some Game') && choose.getAttribute('aria-expanded') === 'true', 'no title, or not said to be open');
        list.querySelector('button').click();
-       await until(() => g.settings().games.includes(named('some')) && list.hidden, 5000).catch(() => expect(false, 'not added: ' + g.settings().games));
+       await until(() => g.settings().games.includes(named('some.exe')) && list.hidden, 5000).catch(() => expect(false, 'not added: ' + g.settings().games));
        await until(() => $('gaming-games').children.length === 2, 5000).catch(() => expect(false, 'not in its list on the page'));
        choose.click();
        await until(() => !list.hidden, 5000);
