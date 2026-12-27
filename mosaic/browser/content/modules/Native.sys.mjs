@@ -620,6 +620,12 @@ export const Native = {
   },
 
   /**
+   * Whether a window the pointer's come over, with a button held from a press
+   * in another, hears of it only once the button's let go: on Linux.
+   */
+  pointerArrivesLate: pointer !== null,
+
+  /**
    * Whether a link, say, is dragged over `window`, for all that nothing's
    * said of it: on Linux a drag that rests has no dragover events, as it goes
    * on having on Windows (false there: they say it).

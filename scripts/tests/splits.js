@@ -522,6 +522,49 @@ module.exports = [
     { notHeadlessOnLinux: 'headless there, Firefox has no dragging' },
   ],
   [
+    'a tab let go over another window that only then hears of the pointer (Linux) goes into it; over none, it’s torn off',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
+     const names = ['cursorIn', 'cursor', 'mainButtonHeld', 'inFrontAtCursor', 'pointerArrivesLate'];
+     const native = Object.fromEntries(names.map((name) => [name, Native[name]]));
+     const before = new Set(Mosaic.shells);
+     const { dragEndedOutside } = s;
+     const [stays, goes] = [s.newTopTab(), s.newTopTab()];
+     const payload = (tab) => ({ tabId: tab.id, groupId: s.groupForTab(tab.id).id, split: false, grab: { x: 0, y: 0 } });
+     let other = null;
+     let torn = 0;
+     try {
+       s.window.OpenBrowserWindow();
+       await until(() => (other = [...Mosaic.shells].find((x) => !before.has(x) && x.shown && x.groups.length)), 20000);
+       await wait(500);
+       s.dragEndedOutside = () => { torn++; };
+       let arrived = false;
+       Native.pointerArrivesLate = true;
+       Native.cursor = () => ({ x: 5, y: 5 });
+       Native.mainButtonHeld = () => true;
+       Native.inFrontAtCursor = () => true;
+       Native.cursorIn = (win) => (arrived && win === other.window ? { x: 300, y: 10 } : { x: -100000, y: -100000 });
+       s.beginDrag(s.shellView, payload(goes));
+       expect(Mosaic.drag && !Mosaic.drag.over, 'over something, to start with');
+       s.endDrag(true);
+       expect(!torn, 'torn off before the other window could hear of the pointer');
+       arrived = true;
+       await until(() => other.tabs.has(goes.id) && !s.tabs.has(goes.id), 5000).catch(() => expect(false, 'not in the other window'));
+       expect(!torn, 'torn off as well');
+       arrived = false;
+       s.beginDrag(s.shellView, payload(stays));
+       s.endDrag(true);
+       await until(() => torn === 1, 3000).catch(() => expect(false, 'not torn off, over none: ' + torn));
+     } finally {
+       if (Mosaic.drag) s.endDrag(false);
+       Object.assign(Native, native);
+       delete s.dragEndedOutside;
+       if (s.dragEndedOutside !== dragEndedOutside) s.dragEndedOutside = dragEndedOutside;
+       for (const tab of [stays, goes]) if (s.tabs.has(tab.id)) s.askToClose([tab]);
+       if (other && Mosaic.shells.has(other)) other.window.close();
+     }`,
+  ],
+  [
     'audit: a split moved to another window takes all its tabs, its name, focused pane, pinned bar and volumes, wakes a hibernating tab, and has an id no other window has',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const before = new Set(Mosaic.shells);

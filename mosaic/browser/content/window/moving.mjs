@@ -25,6 +25,7 @@ const GHOST_CARD_INSET = 6;
 const GHOST_FOOT = 8;
 const PICTURE_WIDTH = 300;
 const LANDING_WAIT = 400;
+const ARRIVAL_WAIT = 300; // ms a window under the pointer has, once a tab's let go, to hear of it (dropWhereItArrives)
 const MOVING_WINDOW_OPACITY = 0.5;
 const SEE_THROUGH_FADE = 180; // ms the window takes to fade there, or back
 const TAB_WIDTH = 220; // a tab's width with room for it (.tab in ui/shell.css)
@@ -331,13 +332,57 @@ export const part = {
       return;
     }
     if (!sourceKnows) source.webContents.send("tabs:drag-cancel", true);
+    if (over) return this.dropOver(drag, over);
+    ghost?.hideGhost();
+    if (Native.pointerArrivesLate && [...Mosaic.shells].some((shell) => shell !== drag.sourceShell && !shell.popup))
+      return this.dropWhereItArrives(drag);
+    this.dragEndedOutside(payload);
+    return undefined;
+  },
+
+  /**
+   * On Linux: let go outside the window it's from, over another of ours or
+   * none. While a button's held, only the window it was pressed in hears of the
+   * pointer; once it's up, the one under it is told at once that the pointer's
+   * come, and where. So the tab goes to whichever says so, as if it had been
+   * dragged over it; if none does (the desktop, another app), it's torn off.
+   *
+   * @param {TabDrag} drag the drag, over
+   */
+  async dropWhereItArrives(drag) {
+    const { payload, sourceShell } = drag;
+    const until = Date.now() + ARRIVAL_WAIT;
+    /** @type {MosaicShell|undefined} */
+    let shell;
+    while (!shell && Date.now() < until) {
+      await new Promise((resolve) => sourceShell.window.setTimeout(resolve, ROUTE_INTERVAL));
+      if (sourceShell.window.closed || Mosaic.drag) return; // (gone, or another drag's begun)
+      shell = [...Mosaic.shells].find((s) => s !== sourceShell && !s.popup && s.containsCursor());
+    }
+    const over = shell?.dropTargetAt(payload);
+    if (!over) return this.dragEndedOutside(payload);
+    // (The row makes room for it first, as for any that's dropped on it.)
+    over.view?.webContents.send("tabs:drag-over", over.x, over.y, drag.info);
+    this.dropOver(drag, over);
+  },
+
+  /**
+   * What's dragged let go over `over`: a page, whose pane it splits, or a row
+   * of tabs, which it goes among.
+   *
+   * @param {TabDrag} drag the drag, over
+   * @param {DropTarget} over
+   */
+  dropOver(drag, over) {
+    const { payload } = drag;
+    const ghost = drag.ghostShell;
     // (Let go over a page: its pane split, the tab in the new one.)
-    if (over?.zone) {
+    if (over.zone) {
       ghost?.hideGhost();
       if (!over.shell.window.closed) over.shell.splitWithDragged(payload, over.zone);
       return;
     }
-    if (over) {
+    if (over.view) {
       // (The grab's in the source window's px: the ghost keeps its size on a
       // screen scaled otherwise.)
       const ratio = (drag.sourceShell.window.devicePixelRatio || 1) / (over.scale || 1);
@@ -350,10 +395,7 @@ export const part = {
         Mosaic.landingGhost = { shell: ghost, turn };
         ghost.window.setTimeout(() => ghost.hideGhost(turn), LANDING_WAIT);
       }
-      return;
     }
-    ghost?.hideGhost();
-    this.dragEndedOutside(payload);
   },
 
   /**
