@@ -548,6 +548,13 @@ Elsewhere the archive is all there is. The package has:
   `mosaic.ini`'s `RemotingName` are one name, or the desktop shows its windows
   with no icon (`npm run unit` checks they are).
 
+makepkg writes in a package where it was made, by whom, and every package
+installed on that computer (`.BUILDINFO`). So it's run in a folder of its own in
+`/tmp`, in the project's name and told of no packages, and the package is looked
+through after: one with this folder's path in it, or your home folder's, stops
+`npm run package`. (`scripts/traces.js`. It takes this folder's path out of one of
+Firefox's own files too, on Windows as well.)
+
 It doesn't update itself: the browser's own updates are Windows' alone. **A new
 Firefox's security fixes reach it only when it's made and installed again**:
 `git pull`, `npm run sync`, then the three commands above. To remove it,
@@ -946,7 +953,7 @@ what's taken out of a filter list.
 | `address.test.js` | What's typed in the address bar, as an address or a search (`core/url.sys.mjs`); selected text that's an address; secure DNS addresses, and the providers offered. |
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
 | `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |
-| `arch.test.js` | The package for Arch Linux (`scripts/arch.js`, `mosaic/installer/linux`): its version and sums filled in, what its command makes of what it's given, and its parts agreeing on the browser's name. |
+| `arch.test.js` | The package for Arch Linux (`scripts/arch.js`, `mosaic/installer/linux`): its version and sums filled in, what its command makes of what it's given, and its parts agreeing on the browser's name; and that nothing says whose computer it was made on (`scripts/traces.js`). |
 | `core.test.js` | The vault's ChaCha20, against its RFC's own example and OpenSSL's; keyboard shortcuts; when tabs rest; the easing. |
 | `agents.test.js` | What AI agents' requests may be (`core/http.sys.mjs`, `core/mcp.sys.mjs`, both of MCP's ways), what a tool takes (`core/tool-arguments.sys.mjs`), and what each access allows: addresses, files, settings (`core/agent-access.sys.mjs`). |
 | `old-torrents.test.js` | What 1.1.3 kept of torrents (`core/old-torrents.sys.mjs`): its bencoded files, damaged ones too, and which torrents hadn't finished. |

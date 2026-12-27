@@ -8,7 +8,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const os = require('node:os');
 const { ICON_SIZES, filledIn } = require('../arch');
+const { leaveOut, tracesIn } = require('../traces');
 
 const CORE = path.join(__dirname, '..', '..', 'mosaic');
 const part = (/** @type {string} */ name) => fs.readFileSync(path.join(CORE, 'installer', 'linux', name), 'utf8');
@@ -19,6 +21,37 @@ test('the PKGBUILD has its version and its files’ sums filled in', () => {
   assert.match(text, /^sha256sums=\(\n {2}aa\n {2}bb\n\)$/m);
   assert.match(filledIn(part('PKGBUILD'), '1.2.0-beta', []), /^pkgver=1\.2\.0beta$/m, 'pacman takes no hyphen');
   assert.throws(() => filledIn('pkgname=x\n', '1', []), /pkgver=0/);
+});
+
+/**
+ * A new empty folder, gone after the test.
+ *
+ * @param {import('node:test').TestContext} t
+ * @returns {string}
+ */
+function folderFor(t) {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-unit-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  return folder;
+}
+
+test('what a release would say of the computer it’s made on is left out, and found if it isn’t', (t) => {
+  const folder = folderFor(t);
+  const generated = path.join(folder, 'modules', 'RFPTargetConstants.sys.mjs');
+  fs.mkdirSync(path.dirname(generated));
+  for (const [root, said] of [
+    ['/home/me/mosaic', '/home/me/mosaic/src'],
+    ['C:\\Users\\me\\mosaic', 'C:/Users/me/mosaic/src'],
+    ['C:\\Users\\me\\mosaic', 'C:\\Users\\me\\mosaic\\src'],
+  ]) {
+    fs.writeFileSync(generated, `// See it.py, ${said}/a.inc, ${said}/b.inc\nexport const A = 1;\n`);
+    assert.deepEqual(tracesIn(folder, [root]), [path.join('modules', 'RFPTargetConstants.sys.mjs')], said);
+    leaveOut(folder, root);
+    assert.equal(fs.readFileSync(generated, 'utf8'), '// See it.py, src/a.inc, src/b.inc\nexport const A = 1;\n', said);
+    assert.deepEqual(tracesIn(folder, [root]), [], said);
+  }
+  fs.writeFileSync(path.join(folder, 'a.exe'), Buffer.from('C:\\Users\\me\\b.pdb', 'utf16le'));
+  assert.deepEqual(tracesIn(folder, ['C:\\Users\\me']), ['a.exe'], 'as Windows’ programs have their texts');
 });
 
 test('every icon the PKGBUILD installs is given to it, and is the branding’s', () => {
