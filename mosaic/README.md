@@ -323,7 +323,8 @@ A browser built for heavy multitasking, and for security, on Firefox:
   referrer, no local network, nothing on the safe browsing lists, and
   `store: false`: never in Firefox's cache), decoded in the sandboxed
   decoder, and kept in memory only while its tab's listed.
-- **Gaming mode** (`Gaming.sys.mjs`, `gaming.worker.js`, `window/gaming.mjs`;
+- **Gaming mode** (`Gaming.sys.mjs`, `gaming.worker.js`, `GamingLinux.sys.mjs`,
+  `window/gaming.mjs`;
   Settings > Gaming mode, `gaming`): while a game runs, the browser makes way
   for it. It turns on by itself once a program that isn't the browser has
   filled its screen in front for a few seconds (full screen or borderless:
@@ -826,7 +827,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `DnsProviders.sys.mjs` | The secure DNS providers Settings offers, by what they block, and the default. |
 | `ShieldsCatalogue.sys.mjs` | The filter lists Settings > Ad blocking offers, by category, and which each security level turns on. |
 | `TrackingProtection.sys.mjs` | Tracking protection's options (Settings > Ad blocking), each set through Firefox's own mechanism where it has one: its tracking protection, query stripping, Global Privacy Control, cookies deleted after a while or blocked, WebRTC's addresses, Referer (with it hidden, a YouTube player in a page still sent the page's origin, without which it won't play; and a site's own servers under another name, Facebook's videos on fbcdn.net, without which they never load). |
-| `Updates.sys.mjs` | Updates from the releases on GitHub (`REPO`): looked up after each launch and daily, a release taken only if its `SHA256SUMS` is signed by one of `SIGNERS` and its files come over https (`FROM`), its installer downloaded and checked, then run; and every release's notes for Settings > About. |
+| `Updates.sys.mjs` | Updates from the releases on GitHub (`REPO`): looked up after each launch and daily, a release taken only if its `SHA256SUMS` is signed by one of `SIGNERS` and its files come over https (`FROM`), its installer downloaded and checked, then run (on Linux, told of only: the package is the user's to install); and every release's notes for Settings > About. |
 | `Leftovers.sys.mjs` | What a profile still has of what the browser no longer does (private tabs with Tor, and torrents: up to 1.1.3), cleared as the browser starts: their folders, settings and preferences; links from other apps set to open with Tor asked about instead, and a saved split's Tor tab an empty private one, its address gone, from `mosaic.json` and its backup at once. Torrents that hadn't finished: their `.torrent` files and magnet links put in the downloads folder first, and the user told. |
 | `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). And the taskbar button's tasks (handleTask), those 1.1.3 left for Tor with them. On Linux, another profile is started with the file that says it's Mosaic Browser (programArgs). |
 | `PipPlayer.sys.mjs` | Firefox's picture-in-picture window, made ours: our look, any size, rounded corners. |
@@ -838,14 +839,16 @@ loaded in the order `settings.html` lists them. What the others share:
 | `SafeBrowsing.sys.mjs` | Phishing and malware sites stopped, with our warning page; Google Safe Browsing on or off, and a site gone on to passed for the session. |
 | `SignInSites.sys.mjs` | Every site with a sign-in kept, and each site and username kept, as short fingerprints under a key Windows seals (on Linux, one in the desktop's keyring), so while the vault's locked a site with none doesn't ask to unlock it, and a sign-in kept already isn't offered again. Nothing of a password. |
 | `Sandboxes.sys.mjs` | Saved sandboxes too: one the user named, kept until deleted, never wiped (kept, keep, removeKept). Tabs with sign-ins of their own: each sandbox a Firefox container, made on demand, its pages kept out of history, removed with everything kept in it once its last tab closes; and what's left after a crash wiped as the browser starts. |
-| `Native.sys.mjs` | What we ask Windows directly (js-ctypes): where the pointer is and whether its buttons are held, a secret sealed for this Windows account (DPAPI), and the like. On Linux, the pointer from our windows' own events (`core/pointer`), a window moved from a press (GDK), a file put in the Trash (GIO), whether the screen's locked (`desktop-worker.js`), and a secret sealed with a key the desktop's keyring keeps (Firefox's OS key store), if it's open and not headless; nothing else. |
+| `Native.sys.mjs` | What we ask Windows directly (js-ctypes): where the pointer is and whether its buttons are held, a secret sealed for this Windows account (DPAPI), and the like. On Linux, the pointer from our windows' own events (`core/pointer`), a window moved from a press (GDK), a file put in the Trash and what one is on its disk (GIO), where a link leads (the C library), whether the screen's locked (`desktop-worker.js`), and a secret sealed with a key the desktop's keyring keeps (Firefox's OS key store), if it's open and not headless; nothing else. |
 | `desktop-worker.js` | What's asked of a Linux desktop over D-Bus, off the main thread (`Native.sys.mjs`): whether the screen's locked (its lock screen, or logind), and whether its keyring is there and open: asked for a secret while it isn't, it would ask the user to open it. |
 | `Accent.sys.mjs` | The interface's accent colour (Settings > General: one of ours, Windows' own, or any), put into every page of ours, and the few of Firefox's in our look (the print dialog's settings, screenshots, the picture-in-picture player). |
+| `HighContrast.sys.mjs` | On Linux, our windows and our pages in the desktop's colours when it asks for high contrast, which Firefox does by itself on Windows alone. |
 | `Bookmarks.sys.mjs` | Bookmarks (Firefox's own, Places) for the sidebar's panel, the address bar's star, the bookmarks bar and suggestions. (Exported to and imported from an HTML file by `window/tools.mjs`.) |
 | `Sidebar.sys.mjs` | The sidebar's settings and its pinned sites, for every window. |
 | `Notes.sys.mjs` | The sidebar's notes (one general, one for each site with one), in `mosaic-notes.json`. |
 | `Media.sys.mjs` | Every tab with sound, in every window, for the media controls: Firefox's controller for each, what it plays (its media session), its artwork (fetched with nothing of the user's, kept only in memory); play, pause, previous, next, volume, mute and going to it. |
 | `Gaming.sys.mjs`, `gaming.worker.js` | Gaming mode: when it's on (a full-screen program in front, a listed game, or by hand) and what the browser yields while it isn't in front (processor, memory, graphics card, network), by its settings; and, in the worker, everything asked of Windows for it (the program in front, each process's use, its priority, efficiency mode, processor cap and memory limit set and put back). |
+| `GamingLinux.sys.mjs` | Gaming mode's part that's asked of Linux, in the worker's place: the game running, by how it was started (Steam, Proton) or the user's list; the browser's processes measured (`/proc`, the graphics driver's counters); and the browser's share of the processor and its limits, set on its own systemd unit and put back. |
 | `Agents.sys.mjs` | AI agents: whether they're let in, the port, the list of them and their keys (made, shown once, kept as a SHA-256); the server started and stopped; each request's agent, its limits (so many at once, so many a minute), the pause; what's needed to connect one (`Connection`); what's being used, for the windows. |
 | `agents/server.sys.mjs` | The server: this computer's loopback alone; connections, requests read and answered, those refused before anything's looked at. |
 | `agents/tools.sys.mjs`, `agents/page-tools.sys.mjs`, `agents/tab-tools.sys.mjs`, `agents/browser-tools.sys.mjs` | The tools agents have, all together and by what they're for: a page; tabs, splits, groups and workspaces; history, bookmarks, downloads, settings and commands. |
@@ -919,8 +922,10 @@ both addresses is two modules, each with its own state.
   it is, so there it's known from the events our windows get
   (`modules/core/pointer.sys.mjs`, `Native.watchPointer`): over their pages
   too, and out of the window while a button pressed in it is held, but never
-  over another window. So a tab can't be dragged into another window there:
-  let go over one, it's torn off into a new one. And a link dragged (Firefox's
+  over another window, which hears of it once the button's let go. So a tab
+  dragged into another window finds no space opening for it there, but goes
+  where it's let go (`dropWhereItArrives` in `window/moving.mjs`); a window's
+  only tab moves the window, and can't be put into another. And a link dragged (Firefox's
   own drag and drop) has no `dragover` while it rests there, only word that it
   left: `Native.dragRestsOver`, and `SAYS_IT_LEFT` in `ui/tab-drag.js`.
 - **A window shows once it's drawn**: until our interface is ready (and, as
