@@ -470,9 +470,9 @@ installed on Arch Linux and what's made from it (below), but none of our
 releases are for it. There's no Windows Hello. Gaming mode knows a game by how
 it was started (by Steam, or with Proton) or by the user's list, has the browser
 make way through systemd, and has no say over the graphics card
-(`GamingLinux.sys.mjs`). A tab dragged into another window goes where it's let
-go, with no space opening for it before that; a window's only tab can't be; and
-the desktop, not us, says where a new window goes (on Wayland, none of that is an
+(`GamingLinux.sys.mjs`). A dragged tab is carried by the system, as a file
+is (`Native.systemDrags`); a window's only tab can't be dragged into another; and
+the desktop, not us, says where a new window goes (on Wayland, that isn't an
 app's to know). A newer version is told of, if the release has a package for
 Linux, and is the user's to install. The
 passwords lock with the screen, as on Windows, but "the computer idle" is the

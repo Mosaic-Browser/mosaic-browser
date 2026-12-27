@@ -16,6 +16,8 @@ const paneApi = (() => {
   const send = (type, arg = null) => ipcRenderer.send('pane', type, arg);
 
   return contextBridge.exposeInMainWorld('pane', {
+    /** Whether the system carries a dragged tab (Native.sys.mjs: systemDrags; ui/tab-drag.js). */
+    systemDrags: ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs').Native.systemDrags,
     /**
      * The pane's state, whenever it changes: everything its bar shows (its tabs,
      * the page of the one in front, its buttons).

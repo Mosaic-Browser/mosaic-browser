@@ -399,6 +399,60 @@ function loadGdk() {
   return gdkApi;
 }
 
+/**
+ * Word of drags let go, had from GDK on Wayland: `arm` has the next one's
+ * counted in `count` (once, till it's armed again: `armed` is the count then).
+ *
+ * @type {{ arm: () => void, count: *, armed: number }|null|undefined} null if
+ *   it can't be had
+ */
+let drops = undefined;
+
+/**
+ * That word's means, made the first time.
+ *
+ * Nothing of ours may be called from GDK's own events (the browser crashes),
+ * so it's all the system's: a hook on the signal, GTK's function that answers
+ * "no", which has the hook taken away once it's been called, and, as it's taken
+ * away, GLib's that adds one to a number.
+ *
+ * @returns {typeof drops}
+ */
+function loadDrops() {
+  if (drops !== undefined) return drops;
+  drops = null;
+  if (!Services.appinfo.isWayland) return drops; // (Firefox tells there)
+  try {
+    const { ctypes } = lazy;
+    const { voidptr_t: P, int: INT, uint32_t: UINT, unsigned_long: ULONG, size_t: TYPE } = ctypes;
+    const abi = ctypes.default_abi;
+    const objects = ctypes.open("libgobject-2.0.so.0");
+    const type = ctypes.open("libgdk-3.so.0").declare("gdk_drag_context_get_type", abi, TYPE)();
+    objects.declare("g_type_class_ref", abi, P, TYPE)(type); // (its signals there to be found)
+    const signal = objects.declare("g_signal_lookup", abi, UINT, ctypes.char.ptr, TYPE)("drop-performed", type);
+    if (!signal) return drops;
+    const no = ctypes.cast(ctypes.open("libgtk-3.so.0").declare("gtk_false", abi, INT), P);
+    const addOne = ctypes.cast(
+      ctypes.open("libglib-2.0.so.0").declare("g_atomic_int_inc", abi, ctypes.void_t, INT.ptr),
+      P,
+    );
+    const hook = objects.declare("g_signal_add_emission_hook", abi, ULONG, UINT, UINT, P, P, P);
+    const count = INT(0);
+    drops = {
+      count,
+      armed: -1,
+      arm() {
+        if (this.armed === count.value) return; // (the last one's still there: cancelled)
+        this.armed = count.value;
+        hook(signal, 0, no, ctypes.cast(count.address(), P), addOne);
+      },
+    };
+  } catch (error) {
+    console.error("Mosaic Browser: hearing of drags let go", error);
+  }
+  return drops;
+}
+
 /** @type {WinApi|null|undefined} GIO's functions, as loadGio() gives them */
 let gioApi = undefined;
 
@@ -620,10 +674,37 @@ export const Native = {
   },
 
   /**
-   * Whether a window the pointer's come over, with a button held from a press
-   * in another, hears of it only once the button's let go: on Linux.
+   * Whether a tab's dragged as a file or a link is, by the system: on Linux,
+   * where (Wayland) a window hears of a pointer held down from another only
+   * so, and nothing of ours can be shown outside the window otherwise.
    */
-  pointerArrivesLate: pointer !== null,
+  systemDrags: pointer !== null,
+
+  /** One of those drags begins (systemDragLetGo). */
+  systemDragBegins() {
+    loadDrops()?.arm();
+  },
+
+  /**
+   * Whether one's under way, as the system has it.
+   *
+   * @returns {boolean}
+   */
+  systemDragOn() {
+    // (Headless there's no such service.)
+    const service = Cc["@mozilla.org/widget/dragservice;1"]?.getService(Ci.nsIDragService);
+    return Boolean(service?.getCurrentSession());
+  },
+
+  /**
+   * Whether the last of them was let go, not cancelled (Escape). Firefox can't
+   * tell those apart on Wayland, where neither found any that would take it.
+   *
+   * @returns {boolean|null} null if that can't be told here either
+   */
+  systemDragLetGo() {
+    return drops ? drops.count.value !== drops.armed : null;
+  },
 
   /**
    * Whether a link, say, is dragged over `window`, for all that nothing's

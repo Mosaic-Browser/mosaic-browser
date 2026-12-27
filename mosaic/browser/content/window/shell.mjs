@@ -148,6 +148,8 @@ export class Shell {
     this.watchFieldMenus?.(this.shellView);
     this.watchLinkDrops?.();
     this.watchLinkRow?.(this.shellView);
+    this.watchTabDrops?.();
+    this.watchTabRow?.(this.shellView);
     this.watchViewPresses();
     this.hookPrompts?.();
     this.hookExtensionPanels?.();

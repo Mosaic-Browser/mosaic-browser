@@ -922,10 +922,11 @@ both addresses is two modules, each with its own state.
   it is, so there it's known from the events our windows get
   (`modules/core/pointer.sys.mjs`, `Native.watchPointer`): over their pages
   too, and out of the window while a button pressed in it is held, but never
-  over another window, which hears of it once the button's let go. So a tab
-  dragged into another window finds no space opening for it there, but goes
-  where it's let go (`dropWhereItArrives` in `window/moving.mjs`); a window's
-  only tab moves the window, and can't be put into another. And a link dragged (Firefox's
+  over another window, and nothing of ours can be shown outside its window. So
+  there the system carries a dragged tab, as it does a link
+  (`Native.systemDrags`: `startSystemDrag` in `window/moving.mjs`): its copy is
+  that drag's picture, and every window hears of it. A window's only tab moves
+  the window, and can't be put into another. And a link dragged (Firefox's
   own drag and drop) has no `dragover` while it rests there, only word that it
   left: `Native.dragRestsOver`, and `SAYS_IT_LEFT` in `ui/tab-drag.js`.
 - **A window shows once it's drawn**: until our interface is ready (and, as

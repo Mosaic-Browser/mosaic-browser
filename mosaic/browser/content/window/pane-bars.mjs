@@ -78,6 +78,7 @@ export const part = {
     this.bars.set(paneId, bar);
     this.watchFieldMenus?.(view);
     this.watchLinkRow?.(view);
+    this.watchTabRow?.(view);
     // (Its page hears what it shows once it's there: the state, and that it's out.)
     view.onLoad(() => {
       this.sendStateSoon();

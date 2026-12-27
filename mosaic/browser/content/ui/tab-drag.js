@@ -16,6 +16,11 @@
  * flies from the pointer into the space and firms up, while the dimmed
  * original closes up behind it. Moving the tab is up to the main process;
  * the row finds out from its next state.
+ *
+ * On Linux the system carries it instead (`api.systemDrags`), as it does a
+ * link or a file: the tab's draggable while it's pressed, its drag's
+ * `dragstart` is where it begins, and the copy is that drag's picture. All
+ * the rest is the same.
  */
 
 /**
@@ -135,6 +140,8 @@ const TabDrag = (() => {
   const LINK_GONE = 250; // ms with no link dragged over the row before its space closes
   // Linux's drags say nothing while they rest, but say when they leave.
   const SAYS_IT_LEFT = navigator.platform.startsWith('Linux');
+  // What a tab the system carries is described under; keep in sync with window/moving.mjs.
+  const TAB_TYPE = 'application/x-mosaic-tab';
   /** @type {number|null} */
   let linkLeft = null; // the timer that closes it
 
@@ -284,12 +291,18 @@ const TabDrag = (() => {
     // (A tab let go of a moment ago, still settling, doesn't hold up the next.)
     document.addEventListener('pointermove', (e) => {
       if (!pressed || (dragged && !dragged.released)) return;
-      if (!(e.buttons & 1)) return void (pressed = null);
+      if (!(e.buttons & 1)) return void release();
+      if (api.systemDrags) return; // (the system says when it's a drag: dragstart)
       if (Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) >= DRAG_DISTANCE) begin();
     });
     document.addEventListener('pointerup', () => {
-      pressed = null;
-      if (dragged && !dragged.released) finish(true);
+      release();
+      if (dragged && !dragged.released && !api.systemDrags) finish(true);
+    });
+    if (!api.systemDrags) return;
+    document.addEventListener('dragstart', (e) => {
+      if (!pressed?.el.contains(/** @type {Node} */ (e.target))) return;
+      if ((dragged && !dragged.released) || !begin(e.dataTransfer)) e.preventDefault();
     });
   }
 
@@ -307,18 +320,49 @@ const TabDrag = (() => {
   function press(e, el, describe) {
     if (e.button !== 0 || /** @type {Element} */ (e.target).closest('button') || el.classList.contains('leaving'))
       return;
+    release();
     pressed = { el, describe, x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+    if (api.systemDrags) el.draggable = true;
+  }
+
+  /** The press is over, or a drag now. */
+  function release() {
+    if (pressed && api.systemDrags) pressed.el.draggable = false;
+    pressed = null;
+  }
+
+  /**
+   * On mousedown on a tab, or a button on it: the keyboard's left where it is
+   * (in the address bar, say). Where the system carries tabs, a press that's
+   * cancelled is never a drag: there, the tab can't take the keyboard for as
+   * long as the press is dealt with, nor does it leave where it is
+   * (`-moz-user-focus`: shell.css, pane.css).
+   *
+   * @param {MouseEvent} e
+   */
+  function keepKeyboard(e) {
+    const el = api.systemDrags ? pressed?.el : null;
+    if (!el) return e.preventDefault();
+    const index = el.getAttribute('tabindex');
+    if (index === null) return undefined;
+    el.removeAttribute('tabindex');
+    setTimeout(() => el.setAttribute('tabindex', index));
+    return undefined;
   }
 
   /**
    * The press has moved far enough: the drag starts. The browser runs it
    * from there (window/moving.mjs), with a copy of the tab following the pointer.
+   *
+   * @param {DataTransfer|null} [carried=null] the system's drag, where it
+   *   carries the tab: what it is, put in it
+   * @returns {boolean} false: there's nothing to drag after all
    */
-  function begin() {
+  function begin(carried = null) {
     const { el, describe, x, y, pointerId } = pressed;
-    pressed = null;
+    release();
     const description = el.isConnected && describe();
-    if (!description) return;
+    if (!description) return false;
     if (dragged) settle(dragged);
     // (Still flying into its place, say: there now, so it's held where it's pressed.)
     for (const animation of el.getAnimations()) animation.finish();
@@ -326,16 +370,24 @@ const TabDrag = (() => {
     const r = el.getBoundingClientRect();
     // Held where it was pressed.
     const grab = { x: Math.round(x - r.left), y: Math.round(Math.max(0, Math.min(ghost.height - 1, y - r.top))) };
-    try {
-      el.setPointerCapture(pointerId);
-    } catch {
-      return; // the press is already over
+    const drawn = { ...ghost, width: Math.round(r.width), grab };
+    if (carried) {
+      // (Read at once, and taken out again, by the window: startSystemDrag.)
+      carried.effectAllowed = 'move';
+      carried.setData(TAB_TYPE, JSON.stringify({ ghost: drawn, payload: { ...payload, grab } }));
+    } else {
+      try {
+        el.setPointerCapture(pointerId);
+      } catch {
+        return false; // the press is already over
+      }
+      el.addEventListener('lostpointercapture', lostCapture);
     }
-    el.addEventListener('lostpointercapture', lostCapture);
     el.classList.add('dragging');
     dragged = { el, released: false };
     markMoving();
-    api.dragStarted({ ...ghost, width: Math.round(r.width), grab }, { ...payload, grab });
+    if (!carried) api.dragStarted(drawn, { ...payload, grab });
+    return true;
   }
 
   /**
@@ -729,5 +781,5 @@ const TabDrag = (() => {
     changed();
   }
 
-  return { setup, press, busy, arriving, leaveBehind, land };
+  return { setup, press, keepKeyboard, busy, arriving, leaveBehind, land };
 })();

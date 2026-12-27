@@ -9,6 +9,8 @@ const shellApi = (() => {
   const { contextBridge, ipcRenderer, process } = window.__bridge;
   return contextBridge.exposeInMainWorld('shell', {
     platform: process.platform,
+    /** Whether the system carries a dragged tab (Native.sys.mjs: systemDrags; ui/tab-drag.js). */
+    systemDrags: ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs').Native.systemDrags,
     /**
      * The window's state, whenever it changes: everything the strip and toolbar
      * show (the strip's entries, the page in front, the panes and their dividers,

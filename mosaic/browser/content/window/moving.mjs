@@ -10,7 +10,10 @@
  * whichever tab strip or pane bar is under it where it is, so that row can
  * open a space for the tab; let go, and that row takes it. A copy of the tab
  * (ui/ghost.*) follows the pointer in a popup of its own, which can leave
- * the window. Moving a tab to another window is Firefox's (adoptTab: the
+ * the window. (On Linux it is one, the system's: Wayland lets nothing of ours
+ * out of the window otherwise, and tells no other window of the pointer. The
+ * copy is its picture, and the rest goes as it does here: startSystemDrag.)
+ * Moving a tab to another window is Firefox's (adoptTab: the
  * page goes with it, as it is), and so is tearing one off into a new window
  * (replaceTabWithWindow).
  */
@@ -25,7 +28,7 @@ const GHOST_CARD_INSET = 6;
 const GHOST_FOOT = 8;
 const PICTURE_WIDTH = 300;
 const LANDING_WAIT = 400;
-const ARRIVAL_WAIT = 300; // ms a window under the pointer has, once a tab's let go, to hear of it (dropWhereItArrives)
+const TAB_TYPE = "application/x-mosaic-tab"; // what a tab the system carries is described under; keep in sync with ui/tab-drag.js
 const MOVING_WINDOW_OPACITY = 0.5;
 const SEE_THROUGH_FADE = 180; // ms the window takes to fade there, or back
 const TAB_WIDTH = 220; // a tab's width with room for it (.tab in ui/shell.css)
@@ -173,25 +176,102 @@ export const part = {
    * @param {DrawnTab|null} info the tab as the UI drew it (its width, where it was
    *   grabbed...), for its copy
    * @param {*} rawPayload what's dragged, as the UI describes it
+   * @param {DataTransfer|null} [carried=null] the system's drag, if it's that
+   *   which carries it
+   * @returns {boolean}
    */
-  startTabDrag(view, info, rawPayload) {
+  startTabDrag(view, info, rawPayload, carried = null) {
     const payload = readPayload(rawPayload);
     const owner = payload && ownerOf(payload);
-    if (!owner) return;
-    this.showGhost(info, owner.dragPicture(payload, PICTURE_WIDTH));
-    this.beginDrag(view, payload);
+    if (!owner) return false;
+    this.showGhost(info, owner.dragPicture(payload, PICTURE_WIDTH), carried);
+    this.beginDrag(view, payload, { system: Boolean(carried) });
+    return true;
+  },
+
+  /**
+   * A row of tabs (the strip's view, or a pane's bar) whose tabs the system
+   * carries (Native.systemDrags): each drag of one that starts or ends there
+   * seen to, once the row itself has (ui/tab-drag.js).
+   *
+   * @param {UiView} view
+   */
+  watchTabRow(view) {
+    if (!Native.systemDrags) return;
+    view.onLoad(() => {
+      view.window?.addEventListener("dragstart", (event) => this.startSystemDrag(view, event));
+      view.window?.addEventListener("dragend", (event) => this.endSystemDrag(view, event));
+    });
+  },
+
+  /**
+   * A drag of the system's begins in `view`: if the row says it's a tab, it's
+   * a tab drag, with the tab's copy for its picture. Another app is to find
+   * nothing of the tab in it.
+   *
+   * @param {UiView} view
+   * @param {DragEvent} event
+   */
+  startSystemDrag(view, event) {
+    const said = event.defaultPrevented ? "" : event.dataTransfer.getData(TAB_TYPE);
+    if (!said) return; // (a bookmark, say)
+    event.dataTransfer.setData(TAB_TYPE, "tab");
+    Native.systemDragBegins();
+    const { ghost, payload } = JSON.parse(said);
+    if (this.startTabDrag(view, ghost, payload, event.dataTransfer)) return;
+    event.preventDefault();
+    view.webContents.send("tabs:drag-cancel", false);
+  },
+
+  /**
+   * ...and is over, with none of our windows having taken it (takeSystemDrag):
+   * let go outside them, or cancelled.
+   *
+   * @param {UiView} view
+   * @param {DragEvent} event
+   */
+  endSystemDrag(view, event) {
+    const drag = Mosaic.drag;
+    if (!drag?.system || drag.source !== view) return;
+    // (Over one of ours, it would have been taken as it was let go.)
+    const letGo = Native.systemDragLetGo() ?? !drag.over;
+    this.endDrag(letGo && !event.dataTransfer.mozUserCancelled, { sourceKnows: false });
+  },
+
+  /**
+   * A tab the system carries, over this window or let go on it: taken, wherever
+   * on it that is, and no page told of it. (Once, as the window starts.) Where
+   * it goes is told by the pointer, as ever (routeDrag).
+   */
+  watchTabDrops() {
+    if (!Native.systemDrags) return;
+    for (const type of /** @type {const} */ (["dragenter", "dragover", "drop"]))
+      this.window.addEventListener(type, (event) => this.takeSystemDrag(event), true);
+  },
+
+  /** @param {DragEvent} event */
+  takeSystemDrag(event) {
+    const drag = Mosaic.drag;
+    if (!drag?.system) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+    // (Now, while the pointer's known to be here: its end's told next.)
+    if (event.type === "drop") drag.sourceShell.endDrag(true, { sourceKnows: false });
   },
 
   /**
    * `moving`: the drag is this window being moved by its lone tab
-   * (moveFromHandle), which follows the pointer itself: no ghost.
+   * (moveFromHandle), which follows the pointer itself: no ghost. `system`:
+   * the system carries it, and the ghost with it.
    *
    * @param {UiView} source the view the drag started in
    * @param {DragPayload} payload readPayload's
    * @param {object} [options]
    * @param {boolean} [options.moving=false]
+   * @param {boolean} [options.system=false]
    */
-  beginDrag(source, payload, { moving = false } = {}) {
+  beginDrag(source, payload, { moving = false, system = false } = {}) {
     if (liveDrag()) this.endDrag(false);
     const owner = ownerOf(payload);
     const pinned = Boolean(payload.groupId && owner?.groups.find((g) => g.id === payload.groupId)?.pinned);
@@ -201,7 +281,8 @@ export const part = {
     const drag = {
       source,
       sourceShell: this,
-      ghostShell: moving ? null : this,
+      ghostShell: moving || system ? null : this,
+      system,
       moving: moving ? this : null,
       opacity: 1,
       payload,
@@ -215,7 +296,7 @@ export const part = {
     // (No tab's card while it goes, in any window: gone at once.)
     Mosaic.forEachShell((shell) => shell.cancelPreviews?.({ instant: true }));
     this.routeDrag();
-    if (drag.ghostShell) this.window.requestAnimationFrame(() => this.dragFrame(drag));
+    if (!moving) this.window.requestAnimationFrame(() => this.dragFrame(drag));
   },
 
   /**
@@ -241,6 +322,12 @@ export const part = {
   dragTick() {
     const drag = Mosaic.drag;
     if (!drag || drag.sourceShell !== this) return;
+    // (The system's says when it's over, whichever window the button's let go
+    // in: endSystemDrag. Gone with no word of it, its tab gone too, say: cancelled.)
+    if (drag.system) {
+      if (!Native.systemDragOn()) return this.endDrag(false, { sourceKnows: false });
+      return this.routeDrag();
+    }
     if (Native.mainButtonHeld() === false) return this.endDrag(true, { sourceKnows: false });
     this.routeDrag();
     return undefined;
@@ -334,36 +421,8 @@ export const part = {
     if (!sourceKnows) source.webContents.send("tabs:drag-cancel", true);
     if (over) return this.dropOver(drag, over);
     ghost?.hideGhost();
-    if (Native.pointerArrivesLate && [...Mosaic.shells].some((shell) => shell !== drag.sourceShell && !shell.popup))
-      return this.dropWhereItArrives(drag);
     this.dragEndedOutside(payload);
     return undefined;
-  },
-
-  /**
-   * On Linux: let go outside the window it's from, over another of ours or
-   * none. While a button's held, only the window it was pressed in hears of the
-   * pointer; once it's up, the one under it is told at once that the pointer's
-   * come, and where. So the tab goes to whichever says so, as if it had been
-   * dragged over it; if none does (the desktop, another app), it's torn off.
-   *
-   * @param {TabDrag} drag the drag, over
-   */
-  async dropWhereItArrives(drag) {
-    const { payload, sourceShell } = drag;
-    const until = Date.now() + ARRIVAL_WAIT;
-    /** @type {MosaicShell|undefined} */
-    let shell;
-    while (!shell && Date.now() < until) {
-      await new Promise((resolve) => sourceShell.window.setTimeout(resolve, ROUTE_INTERVAL));
-      if (sourceShell.window.closed || Mosaic.drag) return; // (gone, or another drag's begun)
-      shell = [...Mosaic.shells].find((s) => s !== sourceShell && !s.popup && s.containsCursor());
-    }
-    const over = shell?.dropTargetAt(payload);
-    if (!over) return this.dragEndedOutside(payload);
-    // (The row makes room for it first, as for any that's dropped on it.)
-    over.view?.webContents.send("tabs:drag-over", over.x, over.y, drag.info);
-    this.dropOver(drag, over);
   },
 
   /**
@@ -1134,8 +1193,10 @@ export const part = {
    *   where it was grabbed (grab), and what ui/ghost.js draws of it
    * @param {DragPicture|null} picture
    *   dragPicture's
+   * @param {DataTransfer|null} [carried=null] the system's drag, to have it for
+   *   its picture
    */
-  showGhost(rawInfo, picture) {
+  showGhost(rawInfo, picture, carried = null) {
     const info = rawInfo ?? {};
     if (!this.ghostPanel) this.makeGhost();
     this.ghostTurn = (this.ghostTurn ?? 0) + 1;
@@ -1150,7 +1211,8 @@ export const part = {
     this.ghostFrame.style.height = `${h}px`;
     this.ghostView.webContents.send("ghost:show", { ...info, picture });
     const at = this.ghostPoint();
-    if (this.ghostPanel.state !== "open") this.ghostPanel.openPopupAtScreen(at.x, at.y, false);
+    if (carried) carried.setDragImage(this.ghostPanel, this.ghostGrab.x + GHOST_PAD, this.ghostGrab.y + GHOST_PAD);
+    else if (this.ghostPanel.state !== "open") this.ghostPanel.openPopupAtScreen(at.x, at.y, false);
     else this.ghostPanel.moveTo(at.x, at.y);
     if (picture) {
       const kept = this.keptPictures(picture);
@@ -1215,6 +1277,7 @@ export const part = {
     // (Exactly where it's put, across screens too: not flipped above its
     // place near a screen's bottom, nor kept on one screen.)
     panel.setAttribute("flip", "none");
+    if (Native.systemDrags) panel.setAttribute("type", "drag"); // (one the system can carry)
     const view = new UiView(this, "ghost", "ghost.html", { layer: "ghost", full: true, onMessage: () => {} });
     view.frame.classList.remove("pb-full");
     view.frame.style.position = "static";
