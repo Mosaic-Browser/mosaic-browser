@@ -43,7 +43,7 @@ Uninstalling either one leaves the other's profiles alone.
 | `shields\` | The filter lists as they last came, and the ad-blocking engine built from them |
 | `safe-browsing\` | The community lists of phishing and malware sites, as they last came |
 | `sidebar-panels\` | Your [custom panels](/tabs/custom-panels): their code, and the pages made from it |
-| `backgrounds\` | The new tab page's background pictures |
+| `wallpaper\mosaic\` | The new tab page's background picture (up to 1.2: `backgrounds\`) |
 | `updates\` | A downloaded update, until it's installed |
 | `agents\` | The small program that connects Claude Desktop to the browser. There once you've added an [AI agent](/browsing/ai-agents). |
 | `mosaic-sandboxes.json` | What's still to be cleaned up after sandboxes. There only while there's something to clean up. |

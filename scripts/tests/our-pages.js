@@ -187,14 +187,13 @@ module.exports = [
        expect(last && /^webIsolated=moz-nullprincipal:/.test(last.remoteType) && last.pid > 0 && last.pid !== Services.appinfo.processID, 'not decoded in the decoder’s own content process: ' + JSON.stringify(last));
        const kept = home.store.getSetting('home.background', null);
        expect(kept?.type === 'image/jpeg', 'not the picture made of it: ' + JSON.stringify(kept));
-       const stored = await IOUtils.read(PathUtils.join(PathUtils.profileDir, 'backgrounds', kept.file));
+       const stored = await IOUtils.read(PathUtils.join(PathUtils.profileDir, 'wallpaper', 'mosaic', kept.file));
        expect(stored[0] === 0xff && stored[1] === 0xd8 && stored.length !== original.length, 'the original kept');
        home.notify();
        const doc = await until(() => s.urlOf(tab)?.endsWith('/newtab.html') && tab.page?.window.document, 15000);
        const wallpaper = doc.getElementById('wallpaper');
-       const url = await until(() => /^url\\("(blob:[^"]+)"\\)$/.exec(wallpaper.style.backgroundImage)?.[1], 15000).catch(() => expect(false, 'no background shown: ' + wallpaper.style.backgroundImage));
-       const handed = await home.background.image();
-       expect(handed?.type === 'image/jpeg' && handed.bytes.length === stored.length && handed.bytes.every((b, i) => b === stored[i]), 'the page not handed the picture made of it');
+       const url = await until(() => /^url\\("(moz-newtab-wallpaper:[^"]+)"\\)$/.exec(wallpaper.style.backgroundImage)?.[1], 15000).catch(() => expect(false, 'no background shown: ' + wallpaper.style.backgroundImage));
+       expect(url === (await home.background.image()) && url === 'moz-newtab-wallpaper://mosaic/' + kept.file, 'the page not handed the picture made of it: ' + url);
        const img = new doc.defaultView.Image();
        img.src = url;
        await img.decode();

@@ -232,12 +232,15 @@ function nameFor(panes) {
 // ---- The background picture ----------------------------------------------
 //
 // From a file on the PC or a link, a copy is kept in the profile
-// (backgrounds/), so it shows at once, offline too. The page is handed the
-// picture itself as bytes (backgroundImage), so no website can load it. It's
-// never the picture as it came: that's decoded only in the decoder's
-// sandboxed process (Decoder.sys.mjs), and what's kept (and shown) is the
-// picture made from it, no larger than a 4K screen (a PNG if it's
-// see-through in places, else a JPEG).
+// (wallpaper/mosaic/), so it shows at once, offline too. The page is handed
+// its address (backgroundImage), in Firefox's scheme for its own new tab
+// page's wallpapers: only the browser's own pages may load one, never a
+// website, and every page with it shares one decoded copy. (From a blob:
+// address, each page decodes it again, some 70 MB each time; an image from
+// resource: is never let go of.) It's never the picture as it came: that's
+// decoded only in the decoder's sandboxed process (Decoder.sys.mjs), and
+// what's kept (and shown) is the picture made from it, no larger than a 4K
+// screen (a PNG if it's see-through in places, else a JPEG).
 
 const BACKGROUND = "home.background"; // { file, type, source: 'file' | 'link', name, updatedAt }
 const FROSTED = "home.frosted"; // panels behind the text, over the picture
@@ -246,6 +249,8 @@ const BLUR = "home.blur"; // how blurred the picture is, 0 (not at all) to 100
 const MAX_BYTES = 40 * 1024 * 1024; // what's accepted, from a file or a link
 const KEEP_BYTES = 8 * 1024 * 1024; // the most what's kept may be
 const LINK_TIMEOUT = 20_000; // ms to fetch a picture from a link
+const FOLDER = "mosaic"; // ours, in the folder that Firefox's scheme reads from (wallpaper/, in the profile)
+const ADDRESS = `moz-newtab-wallpaper://${FOLDER}/`; // what's in it, as a page loads it
 // What's made of a picture: at most 3840 px across and down; one of more
 // than so many pixels isn't decoded.
 const PICTURE = { box: 3840, maxPixels: 8192 * 8192, maxBytes: KEEP_BYTES };
@@ -284,8 +289,8 @@ const unreadable = () => ({ error: lazy.L10n.t("newtab-background-unreadable") }
 
 /**
  * The new tab page's background picture: the copy kept in the profile
- * (backgrounds/), where it came from, and how it's shown over (frosted panels,
- * blur).
+ * (wallpaper/mosaic/), where it came from, and how it's shown over (frosted
+ * panels, blur).
  */
 class Background {
   /**
@@ -295,7 +300,9 @@ class Background {
    */
   constructor(store) {
     this.store = store;
-    this.dir = PathUtils.join(PathUtils.profileDir, "backgrounds");
+    this.dir = PathUtils.join(PathUtils.profileDir, "wallpaper", FOLDER);
+    this.oldDir = PathUtils.join(PathUtils.profileDir, "backgrounds"); // where 1.2 and before kept it
+    this.moved = /** @type {Promise<void>|null} */ (null);
   }
 
   /**
@@ -315,21 +322,36 @@ class Background {
   }
 
   /**
-   * The picture: { bytes, type }, or null.
+   * The picture's address, for the new tab page to load: the same for every
+   * page, and another for another picture.
    *
-   * @returns {Promise<{ bytes: Uint8Array, type: string }|null>} null for none,
-   *   or if its file is gone
+   * @returns {Promise<string|null>} null for none, or if its file is gone
    */
   async image() {
+    await this.moveOld();
     const bg = this.store.getSetting(BACKGROUND, null);
-    if (!bg) return null;
-    let bytes;
-    try {
-      bytes = await IOUtils.read(PathUtils.join(this.dir, bg.file));
-    } catch {
-      return null; // its file is gone
-    }
-    return { bytes, type: bg.type };
+    if (!bg || !(await IOUtils.exists(PathUtils.join(this.dir, bg.file)))) return null;
+    return ADDRESS + encodeURIComponent(bg.file);
+  }
+
+  /**
+   * A picture kept by 1.2 or before (backgrounds/) moved to where they're kept
+   * now: once, however many ask.
+   *
+   * @returns {Promise<void>} settled once it's there; one that can't be moved
+   *   is left where it is
+   */
+  moveOld() {
+    this.moved ??= (async () => {
+      const file = this.store.getSetting(BACKGROUND, null)?.file;
+      if (!file) return;
+      const old = PathUtils.join(this.oldDir, file);
+      if (!(await IOUtils.exists(old))) return;
+      await IOUtils.makeDirectory(this.dir, { ignoreExisting: true });
+      await IOUtils.move(old, PathUtils.join(this.dir, file));
+      await IOUtils.remove(this.oldDir); // (only if it's empty now)
+    })().catch(() => {});
+    return this.moved;
   }
 
   /**
@@ -455,6 +477,7 @@ class Background {
    * @returns {Promise<{ ok: boolean }>}
    */
   async keep(data, kept, { source, name, updatedAt = Date.now() }) {
+    await this.moveOld(); // (or the one before would be left behind)
     await IOUtils.makeDirectory(this.dir, { ignoreExisting: true });
     const file = `background-${Date.now().toString(36)}${EXTENSIONS[kept]}`;
     await IOUtils.write(PathUtils.join(this.dir, file), data);
@@ -465,6 +488,7 @@ class Background {
 
   /** No background picture any more: its file deleted, and the setting cleared. */
   async remove() {
+    await this.moveOld();
     await this.removeFile();
     this.store.setSetting(BACKGROUND, null);
   }

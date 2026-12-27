@@ -826,16 +826,17 @@ splitDialog.addEventListener('close', () => {
 // ---- Background ------------------------------------------------------------------------
 
 // The picture comes from the browser itself (it keeps the one it made of
-// the original, never the original: modules/Home.sys.mjs), shown once it's
+// the original, never the original: modules/Home.sys.mjs), by an address that's
+// the same in every new tab page, so they share it decoded. Shown once it's
 // decoded so it fades in whole.
 const wallpaper = $('wallpaper');
 /** @type {number|null} */
 let wallpaperVersion = null; // which picture is up (its updatedAt), or null
 /** @type {string|null} */
-let wallpaperUrl = null;
+let wallpaperUrl = null; // its address
 
 /**
- * The background picture (handed over as bytes: background.js), frosted or
+ * The background picture (by its address: modules/Home.sys.mjs), frosted or
  * not, and how blurred.
  */
 async function showBackground() {
@@ -848,32 +849,21 @@ async function showBackground() {
   wallpaperVersion = version;
   if (!bg) {
     wallpaper.classList.remove('shown');
-    return setWallpaperUrl(null);
+    wallpaperUrl = null;
+    return;
   }
-  const image = await window.home?.backgroundImage();
-  if (!image || wallpaperVersion !== version) return;
-  const url = URL.createObjectURL(new Blob([/** @type {BlobPart} */ (image.bytes)], { type: image.type }));
+  const url = await window.home?.backgroundImage();
+  if (!url || wallpaperVersion !== version) return;
   const img = new Image();
   img.src = url;
   await img.decode().catch(() => {});
-  if (wallpaperVersion !== version) return URL.revokeObjectURL(url);
+  if (wallpaperVersion !== version) return;
   wallpaper.classList.remove('shown');
   wallpaper.style.backgroundImage = `url("${url}")`;
-  setWallpaperUrl(url);
+  wallpaperUrl = url;
   wallpaper.getBoundingClientRect(); // fade in from nothing, even in place of another
   wallpaper.classList.add('shown');
   if (customizeDialog.open) fillCustomize();
-}
-
-/**
- * The object URL of the picture that's up, `url` from now on: the one before is
- * let go of.
- *
- * @param {string|null} url null: none
- */
-function setWallpaperUrl(url) {
-  if (wallpaperUrl) URL.revokeObjectURL(wallpaperUrl);
-  wallpaperUrl = url;
 }
 
 const customizeDialog = $('customize-dialog');
