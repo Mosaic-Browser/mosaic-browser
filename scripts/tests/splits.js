@@ -14,9 +14,14 @@ module.exports = [
     'a narrow pane’s bar: its address bar keeps room (160px), what’s around it gone in order (its own small buttons, Forward with nowhere to go, Extensions, splitting, keeping the bar out...), at the top of its menu instead, which does what each did; typed in, it opens across the whole bar; a wide pane’s bar keeps them all; a divider stops where a pane is 280px wide; in a narrow window, a split with no room is refused (and said), and the menu stays in it',
     `const opened = s.newTopTab();
      const group = s.groupForTab(opened.id);
-     // (The window's size and state, put back after.)
+     // (A window with room for a wide pane beside two narrow ones, whatever
+     // screen it started on: on a large one it's 1280px wide, and headless
+     // Firefox can still take up the computer's own. Put back after.)
      const size = { width: window.outerWidth, height: window.outerHeight, state: window.windowState };
      try {
+       if (size.state === window.STATE_MAXIMIZED) window.restore();
+       window.resizeTo(1366, 768);
+       await until(() => window.outerWidth === 1366, 5000).catch(() => {});
        s.split('row');
        await until(() => group.layout.panes().length === 2);
        s.split('row');
