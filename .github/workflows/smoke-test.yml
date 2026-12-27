@@ -315,7 +315,8 @@ jobs:
           retention-days: 14
 
   # On Linux (BUILDING.md: On Linux). None of what makes a Windows server a
-  # desktop is needed, nor MozillaBuild; the sound's stand-in is.
+  # desktop is needed, nor MozillaBuild; the sound's stand-in is, and one for
+  # the graphics card.
   test-linux:
     name: smoke-test-linux
     needs: what-changed
@@ -335,6 +336,14 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+
+      # (This computer has no graphics card, nor a driver for one, so no page
+      # had WebGL, which the fingerprinting checks read: Mesa's, which draws
+      # with the processor.)
+      - name: A stand-in for the graphics card
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libgbm1 > /dev/null
 
       - name: Which Firefox
         id: computer
