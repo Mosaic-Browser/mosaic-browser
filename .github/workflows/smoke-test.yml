@@ -382,7 +382,7 @@ jobs:
         run: |
           mkdir -p artifacts
           xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' \
-            npm test -- --stand-in-sound --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
+            npm test -- --stand-in-sound --no-graphics-card --browser-log artifacts/browser.log ${FEATURE:+--feature "$FEATURE"} 2>&1 | tee artifacts/smoke-test.log
 
       - name: How it went
         if: ${{ !cancelled() }}
