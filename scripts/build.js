@@ -23,6 +23,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { WINDOWS, ROOT, SRC, CORE, mach, program } = require('./env');
+const traces = require('./traces');
 
 // The program's name in the package and the installer (MOZ_APP_NAME: our
 // app's basename, Mosaic, in lower case).
@@ -391,6 +392,7 @@ function langpacksInZip(dist) {
 async function packageOnLinux(name, dist) {
   programOnLinux(dist);
   await langpacksIntoDist(dist);
+  traces.leaveOut(path.join(dist, 'bin'));
   mach(['package'], { mozconfig: name });
   langpacksInZip(dist);
   const archive = path.join(dist, fs.readFileSync(path.join(dist, 'package_name.txt'), 'utf8').trim());
@@ -852,8 +854,12 @@ async function main() {
       uninstallerChecked(name);
       uninstallerIntoDist(dist, stub);
       helperAsOurs(name, dist);
+      traces.leaveOut(path.join(dist, 'bin'));
       mach(['package'], { mozconfig: name });
       langpacksInZip(dist);
+      // (Said, not stopped at: a path's no harm to who installs it.)
+      const said = traces.tracesIn(path.join(dist, APP));
+      if (said.length) console.warn(`The package has this computer's folders in it: ${said.join(', ')}`);
       installerAsOurs(name, dist);
       setupAsOurs(name, dist, stub);
       sumsAsOurs(dist);
