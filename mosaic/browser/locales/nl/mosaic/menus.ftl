@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } is overal voor selecteren tot het ei
 menus-shortcut-taken-close-window = { $keys } is overal voor het venster sluiten. Kies andere toetsen.
 menus-shortcut-taken-switch-apps = { $keys } is overal voor wisselen tussen apps. Kies andere toetsen.
 menus-shortcut-taken-window-menu = { $keys } is overal voor het venstermenu. Kies andere toetsen.
-menus-shortcut-taken-windows = { $keys } is overal voor Windows. Kies andere toetsen.
+menus-shortcut-taken-windows = { $keys } is overal voor { -brand-system }. Kies andere toetsen.
 menus-shortcut-taken-task-manager = { $keys } is overal voor Taakbeheer. Kies andere toetsen.
 
 menus-edit-fill-code = Verificatiecode invullen

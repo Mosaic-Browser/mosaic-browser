@@ -52,7 +52,7 @@ passwords-welcome-create = Tạo mật khẩu chính
 passwords-unreadable-title = Không thể đọc mật khẩu của bạn
 passwords-unreadable-about = Trình duyệt này không đọc được tệp chứa chúng (passwords.vault, trong hồ sơ của bạn). Tệp vẫn được giữ nguyên.
 
-passwords-copied-password = Đã sao chép mật khẩu. Mật khẩu sẽ bị xóa khỏi bảng tạm sau một phút, và không được lưu vào lịch sử bảng tạm của Windows.
+passwords-copied-password = Đã sao chép mật khẩu. Mật khẩu sẽ bị xóa khỏi bảng tạm sau một phút, và không được lưu vào lịch sử bảng tạm của { -brand-system }.
 passwords-copied-code = Đã sao chép mã xác thực hai bước. Mã sẽ bị xóa khỏi bảng tạm sau một phút.
 passwords-copied-username = Đã sao chép tên người dùng.
 passwords-copied-recovery = Đã sao chép khóa khôi phục. Khóa sẽ bị xóa khỏi bảng tạm sau một phút.
@@ -156,7 +156,7 @@ passwords-settings-locked-about = Hãy mở khóa để thay đổi cách lưu g
 passwords-settings-always-ask = Luôn hỏi mật khẩu chính
 passwords-settings-always-ask-about = Cho mỗi lần sử dụng: điền, lưu, hiển thị. Chỉ những gì cần thiết mới được giải mã, cho riêng việc đó, rồi khóa lại ngay; trang này chỉ giữ chúng ở trạng thái mở khóa khi đang được hiển thị phía trước.
 passwords-settings-idle-lock = Khóa khi máy tính không hoạt động trong
-passwords-settings-idle-lock-about = Không có thao tác gõ phím hay nhấp chuột nào trên máy. Chúng cũng sẽ khóa khi Windows khóa hoặc ngủ, và khi trình duyệt đóng.
+passwords-settings-idle-lock-about = Không có thao tác gõ phím hay nhấp chuột nào trên máy. Chúng cũng sẽ khóa khi { -brand-system } khóa hoặc ngủ, và khi trình duyệt đóng.
 passwords-settings-browser-lock = Khóa khi bạn không dùng trình duyệt trong
 passwords-settings-browser-lock-about = Không có thao tác gõ phím, nhấp chuột hay cuộn nào trong trình duyệt, kể cả khi bạn đang dùng ứng dụng khác.
 passwords-lock-minutes = { $count } phút

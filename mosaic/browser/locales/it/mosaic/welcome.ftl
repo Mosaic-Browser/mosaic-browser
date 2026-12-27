@@ -89,7 +89,7 @@ welcome-sites-nothing = Nulla su di te va a Mozilla: niente telemetria, studi o 
 welcome-passwords-title = Password al sicuro
 welcome-passwords-lead = Password, indirizzi e carte che salvi sono custoditi in una cassaforte a parte, crittografata con una password principale che conosci solo tu: senza di essa sono illeggibili, anche su questo computer.
 welcome-passwords-fill = Le credenziali vengono compilate quando le scegli, mai da sole
-welcome-passwords-lock = Si blocca da sola quando ti allontani e quando Windows si blocca
+welcome-passwords-lock = Si blocca da sola quando ti allontani e quando { -brand-system } si blocca
 welcome-passwords-card = Una carta viene compilata solo dopo che hai inserito di nuovo la password principale
 welcome-passwords-codes = Codici a due fattori, generati nella cassaforte e proposti nel campo del codice del sito
 welcome-passwords-checkup = Un controllo trova le password deboli e riutilizzate
@@ -141,7 +141,7 @@ welcome-yours-lead = La pagina Nuova scheda è tutta tua: le tue scorciatoie, le
 welcome-yours-shortcuts = Aggiungi scorciatoie e trascinale nell’ordine che preferisci
 welcome-yours-splits = Salva una vista divisa per riaprirla in un colpo solo: fai clic destro su di essa nella barra delle schede
 welcome-yours-customize = Personalizza: un’immagine di sfondo tua, sotto pannelli smerigliati
-welcome-yours-accent = Un colore principale: uno dei nostri, quello di Windows o uno a tua scelta
+welcome-yours-accent = Un colore principale: uno dei nostri, quello di { -brand-system } o uno a tua scelta
 welcome-yours-language = Nella tua lingua: 26 tra cui scegliere, in Impostazioni › Lingue
 
 welcome-done-title = È tutto pronto

@@ -89,7 +89,7 @@ welcome-sites-nothing = Tak ada data Anda yang dikirim ke Mozilla: tanpa telemet
 welcome-passwords-title = Sandi, terkunci rapat
 welcome-passwords-lead = Sandi, alamat, dan kartu yang Anda simpan disimpan di brankas tersendiri, dienkripsi dengan sandi utama yang hanya Anda ketahui: tidak terbaca tanpanya, bahkan di komputer ini.
 welcome-passwords-fill = Login diisikan saat Anda memilihnya, tidak pernah otomatis
-welcome-passwords-lock = Brankas terkunci sendiri saat Anda meninggalkan komputer, dan saat Windows terkunci
+welcome-passwords-lock = Brankas terkunci sendiri saat Anda meninggalkan komputer, dan saat { -brand-system } terkunci
 welcome-passwords-card = Kartu hanya diisikan setelah Anda memasukkan sandi utama lagi
 welcome-passwords-codes = Kode dua faktor, dibuat di brankas dan ditawarkan di kolom kode situs
 welcome-passwords-checkup = Pemeriksaan menemukan sandi yang lemah dan dipakai ulang
@@ -141,7 +141,7 @@ welcome-yours-lead = Laman tab baru adalah milik Anda: pintasan Anda, tampilan t
 welcome-yours-shortcuts = Tambahkan pintasan, dan seret untuk mengatur urutannya
 welcome-yours-splits = Simpan tampilan terbagi untuk dibuka lagi sekaligus: klik kanan di bilah tab
 welcome-yours-customize = Ubahsuai: gambar latar milik Anda, di bawah panel kaca buram
-welcome-yours-accent = Warna aksen: salah satu pilihan kami, warna Windows, atau warna apa pun pilihan Anda
+welcome-yours-accent = Warna aksen: salah satu pilihan kami, warna { -brand-system }, atau warna apa pun pilihan Anda
 welcome-yours-language = Dalam bahasa Anda: 26 pilihan, di Pengaturan › Bahasa
 
 welcome-done-title = Semua sudah siap

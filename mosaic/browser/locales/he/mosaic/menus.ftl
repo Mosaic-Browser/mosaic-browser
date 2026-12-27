@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = המקשים { $keys } משמשים לבחיר
 menus-shortcut-taken-close-window = המקשים { $keys } משמשים לסגירת החלון, בכל מקום. יש לבחור מקשים אחרים.
 menus-shortcut-taken-switch-apps = המקשים { $keys } משמשים למעבר בין יישומים, בכל מקום. יש לבחור מקשים אחרים.
 menus-shortcut-taken-window-menu = המקשים { $keys } משמשים לתפריט החלון, בכל מקום. יש לבחור מקשים אחרים.
-menus-shortcut-taken-windows = המקשים { $keys } שמורים ל־Windows, בכל מקום. יש לבחור מקשים אחרים.
+menus-shortcut-taken-windows = המקשים { $keys } שמורים ל־{ -brand-system }, בכל מקום. יש לבחור מקשים אחרים.
 menus-shortcut-taken-task-manager = המקשים { $keys } משמשים למנהל המשימות, בכל מקום. יש לבחור מקשים אחרים.
 
 menus-edit-fill-code = מילוי קוד האימות הדו־שלבי

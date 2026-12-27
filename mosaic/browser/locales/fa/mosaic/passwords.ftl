@@ -53,7 +53,7 @@ passwords-welcome-create = ایجاد گذرواژه اصلی
 passwords-unreadable-title = گذرواژه‌های شما خوانده نمی‌شوند
 passwords-unreadable-about = پرونده‌ای که در آن نگه داشته می‌شوند (passwords.vault، در نمایه شما) از نوعی نیست که این مرورگر بتواند بخواند. همان‌طور که هست رها شده است.
 
-passwords-copied-password = گذرواژه رونوشت شد. تا یک دقیقه دیگر از تخته‌گیره پاک می‌شود و در تاریخچه تخته‌گیره Windows نمی‌ماند.
+passwords-copied-password = گذرواژه رونوشت شد. تا یک دقیقه دیگر از تخته‌گیره پاک می‌شود و در تاریخچه تخته‌گیره { -brand-system } نمی‌ماند.
 passwords-copied-code = کد دومرحله‌ای رونوشت شد. تا یک دقیقه دیگر از تخته‌گیره پاک می‌شود.
 passwords-copied-username = نام کاربری رونوشت شد.
 passwords-copied-recovery = کلید بازیابی رونوشت شد. تا یک دقیقه دیگر از تخته‌گیره پاک می‌شود.
@@ -157,7 +157,7 @@ passwords-settings-locked-about = برای تغییر نحوه نگهداری‌
 passwords-settings-always-ask = همیشه پرسیدن گذرواژه اصلی
 passwords-settings-always-ask-about = برای هر استفاده: پر کردن، ذخیره، نمایش. فقط آنچه لازم است برای همان کار رمزگشایی می‌شود و بی‌درنگ دوباره قفل می‌شود؛ این صفحه فقط تا وقتی جلوی چشم است آن‌ها را باز نگه می‌دارد.
 passwords-settings-idle-lock = قفل شدن پس از بیکاری رایانه به مدت
-passwords-settings-idle-lock-about = هیچ تایپ یا کلیکی در هیچ جای آن. همچنین با قفل شدن یا به خواب رفتن Windows، و با بسته شدن مرورگر قفل می‌شوند.
+passwords-settings-idle-lock-about = هیچ تایپ یا کلیکی در هیچ جای آن. همچنین با قفل شدن یا به خواب رفتن { -brand-system }، و با بسته شدن مرورگر قفل می‌شوند.
 passwords-settings-browser-lock = قفل شدن پس از استفاده‌نکردن از مرورگر به مدت
 passwords-settings-browser-lock-about = هیچ تایپ، کلیک یا پیمایشی در آن، حتی وقتی از برنامه‌های دیگر استفاده می‌کنید.
 passwords-lock-minutes = { $count } دقیقه

@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } serve a selezionare fino alla fine, 
 menus-shortcut-taken-close-window = { $keys } serve a chiudere la finestra, ovunque. Scegli altri tasti.
 menus-shortcut-taken-switch-apps = { $keys } serve a passare da un’app all’altra, ovunque. Scegli altri tasti.
 menus-shortcut-taken-window-menu = { $keys } serve ad aprire il menu della finestra, ovunque. Scegli altri tasti.
-menus-shortcut-taken-windows = { $keys } è riservato a Windows, ovunque. Scegli altri tasti.
+menus-shortcut-taken-windows = { $keys } è riservato a { -brand-system }, ovunque. Scegli altri tasti.
 menus-shortcut-taken-task-manager = { $keys } serve ad aprire Gestione attività, ovunque. Scegli altri tasti.
 
 menus-edit-fill-code = Inserisci il codice di autenticazione a due fattori

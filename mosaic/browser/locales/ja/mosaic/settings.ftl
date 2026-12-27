@@ -68,7 +68,7 @@ settings-theme-dark = ダーク
 settings-accent-row =
     .data-keywords = アクセントカラー 強調色 色 カラー ハイライト 青 紫 ピンク 赤 オレンジ 緑 ティール グラファイト accent color colour highlight windows
 settings-accent-name = アクセントカラー
-settings-accent-about = ブラウザー全体で、選択中、フォーカス中、オンの部分に使われる色です。以下の色、Windows の色、または任意の色から選べます
+settings-accent-about = ブラウザー全体で、選択中、フォーカス中、オンの部分に使われる色です。以下の色、{ -brand-system } の色、または任意の色から選べます
 settings-accent-choice =
     .aria-label = アクセントカラー
 settings-accent-blue = 青
@@ -79,7 +79,7 @@ settings-accent-orange = オレンジ
 settings-accent-green = 緑
 settings-accent-teal = ティール
 settings-accent-graphite = グラファイト
-settings-accent-windows = Windows のアクセントカラー
+settings-accent-windows = { -brand-system } のアクセントカラー
 settings-accent-own = 任意の色
 settings-accent-own-field = 任意のアクセントカラー
 
@@ -100,9 +100,13 @@ settings-default-browser = 既定のブラウザー
 settings-default-browser-row =
     .data-keywords = 既定のブラウザー デフォルト 標準 リンク 開く default browser links open
 settings-default-browser-name = 既定のブラウザー
-settings-default-browser-unavailable = 既定のブラウザーにできるのはインストール版のみです (ソースから実行した場合は Windows に登録されません)
+settings-default-browser-unavailable = 既定のブラウザーにできるのはインストール版のみです (ソースから実行した場合は { -brand-system } に登録されません)
 settings-default-browser-yes = 他のアプリのリンクは { -brand-name } で開きます
-settings-default-browser-no = 他のアプリのリンクは別のブラウザーで開きます。選択は Windows で行います。「既定に設定」を押すとその画面が開きます。
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] 他のアプリのリンクは別のブラウザーで開きます。
+       *[other] 他のアプリのリンクは別のブラウザーで開きます。選択は Windows で行います。「既定に設定」を押すとその画面が開きます。
+    }
 settings-make-default = 既定に設定
 settings-external-links-row =
     .data-keywords = メール チャット リンク フィッシング 開く サンドボックス プライベート アプリ
@@ -913,7 +917,7 @@ settings-display-language-name = 言語
 settings-display-language-about = { -brand-name } のメニュー、設定、メッセージに使う言語です。ページはそれぞれの言語で表示されます。
 settings-display-language-choice =
     .aria-label = 表示言語
-settings-display-language-windows = Windows と同じ ({ $language })
+settings-display-language-windows = { -brand-system } と同じ ({ $language })
 settings-display-language-restart-note = すべての表示に反映するには、{ -brand-name } を再起動してください。
 settings-display-language-restart = 今すぐ再起動
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = ゲームモード ゲーム プレイ 全画面 オン オフ gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = ゲームモード 全画面 自動 検出 gaming game full screen automatic detect start
-settings-gaming-auto-name = 全画面のゲームでオンにする
-settings-gaming-auto-about = ゲームのように、ほかのプログラムが数秒間画面いっぱいに表示されたとき。そのプログラムが終了するか、前面から離れて 10 分たつとオフになります。
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] ゲームでオンにする
+       *[other] 全画面のゲームでオンにする
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Steam のゲーム、または Proton で起動したほかのゲームの実行中に、ブラウザー以外を使っているとき。ゲームを閉じるか、ブラウザーを 10 分間使うとオフになります。
+       *[other] ゲームのように、ほかのプログラムが数秒間画面いっぱいに表示されたとき。そのプログラムが終了するか、前面から離れて 10 分たつとオフになります。
+    }
 settings-gaming-hint = オンの間、ブラウザーは下の制限の範囲でゲームを優先します。ブラウザーに切り替えたときは何も制限されないので、いつもどおりの速さです。
 settings-gaming-windows-only = ゲームモードは Windows でのみ動作します。
 settings-gaming-none = 制限なし
@@ -989,11 +1001,19 @@ settings-gaming-processor = プロセッサーとメモリー
 settings-gaming-yield-cpu-row =
     .data-keywords = ゲームモード プロセッサー CPU 優先度 効率モード gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = ゲームを優先する
-settings-gaming-yield-cpu-about = ブラウザーは低い優先度で、Windows の効率モードで動作します
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] 両方がプロセッサを必要とするときは、大部分をゲームに回します
+       *[other] ブラウザーは低い優先度で、Windows の効率モードで動作します
+    }
 settings-gaming-efficiency-row =
     .data-keywords = ゲームモード 効率モード タスク マネージャー 優先度 ブラウザー全体 gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = 効率モード
-settings-gaming-efficiency-about = ブラウザーのどこまでを最低の優先度で動かすかを選びます。タスク マネージャーではこれが効率モードとして表示されます。ブラウザー全体にするとゲームにより多くを譲りますが、ブラウザーの音声やダウンロードが途切れることがあります。
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] ブラウザーのどこまでを最低の優先度で動かすかを選びます。ブラウザー全体にするとゲームにより多くを譲りますが、ブラウザーの音声やダウンロードが途切れることがあります。
+       *[other] ブラウザーのどこまでを最低の優先度で動かすかを選びます。タスク マネージャーではこれが効率モードとして表示されます。ブラウザー全体にするとゲームにより多くを譲りますが、ブラウザーの音声やダウンロードが途切れることがあります。
+    }
 settings-gaming-efficiency-choice =
     .aria-label = 効率モード
 settings-gaming-efficiency-pages = ページのみ
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = ブラウザー全体
 settings-gaming-cpu-limit-row =
     .data-keywords = ゲームモード プロセッサー 上限 制限 パーセント gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = プロセッサーの上限
-settings-gaming-cpu-limit-about = ブラウザーが使えるプロセッサーの上限です (全コア合計)。Windows がこの範囲に抑えます。
+settings-gaming-cpu-limit-about = ブラウザーが使えるプロセッサーの上限です (全コア合計)。{ -brand-system } がこの範囲に抑えます。
 settings-gaming-cpu-limit-choice =
     .aria-label = プロセッサーの上限
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = ゲームモード メモリー 上限 厳守 ディスク gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = メモリーの上限を厳守
-settings-gaming-ram-hard-about = Windows が残りをディスクに移して、使用中のタブも含めブラウザーをメモリーの上限内に保ちます。プレイ中はブラウザーの動画や音声が途切れることがあり、ブラウザーに戻るときに少し時間がかかります。
+settings-gaming-ram-hard-about = { -brand-system } が残りをディスクに移して、使用中のタブも含めブラウザーをメモリーの上限内に保ちます。プレイ中はブラウザーの動画や音声が途切れることがあり、ブラウザーに戻るときに少し時間がかかります。
 settings-gaming-graphics = グラフィック
 settings-gaming-yield-gpu-row =
     .data-keywords = ゲームモード グラフィックカード 優先度 gaming gpu graphics card priority

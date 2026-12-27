@@ -44,7 +44,11 @@ shell-media-elsewhere = کسی اور ونڈو میں
 shell-media-to-sidebar = بازو پٹی میں منتقل کریں
 shell-media-remove = اوزار پٹی سے ہٹائیں
 shell-gaming-off = گیمنگ موڈ بند ہے
-shell-gaming-off-auto = جب کوئی گیم اسکرین بھر دے تو یہ خود آن ہو جاتا ہے۔
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] جب کوئی گیم شروع ہو تو یہ خود آن ہو جاتا ہے۔
+       *[other] جب کوئی گیم اسکرین بھر دے تو یہ خود آن ہو جاتا ہے۔
+    }
 shell-gaming-on-for = گیمنگ موڈ { $program } کے لیے آن ہے
 shell-gaming-on-by-hand = گیمنگ موڈ آن ہے
 shell-gaming-active = ابھی آپ کے گیم کے لیے جگہ چھوڑ رہا ہے
@@ -401,7 +405,11 @@ shell-menu-download-remove = فہرست سے ہٹائیں
 shell-menu-download-retry = دوبارہ کوشش کریں
 shell-menu-download-discard = حذف کریں
 shell-menu-download-keep = رکھیں
-shell-menu-download-delete = فائل حذف کریں (ری سائیکل بن میں)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] فائل حذف کریں (ردی کی ٹوکری میں)
+       *[other] فائل حذف کریں (ری سائیکل بن میں)
+    }
 shell-menu-download-anyway = پھر بھی ڈاؤن لوڈ کریں
 shell-menu-download-insecure = غیر محفوظ طریقے سے ڈاؤن لوڈ ہوئی: ممکن ہے اسے بدل دیا گیا ہو
 shell-menu-download-harmful = اس قسم کی فائل آپ کے کمپیوٹر کو نقصان پہنچا سکتی ہے

@@ -89,7 +89,7 @@ welcome-sites-nothing = 不會傳送任何與您有關的資訊給 Mozilla：沒
 welcome-passwords-title = 密碼，安全上鎖
 welcome-passwords-lead = 您儲存的密碼、地址與卡片會存放在獨立的密碼庫中，並以只有您知道的主控密碼加密：沒有它就無法讀取，即使在這台電腦上也一樣。
 welcome-passwords-fill = 登入資訊只在您選擇時填入，絕不自動填入
-welcome-passwords-lock = 您離開時會自動上鎖，Windows 鎖定時也會一併上鎖
+welcome-passwords-lock = 您離開時會自動上鎖，{ -brand-system } 鎖定時也會一併上鎖
 welcome-passwords-card = 要再次輸入主控密碼，才會填入卡片資料
 welcome-passwords-codes = 兩步驟驗證碼：在密碼庫中產生，並在網站的驗證碼欄位中供您填入
 welcome-passwords-checkup = 密碼檢查會找出強度不足與重複使用的密碼
@@ -141,7 +141,7 @@ welcome-yours-lead = 新分頁頁面完全屬於您：您的捷徑、您的分�
 welcome-yours-shortcuts = 新增捷徑，並拖曳成您喜歡的順序
 welcome-yours-splits = 儲存分割畫面以便一次重新開啟：在分頁列中的分割畫面上按右鍵
 welcome-yours-customize = 自訂：使用您自己的背景圖片，搭配毛玻璃面板
-welcome-yours-accent = 輔色：我們提供的顏色、Windows 本身的輔色，或您自選的任何顏色
+welcome-yours-accent = 輔色：我們提供的顏色、{ -brand-system } 本身的輔色，或您自選的任何顏色
 welcome-yours-language = 以您的語言顯示：可在「設定 › 語言」中從 26 種語言中選擇
 
 welcome-done-title = 一切就緒

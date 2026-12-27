@@ -80,7 +80,7 @@ settings-theme-dark = Ciemny
 settings-accent-row =
     .data-keywords = kolor akcentu akcent wyróżnienie podświetlenie niebieski fioletowy różowy czerwony pomarańczowy zielony morski grafitowy windows accent color
 settings-accent-name = Kolor akcentu
-settings-accent-about = Kolor zaznaczonych, aktywnych i włączonych elementów w całej przeglądarce: jeden z tych, kolor akcentu systemu Windows albo wybrany przez ciebie
+settings-accent-about = Kolor zaznaczonych, aktywnych i włączonych elementów w całej przeglądarce: jeden z tych, kolor akcentu systemu { -brand-system } albo wybrany przez ciebie
 settings-accent-choice =
     .aria-label = Kolor akcentu
 settings-accent-blue = Niebieski
@@ -91,7 +91,7 @@ settings-accent-orange = Pomarańczowy
 settings-accent-green = Zielony
 settings-accent-teal = Morski
 settings-accent-graphite = Grafitowy
-settings-accent-windows = Kolor akcentu systemu Windows
+settings-accent-windows = Kolor akcentu systemu { -brand-system }
 settings-accent-own = Własny kolor
 settings-accent-own-field = Własny kolor akcentu
 
@@ -112,9 +112,13 @@ settings-default-browser = Domyślna przeglądarka
 settings-default-browser-row =
     .data-keywords = domyślna przeglądarka linki odnośniki otwieranie linków default browser
 settings-default-browser-name = Domyślna przeglądarka
-settings-default-browser-unavailable = Domyślną przeglądarką może być tylko zainstalowana kopia (uruchomiona ze źródeł nie jest zarejestrowana w systemie Windows)
+settings-default-browser-unavailable = Domyślną przeglądarką może być tylko zainstalowana kopia (uruchomiona ze źródeł nie jest zarejestrowana w systemie { -brand-system })
 settings-default-browser-yes = Przeglądarka { -brand-name } otwiera linki z innych aplikacji
-settings-default-browser-no = Linki z innych aplikacji otwierają się w innej przeglądarce. System Windows poprosi o wybór: przycisk „Ustaw jako domyślną” przeniesie cię do niego.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Linki z innych aplikacji otwierają się w innej przeglądarce.
+       *[other] Linki z innych aplikacji otwierają się w innej przeglądarce. System Windows poprosi o wybór: przycisk „Ustaw jako domyślną” przeniesie cię do niego.
+    }
 settings-make-default = Ustaw jako domyślną
 settings-external-links-row =
     .data-keywords = e-mail czat link phishing otwieranie piaskownica prywatna aplikacje
@@ -973,7 +977,7 @@ settings-display-language-name = Język
 settings-display-language-about = Język menu, ustawień i komunikatów przeglądarki { -brand-name }. Strony wyświetlają się we własnych językach.
 settings-display-language-choice =
     .aria-label = Język interfejsu
-settings-display-language-windows = Taki sam jak w systemie Windows ({ $language })
+settings-display-language-windows = Taki sam jak w systemie { -brand-system } ({ $language })
 settings-display-language-restart-note = Uruchom ponownie przeglądarkę { -brand-name }, aby zmiana objęła wszystko.
 settings-display-language-restart = Uruchom ponownie teraz
 
@@ -1040,8 +1044,16 @@ settings-gaming-now-row =
     .data-keywords = tryb gry gra gry granie pełny ekran włącz wyłącz gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = tryb gry pełny ekran automatycznie wykrywanie gaming game full screen automatic detect start
-settings-gaming-auto-name = Włączaj przy grach na pełnym ekranie
-settings-gaming-auto-about = Gdy inny program wypełnia ekran przez kilka sekund, jak robią to gry. Wyłącza się, gdy ten program się zamknie albo po 10 minutach poza pierwszym planem.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Włączaj przy grach
+       *[other] Włączaj przy grach na pełnym ekranie
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Gdy działa gra ze Steama lub inna uruchomiona przez Proton, a ty nie korzystasz z przeglądarki. Wyłącza się po zamknięciu gry lub po 10 minutach w przeglądarce.
+       *[other] Gdy inny program wypełnia ekran przez kilka sekund, jak robią to gry. Wyłącza się, gdy ten program się zamknie albo po 10 minutach poza pierwszym planem.
+    }
 settings-gaming-hint = Gdy jest włączony, przeglądarka ustępuje miejsca grze, w granicach ustawionych poniżej. Gdy tylko przełączysz się do przeglądarki, nic nie jest ograniczane, więc działa szybko jak zawsze.
 settings-gaming-windows-only = Tryb gry działa tylko w systemie Windows.
 settings-gaming-none = Bez limitu
@@ -1049,11 +1061,19 @@ settings-gaming-processor = Procesor i pamięć
 settings-gaming-yield-cpu-row =
     .data-keywords = tryb gry procesor priorytet tryb wydajności gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Pierwszeństwo dla gry
-settings-gaming-yield-cpu-about = Przeglądarka działa z niższym priorytetem, w trybie wydajności systemu Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Gdy oboje potrzebują procesora, większość dostaje gra
+       *[other] Przeglądarka działa z niższym priorytetem, w trybie wydajności systemu Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = tryb gry tryb wydajności menedżer zadań priorytet cała przeglądarka gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Tryb wydajności
-settings-gaming-efficiency-about = Jak duża część przeglądarki działa z najniższym priorytetem, co Menedżer zadań pokazuje jako tryb wydajności. Cała przeglądarka ustępuje grze bardziej, ale dźwięk i pobierania w niej mogą się zacinać.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Jak duża część przeglądarki działa z najniższym priorytetem. Cała przeglądarka ustępuje grze bardziej, ale dźwięk i pobierania w niej mogą się zacinać.
+       *[other] Jak duża część przeglądarki działa z najniższym priorytetem, co Menedżer zadań pokazuje jako tryb wydajności. Cała przeglądarka ustępuje grze bardziej, ale dźwięk i pobierania w niej mogą się zacinać.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Tryb wydajności
 settings-gaming-efficiency-pages = Tylko strony
@@ -1062,7 +1082,7 @@ settings-gaming-efficiency-all = Cała przeglądarka
 settings-gaming-cpu-limit-row =
     .data-keywords = tryb gry procesor limit procent gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Limit procesora
-settings-gaming-cpu-limit-about = Ile procesora przeglądarka może użyć najwyżej, wszystkie rdzenie razem. Windows tego pilnuje.
+settings-gaming-cpu-limit-about = Ile procesora przeglądarka może użyć najwyżej, wszystkie rdzenie razem. { -brand-system } tego pilnuje.
 settings-gaming-cpu-limit-choice =
     .aria-label = Limit procesora
 settings-gaming-ram-limit-row =
@@ -1074,7 +1094,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = tryb gry pamięć twardy limit dysk gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Twardy limit pamięci
-settings-gaming-ram-hard-about = System Windows utrzymuje przeglądarkę w limicie pamięci, przenosząc resztę na dysk, także dla kart w użyciu. Wideo i dźwięk w przeglądarce mogą się zacinać podczas gry, a przeglądarka potrzebuje chwili, żeby wrócić.
+settings-gaming-ram-hard-about = System { -brand-system } utrzymuje przeglądarkę w limicie pamięci, przenosząc resztę na dysk, także dla kart w użyciu. Wideo i dźwięk w przeglądarce mogą się zacinać podczas gry, a przeglądarka potrzebuje chwili, żeby wrócić.
 settings-gaming-graphics = Grafika
 settings-gaming-yield-gpu-row =
     .data-keywords = tryb gry karta graficzna priorytet gaming gpu graphics card priority

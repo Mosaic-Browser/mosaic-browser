@@ -53,7 +53,7 @@ passwords-welcome-create = Créer un mot de passe principal
 passwords-unreadable-title = Impossible de lire vos mots de passe
 passwords-unreadable-about = Le fichier qui les contient (passwords.vault, dans votre profil) n’est pas lisible par ce navigateur. Il est laissé tel quel.
 
-passwords-copied-password = Mot de passe copié. Il sera retiré du presse-papiers dans une minute, et n’apparaît pas dans l’historique du presse-papiers de Windows.
+passwords-copied-password = Mot de passe copié. Il sera retiré du presse-papiers dans une minute, et n’apparaît pas dans l’historique du presse-papiers de { -brand-system }.
 passwords-copied-code = Code de double authentification copié. Il sera retiré du presse-papiers dans une minute.
 passwords-copied-username = Nom d’utilisateur copié.
 passwords-copied-recovery = Clé de récupération copiée. Elle sera retirée du presse-papiers dans une minute.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Déverrouillez-les pour modifier la façon don
 passwords-settings-always-ask = Toujours demander votre mot de passe principal
 passwords-settings-always-ask-about = À chaque utilisation : remplissage, enregistrement, affichage. Seul ce qui est nécessaire est déchiffré, puis aussitôt reverrouillé ; cette page ne les garde déverrouillés que tant qu’elle est au premier plan.
 passwords-settings-idle-lock = Verrouiller quand l’ordinateur est inactif depuis
-passwords-settings-idle-lock-about = Rien n’y a été tapé ni cliqué. Ils se verrouillent aussi quand Windows se verrouille ou se met en veille, et à la fermeture du navigateur.
+passwords-settings-idle-lock-about = Rien n’y a été tapé ni cliqué. Ils se verrouillent aussi quand { -brand-system } se verrouille ou se met en veille, et à la fermeture du navigateur.
 passwords-settings-browser-lock = Verrouiller quand vous n’avez pas utilisé le navigateur depuis
 passwords-settings-browser-lock-about = Rien n’y a été tapé, cliqué ni fait défiler, même si vous utilisez d’autres applications pendant ce temps.
 passwords-lock-minutes =

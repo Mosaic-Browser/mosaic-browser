@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } 在任何地方都用來選取至結
 menus-shortcut-taken-close-window = { $keys } 在任何地方都用來關閉視窗。請選擇其他按鍵。
 menus-shortcut-taken-switch-apps = { $keys } 在任何地方都用來切換應用程式。請選擇其他按鍵。
 menus-shortcut-taken-window-menu = { $keys } 在任何地方都用來開啟視窗選單。請選擇其他按鍵。
-menus-shortcut-taken-windows = { $keys } 在任何地方都保留給 Windows 使用。請選擇其他按鍵。
+menus-shortcut-taken-windows = { $keys } 在任何地方都保留給 { -brand-system } 使用。請選擇其他按鍵。
 menus-shortcut-taken-task-manager = { $keys } 在任何地方都用來開啟工作管理員。請選擇其他按鍵。
 
 menus-edit-fill-code = 填入兩步驟驗證碼

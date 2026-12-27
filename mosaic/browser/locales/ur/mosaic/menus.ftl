@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } ہر جگہ آخر تک منتخب �
 menus-shortcut-taken-close-window = { $keys } ہر جگہ دریچہ بند کرنے کے لیے ہے۔ کوئی اور کلیدیں چنیں۔
 menus-shortcut-taken-switch-apps = { $keys } ہر جگہ ایپس بدلنے کے لیے ہے۔ کوئی اور کلیدیں چنیں۔
 menus-shortcut-taken-window-menu = { $keys } ہر جگہ دریچے کے مینو کے لیے ہے۔ کوئی اور کلیدیں چنیں۔
-menus-shortcut-taken-windows = { $keys } ہر جگہ Windows کے لیے ہے۔ کوئی اور کلیدیں چنیں۔
+menus-shortcut-taken-windows = { $keys } ہر جگہ { -brand-system } کے لیے ہے۔ کوئی اور کلیدیں چنیں۔
 menus-shortcut-taken-task-manager = { $keys } ہر جگہ ٹاسک مینیجر کے لیے ہے۔ کوئی اور کلیدیں چنیں۔
 
 menus-edit-fill-code = دو مرحلہ کوڈ بھریں

@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } dipakai untuk memilih sampai akhir d
 menus-shortcut-taken-close-window = { $keys } dipakai untuk menutup jendela di mana pun. Pilih tombol lain.
 menus-shortcut-taken-switch-apps = { $keys } dipakai untuk beralih aplikasi di mana pun. Pilih tombol lain.
 menus-shortcut-taken-window-menu = { $keys } dipakai untuk membuka menu jendela di mana pun. Pilih tombol lain.
-menus-shortcut-taken-windows = { $keys } dipakai oleh Windows di mana pun. Pilih tombol lain.
+menus-shortcut-taken-windows = { $keys } dipakai oleh { -brand-system } di mana pun. Pilih tombol lain.
 menus-shortcut-taken-task-manager = { $keys } dipakai untuk Pengelola Tugas di mana pun. Pilih tombol lain.
 
 menus-edit-fill-code = Isi kode dua faktor

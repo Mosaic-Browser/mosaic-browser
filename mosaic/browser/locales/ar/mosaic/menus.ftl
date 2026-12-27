@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = الاختصار { $keys } محجوز للتح
 menus-shortcut-taken-close-window = الاختصار { $keys } محجوز لإغلاق النافذة، في كل مكان. اختر مفاتيح أخرى.
 menus-shortcut-taken-switch-apps = الاختصار { $keys } محجوز للتبديل بين التطبيقات، في كل مكان. اختر مفاتيح أخرى.
 menus-shortcut-taken-window-menu = الاختصار { $keys } محجوز لقائمة النافذة، في كل مكان. اختر مفاتيح أخرى.
-menus-shortcut-taken-windows = الاختصار { $keys } محجوز لنظام Windows، في كل مكان. اختر مفاتيح أخرى.
+menus-shortcut-taken-windows = الاختصار { $keys } محجوز لنظام { -brand-system }، في كل مكان. اختر مفاتيح أخرى.
 menus-shortcut-taken-task-manager = الاختصار { $keys } محجوز لإدارة المهام، في كل مكان. اختر مفاتيح أخرى.
 
 menus-edit-fill-code = املأ رمز المصادقة الثنائية

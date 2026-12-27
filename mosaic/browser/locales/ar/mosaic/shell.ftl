@@ -54,7 +54,11 @@ shell-media-elsewhere = في نافذة أخرى
 shell-media-to-sidebar = انقله إلى الشريط الجانبي
 shell-media-remove = أزِله من شريط الأدوات
 shell-gaming-off = وضع الألعاب متوقف
-shell-gaming-off-auto = يعمل تلقائيًا عندما تملأ لعبة الشاشة.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] يعمل تلقائيًا عندما تبدأ لعبة.
+       *[other] يعمل تلقائيًا عندما تملأ لعبة الشاشة.
+    }
 shell-gaming-on-for = وضع الألعاب يعمل لأجل { $program }
 shell-gaming-on-by-hand = وضع الألعاب يعمل
 shell-gaming-active = يفسح المجال للعبتك الآن
@@ -451,7 +455,11 @@ shell-menu-download-remove = أزِل من القائمة
 shell-menu-download-retry = أعِد المحاولة
 shell-menu-download-discard = احذف
 shell-menu-download-keep = احتفظ به
-shell-menu-download-delete = احذف الملف (إلى سلة المحذوفات)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] احذف الملف (إلى سلة المهملات)
+       *[other] احذف الملف (إلى سلة المحذوفات)
+    }
 shell-menu-download-anyway = نزّل على أي حال
 shell-menu-download-insecure = نُزِّل عبر اتصال غير آمن: ربما عُدِّل
 shell-menu-download-harmful = قد يضرّ هذا النوع من الملفات بحاسوبك

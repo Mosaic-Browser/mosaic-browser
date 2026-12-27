@@ -53,7 +53,7 @@ passwords-welcome-create = Crear una contraseña principal
 passwords-unreadable-title = No se pueden leer sus contraseñas
 passwords-unreadable-about = El archivo en el que se guardan (passwords.vault, en su perfil) no es uno que este navegador pueda leer. Se deja tal como está.
 
-passwords-copied-password = Contraseña copiada. Se borrará del portapapeles en un minuto y no aparecerá en el historial del portapapeles de Windows.
+passwords-copied-password = Contraseña copiada. Se borrará del portapapeles en un minuto y no aparecerá en el historial del portapapeles de { -brand-system }.
 passwords-copied-code = Código de dos factores copiado. Se borrará del portapapeles en un minuto.
 passwords-copied-username = Nombre de usuario copiado.
 passwords-copied-recovery = Clave de recuperación copiada. Se borrará del portapapeles en un minuto.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Desbloquéelas para cambiar cómo se guardan.
 passwords-settings-always-ask = Pedir siempre la contraseña principal
 passwords-settings-always-ask-about = En cada uso: rellenar, guardar, mostrar. Solo se descifra lo necesario para ello, y se vuelve a bloquear al momento; esta página las mantiene desbloqueadas solo mientras está en primer plano.
 passwords-settings-idle-lock = Bloquear cuando el equipo esté inactivo durante
-passwords-settings-idle-lock-about = Sin escribir ni hacer clic en ningún lugar. También se bloquean cuando Windows se bloquea o entra en suspensión, y al cerrar el navegador.
+passwords-settings-idle-lock-about = Sin escribir ni hacer clic en ningún lugar. También se bloquean cuando { -brand-system } se bloquea o entra en suspensión, y al cerrar el navegador.
 passwords-settings-browser-lock = Bloquear cuando no use el navegador durante
 passwords-settings-browser-lock-about = Sin escribir, hacer clic ni desplazarse en él, aunque esté usando otras aplicaciones.
 passwords-lock-minutes =

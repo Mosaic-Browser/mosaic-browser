@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } ist überall für „Bis zum Ende ma
 menus-shortcut-taken-close-window = { $keys } ist überall für „Fenster schließen“ reserviert. Wählen Sie andere Tasten.
 menus-shortcut-taken-switch-apps = { $keys } ist überall für „Zwischen Apps wechseln“ reserviert. Wählen Sie andere Tasten.
 menus-shortcut-taken-window-menu = { $keys } ist überall für das Fenstermenü reserviert. Wählen Sie andere Tasten.
-menus-shortcut-taken-windows = { $keys } ist überall für Windows reserviert. Wählen Sie andere Tasten.
+menus-shortcut-taken-windows = { $keys } ist überall für { -brand-system } reserviert. Wählen Sie andere Tasten.
 menus-shortcut-taken-task-manager = { $keys } ist überall für den Task-Manager reserviert. Wählen Sie andere Tasten.
 
 menus-edit-fill-code = Zwei-Faktor-Code ausfüllen

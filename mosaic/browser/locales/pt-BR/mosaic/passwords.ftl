@@ -53,7 +53,7 @@ passwords-welcome-create = Criar uma senha principal
 passwords-unreadable-title = Não é possível ler suas senhas
 passwords-unreadable-about = O arquivo onde elas ficam (passwords.vault, no seu perfil) não é um que este navegador consiga ler. Ele foi deixado como está.
 
-passwords-copied-password = Senha copiada. Ela sai da área de transferência em um minuto e fica fora do histórico da área de transferência do Windows.
+passwords-copied-password = Senha copiada. Ela sai da área de transferência em um minuto e fica fora do histórico da área de transferência do { -brand-system }.
 passwords-copied-code = Código de dois fatores copiado. Ele sai da área de transferência em um minuto.
 passwords-copied-username = Nome de usuário copiado.
 passwords-copied-recovery = Chave de recuperação copiada. Ela sai da área de transferência em um minuto.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Desbloqueie para alterar como elas são guarda
 passwords-settings-always-ask = Sempre pedir sua senha principal
 passwords-settings-always-ask-about = Para cada uso: preencher, salvar, mostrar. O que é necessário é descriptografado só para isso e bloqueado de novo na hora; esta página as mantém desbloqueadas só enquanto estiver em primeiro plano.
 passwords-settings-idle-lock = Bloquear quando o computador ficar ocioso por
-passwords-settings-idle-lock-about = Nada digitado ou clicado em lugar nenhum nele. Elas também são bloqueadas quando o Windows é bloqueado ou entra em suspensão, e quando o navegador fecha.
+passwords-settings-idle-lock-about = Nada digitado ou clicado em lugar nenhum nele. Elas também são bloqueadas quando o { -brand-system } é bloqueado ou entra em suspensão, e quando o navegador fecha.
 passwords-settings-browser-lock = Bloquear quando você não usar o navegador por
 passwords-settings-browser-lock-about = Nada digitado, clicado ou rolado nele, mesmo enquanto você usa outros aplicativos.
 passwords-lock-minutes =

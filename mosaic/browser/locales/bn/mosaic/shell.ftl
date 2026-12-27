@@ -44,7 +44,11 @@ shell-media-elsewhere = অন্য উইন্ডোতে
 shell-media-to-sidebar = সাইডবারে নিয়ে যান
 shell-media-remove = টুলবার থেকে সরিয়ে দিন
 shell-gaming-off = গেমিং মোড বন্ধ আছে
-shell-gaming-off-auto = কোনো গেম স্ক্রিন ভরে দিলে এটি নিজে থেকেই চালু হয়।
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] কোনো গেম শুরু হলে এটি নিজে থেকেই চালু হয়।
+       *[other] কোনো গেম স্ক্রিন ভরে দিলে এটি নিজে থেকেই চালু হয়।
+    }
 shell-gaming-on-for = { $program }-এর জন্য গেমিং মোড চালু আছে
 shell-gaming-on-by-hand = গেমিং মোড চালু আছে
 shell-gaming-active = এখন আপনার গেমকে জায়গা ছেড়ে দিচ্ছে
@@ -365,7 +369,11 @@ shell-menu-download-remove = তালিকা থেকে সরান
 shell-menu-download-retry = আবার চেষ্টা করুন
 shell-menu-download-discard = মুছে ফেলুন
 shell-menu-download-keep = রাখুন
-shell-menu-download-delete = ফাইল মুছে ফেলুন (রিসাইকেল বিনে)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] ফাইল মুছে ফেলুন (ট্র্যাশে)
+       *[other] ফাইল মুছে ফেলুন (রিসাইকেল বিনে)
+    }
 shell-menu-download-anyway = তবুও ডাউনলোড করুন
 shell-menu-download-insecure = অনিরাপদভাবে ডাউনলোড হয়েছে: এটি বদলে দেওয়া হয়ে থাকতে পারে
 shell-menu-download-harmful = এই ধরনের ফাইল আপনার কম্পিউটারের ক্ষতি করতে পারে

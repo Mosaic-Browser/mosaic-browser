@@ -52,7 +52,7 @@ passwords-welcome-create = プライマリーパスワードを作成
 passwords-unreadable-title = パスワードを読み取れません
 passwords-unreadable-about = パスワードを保管しているファイル (プロファイル内の passwords.vault) は、このブラウザーでは読み取れない形式です。ファイルはそのまま残されています。
 
-passwords-copied-password = パスワードをコピーしました。1 分後にクリップボードから消去され、Windows のクリップボード履歴にも残りません。
+passwords-copied-password = パスワードをコピーしました。1 分後にクリップボードから消去され、{ -brand-system } のクリップボード履歴にも残りません。
 passwords-copied-code = 2 段階認証コードをコピーしました。1 分後にクリップボードから消去されます。
 passwords-copied-username = ユーザー名をコピーしました。
 passwords-copied-recovery = 回復キーをコピーしました。1 分後にクリップボードから消去されます。
@@ -156,7 +156,7 @@ passwords-settings-locked-about = 保管方法を変更するには、ロック�
 passwords-settings-always-ask = 常にプライマリーパスワードを要求する
 passwords-settings-always-ask-about = 自動入力、保存、表示など、使うたびに要求されます。必要なデータだけがその都度復号され、すぐに再びロックされます。このページでは、ページが前面にある間だけロックが解除されます。
 passwords-settings-idle-lock = コンピューターを操作していない時間がこれを超えたらロック
-passwords-settings-idle-lock-about = コンピューター上のどこでも、入力やクリックがない状態です。Windows のロックやスリープ時、ブラウザーを閉じたときにもロックされます。
+passwords-settings-idle-lock-about = コンピューター上のどこでも、入力やクリックがない状態です。{ -brand-system } のロックやスリープ時、ブラウザーを閉じたときにもロックされます。
 passwords-settings-browser-lock = ブラウザーを使用していない時間がこれを超えたらロック
 passwords-settings-browser-lock-about = 他のアプリを使用中でも、ブラウザー内で入力、クリック、スクロールがない状態です。
 passwords-lock-minutes = { $count } 分

@@ -53,7 +53,7 @@ passwords-welcome-create = Een hoofdwachtwoord aanmaken
 passwords-unreadable-title = Uw wachtwoorden kunnen niet worden gelezen
 passwords-unreadable-about = Het bestand waarin ze worden bewaard (passwords.vault, in uw profiel) kan niet door deze browser worden gelezen. Het blijft ongewijzigd.
 
-passwords-copied-password = Wachtwoord gekopieerd. Het wordt na een minuut van het klembord gehaald en blijft buiten de klembordgeschiedenis van Windows.
+passwords-copied-password = Wachtwoord gekopieerd. Het wordt na een minuut van het klembord gehaald en blijft buiten de klembordgeschiedenis van { -brand-system }.
 passwords-copied-code = Verificatiecode gekopieerd. Deze wordt na een minuut van het klembord gehaald.
 passwords-copied-username = Gebruikersnaam gekopieerd.
 passwords-copied-recovery = Herstelsleutel gekopieerd. Deze wordt na een minuut van het klembord gehaald.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Ontgrendel ze om te wijzigen hoe ze worden bew
 passwords-settings-always-ask = Altijd om uw hoofdwachtwoord vragen
 passwords-settings-always-ask-about = Bij elk gebruik: invullen, opslaan, tonen. Wat nodig is, wordt alleen daarvoor ontsleuteld en direct weer vergrendeld; deze pagina houdt ze alleen ontgrendeld zolang ze op de voorgrond staat.
 passwords-settings-idle-lock = Vergrendelen als de computer niet is gebruikt gedurende
-passwords-settings-idle-lock-about = Nergens op de computer iets getypt of aangeklikt. Ze worden ook vergrendeld wanneer Windows wordt vergrendeld of in slaapstand gaat, en wanneer de browser wordt gesloten.
+passwords-settings-idle-lock-about = Nergens op de computer iets getypt of aangeklikt. Ze worden ook vergrendeld wanneer { -brand-system } wordt vergrendeld of in slaapstand gaat, en wanneer de browser wordt gesloten.
 passwords-settings-browser-lock = Vergrendelen als u de browser niet hebt gebruikt gedurende
 passwords-settings-browser-lock-about = Niets getypt, aangeklikt of gescrold in de browser, ook als u intussen andere apps gebruikt.
 passwords-lock-minutes =

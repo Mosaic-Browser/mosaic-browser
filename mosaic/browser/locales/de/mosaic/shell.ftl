@@ -46,7 +46,11 @@ shell-media-elsewhere = in einem anderen Fenster
 shell-media-to-sidebar = In die Sidebar verschieben
 shell-media-remove = Aus der Symbolleiste entfernen
 shell-gaming-off = Der Spielmodus ist aus
-shell-gaming-off-auto = Er schaltet sich selbst ein, wenn ein Spiel den Bildschirm füllt.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Er schaltet sich selbst ein, wenn ein Spiel startet.
+       *[other] Er schaltet sich selbst ein, wenn ein Spiel den Bildschirm füllt.
+    }
 shell-gaming-on-for = Der Spielmodus ist an für { $program }
 shell-gaming-on-by-hand = Der Spielmodus ist an
 shell-gaming-active = Macht gerade Platz für Ihr Spiel

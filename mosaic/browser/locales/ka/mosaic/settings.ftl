@@ -76,7 +76,7 @@ settings-theme-dark = მუქი
 settings-accent-row =
     .data-keywords = აქცენტის ფერი აქცენტი გამოკვეთა მონიშვნა ლურჯი იისფერი ვარდისფერი წითელი ნარინჯისფერი მწვანე ზღვისფერი გრაფიტისფერი accent colour color highlight blue purple pink red orange green teal graphite windows
 settings-accent-name = აქცენტის ფერი
-settings-accent-about = მონიშნულის, აქტიურისა და ჩართულის ფერი მთელ ბრაუზერში: ერთ-ერთი ამათგანი, Windows-ის ფერი ან თქვენ მიერ არჩეული
+settings-accent-about = მონიშნულის, აქტიურისა და ჩართულის ფერი მთელ ბრაუზერში: ერთ-ერთი ამათგანი, { -brand-system }-ის ფერი ან თქვენ მიერ არჩეული
 settings-accent-choice =
     .aria-label = აქცენტის ფერი
 settings-accent-blue = ლურჯი
@@ -87,7 +87,7 @@ settings-accent-orange = ნარინჯისფერი
 settings-accent-green = მწვანე
 settings-accent-teal = ზღვისფერი
 settings-accent-graphite = გრაფიტისფერი
-settings-accent-windows = Windows-ის აქცენტის ფერი
+settings-accent-windows = { -brand-system }-ის აქცენტის ფერი
 settings-accent-own = თქვენ მიერ არჩეული ფერი
 settings-accent-own-field = თქვენ მიერ არჩეული აქცენტის ფერი
 
@@ -108,9 +108,13 @@ settings-default-browser = ნაგულისხმევი ბრაუზ�
 settings-default-browser-row =
     .data-keywords = ნაგულისხმევი ბრაუზერი მთავარი ბმულები გახსნა default browser links open
 settings-default-browser-name = ნაგულისხმევი ბრაუზერი
-settings-default-browser-unavailable = ნაგულისხმევი მხოლოდ ჩადგმული ბრაუზერი შეიძლება იყოს (წყაროდან გაშვებული Windows-ში რეგისტრირებული არაა)
+settings-default-browser-unavailable = ნაგულისხმევი მხოლოდ ჩადგმული ბრაუზერი შეიძლება იყოს (წყაროდან გაშვებული { -brand-system }-ში რეგისტრირებული არაა)
 settings-default-browser-yes = { -brand-name } ხსნის სხვა პროგრამების ბმულებს
-settings-default-browser-no = სხვა პროგრამების ბმულები სხვა ბრაუზერში იხსნება. არჩევანს Windows-ში აკეთებთ: „ნაგულისხმევად მითითება“ იქ გადაგიყვანთ.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] სხვა პროგრამების ბმულები სხვა ბრაუზერში იხსნება.
+       *[other] სხვა პროგრამების ბმულები სხვა ბრაუზერში იხსნება. არჩევანს Windows-ში აკეთებთ: „ნაგულისხმევად მითითება“ იქ გადაგიყვანთ.
+    }
 settings-make-default = ნაგულისხმევად მითითება
 settings-external-links-row =
     .data-keywords = ელფოსტა ჩატი ბმული ფიშინგი გახსნა იზოლირებული პირადი აპები
@@ -949,7 +953,7 @@ settings-display-language-name = ენა
 settings-display-language-about = ენა, რომლითაც { -brand-name } გაჩვენებთ მენიუებს, პარამეტრებსა და შეტყობინებებს. გვერდები საკუთარ ენაზე რჩება.
 settings-display-language-choice =
     .aria-label = ინტერფეისის ენა
-settings-display-language-windows = როგორც Windows-ში ({ $language })
+settings-display-language-windows = როგორც { -brand-system }-ში ({ $language })
 settings-display-language-restart-note = ხელახლა გაუშვით { -brand-name }, რომ ცვლილება ყველგან აისახოს.
 settings-display-language-restart = ახლავე ხელახლა გაშვება
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = სათამაშო რეჟიმი თამაში თამაშები სრული ეკრანი ჩართვა გამორთვა gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = სათამაშო რეჟიმი სრული ეკრანი ავტომატური ამოცნობა gaming game full screen automatic detect start
-settings-gaming-auto-name = ჩართვა სრულეკრანიან თამაშებზე
-settings-gaming-auto-about = როცა სხვა პროგრამა რამდენიმე წამით მთელ ეკრანს იკავებს, როგორც თამაშები აკეთებენ. გამოირთვება, როცა ეს პროგრამა დაიხურება, ან 10 წუთის შემდეგ, თუ ის წინა პლანზე აღარ არის.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] ჩართვა თამაშებზე
+       *[other] ჩართვა სრულეკრანიან თამაშებზე
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] როცა გაშვებულია Steam-ის თამაში ან Proton-ით გაშვებული სხვა თამაში და ბრაუზერში არ ხართ. ითიშება თამაშის დახურვისას ან ბრაუზერში 10 წუთის შემდეგ.
+       *[other] როცა სხვა პროგრამა რამდენიმე წამით მთელ ეკრანს იკავებს, როგორც თამაშები აკეთებენ. გამოირთვება, როცა ეს პროგრამა დაიხურება, ან 10 წუთის შემდეგ, თუ ის წინა პლანზე აღარ არის.
+    }
 settings-gaming-hint = სანამ ჩართულია, ბრაუზერი ადგილს უთმობს თქვენს თამაშს ქვემოთ მოცემული ზღვრების ფარგლებში. როცა ბრაუზერზე გადახვალთ, არაფერი იზღუდება, ასე რომ, ის ისეთივე სწრაფია, როგორც ყოველთვის.
 settings-gaming-windows-only = სათამაშო რეჟიმი მხოლოდ Windows-ზე მუშაობს.
 settings-gaming-none = ზღვრის გარეშე
@@ -1025,11 +1037,19 @@ settings-gaming-processor = პროცესორი და მეხსი�
 settings-gaming-yield-cpu-row =
     .data-keywords = სათამაშო რეჟიმი პროცესორი პრიორიტეტი ეფექტურობის რეჟიმი gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = უპირატესობა თამაშს
-settings-gaming-yield-cpu-about = ბრაუზერი დაბალი პრიორიტეტით მუშაობს, Windows-ის ეფექტურობის რეჟიმში
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] როცა პროცესორი ორივეს სჭირდება, მისი უმეტესი ნაწილი თამაშს ხვდება
+       *[other] ბრაუზერი დაბალი პრიორიტეტით მუშაობს, Windows-ის ეფექტურობის რეჟიმში
+    }
 settings-gaming-efficiency-row =
     .data-keywords = სათამაშო რეჟიმი ეფექტურობის რეჟიმი ამოცანათა მმართველი პრიორიტეტი მთელი ბრაუზერი gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = ეფექტურობის რეჟიმი
-settings-gaming-efficiency-about = ბრაუზერის რა ნაწილი მუშაობს ყველაზე დაბალი პრიორიტეტით, რასაც ამოცანათა მმართველი (Task Manager) ეფექტურობის რეჟიმად აჩვენებს. მთელი ბრაუზერი თამაშს მეტ ადგილს უთმობს, მაგრამ მასში ხმა და ჩამოტვირთვები შეიძლება წყდებოდეს.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] ბრაუზერის რა ნაწილი მუშაობს ყველაზე დაბალი პრიორიტეტით. მთელი ბრაუზერი თამაშს მეტ ადგილს უთმობს, მაგრამ მასში ხმა და ჩამოტვირთვები შეიძლება წყდებოდეს.
+       *[other] ბრაუზერის რა ნაწილი მუშაობს ყველაზე დაბალი პრიორიტეტით, რასაც ამოცანათა მმართველი (Task Manager) ეფექტურობის რეჟიმად აჩვენებს. მთელი ბრაუზერი თამაშს მეტ ადგილს უთმობს, მაგრამ მასში ხმა და ჩამოტვირთვები შეიძლება წყდებოდეს.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = ეფექტურობის რეჟიმი
 settings-gaming-efficiency-pages = მხოლოდ გვერდები
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = მთელი ბრაუზერი
 settings-gaming-cpu-limit-row =
     .data-keywords = სათამაშო რეჟიმი პროცესორი ზღვარი პროცენტი gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = პროცესორის ზღვარი
-settings-gaming-cpu-limit-about = პროცესორის მაქსიმუმ რა წილის გამოყენება შეუძლია ბრაუზერს, ყველა ბირთვი ერთად. Windows მას ამ ზღვარში აკავებს.
+settings-gaming-cpu-limit-about = პროცესორის მაქსიმუმ რა წილის გამოყენება შეუძლია ბრაუზერს, ყველა ბირთვი ერთად. { -brand-system } მას ამ ზღვარში აკავებს.
 settings-gaming-cpu-limit-choice =
     .aria-label = პროცესორის ზღვარი
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = სათამაშო რეჟიმი მეხსიერება მკაცრი ზღვარი დისკი gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = მეხსიერების მკაცრი ზღვარი
-settings-gaming-ram-hard-about = Windows ბრაუზერს მეხსიერების ზღვარში აკავებს და დანარჩენი დისკზე გადააქვს, გამოყენებაში მყოფი ჩანართებისთვისაც. თამაშისას ბრაუზერში ვიდეო და ხმა შეიძლება წყდებოდეს, ბრაუზერს კი დაბრუნებისას ცოტა დრო სჭირდება.
+settings-gaming-ram-hard-about = { -brand-system } ბრაუზერს მეხსიერების ზღვარში აკავებს და დანარჩენი დისკზე გადააქვს, გამოყენებაში მყოფი ჩანართებისთვისაც. თამაშისას ბრაუზერში ვიდეო და ხმა შეიძლება წყდებოდეს, ბრაუზერს კი დაბრუნებისას ცოტა დრო სჭირდება.
 settings-gaming-graphics = გრაფიკა
 settings-gaming-yield-gpu-row =
     .data-keywords = სათამაშო რეჟიმი ვიდეობარათი პრიორიტეტი gaming gpu graphics card priority

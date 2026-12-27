@@ -89,7 +89,7 @@ welcome-sites-nothing = Nada sobre você é enviado à Mozilla: sem telemetria, 
 welcome-passwords-title = Senhas guardadas a sete chaves
 welcome-passwords-lead = As senhas, endereços e cartões que você salva ficam em um cofre próprio, criptografados com uma senha principal que só você conhece: ilegíveis sem ela, até neste computador.
 welcome-passwords-fill = Um login é preenchido quando você o escolhe, nunca sozinho
-welcome-passwords-lock = Ele se bloqueia quando você se ausenta, e quando o Windows é bloqueado
+welcome-passwords-lock = Ele se bloqueia quando você se ausenta, e quando o { -brand-system } é bloqueado
 welcome-passwords-card = Um cartão só é preenchido depois que você digita sua senha principal de novo
 welcome-passwords-codes = Códigos de dois fatores, gerados no cofre e oferecidos no campo de código do site
 welcome-passwords-checkup = Uma verificação encontra senhas fracas e reutilizadas
@@ -141,7 +141,7 @@ welcome-yours-lead = A página de nova aba é sua: seus atalhos, suas divisões,
 welcome-yours-shortcuts = Adicione atalhos e arraste-os para a ordem que preferir
 welcome-yours-splits = Salve uma divisão para reabrir de uma só vez: clique com o botão direito nela na barra de abas
 welcome-yours-customize = Personalizar: uma imagem de fundo sua, sob painéis foscos
-welcome-yours-accent = Uma cor de destaque: uma das nossas, a do próprio Windows, ou qualquer uma que você escolher
+welcome-yours-accent = Uma cor de destaque: uma das nossas, a do próprio { -brand-system }, ou qualquer uma que você escolher
 welcome-yours-language = No seu idioma: 26 para escolher, em Configurações › Idiomas
 
 welcome-done-title = Tudo pronto

@@ -89,7 +89,7 @@ welcome-sites-nothing = 내 정보는 Mozilla로 전혀 전송되지 않음: 원
 welcome-passwords-title = 비밀번호를 안전하게 잠금
 welcome-passwords-lead = 저장한 비밀번호, 주소, 카드는 나만 아는 기본 비밀번호로 암호화되어 별도의 보관함에 보관됩니다. 기본 비밀번호 없이는 이 컴퓨터에서도 읽을 수 없습니다.
 welcome-passwords-fill = 로그인 정보는 선택할 때만 채워지며, 저절로 채워지지 않음
-welcome-passwords-lock = 자리를 비우거나 Windows가 잠기면 자동으로 잠김
+welcome-passwords-lock = 자리를 비우거나 { -brand-system }가 잠기면 자동으로 잠김
 welcome-passwords-card = 카드는 기본 비밀번호를 다시 입력해야만 채워짐
 welcome-passwords-codes = 2단계 인증 코드를 보관함에서 만들어 사이트의 코드 입력란에 제안
 welcome-passwords-checkup = 점검 기능으로 약하거나 재사용된 비밀번호 찾기
@@ -141,7 +141,7 @@ welcome-yours-lead = 새 탭 페이지는 나만의 공간입니다. 내 바로 
 welcome-yours-shortcuts = 바로 가기를 추가하고 원하는 순서로 끌어서 정렬
 welcome-yours-splits = 분할 보기를 저장해 한 번에 다시 열기: 탭 표시줄에서 오른쪽 클릭
 welcome-yours-customize = 사용자 지정: 반투명 유리 패널 아래에 나만의 배경 이미지
-welcome-yours-accent = 강조 색: 기본 제공 색, Windows 강조 색 또는 직접 고른 색
+welcome-yours-accent = 강조 색: 기본 제공 색, { -brand-system } 강조 색 또는 직접 고른 색
 welcome-yours-language = 원하는 언어로: 설정 › 언어에서 26개 언어 중 선택
 
 welcome-done-title = 모든 준비가 끝났습니다

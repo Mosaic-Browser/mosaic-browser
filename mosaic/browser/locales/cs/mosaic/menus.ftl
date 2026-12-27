@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } všude slouží k výběru po konec.
 menus-shortcut-taken-close-window = { $keys } všude slouží k zavření okna. Zvolte jiné klávesy.
 menus-shortcut-taken-switch-apps = { $keys } všude slouží k přepínání aplikací. Zvolte jiné klávesy.
 menus-shortcut-taken-window-menu = { $keys } všude otevírá nabídku okna. Zvolte jiné klávesy.
-menus-shortcut-taken-windows = { $keys } všude používá systém Windows. Zvolte jiné klávesy.
+menus-shortcut-taken-windows = { $keys } všude používá systém { -brand-system }. Zvolte jiné klávesy.
 menus-shortcut-taken-task-manager = { $keys } všude otevírá Správce úloh. Zvolte jiné klávesy.
 
 menus-edit-fill-code = Vyplnit kód dvoufázového ověření

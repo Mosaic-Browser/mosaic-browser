@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } her yerde sona kadar seçmek için k
 menus-shortcut-taken-close-window = { $keys } her yerde pencereyi kapatmak için kullanılır. Başka tuşlar seç.
 menus-shortcut-taken-switch-apps = { $keys } her yerde uygulamalar arasında geçiş yapmak için kullanılır. Başka tuşlar seç.
 menus-shortcut-taken-window-menu = { $keys } her yerde pencere menüsü için kullanılır. Başka tuşlar seç.
-menus-shortcut-taken-windows = { $keys } her yerde Windows tarafından kullanılır. Başka tuşlar seç.
+menus-shortcut-taken-windows = { $keys } her yerde { -brand-system } tarafından kullanılır. Başka tuşlar seç.
 menus-shortcut-taken-task-manager = { $keys } her yerde Görev Yöneticisi için kullanılır. Başka tuşlar seç.
 
 menus-edit-fill-code = İki aşamalı doğrulama kodunu doldur

@@ -89,7 +89,7 @@ welcome-sites-nothing = Nichts über Sie wird an Mozilla gesendet: keine Telemet
 welcome-passwords-title = Passwörter, sicher verwahrt
 welcome-passwords-lead = Gespeicherte Passwörter, Adressen und Karten liegen in einem eigenen Tresor, verschlüsselt mit einem Hauptpasswort, das nur Sie kennen: Ohne es sind sie unlesbar, selbst auf diesem Computer.
 welcome-passwords-fill = Zugangsdaten werden nur auf Ihre Wahl ausgefüllt, nie von selbst
-welcome-passwords-lock = Er sperrt sich, wenn Sie sich entfernen und wenn Windows sperrt
+welcome-passwords-lock = Er sperrt sich, wenn Sie sich entfernen und wenn { -brand-system } sperrt
 welcome-passwords-card = Eine Karte wird erst ausgefüllt, nachdem Sie Ihr Hauptpasswort erneut eingegeben haben
 welcome-passwords-codes = Zwei-Faktor-Codes, im Tresor erzeugt und im Codefeld der Website angeboten
 welcome-passwords-checkup = Eine Überprüfung findet schwache und mehrfach verwendete Passwörter
@@ -141,7 +141,7 @@ welcome-yours-lead = Die Neuer-Tab-Seite gehört Ihnen: Ihre Verknüpfungen, Ihr
 welcome-yours-shortcuts = Fügen Sie Verknüpfungen hinzu und ziehen Sie sie in die gewünschte Reihenfolge
 welcome-yours-splits = Speichern Sie eine geteilte Ansicht, um sie in einem Schritt wieder zu öffnen: Rechtsklick darauf in der Tab-Leiste
 welcome-yours-customize = Anpassen: ein eigenes Hintergrundbild unter Milchglas-Flächen
-welcome-yours-accent = Eine Akzentfarbe: eine von uns, die von Windows oder eine beliebige
+welcome-yours-accent = Eine Akzentfarbe: eine von uns, die von { -brand-system } oder eine beliebige
 welcome-yours-language = In Ihrer Sprache: 26 zur Auswahl, unter Einstellungen › Sprachen
 
 welcome-done-title = Alles bereit

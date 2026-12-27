@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } ใช้สำหรับการ
 menus-shortcut-taken-close-window = { $keys } ใช้สำหรับการปิดหน้าต่างในทุกที่ โปรดเลือกปุ่มอื่น
 menus-shortcut-taken-switch-apps = { $keys } ใช้สำหรับการสลับแอปในทุกที่ โปรดเลือกปุ่มอื่น
 menus-shortcut-taken-window-menu = { $keys } ใช้สำหรับเมนูของหน้าต่างในทุกที่ โปรดเลือกปุ่มอื่น
-menus-shortcut-taken-windows = { $keys } สงวนไว้สำหรับ Windows ในทุกที่ โปรดเลือกปุ่มอื่น
+menus-shortcut-taken-windows = { $keys } สงวนไว้สำหรับ { -brand-system } ในทุกที่ โปรดเลือกปุ่มอื่น
 menus-shortcut-taken-task-manager = { $keys } ใช้สำหรับตัวจัดการงานในทุกที่ โปรดเลือกปุ่มอื่น
 
 menus-edit-fill-code = กรอกรหัสยืนยันตัวตนสองขั้นตอน

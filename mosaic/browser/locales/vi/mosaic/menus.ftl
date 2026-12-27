@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } dùng để chọn đến cuối, �
 menus-shortcut-taken-close-window = { $keys } dùng để đóng cửa sổ, ở mọi nơi. Hãy chọn phím khác.
 menus-shortcut-taken-switch-apps = { $keys } dùng để chuyển đổi ứng dụng, ở mọi nơi. Hãy chọn phím khác.
 menus-shortcut-taken-window-menu = { $keys } dùng để mở menu của cửa sổ, ở mọi nơi. Hãy chọn phím khác.
-menus-shortcut-taken-windows = { $keys } dành cho Windows, ở mọi nơi. Hãy chọn phím khác.
+menus-shortcut-taken-windows = { $keys } dành cho { -brand-system }, ở mọi nơi. Hãy chọn phím khác.
 menus-shortcut-taken-task-manager = { $keys } dùng để mở Trình quản lý Tác vụ, ở mọi nơi. Hãy chọn phím khác.
 
 menus-edit-fill-code = Điền mã xác thực hai bước

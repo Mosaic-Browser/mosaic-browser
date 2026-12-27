@@ -43,7 +43,11 @@ shell-media-elsewhere = ở cửa sổ khác
 shell-media-to-sidebar = Chuyển sang thanh lề
 shell-media-remove = Bỏ khỏi thanh công cụ
 shell-gaming-off = Chế độ chơi game đang tắt
-shell-gaming-off-auto = Tự bật khi một trò chơi lấp đầy màn hình.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Tự bật khi một trò chơi bắt đầu.
+       *[other] Tự bật khi một trò chơi lấp đầy màn hình.
+    }
 shell-gaming-on-for = Chế độ chơi game đang bật cho { $program }
 shell-gaming-on-by-hand = Chế độ chơi game đang bật
 shell-gaming-active = Đang nhường chỗ cho trò chơi của bạn

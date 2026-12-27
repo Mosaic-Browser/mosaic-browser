@@ -39,7 +39,11 @@ downloads-action-discard = حذف
 downloads-action-keep = نگه داشتن
 downloads-action-download-anyway = بارگیری در هر صورت
 downloads-action-copy-link = رونوشت از پیوند
-downloads-action-delete-file = حذف پرونده (به سطل بازیافت)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] حذف پرونده (به زباله‌دان)
+       *[other] حذف پرونده (به سطل بازیافت)
+    }
 downloads-insecure = به‌صورت ناامن بارگیری شده: ممکن است تغییر کرده باشد
 downloads-harmful = این نوع پرونده می‌تواند به رایانه شما آسیب بزند
 downloads-flagged = احتمالاً بدافزار: منبع آن از نظر Google Safe Browsing مشکوک است. هشدار ارائه‌شده از سوی Google

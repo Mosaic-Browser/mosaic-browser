@@ -43,7 +43,11 @@ shell-media-elsewhere = 在另一个窗口中
 shell-media-to-sidebar = 移到侧栏
 shell-media-remove = 从工具栏移除
 shell-gaming-off = 游戏模式已关闭
-shell-gaming-off-auto = 游戏占满屏幕时会自动开启。
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] 游戏启动时会自动开启。
+       *[other] 游戏占满屏幕时会自动开启。
+    }
 shell-gaming-on-for = 已为 { $program } 开启游戏模式
 shell-gaming-on-by-hand = 游戏模式已开启
 shell-gaming-active = 正在为你的游戏让路

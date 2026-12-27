@@ -76,7 +76,7 @@ settings-theme-dark = Koyu
 settings-accent-row =
     .data-keywords = vurgu rengi renk vurgu mavi mor pembe kırmızı turuncu yeşil petrol mavisi turkuaz grafit gri windows accent color
 settings-accent-name = Vurgu rengi
-settings-accent-about = Tarayıcının her yerinde seçili, odaklanmış veya açık olanların rengi: bunlardan biri, Windows’un rengi ya da senin seçtiğin bir renk
+settings-accent-about = Tarayıcının her yerinde seçili, odaklanmış veya açık olanların rengi: bunlardan biri, { -brand-system }’un rengi ya da senin seçtiğin bir renk
 settings-accent-choice =
     .aria-label = Vurgu rengi
 settings-accent-blue = Mavi
@@ -87,7 +87,7 @@ settings-accent-orange = Turuncu
 settings-accent-green = Yeşil
 settings-accent-teal = Petrol mavisi
 settings-accent-graphite = Grafit
-settings-accent-windows = Windows vurgu rengi
+settings-accent-windows = { -brand-system } vurgu rengi
 settings-accent-own = Seçtiğin bir renk
 settings-accent-own-field = Seçtiğin vurgu rengi
 
@@ -108,9 +108,13 @@ settings-default-browser = Varsayılan tarayıcı
 settings-default-browser-row =
     .data-keywords = varsayılan tarayıcı bağlantılar aç default browser
 settings-default-browser-name = Varsayılan tarayıcı
-settings-default-browser-unavailable = Yalnızca yüklenmiş tarayıcı varsayılan tarayıcın olabilir (kaynaktan çalıştırıldığında Windows’a kayıtlı değildir)
+settings-default-browser-unavailable = Yalnızca yüklenmiş tarayıcı varsayılan tarayıcın olabilir (kaynaktan çalıştırıldığında { -brand-system }’a kayıtlı değildir)
 settings-default-browser-yes = Diğer uygulamalardaki bağlantılar { -brand-name } ile açılıyor
-settings-default-browser-no = Diğer uygulamalardaki bağlantılar başka bir tarayıcıda açılıyor. Windows senden seçim yapmanı ister: “Varsayılan yap” seni oraya götürür.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Diğer uygulamalardaki bağlantılar başka bir tarayıcıda açılıyor.
+       *[other] Diğer uygulamalardaki bağlantılar başka bir tarayıcıda açılıyor. Windows senden seçim yapmanı ister: “Varsayılan yap” seni oraya götürür.
+    }
 settings-make-default = Varsayılan yap
 settings-external-links-row =
     .data-keywords = e-posta sohbet bağlantı oltalama aç korumalı gizli uygulama
@@ -949,7 +953,7 @@ settings-display-language-name = Dil
 settings-display-language-about = { -brand-name } menülerinin, ayarlarının ve mesajlarının dili. Sayfalar kendi dillerinde görünür.
 settings-display-language-choice =
     .aria-label = Görüntüleme dili
-settings-display-language-windows = Windows ile aynı ({ $language })
+settings-display-language-windows = { -brand-system } ile aynı ({ $language })
 settings-display-language-restart-note = Her yerde görmek için { -brand-name } uygulamasını yeniden başlat.
 settings-display-language-restart = Şimdi yeniden başlat
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = oyun modu oyun oyunlar oynamak tam ekran aç kapat gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = oyun modu tam ekran otomatik algılama gaming game full screen automatic detect start
-settings-gaming-auto-name = Tam ekran oyunlarda aç
-settings-gaming-auto-about = Başka bir program, oyunların yaptığı gibi, ekranı birkaç saniye kapladığında. O program kapanınca ya da 10 dakika önde olmayınca kapanır.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Oyunlarda aç
+       *[other] Tam ekran oyunlarda aç
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Bir Steam oyunu veya Proton ile başlatılan başka bir oyun çalışırken ve sen tarayıcıda değilken. Oyun kapanınca ya da tarayıcıda 10 dakika geçince kapanır.
+       *[other] Başka bir program, oyunların yaptığı gibi, ekranı birkaç saniye kapladığında. O program kapanınca ya da 10 dakika önde olmayınca kapanır.
+    }
 settings-gaming-hint = Açıkken tarayıcı, aşağıdaki sınırlar içinde oyununa yer açar. Tarayıcıya geçtiğin anda hiçbir şey sınırlanmaz, yani her zamanki kadar hızlıdır.
 settings-gaming-windows-only = Oyun modu yalnızca Windows’ta çalışır.
 settings-gaming-none = Sınır yok
@@ -1025,11 +1037,19 @@ settings-gaming-processor = İşlemci ve bellek
 settings-gaming-yield-cpu-row =
     .data-keywords = oyun modu işlemci öncelik verimlilik modu gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Önceliği oyuna ver
-settings-gaming-yield-cpu-about = Tarayıcı daha düşük öncelikle, Windows’un verimlilik modunda çalışır
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] İkisi de işlemciyi istediğinde çoğu oyuna gider
+       *[other] Tarayıcı daha düşük öncelikle, Windows’un verimlilik modunda çalışır
+    }
 settings-gaming-efficiency-row =
     .data-keywords = oyun modu verimlilik modu görev yöneticisi öncelik tüm tarayıcı gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Verimlilik modu
-settings-gaming-efficiency-about = Tarayıcının ne kadarının en düşük öncelikle çalışacağı; Görev Yöneticisi bunu verimlilik modu olarak gösterir. Tarayıcının tamamı oyuna daha çok yer açar, ama içindeki ses ve indirmeler takılabilir.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Tarayıcının ne kadarının en düşük öncelikle çalışacağı. Tarayıcının tamamı oyuna daha çok yer açar, ama içindeki ses ve indirmeler takılabilir.
+       *[other] Tarayıcının ne kadarının en düşük öncelikle çalışacağı; Görev Yöneticisi bunu verimlilik modu olarak gösterir. Tarayıcının tamamı oyuna daha çok yer açar, ama içindeki ses ve indirmeler takılabilir.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Verimlilik modu
 settings-gaming-efficiency-pages = Yalnızca sayfalar
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = Tüm tarayıcı
 settings-gaming-cpu-limit-row =
     .data-keywords = oyun modu işlemci sınır yüzde gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = İşlemci sınırı
-settings-gaming-cpu-limit-about = Tarayıcının en fazla kullanabileceği işlemci payı, tüm çekirdekler birlikte. Windows onu bu sınırda tutar.
+settings-gaming-cpu-limit-about = Tarayıcının en fazla kullanabileceği işlemci payı, tüm çekirdekler birlikte. { -brand-system } onu bu sınırda tutar.
 settings-gaming-cpu-limit-choice =
     .aria-label = İşlemci sınırı
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = oyun modu bellek katı sınır disk gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Katı bellek sınırı
-settings-gaming-ram-hard-about = Windows, kalanını diske taşıyarak tarayıcıyı bellek sınırında tutar; kullanımdaki sekmeler için de. Oynarken tarayıcıdaki video ve ses takılabilir, tarayıcının geri gelmesi de bir an sürer.
+settings-gaming-ram-hard-about = { -brand-system }, kalanını diske taşıyarak tarayıcıyı bellek sınırında tutar; kullanımdaki sekmeler için de. Oynarken tarayıcıdaki video ve ses takılabilir, tarayıcının geri gelmesi de bir an sürer.
 settings-gaming-graphics = Grafik
 settings-gaming-yield-gpu-row =
     .data-keywords = oyun modu ekran kartı öncelik gaming gpu graphics card priority

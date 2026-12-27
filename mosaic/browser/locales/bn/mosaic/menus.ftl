@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } সব জায়গায় শ�
 menus-shortcut-taken-close-window = { $keys } সব জায়গায় উইন্ডো বন্ধ করতে ব্যবহৃত হয়। অন্য কী বেছে নিন।
 menus-shortcut-taken-switch-apps = { $keys } সব জায়গায় অ্যাপ বদলাতে ব্যবহৃত হয়। অন্য কী বেছে নিন।
 menus-shortcut-taken-window-menu = { $keys } সব জায়গায় উইন্ডোর মেনুর জন্য ব্যবহৃত হয়। অন্য কী বেছে নিন।
-menus-shortcut-taken-windows = { $keys } সব জায়গায় Windows নিজে ব্যবহার করে। অন্য কী বেছে নিন।
+menus-shortcut-taken-windows = { $keys } সব জায়গায় { -brand-system } নিজে ব্যবহার করে। অন্য কী বেছে নিন।
 menus-shortcut-taken-task-manager = { $keys } সব জায়গায় টাস্ক ম্যানেজারের জন্য ব্যবহৃত হয়। অন্য কী বেছে নিন।
 
 menus-edit-fill-code = টু-ফ্যাক্টর কোড পূরণ করুন

@@ -82,7 +82,11 @@ passwords-unreadable-about = The file they're kept in (passwords.vault, in your 
 ## The Passwords page: what was just done, under the search for a few
 ## seconds. $site: a site's name (its host).
 
-passwords-copied-password = Password copied. It comes off the clipboard in a minute, and stays out of Windows' clipboard history.
+passwords-copied-password =
+    { PLATFORM() ->
+        [linux] Password copied. It comes off the clipboard in a minute, and stays out of the clipboard's history.
+       *[other] Password copied. It comes off the clipboard in a minute, and stays out of Windows' clipboard history.
+    }
 passwords-copied-code = Two-factor code copied. It comes off the clipboard in a minute.
 passwords-copied-username = Username copied.
 passwords-copied-recovery = Recovery key copied. It comes off the clipboard in a minute.
@@ -227,7 +231,11 @@ passwords-settings-always-ask = Always ask for your primary password
 passwords-settings-always-ask-about = For every use: filling, saving, showing. What's needed is decrypted for that alone and locked away again at once; this page keeps them unlocked only while it's in front.
 # Followed by a choice of how long (passwords-lock-...).
 passwords-settings-idle-lock = Lock when the computer's idle for
-passwords-settings-idle-lock-about = Nothing typed or clicked anywhere on it. They also lock as Windows locks or sleeps, and as the browser closes.
+passwords-settings-idle-lock-about =
+    { PLATFORM() ->
+        [linux] Nothing typed or clicked anywhere on it. They also lock as the screen locks or the computer sleeps, and as the browser closes.
+       *[other] Nothing typed or clicked anywhere on it. They also lock as Windows locks or sleeps, and as the browser closes.
+    }
 passwords-settings-browser-lock = Lock when you haven't used the browser for
 passwords-settings-browser-lock-about = Nothing typed, clicked or scrolled in it, even while you're using other apps.
 # How long, in a list to choose from. $count: how many.

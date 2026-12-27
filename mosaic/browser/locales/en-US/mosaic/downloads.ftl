@@ -66,7 +66,11 @@ downloads-action-discard = Delete
 downloads-action-keep = Keep
 downloads-action-download-anyway = Download anyway
 downloads-action-copy-link = Copy link
-downloads-action-delete-file = Delete file (to the Recycle Bin)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] Delete file (to the Trash)
+       *[other] Delete file (to the Recycle Bin)
+    }
 downloads-insecure = Downloaded insecurely: it could have been changed
 downloads-harmful = This type of file can harm your computer
 # Where it came from is on Google Safe Browsing's lists (credited so, as Google asks).

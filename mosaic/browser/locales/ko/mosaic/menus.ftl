@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } 키는 어디서나 끝까지 선택
 menus-shortcut-taken-close-window = { $keys } 키는 어디서나 창 닫기에 사용됩니다. 다른 키를 선택하세요.
 menus-shortcut-taken-switch-apps = { $keys } 키는 어디서나 앱 전환에 사용됩니다. 다른 키를 선택하세요.
 menus-shortcut-taken-window-menu = { $keys } 키는 어디서나 창 메뉴에 사용됩니다. 다른 키를 선택하세요.
-menus-shortcut-taken-windows = { $keys } 키는 어디서나 Windows에서 사용합니다. 다른 키를 선택하세요.
+menus-shortcut-taken-windows = { $keys } 키는 어디서나 { -brand-system }에서 사용합니다. 다른 키를 선택하세요.
 menus-shortcut-taken-task-manager = { $keys } 키는 어디서나 작업 관리자에 사용됩니다. 다른 키를 선택하세요.
 
 menus-edit-fill-code = 2단계 인증 코드 채우기

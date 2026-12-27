@@ -96,7 +96,11 @@ shell-agents-settings = AI agent settings
 # panel in the sidebar and its section in Settings. $program: the game's
 # file's name (as game.exe).
 shell-gaming-off = Gaming mode is off
-shell-gaming-off-auto = It turns on by itself when a game fills the screen.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] It turns on by itself when a game starts.
+       *[other] It turns on by itself when a game fills the screen.
+    }
 shell-gaming-on-for = Gaming mode is on for { $program }
 shell-gaming-on-by-hand = Gaming mode is on
 shell-gaming-active = Making way for your game now
@@ -597,7 +601,11 @@ shell-menu-download-retry = Try again
 # A file that could harm the computer: deleted, or kept all the same.
 shell-menu-download-discard = Delete
 shell-menu-download-keep = Keep
-shell-menu-download-delete = Delete file (to the Recycle Bin)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] Delete file (to the Trash)
+       *[other] Delete file (to the Recycle Bin)
+    }
 shell-menu-download-anyway = Download anyway
 # Under a download's name.
 shell-menu-download-insecure = Downloaded insecurely: it could have been changed

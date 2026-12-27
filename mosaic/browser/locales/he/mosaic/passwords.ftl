@@ -54,7 +54,7 @@ passwords-welcome-create = יצירת ססמה ראשית
 passwords-unreadable-title = לא ניתן לקרוא את הססמאות שלך
 passwords-unreadable-about = הקובץ שבו הן שמורות (passwords.vault, בפרופיל שלך) אינו קובץ שדפדפן זה יכול לקרוא. הוא נשאר כפי שהוא.
 
-passwords-copied-password = הססמה הועתקה. היא תוסר מלוח הגזירים בעוד דקה, ולא תישמר בהיסטוריית לוח הגזירים של Windows.
+passwords-copied-password = הססמה הועתקה. היא תוסר מלוח הגזירים בעוד דקה, ולא תישמר בהיסטוריית לוח הגזירים של { -brand-system }.
 passwords-copied-code = קוד האימות הדו־שלבי הועתק. הוא יוסר מלוח הגזירים בעוד דקה.
 passwords-copied-username = שם המשתמש הועתק.
 passwords-copied-recovery = מפתח השחזור הועתק. הוא יוסר מלוח הגזירים בעוד דקה.
@@ -168,7 +168,7 @@ passwords-settings-locked-about = יש לשחרר את הנעילה כדי לש�
 passwords-settings-always-ask = לבקש תמיד את הססמה הראשית שלך
 passwords-settings-always-ask-about = בכל שימוש: מילוי, שמירה, הצגה. רק מה שנדרש מפוענח, לשם כך בלבד, וננעל מיד מחדש; דף זה משאיר אותן פתוחות רק כל עוד הוא בחזית.
 passwords-settings-idle-lock = נעילה כשהמחשב אינו פעיל במשך
-passwords-settings-idle-lock-about = שום הקלדה או לחיצה בשום מקום במחשב. הן גם ננעלות כש־Windows ננעל או עובר למצב שינה, וכשהדפדפן נסגר.
+passwords-settings-idle-lock-about = שום הקלדה או לחיצה בשום מקום במחשב. הן גם ננעלות כש־{ -brand-system } ננעל או עובר למצב שינה, וכשהדפדפן נסגר.
 passwords-settings-browser-lock = נעילה כשלא נעשה שימוש בדפדפן במשך
 passwords-settings-browser-lock-about = שום הקלדה, לחיצה או גלילה בו, גם בזמן שימוש ביישומים אחרים.
 passwords-lock-minutes =

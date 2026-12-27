@@ -68,7 +68,7 @@ settings-theme-dark = تیره
 settings-accent-row =
     .data-keywords = رنگ تأکیدی رنگ برجسته هایلایت آبی بنفش صورتی قرمز نارنجی سبز سبزآبی گرافیتی accent windows
 settings-accent-name = رنگ تأکیدی
-settings-accent-about = رنگ آنچه در سراسر مرورگر انتخاب‌شده، در کانون یا روشن است: یکی از این‌ها، رنگ تأکیدی خود Windows، یا رنگی که خودتان انتخاب می‌کنید
+settings-accent-about = رنگ آنچه در سراسر مرورگر انتخاب‌شده، در کانون یا روشن است: یکی از این‌ها، رنگ تأکیدی خود { -brand-system }، یا رنگی که خودتان انتخاب می‌کنید
 settings-accent-choice =
     .aria-label = رنگ تأکیدی
 settings-accent-blue = آبی
@@ -79,7 +79,7 @@ settings-accent-orange = نارنجی
 settings-accent-green = سبز
 settings-accent-teal = سبزآبی
 settings-accent-graphite = گرافیتی
-settings-accent-windows = رنگ تأکیدی Windows
+settings-accent-windows = رنگ تأکیدی { -brand-system }
 settings-accent-own = رنگی به انتخاب خودتان
 settings-accent-own-field = رنگ تأکیدی به انتخاب خودتان
 
@@ -100,9 +100,13 @@ settings-default-browser = مرورگر پیش‌فرض
 settings-default-browser-row =
     .data-keywords = مرورگر پیش‌فرض پیوندها لینک باز کردن default
 settings-default-browser-name = مرورگر پیش‌فرض
-settings-default-browser-unavailable = فقط مرورگر نصب‌شده می‌تواند مرورگر پیش‌فرض شما باشد (وقتی از کد منبع اجرا می‌شود، در Windows ثبت نشده است)
+settings-default-browser-unavailable = فقط مرورگر نصب‌شده می‌تواند مرورگر پیش‌فرض شما باشد (وقتی از کد منبع اجرا می‌شود، در { -brand-system } ثبت نشده است)
 settings-default-browser-yes = پیوندهای برنامه‌های دیگر در { -brand-name } باز می‌شوند
-settings-default-browser-no = پیوندهای برنامه‌های دیگر در مرورگر دیگری باز می‌شوند. Windows از شما می‌خواهد خودتان انتخاب کنید: «پیش‌فرض کردن» شما را به آنجا می‌برد.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] پیوندهای برنامه‌های دیگر در مرورگر دیگری باز می‌شوند.
+       *[other] پیوندهای برنامه‌های دیگر در مرورگر دیگری باز می‌شوند. Windows از شما می‌خواهد خودتان انتخاب کنید: «پیش‌فرض کردن» شما را به آنجا می‌برد.
+    }
 settings-make-default = پیش‌فرض کردن
 settings-external-links-row =
     .data-keywords = ایمیل گفتگو پیوند فیشینگ باز کردن سندباکس ناشناس برنامه‌ها
@@ -913,7 +917,7 @@ settings-display-language-name = زبان
 settings-display-language-about = زبانی که منوها، تنظیمات و پیام‌های { -brand-name } به آن نمایش داده می‌شوند. صفحه‌ها به زبان خودشان هستند.
 settings-display-language-choice =
     .aria-label = زبان نمایش
-settings-display-language-windows = مانند Windows ({ $language })
+settings-display-language-windows = مانند { -brand-system } ({ $language })
 settings-display-language-restart-note = برای دیدن آن در همه جا، { -brand-name } را مجدداً راه‌اندازی کنید.
 settings-display-language-restart = راه‌اندازی مجدد هم‌اکنون
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = حالت بازی بازی بازی‌ها تمام‌صفحه روشن خاموش gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = حالت بازی تمام‌صفحه خودکار تشخیص gaming game full screen automatic detect start
-settings-gaming-auto-name = روشن شدن برای بازی‌های تمام‌صفحه
-settings-gaming-auto-about = وقتی برنامهٔ دیگری چند ثانیه صفحه را پر کند، همان‌طور که بازی‌ها می‌کنند. وقتی آن برنامه بسته شود، یا پس از 10 دقیقه که جلوی صفحه نباشد، خاموش می‌شود.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] روشن شدن برای بازی‌ها
+       *[other] روشن شدن برای بازی‌های تمام‌صفحه
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] وقتی یک بازی Steam، یا بازی دیگری که با Proton اجرا شده، در حال اجراست و شما در مرورگر نیستید. با بسته شدن بازی، یا پس از ۱۰ دقیقه ماندن در مرورگر، خاموش می‌شود.
+       *[other] وقتی برنامهٔ دیگری چند ثانیه صفحه را پر کند، همان‌طور که بازی‌ها می‌کنند. وقتی آن برنامه بسته شود، یا پس از 10 دقیقه که جلوی صفحه نباشد، خاموش می‌شود.
+    }
 settings-gaming-hint = تا وقتی روشن است، مرورگر در محدوده‌های زیر برای بازی شما جا باز می‌کند. هر وقت به مرورگر برگردید، هیچ چیز محدود نیست، پس مثل همیشه سریع است.
 settings-gaming-windows-only = حالت بازی فقط در Windows کار می‌کند.
 settings-gaming-none = بدون محدودیت
@@ -989,11 +1001,19 @@ settings-gaming-processor = پردازنده و حافظه
 settings-gaming-yield-cpu-row =
     .data-keywords = حالت بازی پردازنده اولویت حالت بهره‌وری gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = اول بازی
-settings-gaming-yield-cpu-about = مرورگر با اولویت پایین‌تر، در حالت بهره‌وری Windows اجرا می‌شود
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] وقتی هر دو به پردازنده نیاز دارند، بیشترش به بازی می‌رسد
+       *[other] مرورگر با اولویت پایین‌تر، در حالت بهره‌وری Windows اجرا می‌شود
+    }
 settings-gaming-efficiency-row =
     .data-keywords = حالت بازی حالت بهره‌وری مدیر وظایف اولویت کل مرورگر gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = حالت بهره‌وری
-settings-gaming-efficiency-about = چه مقدار از مرورگر با پایین‌ترین اولویت اجرا می‌شود؛ همان که «مدیر وظایف» به‌صورت حالت بهره‌وری نشان می‌دهد. کل مرورگر جای بیشتری برای بازی باز می‌کند، اما صدا و بارگیری‌های آن ممکن است قطع‌ووصل شود.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] چه مقدار از مرورگر با پایین‌ترین اولویت اجرا می‌شود. کل مرورگر جای بیشتری برای بازی باز می‌کند، اما صدا و بارگیری‌های آن ممکن است قطع‌ووصل شود.
+       *[other] چه مقدار از مرورگر با پایین‌ترین اولویت اجرا می‌شود؛ همان که «مدیر وظایف» به‌صورت حالت بهره‌وری نشان می‌دهد. کل مرورگر جای بیشتری برای بازی باز می‌کند، اما صدا و بارگیری‌های آن ممکن است قطع‌ووصل شود.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = حالت بهره‌وری
 settings-gaming-efficiency-pages = فقط صفحه‌ها
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = کل مرورگر
 settings-gaming-cpu-limit-row =
     .data-keywords = حالت بازی پردازنده محدودیت درصد gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = محدودیت پردازنده
-settings-gaming-cpu-limit-about = بیشترین سهمی از پردازنده که مرورگر می‌تواند به کار ببرد، همهٔ هسته‌ها با هم. Windows آن را در این حد نگه می‌دارد.
+settings-gaming-cpu-limit-about = بیشترین سهمی از پردازنده که مرورگر می‌تواند به کار ببرد، همهٔ هسته‌ها با هم. { -brand-system } آن را در این حد نگه می‌دارد.
 settings-gaming-cpu-limit-choice =
     .aria-label = محدودیت پردازنده
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = حالت بازی حافظه محدودیت سخت دیسک gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = محدودیت سخت حافظه
-settings-gaming-ram-hard-about = Windows با انتقال بقیه به دیسک، مرورگر را در محدودیت حافظه نگه می‌دارد، حتی برای زبانه‌های در حال استفاده. هنگام بازی ممکن است ویدیو و صدای مرورگر قطع‌ووصل شود، و برگشتن مرورگر لحظه‌ای طول می‌کشد.
+settings-gaming-ram-hard-about = { -brand-system } با انتقال بقیه به دیسک، مرورگر را در محدودیت حافظه نگه می‌دارد، حتی برای زبانه‌های در حال استفاده. هنگام بازی ممکن است ویدیو و صدای مرورگر قطع‌ووصل شود، و برگشتن مرورگر لحظه‌ای طول می‌کشد.
 settings-gaming-graphics = گرافیک
 settings-gaming-yield-gpu-row =
     .data-keywords = حالت بازی کارت گرافیک اولویت gaming gpu graphics card priority

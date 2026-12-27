@@ -76,7 +76,7 @@ settings-theme-dark = Dunkel
 settings-accent-row =
     .data-keywords = akzentfarbe farbe hervorhebung blau lila violett rosa pink rot orange grün blaugrün türkis petrol graphit grafit grau windows accent color colour
 settings-accent-name = Akzentfarbe
-settings-accent-about = Für Ausgewähltes, Fokussiertes und Eingeschaltetes im ganzen Browser: eine dieser Farben, die von Windows oder eine selbst gewählte
+settings-accent-about = Für Ausgewähltes, Fokussiertes und Eingeschaltetes im ganzen Browser: eine dieser Farben, die von { -brand-system } oder eine selbst gewählte
 settings-accent-choice =
     .aria-label = Akzentfarbe
 settings-accent-blue = Blau
@@ -87,7 +87,7 @@ settings-accent-orange = Orange
 settings-accent-green = Grün
 settings-accent-teal = Blaugrün
 settings-accent-graphite = Graphit
-settings-accent-windows = Akzentfarbe von Windows
+settings-accent-windows = Akzentfarbe von { -brand-system }
 settings-accent-own = Eine selbst gewählte Farbe
 settings-accent-own-field = Selbst gewählte Akzentfarbe
 
@@ -108,9 +108,13 @@ settings-default-browser = Standardbrowser
 settings-default-browser-row =
     .data-keywords = standardbrowser standard browser links öffnen default
 settings-default-browser-name = Standardbrowser
-settings-default-browser-unavailable = Nur der installierte Browser kann Ihr Standardbrowser sein (aus dem Quellcode gestartet, ist er nicht bei Windows registriert)
+settings-default-browser-unavailable = Nur der installierte Browser kann Ihr Standardbrowser sein (aus dem Quellcode gestartet, ist er nicht bei { -brand-system } registriert)
 settings-default-browser-yes = { -brand-name } öffnet Links aus anderen Apps
-settings-default-browser-no = Links aus anderen Apps werden in einem anderen Browser geöffnet. Die Auswahl treffen Sie in Windows: „Als Standard festlegen“ bringt Sie dorthin.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Links aus anderen Apps werden in einem anderen Browser geöffnet.
+       *[other] Links aus anderen Apps werden in einem anderen Browser geöffnet. Die Auswahl treffen Sie in Windows: „Als Standard festlegen“ bringt Sie dorthin.
+    }
 settings-make-default = Als Standard festlegen
 settings-external-links-row =
     .data-keywords = E-Mail Chat Link Phishing öffnen Sandbox privat Apps extern
@@ -949,7 +953,7 @@ settings-display-language-name = Sprache
 settings-display-language-about = Die Sprache der Menüs, Einstellungen und Meldungen von { -brand-name }. Seiten erscheinen in ihrer eigenen.
 settings-display-language-choice =
     .aria-label = Anzeigesprache
-settings-display-language-windows = Wie Windows ({ $language })
+settings-display-language-windows = Wie { -brand-system } ({ $language })
 settings-display-language-restart-note = Starten Sie { -brand-name } neu, damit sie überall angezeigt wird.
 settings-display-language-restart = Jetzt neu starten
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = spielmodus spiel spiele spielen vollbild einschalten ausschalten gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = spielmodus spiel vollbild automatisch erkennen gaming game full screen automatic detect start
-settings-gaming-auto-name = Bei Spielen im Vollbild einschalten
-settings-gaming-auto-about = Wenn ein anderes Programm für ein paar Sekunden den Bildschirm füllt, wie Spiele es tun. Er schaltet sich aus, sobald das Programm beendet ist oder nach 10 Minuten, in denen es nicht im Vordergrund war.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Bei Spielen einschalten
+       *[other] Bei Spielen im Vollbild einschalten
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Wenn ein Steam-Spiel oder ein anderes über Proton gestartetes Spiel läuft und Sie nicht im Browser sind. Er schaltet sich aus, sobald das Spiel geschlossen wird oder nach 10 Minuten im Browser.
+       *[other] Wenn ein anderes Programm für ein paar Sekunden den Bildschirm füllt, wie Spiele es tun. Er schaltet sich aus, sobald das Programm beendet ist oder nach 10 Minuten, in denen es nicht im Vordergrund war.
+    }
 settings-gaming-hint = Solange er an ist, macht der Browser Ihrem Spiel Platz, innerhalb der Grenzen unten. Sobald Sie zum Browser wechseln, ist nichts begrenzt, er ist also so schnell wie immer.
 settings-gaming-windows-only = Der Spielmodus funktioniert nur unter Windows.
 settings-gaming-none = Unbegrenzt
@@ -1025,11 +1037,19 @@ settings-gaming-processor = Prozessor und Arbeitsspeicher
 settings-gaming-yield-cpu-row =
     .data-keywords = spielmodus prozessor priorität effizienzmodus gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Dem Spiel den Vortritt lassen
-settings-gaming-yield-cpu-about = Der Browser läuft mit niedrigerer Priorität, im Effizienzmodus von Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Wenn beide den Prozessor brauchen, bekommt das Spiel den größten Teil
+       *[other] Der Browser läuft mit niedrigerer Priorität, im Effizienzmodus von Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = spielmodus effizienzmodus task-manager priorität ganzer browser gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Effizienzmodus
-settings-gaming-efficiency-about = Wie viel vom Browser mit der niedrigsten Priorität läuft, was der Task-Manager als Effizienzmodus anzeigt. Der ganze Browser macht dem Spiel mehr Platz, aber Ton und Downloads darin können stocken.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Wie viel vom Browser mit der niedrigsten Priorität läuft. Der ganze Browser macht dem Spiel mehr Platz, aber Ton und Downloads darin können stocken.
+       *[other] Wie viel vom Browser mit der niedrigsten Priorität läuft, was der Task-Manager als Effizienzmodus anzeigt. Der ganze Browser macht dem Spiel mehr Platz, aber Ton und Downloads darin können stocken.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Effizienzmodus
 settings-gaming-efficiency-pages = Nur Seiten
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = Ganzer Browser
 settings-gaming-cpu-limit-row =
     .data-keywords = spielmodus prozessor grenze begrenzung prozent gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Prozessorgrenze
-settings-gaming-cpu-limit-about = Wie viel vom Prozessor der Browser höchstens nutzen darf, alle Kerne zusammen. Windows hält ihn daran.
+settings-gaming-cpu-limit-about = Wie viel vom Prozessor der Browser höchstens nutzen darf, alle Kerne zusammen. { -brand-system } hält ihn daran.
 settings-gaming-cpu-limit-choice =
     .aria-label = Prozessorgrenze
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = spielmodus speicher feste grenze hart datenträger auslagern gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Feste Speichergrenze
-settings-gaming-ram-hard-about = Windows hält den Browser an der Speichergrenze, indem es den Rest auf den Datenträger auslagert, auch bei Tabs in Benutzung. Video und Ton im Browser können beim Spielen stocken, und der Browser braucht einen Moment, bis er wieder da ist.
+settings-gaming-ram-hard-about = { -brand-system } hält den Browser an der Speichergrenze, indem es den Rest auf den Datenträger auslagert, auch bei Tabs in Benutzung. Video und Ton im Browser können beim Spielen stocken, und der Browser braucht einen Moment, bis er wieder da ist.
 settings-gaming-graphics = Grafik
 settings-gaming-yield-gpu-row =
     .data-keywords = spielmodus grafikkarte priorität gaming gpu graphics card priority

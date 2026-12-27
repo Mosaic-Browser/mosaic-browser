@@ -89,7 +89,7 @@ welcome-sites-nothing = あなたの情報は Mozilla に一切送信されま�
 welcome-passwords-title = パスワードは厳重に保管
 welcome-passwords-lead = 保存したパスワード、住所、カードは専用の保管庫に入り、あなただけが知るプライマリーパスワードで暗号化されます。それがなければ、このコンピューター上でも読み取れません。
 welcome-passwords-fill = ログイン情報は自動では入力されず、選んだときにだけ入力されます
-welcome-passwords-lock = 席を離れたときや Windows がロックされたときに、自動的にロックされます
+welcome-passwords-lock = 席を離れたときや { -brand-system } がロックされたときに、自動的にロックされます
 welcome-passwords-card = カードは、プライマリーパスワードを再入力したときにだけ入力されます
 welcome-passwords-codes = 2 段階認証コードは保管庫で生成され、サイトのコード入力欄で候補として表示されます
 welcome-passwords-checkup = パスワードの診断で、弱いパスワードや使い回しのパスワードを見つけられます
@@ -141,7 +141,7 @@ welcome-yours-lead = 新しいタブページはあなた専用です。ショ�
 welcome-yours-shortcuts = ショートカットを追加し、ドラッグして好きな順に並べ替え
 welcome-yours-splits = 分割ビューを保存して、一度に開き直す: タブバーで右クリック
 welcome-yours-customize = カスタマイズ: 好きな背景画像を、すりガラスのパネルの下に
-welcome-yours-accent = アクセントカラー: 用意された色、Windows の色、または好きな色
+welcome-yours-accent = アクセントカラー: 用意された色、{ -brand-system } の色、または好きな色
 welcome-yours-language = あなたの言語で: 「設定 › 言語」で 26 の言語から選べます
 
 welcome-done-title = 準備が整いました

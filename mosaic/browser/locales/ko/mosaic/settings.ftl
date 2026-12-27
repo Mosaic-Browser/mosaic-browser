@@ -68,7 +68,7 @@ settings-theme-dark = 어둡게
 settings-accent-row =
     .data-keywords = 강조 색 강조색 색 색상 하이라이트 파란색 보라색 분홍색 빨간색 주황색 녹색 청록색 그래파이트 회색 윈도우 accent colour color highlight blue purple pink red orange green teal graphite windows
 settings-accent-name = 강조 색
-settings-accent-about = 브라우저 전체에서 선택되거나 포커스가 있거나 켜진 항목의 색입니다. 이 중 하나, Windows 강조 색 또는 직접 고른 색을 사용할 수 있습니다
+settings-accent-about = 브라우저 전체에서 선택되거나 포커스가 있거나 켜진 항목의 색입니다. 이 중 하나, { -brand-system } 강조 색 또는 직접 고른 색을 사용할 수 있습니다
 settings-accent-choice =
     .aria-label = 강조 색
 settings-accent-blue = 파란색
@@ -79,7 +79,7 @@ settings-accent-orange = 주황색
 settings-accent-green = 녹색
 settings-accent-teal = 청록색
 settings-accent-graphite = 그래파이트
-settings-accent-windows = Windows 강조 색
+settings-accent-windows = { -brand-system } 강조 색
 settings-accent-own = 직접 고른 색
 settings-accent-own-field = 직접 고른 강조 색
 
@@ -100,9 +100,13 @@ settings-default-browser = 기본 브라우저
 settings-default-browser-row =
     .data-keywords = 기본 브라우저 링크 열기 default browser links open
 settings-default-browser-name = 기본 브라우저
-settings-default-browser-unavailable = 설치된 브라우저만 기본 브라우저로 설정할 수 있습니다(소스에서 실행하면 Windows에 등록되지 않습니다)
+settings-default-browser-unavailable = 설치된 브라우저만 기본 브라우저로 설정할 수 있습니다(소스에서 실행하면 { -brand-system }에 등록되지 않습니다)
 settings-default-browser-yes = 다른 앱의 링크가 { -brand-name }에서 열립니다
-settings-default-browser-no = 다른 앱의 링크가 다른 브라우저에서 열립니다. Windows에서 직접 선택해야 하며, “기본으로 설정”을 누르면 해당 화면으로 이동합니다.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] 다른 앱의 링크가 다른 브라우저에서 열립니다.
+       *[other] 다른 앱의 링크가 다른 브라우저에서 열립니다. Windows에서 직접 선택해야 하며, “기본으로 설정”을 누르면 해당 화면으로 이동합니다.
+    }
 settings-make-default = 기본으로 설정
 settings-external-links-row =
     .data-keywords = 이메일 채팅 링크 피싱 열기 샌드박스 사생활 앱
@@ -913,7 +917,7 @@ settings-display-language-name = 언어
 settings-display-language-about = { -brand-name }의 메뉴, 설정, 메시지에 사용되는 언어입니다. 페이지는 각 페이지의 언어로 표시됩니다.
 settings-display-language-choice =
     .aria-label = 표시 언어
-settings-display-language-windows = Windows와 같음 ({ $language })
+settings-display-language-windows = { -brand-system }와 같음 ({ $language })
 settings-display-language-restart-note = 모든 곳에 적용하려면 { -brand-name }를 다시 시작하세요.
 settings-display-language-restart = 지금 다시 시작
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = 게임 모드 게임 플레이 전체 화면 켜기 끄기 gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = 게임 모드 전체 화면 자동 감지 gaming game full screen automatic detect start
-settings-gaming-auto-name = 전체 화면 게임에서 켜기
-settings-gaming-auto-about = 게임처럼 다른 프로그램이 몇 초 동안 화면을 채울 때. 그 프로그램이 닫히거나 10분 동안 앞에 있지 않으면 꺼집니다.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] 게임에서 켜기
+       *[other] 전체 화면 게임에서 켜기
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Steam 게임이나 Proton으로 실행한 다른 게임이 실행 중이고 브라우저를 사용하고 있지 않을 때 켜집니다. 게임을 닫거나 브라우저를 10분 동안 사용하면 꺼집니다.
+       *[other] 게임처럼 다른 프로그램이 몇 초 동안 화면을 채울 때. 그 프로그램이 닫히거나 10분 동안 앞에 있지 않으면 꺼집니다.
+    }
 settings-gaming-hint = 켜져 있는 동안 브라우저는 아래 제한 안에서 게임에 자리를 내줍니다. 브라우저로 전환하면 아무것도 제한되지 않으므로 언제나처럼 빠릅니다.
 settings-gaming-windows-only = 게임 모드는 Windows에서만 작동합니다.
 settings-gaming-none = 제한 없음
@@ -989,11 +1001,19 @@ settings-gaming-processor = 프로세서 및 메모리
 settings-gaming-yield-cpu-row =
     .data-keywords = 게임 모드 프로세서 우선순위 효율성 모드 gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = 게임 먼저
-settings-gaming-yield-cpu-about = 브라우저가 Windows 효율성 모드에서 더 낮은 우선순위로 실행됩니다
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] 둘 다 프로세서가 필요할 때 대부분을 게임에 줍니다
+       *[other] 브라우저가 Windows 효율성 모드에서 더 낮은 우선순위로 실행됩니다
+    }
 settings-gaming-efficiency-row =
     .data-keywords = 게임 모드 효율성 모드 작업 관리자 우선순위 브라우저 전체 gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = 효율성 모드
-settings-gaming-efficiency-about = 브라우저의 어느 부분까지 가장 낮은 우선순위로 실행할지 정합니다. 작업 관리자에는 효율성 모드로 표시됩니다. 브라우저 전체로 하면 게임에 더 많이 양보하지만, 브라우저의 소리와 다운로드가 끊길 수 있습니다.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] 브라우저의 어느 부분까지 가장 낮은 우선순위로 실행할지 정합니다. 브라우저 전체로 하면 게임에 더 많이 양보하지만, 브라우저의 소리와 다운로드가 끊길 수 있습니다.
+       *[other] 브라우저의 어느 부분까지 가장 낮은 우선순위로 실행할지 정합니다. 작업 관리자에는 효율성 모드로 표시됩니다. 브라우저 전체로 하면 게임에 더 많이 양보하지만, 브라우저의 소리와 다운로드가 끊길 수 있습니다.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = 효율성 모드
 settings-gaming-efficiency-pages = 페이지만
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = 브라우저 전체
 settings-gaming-cpu-limit-row =
     .data-keywords = 게임 모드 프로세서 제한 퍼센트 gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = 프로세서 제한
-settings-gaming-cpu-limit-about = 브라우저가 쓸 수 있는 프로세서의 최대치이며, 모든 코어를 합친 값입니다. Windows가 이 한도를 지킵니다.
+settings-gaming-cpu-limit-about = 브라우저가 쓸 수 있는 프로세서의 최대치이며, 모든 코어를 합친 값입니다. { -brand-system }가 이 한도를 지킵니다.
 settings-gaming-cpu-limit-choice =
     .aria-label = 프로세서 제한
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = 게임 모드 메모리 엄격한 제한 디스크 gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = 엄격한 메모리 제한
-settings-gaming-ram-hard-about = Windows가 나머지를 디스크로 옮겨, 사용 중인 탭까지 포함해 브라우저를 메모리 제한 안에 붙잡아 둡니다. 게임 중에는 브라우저의 동영상과 소리가 끊길 수 있고, 브라우저로 돌아올 때 잠시 시간이 걸립니다.
+settings-gaming-ram-hard-about = { -brand-system }가 나머지를 디스크로 옮겨, 사용 중인 탭까지 포함해 브라우저를 메모리 제한 안에 붙잡아 둡니다. 게임 중에는 브라우저의 동영상과 소리가 끊길 수 있고, 브라우저로 돌아올 때 잠시 시간이 걸립니다.
 settings-gaming-graphics = 그래픽
 settings-gaming-yield-gpu-row =
     .data-keywords = 게임 모드 그래픽 카드 우선순위 gaming gpu graphics card priority

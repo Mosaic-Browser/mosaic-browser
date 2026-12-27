@@ -52,7 +52,7 @@ passwords-welcome-create = 기본 비밀번호 만들기
 passwords-unreadable-title = 비밀번호를 읽을 수 없습니다
 passwords-unreadable-about = 비밀번호가 보관된 파일(프로필의 passwords.vault)을 이 브라우저에서 읽을 수 없습니다. 파일은 그대로 둡니다.
 
-passwords-copied-password = 비밀번호를 복사했습니다. 1분 후 클립보드에서 지워지며, Windows 클립보드 기록에는 남지 않습니다.
+passwords-copied-password = 비밀번호를 복사했습니다. 1분 후 클립보드에서 지워지며, { -brand-system } 클립보드 기록에는 남지 않습니다.
 passwords-copied-code = 2단계 인증 코드를 복사했습니다. 1분 후 클립보드에서 지워집니다.
 passwords-copied-username = 사용자 이름을 복사했습니다.
 passwords-copied-recovery = 복구 키를 복사했습니다. 1분 후 클립보드에서 지워집니다.
@@ -156,7 +156,7 @@ passwords-settings-locked-about = 보관 방식을 변경하려면 잠금을 해
 passwords-settings-always-ask = 항상 기본 비밀번호 묻기
 passwords-settings-always-ask-about = 채우기, 저장, 표시 등 사용할 때마다 묻습니다. 필요한 정보만 그때 복호화하고 즉시 다시 잠급니다. 이 페이지는 화면 맨 앞에 있는 동안에만 잠금 해제 상태를 유지합니다.
 passwords-settings-idle-lock = 다음 시간 동안 컴퓨터를 사용하지 않으면 잠그기
-passwords-settings-idle-lock-about = 컴퓨터에서 아무것도 입력하거나 클릭하지 않은 경우입니다. Windows가 잠기거나 절전 모드로 전환될 때, 그리고 브라우저를 닫을 때도 잠깁니다.
+passwords-settings-idle-lock-about = 컴퓨터에서 아무것도 입력하거나 클릭하지 않은 경우입니다. { -brand-system }가 잠기거나 절전 모드로 전환될 때, 그리고 브라우저를 닫을 때도 잠깁니다.
 passwords-settings-browser-lock = 다음 시간 동안 브라우저를 사용하지 않으면 잠그기
 passwords-settings-browser-lock-about = 다른 앱을 사용하는 중이라도, 브라우저에서 아무것도 입력, 클릭, 스크롤하지 않은 경우입니다.
 passwords-lock-minutes = { $count }분

@@ -68,7 +68,7 @@ settings-theme-dark = Tối
 settings-accent-row =
     .data-keywords = màu nhấn màu điểm nhấn tô sáng xanh dương tím hồng đỏ cam xanh lá xanh mòng két than chì windows accent
 settings-accent-name = Màu nhấn
-settings-accent-about = Màu của những gì đang được chọn, có tiêu điểm hoặc đang bật, trên khắp trình duyệt: một trong các màu này, màu của Windows, hoặc màu bạn tự chọn
+settings-accent-about = Màu của những gì đang được chọn, có tiêu điểm hoặc đang bật, trên khắp trình duyệt: một trong các màu này, màu của { -brand-system }, hoặc màu bạn tự chọn
 settings-accent-choice =
     .aria-label = Màu nhấn
 settings-accent-blue = Xanh dương
@@ -79,7 +79,7 @@ settings-accent-orange = Cam
 settings-accent-green = Xanh lá
 settings-accent-teal = Xanh mòng két
 settings-accent-graphite = Than chì
-settings-accent-windows = Màu nhấn của Windows
+settings-accent-windows = Màu nhấn của { -brand-system }
 settings-accent-own = Màu bạn tự chọn
 settings-accent-own-field = Màu nhấn bạn tự chọn
 
@@ -100,9 +100,13 @@ settings-default-browser = Trình duyệt mặc định
 settings-default-browser-row =
     .data-keywords = trình duyệt mặc định liên kết mở default browser links
 settings-default-browser-name = Trình duyệt mặc định
-settings-default-browser-unavailable = Chỉ bản đã cài đặt mới có thể làm trình duyệt mặc định (khi chạy từ mã nguồn, trình duyệt không được đăng ký với Windows)
+settings-default-browser-unavailable = Chỉ bản đã cài đặt mới có thể làm trình duyệt mặc định (khi chạy từ mã nguồn, trình duyệt không được đăng ký với { -brand-system })
 settings-default-browser-yes = { -brand-name } mở các liên kết từ ứng dụng khác
-settings-default-browser-no = Liên kết từ ứng dụng khác đang mở trong một trình duyệt khác. Windows sẽ yêu cầu bạn chọn: “Đặt làm mặc định” sẽ đưa bạn đến đó.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Liên kết từ ứng dụng khác đang mở trong một trình duyệt khác.
+       *[other] Liên kết từ ứng dụng khác đang mở trong một trình duyệt khác. Windows sẽ yêu cầu bạn chọn: “Đặt làm mặc định” sẽ đưa bạn đến đó.
+    }
 settings-make-default = Đặt làm mặc định
 settings-external-links-row =
     .data-keywords = email trò chuyện liên kết lừa đảo mở hộp cát riêng tư ứng dụng
@@ -910,7 +914,7 @@ settings-display-language-name = Ngôn ngữ
 settings-display-language-about = Ngôn ngữ của menu, cài đặt và thông báo của { -brand-name }. Các trang web hiển thị bằng ngôn ngữ riêng của chúng.
 settings-display-language-choice =
     .aria-label = Ngôn ngữ hiển thị
-settings-display-language-windows = Giống Windows ({ $language })
+settings-display-language-windows = Giống { -brand-system } ({ $language })
 settings-display-language-restart-note = Khởi động lại { -brand-name } để áp dụng ở mọi nơi.
 settings-display-language-restart = Khởi động lại ngay
 
@@ -977,8 +981,16 @@ settings-gaming-now-row =
     .data-keywords = chế độ chơi game trò chơi chơi toàn màn hình bật tắt gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = chế độ chơi game toàn màn hình tự động phát hiện gaming game full screen automatic detect start
-settings-gaming-auto-name = Bật cho trò chơi toàn màn hình
-settings-gaming-auto-about = Khi một chương trình khác lấp đầy màn hình trong vài giây, như trò chơi vẫn làm. Tự tắt khi chương trình đó đóng, hoặc sau 10 phút không ở phía trước.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Bật cho trò chơi
+       *[other] Bật cho trò chơi toàn màn hình
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Khi một trò chơi trên Steam, hoặc trò chơi khác chạy bằng Proton, đang chạy và bạn không ở trong trình duyệt. Tự tắt khi trò chơi đóng, hoặc sau 10 phút ở trong trình duyệt.
+       *[other] Khi một chương trình khác lấp đầy màn hình trong vài giây, như trò chơi vẫn làm. Tự tắt khi chương trình đó đóng, hoặc sau 10 phút không ở phía trước.
+    }
 settings-gaming-hint = Khi đang bật, trình duyệt nhường chỗ cho trò chơi của bạn, trong các giới hạn dưới đây. Mỗi khi bạn chuyển sang trình duyệt, không có gì bị giới hạn, nên nó vẫn nhanh như thường.
 settings-gaming-windows-only = Chế độ chơi game chỉ hoạt động trên Windows.
 settings-gaming-none = Không giới hạn
@@ -986,11 +998,19 @@ settings-gaming-processor = Bộ xử lý và bộ nhớ
 settings-gaming-yield-cpu-row =
     .data-keywords = chế độ chơi game bộ xử lý ưu tiên chế độ hiệu quả gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Ưu tiên trò chơi
-settings-gaming-yield-cpu-about = Trình duyệt chạy với mức ưu tiên thấp hơn, trong chế độ hiệu quả của Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Khi cả hai cần bộ xử lý, phần lớn dành cho trò chơi
+       *[other] Trình duyệt chạy với mức ưu tiên thấp hơn, trong chế độ hiệu quả của Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = chế độ chơi game chế độ hiệu quả trình quản lý tác vụ mức ưu tiên toàn bộ trình duyệt gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Chế độ hiệu quả
-settings-gaming-efficiency-about = Bao nhiêu phần của trình duyệt chạy ở mức ưu tiên thấp nhất, điều mà Trình quản lý tác vụ hiển thị là chế độ hiệu quả. Toàn bộ trình duyệt nhường chỗ cho trò chơi nhiều hơn, nhưng âm thanh và các tệp tải xuống trong đó có thể bị giật.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Bao nhiêu phần của trình duyệt chạy ở mức ưu tiên thấp nhất. Toàn bộ trình duyệt nhường chỗ cho trò chơi nhiều hơn, nhưng âm thanh và các tệp tải xuống trong đó có thể bị giật.
+       *[other] Bao nhiêu phần của trình duyệt chạy ở mức ưu tiên thấp nhất, điều mà Trình quản lý tác vụ hiển thị là chế độ hiệu quả. Toàn bộ trình duyệt nhường chỗ cho trò chơi nhiều hơn, nhưng âm thanh và các tệp tải xuống trong đó có thể bị giật.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Chế độ hiệu quả
 settings-gaming-efficiency-pages = Chỉ các trang
@@ -999,7 +1019,7 @@ settings-gaming-efficiency-all = Toàn bộ trình duyệt
 settings-gaming-cpu-limit-row =
     .data-keywords = chế độ chơi game bộ xử lý giới hạn phần trăm gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Giới hạn bộ xử lý
-settings-gaming-cpu-limit-about = Phần bộ xử lý tối đa trình duyệt được dùng, tất cả các nhân cộng lại. Windows giữ nó trong giới hạn này.
+settings-gaming-cpu-limit-about = Phần bộ xử lý tối đa trình duyệt được dùng, tất cả các nhân cộng lại. { -brand-system } giữ nó trong giới hạn này.
 settings-gaming-cpu-limit-choice =
     .aria-label = Giới hạn bộ xử lý
 settings-gaming-ram-limit-row =
@@ -1011,7 +1031,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = chế độ chơi game bộ nhớ giới hạn cứng đĩa gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Giới hạn bộ nhớ cứng
-settings-gaming-ram-hard-about = Windows giữ trình duyệt trong giới hạn bộ nhớ bằng cách chuyển phần còn lại sang đĩa, kể cả với các thẻ đang dùng. Video và âm thanh trong trình duyệt có thể bị giật khi bạn chơi, và trình duyệt cần một lúc để trở lại.
+settings-gaming-ram-hard-about = { -brand-system } giữ trình duyệt trong giới hạn bộ nhớ bằng cách chuyển phần còn lại sang đĩa, kể cả với các thẻ đang dùng. Video và âm thanh trong trình duyệt có thể bị giật khi bạn chơi, và trình duyệt cần một lúc để trở lại.
 settings-gaming-graphics = Đồ họa
 settings-gaming-yield-gpu-row =
     .data-keywords = chế độ chơi game card đồ họa ưu tiên gaming gpu graphics card priority

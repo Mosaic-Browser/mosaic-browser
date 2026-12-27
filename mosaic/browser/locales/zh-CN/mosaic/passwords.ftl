@@ -52,7 +52,7 @@ passwords-welcome-create = 创建主密码
 passwords-unreadable-title = 无法读取您的密码
 passwords-unreadable-about = 存放密码的文件（位于您配置文件中的 passwords.vault）不是此浏览器能读取的格式。它会保持原样。
 
-passwords-copied-password = 密码已复制。它会在一分钟后从剪贴板中清除，并且不会进入 Windows 剪贴板历史记录。
+passwords-copied-password = 密码已复制。它会在一分钟后从剪贴板中清除，并且不会进入 { -brand-system } 剪贴板历史记录。
 passwords-copied-code = 两步验证码已复制。它会在一分钟后从剪贴板中清除。
 passwords-copied-username = 用户名已复制。
 passwords-copied-recovery = 恢复密钥已复制。它会在一分钟后从剪贴板中清除。
@@ -156,7 +156,7 @@ passwords-settings-locked-about = 解锁后即可更改它们的保存方式。
 passwords-settings-always-ask = 始终询问主密码
 passwords-settings-always-ask-about = 每次使用都会询问：填写、保存、显示。只解密那一次所需的内容，用完立即重新锁定；此页面仅在位于前台时保持解锁。
 passwords-settings-idle-lock = 计算机闲置多久后锁定
-passwords-settings-idle-lock-about = 指在计算机上的任何地方都没有输入或点击。Windows 锁定或睡眠时，以及浏览器关闭时，它们也会锁定。
+passwords-settings-idle-lock-about = 指在计算机上的任何地方都没有输入或点击。{ -brand-system } 锁定或睡眠时，以及浏览器关闭时，它们也会锁定。
 passwords-settings-browser-lock = 多久未使用浏览器后锁定
 passwords-settings-browser-lock-about = 指在浏览器中没有输入、点击或滚动，即使您正在使用其他应用。
 passwords-lock-minutes = { $count } 分钟

@@ -49,7 +49,11 @@ shell-media-elsewhere = בחלון אחר
 shell-media-to-sidebar = העברה לסרגל הצד
 shell-media-remove = הסרה מסרגל הכלים
 shell-gaming-off = מצב משחק כבוי
-shell-gaming-off-auto = הוא נדלק מעצמו כשמשחק ממלא את המסך.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] הוא נדלק מעצמו כשמשחק מתחיל.
+       *[other] הוא נדלק מעצמו כשמשחק ממלא את המסך.
+    }
 shell-gaming-on-for = מצב משחק פועל עבור { $program }
 shell-gaming-on-by-hand = מצב משחק פועל
 shell-gaming-active = מפנה עכשיו מקום למשחק

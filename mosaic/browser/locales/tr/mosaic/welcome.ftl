@@ -89,7 +89,7 @@ welcome-sites-nothing = Hakkında Mozilla’ya hiçbir şey gönderilmez: teleme
 welcome-passwords-title = Parolalar, kilit altında
 welcome-passwords-lead = Kaydettiğin parolalar, adresler ve kartlar, yalnızca senin bildiğin bir ana parolayla şifrelenen ayrı bir kasada tutulur: o olmadan, bu bilgisayarda bile okunamaz.
 welcome-passwords-fill = Giriş bilgileri sen seçince doldurulur, asla kendiliğinden değil
-welcome-passwords-lock = Bilgisayardan uzaklaştığında ve Windows kilitlendiğinde kendini kilitler
+welcome-passwords-lock = Bilgisayardan uzaklaştığında ve { -brand-system } kilitlendiğinde kendini kilitler
 welcome-passwords-card = Kartlar ancak ana parolanı yeniden girdikten sonra doldurulur
 welcome-passwords-codes = Kasada üretilen ve sitenin kod alanında önerilen iki aşamalı doğrulama kodları
 welcome-passwords-checkup = Bir denetim zayıf ve yeniden kullanılmış parolaları bulur
@@ -141,7 +141,7 @@ welcome-yours-lead = Yeni sekme sayfası senin: kısayolların, bölünmüş gö
 welcome-yours-shortcuts = Kısayollar ekle ve istediğin sıraya sürükle
 welcome-yours-splits = Bir bölünmüş görünümü tek seferde yeniden açmak için kaydet: şeritte ona sağ tıkla
 welcome-yours-customize = Özelleştir: buzlu panellerin altında kendi arka plan resmin
-welcome-yours-accent = Vurgu rengi: bizim renklerimizden biri, Windows’unki veya istediğin herhangi bir renk
+welcome-yours-accent = Vurgu rengi: bizim renklerimizden biri, { -brand-system }’unki veya istediğin herhangi bir renk
 welcome-yours-language = Kendi dilinde: Ayarlar › Diller bölümünde 26 dil arasından seç
 
 welcome-done-title = Her şey hazır

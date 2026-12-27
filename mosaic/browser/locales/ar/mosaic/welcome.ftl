@@ -89,7 +89,7 @@ welcome-sites-nothing = لا يُرسَل شيء عنك إلى Mozilla: لا ق�
 welcome-passwords-title = كلمات السر، في مأمن
 welcome-passwords-lead = تُحفظ كلمات السر والعناوين والبطاقات التي تحفظها في خزنة خاصة بها، مشفّرة بكلمة سر رئيسية لا يعرفها غيرك: لا يمكن قراءتها بدونها، حتى على هذا الحاسوب.
 welcome-passwords-fill = تُملأ بيانات الولوج حين تختارها، لا من تلقاء نفسها أبدًا
-welcome-passwords-lock = تُقفل نفسها حين تبتعد، وحين يُقفَل Windows
+welcome-passwords-lock = تُقفل نفسها حين تبتعد، وحين يُقفَل { -brand-system }
 welcome-passwords-card = لا تُملأ البطاقة إلا بعد أن تُدخل كلمة السر الرئيسية مجددًا
 welcome-passwords-codes = رموز المصادقة الثنائية، تُولَّد في الخزنة وتُقترح في حقل الرمز على الموقع
 welcome-passwords-checkup = يكشف الفحص كلمات السر الضعيفة والمكرّرة
@@ -141,7 +141,7 @@ welcome-yours-lead = صفحة اللسان الجديد لك وحدك: اختص�
 welcome-yours-shortcuts = أضِف اختصارات، واسحبها لترتّبها كما تحب
 welcome-yours-splits = احفظ عرضًا مقسّمًا لتفتحه مجددًا دفعة واحدة: انقر عليه بالزر الأيمن في شريط الألسنة
 welcome-yours-customize = خصّص: صورة خلفية من اختيارك، تحت لوحات زجاجية ضبابية
-welcome-yours-accent = لون تمييز: أحد ألواننا، أو لون Windows نفسه، أو أي لون تختاره
+welcome-yours-accent = لون تمييز: أحد ألواننا، أو لون { -brand-system } نفسه، أو أي لون تختاره
 welcome-yours-language = بلغتك: 26 لغة للاختيار من بينها، في الإعدادات › اللغات
 
 welcome-done-title = كل شيء جاهز

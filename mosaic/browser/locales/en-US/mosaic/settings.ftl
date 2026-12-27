@@ -95,7 +95,11 @@ settings-theme-dark = Dark
 settings-accent-row =
     .data-keywords = accent colour color highlight blue purple pink red orange green teal graphite windows
 settings-accent-name = Accent colour
-settings-accent-about = What’s selected, focused or on, all through the browser: one of these, Windows’ own, or one you pick
+settings-accent-about =
+    { PLATFORM() ->
+        [linux] What’s selected, focused or on, all through the browser: one of these, your desktop’s own, or one you pick
+       *[other] What’s selected, focused or on, all through the browser: one of these, Windows’ own, or one you pick
+    }
 settings-accent-choice =
     .aria-label = Accent colour
 # The accent colours, each a swatch (its name as its tooltip).
@@ -107,7 +111,11 @@ settings-accent-orange = Orange
 settings-accent-green = Green
 settings-accent-teal = Teal
 settings-accent-graphite = Graphite
-settings-accent-windows = Windows’ accent colour
+settings-accent-windows =
+    { PLATFORM() ->
+        [linux] Your desktop’s accent colour
+       *[other] Windows’ accent colour
+    }
 # The swatch that opens a colour picker.
 settings-accent-own = A colour you pick
 settings-accent-own-field = Accent colour you pick
@@ -131,10 +139,18 @@ settings-default-browser = Default browser
 settings-default-browser-row =
     .data-keywords = default browser links open
 settings-default-browser-name = Default browser
-settings-default-browser-unavailable = Only the installed browser can be your default (run from source, it isn’t registered with Windows)
+settings-default-browser-unavailable =
+    { PLATFORM() ->
+        [linux] Only the installed browser can be your default (run from source, the desktop doesn’t know it)
+       *[other] Only the installed browser can be your default (run from source, it isn’t registered with Windows)
+    }
 settings-default-browser-yes = { -brand-name } opens links from other apps
 # “Make default”: the button beside it (settings-make-default).
-settings-default-browser-no = Links from other apps open in another browser. Windows asks you to choose: “Make default” takes you there.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Links from other apps open in another browser.
+       *[other] Links from other apps open in another browser. Windows asks you to choose: “Make default” takes you there.
+    }
 settings-make-default = Make default
 # Where a link from another app (an email’s, a chat’s) opens: signed out
 # (a sandbox or a private tab), a link that’s a trap can’t use the user’s
@@ -1133,7 +1149,11 @@ settings-display-language-name = Language
 settings-display-language-about = What { -brand-name }’s menus, settings and messages are in. Pages are in their own.
 settings-display-language-choice =
     .aria-label = Display language
-settings-display-language-windows = Same as Windows ({ $language })
+settings-display-language-windows =
+    { PLATFORM() ->
+        [linux] Same as the system ({ $language })
+       *[other] Same as Windows ({ $language })
+    }
 settings-display-language-restart-note = Restart { -brand-name } to see it everywhere.
 settings-display-language-restart = Restart now
 
@@ -1214,8 +1234,16 @@ settings-gaming-now-row =
     .data-keywords = gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = gaming game full screen automatic detect start
-settings-gaming-auto-name = Turn on for full-screen games
-settings-gaming-auto-about = When another program fills the screen for a few seconds, as games do. It turns off once that program closes, or after 10 minutes away from it.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Turn on for games
+       *[other] Turn on for full-screen games
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] While a Steam game, or another one run with Proton, is running and you’re not in the browser. It turns off once the game closes, or after 10 minutes in the browser.
+       *[other] When another program fills the screen for a few seconds, as games do. It turns off once that program closes, or after 10 minutes away from it.
+    }
 settings-gaming-hint = While it’s on, the browser makes way for your game, within the limits below. Whenever you switch to the browser, nothing is limited, so it’s as quick as ever.
 settings-gaming-windows-only = Gaming mode works on Windows only.
 # A limit's choice for none (the processor's, memory's, the graphics card's).
@@ -1224,11 +1252,19 @@ settings-gaming-processor = Processor and memory
 settings-gaming-yield-cpu-row =
     .data-keywords = gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Let the game go first
-settings-gaming-yield-cpu-about = The browser runs at a lower priority, in Windows’ efficiency mode
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] While both want the processor, most of it goes to the game
+       *[other] The browser runs at a lower priority, in Windows’ efficiency mode
+    }
 settings-gaming-efficiency-row =
     .data-keywords = gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Efficiency mode
-settings-gaming-efficiency-about = How much of the browser runs at the lowest priority, which Task Manager shows as efficiency mode. The whole browser makes more way for the game, but sound and downloads in it may falter.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] How much of the browser runs at the lowest priority. The whole browser makes more way for the game, but sound and downloads in it may falter.
+       *[other] How much of the browser runs at the lowest priority, which Task Manager shows as efficiency mode. The whole browser makes more way for the game, but sound and downloads in it may falter.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Efficiency mode
 settings-gaming-efficiency-pages = Pages only
@@ -1237,7 +1273,7 @@ settings-gaming-efficiency-all = Whole browser
 settings-gaming-cpu-limit-row =
     .data-keywords = gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Processor limit
-settings-gaming-cpu-limit-about = The most of the processor the browser may use, every core together. Windows holds it to this.
+settings-gaming-cpu-limit-about = The most of the processor the browser may use, every core together. { -brand-system } holds it to this.
 settings-gaming-cpu-limit-choice =
     .aria-label = Processor limit
 settings-gaming-ram-limit-row =
@@ -1249,7 +1285,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Hard memory limit
-settings-gaming-ram-hard-about = Windows holds the browser to the memory limit by moving the rest to disk, tabs in use too. Video and sound in the browser may stutter while you play, and the browser takes a moment to come back.
+settings-gaming-ram-hard-about = { -brand-system } holds the browser to the memory limit by moving the rest to disk, tabs in use too. Video and sound in the browser may stutter while you play, and the browser takes a moment to come back.
 settings-gaming-graphics = Graphics
 settings-gaming-yield-gpu-row =
     .data-keywords = gaming gpu graphics card priority

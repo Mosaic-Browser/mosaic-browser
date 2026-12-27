@@ -68,7 +68,7 @@ settings-theme-dark = 深色
 settings-accent-row =
     .data-keywords = 輔色 強調色 主題色 色彩 顏色 醒目提示 藍色 紫色 粉紅色 紅色 橘色 綠色 藍綠色 石墨色 windows accent color
 settings-accent-name = 輔色
-settings-accent-about = 整個瀏覽器中已選取、目前焦點或已開啟項目的顏色：可選擇以下其中一種、Windows 的輔色，或您自選的顏色
+settings-accent-about = 整個瀏覽器中已選取、目前焦點或已開啟項目的顏色：可選擇以下其中一種、{ -brand-system } 的輔色，或您自選的顏色
 settings-accent-choice =
     .aria-label = 輔色
 settings-accent-blue = 藍色
@@ -79,7 +79,7 @@ settings-accent-orange = 橘色
 settings-accent-green = 綠色
 settings-accent-teal = 藍綠色
 settings-accent-graphite = 石墨色
-settings-accent-windows = Windows 的輔色
+settings-accent-windows = { -brand-system } 的輔色
 settings-accent-own = 自選顏色
 settings-accent-own-field = 自選輔色
 
@@ -100,9 +100,13 @@ settings-default-browser = 預設瀏覽器
 settings-default-browser-row =
     .data-keywords = 預設瀏覽器 預設 鏈結 連結 開啟 default browser
 settings-default-browser-name = 預設瀏覽器
-settings-default-browser-unavailable = 只有安裝版才能設為預設瀏覽器（從原始碼執行時，並未向 Windows 註冊）
+settings-default-browser-unavailable = 只有安裝版才能設為預設瀏覽器（從原始碼執行時，並未向 { -brand-system } 註冊）
 settings-default-browser-yes = { -brand-name } 會開啟來自其他應用程式的鏈結
-settings-default-browser-no = 來自其他應用程式的鏈結會用其他瀏覽器開啟。Windows 會請您自行選擇：按下「設為預設」即可前往。
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] 來自其他應用程式的鏈結會用其他瀏覽器開啟。
+       *[other] 來自其他應用程式的鏈結會用其他瀏覽器開啟。Windows 會請您自行選擇：按下「設為預設」即可前往。
+    }
 settings-make-default = 設為預設
 settings-external-links-row =
     .data-keywords = 郵件 聊天 連結 釣魚 開啟 沙盒 隱私 應用程式
@@ -913,7 +917,7 @@ settings-display-language-name = 語言
 settings-display-language-about = { -brand-name } 的選單、設定與訊息所使用的語言。網頁則使用其本身的語言。
 settings-display-language-choice =
     .aria-label = 顯示語言
-settings-display-language-windows = 與 Windows 相同（{ $language }）
+settings-display-language-windows = 與 { -brand-system } 相同（{ $language }）
 settings-display-language-restart-note = 重新啟動 { -brand-name } 後，所有地方都會套用新語言。
 settings-display-language-restart = 立即重新啟動
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = 遊戲模式 遊戲 玩 全螢幕 開啟 關閉 gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = 遊戲模式 全螢幕 自動 偵測 gaming game full screen automatic detect start
-settings-gaming-auto-name = 全螢幕遊戲時開啟
-settings-gaming-auto-about = 當另一個程式像遊戲那樣佔滿螢幕幾秒鐘時。該程式關閉後，或離開前景 10 分鐘後，會自動關閉。
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] 遊戲時開啟
+       *[other] 全螢幕遊戲時開啟
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] 當 Steam 遊戲或其他透過 Proton 執行的遊戲正在執行，而您不在瀏覽器中時開啟。遊戲關閉後，或在瀏覽器中停留 10 分鐘後關閉。
+       *[other] 當另一個程式像遊戲那樣佔滿螢幕幾秒鐘時。該程式關閉後，或離開前景 10 分鐘後，會自動關閉。
+    }
 settings-gaming-hint = 開啟期間，瀏覽器會在下方的限制內為你的遊戲讓路。只要切換到瀏覽器，就不做任何限制，速度一如往常。
 settings-gaming-windows-only = 遊戲模式僅適用於 Windows。
 settings-gaming-none = 不限制
@@ -989,11 +1001,19 @@ settings-gaming-processor = 處理器與記憶體
 settings-gaming-yield-cpu-row =
     .data-keywords = 遊戲模式 處理器 優先順序 效率模式 gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = 讓遊戲優先
-settings-gaming-yield-cpu-about = 瀏覽器以較低優先順序執行，處於 Windows 的效率模式
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] 兩者都需要處理器時，大部分留給遊戲
+       *[other] 瀏覽器以較低優先順序執行，處於 Windows 的效率模式
+    }
 settings-gaming-efficiency-row =
     .data-keywords = 遊戲模式 效率模式 工作管理員 優先順序 整個瀏覽器 gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = 效率模式
-settings-gaming-efficiency-about = 瀏覽器有多少部分以最低優先順序執行，工作管理員會將其顯示為效率模式。整個瀏覽器會為遊戲讓出更多資源，但其中的聲音和下載可能會卡頓。
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] 瀏覽器有多少部分以最低優先順序執行。整個瀏覽器會為遊戲讓出更多資源，但其中的聲音和下載可能會卡頓。
+       *[other] 瀏覽器有多少部分以最低優先順序執行，工作管理員會將其顯示為效率模式。整個瀏覽器會為遊戲讓出更多資源，但其中的聲音和下載可能會卡頓。
+    }
 settings-gaming-efficiency-choice =
     .aria-label = 效率模式
 settings-gaming-efficiency-pages = 僅網頁
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = 整個瀏覽器
 settings-gaming-cpu-limit-row =
     .data-keywords = 遊戲模式 處理器 上限 限制 百分比 gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = 處理器上限
-settings-gaming-cpu-limit-about = 瀏覽器最多可使用的處理器份額，所有核心合計。Windows 會將它限制在此範圍內。
+settings-gaming-cpu-limit-about = 瀏覽器最多可使用的處理器份額，所有核心合計。{ -brand-system } 會將它限制在此範圍內。
 settings-gaming-cpu-limit-choice =
     .aria-label = 處理器上限
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = 遊戲模式 記憶體 硬性上限 磁碟 gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = 硬性記憶體上限
-settings-gaming-ram-hard-about = Windows 會把超出的部分移到磁碟，讓瀏覽器維持在記憶體上限以內，使用中的分頁也不例外。遊戲時瀏覽器中的影片和聲音可能會卡頓，回到瀏覽器時需要片刻。
+settings-gaming-ram-hard-about = { -brand-system } 會把超出的部分移到磁碟，讓瀏覽器維持在記憶體上限以內，使用中的分頁也不例外。遊戲時瀏覽器中的影片和聲音可能會卡頓，回到瀏覽器時需要片刻。
 settings-gaming-graphics = 圖形
 settings-gaming-yield-gpu-row =
     .data-keywords = 遊戲模式 顯示卡 優先順序 gaming gpu graphics card priority

@@ -55,7 +55,7 @@ passwords-welcome-create = Vytvořit hlavní heslo
 passwords-unreadable-title = Vaše hesla nelze přečíst
 passwords-unreadable-about = Soubor, ve kterém jsou uložena (passwords.vault ve vašem profilu), tento prohlížeč neumí přečíst. Zůstává tak, jak je.
 
-passwords-copied-password = Heslo zkopírováno. Ze schránky zmizí za minutu a do historie schránky Windows se neuloží.
+passwords-copied-password = Heslo zkopírováno. Ze schránky zmizí za minutu a do historie schránky { -brand-system } se neuloží.
 passwords-copied-code = Kód dvoufázového ověření zkopírován. Ze schránky zmizí za minutu.
 passwords-copied-username = Uživatelské jméno zkopírováno.
 passwords-copied-recovery = Obnovovací klíč zkopírován. Ze schránky zmizí za minutu.
@@ -171,7 +171,7 @@ passwords-settings-locked-about = Chcete-li změnit způsob jejich uchování, o
 passwords-settings-always-ask = Vždy se ptát na hlavní heslo
 passwords-settings-always-ask-about = Při každém použití: vyplnění, uložení, zobrazení. Potřebné údaje se dešifrují jen pro daný úkon a hned se zase zamknou; tato stránka je nechává odemčené, jen dokud je v popředí.
 passwords-settings-idle-lock = Zamknout, když je počítač nečinný déle než
-passwords-settings-idle-lock-about = Žádné psaní ani klepnutí kdekoli v počítači. Hesla se zamknou také při zamčení nebo uspání Windows a při zavření prohlížeče.
+passwords-settings-idle-lock-about = Žádné psaní ani klepnutí kdekoli v počítači. Hesla se zamknou také při zamčení nebo uspání { -brand-system } a při zavření prohlížeče.
 passwords-settings-browser-lock = Zamknout, když prohlížeč nepoužíváte déle než
 passwords-settings-browser-lock-about = Žádné psaní, klepnutí ani posouvání v prohlížeči, i když mezitím používáte jiné aplikace.
 passwords-lock-minutes =

@@ -166,7 +166,7 @@ menus-shortcut-taken-close-window = { $keys } is for closing the window, everywh
 menus-shortcut-taken-switch-apps = { $keys } is for switching apps, everywhere. Choose other keys.
 menus-shortcut-taken-window-menu = { $keys } is for the window’s menu, everywhere. Choose other keys.
 # Windows (the system) uses these keys itself.
-menus-shortcut-taken-windows = { $keys } is for Windows, everywhere. Choose other keys.
+menus-shortcut-taken-windows = { $keys } is for { -brand-system }, everywhere. Choose other keys.
 # Task Manager: Windows' own, as Windows names it.
 menus-shortcut-taken-task-manager = { $keys } is for Task Manager, everywhere. Choose other keys.
 

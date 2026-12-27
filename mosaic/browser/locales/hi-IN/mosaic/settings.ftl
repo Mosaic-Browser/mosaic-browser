@@ -76,7 +76,7 @@ settings-theme-dark = गहरा
 settings-accent-row =
     .data-keywords = एक्सेंट रंग हाइलाइट नीला बैंगनी गुलाबी लाल नारंगी हरा टील ग्रेफ़ाइट accent colour color highlight windows
 settings-accent-name = एक्सेंट रंग
-settings-accent-about = पूरे ब्राउज़र में जो चुना हुआ, फ़ोकस में या चालू है: इनमें से कोई रंग, Windows का अपना, या आपका चुना हुआ
+settings-accent-about = पूरे ब्राउज़र में जो चुना हुआ, फ़ोकस में या चालू है: इनमें से कोई रंग, { -brand-system } का अपना, या आपका चुना हुआ
 settings-accent-choice =
     .aria-label = एक्सेंट रंग
 settings-accent-blue = नीला
@@ -87,7 +87,7 @@ settings-accent-orange = नारंगी
 settings-accent-green = हरा
 settings-accent-teal = टील
 settings-accent-graphite = ग्रेफ़ाइट
-settings-accent-windows = Windows का एक्सेंट रंग
+settings-accent-windows = { -brand-system } का एक्सेंट रंग
 settings-accent-own = आपका चुना हुआ रंग
 settings-accent-own-field = आपका चुना हुआ एक्सेंट रंग
 
@@ -108,9 +108,13 @@ settings-default-browser = डिफ़ॉल्ट ब्राउज़र
 settings-default-browser-row =
     .data-keywords = डिफ़ॉल्ट ब्राउज़र लिंक खोलें default browser links open
 settings-default-browser-name = डिफ़ॉल्ट ब्राउज़र
-settings-default-browser-unavailable = सिर्फ़ इंस्टॉल किया गया ब्राउज़र ही आपका डिफ़ॉल्ट हो सकता है (सोर्स से चलाने पर यह Windows में रजिस्टर नहीं होता)
+settings-default-browser-unavailable = सिर्फ़ इंस्टॉल किया गया ब्राउज़र ही आपका डिफ़ॉल्ट हो सकता है (सोर्स से चलाने पर यह { -brand-system } में रजिस्टर नहीं होता)
 settings-default-browser-yes = { -brand-name } दूसरे ऐप के लिंक खोलता है
-settings-default-browser-no = दूसरे ऐप के लिंक किसी दूसरे ब्राउज़र में खुलते हैं। Windows आपसे चुनने को कहता है: “डिफ़ॉल्ट बनाएँ” आपको वहाँ ले जाता है।
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] दूसरे ऐप के लिंक किसी दूसरे ब्राउज़र में खुलते हैं।
+       *[other] दूसरे ऐप के लिंक किसी दूसरे ब्राउज़र में खुलते हैं। Windows आपसे चुनने को कहता है: “डिफ़ॉल्ट बनाएँ” आपको वहाँ ले जाता है।
+    }
 settings-make-default = डिफ़ॉल्ट बनाएँ
 settings-external-links-row =
     .data-keywords = ईमेल चैट लिंक फ़िशिंग खोलें सैंडबॉक्स निजी ऐप
@@ -949,7 +953,7 @@ settings-display-language-name = भाषा
 settings-display-language-about = { -brand-name } के मेनू, सेटिंग्स और संदेश किस भाषा में हों। पृष्ठ अपनी ही भाषा में रहते हैं।
 settings-display-language-choice =
     .aria-label = प्रदर्शन भाषा
-settings-display-language-windows = Windows के समान ({ $language })
+settings-display-language-windows = { -brand-system } के समान ({ $language })
 settings-display-language-restart-note = इसे हर जगह देखने के लिए { -brand-name } को फिर से शुरू करें।
 settings-display-language-restart = अभी फिर से शुरू करें
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = गेमिंग मोड गेम खेलना फ़ुल स्क्रीन चालू बंद gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = गेमिंग मोड फ़ुल स्क्रीन अपने-आप पहचान gaming game full screen automatic detect start
-settings-gaming-auto-name = फ़ुल स्क्रीन गेम के लिए चालू करें
-settings-gaming-auto-about = जब कोई दूसरा प्रोग्राम कुछ सेकंड के लिए स्क्रीन भर दे, जैसे गेम करते हैं। वह प्रोग्राम बंद होने पर, या 10 मिनट तक सामने न रहने पर यह बंद हो जाता है।
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] गेम के लिए चालू करें
+       *[other] फ़ुल स्क्रीन गेम के लिए चालू करें
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] जब Steam का कोई गेम, या Proton से चलाया गया कोई दूसरा गेम चल रहा हो और आप ब्राउज़र में न हों। गेम बंद होने पर, या ब्राउज़र में 10 मिनट रहने पर यह बंद हो जाता है।
+       *[other] जब कोई दूसरा प्रोग्राम कुछ सेकंड के लिए स्क्रीन भर दे, जैसे गेम करते हैं। वह प्रोग्राम बंद होने पर, या 10 मिनट तक सामने न रहने पर यह बंद हो जाता है।
+    }
 settings-gaming-hint = जब तक यह चालू है, ब्राउज़र नीचे दी गई सीमाओं में आपके गेम के लिए जगह छोड़ता है। जब भी आप ब्राउज़र पर आते हैं, कुछ भी सीमित नहीं होता, इसलिए यह हमेशा की तरह तेज़ है।
 settings-gaming-windows-only = गेमिंग मोड सिर्फ़ Windows पर काम करता है।
 settings-gaming-none = कोई सीमा नहीं
@@ -1025,11 +1037,19 @@ settings-gaming-processor = प्रोसेसर और मेमोरी
 settings-gaming-yield-cpu-row =
     .data-keywords = गेमिंग मोड प्रोसेसर प्राथमिकता दक्षता मोड gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = गेम को पहले जाने दें
-settings-gaming-yield-cpu-about = ब्राउज़र कम प्राथमिकता पर, Windows के दक्षता मोड में चलता है
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] जब दोनों को प्रोसेसर चाहिए, तो ज़्यादातर हिस्सा गेम को मिलता है
+       *[other] ब्राउज़र कम प्राथमिकता पर, Windows के दक्षता मोड में चलता है
+    }
 settings-gaming-efficiency-row =
     .data-keywords = गेमिंग मोड दक्षता मोड टास्क मैनेजर प्राथमिकता पूरा ब्राउज़र gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = दक्षता मोड
-settings-gaming-efficiency-about = ब्राउज़र का कितना हिस्सा सबसे कम प्राथमिकता पर चलता है, जिसे टास्क मैनेजर दक्षता मोड के रूप में दिखाता है। पूरा ब्राउज़र गेम के लिए ज़्यादा जगह छोड़ता है, लेकिन उसमें आवाज़ और डाउनलोड अटक सकते हैं।
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] ब्राउज़र का कितना हिस्सा सबसे कम प्राथमिकता पर चलता है। पूरा ब्राउज़र गेम के लिए ज़्यादा जगह छोड़ता है, लेकिन उसमें आवाज़ और डाउनलोड अटक सकते हैं।
+       *[other] ब्राउज़र का कितना हिस्सा सबसे कम प्राथमिकता पर चलता है, जिसे टास्क मैनेजर दक्षता मोड के रूप में दिखाता है। पूरा ब्राउज़र गेम के लिए ज़्यादा जगह छोड़ता है, लेकिन उसमें आवाज़ और डाउनलोड अटक सकते हैं।
+    }
 settings-gaming-efficiency-choice =
     .aria-label = दक्षता मोड
 settings-gaming-efficiency-pages = केवल पृष्ठ
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = पूरा ब्राउज़र
 settings-gaming-cpu-limit-row =
     .data-keywords = गेमिंग मोड प्रोसेसर सीमा प्रतिशत gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = प्रोसेसर की सीमा
-settings-gaming-cpu-limit-about = प्रोसेसर का अधिकतम हिस्सा जो ब्राउज़र इस्तेमाल कर सकता है, सभी कोर मिलाकर। Windows इसे इसी सीमा में रखता है।
+settings-gaming-cpu-limit-about = प्रोसेसर का अधिकतम हिस्सा जो ब्राउज़र इस्तेमाल कर सकता है, सभी कोर मिलाकर। { -brand-system } इसे इसी सीमा में रखता है।
 settings-gaming-cpu-limit-choice =
     .aria-label = प्रोसेसर की सीमा
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = गेमिंग मोड मेमोरी सख़्त सीमा डिस्क gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = मेमोरी की सख़्त सीमा
-settings-gaming-ram-hard-about = Windows बाक़ी को डिस्क पर भेजकर ब्राउज़र को मेमोरी की सीमा में रखता है, इस्तेमाल हो रहे टैब के लिए भी। खेलते समय ब्राउज़र का वीडियो और आवाज़ अटक सकते हैं, और ब्राउज़र को वापस आने में एक पल लगता है।
+settings-gaming-ram-hard-about = { -brand-system } बाक़ी को डिस्क पर भेजकर ब्राउज़र को मेमोरी की सीमा में रखता है, इस्तेमाल हो रहे टैब के लिए भी। खेलते समय ब्राउज़र का वीडियो और आवाज़ अटक सकते हैं, और ब्राउज़र को वापस आने में एक पल लगता है।
 settings-gaming-graphics = ग्राफ़िक्स
 settings-gaming-yield-gpu-row =
     .data-keywords = गेमिंग मोड ग्राफ़िक्स कार्ड प्राथमिकता gaming gpu graphics card priority

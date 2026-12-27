@@ -39,7 +39,11 @@ downloads-action-discard = ลบ
 downloads-action-keep = เก็บไว้
 downloads-action-download-anyway = ดาวน์โหลดต่อไป
 downloads-action-copy-link = คัดลอกลิงก์
-downloads-action-delete-file = ลบไฟล์ (ไปยังถังรีไซเคิล)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] ลบไฟล์ (ไปยังถังขยะ)
+       *[other] ลบไฟล์ (ไปยังถังรีไซเคิล)
+    }
 downloads-insecure = ดาวน์โหลดผ่านการเชื่อมต่อที่ไม่ปลอดภัย: ไฟล์อาจถูกเปลี่ยนแปลง
 downloads-harmful = ไฟล์ประเภทนี้อาจเป็นอันตรายต่อคอมพิวเตอร์ของคุณ
 downloads-flagged = อาจเป็นมัลแวร์: Google Safe Browsing ทำเครื่องหมายแหล่งที่มาของไฟล์นี้ไว้ คำแนะนำจาก Google

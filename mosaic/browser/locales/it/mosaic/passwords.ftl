@@ -53,7 +53,7 @@ passwords-welcome-create = Crea una password principale
 passwords-unreadable-title = Impossibile leggere le tue password
 passwords-unreadable-about = Il file in cui sono conservate (passwords.vault, nel tuo profilo) non è leggibile da questo browser. Viene lasciato così com’è.
 
-passwords-copied-password = Password copiata. Verrà rimossa dagli appunti tra un minuto e non compare nella cronologia degli appunti di Windows.
+passwords-copied-password = Password copiata. Verrà rimossa dagli appunti tra un minuto e non compare nella cronologia degli appunti di { -brand-system }.
 passwords-copied-code = Codice a due fattori copiato. Verrà rimosso dagli appunti tra un minuto.
 passwords-copied-username = Nome utente copiato.
 passwords-copied-recovery = Chiave di recupero copiata. Verrà rimossa dagli appunti tra un minuto.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Sbloccale per modificare il modo in cui vengon
 passwords-settings-always-ask = Chiedi sempre la password principale
 passwords-settings-always-ask-about = Per ogni utilizzo: compilazione, salvataggio, visualizzazione. Ciò che serve viene decrittografato solo per quell’operazione e subito bloccato di nuovo; questa pagina mantiene le password sbloccate solo mentre è in primo piano.
 passwords-settings-idle-lock = Blocca quando il computer è inattivo per
-passwords-settings-idle-lock-about = Nessuna digitazione o clic in alcun punto. Si bloccano anche quando Windows si blocca o va in sospensione, e quando il browser si chiude.
+passwords-settings-idle-lock-about = Nessuna digitazione o clic in alcun punto. Si bloccano anche quando { -brand-system } si blocca o va in sospensione, e quando il browser si chiude.
 passwords-settings-browser-lock = Blocca quando non usi il browser per
 passwords-settings-browser-lock-about = Nessuna digitazione, clic o scorrimento al suo interno, anche mentre usi altre app.
 passwords-lock-minutes =
