@@ -5,10 +5,29 @@
  * ask questions or measure what fingerprinting varies, filter lists and a
  * release of ours to update to.
  */
+const fs = require('node:fs');
 const http = require('node:http');
 const { SIGN_IN_PORT, SIGN_IN, FAKE_INSTALLER, FAKE_INSTALLER_BODY, SIGNER, NOT_SIGNER } = require('./common');
 
 let dnsAsked = 0; // (how many times /pb-dns-sometimes was asked for it)
+
+/**
+ * How much of what's been sent on `socket` its other end hasn't taken yet, on
+ * Linux: the system there says it's sent up to 4 MB that's still here, all of
+ * which would come at once.
+ *
+ * @param {import('node:net').Socket} socket
+ * @returns {number} bytes; 0 on other systems
+ */
+function untaken(socket) {
+  if (process.platform !== 'linux') return 0;
+  const at = (port) => ':' + port.toString(16).toUpperCase().padStart(4, '0');
+  const line = ['tcp', 'tcp6']
+    .flatMap((name) => fs.readFileSync('/proc/self/net/' + name, 'utf8').split('\n'))
+    .map((text) => text.trim().split(/\s+/))
+    .find(([, from, to]) => from?.endsWith(at(socket.localPort)) && to?.endsWith(at(socket.remotePort)));
+  return line ? parseInt(line[4].split(':')[0], 16) : 0;
+}
 
 /**
  * A square PNG, `size` px across, all one colour: a site's icon for the new tab
@@ -285,7 +304,7 @@ function serveSignIn() {
           if (!response.destroyed) response.end();
           return;
         }
-        if (held) return;
+        if (held || untaken(response.socket) > 2 * chunk.length) return;
         held = !response.write(chunk);
         left--;
       }, 10);

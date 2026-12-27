@@ -111,6 +111,20 @@ test('what’s asked of systemd: a smaller share, the limits in its measures, an
   assert.equal(set({ cpu: false }, had), 'CPUWeight=200');
 });
 
+test('a connection found in the system’s list by its port: open ones alone', () => {
+  const list = [
+    '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode',
+    '   0: 0100007F:0B0E 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 111 1 0 100 0 0 10 0',
+    '   1: 0100007F:C350 0100007F:0B0E 01 00000000:00000000 00:00000000 00000000  1000        0 222 1 0 20 4 30 10 -1',
+    '   2: 0100007F:C351 0100007F:0B0E 06 00000000:00000000 00:00000000 00000000  1000        0 333 1 0 20 4 30 10 -1',
+    '   3: 0100007F:0050 0100007F:0B0E 01 00000000:00000000 00:00000000 00000000  1000        0 444 1 0 20 4 30 10 -1',
+    '',
+  ].join('\n');
+  assert.deepEqual(linux.socketsAt(list, [50000, 50001, 2830]), ['222']);
+  assert.deepEqual(linux.socketsAt(list, [80]), ['444']);
+  assert.deepEqual(linux.socketsAt('', [80]), []);
+});
+
 test('/proc read: a process’s time and memory, and the graphics card’s work and memory', () => {
   const { useIn, graphicsIn } = linux;
   const stat = '42 (Web (x) Content) S 1 42 42 0 -1 4194560 100 0 0 0 250 50 0 0 20 0 30 0 999 1 2 3';

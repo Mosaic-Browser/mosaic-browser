@@ -146,6 +146,7 @@ const ON_AFTER = 3000; // ms a program fills the screen in front before it's on
 const SESSION_IDLE = 10 * 60 * 1000; // ms a game's out of the front before it's off
 const DOWNLOAD_TICK = 100; // ms: downloads' speed checked, while any's going
 const DOWNLOAD_IDLE = 500; // ms: while none is
+const NARROWEST = 256 * 1024; // bytes that may come of a download unread, on Linux, at least
 const REST_STEP = 2; // tabs put to rest at a time, over a limit
 const GB = 1024 * 1024 * 1024;
 const RAM_FLOOR = 48 * 1024 * 1024; // of a hard memory limit, what each process has before the rest is shared out
@@ -691,6 +692,7 @@ function stopDownloadLimit() {
   downloads.observer = null;
   resumeDownloads();
   downloads.channels.clear();
+  if (LINUX) lazy.GamingLinux.narrow([], 0); // (as they were)
 }
 
 /**
@@ -735,12 +737,14 @@ async function throttleDownloads() {
     } catch {}
     if (!pending) downloads.channels.delete(request);
   }
+  const requests = new Set(downloads.channels);
+  for (const d of going) if (d.saver?.request) requests.add(d.saver.request);
+  // (A quarter of a second's worth: enough for a server far away.)
+  if (LINUX) lazy.GamingLinux.narrow(portsOf(requests), Math.max(NARROWEST, limit / 4));
   if (downloads.budget >= 0) {
     resumeDownloads();
     return going.length > 0;
   }
-  const requests = new Set(downloads.channels);
-  for (const d of going) if (d.saver?.request) requests.add(d.saver.request);
   for (const request of requests) {
     if (downloads.paused.has(request)) continue;
     try {
@@ -749,6 +753,22 @@ async function throttleDownloads() {
     } catch {}
   }
   return true;
+}
+
+/**
+ * The ports of this computer that requests' connections are from.
+ *
+ * @param {Iterable<nsIRequest>} requests
+ * @returns {number[]}
+ */
+function portsOf(requests) {
+  const ports = new Set();
+  for (const request of requests) {
+    try {
+      ports.add(request.QueryInterface(Ci.nsIHttpChannelInternal).localPort);
+    } catch {} // (not connected yet, or not from the web)
+  }
+  return [...ports].filter((port) => port > 0);
 }
 
 /** Each download paused for the speed going on. */
