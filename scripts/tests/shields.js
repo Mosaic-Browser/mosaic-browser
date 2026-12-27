@@ -181,7 +181,9 @@ module.exports = [
        await open(page + '?pbtrack=1&x=2');
        expect(browser.currentURI.spec === page + '?x=2', 'the parameter not taken off: ' + browser.currentURI.spec);
        s.load(tab, doc);
-       await until(() => tab.failedThreat === 'listed', 10000).catch(() => expect(false, 'not stopped: ' + browser.currentURI.spec));
+       // (The warning page there as well: the tab's marked before it loads, and
+       // there's no going on from a warning that isn't showing yet.)
+       await until(() => tab.failedThreat === 'listed' && browser.currentURI.spec.includes('/blocked.html'), 10000).catch(() => expect(false, 'not stopped: ' + browser.currentURI.spec));
        s.leaveWarning(tab, 'proceed');
        await until(() => browser.currentURI.spec === doc, 10000).catch(() => expect(false, 'not on from the warning: ' + browser.currentURI.spec));
        // Updating on its own.
