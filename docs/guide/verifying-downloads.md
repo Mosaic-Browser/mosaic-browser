@@ -1,12 +1,12 @@
 ---
-description: How to check a downloaded Mosaic Browser installer against its checksum, and the checksum's signature against the project's public keys.
+description: How to check a downloaded Mosaic Browser installer, or its package for Linux, against its checksum, and the checksum's signature against the project's public keys.
 ---
 
 # Checking the download
 
 The installer isn't code-signed, so Windows can't tell you whose it is. Two checks can: its **checksum**, which shows the file arrived whole and is the one the release lists, and the checksum's **signature**, which shows the release was made by the project.
 
-The browser does both itself before it [updates](/guide/updating). This page is for doing them by hand, on a first download.
+The browser does both itself before it [updates](/guide/updating). This page is for doing them by hand, on a first download, and for the package for [Linux](/guide/linux), which isn't signed itself either.
 
 ## 1. Check the checksum
 
@@ -16,9 +16,15 @@ Each release has a `SHA256SUMS` file. Download it beside the installer, then, in
 certutil -hashfile mosaic-browser-162.0.2.en-US.win64.installer.exe SHA256
 ```
 
-Use the name of the installer you downloaded: the numbers in it are the Firefox version, which changes from release to release.
+On Linux:
 
-The result should match the installer's line in `SHA256SUMS`. The first line of `SHA256SUMS` is the version it's for, which should be the release's.
+```bash
+sha256sum mosaic-browser-1.2-1-x86_64.pkg.tar.zst
+```
+
+Use the name of the file you downloaded. In the installer's, the numbers are the Firefox version, which changes from release to release.
+
+The result should match that file's line in `SHA256SUMS`. The first line of `SHA256SUMS` is the version it's for, which should be the release's.
 
 A match shows the file is the one this release lists. It doesn't yet show that the release is the project's: someone who got into the GitHub account could replace both files. The signature covers that.
 
@@ -26,7 +32,7 @@ A match shows the file is the one this release lists. It doesn't yet show that t
 
 `SHA256SUMS.sig` is a signature of `SHA256SUMS`, made with the project's own key (Ed25519).
 
-You need **OpenSSL 3**. Git for Windows' Git Bash has it.
+You need **OpenSSL 3**. Git for Windows' Git Bash has it, and so does Arch Linux.
 
 Save the project's two public keys as `mosaic.pem` and `mosaic-spare.pem`. The first is the key releases are signed with:
 
@@ -65,7 +71,7 @@ These are the same two keys the browser has built in. Someone who got into the p
 | The signature verifies | `SHA256SUMS` was signed with the project's key | Anything about a file not listed in it |
 | The first line of `SHA256SUMS` | Which version the checksums are for | |
 
-All three together: the installer you have is the one the project released, for that version.
+All three together: the file you have is the one the project released, for that version.
 
 ## What isn't signed
 

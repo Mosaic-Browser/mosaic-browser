@@ -4,6 +4,8 @@ description: How to uninstall Mosaic Browser, what "Also delete my data" removes
 
 # Uninstalling
 
+This page is for Windows. On Linux, see [Removing it](/guide/linux#removing-it).
+
 Uninstall Mosaic Browser from Windows' **Installed apps** (Settings > Apps > Installed apps), as any program.
 
 Mosaic Browser's own uninstaller opens. It removes the program and its shortcuts, the Start menu shortcuts of your [profiles](/tabs/profiles) included.

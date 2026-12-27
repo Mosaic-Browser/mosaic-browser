@@ -4,7 +4,7 @@ description: What Mosaic Browser is, what it's for, what it runs on, and where t
 
 # What Mosaic Browser is
 
-Mosaic Browser is a web browser for Windows, built on [Firefox](https://www.firefox.com/). It keeps Firefox's engine, so sites work as they do in Firefox, and Firefox's extensions install from addons.mozilla.org. Around that engine, the window, the tabs, the menus, the settings and the pages you see are Mosaic Browser's own.
+Mosaic Browser is a web browser for Windows and [Arch Linux](/guide/linux), built on [Firefox](https://www.firefox.com/). It keeps Firefox's engine, so sites work as they do in Firefox, and Firefox's extensions install from addons.mozilla.org. Around that engine, the window, the tabs, the menus, the settings and the pages you see are Mosaic Browser's own.
 
 It's built for two things:
 
@@ -15,8 +15,8 @@ It's open source, under the Mozilla Public License 2.0, as Firefox is: [its sour
 
 ## What you need
 
-- **Windows, 64-bit.** There's no version for macOS, Linux or phones.
-- About 110 MB for the download, and an administrator's permission to install it in Program Files (or choose a folder of your own: see [Installing](/guide/installing)).
+- **Windows, 64-bit**, or **Arch Linux** and what's made from it, such as CachyOS: see [On Linux](/guide/linux). There's no version for macOS, phones or other kinds of Linux.
+- About 110 MB for the download, and, on Windows, an administrator's permission to install it in Program Files (or choose a folder of your own: see [Installing](/guide/installing)).
 
 Nothing else has to be installed first. 25 language packs come inside the installer.
 

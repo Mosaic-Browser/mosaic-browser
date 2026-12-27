@@ -4,7 +4,7 @@ description: How Mosaic Browser finds, checks and installs its own updates, and 
 
 # Updating
 
-Mosaic Browser updates itself from its [releases on GitHub](https://github.com/Mosaic-Browser/mosaic-browser/releases). Nothing runs in the background to do it: the browser looks while it's open, and installs only when you say so.
+Mosaic Browser updates itself from its [releases on GitHub](https://github.com/Mosaic-Browser/mosaic-browser/releases). Nothing runs in the background to do it: the browser looks while it's open, and installs only when you say so. On Linux it tells you of a new version, and you [install it yourself](/guide/linux#updating).
 
 ## When it looks
 

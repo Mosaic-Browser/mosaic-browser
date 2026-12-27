@@ -4,7 +4,7 @@ description: Where Mosaic Browser keeps your data on this computer - the profile
 
 # Your data on this computer
 
-Everything Mosaic Browser keeps is on your computer, in your Windows account. There's no account to sign in to, and nothing is synced anywhere.
+Everything Mosaic Browser keeps is on your computer, in your Windows account (or, [on Linux](/guide/linux), your home folder). There's no account to sign in to, and nothing is synced anywhere.
 
 ## Where it is
 

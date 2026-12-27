@@ -6,7 +6,7 @@ description: Gaming mode in Mosaic Browser - how the browser makes way for a gam
 
 While you play, the browser makes way for your game. It asks for less of the processor and the graphics card, and keeps under the limits you set. Whenever you switch to the browser, nothing is limited, so it's as quick as ever, even mid-game.
 
-Gaming mode is in **Settings > Gaming mode**.
+Gaming mode is in **Settings > Gaming mode**. This page is written for Windows: on Linux, it knows games in another way, and a few things differ. See [On Linux](/guide/linux#what-s-different).
 
 ## When it's on
 

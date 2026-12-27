@@ -13,9 +13,11 @@ Mosaic Browser is a young project: 1.0 is its first release, and it hasn't had m
 - It's built on Firefox's current release, and takes Mozilla's security fixes with each new Firefox version.
 - Its own code was reviewed for security several times before this release.
 
-## Windows only
+## Windows and Arch Linux only
 
-64-bit Windows only. There's no Mac, Linux or phone version, and nothing syncs between computers.
+64-bit Windows, and 64-bit Arch Linux and what's made from it, such as CachyOS. There's no Mac or phone version and no package for other kinds of Linux, and nothing syncs between computers.
+
+A few things aren't there, or work differently, on Linux: see [what's different](/guide/linux#what-s-different).
 
 ## Not code-signed
 

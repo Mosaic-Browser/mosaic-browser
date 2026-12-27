@@ -1,6 +1,6 @@
 # Mosaic Browser
 
-A browser for Windows, built on Firefox for heavy multitasking and for security.
+A browser for Windows and Arch Linux, built on Firefox for heavy multitasking and for security.
 
 **[Download the latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest)** · **[Read the documentation](https://mosaic-browser.github.io/mosaic-browser/)** · [Release notes](https://mosaic-browser.github.io/mosaic-browser/reference/release-notes)
 
@@ -14,7 +14,7 @@ Each of these has a page of its own in the documentation.
 
 - [Splits](https://mosaic-browser.github.io/mosaic-browser/tabs/splits): any tab becomes panes beside and above one another, each with its own tabs and address bar. Drag a tab or a link onto a page to split it.
 - [Tab groups](https://mosaic-browser.github.io/mosaic-browser/tabs/tab-groups), [workspaces](https://mosaic-browser.github.io/mosaic-browser/tabs/workspaces), and [profiles](https://mosaic-browser.github.io/mosaic-browser/tabs/profiles): keep tabs together, switch between sets of them, or keep work and home accounts apart.
-- [Resting tabs](https://mosaic-browser.github.io/mosaic-browser/tabs/resting-tabs) give their memory back to Windows while you're elsewhere.
+- [Resting tabs](https://mosaic-browser.github.io/mosaic-browser/tabs/resting-tabs) give their memory back to the computer while you're elsewhere.
 - [Peek at a link](https://mosaic-browser.github.io/mosaic-browser/tabs/peek) without leaving the page, [find in all open tabs](https://mosaic-browser.github.io/mosaic-browser/tabs/find), and [the command palette](https://mosaic-browser.github.io/mosaic-browser/tabs/command-palette) (Ctrl+K), with every command.
 - [The sidebar](https://mosaic-browser.github.io/mosaic-browser/tabs/sidebar): bookmarks, history, notes, sites pinned apart from your tabs, and [panels you write yourself](https://mosaic-browser.github.io/mosaic-browser/tabs/custom-panels).
 - [A volume for each tab](https://mosaic-browser.github.io/mosaic-browser/tabs/sound-and-media), media controls for every tab with sound, and [picture-in-picture](https://mosaic-browser.github.io/mosaic-browser/tabs/picture-in-picture).
@@ -30,7 +30,7 @@ Each of these has a page of its own in the documentation.
 ### Passwords, addresses and cards
 
 - [Kept in a vault on this computer](https://mosaic-browser.github.io/mosaic-browser/passwords/), encrypted with your primary password: no sync, no account, no cloud.
-- [Windows Hello and a recovery key](https://mosaic-browser.github.io/mosaic-browser/passwords/unlocking) to unlock it, and [two-factor codes](https://mosaic-browser.github.io/mosaic-browser/passwords/two-factor-codes) made by the vault.
+- [Windows Hello and a recovery key](https://mosaic-browser.github.io/mosaic-browser/passwords/unlocking) to unlock it (Windows Hello on Windows alone), and [two-factor codes](https://mosaic-browser.github.io/mosaic-browser/passwords/two-factor-codes) made by the vault.
 
 ### Everyday browsing
 
@@ -44,13 +44,15 @@ Every setting is in [Settings](https://mosaic-browser.github.io/mosaic-browser/r
 
 ## Installing
 
-Download `mosaic-browser-<Firefox version>.en-US.win64.installer.exe` from the [latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest) and run it. The installer isn't code-signed yet, so Windows SmartScreen says it "protected your PC": choose **More info**, then **Run anyway**. It installs in `C:\Program Files\Mosaic Browser`.
+**On Windows**, download `mosaic-browser-<Firefox version>.en-US.win64.installer.exe` from the [latest release](https://github.com/Mosaic-Browser/mosaic-browser/releases/latest) and run it. The installer isn't code-signed yet, so Windows SmartScreen says it "protected your PC": choose **More info**, then **Run anyway**. It installs in `C:\Program Files\Mosaic Browser`.
+
+**On Arch Linux** and what's made from it (CachyOS, EndeavourOS), download `mosaic-browser-<version>-1-x86_64.pkg.tar.zst` from there and install it with `sudo pacman -U`. New versions are yours to install in the same way. See [On Linux](https://mosaic-browser.github.io/mosaic-browser/guide/linux).
 
 The browser tells you when a newer release is out, and takes only one signed with the project's key. See [Installing](https://mosaic-browser.github.io/mosaic-browser/guide/installing), [Checking the download](https://mosaic-browser.github.io/mosaic-browser/guide/verifying-downloads), [Updating](https://mosaic-browser.github.io/mosaic-browser/guide/updating) and [Uninstalling](https://mosaic-browser.github.io/mosaic-browser/guide/uninstalling).
 
 ## Known limits
 
-Windows only, 64-bit, and not code-signed yet. Mosaic Browser is young, and its translations haven't been read through by native speakers yet: if something's wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues). The rest are in [Known limits](https://mosaic-browser.github.io/mosaic-browser/reference/known-limits).
+64-bit Windows and Arch Linux only, and not code-signed yet. Mosaic Browser is young, and its translations haven't been read through by native speakers yet: if something's wrong, [open an issue](https://github.com/Mosaic-Browser/mosaic-browser/issues). The rest are in [Known limits](https://mosaic-browser.github.io/mosaic-browser/reference/known-limits).
 
 ## Building it
 
