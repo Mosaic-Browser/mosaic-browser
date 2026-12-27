@@ -32,6 +32,8 @@
     /** @type {CanonicalBrowsingContext} */ (window.browsingContext)?.topChromeWindow ??
     /** @type {*} */ (window.docShell?.chromeEventHandler)?.documentGlobal ??
     window.parent;
+  // (A page of ours in a tab; one that's a part of the window follows it.)
+  ChromeUtils.importESModule('chrome://mosaic/content/modules/HighContrast.sys.mjs').followHighContrast(window);
   const listeners = new Map(); // channel -> Set of callbacks
   /** @type {[string, *[]][]} */
   const later = [];
