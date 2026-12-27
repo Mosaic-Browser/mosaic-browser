@@ -1471,6 +1471,19 @@ module.exports = [
        await Vault.write();
        const old = JSON.parse(JSON.stringify(Vault.file));
        expect((await Vault.ways()).windows && (await s.helloWas()), 'Windows Hello’s unlock not set up, to start with');
+       // (Offered on Windows alone: a vault brought to Linux has the key still, which nothing opens there.)
+       const onWindows = Services.appinfo.OS === 'WINNT';
+       const { askUntil } = s;
+       const asked = [];
+       try {
+         s.askUntil = async (model) => { asked.push(model.buttons.map((b) => b.id)); return false; };
+         await s.askToUnlockVault();
+         await s.askToUseCard('1234', 'show');
+       } finally {
+         s.askUntil = askUntil;
+       }
+       expect(asked.length === 2 && asked.every((ids) => ids.includes('windows') === onWindows), 'its button in the questions, on ' + Services.appinfo.OS + ': ' + JSON.stringify(asked));
+       expect((await Vault.offersHello()) === onWindows, 'Windows Hello offered on ' + Services.appinfo.OS + ': ' + !onWindows);
        const before = await Vault.helloUnwrap(old, null, '');
        expect(before.length === 32 && before.every((b, i) => b === raw[i]), 'not opened by its own key, to start with');
        await Vault.changePassword(PW, NEXT);

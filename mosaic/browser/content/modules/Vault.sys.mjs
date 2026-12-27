@@ -271,6 +271,18 @@ export const Vault = {
   },
 
   /**
+   * Whether to offer unlocking it with Windows Hello here: it's set to, and
+   * this is Windows. (A vault brought from Windows to Linux still has its key
+   * in the file, which nothing there can open.)
+   *
+   * @returns {Promise<boolean>} false too if the file can't be read
+   */
+  async offersHello() {
+    if (Services.appinfo.OS !== "WINNT") return false;
+    return (await this.ways().catch(/** @returns {null} */ () => null))?.windows ?? false;
+  },
+
+  /**
    * Windows Hello here: whether it can be used (it's set up), and our key's
    * name in it (this account's, this profile's: not kept in the file).
    *
