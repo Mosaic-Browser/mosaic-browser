@@ -1769,7 +1769,7 @@ function mountGaming(into) {
     detail.textContent = got.detail;
     detail.hidden = !got.detail;
     toggle.textContent = t(on ? 'shell-gaming-turn-off' : 'shell-gaming-turn-on');
-    toggle.hidden = !got.windows;
+    toggle.hidden = !got.available;
     readings.replaceChildren(
       ...got.readings.flatMap((r) => {
         const name = Object.assign(document.createElement('dt'), { textContent: r.label });

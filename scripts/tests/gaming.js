@@ -12,13 +12,16 @@
  */
 const { SIGN_IN } = require('./support/common');
 const OTHER_SITE = SIGN_IN.replace('127.0.0.1', 'localhost'); // (the same server, as another site: its pages in another process)
-const WINDOWS_ALONE = { notOnLinux: 'gaming mode is made of what only Windows has (kernel32.dll)' };
+const WINDOWS_ALONE = { notOnLinux: 'it asks Windows itself what was done to the processes (kernel32.dll)' };
 
 // Gaming mode, and its settings as they were when a check began (put back
 // after it); and a check's end: off, its settings back, any menu closed.
 const GAMING = `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const g = Mosaic.gaming;
      const settingsWas = g.settings();
+     const LINUX = Services.appinfo.OS === 'Linux';
+     // (On Linux a program's name is kept with no .exe.)
+     const named = (name) => (LINUX ? name.replace(/\\.exe$/, '') : name);
      const putBack = () => {
        g.turnOff();
        for (const [key, value] of Object.entries(settingsWas)) g.set(key, value);
@@ -295,7 +298,6 @@ module.exports = [
        await IOUtils.remove(target, { ignoreAbsent: true }).catch(() => {});
        putBack();
      }`,
-    WINDOWS_ALONE,
   ],
   [
     'gaming mode’s upload speed: what’s uploaded is held to it while the browser makes way, and not once it’s off',
@@ -323,7 +325,37 @@ module.exports = [
      } finally {
        putBack();
      }`,
-    WINDOWS_ALONE,
+  ],
+  [
+    'gaming mode on Linux: the browser’s own unit of systemd’s has less of the processor while it makes way, and its limits, and is as it was once it’s off; with no systemd to ask, it makes way all the same',
+    `${GAMING}
+     const { GamingLinux, unitIn } = ChromeUtils.importESModule('chrome://mosaic/content/modules/GamingLinux.sys.mjs');
+     const text = async (path) => new TextDecoder().decode(await IOUtils.read(path, { maxBytes: 4096 }));
+     const group = async () => '/sys/fs/cgroup' + /^0::(.*)$/m.exec(await text('/proc/self/cgroup'))[1];
+     const now = async (file) => (await text((await group()) + '/' + file).catch(() => '')).trim();
+     const eventually = async (test) => { for (let i = 0; i < 40; i++) { if (await test()) return true; await wait(200); } return false; };
+     try {
+       const front = await GamingLinux.front({ games: [], game: 0 });
+       expect(!front.gameRunning && front.window.ours === false, 'what’s in front: ' + JSON.stringify(front));
+       const pid = Services.appinfo.processID;
+       const m = await GamingLinux.measure({ pids: [pid], gpu: true });
+       expect(m.cores >= 1 && m.cpu[pid] > 0 && m.ram[pid] > 10e6 && m.held[pid] >= m.ram[pid], 'its readings: ' + JSON.stringify(m));
+       g.set('cpuLimit', 50);
+       g.set('ramLimit', 16);
+       g.set('ramHard', true);
+       g.turnOn();
+       await until(() => g.state().active, 8000).catch(() => expect(false, 'not making way'));
+       // (Its own unit: where there's a systemd of the user's to ask for one, not in every container.)
+       if (await eventually(async () => unitIn(await text('/proc/self/cgroup'))?.own)) {
+         expect(await eventually(async () => (await now('cpu.weight')) === '40'), 'its share of the processor: ' + (await now('cpu.weight')));
+         expect(/^\\d+ \\d+$/.test(await now('cpu.max')) && (await now('memory.high')) === String(16 * 1024 ** 3), 'its limits: ' + (await now('cpu.max')) + ', ' + (await now('memory.high')));
+         g.turnOff();
+         expect(await eventually(async () => (await now('cpu.weight')) === '100' && (await now('cpu.max')).startsWith('max') && (await now('memory.high')) === 'max'), 'not as it was: ' + (await now('cpu.weight')) + ', ' + (await now('cpu.max')) + ', ' + (await now('memory.high')));
+       }
+     } finally {
+       putBack();
+     }`,
+    { onlyOnLinux: 'it asks Linux itself what was done to the browser (its control group)' },
   ],
   [
     'gaming mode puts to rest only tabs out of sight: not the one showing, a pinned one or one asleep already',
@@ -376,7 +408,7 @@ module.exports = [
        g.set('ramHard', 1);
        expect(g.settings().ramHard === false, 'Hard memory limit set to something not true');
        g.leaveOut('Game.EXE');
-       expect(g.settings().left.includes('game.exe'), 'not left out in lower case: ' + g.settings().left.join());
+       expect(g.settings().left.includes(named('game.exe')), 'not left out in lower case: ' + g.settings().left.join());
        g.set('left', []);
        expect(g.settings().left.length === 0, 'not brought back');
        g.set('nonsense', true);
@@ -392,23 +424,23 @@ module.exports = [
      try {
        g.set('games', []);
        g.set('left', []);
-       expect(g.addGame('CS2') === 'cs2.exe', 'a name without .exe');
+       expect(g.addGame('CS2') === named('cs2.exe'), 'a name without .exe');
        expect(g.addGame('Saver.SCR') === 'saver.scr', 'a program’s file that ends otherwise');
        g.removeProgram('games', 'saver.scr');
-       expect(g.addGame('"C:\\\\Games\\\\Witcher 3\\\\bin\\\\Witcher3.exe"') === 'witcher3.exe', 'a path as copied, in quotes');
-       expect(g.addGame('D:/Steam/cs2.exe') === 'cs2.exe' && g.settings().games.join() === 'cs2.exe,witcher3.exe', 'listed twice: ' + g.settings().games.join());
+       expect(g.addGame('"C:\\\\Games\\\\Witcher 3\\\\bin\\\\Witcher3.exe"') === named('witcher3.exe'), 'a path as copied, in quotes');
+       expect(g.addGame('D:/Steam/cs2.exe') === named('cs2.exe') && g.settings().games.join() === [named('cs2.exe'), named('witcher3.exe')].join(), 'listed twice: ' + g.settings().games.join());
        for (const not of ['', '   ', '.exe', 'a<b.exe', 'what?', 'C:\\\\Games\\\\']) expect(g.addGame(not) === '' && g.leaveOut(not) === '', 'taken as a program: ' + not);
        expect(g.settings().games.length === 2 && g.settings().left.length === 0, 'something that’s no program kept');
        g.leaveOut('CS2.exe');
-       expect(g.settings().left.join() === 'cs2.exe' && g.settings().games.join() === 'witcher3.exe', 'left out, it’s still a game: ' + g.settings().games.join());
+       expect(g.settings().left.join() === named('cs2.exe') && g.settings().games.join() === named('witcher3.exe'), 'left out, it’s still a game: ' + g.settings().games.join());
        g.addGame('cs2');
-       expect(g.settings().left.length === 0 && g.settings().games.join() === 'witcher3.exe,cs2.exe', 'a game, it’s still left out: ' + g.settings().left.join());
-       g.removeProgram('games', 'witcher3.exe');
-       expect(g.settings().games.join() === 'cs2.exe', 'not taken out: ' + g.settings().games.join());
+       expect(g.settings().left.length === 0 && g.settings().games.join() === [named('witcher3.exe'), named('cs2.exe')].join(), 'a game, it’s still left out: ' + g.settings().left.join());
+       g.removeProgram('games', named('witcher3.exe'));
+       expect(g.settings().games.join() === named('cs2.exe'), 'not taken out: ' + g.settings().games.join());
        g.leaveOut('vlc.exe');
        g.set('auto', true);
        let now = g.settings();
-       const win = (program, fullScreen, ours = false) => ({ pid: 1, program, fullScreen, ours });
+       const win = (program, fullScreen, ours = false) => ({ pid: 1, program: named(program.toLowerCase()), fullScreen, ours });
        expect(gameInFront(now, win('CS2.exe', false))?.listed === true, 'a listed game in a window isn’t one');
        expect(gameInFront(now, win('vlc.exe', true)) === null, 'a program left out is a game');
        expect(gameInFront(now, win('other.exe', true))?.listed === false, 'a full-screen program isn’t a game');
@@ -439,7 +471,8 @@ module.exports = [
        button.click();
        await until(() => s.menu?.kind === 'gaming' && items().length > 0, 5000).catch(() => expect(false, 'no menu: ' + s.menu?.kind));
        for (const label of ['Gaming mode is on', 'Turn off', 'Gaming mode settings']) expect(items().includes(label), 'no ' + label + ': ' + items().join(' | '));
-       await until(() => ['Processor', 'Memory', 'Graphics card', 'Graphics memory'].every((name) => items().some((i) => i.startsWith(name) && !i.endsWith('Measuring…'))), 10000).catch(() => expect(false, 'its readings: ' + items().join(' | ')));
+       // (Not every graphics card's driver tells, on Linux.)
+       await until(() => ['Processor', 'Memory', ...(LINUX ? [] : ['Graphics card', 'Graphics memory'])].every((name) => items().some((i) => i.startsWith(name) && !i.endsWith('Measuring…'))), 10000).catch(() => expect(false, 'its readings: ' + items().join(' | ')));
        s.closeMenu({ refocus: false });
        button.dispatchEvent(new doc.defaultView.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
        await until(() => s.menu?.kind === 'gaming-button', 5000).catch(() => expect(false, 'no menu of its own'));
@@ -453,7 +486,6 @@ module.exports = [
      } finally {
        putBack();
      }`,
-    WINDOWS_ALONE,
   ],
   [
     'the sidebar’s Gaming mode panel: off to begin with; turned on, it says what gaming mode is doing, and its button turns it on and off',
@@ -473,7 +505,7 @@ module.exports = [
        expect(toggle.textContent === 'Turn on', 'its button: ' + toggle.textContent);
        toggle.click();
        await until(() => g.state().on && status() === 'Gaming mode is on' && toggle.textContent === 'Turn off', 5000).catch(() => expect(false, 'not turned on: ' + status()));
-       await until(() => doc().querySelectorAll('.gaming-readings dd').length === 4, 5000).catch(() => expect(false, 'no readings'));
+       await until(() => [4, LINUX ? 2 : 4].includes(doc().querySelectorAll('.gaming-readings dd').length), 5000).catch(() => expect(false, 'no readings'));
        toggle.click();
        await until(() => !g.state().on && status() === 'Gaming mode is off', 5000).catch(() => expect(false, 'not turned off: ' + status()));
      } finally {
@@ -481,7 +513,6 @@ module.exports = [
        Sidebar.set('panel.gaming', panelWas);
        putBack();
      }`,
-    WINDOWS_ALONE,
   ],
   [
     'Settings > Gaming mode: a limit chosen there kept, Efficiency mode chosen only with Let the game go first on and Hard memory limit only with a memory limit, Turn on and Turn off, a program left out listed with Turn on for it again; a game typed or its file picked listed with Remove, and in one list at most',
@@ -521,9 +552,9 @@ module.exports = [
        doc().getElementById('gaming-turn-off').click();
        await until(() => !g.state().on && !doc().getElementById('gaming-turn-on').hidden, 5000).catch(() => expect(false, 'not turned off from it'));
        const left = doc().getElementById('gaming-left');
-       await until(() => !left.hidden && left.textContent.includes('game.exe'), 5000).catch(() => expect(false, 'the program left out isn’t listed'));
+       await until(() => !left.hidden && left.textContent.includes(named('game.exe')), 5000).catch(() => expect(false, 'the program left out isn’t listed'));
        [...left.querySelectorAll('button')].find((b) => b.textContent === 'Turn on for it again').click();
-       await until(() => !g.settings().left.includes('game.exe') && left.hidden, 5000).catch(() => expect(false, 'not brought back'));
+       await until(() => !g.settings().left.includes(named('game.exe')) && left.hidden, 5000).catch(() => expect(false, 'not brought back'));
        const games = doc().getElementById('gaming-games');
        const field = doc().getElementById('gaming-games-program');
        const note = doc().getElementById('gaming-games-note');
@@ -535,19 +566,18 @@ module.exports = [
        add('games', 'a<b');
        await until(() => note.textContent === 'That isn’t a program’s file name.' && field.getAttribute('aria-invalid') === 'true', 5000).catch(() => expect(false, 'what’s no file’s name taken: ' + note.textContent));
        add('games', 'CS2');
-       await until(() => g.settings().games.includes('cs2.exe') && !games.hidden && games.textContent.includes('cs2.exe') && field.value === '' && !note.textContent, 5000).catch(() => expect(false, 'the game typed isn’t listed'));
+       await until(() => g.settings().games.includes(named('cs2.exe')) && !games.hidden && games.textContent.includes(named('cs2.exe')) && field.value === '' && !note.textContent, 5000).catch(() => expect(false, 'the game typed isn’t listed'));
        add('left', 'C:\\\\Games\\\\CS2.exe');
-       await until(() => g.settings().left.includes('cs2.exe') && !g.settings().games.length && games.hidden && !left.hidden && left.textContent.includes('cs2.exe'), 5000).catch(() => expect(false, 'left out, it’s still listed as a game'));
+       await until(() => g.settings().left.includes(named('cs2.exe')) && !g.settings().games.length && games.hidden && !left.hidden && left.textContent.includes(named('cs2.exe')), 5000).catch(() => expect(false, 'left out, it’s still listed as a game'));
        s.pickFile = async () => 'D:\\\\Steam\\\\steamapps\\\\common\\\\Counter-Strike\\\\CS2.exe';
        doc().getElementById('gaming-games-choose').click();
-       await until(() => g.settings().games.includes('cs2.exe') && !g.settings().left.length && !games.hidden && left.hidden, 5000).catch(() => expect(false, 'the game picked isn’t listed'));
-       [...games.querySelectorAll('button')].find((b) => b.textContent === 'Remove' && b.getAttribute('aria-label') === 'Remove cs2.exe').click();
+       await until(() => g.settings().games.includes(named('cs2.exe')) && !g.settings().left.length && !games.hidden && left.hidden, 5000).catch(() => expect(false, 'the game picked isn’t listed'));
+       [...games.querySelectorAll('button')].find((b) => b.textContent === 'Remove' && b.getAttribute('aria-label') === 'Remove ' + named('cs2.exe')).click();
        await until(() => !g.settings().games.length && games.hidden, 5000).catch(() => expect(false, 'the game isn’t removed'));
      } finally {
        delete s.pickFile;
        if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
        putBack();
      }`,
-    WINDOWS_ALONE,
   ],
 ];

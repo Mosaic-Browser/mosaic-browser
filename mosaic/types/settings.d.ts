@@ -184,7 +184,7 @@ interface SettingsState {
   };
   /** Gaming mode's settings, and how it is now (Gaming.sys.mjs). */
   gaming: import("chrome://mosaic/content/modules/Gaming.sys.mjs").GamingSettings & {
-    windows: boolean;
+    available: boolean;
     on: boolean;
     active: boolean;
     why: string | null;

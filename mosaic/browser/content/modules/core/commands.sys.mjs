@@ -8,7 +8,7 @@
  */
 
 const process = Object.freeze({ platform: Services.appinfo.OS === "Darwin" ? "darwin" : "win32" });
-const WINDOWS_ONLY = new Set(["toggle-gaming-mode"]); // (what they do is asked of Windows: Gaming.sys.mjs)
+const NOT_ON_MAC = new Set(["toggle-gaming-mode"]); // (what they do is asked of Windows, or of Linux: Gaming.sys.mjs)
 const { L10n } = ChromeUtils.importESModule("chrome://mosaic/content/modules/L10n.sys.mjs");
 
 /**
@@ -134,7 +134,7 @@ const EVERY_COMMAND = [
   { id: "quit", titleId: "menus-command-quit", keys: ["Ctrl+Shift+Q"] },
 ];
 // Those there are here.
-const COMMANDS = EVERY_COMMAND.filter((c) => Services.appinfo.OS === "WINNT" || !WINDOWS_ONLY.has(c.id));
+const COMMANDS = EVERY_COMMAND.filter((c) => Services.appinfo.OS !== "Darwin" || !NOT_ON_MAC.has(c.id));
 for (const c of COMMANDS)
   Object.defineProperty(c, "title", { get: () => L10n.t(c.titleId, c.titleArgs), enumerable: true });
 
@@ -243,6 +243,8 @@ const TAKEN = {
   "Ctrl+Alt+Delete": "menus-shortcut-taken-windows",
   "Ctrl+Shift+Escape": "menus-shortcut-taken-task-manager",
 };
+// (Task Manager's are Windows' alone.)
+if (Services.appinfo.OS !== "WINNT") delete TAKEN["Ctrl+Shift+Escape"];
 // The keys whose names are said in the interface's language (the rest, as
 // they're written: letters, digits, F keys, signs).
 /** @type {Record<string, string>} */

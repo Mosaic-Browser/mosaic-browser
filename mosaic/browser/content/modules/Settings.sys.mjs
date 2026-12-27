@@ -689,7 +689,7 @@ export const Settings = {
       sidebar: lazy.Sidebar.settings(),
       gaming: {
         ...lazy.Gaming.settings(),
-        windows: Services.appinfo.OS === "WINNT",
+        available: lazy.Gaming.AVAILABLE,
         on: lazy.Gaming.state().on,
         active: lazy.Gaming.state().active,
         why: lazy.Gaming.state().why,
@@ -1102,7 +1102,7 @@ export const Settings = {
         let program = String(a.program ?? "");
         if (type === "gaming-pick-program") {
           program = await shell.pickFile(Ci.nsIFilePicker.modeOpen, lazy.L10n.t("settings-gaming-pick-title"), {
-            filter: [lazy.L10n.t("settings-gaming-programs"), "*.exe"],
+            filter: [lazy.L10n.t("settings-gaming-programs"), Services.appinfo.OS === "WINNT" ? "*.exe" : "*"],
           });
           if (!program) return { cancelled: true };
         }
