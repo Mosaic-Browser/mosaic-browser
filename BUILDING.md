@@ -464,10 +464,11 @@ In PowerShell (Git Bash is the same, with `npm` for `npm.cmd`):
 
 ## On Linux
 
-Mosaic Browser is for Windows. It can be built and run from here on Linux too,
-from Mozilla's own compiled Firefox for Linux (the artifact build), and
-installed on Arch Linux and what's made from it (below), but none of our
-releases are for it. There's no Windows Hello. Gaming mode knows a game by how
+Mosaic Browser is for Windows, and for Arch Linux and what's made from it. On
+Linux it's built and run from here in the same way, from Mozilla's own compiled
+Firefox for Linux (the artifact build), and a release has a package for Arch
+Linux beside Windows' installer ([For Linux too](#for-linux-too)). What users are
+told is different: `docs/guide/linux.md`. There's no Windows Hello. Gaming mode knows a game by how
 it was started (by Steam, or with Proton) or by the user's list, has the browser
 make way through systemd, and has no say over the graphics card
 (`GamingLinux.sys.mjs`). A dragged tab is carried by the system, as a file
@@ -555,9 +556,9 @@ through after: one with this folder's path in it, or your home folder's, stops
 `npm run package`. (`scripts/traces.js`. It takes this folder's path out of one of
 Firefox's own files too, on Windows as well.)
 
-It doesn't update itself: the browser's own updates are Windows' alone. **A new
-Firefox's security fixes reach it only when it's made and installed again**:
-`git pull`, `npm run sync`, then the three commands above. To remove it,
+It doesn't update itself: a release's package is told of, and is the user's to
+install. One made here is newer than a release only once it's made again: `git
+pull`, `npm run sync`, then the three commands above. To remove it,
 `sudo pacman -R mosaic-browser`; that leaves `~/.mosaic-browser`.
 
 ## Working on it
@@ -953,7 +954,7 @@ what's taken out of a filter list.
 | `address.test.js` | What's typed in the address bar, as an address or a search (`core/url.sys.mjs`); selected text that's an address; secure DNS addresses, and the providers offered. |
 | `tracking-links.test.js` | Links through trackers sent straight on, and tracking parameters taken off (`shields/tracking-links.sys.mjs`). |
 | `filter-lists.test.js` | Filter lists (`shields/list-text.sys.mjs`): what other people's may not do, `!#if`, pop-ups, what a list says of itself. And the lists offered. |
-| `arch.test.js` | The package for Arch Linux (`scripts/arch.js`, `mosaic/installer/linux`): its version and sums filled in, what its command makes of what it's given, and its parts agreeing on the browser's name; and that nothing says whose computer it was made on (`scripts/traces.js`). |
+| `arch.test.js` | The package for Arch Linux (`scripts/arch.js`, `mosaic/installer/linux`): its version and sums filled in, what its command makes of what it's given, and its parts agreeing on the browser's name; that a release takes only one of its own version and source; and that nothing says whose computer it was made on (`scripts/traces.js`). |
 | `core.test.js` | The vault's ChaCha20, against its RFC's own example and OpenSSL's; keyboard shortcuts; when tabs rest; the easing. |
 | `agents.test.js` | What AI agents' requests may be (`core/http.sys.mjs`, `core/mcp.sys.mjs`, both of MCP's ways), what a tool takes (`core/tool-arguments.sys.mjs`), and what each access allows: addresses, files, settings (`core/agent-access.sys.mjs`). |
 | `old-torrents.test.js` | What 1.1.3 kept of torrents (`core/old-torrents.sys.mjs`): its bencoded files, damaged ones too, and which torrents hadn't finished. |
@@ -1469,8 +1470,8 @@ container, and started. That computer has no screen, and without one Firefox on
 Linux has no WebGL, headless too: it's given Xvfb's, which is only memory, and
 Mesa's graphics driver, which needs no card, and `--no-graphics-card` has WebGL
 there however slow Firefox's own look at the graphics is as it starts (over 4
-seconds, some days, and it goes without). No merge waits for it, since our
-releases are for Windows, but a red one says the change broke Linux. Its page lists what was
+seconds, some days, and it goes without). No merge waits for it, but a red
+one says the change broke Linux, and a release has a package for it. Its page lists what was
 skipped and why, and its log is `smoke-test-linux-log`.
 
 GitHub's Windows computer is a server, and three things about it are made a
@@ -2194,7 +2195,8 @@ installer themselves.
 
 A release is a GitHub release of
 [Mosaic-Browser/mosaic-browser](https://github.com/Mosaic-Browser/mosaic-browser):
-the installer, `SHA256SUMS` and `SHA256SUMS.sig` attached, and its notes.
+the installer, the package for Linux, `SHA256SUMS` and `SHA256SUMS.sig` attached,
+and its notes.
 Installed browsers ask GitHub for the latest release there
 (`Updates.sys.mjs`: `REPO`), without signing in.
 
@@ -2242,7 +2244,8 @@ Firefox version in the installer's name.
    npm.cmd test
    ```
 
-4. **Package:**
+4. **Package**, once the package for Linux is in `src/obj-artifact/dist/`
+   ([For Linux too](#for-linux-too)), so `SHA256SUMS` has it:
 
    ```powershell
    npm.cmd run package
@@ -2274,8 +2277,8 @@ Firefox version in the installer's name.
      Mozilla's self-extracting stub (`wrapInStub`), which is the file
      released;
    - writes `SHA256SUMS`: its first line `version X.Y.Z`, then the
-     installer's and the zip's SHA-256 (and deletes an old
-     `SHA256SUMS.sig`).
+     installer's, the zip's and, if it's there, the package for Linux's SHA-256
+     (and deletes an old `SHA256SUMS.sig`).
 
    What's made, in `src/obj-artifact/dist/`:
    - `mosaic-browser-159.0.1.en-US.win64.installer.exe`: the installer to
@@ -2363,13 +2366,14 @@ Firefox version in the installer's name.
    made of this tag.)
 8. **Write the notes** in a Markdown file outside the repository
    ([Release notes](#release-notes), below), and **make the release** of
-   that tag, with the three files, none renamed (the browser looks for
-   `*.win64.installer.exe`, `SHA256SUMS` and `SHA256SUMS.sig`).
+   that tag, with the four files, none renamed (the browser looks for
+   `*.win64.installer.exe`, or on Linux `mosaic-browser-*-x86_64.pkg.tar.zst`,
+   `SHA256SUMS` and `SHA256SUMS.sig`; the package's `.from` stays here).
    `--verify-tag` stops it if the tag wasn't pushed, rather than making
    one elsewhere:
 
    ```powershell
-   gh release create vX.Y.Z --repo Mosaic-Browser/mosaic-browser --verify-tag --title "Mosaic Browser X.Y.Z" --notes-file C:\temp\notes-X.Y.Z.md src/obj-artifact/dist/mosaic-browser-159.0.1.en-US.win64.installer.exe src/obj-artifact/dist/SHA256SUMS src/obj-artifact/dist/SHA256SUMS.sig
+   gh release create vX.Y.Z --repo Mosaic-Browser/mosaic-browser --verify-tag --title "Mosaic Browser X.Y.Z" --notes-file C:\temp\notes-X.Y.Z.md src/obj-artifact/dist/mosaic-browser-159.0.1.en-US.win64.installer.exe src/obj-artifact/dist/mosaic-browser-X.Y.Z-1-x86_64.pkg.tar.zst src/obj-artifact/dist/SHA256SUMS src/obj-artifact/dist/SHA256SUMS.sig
    ```
 
    Not a draft, not a pre-release: browsers ask GitHub for the latest
@@ -2381,13 +2385,14 @@ Firefox version in the installer's name.
    gh release view --repo Mosaic-Browser/mosaic-browser --json tagName,isDraft,isPrerelease,assets
    ```
 
-   `vX.Y.Z` must be marked `Latest`, with the three files.
-10. **Download the three files back from the latest release and compare
+   `vX.Y.Z` must be marked `Latest`, with the four files.
+10. **Download the four files back from the latest release and compare
     them, byte for byte**, with what was made:
 
     ```powershell
     gh release download --repo Mosaic-Browser/mosaic-browser --pattern "*" --dir C:\temp\mosaic-X.Y.Z --clobber
     fc.exe /b src\obj-artifact\dist\mosaic-browser-159.0.1.en-US.win64.installer.exe C:\temp\mosaic-X.Y.Z\mosaic-browser-159.0.1.en-US.win64.installer.exe
+    fc.exe /b src\obj-artifact\dist\mosaic-browser-X.Y.Z-1-x86_64.pkg.tar.zst C:\temp\mosaic-X.Y.Z\mosaic-browser-X.Y.Z-1-x86_64.pkg.tar.zst
     fc.exe /b src\obj-artifact\dist\SHA256SUMS C:\temp\mosaic-X.Y.Z\SHA256SUMS
     fc.exe /b src\obj-artifact\dist\SHA256SUMS.sig C:\temp\mosaic-X.Y.Z\SHA256SUMS.sig
     ```
@@ -2443,6 +2448,45 @@ Firefox version in the installer's name.
 
     (Or on GitHub: Actions > Documentation > Run workflow, on `master`.)
 
+### For Linux too
+
+A release's package for Arch Linux is made on Linux, and signed for on Windows,
+where the key is: `SHA256SUMS` lists both systems' files, and is signed once. So
+the package is made between steps 1 and 4 above, from the same commit:
+
+1. After step 1, the release's branch goes to GitHub, as a branch only (it's no
+   release, and no pull request yet):
+
+   ```powershell
+   git push -u origin release-X.Y.Z
+   ```
+
+2. On Linux, from that branch, with nothing changed since: the build, the full
+   smoke test, which must end `all <n> ok`, and the package.
+
+   ```bash
+   git fetch origin && git switch release-X.Y.Z && git pull --ff-only
+   npm install && npm run sync
+   npm run build
+   MOZ_HEADLESS=1 npm test
+   npm run package
+   ```
+
+3. Two files from there, `src/obj-artifact/dist/arch/`, are copied into Windows'
+   `src/obj-artifact/dist/`: `mosaic-browser-X.Y.Z-1-x86_64.pkg.tar.zst` and the
+   same name with `.from` after it, which has git's id of the source it was made
+   from (its commit's tree: the same once it's rebased into `master`) and its
+   SHA-256. On a computer with both systems, by way of a drive both can read.
+4. Step 4 on Windows lists the package in `SHA256SUMS`, and stops if it was made
+   from another source, with changes not committed, or didn't arrive whole.
+
+A later commit on the branch makes both systems' files old: both are made again.
+
+**A release for Windows alone** can go out, when a fix can't wait: with no
+package of its version in `dist/`, `SHA256SUMS` has none, and `check-release.js`
+takes `--windows-only`. Copies on Linux aren't told of it (`Updates.sys.mjs`:
+`byPackage`). A security fix of Firefox's shouldn't wait long there either.
+
 ### Release notes
 
 What each release's notes have:
@@ -2458,7 +2502,8 @@ What each release's notes have:
   A pointer to the last release's notes when this one builds on it.
 - `## Installing` (the installer's name, where it installs, SmartScreen's
   More info > Run anyway, `SHA256SUMS` and the `certutil -hashfile ...
-  SHA256` line) and `## Known limits`, every release.
+  SHA256` line; the package for Linux's name, `sudo pacman -U` and `sha256sum`)
+  and `## Known limits`, every release.
 
 Settings > About's What's new shows every release's notes from GitHub, and
 leaves out what every release repeats: sections headed `Installing`,

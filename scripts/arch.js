@@ -3,7 +3,8 @@
  * The browser as a package for Arch Linux and what's made from it (CachyOS...),
  * from the archive mach package makes there (npm run package, on Linux:
  * scripts/build.js): its parts put together in dist/arch (mosaic/installer/linux:
- * its PKGBUILD, command and menu entry), and makepkg run on them.
+ * its PKGBUILD, command and menu entry), and makepkg run on them. On Windows, the
+ * one made there found beside the installer, to go in the same release.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,6 +25,19 @@ const ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256]; // (the branding's; the P
  * @returns {string}
  */
 const pacmans = (version) => version.replace(/-/g, '');
+
+/**
+ * Whether `name` is a package's file's of that version (whichever its release,
+ * the number pacman has after it).
+ *
+ * @param {string} version
+ * @param {string} name
+ * @returns {boolean}
+ */
+function isPackageOf(version, name) {
+  const start = `${NAME}-${pacmans(version)}-`;
+  return name.startsWith(start) && /^\d+-x86_64\.pkg\.tar\.zst$/.test(name.slice(start.length));
+}
 
 /**
  * The PKGBUILD's text with its version and its files' sums filled in.
@@ -93,10 +107,58 @@ function saysNothing(file) {
   }
 }
 
+/**
+ * What's in this folder's commit, by git's id of the whole of it: the same for the
+ * same files, where the commit's own is another once it's rebased into master.
+ *
+ * @returns {string} the id, and that there are changes since, if there are
+ */
+function source() {
+  const git = (/** @type {string[]} */ ...args) =>
+    spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() ?? '';
+  const id = git('rev-parse', 'HEAD^{tree}') || 'unknown';
+  return git('status', '--porcelain', '--untracked-files=no') ? `${id}, with changes not committed` : id;
+}
+
 const sha256 = (/** @type {string} */ file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 /**
- * The package made, if there's makepkg here; its parts are there either way.
+ * What goes with a package to the computer the release is signed on (`<its
+ * name>.from`): the source it was made from, and its sum.
+ *
+ * @param {string} file the package
+ * @param {string} from the source (source)
+ * @returns {string}
+ */
+const paperOf = (file, from) => `source ${from}\n${sha256(file)}  ${path.basename(file)}\n`;
+
+/**
+ * The package for Linux to go in a release with the installer: made on Linux and
+ * put in `folder` by hand, with its paper (BUILDING.md: For Linux too).
+ *
+ * @param {string} folder the build's dist folder
+ * @param {string} version Mosaic Browser's
+ * @param {string} [from] the source the release is made from
+ * @returns {string|null} its path; null if there's none of this version. Throws
+ *   if it's from another source, or didn't arrive whole
+ */
+function linuxPackage(folder, version, from = source()) {
+  const name = fs.readdirSync(folder).find((file) => isPackageOf(version, file));
+  if (!name) return null;
+  const file = path.join(folder, name);
+  if (!fs.existsSync(`${file}.from`))
+    throw new Error(`${name}.from isn't beside ${name}: it's made with it, and says what from`);
+  const paper = fs.readFileSync(`${file}.from`, 'utf8');
+  const its = /^source (.*)$/m.exec(paper)?.[1];
+  if (its !== from)
+    throw new Error(`${name} was made from another source (${its}) than this (${from}): make it again from this`);
+  if (paper !== paperOf(file, from)) throw new Error(`${name} isn't the file ${name}.from is for: copy both again`);
+  return file;
+}
+
+/**
+ * The package made, if there's makepkg here; its parts are there either way. Beside
+ * it, what's to go with it to the computer the release is signed on (paperOf).
  *
  * @param {string} dist the build's dist folder
  * @param {string} archive the archive's path, mach package's
@@ -126,7 +188,8 @@ function archPackage(dist, archive, version) {
   if (!name) throw new Error(`makepkg made no package in ${folder}`);
   const made = path.join(folder, name);
   saysNothing(made);
+  fs.writeFileSync(`${made}.from`, paperOf(made, source()));
   return made;
 }
 
-module.exports = { archPackage, filledIn, ICON_SIZES };
+module.exports = { archPackage, filledIn, isPackageOf, linuxPackage, paperOf, ICON_SIZES };

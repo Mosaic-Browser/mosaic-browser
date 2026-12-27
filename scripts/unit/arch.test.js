@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const os = require('node:os');
-const { ICON_SIZES, filledIn } = require('../arch');
+const { ICON_SIZES, filledIn, isPackageOf, linuxPackage, paperOf } = require('../arch');
 const { leaveOut, tracesIn } = require('../traces');
 
 const CORE = path.join(__dirname, '..', '..', 'mosaic');
@@ -34,6 +34,22 @@ function folderFor(t) {
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
+
+test('the package for Linux goes in a release only if it’s of its version, from its source, and arrived whole', (t) => {
+  const folder = folderFor(t);
+  const file = path.join(folder, 'mosaic-browser-1.2-1-x86_64.pkg.tar.zst');
+  assert.equal(linuxPackage(folder, '1.2', 'abc'), null, 'one that isn’t there');
+  fs.writeFileSync(file, 'a package');
+  assert.throws(() => linuxPackage(folder, '1.2', 'abc'), /\.from isn't beside/);
+  fs.writeFileSync(`${file}.from`, paperOf(file, 'abc'));
+  assert.equal(linuxPackage(folder, '1.2', 'abc'), file);
+  assert.equal(linuxPackage(folder, '1.2.1', 'abc'), null, 'another version’s');
+  assert.throws(() => linuxPackage(folder, '1.2', 'def'), /another source \(abc\) than this \(def\)/);
+  fs.writeFileSync(file, 'a pack');
+  assert.throws(() => linuxPackage(folder, '1.2', 'abc'), /isn't the file/);
+  assert.ok(isPackageOf('1.2-beta', 'mosaic-browser-1.2beta-2-x86_64.pkg.tar.zst'));
+  assert.ok(!isPackageOf('1.2', 'mosaic-browser-1.2-1-x86_64.pkg.tar.zst.from'));
+});
 
 test('what a release would say of the computer it’s made on is left out, and found if it isn’t', (t) => {
   const folder = folderFor(t);

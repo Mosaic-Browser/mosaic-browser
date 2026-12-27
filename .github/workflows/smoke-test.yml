@@ -42,8 +42,8 @@
 # And on Linux (test-linux, `smoke-test-linux` on a pull request): the same test
 # on one of GitHub's Linux computers, without the checks that can't pass there
 # (scripts/tests/support/skips.js: each says why), and the package for Arch Linux
-# made and installed on Arch. No merge waits for it: our releases are for
-# Windows. It's there to be looked at.
+# made and installed on Arch. No merge waits for it: it's there to be looked
+# at, before a release above all, which has that package too.
 name: Smoke test
 
 on:
