@@ -522,39 +522,67 @@ module.exports = [
     { notHeadlessOnLinux: 'headless there, Firefox has no dragging' },
   ],
   [
-    'a tab let go over another window that only then hears of the pointer (Linux) goes into it; over none, it’s torn off',
+    'a tab the system carries (Linux): its copy is the drag’s picture, and nothing of it is there for another app; a space opens for it in another window, and it goes in there; let go outside them all it’s torn off, and cancelled it stays',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
-     const names = ['cursorIn', 'cursor', 'mainButtonHeld', 'inFrontAtCursor', 'pointerArrivesLate'];
+     const names = ['cursorIn', 'cursor', 'inFrontAtCursor', 'systemDragOn', 'systemDragBegins', 'systemDragLetGo'];
      const native = Object.fromEntries(names.map((name) => [name, Native[name]]));
+     const TYPE = 'application/x-mosaic-tab';
      const before = new Set(Mosaic.shells);
      const { dragEndedOutside } = s;
      const [stays, goes] = [s.newTopTab(), s.newTopTab()];
-     const payload = (tab) => ({ tabId: tab.id, groupId: s.groupForTab(tab.id).id, split: false, grab: { x: 0, y: 0 } });
      let other = null;
+     let at = null; // where the pointer is: { window, x, y }
+     let letGo = true;
      let torn = 0;
+     // The system's drag of a tab, as its row begins it.
+     const carry = (tab) => {
+       const grab = { x: 30, y: 12 };
+       const payload = { tabId: tab.id, groupId: s.groupForTab(tab.id).id, split: false, grab };
+       const data = { [TYPE]: JSON.stringify({ ghost: { title: 'A tab', width: 200, height: 32, grab }, payload }) };
+       const drag = { data, picture: null, prevented: false };
+       drag.event = {
+         type: 'dragstart', defaultPrevented: false, stopPropagation() {}, preventDefault: () => (drag.prevented = true),
+         dataTransfer: { mozUserCancelled: false, dropEffect: 'none', getData: (type) => data[type] ?? '', setData: (type, value) => (data[type] = value), setDragImage: (el) => (drag.picture = el) },
+       };
+       s.startSystemDrag(s.shellView, drag.event);
+       return drag;
+     };
      try {
        s.window.OpenBrowserWindow();
        await until(() => (other = [...Mosaic.shells].find((x) => !before.has(x) && x.shown && x.groups.length)), 20000);
        await wait(500);
        s.dragEndedOutside = () => { torn++; };
-       let arrived = false;
-       Native.pointerArrivesLate = true;
        Native.cursor = () => ({ x: 5, y: 5 });
-       Native.mainButtonHeld = () => true;
+       Native.cursorIn = (win) => (win === at?.window ? { x: at.x, y: at.y } : { x: -100000, y: -100000 });
        Native.inFrontAtCursor = () => true;
-       Native.cursorIn = (win) => (arrived && win === other.window ? { x: 300, y: 10 } : { x: -100000, y: -100000 });
-       s.beginDrag(s.shellView, payload(goes));
-       expect(Mosaic.drag && !Mosaic.drag.over, 'over something, to start with');
-       s.endDrag(true);
-       expect(!torn, 'torn off before the other window could hear of the pointer');
-       arrived = true;
+       Native.systemDragOn = () => true;
+       Native.systemDragBegins = () => {};
+       Native.systemDragLetGo = () => letGo;
+       const drag = carry(goes);
+       expect(Mosaic.drag?.system && !drag.prevented, 'no drag');
+       expect(drag.picture === s.ghostPanel, 'its picture isn’t its copy');
+       expect(drag.data[TYPE] === 'tab', 'what it is, there for another app: ' + drag.data[TYPE]);
+       at = { window: other.window, x: 60, y: 24 };
+       await until(() => other.shellView.frame.contentDocument.querySelector('.tab-slot'), 5000).catch(() => expect(false, 'no space opened in the other window'));
+       other.takeSystemDrag({ ...drag.event, type: 'dragover' });
+       expect(drag.prevented && drag.event.dataTransfer.dropEffect === 'move' && Mosaic.drag, 'not taken by the other window');
+       other.takeSystemDrag({ ...drag.event, type: 'drop' });
        await until(() => other.tabs.has(goes.id) && !s.tabs.has(goes.id), 5000).catch(() => expect(false, 'not in the other window'));
-       expect(!torn, 'torn off as well');
-       arrived = false;
-       s.beginDrag(s.shellView, payload(stays));
-       s.endDrag(true);
-       await until(() => torn === 1, 3000).catch(() => expect(false, 'not torn off, over none: ' + torn));
+       s.endSystemDrag(s.shellView, drag.event);
+       expect(!torn && !Mosaic.drag, 'torn off as well');
+       at = null;
+       letGo = false;
+       s.endSystemDrag(s.shellView, carry(stays).event);
+       expect(!torn && !Mosaic.drag && s.tabs.has(stays.id), 'cancelled, torn off');
+       at = { window: other.window, x: 60, y: 24 };
+       letGo = null; // (it can't be told)
+       s.endSystemDrag(s.shellView, carry(stays).event);
+       await wait(300);
+       expect(!torn && s.tabs.has(stays.id), 'cancelled over the other window, moved');
+       at = null;
+       s.endSystemDrag(s.shellView, carry(stays).event);
+       expect(torn === 1, 'not torn off: ' + torn);
      } finally {
        if (Mosaic.drag) s.endDrag(false);
        Object.assign(Native, native);

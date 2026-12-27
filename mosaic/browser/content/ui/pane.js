@@ -140,7 +140,7 @@ function createTabEl(id) {
   // dragged off without showing first: as in the window's tab strip
   // (ui/shell.js).
   el.addEventListener('mousedown', (e) => {
-    e.preventDefault();
+    TabDrag.keepKeyboard(e);
     previews.hideNow({ instant: true });
   });
   el.addEventListener('click', (e) => {

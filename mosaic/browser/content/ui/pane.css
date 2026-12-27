@@ -193,6 +193,7 @@ body {
 }
 
 .tab {
+  -moz-user-focus: ignore; /* pressed, it leaves the keyboard where it is (tab-drag.js: keepKeyboard) */
   display: flex;
   align-items: center;
   gap: 6px;

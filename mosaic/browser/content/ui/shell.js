@@ -387,7 +387,7 @@ function createTabEl(id) {
   // doesn't take the keyboard from the address bar: closing another tab
   // leaves you typing where you were.
   el.addEventListener('mousedown', (e) => {
-    e.preventDefault();
+    TabDrag.keepKeyboard(e);
     previews.hideNow({ instant: true });
   });
   el.addEventListener('click', (e) => {
@@ -471,7 +471,7 @@ function createTabGroupEl(id) {
     if (e.button === 0) TabDrag.press(e, el, () => describeTabGroupDrag(id, el));
   });
   el.addEventListener('mousedown', (e) => {
-    e.preventDefault(); // (the keyboard stays where it was)
+    TabDrag.keepKeyboard(e);
     previews.hideNow({ instant: true });
   });
   el.addEventListener('click', (e) => {

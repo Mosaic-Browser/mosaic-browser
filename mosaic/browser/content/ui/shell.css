@@ -241,6 +241,7 @@ body.menu-open #tabstrip {
    name), and its tabs tinted with that colour. Folded, its tabs close up
    behind the label, which then says how many it holds. */
 .tab-group-label {
+  -moz-user-focus: ignore; /* pressed, it leaves the keyboard where it is (tab-drag.js: keepKeyboard) */
   position: relative;
   display: flex;
   align-items: center;
@@ -597,6 +598,7 @@ body.inactive .window-button:not(:hover) {
    toolbar. Unselected ones are rounded pills tinted over the blurred window
    background. */
 .tab {
+  -moz-user-focus: ignore; /* pressed, it leaves the keyboard where it is (tab-drag.js: keepKeyboard) */
   position: relative;
   display: flex;
   align-items: center;

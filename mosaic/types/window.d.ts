@@ -1139,6 +1139,8 @@ interface TabDrag {
   /** The window showing the tab's copy; or, moved by its lone tab, the one being moved. */
   ghostShell: MosaicShell | null;
   moving: MosaicShell | null;
+  /** The system carries it, and the copy (Native.systemDrags). */
+  system: boolean;
   opacity: number;
   payload: DragPayload;
   info: DragInfo;
