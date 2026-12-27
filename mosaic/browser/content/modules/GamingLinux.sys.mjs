@@ -15,6 +15,8 @@
  *    while both want it, a hard limit on the processor, and one on its memory
  *    in RAM (the rest goes to the swap);
  *  - restore: all of it as it was.
+ * And, with nothing of the kind on Windows, narrow: how much of a download may
+ * come while it's paused for the downloads' limit.
  *
  * The yielding is systemd's, which has each app in a unit of its own (a
  * control group), and lets the user change their own apps' with no
@@ -32,12 +34,13 @@
 /**
  * Loaded when first used.
  *
- * @type {{ Subprocess: *, AsyncShutdown: * }}
+ * @type {{ Subprocess: *, AsyncShutdown: *, ctypes: * }}
  */
 const lazy = /** @type {*} */ ({});
 ChromeUtils.defineESModuleGetters(lazy, {
   Subprocess: "resource://gre/modules/Subprocess.sys.mjs",
   AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
+  ctypes: "resource://gre/modules/ctypes.sys.mjs",
 });
 
 const LOOKS = 3; // times a new process is looked at: it's a copy of what started it for a moment
@@ -367,6 +370,73 @@ export function useIn(stat, status) {
   return { cpu: (Number(fields[11]) + Number(fields[12])) * TICK, ram, held: ram + size("VmSwap") };
 }
 
+const SOL_SOCKET = 1;
+const SO_RCVBUF = 8; // how much a connection may keep unread: set, the system leaves it at that...
+const SO_BUF_LOCK = 72; // ...till it's told, with 0, that it may choose again
+const MOST_KEPT = 1 << 30; // bytes: as much as the system lets one ask for
+const CONNECTIONS_MOST = 4 * 1024 * 1024; // bytes of the system's list of connections read
+/** @type {*} the C library's setsockopt; null if it can't be had */
+let setsockopt;
+
+/**
+ * The sockets of the connections open from `ports`, in one of /proc/net's
+ * lists: each by its inode, the number the browser's own files have it by.
+ *
+ * @param {string} text
+ * @param {Iterable<number>} ports of this computer
+ * @returns {string[]}
+ */
+export function socketsAt(text, ports) {
+  const wanted = new Set([...ports].map((port) => port.toString(16).toUpperCase().padStart(4, "0")));
+  return text
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/))
+    .filter(([, local, , state]) => state === "01" && wanted.has(local?.split(":")[1] ?? ""))
+    .map((fields) => fields[9]);
+}
+
+/**
+ * The browser's connections from `ports` told how much they may keep unread.
+ *
+ * (Not by TCP_WINDOW_CLAMP: the system widens that again as it's read from.)
+ *
+ * @param {number[]} ports
+ * @param {number|null} bytes null: as the system sees fit, as they were
+ */
+async function setKept(ports, bytes) {
+  try {
+    const lists = await Promise.all(["tcp", "tcp6"].map((name) => start(`/proc/self/net/${name}`, CONNECTIONS_MOST)));
+    const sockets = new Set(lists.flatMap((list) => socketsAt(list ?? "", ports)));
+    if (!sockets.size) return;
+    const { ctypes } = lazy;
+    const { int: INT, uint32_t: UINT } = ctypes;
+    setsockopt ??= ctypes
+      .open("libc.so.6")
+      .declare("setsockopt", ctypes.default_abi, INT, INT, INT, INT, INT.ptr, UINT);
+    const set = (/** @type {number} */ socket, /** @type {number} */ option, /** @type {number} */ value) => {
+      const number = INT(value); // (kept while it's read)
+      setsockopt(socket, SOL_SOCKET, option, number.address(), INT.size);
+    };
+    for (const file of await IOUtils.getChildren("/proc/self/fdinfo")) {
+      const inode = /^ino:\s*(\d+)$/m.exec((await start(file, 256)) ?? "")?.[1];
+      if (!inode || !sockets.has(inode)) continue;
+      // (One closed this instant, its number another's since: at worst, that
+      // one keeps little.)
+      const socket = Number(file.split("/").pop());
+      // (The system keeps twice what it's told. Let go, it's told the most
+      // first: it doesn't soon widen by itself what's been narrowed.)
+      set(socket, SO_RCVBUF, bytes === null ? MOST_KEPT : Math.round(bytes / 2));
+      if (bytes === null) set(socket, SO_BUF_LOCK, 0);
+    }
+  } catch (error) {
+    console.error("Mosaic Browser: gaming mode, a download's connection", error);
+  }
+}
+
+/** @type {Map<number, number>} the ports of the connections narrowed, and to what */
+const narrowed = new Map();
+let narrowing = Promise.resolve(); // what narrow's doing: one at a time, in the order asked
+
 /** Everything as it was before apply. */
 async function restore() {
   const its = await unit;
@@ -434,4 +504,24 @@ export const GamingLinux = {
   },
 
   restore,
+
+  /**
+   * Downloads' connections kept from taking much while they're paused. Linux
+   * goes on taking what's sent, up to 32 MB on some, for the browser to read
+   * once it's let go on: the network busy when it shouldn't be, all at once.
+   *
+   * @param {number[]} ports theirs, on this computer: all there are now. One
+   *   narrowed before and not among them is as it was again.
+   * @param {number} bytes the most that may come unread
+   * @returns {Promise<void>}
+   */
+  narrow(ports, bytes) {
+    const more = ports.filter((port) => narrowed.get(port) !== bytes);
+    const over = [...narrowed.keys()].filter((port) => !ports.includes(port));
+    for (const port of more) narrowed.set(port, bytes);
+    for (const port of over) narrowed.delete(port);
+    if (over.length) narrowing = narrowing.then(() => setKept(over, null));
+    if (more.length) narrowing = narrowing.then(() => setKept(more, bytes));
+    return narrowing;
+  },
 };

@@ -300,6 +300,49 @@ module.exports = [
      }`,
   ],
   [
+    'gaming mode’s download speed on Linux: one from a link, going already, is held to it, and its connection keeps little unread meanwhile; let go on, it finishes',
+    `${GAMING}
+     const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
+     const list = await Downloads.getList(Downloads.ALL);
+     const url = '${SIGN_IN}/pb-gaming-file?' + Date.now();
+     // (What's come and not been read, on the browser's connections to the test's server: port 2830.)
+     const unread = async () => {
+       const text = new TextDecoder().decode(await IOUtils.read('/proc/self/net/tcp', { maxBytes: 1024 * 1024 }));
+       const lines = text.split('\\n').map((line) => line.trim().split(/\\s+/)).filter((line) => line[2]?.endsWith(':0B0E'));
+       return Math.max(0, ...lines.map((line) => parseInt(line[4].split(':')[1], 16)));
+     };
+     let tab = null;
+     let download = null;
+     try {
+       g.set('downLimit', 512);
+       tab = s.openTab(url, { userContextId: 0, place: (t) => (s.activeGroupId = s.addGroup(t.id).id) });
+       download = await until(async () => (await list.getAll()).find((d) => d.source.url === url && d.currentBytes > 0), 15000);
+       g.turnOn();
+       await until(() => g.state().active, 8000).catch(() => expect(false, 'not making way'));
+       await wait(1000);
+       const [from, began] = [download.currentBytes, Date.now()];
+       let most = 0;
+       while (Date.now() - began < 4000) {
+         await wait(100);
+         most = Math.max(most, await unread());
+       }
+       const [came, seconds] = [download.currentBytes - from, (Date.now() - began) / 1000];
+       expect(!download.succeeded && came < seconds * 1024 * 1024, 'not held to 512 KB a second: ' + came + ' bytes in ' + seconds + ' seconds, after ' + from);
+       expect(most < 512 * 1024, 'its connection kept ' + most + ' bytes unread');
+       g.turnOff();
+       await until(() => download.succeeded, 20000).catch(() => expect(false, 'not finished once it’s off: ' + download.currentBytes + ' bytes'));
+     } finally {
+       if (download) {
+         await download.finalize(true).catch(() => {});
+         await list.remove(download).catch(() => {});
+         await IOUtils.remove(download.target.path, { ignoreAbsent: true }).catch(() => {});
+       }
+       if (tab && s.tabs.has(tab.id)) s.askToClose([tab]);
+       putBack();
+     }`,
+    { onlyOnLinux: 'it asks Linux what the connection keeps' },
+  ],
+  [
     'gaming mode’s upload speed: what’s uploaded is held to it while the browser makes way, and not once it’s off',
     `${GAMING}
      const body = new Uint8Array(512 * 1024).fill(7);
