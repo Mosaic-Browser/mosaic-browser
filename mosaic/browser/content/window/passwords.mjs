@@ -193,7 +193,7 @@ export const part = {
    * @returns {Promise<boolean>}
    */
   async askToUseCard(last4, why, site = "") {
-    const ways = await Vault.ways().catch(/** @returns {{ windows?: boolean }} */ () => ({}));
+    const hello = await Vault.offersHello();
     const title =
       why === "show"
         ? t("passwords-use-card-show-title", { last4 })
@@ -207,7 +207,7 @@ export const part = {
         fields: [{ id: "password", type: "password", label: t("passwords-primary-password") }],
         buttons: [
           { id: "go", label: why === "show" ? t("passwords-show") : t("passwords-fill"), primary: true },
-          ...(ways.windows ? [{ id: "windows", label: t("passwords-use-hello") }] : []),
+          ...(hello ? [{ id: "windows", label: t("passwords-use-hello") }] : []),
           { id: "cancel", label: t("passwords-cancel") },
         ],
       },
@@ -432,7 +432,7 @@ export const part = {
    * @returns {Promise<boolean>}
    */
   async askToUnlockVault({ ask = "unlock", site = "", why = "" } = {}) {
-    const ways = await Vault.ways().catch(/** @returns {{ windows?: boolean }} */ () => ({}));
+    const hello = await Vault.offersHello();
     const forWhat = why
       ? t("passwords-unlock-text-why", { why })
       : site
@@ -447,7 +447,7 @@ export const part = {
       fields: [{ id: "password", type: "password", label: t("passwords-primary-password") }],
       buttons: [
         { id: "unlock", label: t("passwords-unlock"), primary: true },
-        ...(ways.windows ? [{ id: "windows", label: t("passwords-use-hello") }] : []),
+        ...(hello ? [{ id: "windows", label: t("passwords-use-hello") }] : []),
         { id: "cancel", label: t("passwords-cancel") },
       ],
     };
@@ -1063,7 +1063,7 @@ export const part = {
    * @param {string} [problem=""]
    */
   async unlockInSignInsMenu(menu, problem = "") {
-    const ways = await Vault.ways().catch(/** @returns {{ windows?: boolean }} */ () => ({}));
+    const hello = await Vault.offersHello();
     if (this.window.closed || (this.menu && this.menu !== menu)) return;
     const forWhat = menu.site ? t("passwords-unlock-text-fill", { site: menu.site }) : t("passwords-unlock-text");
     /** @type {DialogModel} */
@@ -1073,7 +1073,7 @@ export const part = {
       fields: [{ id: "password", type: "password", label: t("passwords-primary-password") }],
       buttons: [
         { id: "unlock", label: t("passwords-unlock"), primary: true },
-        ...(ways.windows ? [{ id: "windows", label: t("passwords-use-hello") }] : []),
+        ...(hello ? [{ id: "windows", label: t("passwords-use-hello") }] : []),
         { id: "cancel", label: t("passwords-cancel") },
       ],
       // (Not under the page's field, the window not dimmed: a page could draw
