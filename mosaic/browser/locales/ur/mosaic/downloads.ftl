@@ -43,7 +43,11 @@ downloads-action-discard = حذف کریں
 downloads-action-keep = رکھیں
 downloads-action-download-anyway = پھر بھی ڈاؤن لوڈ کریں
 downloads-action-copy-link = ربط کاپی کریں
-downloads-action-delete-file = فائل حذف کریں (ری سائیکل بن میں)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] فائل حذف کریں (ردی کی ٹوکری میں)
+       *[other] فائل حذف کریں (ری سائیکل بن میں)
+    }
 downloads-insecure = غیر محفوظ طریقے سے ڈاؤن لوڈ ہوئی: ممکن ہے اسے بدل دیا گیا ہو
 downloads-harmful = اس قسم کی فائل آپ کے کمپیوٹر کو نقصان پہنچا سکتی ہے
 downloads-flagged = ممکنہ طور پر میلویئر: Google Safe Browsing کے مطابق اس کا ماخذ مشتبہ ہے۔ Google کی جانب سے انتباہ

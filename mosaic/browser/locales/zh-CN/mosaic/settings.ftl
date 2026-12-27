@@ -68,7 +68,7 @@ settings-theme-dark = 深色
 settings-accent-row =
     .data-keywords = 主题色 强调色 颜色 高亮 蓝色 紫色 粉色 红色 橙色 绿色 青色 石墨色 windows accent
 settings-accent-name = 主题色
-settings-accent-about = 整个浏览器中选中、获得焦点或已开启的内容所用的颜色：可选下列颜色之一、Windows 的主题色，或您自选的颜色
+settings-accent-about = 整个浏览器中选中、获得焦点或已开启的内容所用的颜色：可选下列颜色之一、{ -brand-system } 的主题色，或您自选的颜色
 settings-accent-choice =
     .aria-label = 主题色
 settings-accent-blue = 蓝色
@@ -79,7 +79,7 @@ settings-accent-orange = 橙色
 settings-accent-green = 绿色
 settings-accent-teal = 青色
 settings-accent-graphite = 石墨色
-settings-accent-windows = Windows 主题色
+settings-accent-windows = { -brand-system } 主题色
 settings-accent-own = 自选颜色
 settings-accent-own-field = 自选主题色
 
@@ -100,9 +100,13 @@ settings-default-browser = 默认浏览器
 settings-default-browser-row =
     .data-keywords = 默认浏览器 设为默认 链接 打开
 settings-default-browser-name = 默认浏览器
-settings-default-browser-unavailable = 只有已安装的浏览器才能设为默认浏览器（从源代码运行时，它未在 Windows 中注册）
+settings-default-browser-unavailable = 只有已安装的浏览器才能设为默认浏览器（从源代码运行时，它未在 { -brand-system } 中注册）
 settings-default-browser-yes = 其他应用中的链接会在 { -brand-name } 中打开
-settings-default-browser-no = 其他应用中的链接会在另一个浏览器中打开。需要在 Windows 中进行选择：点击“设为默认”即可前往。
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] 其他应用中的链接会在另一个浏览器中打开。
+       *[other] 其他应用中的链接会在另一个浏览器中打开。需要在 Windows 中进行选择：点击“设为默认”即可前往。
+    }
 settings-make-default = 设为默认
 settings-external-links-row =
     .data-keywords = 邮件 聊天 链接 钓鱼 打开 沙盒 隐私 应用
@@ -913,7 +917,7 @@ settings-display-language-name = 语言
 settings-display-language-about = { -brand-name } 的菜单、设置和消息所用的语言。页面使用其自身的语言。
 settings-display-language-choice =
     .aria-label = 显示语言
-settings-display-language-windows = 与 Windows 相同（{ $language }）
+settings-display-language-windows = 与 { -brand-system } 相同（{ $language }）
 settings-display-language-restart-note = 重启 { -brand-name } 后，所有地方都会显示该语言。
 settings-display-language-restart = 立即重启
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = 游戏模式 游戏 玩 全屏 开启 关闭 gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = 游戏模式 全屏 自动 检测 gaming game full screen automatic detect start
-settings-gaming-auto-name = 全屏游戏时开启
-settings-gaming-auto-about = 当另一个程序像游戏那样占满屏幕几秒钟时。该程序关闭后，或离开前台 10 分钟后，会自动关闭。
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] 游戏时开启
+       *[other] 全屏游戏时开启
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] 当 Steam 游戏或其他通过 Proton 运行的游戏正在运行，而您不在浏览器中时开启。游戏关闭后，或在浏览器中停留 10 分钟后关闭。
+       *[other] 当另一个程序像游戏那样占满屏幕几秒钟时。该程序关闭后，或离开前台 10 分钟后，会自动关闭。
+    }
 settings-gaming-hint = 开启期间，浏览器会在下面的限制内为你的游戏让路。只要切换到浏览器，就不做任何限制，速度一如往常。
 settings-gaming-windows-only = 游戏模式仅适用于 Windows。
 settings-gaming-none = 不限制
@@ -989,11 +1001,19 @@ settings-gaming-processor = 处理器和内存
 settings-gaming-yield-cpu-row =
     .data-keywords = 游戏模式 处理器 优先级 效率模式 gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = 让游戏优先
-settings-gaming-yield-cpu-about = 浏览器以较低优先级运行，处于 Windows 的效率模式
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] 两者都需要处理器时，大部分留给游戏
+       *[other] 浏览器以较低优先级运行，处于 Windows 的效率模式
+    }
 settings-gaming-efficiency-row =
     .data-keywords = 游戏模式 效率模式 任务管理器 优先级 整个浏览器 gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = 效率模式
-settings-gaming-efficiency-about = 浏览器有多少部分以最低优先级运行，任务管理器会将其显示为效率模式。整个浏览器会为游戏让出更多资源，但其中的声音和下载可能会卡顿。
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] 浏览器有多少部分以最低优先级运行。整个浏览器会为游戏让出更多资源，但其中的声音和下载可能会卡顿。
+       *[other] 浏览器有多少部分以最低优先级运行，任务管理器会将其显示为效率模式。整个浏览器会为游戏让出更多资源，但其中的声音和下载可能会卡顿。
+    }
 settings-gaming-efficiency-choice =
     .aria-label = 效率模式
 settings-gaming-efficiency-pages = 仅网页
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = 整个浏览器
 settings-gaming-cpu-limit-row =
     .data-keywords = 游戏模式 处理器 上限 限制 百分比 gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = 处理器上限
-settings-gaming-cpu-limit-about = 浏览器最多可使用的处理器份额，所有核心合计。Windows 会将其限制在此范围内。
+settings-gaming-cpu-limit-about = 浏览器最多可使用的处理器份额，所有核心合计。{ -brand-system } 会将其限制在此范围内。
 settings-gaming-cpu-limit-choice =
     .aria-label = 处理器上限
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = 游戏模式 内存 硬性上限 磁盘 gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = 硬性内存上限
-settings-gaming-ram-hard-about = Windows 会把超出的部分移到磁盘，使浏览器保持在内存上限以内，正在使用的标签页也不例外。游戏时浏览器中的视频和声音可能会卡顿，回到浏览器时需要片刻。
+settings-gaming-ram-hard-about = { -brand-system } 会把超出的部分移到磁盘，使浏览器保持在内存上限以内，正在使用的标签页也不例外。游戏时浏览器中的视频和声音可能会卡顿，回到浏览器时需要片刻。
 settings-gaming-graphics = 图形
 settings-gaming-yield-gpu-row =
     .data-keywords = 游戏模式 显卡 优先级 gaming gpu graphics card priority

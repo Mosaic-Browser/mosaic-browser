@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } serve para selecionar até o fim, em
 menus-shortcut-taken-close-window = { $keys } serve para fechar a janela, em qualquer lugar. Escolha outras teclas.
 menus-shortcut-taken-switch-apps = { $keys } serve para alternar entre aplicativos, em qualquer lugar. Escolha outras teclas.
 menus-shortcut-taken-window-menu = { $keys } serve para abrir o menu da janela, em qualquer lugar. Escolha outras teclas.
-menus-shortcut-taken-windows = { $keys } é usado pelo Windows, em qualquer lugar. Escolha outras teclas.
+menus-shortcut-taken-windows = { $keys } é usado pelo { -brand-system }, em qualquer lugar. Escolha outras teclas.
 menus-shortcut-taken-task-manager = { $keys } serve para abrir o Gerenciador de Tarefas, em qualquer lugar. Escolha outras teclas.
 
 menus-edit-fill-code = Preencher código de dois fatores

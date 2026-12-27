@@ -53,7 +53,7 @@ passwords-welcome-create = प्राथमिक पासवर्ड बन
 passwords-unreadable-title = आपके पासवर्ड पढ़े नहीं जा सकते
 passwords-unreadable-about = जिस फ़ाइल में ये रखे हैं (passwords.vault, आपकी प्रोफ़ाइल में), उसे यह ब्राउज़र नहीं पढ़ सकता। उसे जैसी है वैसी ही छोड़ दिया गया है।
 
-passwords-copied-password = पासवर्ड कॉपी हो गया। यह एक मिनट में क्लिपबोर्ड से हट जाएगा, और Windows के क्लिपबोर्ड इतिहास में नहीं जाएगा।
+passwords-copied-password = पासवर्ड कॉपी हो गया। यह एक मिनट में क्लिपबोर्ड से हट जाएगा, और { -brand-system } के क्लिपबोर्ड इतिहास में नहीं जाएगा।
 passwords-copied-code = टू-फ़ैक्टर कोड कॉपी हो गया। यह एक मिनट में क्लिपबोर्ड से हट जाएगा।
 passwords-copied-username = उपयोगकर्ता नाम कॉपी हो गया।
 passwords-copied-recovery = रिकवरी कुंजी कॉपी हो गई। यह एक मिनट में क्लिपबोर्ड से हट जाएगी।
@@ -165,7 +165,7 @@ passwords-settings-locked-about = ये कैसे रखे जाते ह
 passwords-settings-always-ask = हमेशा प्राथमिक पासवर्ड माँगें
 passwords-settings-always-ask-about = हर इस्तेमाल पर: भरना, सहेजना, दिखाना। जो चाहिए, वह सिर्फ़ उसी काम के लिए डिक्रिप्ट होता है और तुरंत फिर से लॉक हो जाता है; यह पृष्ठ इन्हें तभी तक अनलॉक रखता है जब तक यह सामने खुला है।
 passwords-settings-idle-lock = कंप्यूटर के इतनी देर निष्क्रिय रहने पर लॉक करें
-passwords-settings-idle-lock-about = यानी उस पर कहीं भी कुछ टाइप या क्लिक न किया गया हो। Windows के लॉक या स्लीप होने पर, और ब्राउज़र बंद होने पर भी ये लॉक हो जाते हैं।
+passwords-settings-idle-lock-about = यानी उस पर कहीं भी कुछ टाइप या क्लिक न किया गया हो। { -brand-system } के लॉक या स्लीप होने पर, और ब्राउज़र बंद होने पर भी ये लॉक हो जाते हैं।
 passwords-settings-browser-lock = ब्राउज़र इतनी देर इस्तेमाल न होने पर लॉक करें
 passwords-settings-browser-lock-about = यानी उसमें कुछ टाइप, क्लिक या स्क्रॉल न किया गया हो, भले ही आप दूसरे ऐप इस्तेमाल कर रहे हों।
 passwords-lock-minutes =

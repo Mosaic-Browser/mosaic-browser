@@ -46,7 +46,11 @@ shell-media-elsewhere = dans une autre fenêtre
 shell-media-to-sidebar = Déplacer dans la barre latérale
 shell-media-remove = Retirer de la barre d’outils
 shell-gaming-off = Le mode jeu est désactivé
-shell-gaming-off-auto = Il s’active tout seul quand un jeu occupe l’écran.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Il s’active tout seul quand un jeu démarre.
+       *[other] Il s’active tout seul quand un jeu occupe l’écran.
+    }
 shell-gaming-on-for = Le mode jeu est activé pour { $program }
 shell-gaming-on-by-hand = Le mode jeu est activé
 shell-gaming-active = Laisse la place à votre jeu en ce moment

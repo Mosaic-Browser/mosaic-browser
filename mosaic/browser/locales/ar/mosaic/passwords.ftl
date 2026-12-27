@@ -56,7 +56,7 @@ passwords-welcome-create = أنشئ كلمة سر رئيسية
 passwords-unreadable-title = تتعذّر قراءة كلمات السر لديك
 passwords-unreadable-about = الملف الذي تُحفظ فيه (passwords.vault، في ملف التعريف) ليس ملفًا يستطيع هذا المتصفح قراءته. وقد تُرك كما هو.
 
-passwords-copied-password = نُسخت كلمة السر. ستُزال من الحافظة بعد دقيقة، ولن تظهر في محفوظات حافظة Windows.
+passwords-copied-password = نُسخت كلمة السر. ستُزال من الحافظة بعد دقيقة، ولن تظهر في محفوظات حافظة { -brand-system }.
 passwords-copied-code = نُسخ رمز المصادقة الثنائية. سيُزال من الحافظة بعد دقيقة.
 passwords-copied-username = نُسخ اسم المستخدم.
 passwords-copied-recovery = نُسخ مفتاح الاسترداد. سيُزال من الحافظة بعد دقيقة.
@@ -174,7 +174,7 @@ passwords-settings-locked-about = افتح قفلها لتغيير طريقة ح
 passwords-settings-always-ask = اطلب كلمة السر الرئيسية دائمًا
 passwords-settings-always-ask-about = لكل استخدام: الملء والحفظ والعرض. يُفك تشفير ما يلزم لذلك وحده ثم يُقفل مجددًا فورًا؛ ولا تبقيها هذه الصفحة مفتوحة القفل إلا ما دامت في الواجهة.
 passwords-settings-idle-lock = اقفل عند خمول الحاسوب لمدة
-passwords-settings-idle-lock-about = لا كتابة ولا نقر في أي مكان عليه. وتُقفل أيضًا عند قفل Windows أو دخوله في السكون، وعند إغلاق المتصفح.
+passwords-settings-idle-lock-about = لا كتابة ولا نقر في أي مكان عليه. وتُقفل أيضًا عند قفل { -brand-system } أو دخوله في السكون، وعند إغلاق المتصفح.
 passwords-settings-browser-lock = اقفل عند عدم استخدام المتصفح لمدة
 passwords-settings-browser-lock-about = لا كتابة ولا نقر ولا تمرير فيه، حتى أثناء استخدامك تطبيقات أخرى.
 passwords-lock-minutes =

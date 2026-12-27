@@ -89,7 +89,7 @@ welcome-sites-nothing = No se envía nada sobre usted a Mozilla: ni telemetría,
 welcome-passwords-title = Contraseñas, bajo llave
 welcome-passwords-lead = Las contraseñas, direcciones y tarjetas que guarde se conservan en una bóveda propia, cifrada con una contraseña principal que solo usted conoce: ilegibles sin ella, incluso en este equipo.
 welcome-passwords-fill = Un inicio de sesión se rellena cuando usted lo elige, nunca solo
-welcome-passwords-lock = Se bloquea sola cuando se ausenta y cuando se bloquea Windows
+welcome-passwords-lock = Se bloquea sola cuando se ausenta y cuando se bloquea { -brand-system }
 welcome-passwords-card = Una tarjeta solo se rellena después de volver a introducir su contraseña principal
 welcome-passwords-codes = Códigos de dos factores, generados en la bóveda y ofrecidos en el campo de código del sitio
 welcome-passwords-checkup = Una revisión detecta contraseñas débiles y reutilizadas
@@ -141,7 +141,7 @@ welcome-yours-lead = La página de nueva pestaña es suya: sus atajos, sus vista
 welcome-yours-shortcuts = Añadir atajos y arrastrarlos en el orden que prefiera
 welcome-yours-splits = Guardar una vista dividida para volver a abrirla de una vez: clic derecho sobre ella en la barra de pestañas
 welcome-yours-customize = Personalizar: una imagen de fondo propia, bajo paneles esmerilados
-welcome-yours-accent = Un color de acento: uno de los nuestros, el de Windows o el que usted elija
+welcome-yours-accent = Un color de acento: uno de los nuestros, el de { -brand-system } o el que usted elija
 welcome-yours-language = En su idioma: 26 entre los que elegir, en Ajustes › Idiomas
 
 welcome-done-title = Todo listo

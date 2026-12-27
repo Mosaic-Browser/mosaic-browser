@@ -55,7 +55,7 @@ passwords-welcome-create = Utwórz hasło główne
 passwords-unreadable-title = Nie można odczytać twoich haseł
 passwords-unreadable-about = Plik, w którym są przechowywane (passwords.vault w twoim profilu), nie jest plikiem, który ta przeglądarka potrafi odczytać. Pozostaje nietknięty.
 
-passwords-copied-password = Skopiowano hasło. Za minutę zniknie ze schowka i nie trafi do historii schowka systemu Windows.
+passwords-copied-password = Skopiowano hasło. Za minutę zniknie ze schowka i nie trafi do historii schowka systemu { -brand-system }.
 passwords-copied-code = Skopiowano kod uwierzytelniania dwuetapowego. Za minutę zniknie ze schowka.
 passwords-copied-username = Skopiowano nazwę użytkownika.
 passwords-copied-recovery = Skopiowano klucz odzyskiwania. Za minutę zniknie ze schowka.
@@ -171,7 +171,7 @@ passwords-settings-locked-about = Odblokuj je, aby zmienić sposób ich przechow
 passwords-settings-always-ask = Zawsze pytaj o hasło główne
 passwords-settings-always-ask-about = Przy każdym użyciu: wypełnianiu, zapisywaniu, wyświetlaniu. Potrzebne dane są odszyfrowywane tylko na ten jeden raz i od razu ponownie zamykane; ta strona utrzymuje je odblokowane tylko wtedy, gdy jest na wierzchu.
 passwords-settings-idle-lock = Blokuj, gdy komputer jest bezczynny przez
-passwords-settings-idle-lock-about = Bez pisania i klikania gdziekolwiek na nim. Hasła blokują się też, gdy system Windows się blokuje lub przechodzi w stan uśpienia, oraz przy zamykaniu przeglądarki.
+passwords-settings-idle-lock-about = Bez pisania i klikania gdziekolwiek na nim. Hasła blokują się też, gdy system { -brand-system } się blokuje lub przechodzi w stan uśpienia, oraz przy zamykaniu przeglądarki.
 passwords-settings-browser-lock = Blokuj, gdy przeglądarka nie jest używana przez
 passwords-settings-browser-lock-about = Bez pisania, klikania i przewijania w niej, nawet gdy korzystasz z innych aplikacji.
 passwords-lock-minutes =

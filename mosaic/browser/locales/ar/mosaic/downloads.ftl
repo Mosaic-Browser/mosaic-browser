@@ -39,7 +39,11 @@ downloads-action-discard = احذف
 downloads-action-keep = احتفظ به
 downloads-action-download-anyway = نزّل على أي حال
 downloads-action-copy-link = انسخ الرابط
-downloads-action-delete-file = احذف الملف (إلى سلة المحذوفات)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] احذف الملف (إلى سلة المهملات)
+       *[other] احذف الملف (إلى سلة المحذوفات)
+    }
 downloads-insecure = نُزِّل عبر اتصال غير آمن: ربما عُدِّل
 downloads-harmful = قد يضرّ هذا النوع من الملفات بحاسوبك
 downloads-flagged = قد يكون برمجية خبيثة: يحذّر Google Safe Browsing من المصدر الذي جاء منه. تنبيه مقدَّم من Google

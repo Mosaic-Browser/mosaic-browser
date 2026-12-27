@@ -44,7 +44,11 @@ shell-media-elsewhere = სხვა ფანჯარაში
 shell-media-to-sidebar = გვერდით ზოლში გადატანა
 shell-media-remove = ხელსაწყოთა ზოლიდან ამოღება
 shell-gaming-off = სათამაშო რეჟიმი გამორთულია
-shell-gaming-off-auto = ის თავად ირთვება, როცა თამაში მთელ ეკრანს იკავებს.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] ის თავად ირთვება, როცა თამაში იწყება.
+       *[other] ის თავად ირთვება, როცა თამაში მთელ ეკრანს იკავებს.
+    }
 shell-gaming-on-for = სათამაშო რეჟიმი ჩართულია: { $program }
 shell-gaming-on-by-hand = სათამაშო რეჟიმი ჩართულია
 shell-gaming-active = ახლა ადგილს უთმობს თქვენს თამაშს

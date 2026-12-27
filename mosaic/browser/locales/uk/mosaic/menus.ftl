@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } скрізь використову�
 menus-shortcut-taken-close-window = { $keys } скрізь використовується для закриття вікна. Виберіть інші клавіші.
 menus-shortcut-taken-switch-apps = { $keys } скрізь використовується для перемикання між програмами. Виберіть інші клавіші.
 menus-shortcut-taken-window-menu = { $keys } скрізь використовується для відкриття меню вікна. Виберіть інші клавіші.
-menus-shortcut-taken-windows = { $keys } скрізь використовує сама Windows. Виберіть інші клавіші.
+menus-shortcut-taken-windows = { $keys } скрізь використовує сама { -brand-system }. Виберіть інші клавіші.
 menus-shortcut-taken-task-manager = { $keys } скрізь відкриває диспетчер завдань. Виберіть інші клавіші.
 
 menus-edit-fill-code = Заповнити двофакторний код

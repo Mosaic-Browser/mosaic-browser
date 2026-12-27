@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } हर जगह अंत तक �
 menus-shortcut-taken-close-window = { $keys } हर जगह विंडो बंद करने के लिए है। दूसरी कुंजियाँ चुनें।
 menus-shortcut-taken-switch-apps = { $keys } हर जगह ऐप बदलने के लिए है। दूसरी कुंजियाँ चुनें।
 menus-shortcut-taken-window-menu = { $keys } हर जगह विंडो के मेनू के लिए है। दूसरी कुंजियाँ चुनें।
-menus-shortcut-taken-windows = { $keys } हर जगह Windows के लिए है। दूसरी कुंजियाँ चुनें।
+menus-shortcut-taken-windows = { $keys } हर जगह { -brand-system } के लिए है। दूसरी कुंजियाँ चुनें।
 menus-shortcut-taken-task-manager = { $keys } हर जगह कार्य प्रबंधक के लिए है। दूसरी कुंजियाँ चुनें।
 
 menus-edit-fill-code = टू-फ़ैक्टर कोड भरें

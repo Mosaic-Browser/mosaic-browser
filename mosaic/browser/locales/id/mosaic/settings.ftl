@@ -68,7 +68,7 @@ settings-theme-dark = Gelap
 settings-accent-row =
     .data-keywords = warna aksen sorotan biru ungu merah muda merah oranye jingga hijau toska grafit abu-abu windows accent color colour
 settings-accent-name = Warna aksen
-settings-accent-about = Warna untuk yang dipilih, difokuskan, atau aktif di seluruh peramban: salah satu warna ini, warna aksen Windows, atau warna pilihan Anda
+settings-accent-about = Warna untuk yang dipilih, difokuskan, atau aktif di seluruh peramban: salah satu warna ini, warna aksen { -brand-system }, atau warna pilihan Anda
 settings-accent-choice =
     .aria-label = Warna aksen
 settings-accent-blue = Biru
@@ -79,7 +79,7 @@ settings-accent-orange = Oranye
 settings-accent-green = Hijau
 settings-accent-teal = Toska
 settings-accent-graphite = Grafit
-settings-accent-windows = Warna aksen Windows
+settings-accent-windows = Warna aksen { -brand-system }
 settings-accent-own = Warna pilihan Anda
 settings-accent-own-field = Warna aksen pilihan Anda
 
@@ -100,9 +100,13 @@ settings-default-browser = Peramban baku
 settings-default-browser-row =
     .data-keywords = peramban baku bawaan utama tautan buka default browser links open
 settings-default-browser-name = Peramban baku
-settings-default-browser-unavailable = Hanya peramban yang terpasang yang bisa dijadikan peramban baku (jika dijalankan dari kode sumber, peramban ini tidak terdaftar di Windows)
+settings-default-browser-unavailable = Hanya peramban yang terpasang yang bisa dijadikan peramban baku (jika dijalankan dari kode sumber, peramban ini tidak terdaftar di { -brand-system })
 settings-default-browser-yes = { -brand-name } membuka tautan dari aplikasi lain
-settings-default-browser-no = Tautan dari aplikasi lain dibuka di peramban lain. Windows akan meminta Anda memilih: “Jadikan baku” membawa Anda ke sana.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Tautan dari aplikasi lain dibuka di peramban lain.
+       *[other] Tautan dari aplikasi lain dibuka di peramban lain. Windows akan meminta Anda memilih: “Jadikan baku” membawa Anda ke sana.
+    }
 settings-make-default = Jadikan baku
 settings-external-links-row =
     .data-keywords = email obrolan tautan phishing buka sandbox pribadi aplikasi
@@ -913,7 +917,7 @@ settings-display-language-name = Bahasa
 settings-display-language-about = Bahasa untuk menu, pengaturan, dan pesan { -brand-name }. Laman tetap dalam bahasanya sendiri.
 settings-display-language-choice =
     .aria-label = Bahasa tampilan
-settings-display-language-windows = Sama dengan Windows ({ $language })
+settings-display-language-windows = Sama dengan { -brand-system } ({ $language })
 settings-display-language-restart-note = Mulai ulang { -brand-name } agar bahasa ini tampil di semua tempat.
 settings-display-language-restart = Mulai ulang sekarang
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = mode game permainan bermain layar penuh aktifkan nonaktifkan gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = mode game layar penuh otomatis deteksi gaming game full screen automatic detect start
-settings-gaming-auto-name = Aktifkan untuk game layar penuh
-settings-gaming-auto-about = Saat program lain memenuhi layar selama beberapa detik, seperti yang dilakukan game. Nonaktif lagi begitu program itu ditutup, atau setelah 10 menit tidak di depan.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Aktifkan untuk game
+       *[other] Aktifkan untuk game layar penuh
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Saat game Steam, atau game lain yang dijalankan dengan Proton, sedang berjalan dan Anda tidak berada di browser. Mati setelah game ditutup, atau setelah 10 menit di browser.
+       *[other] Saat program lain memenuhi layar selama beberapa detik, seperti yang dilakukan game. Nonaktif lagi begitu program itu ditutup, atau setelah 10 menit tidak di depan.
+    }
 settings-gaming-hint = Selama aktif, browser memberi jalan untuk game Anda, dalam batas di bawah. Setiap kali Anda beralih ke browser, tidak ada yang dibatasi, jadi tetap secepat biasanya.
 settings-gaming-windows-only = Mode game hanya berfungsi di Windows.
 settings-gaming-none = Tanpa batas
@@ -989,11 +1001,19 @@ settings-gaming-processor = Prosesor dan memori
 settings-gaming-yield-cpu-row =
     .data-keywords = mode game prosesor prioritas mode efisiensi gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Dahulukan game
-settings-gaming-yield-cpu-about = Browser berjalan dengan prioritas lebih rendah, dalam mode efisiensi Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Saat keduanya memerlukan prosesor, sebagian besar diberikan ke game
+       *[other] Browser berjalan dengan prioritas lebih rendah, dalam mode efisiensi Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = mode game mode efisiensi pengelola tugas prioritas seluruh browser gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Mode efisiensi
-settings-gaming-efficiency-about = Seberapa banyak bagian browser yang berjalan dengan prioritas terendah, yang ditampilkan Pengelola Tugas sebagai mode efisiensi. Seluruh browser memberi lebih banyak ruang bagi game, tetapi suara dan unduhan di dalamnya bisa tersendat.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Seberapa banyak bagian browser yang berjalan dengan prioritas terendah. Seluruh browser memberi lebih banyak ruang bagi game, tetapi suara dan unduhan di dalamnya bisa tersendat.
+       *[other] Seberapa banyak bagian browser yang berjalan dengan prioritas terendah, yang ditampilkan Pengelola Tugas sebagai mode efisiensi. Seluruh browser memberi lebih banyak ruang bagi game, tetapi suara dan unduhan di dalamnya bisa tersendat.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Mode efisiensi
 settings-gaming-efficiency-pages = Hanya halaman
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = Seluruh browser
 settings-gaming-cpu-limit-row =
     .data-keywords = mode game prosesor batas persen gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Batas prosesor
-settings-gaming-cpu-limit-about = Paling banyak prosesor yang boleh dipakai browser, semua inti bersama-sama. Windows menjaganya di batas ini.
+settings-gaming-cpu-limit-about = Paling banyak prosesor yang boleh dipakai browser, semua inti bersama-sama. { -brand-system } menjaganya di batas ini.
 settings-gaming-cpu-limit-choice =
     .aria-label = Batas prosesor
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = mode game memori batas ketat disk gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Batas memori ketat
-settings-gaming-ram-hard-about = Windows menahan browser pada batas memori dengan memindahkan sisanya ke disk, termasuk tab yang sedang dipakai. Video dan suara di browser bisa tersendat saat Anda bermain, dan browser perlu sesaat untuk kembali.
+settings-gaming-ram-hard-about = { -brand-system } menahan browser pada batas memori dengan memindahkan sisanya ke disk, termasuk tab yang sedang dipakai. Video dan suara di browser bisa tersendat saat Anda bermain, dan browser perlu sesaat untuk kembali.
 settings-gaming-graphics = Grafis
 settings-gaming-yield-gpu-row =
     .data-keywords = mode game kartu grafis prioritas gaming gpu graphics card priority

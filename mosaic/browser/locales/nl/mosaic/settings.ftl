@@ -76,7 +76,7 @@ settings-theme-dark = Donker
 settings-accent-row =
     .data-keywords = accentkleur kleur markering markeerkleur blauw paars roze rood oranje groen blauwgroen grafiet grijs windows accent color colour
 settings-accent-name = Accentkleur
-settings-accent-about = Voor wat geselecteerd, gefocust of ingeschakeld is, in de hele browser: een van deze kleuren, die van Windows, of een die u zelf kiest
+settings-accent-about = Voor wat geselecteerd, gefocust of ingeschakeld is, in de hele browser: een van deze kleuren, die van { -brand-system }, of een die u zelf kiest
 settings-accent-choice =
     .aria-label = Accentkleur
 settings-accent-blue = Blauw
@@ -87,7 +87,7 @@ settings-accent-orange = Oranje
 settings-accent-green = Groen
 settings-accent-teal = Blauwgroen
 settings-accent-graphite = Grafiet
-settings-accent-windows = Accentkleur van Windows
+settings-accent-windows = Accentkleur van { -brand-system }
 settings-accent-own = Een kleur naar keuze
 settings-accent-own-field = Zelfgekozen accentkleur
 
@@ -108,9 +108,13 @@ settings-default-browser = Standaardbrowser
 settings-default-browser-row =
     .data-keywords = standaardbrowser standaard koppelingen links openen default browser
 settings-default-browser-name = Standaardbrowser
-settings-default-browser-unavailable = Alleen de geïnstalleerde browser kan uw standaardbrowser zijn (vanuit de broncode gestart is deze niet bij Windows geregistreerd)
+settings-default-browser-unavailable = Alleen de geïnstalleerde browser kan uw standaardbrowser zijn (vanuit de broncode gestart is deze niet bij { -brand-system } geregistreerd)
 settings-default-browser-yes = { -brand-name } opent koppelingen uit andere apps
-settings-default-browser-no = Koppelingen uit andere apps worden in een andere browser geopend. Windows vraagt u om te kiezen: ‘Als standaard instellen’ brengt u daarheen.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Koppelingen uit andere apps worden in een andere browser geopend.
+       *[other] Koppelingen uit andere apps worden in een andere browser geopend. Windows vraagt u om te kiezen: ‘Als standaard instellen’ brengt u daarheen.
+    }
 settings-make-default = Als standaard instellen
 settings-external-links-row =
     .data-keywords = e-mail chat link phishing openen sandbox privé apps
@@ -949,7 +953,7 @@ settings-display-language-name = Taal
 settings-display-language-about = De taal van de menu’s, instellingen en berichten van { -brand-name }. Pagina’s blijven in hun eigen taal.
 settings-display-language-choice =
     .aria-label = Weergavetaal
-settings-display-language-windows = Zelfde als Windows ({ $language })
+settings-display-language-windows = Zelfde als { -brand-system } ({ $language })
 settings-display-language-restart-note = Start { -brand-name } opnieuw om de taal overal te zien.
 settings-display-language-restart = Nu herstarten
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = gamemodus game games spelen volledig scherm aanzetten uitzetten gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = gamemodus game volledig scherm automatisch detecteren gaming game full screen automatic detect start
-settings-gaming-auto-name = Aanzetten bij games op volledig scherm
-settings-gaming-auto-about = Als een ander programma een paar seconden het scherm vult, zoals games doen. Hij gaat uit zodra dat programma sluit, of na 10 minuten dat het niet op de voorgrond staat.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Aanzetten bij games
+       *[other] Aanzetten bij games op volledig scherm
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Als een Steam-game, of een andere die met Proton is gestart, draait en u niet in de browser bent. Hij gaat uit zodra de game wordt gesloten, of na 10 minuten in de browser.
+       *[other] Als een ander programma een paar seconden het scherm vult, zoals games doen. Hij gaat uit zodra dat programma sluit, of na 10 minuten dat het niet op de voorgrond staat.
+    }
 settings-gaming-hint = Zolang hij aan staat, maakt de browser plaats voor uw game, binnen de limieten hieronder. Zodra u naar de browser gaat, wordt niets beperkt, dus is hij zo snel als altijd.
 settings-gaming-windows-only = Gamemodus werkt alleen op Windows.
 settings-gaming-none = Geen limiet
@@ -1025,11 +1037,19 @@ settings-gaming-processor = Processor en geheugen
 settings-gaming-yield-cpu-row =
     .data-keywords = gamemodus processor prioriteit efficiëntiemodus gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Laat de game voorgaan
-settings-gaming-yield-cpu-about = De browser draait met een lagere prioriteit, in de efficiëntiemodus van Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Als beide de processor nodig hebben, gaat het meeste naar de game
+       *[other] De browser draait met een lagere prioriteit, in de efficiëntiemodus van Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = gamemodus efficiëntiemodus taakbeheer prioriteit hele browser gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Efficiëntiemodus
-settings-gaming-efficiency-about = Hoeveel van de browser met de laagste prioriteit draait, wat Taakbeheer als efficiëntiemodus toont. De hele browser maakt meer ruimte voor de game, maar geluid en downloads erin kunnen haperen.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Hoeveel van de browser met de laagste prioriteit draait. De hele browser maakt meer ruimte voor de game, maar geluid en downloads erin kunnen haperen.
+       *[other] Hoeveel van de browser met de laagste prioriteit draait, wat Taakbeheer als efficiëntiemodus toont. De hele browser maakt meer ruimte voor de game, maar geluid en downloads erin kunnen haperen.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Efficiëntiemodus
 settings-gaming-efficiency-pages = Alleen pagina’s
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = Hele browser
 settings-gaming-cpu-limit-row =
     .data-keywords = gamemodus processor limiet procent gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Processorlimiet
-settings-gaming-cpu-limit-about = Hoeveel van de processor de browser hooguit mag gebruiken, alle kernen samen. Windows houdt hem daaraan.
+settings-gaming-cpu-limit-about = Hoeveel van de processor de browser hooguit mag gebruiken, alle kernen samen. { -brand-system } houdt hem daaraan.
 settings-gaming-cpu-limit-choice =
     .aria-label = Processorlimiet
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = gamemodus geheugen harde limiet schijf gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Harde geheugenlimiet
-settings-gaming-ram-hard-about = Windows houdt de browser binnen de geheugenlimiet door de rest naar schijf te verplaatsen, ook bij tabbladen die in gebruik zijn. Video en geluid in de browser kunnen haperen terwijl u speelt, en de browser heeft even nodig om terug te komen.
+settings-gaming-ram-hard-about = { -brand-system } houdt de browser binnen de geheugenlimiet door de rest naar schijf te verplaatsen, ook bij tabbladen die in gebruik zijn. Video en geluid in de browser kunnen haperen terwijl u speelt, en de browser heeft even nodig om terug te komen.
 settings-gaming-graphics = Graphics
 settings-gaming-yield-gpu-row =
     .data-keywords = gamemodus videokaart prioriteit gaming gpu graphics card priority

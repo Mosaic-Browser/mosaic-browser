@@ -78,7 +78,7 @@ settings-theme-dark = כהה
 settings-accent-row =
     .data-keywords = צבע הדגשה הדגשה צבע מבטא כחול סגול ורוד אדום כתום ירוק טורקיז גרפיט windows accent highlight color colour
 settings-accent-name = צבע הדגשה
-settings-accent-about = מה שנבחר, ממוקד או מופעל, בכל רחבי הדפדפן: אחד מאלה, צבע ההדגשה של Windows, או צבע לבחירתך
+settings-accent-about = מה שנבחר, ממוקד או מופעל, בכל רחבי הדפדפן: אחד מאלה, צבע ההדגשה של { -brand-system }, או צבע לבחירתך
 settings-accent-choice =
     .aria-label = צבע הדגשה
 settings-accent-blue = כחול
@@ -89,7 +89,7 @@ settings-accent-orange = כתום
 settings-accent-green = ירוק
 settings-accent-teal = טורקיז
 settings-accent-graphite = גרפיט
-settings-accent-windows = צבע ההדגשה של Windows
+settings-accent-windows = צבע ההדגשה של { -brand-system }
 settings-accent-own = צבע לבחירתך
 settings-accent-own-field = צבע הדגשה לבחירתך
 
@@ -110,9 +110,13 @@ settings-default-browser = דפדפן ברירת מחדל
 settings-default-browser-row =
     .data-keywords = דפדפן ברירת מחדל ברירת המחדל קישורים פתיחה default browser links open
 settings-default-browser-name = דפדפן ברירת מחדל
-settings-default-browser-unavailable = רק הדפדפן המותקן יכול להיות דפדפן ברירת המחדל שלך (כשהוא מופעל מקוד המקור, הוא אינו רשום ב־Windows)
+settings-default-browser-unavailable = רק הדפדפן המותקן יכול להיות דפדפן ברירת המחדל שלך (כשהוא מופעל מקוד המקור, הוא אינו רשום ב־{ -brand-system })
 settings-default-browser-yes = הדפדפן { -brand-name } פותח קישורים מיישומים אחרים
-settings-default-browser-no = קישורים מיישומים אחרים נפתחים בדפדפן אחר. מערכת Windows תבקש ממך לבחור: „הגדרה כברירת מחדל” תוביל אותך לשם.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] קישורים מיישומים אחרים נפתחים בדפדפן אחר.
+       *[other] קישורים מיישומים אחרים נפתחים בדפדפן אחר. מערכת Windows תבקש ממך לבחור: „הגדרה כברירת מחדל” תוביל אותך לשם.
+    }
 settings-make-default = הגדרה כברירת מחדל
 settings-external-links-row =
     .data-keywords = דוא״ל צ׳אט קישור דיוג פתיחה ארגז חול פרטי יישומים
@@ -961,7 +965,7 @@ settings-display-language-name = שפה
 settings-display-language-about = השפה של התפריטים, ההגדרות וההודעות של { -brand-name }. דפים מוצגים בשפה שלהם.
 settings-display-language-choice =
     .aria-label = שפת תצוגה
-settings-display-language-windows = כמו ב־Windows ({ $language })
+settings-display-language-windows = כמו ב־{ -brand-system } ({ $language })
 settings-display-language-restart-note = יש להפעיל מחדש את { -brand-name } כדי לראות אותה בכל מקום.
 settings-display-language-restart = הפעלה מחדש כעת
 
@@ -1028,8 +1032,16 @@ settings-gaming-now-row =
     .data-keywords = מצב משחק משחק משחקים לשחק מסך מלא הפעלה כיבוי gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = מצב משחק מסך מלא אוטומטי זיהוי gaming game full screen automatic detect start
-settings-gaming-auto-name = הפעלה במשחקים במסך מלא
-settings-gaming-auto-about = כשתוכנה אחרת ממלאת את המסך לכמה שניות, כמו שמשחקים עושים. הוא נכבה כשהתוכנה נסגרת, או אחרי 10 דקות שהיא לא בחזית.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] הפעלה במשחקים
+       *[other] הפעלה במשחקים במסך מלא
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] כשמשחק של Steam, או משחק אחר שמופעל דרך Proton, רץ ואינך בדפדפן. הוא נכבה כשהמשחק נסגר, או אחרי 10 דקות בדפדפן.
+       *[other] כשתוכנה אחרת ממלאת את המסך לכמה שניות, כמו שמשחקים עושים. הוא נכבה כשהתוכנה נסגרת, או אחרי 10 דקות שהיא לא בחזית.
+    }
 settings-gaming-hint = כל עוד הוא פועל, הדפדפן מפנה מקום למשחק, בתוך המגבלות שלמטה. בכל פעם שעוברים לדפדפן שום דבר לא מוגבל, כך שהוא מהיר כתמיד.
 settings-gaming-windows-only = מצב משחק עובד רק ב־Windows.
 settings-gaming-none = ללא הגבלה
@@ -1037,11 +1049,19 @@ settings-gaming-processor = מעבד וזיכרון
 settings-gaming-yield-cpu-row =
     .data-keywords = מצב משחק מעבד עדיפות מצב יעילות gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = קדימות למשחק
-settings-gaming-yield-cpu-about = הדפדפן רץ בעדיפות נמוכה יותר, במצב היעילות של Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] כששניהם צריכים את המעבד, רובו הולך למשחק
+       *[other] הדפדפן רץ בעדיפות נמוכה יותר, במצב היעילות של Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = מצב משחק מצב יעילות מנהל המשימות עדיפות כל הדפדפן gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = מצב יעילות
-settings-gaming-efficiency-about = כמה מהדפדפן רץ בעדיפות הנמוכה ביותר, מה שמנהל המשימות מציג כמצב יעילות. הדפדפן כולו מפנה למשחק יותר מקום, אבל הצליל וההורדות בו עלולים לגמגם.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] כמה מהדפדפן רץ בעדיפות הנמוכה ביותר. הדפדפן כולו מפנה למשחק יותר מקום, אבל הצליל וההורדות בו עלולים לגמגם.
+       *[other] כמה מהדפדפן רץ בעדיפות הנמוכה ביותר, מה שמנהל המשימות מציג כמצב יעילות. הדפדפן כולו מפנה למשחק יותר מקום, אבל הצליל וההורדות בו עלולים לגמגם.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = מצב יעילות
 settings-gaming-efficiency-pages = דפים בלבד
@@ -1050,7 +1070,7 @@ settings-gaming-efficiency-all = כל הדפדפן
 settings-gaming-cpu-limit-row =
     .data-keywords = מצב משחק מעבד מגבלה אחוז gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = מגבלת מעבד
-settings-gaming-cpu-limit-about = החלק המרבי של המעבד שהדפדפן רשאי להשתמש בו, כל הליבות יחד. Windows שומר אותו בגבול הזה.
+settings-gaming-cpu-limit-about = החלק המרבי של המעבד שהדפדפן רשאי להשתמש בו, כל הליבות יחד. { -brand-system } שומר אותו בגבול הזה.
 settings-gaming-cpu-limit-choice =
     .aria-label = מגבלת מעבד
 settings-gaming-ram-limit-row =
@@ -1062,7 +1082,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = מצב משחק זיכרון מגבלה קשיחה דיסק gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = מגבלת זיכרון קשיחה
-settings-gaming-ram-hard-about = Windows מחזיק את הדפדפן במגבלת הזיכרון על ידי העברת השאר לדיסק, גם בלשוניות שבשימוש. וידאו וצליל בדפדפן עלולים לגמגם בזמן המשחק, ולדפדפן לוקח רגע לחזור.
+settings-gaming-ram-hard-about = { -brand-system } מחזיק את הדפדפן במגבלת הזיכרון על ידי העברת השאר לדיסק, גם בלשוניות שבשימוש. וידאו וצליל בדפדפן עלולים לגמגם בזמן המשחק, ולדפדפן לוקח רגע לחזור.
 settings-gaming-graphics = גרפיקה
 settings-gaming-yield-gpu-row =
     .data-keywords = מצב משחק כרטיס מסך עדיפות gaming gpu graphics card priority

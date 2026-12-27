@@ -43,7 +43,11 @@ shell-media-elsewhere = 在另一個視窗中
 shell-media-to-sidebar = 移至側邊欄
 shell-media-remove = 從工具列移除
 shell-gaming-off = 遊戲模式已關閉
-shell-gaming-off-auto = 遊戲佔滿螢幕時會自動開啟。
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] 遊戲啟動時會自動開啟。
+       *[other] 遊戲佔滿螢幕時會自動開啟。
+    }
 shell-gaming-on-for = 已為 { $program } 開啟遊戲模式
 shell-gaming-on-by-hand = 遊戲模式已開啟
 shell-gaming-active = 正在為你的遊戲讓路
@@ -360,7 +364,11 @@ shell-menu-download-remove = 從清單移除
 shell-menu-download-retry = 重試
 shell-menu-download-discard = 刪除
 shell-menu-download-keep = 保留
-shell-menu-download-delete = 刪除檔案（移至資源回收筒）
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] 刪除檔案（移至垃圾桶）
+       *[other] 刪除檔案（移至資源回收筒）
+    }
 shell-menu-download-anyway = 仍要下載
 shell-menu-download-insecure = 透過不安全的連線下載：檔案可能遭到竄改
 shell-menu-download-harmful = 此類型的檔案可能會傷害您的電腦

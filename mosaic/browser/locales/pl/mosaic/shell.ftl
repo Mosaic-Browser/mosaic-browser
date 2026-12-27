@@ -52,7 +52,11 @@ shell-media-elsewhere = w innym oknie
 shell-media-to-sidebar = Przenieś na pasek boczny
 shell-media-remove = Usuń z paska narzędzi
 shell-gaming-off = Tryb gry jest wyłączony
-shell-gaming-off-auto = Włącza się sam, gdy gra wypełnia ekran.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Włącza się sam, gdy uruchamia się gra.
+       *[other] Włącza się sam, gdy gra wypełnia ekran.
+    }
 shell-gaming-on-for = Tryb gry jest włączony dla { $program }
 shell-gaming-on-by-hand = Tryb gry jest włączony
 shell-gaming-active = Teraz ustępuje miejsca grze

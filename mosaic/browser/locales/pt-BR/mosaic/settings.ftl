@@ -76,7 +76,7 @@ settings-theme-dark = Escuro
 settings-accent-row =
     .data-keywords = cor de destaque realce destaque azul roxo rosa vermelho laranja verde azul-petróleo grafite windows accent
 settings-accent-name = Cor de destaque
-settings-accent-about = O que está selecionado, em foco ou ativado, em todo o navegador: uma destas cores, a do Windows ou uma à sua escolha
+settings-accent-about = O que está selecionado, em foco ou ativado, em todo o navegador: uma destas cores, a do { -brand-system } ou uma à sua escolha
 settings-accent-choice =
     .aria-label = Cor de destaque
 settings-accent-blue = Azul
@@ -87,7 +87,7 @@ settings-accent-orange = Laranja
 settings-accent-green = Verde
 settings-accent-teal = Azul-petróleo
 settings-accent-graphite = Grafite
-settings-accent-windows = Cor de destaque do Windows
+settings-accent-windows = Cor de destaque do { -brand-system }
 settings-accent-own = Uma cor à sua escolha
 settings-accent-own-field = Cor de destaque à sua escolha
 
@@ -108,9 +108,13 @@ settings-default-browser = Navegador padrão
 settings-default-browser-row =
     .data-keywords = navegador padrão links abrir default
 settings-default-browser-name = Navegador padrão
-settings-default-browser-unavailable = Só o navegador instalado pode ser o padrão (executado a partir do código-fonte, ele não está registrado no Windows)
+settings-default-browser-unavailable = Só o navegador instalado pode ser o padrão (executado a partir do código-fonte, ele não está registrado no { -brand-system })
 settings-default-browser-yes = O { -brand-name } abre os links de outros aplicativos
-settings-default-browser-no = Os links de outros aplicativos abrem em outro navegador. O Windows pede que você escolha: “Tornar padrão” leva você até lá.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Os links de outros aplicativos abrem em outro navegador.
+       *[other] Os links de outros aplicativos abrem em outro navegador. O Windows pede que você escolha: “Tornar padrão” leva você até lá.
+    }
 settings-make-default = Tornar padrão
 settings-external-links-row =
     .data-keywords = email chat link phishing abrir sandbox privativa apps
@@ -949,7 +953,7 @@ settings-display-language-name = Idioma
 settings-display-language-about = O idioma dos menus, das configurações e das mensagens do { -brand-name }. As páginas ficam no idioma delas.
 settings-display-language-choice =
     .aria-label = Idioma de exibição
-settings-display-language-windows = Igual ao Windows ({ $language })
+settings-display-language-windows = Igual ao { -brand-system } ({ $language })
 settings-display-language-restart-note = Reinicie o { -brand-name } para ver a mudança em todo lugar.
 settings-display-language-restart = Reiniciar agora
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = modo de jogo jogos jogar tela cheia ativar desativar gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = modo de jogo tela cheia automático detectar gaming game full screen automatic detect start
-settings-gaming-auto-name = Ativar em jogos em tela cheia
-settings-gaming-auto-about = Quando outro programa ocupa a tela por alguns segundos, como os jogos fazem. Ele se desativa quando esse programa fecha, ou após 10 minutos sem estar em primeiro plano.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Ativar em jogos
+       *[other] Ativar em jogos em tela cheia
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Quando um jogo da Steam, ou outro iniciado com o Proton, está em execução e você não está no navegador. Ele se desativa quando o jogo é fechado ou após 10 minutos no navegador.
+       *[other] Quando outro programa ocupa a tela por alguns segundos, como os jogos fazem. Ele se desativa quando esse programa fecha, ou após 10 minutos sem estar em primeiro plano.
+    }
 settings-gaming-hint = Enquanto está ativado, o navegador abre espaço para o seu jogo, dentro dos limites abaixo. Sempre que você volta ao navegador, nada é limitado, então ele fica tão rápido quanto sempre.
 settings-gaming-windows-only = O modo de jogo só funciona no Windows.
 settings-gaming-none = Sem limite
@@ -1025,11 +1037,19 @@ settings-gaming-processor = Processador e memória
 settings-gaming-yield-cpu-row =
     .data-keywords = modo de jogo processador prioridade modo de eficiência gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Dar a vez ao jogo
-settings-gaming-yield-cpu-about = O navegador roda com prioridade mais baixa, no modo de eficiência do Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Quando os dois precisam do processador, a maior parte vai para o jogo
+       *[other] O navegador roda com prioridade mais baixa, no modo de eficiência do Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = modo de jogo modo de eficiência gerenciador de tarefas prioridade navegador inteiro gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Modo de eficiência
-settings-gaming-efficiency-about = Quanto do navegador roda com a prioridade mais baixa, o que o Gerenciador de Tarefas mostra como modo de eficiência. O navegador inteiro dá mais espaço ao jogo, mas o som e os downloads nele podem engasgar.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Quanto do navegador roda com a prioridade mais baixa. O navegador inteiro dá mais espaço ao jogo, mas o som e os downloads nele podem engasgar.
+       *[other] Quanto do navegador roda com a prioridade mais baixa, o que o Gerenciador de Tarefas mostra como modo de eficiência. O navegador inteiro dá mais espaço ao jogo, mas o som e os downloads nele podem engasgar.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Modo de eficiência
 settings-gaming-efficiency-pages = Só as páginas
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = Navegador inteiro
 settings-gaming-cpu-limit-row =
     .data-keywords = modo de jogo processador limite porcentagem gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Limite do processador
-settings-gaming-cpu-limit-about = O máximo do processador que o navegador pode usar, todos os núcleos juntos. O Windows o mantém nesse limite.
+settings-gaming-cpu-limit-about = O máximo do processador que o navegador pode usar, todos os núcleos juntos. O { -brand-system } o mantém nesse limite.
 settings-gaming-cpu-limit-choice =
     .aria-label = Limite do processador
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = modo de jogo memória limite rígido disco gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Limite de memória rígido
-settings-gaming-ram-hard-about = O Windows mantém o navegador dentro do limite de memória movendo o resto para o disco, inclusive nas abas em uso. Vídeo e som no navegador podem engasgar enquanto você joga, e o navegador leva um instante para voltar.
+settings-gaming-ram-hard-about = O { -brand-system } mantém o navegador dentro do limite de memória movendo o resto para o disco, inclusive nas abas em uso. Vídeo e som no navegador podem engasgar enquanto você joga, e o navegador leva um instante para voltar.
 settings-gaming-graphics = Gráficos
 settings-gaming-yield-gpu-row =
     .data-keywords = modo de jogo placa de vídeo prioridade gaming gpu graphics card priority

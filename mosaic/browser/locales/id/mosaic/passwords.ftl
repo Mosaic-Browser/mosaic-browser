@@ -52,7 +52,7 @@ passwords-welcome-create = Buat sandi utama
 passwords-unreadable-title = Sandi Anda tidak dapat dibaca
 passwords-unreadable-about = Berkas tempat sandi disimpan (passwords.vault, di profil Anda) bukan berkas yang dapat dibaca peramban ini. Berkas itu dibiarkan apa adanya.
 
-passwords-copied-password = Sandi disalin. Sandi akan dihapus dari papan klip dalam satu menit, dan tidak masuk ke riwayat papan klip Windows.
+passwords-copied-password = Sandi disalin. Sandi akan dihapus dari papan klip dalam satu menit, dan tidak masuk ke riwayat papan klip { -brand-system }.
 passwords-copied-code = Kode dua faktor disalin. Kode akan dihapus dari papan klip dalam satu menit.
 passwords-copied-username = Nama pengguna disalin.
 passwords-copied-recovery = Kunci pemulihan disalin. Kunci akan dihapus dari papan klip dalam satu menit.
@@ -156,7 +156,7 @@ passwords-settings-locked-about = Buka kunci untuk mengubah cara sandi disimpan.
 passwords-settings-always-ask = Selalu minta sandi utama Anda
 passwords-settings-always-ask-about = Untuk setiap penggunaan: mengisi, menyimpan, menampilkan. Hanya yang diperlukan yang didekripsi, khusus untuk itu, lalu langsung dikunci lagi; laman ini membiarkan sandi terbuka hanya selama laman berada di depan.
 passwords-settings-idle-lock = Kunci saat komputer tidak digunakan selama
-passwords-settings-idle-lock-about = Tidak ada ketikan atau klik di mana pun di komputer. Sandi juga terkunci saat Windows terkunci atau tidur, dan saat peramban ditutup.
+passwords-settings-idle-lock-about = Tidak ada ketikan atau klik di mana pun di komputer. Sandi juga terkunci saat { -brand-system } terkunci atau tidur, dan saat peramban ditutup.
 passwords-settings-browser-lock = Kunci saat Anda tidak menggunakan peramban selama
 passwords-settings-browser-lock-about = Tidak ada ketikan, klik, atau guliran di peramban, bahkan saat Anda menggunakan aplikasi lain.
 passwords-lock-minutes = { $count } menit

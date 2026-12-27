@@ -52,7 +52,11 @@ shell-media-elsewhere = в другом окне
 shell-media-to-sidebar = Переместить на боковую панель
 shell-media-remove = Убрать с панели инструментов
 shell-gaming-off = Игровой режим выключен
-shell-gaming-off-auto = Он включается сам, когда игра заполняет экран.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Он включается сам, когда запускается игра.
+       *[other] Он включается сам, когда игра заполняет экран.
+    }
 shell-gaming-on-for = Игровой режим включён для { $program }
 shell-gaming-on-by-hand = Игровой режим включён
 shell-gaming-active = Сейчас уступает место вашей игре

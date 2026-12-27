@@ -89,7 +89,7 @@ welcome-sites-nothing = Společnosti Mozilla se o vás nic neodesílá: žádná
 welcome-passwords-title = Hesla pod zámkem
 welcome-passwords-lead = Hesla, adresy a karty, které uložíte, jsou ve vlastním trezoru, zašifrovaném hlavním heslem, které znáte jen vy: bez něj jsou nečitelné, i v tomto počítači.
 welcome-passwords-fill = Přihlašovací údaje se vyplní, až když je vyberete, nikdy samy
-welcome-passwords-lock = Zamkne se sám, když odejdete od počítače, a se zamknutím Windows
+welcome-passwords-lock = Zamkne se sám, když odejdete od počítače, a se zamknutím { -brand-system }
 welcome-passwords-card = Karta se vyplní, až když znovu zadáte hlavní heslo
 welcome-passwords-codes = Kódy dvoufázového ověření, vytvořené v trezoru a nabízené v poli pro kód na serveru
 welcome-passwords-checkup = Kontrola najde slabá a opakovaně použitá hesla
@@ -141,7 +141,7 @@ welcome-yours-lead = Stránka nového panelu je jen vaše: vaše zkratky, vaše 
 welcome-yours-shortcuts = Přidejte zkratky a přetáhněte je do pořadí, jaké chcete
 welcome-yours-splits = Uložte si rozdělení a otevírejte ho najednou: klepněte na něj pravým tlačítkem v liště panelů
 welcome-yours-customize = Přizpůsobit: vlastní obrázek na pozadí pod matným sklem
-welcome-yours-accent = Barva zvýraznění: jedna z našich, barva Windows nebo jakákoli vlastní
+welcome-yours-accent = Barva zvýraznění: jedna z našich, barva { -brand-system } nebo jakákoli vlastní
 welcome-yours-language = Ve vašem jazyce: na výběr je 26 jazyků, v Nastavení › Jazyky
 
 welcome-done-title = Vše je připraveno

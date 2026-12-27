@@ -44,7 +44,11 @@ shell-media-elsewhere = در پنجره‌ای دیگر
 shell-media-to-sidebar = انتقال به نوار کناری
 shell-media-remove = برداشتن از نوار ابزار
 shell-gaming-off = حالت بازی خاموش است
-shell-gaming-off-auto = وقتی بازی‌ای صفحه را پر کند، خودش روشن می‌شود.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] وقتی بازی‌ای شروع شود، خودش روشن می‌شود.
+       *[other] وقتی بازی‌ای صفحه را پر کند، خودش روشن می‌شود.
+    }
 shell-gaming-on-for = حالت بازی برای { $program } روشن است
 shell-gaming-on-by-hand = حالت بازی روشن است
 shell-gaming-active = اکنون برای بازی شما جا باز می‌کند
@@ -373,7 +377,11 @@ shell-menu-download-remove = برداشتن از فهرست
 shell-menu-download-retry = تلاش دوباره
 shell-menu-download-discard = حذف
 shell-menu-download-keep = نگه داشتن
-shell-menu-download-delete = حذف پرونده (به سطل بازیافت)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] حذف پرونده (به زباله‌دان)
+       *[other] حذف پرونده (به سطل بازیافت)
+    }
 shell-menu-download-anyway = بارگیری در هر صورت
 shell-menu-download-insecure = به‌صورت ناامن بارگیری شده: ممکن است تغییر کرده باشد
 shell-menu-download-harmful = این نوع پرونده می‌تواند به رایانه شما آسیب بزند

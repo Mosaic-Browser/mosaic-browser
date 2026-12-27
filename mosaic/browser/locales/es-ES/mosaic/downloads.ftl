@@ -39,7 +39,11 @@ downloads-action-discard = Eliminar
 downloads-action-keep = Conservar
 downloads-action-download-anyway = Descargar de todos modos
 downloads-action-copy-link = Copiar enlace
-downloads-action-delete-file = Eliminar archivo (a la Papelera de reciclaje)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] Eliminar archivo (a la Papelera)
+       *[other] Eliminar archivo (a la Papelera de reciclaje)
+    }
 downloads-insecure = Descargado de forma no segura: podría haberse modificado
 downloads-harmful = Este tipo de archivo puede dañar su equipo
 downloads-flagged = Posible malware: Google Safe Browsing señala el sitio del que procede. Aviso proporcionado por Google

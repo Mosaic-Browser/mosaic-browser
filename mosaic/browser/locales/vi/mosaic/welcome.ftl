@@ -89,7 +89,7 @@ welcome-sites-nothing = Không gì về bạn được gửi đến Mozilla: kh�
 welcome-passwords-title = Mật khẩu, được khóa an toàn
 welcome-passwords-lead = Mật khẩu, địa chỉ và thẻ bạn lưu được giữ trong một kho riêng, mã hóa bằng mật khẩu chính chỉ bạn biết: không có nó thì không đọc được, kể cả trên máy tính này.
 welcome-passwords-fill = Đăng nhập chỉ được điền khi bạn chọn, không bao giờ tự điền
-welcome-passwords-lock = Kho tự khóa khi bạn rời đi, và khi Windows khóa
+welcome-passwords-lock = Kho tự khóa khi bạn rời đi, và khi { -brand-system } khóa
 welcome-passwords-card = Thẻ thanh toán chỉ được điền sau khi bạn nhập lại mật khẩu chính
 welcome-passwords-codes = Mã xác thực hai bước, được tạo trong kho mật khẩu và gợi ý ở ô nhập mã của trang web
 welcome-passwords-checkup = Tính năng Kiểm tra tìm ra mật khẩu yếu và mật khẩu dùng lại
@@ -141,7 +141,7 @@ welcome-yours-lead = Trang thẻ mới là của riêng bạn: lối tắt của
 welcome-yours-shortcuts = Thêm lối tắt, và kéo chúng theo thứ tự bạn muốn
 welcome-yours-splits = Lưu một màn hình chia để mở lại chỉ trong một bước: nhấp chuột phải vào nó trên thanh thẻ
 welcome-yours-customize = Tùy biến: ảnh nền của riêng bạn, dưới các bảng kính mờ
-welcome-yours-accent = Màu nhấn: một màu của chúng tôi, màu của Windows, hoặc bất kỳ màu nào bạn chọn
+welcome-yours-accent = Màu nhấn: một màu của chúng tôi, màu của { -brand-system }, hoặc bất kỳ màu nào bạn chọn
 welcome-yours-language = Bằng ngôn ngữ của bạn: 26 ngôn ngữ để chọn, trong Cài đặt › Ngôn ngữ
 
 welcome-done-title = Bạn đã sẵn sàng

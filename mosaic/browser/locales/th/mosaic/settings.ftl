@@ -68,7 +68,7 @@ settings-theme-dark = มืด
 settings-accent-row =
     .data-keywords = สีเน้น สี ไฮไลต์ น้ำเงิน ม่วง ชมพู แดง ส้ม เขียว เขียวอมฟ้า กราไฟต์ accent colour color highlight blue purple pink red orange green teal graphite windows
 settings-accent-name = สีเน้น
-settings-accent-about = สีของสิ่งที่ถูกเลือก ได้รับโฟกัส หรือเปิดอยู่ทั่วทั้งเบราว์เซอร์: เลือกจากสีเหล่านี้ สีของ Windows หรือสีที่คุณเลือกเอง
+settings-accent-about = สีของสิ่งที่ถูกเลือก ได้รับโฟกัส หรือเปิดอยู่ทั่วทั้งเบราว์เซอร์: เลือกจากสีเหล่านี้ สีของ { -brand-system } หรือสีที่คุณเลือกเอง
 settings-accent-choice =
     .aria-label = สีเน้น
 settings-accent-blue = น้ำเงิน
@@ -79,7 +79,7 @@ settings-accent-orange = ส้ม
 settings-accent-green = เขียว
 settings-accent-teal = เขียวอมฟ้า
 settings-accent-graphite = กราไฟต์
-settings-accent-windows = สีเน้นของ Windows
+settings-accent-windows = สีเน้นของ { -brand-system }
 settings-accent-own = สีที่คุณเลือกเอง
 settings-accent-own-field = สีเน้นที่คุณเลือกเอง
 
@@ -100,9 +100,13 @@ settings-default-browser = เบราว์เซอร์เริ่มต�
 settings-default-browser-row =
     .data-keywords = เบราว์เซอร์เริ่มต้น ค่าเริ่มต้น ลิงก์ เปิด default browser links open
 settings-default-browser-name = เบราว์เซอร์เริ่มต้น
-settings-default-browser-unavailable = เฉพาะเบราว์เซอร์ที่ติดตั้งแล้วเท่านั้นที่ตั้งเป็นค่าเริ่มต้นได้ (เมื่อเรียกใช้จากซอร์สโค้ด เบราว์เซอร์จะไม่ได้ลงทะเบียนกับ Windows)
+settings-default-browser-unavailable = เฉพาะเบราว์เซอร์ที่ติดตั้งแล้วเท่านั้นที่ตั้งเป็นค่าเริ่มต้นได้ (เมื่อเรียกใช้จากซอร์สโค้ด เบราว์เซอร์จะไม่ได้ลงทะเบียนกับ { -brand-system })
 settings-default-browser-yes = { -brand-name } เปิดลิงก์จากแอปอื่น
-settings-default-browser-no = ลิงก์จากแอปอื่นจะเปิดในเบราว์เซอร์อื่น Windows จะให้คุณเลือก: “ตั้งเป็นค่าเริ่มต้น” จะพาคุณไปที่นั่น
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] ลิงก์จากแอปอื่นจะเปิดในเบราว์เซอร์อื่น
+       *[other] ลิงก์จากแอปอื่นจะเปิดในเบราว์เซอร์อื่น Windows จะให้คุณเลือก: “ตั้งเป็นค่าเริ่มต้น” จะพาคุณไปที่นั่น
+    }
 settings-make-default = ตั้งเป็นค่าเริ่มต้น
 settings-external-links-row =
     .data-keywords = อีเมล แชท ลิงก์ ฟิชชิง เปิด แซนด์บ็อกซ์ ส่วนตัว แอป
@@ -913,7 +917,7 @@ settings-display-language-name = ภาษา
 settings-display-language-about = ภาษาของเมนู การตั้งค่า และข้อความของ { -brand-name } หน้าเว็บจะใช้ภาษาของตัวเอง
 settings-display-language-choice =
     .aria-label = ภาษาที่แสดง
-settings-display-language-windows = เหมือนกับ Windows ({ $language })
+settings-display-language-windows = เหมือนกับ { -brand-system } ({ $language })
 settings-display-language-restart-note = เริ่ม { -brand-name } ใหม่เพื่อให้เห็นการเปลี่ยนแปลงทุกที่
 settings-display-language-restart = เริ่มใหม่ตอนนี้
 
@@ -980,8 +984,16 @@ settings-gaming-now-row =
     .data-keywords = โหมดเกม เกม เล่น เต็มหน้าจอ เปิด ปิด gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = โหมดเกม เต็มหน้าจอ อัตโนมัติ ตรวจจับ gaming game full screen automatic detect start
-settings-gaming-auto-name = เปิดเมื่อเล่นเกมแบบเต็มหน้าจอ
-settings-gaming-auto-about = เมื่อโปรแกรมอื่นเต็มหน้าจอสักสองสามวินาที อย่างที่เกมทำ จะปิดเมื่อโปรแกรมนั้นปิด หรือเมื่อไม่ได้อยู่ด้านหน้านาน 10 นาที
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] เปิดเมื่อเล่นเกม
+       *[other] เปิดเมื่อเล่นเกมแบบเต็มหน้าจอ
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] เมื่อมีเกมจาก Steam หรือเกมอื่นที่เปิดด้วย Proton ทำงานอยู่ และคุณไม่ได้อยู่ในเบราว์เซอร์ จะปิดเมื่อปิดเกม หรือหลังจากอยู่ในเบราว์เซอร์ 10 นาที
+       *[other] เมื่อโปรแกรมอื่นเต็มหน้าจอสักสองสามวินาที อย่างที่เกมทำ จะปิดเมื่อโปรแกรมนั้นปิด หรือเมื่อไม่ได้อยู่ด้านหน้านาน 10 นาที
+    }
 settings-gaming-hint = ขณะเปิดอยู่ เบราว์เซอร์จะหลีกทางให้เกมของคุณภายในขีดจำกัดด้านล่าง เมื่อใดที่คุณสลับมาที่เบราว์เซอร์ จะไม่มีการจำกัดใดๆ จึงเร็วเหมือนเคย
 settings-gaming-windows-only = โหมดเกมใช้ได้บน Windows เท่านั้น
 settings-gaming-none = ไม่จำกัด
@@ -989,11 +1001,19 @@ settings-gaming-processor = หน่วยประมวลผลและห�
 settings-gaming-yield-cpu-row =
     .data-keywords = โหมดเกม หน่วยประมวลผล ลำดับความสำคัญ โหมดประสิทธิภาพ gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = ให้เกมไปก่อน
-settings-gaming-yield-cpu-about = เบราว์เซอร์ทำงานด้วยลำดับความสำคัญที่ต่ำลง ในโหมดประสิทธิภาพของ Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] เมื่อทั้งสองต้องใช้โปรเซสเซอร์ ส่วนใหญ่จะให้เกมก่อน
+       *[other] เบราว์เซอร์ทำงานด้วยลำดับความสำคัญที่ต่ำลง ในโหมดประสิทธิภาพของ Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = โหมดเกม โหมดประสิทธิภาพ ตัวจัดการงาน ลำดับความสำคัญ ทั้งเบราว์เซอร์ gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = โหมดประสิทธิภาพ
-settings-gaming-efficiency-about = ส่วนของเบราว์เซอร์ที่จะทำงานด้วยลำดับความสำคัญต่ำสุด ซึ่งตัวจัดการงานจะแสดงเป็นโหมดประสิทธิภาพ ทั้งเบราว์เซอร์จะหลีกทางให้เกมมากขึ้น แต่เสียงและการดาวน์โหลดในเบราว์เซอร์อาจสะดุด
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] ส่วนของเบราว์เซอร์ที่จะทำงานด้วยลำดับความสำคัญต่ำสุด ทั้งเบราว์เซอร์จะหลีกทางให้เกมมากขึ้น แต่เสียงและการดาวน์โหลดในเบราว์เซอร์อาจสะดุด
+       *[other] ส่วนของเบราว์เซอร์ที่จะทำงานด้วยลำดับความสำคัญต่ำสุด ซึ่งตัวจัดการงานจะแสดงเป็นโหมดประสิทธิภาพ ทั้งเบราว์เซอร์จะหลีกทางให้เกมมากขึ้น แต่เสียงและการดาวน์โหลดในเบราว์เซอร์อาจสะดุด
+    }
 settings-gaming-efficiency-choice =
     .aria-label = โหมดประสิทธิภาพ
 settings-gaming-efficiency-pages = เฉพาะหน้า
@@ -1002,7 +1022,7 @@ settings-gaming-efficiency-all = ทั้งเบราว์เซอร์
 settings-gaming-cpu-limit-row =
     .data-keywords = โหมดเกม หน่วยประมวลผล ขีดจำกัด เปอร์เซ็นต์ gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = ขีดจำกัดหน่วยประมวลผล
-settings-gaming-cpu-limit-about = ส่วนของหน่วยประมวลผลที่เบราว์เซอร์ใช้ได้มากที่สุด ทุกคอร์รวมกัน Windows จะคุมไว้ที่ระดับนี้
+settings-gaming-cpu-limit-about = ส่วนของหน่วยประมวลผลที่เบราว์เซอร์ใช้ได้มากที่สุด ทุกคอร์รวมกัน { -brand-system } จะคุมไว้ที่ระดับนี้
 settings-gaming-cpu-limit-choice =
     .aria-label = ขีดจำกัดหน่วยประมวลผล
 settings-gaming-ram-limit-row =
@@ -1014,7 +1034,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = โหมดเกม หน่วยความจำ ขีดจำกัด เข้มงวด ดิสก์ gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = ขีดจำกัดหน่วยความจำแบบเข้มงวด
-settings-gaming-ram-hard-about = Windows จะคุมเบราว์เซอร์ให้อยู่ในขีดจำกัดหน่วยความจำโดยย้ายส่วนที่เหลือไปไว้บนดิสก์ รวมถึงแท็บที่กำลังใช้อยู่ วิดีโอและเสียงในเบราว์เซอร์อาจสะดุดขณะเล่นเกม และเบราว์เซอร์ต้องใช้เวลาครู่หนึ่งเมื่อกลับมา
+settings-gaming-ram-hard-about = { -brand-system } จะคุมเบราว์เซอร์ให้อยู่ในขีดจำกัดหน่วยความจำโดยย้ายส่วนที่เหลือไปไว้บนดิสก์ รวมถึงแท็บที่กำลังใช้อยู่ วิดีโอและเสียงในเบราว์เซอร์อาจสะดุดขณะเล่นเกม และเบราว์เซอร์ต้องใช้เวลาครู่หนึ่งเมื่อกลับมา
 settings-gaming-graphics = กราฟิก
 settings-gaming-yield-gpu-row =
     .data-keywords = โหมดเกม การ์ดจอ ลำดับความสำคัญ gaming gpu graphics card priority

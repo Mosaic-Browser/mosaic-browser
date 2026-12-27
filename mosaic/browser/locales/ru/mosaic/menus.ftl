@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } везде используется 
 menus-shortcut-taken-close-window = { $keys } везде используется для закрытия окна. Выберите другие клавиши.
 menus-shortcut-taken-switch-apps = { $keys } везде используется для переключения между приложениями. Выберите другие клавиши.
 menus-shortcut-taken-window-menu = { $keys } везде используется для вызова меню окна. Выберите другие клавиши.
-menus-shortcut-taken-windows = { $keys } везде используется системой Windows. Выберите другие клавиши.
+menus-shortcut-taken-windows = { $keys } везде используется системой { -brand-system }. Выберите другие клавиши.
 menus-shortcut-taken-task-manager = { $keys } везде используется для вызова диспетчера задач. Выберите другие клавиши.
 
 menus-edit-fill-code = Вставить двухфакторный код

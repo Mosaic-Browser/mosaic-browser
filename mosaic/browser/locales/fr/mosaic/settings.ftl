@@ -76,7 +76,7 @@ settings-theme-dark = Sombre
 settings-accent-row =
     .data-keywords = couleur d’accentuation accentuation accent surbrillance mise en évidence bleu violet rose rouge orange vert sarcelle graphite windows color colour
 settings-accent-name = Couleur d’accentuation
-settings-accent-about = Ce qui est sélectionné, actif ou activé, partout dans le navigateur : l’une de ces couleurs, celle de Windows, ou une couleur de votre choix
+settings-accent-about = Ce qui est sélectionné, actif ou activé, partout dans le navigateur : l’une de ces couleurs, celle de { -brand-system }, ou une couleur de votre choix
 settings-accent-choice =
     .aria-label = Couleur d’accentuation
 settings-accent-blue = Bleu
@@ -87,7 +87,7 @@ settings-accent-orange = Orange
 settings-accent-green = Vert
 settings-accent-teal = Sarcelle
 settings-accent-graphite = Graphite
-settings-accent-windows = Couleur d’accentuation de Windows
+settings-accent-windows = Couleur d’accentuation de { -brand-system }
 settings-accent-own = Une couleur de votre choix
 settings-accent-own-field = Couleur d’accentuation de votre choix
 
@@ -108,9 +108,13 @@ settings-default-browser = Navigateur par défaut
 settings-default-browser-row =
     .data-keywords = navigateur par défaut liens ouvrir default browser
 settings-default-browser-name = Navigateur par défaut
-settings-default-browser-unavailable = Seul le navigateur installé peut être votre navigateur par défaut (lancé depuis les sources, il n’est pas enregistré auprès de Windows)
+settings-default-browser-unavailable = Seul le navigateur installé peut être votre navigateur par défaut (lancé depuis les sources, il n’est pas enregistré auprès de { -brand-system })
 settings-default-browser-yes = { -brand-name } ouvre les liens des autres applications
-settings-default-browser-no = Les liens des autres applications s’ouvrent dans un autre navigateur. C’est Windows qui vous demande de choisir : « Définir par défaut » vous y emmène.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Les liens des autres applications s’ouvrent dans un autre navigateur.
+       *[other] Les liens des autres applications s’ouvrent dans un autre navigateur. C’est Windows qui vous demande de choisir : « Définir par défaut » vous y emmène.
+    }
 settings-make-default = Définir par défaut
 settings-external-links-row =
     .data-keywords = courriel e-mail discussion lien hameçonnage ouvrir bac à sable privé applications
@@ -949,7 +953,7 @@ settings-display-language-name = Langue
 settings-display-language-about = La langue des menus, des paramètres et des messages de { -brand-name }. Les pages restent dans la leur.
 settings-display-language-choice =
     .aria-label = Langue d’affichage
-settings-display-language-windows = Comme Windows ({ $language })
+settings-display-language-windows = Comme { -brand-system } ({ $language })
 settings-display-language-restart-note = Redémarrez { -brand-name } pour l’appliquer partout.
 settings-display-language-restart = Redémarrer maintenant
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = mode jeu jeux jouer plein écran activer désactiver gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = mode jeu plein écran automatique détecter gaming game full screen automatic detect start
-settings-gaming-auto-name = Activer pour les jeux en plein écran
-settings-gaming-auto-about = Quand un autre programme occupe l’écran pendant quelques secondes, comme le font les jeux. Il se désactive quand ce programme se ferme, ou après 10 minutes sans qu’il soit au premier plan.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Activer pour les jeux
+       *[other] Activer pour les jeux en plein écran
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Quand un jeu Steam, ou un autre lancé avec Proton, est en cours et que vous n’êtes pas dans le navigateur. Il se désactive à la fermeture du jeu, ou après 10 minutes dans le navigateur.
+       *[other] Quand un autre programme occupe l’écran pendant quelques secondes, comme le font les jeux. Il se désactive quand ce programme se ferme, ou après 10 minutes sans qu’il soit au premier plan.
+    }
 settings-gaming-hint = Tant qu’il est activé, le navigateur laisse la place à votre jeu, dans les limites ci-dessous. Dès que vous revenez au navigateur, rien n’est limité : il est aussi rapide que d’habitude.
 settings-gaming-windows-only = Le mode jeu ne fonctionne que sous Windows.
 settings-gaming-none = Aucune limite
@@ -1025,11 +1037,19 @@ settings-gaming-processor = Processeur et mémoire
 settings-gaming-yield-cpu-row =
     .data-keywords = mode jeu processeur priorité mode efficacité gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Laisser passer le jeu d’abord
-settings-gaming-yield-cpu-about = Le navigateur tourne avec une priorité plus basse, en mode efficacité de Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Quand les deux ont besoin du processeur, l’essentiel va au jeu
+       *[other] Le navigateur tourne avec une priorité plus basse, en mode efficacité de Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = mode jeu mode efficacité gestionnaire des tâches priorité tout le navigateur gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Mode efficacité
-settings-gaming-efficiency-about = La part du navigateur qui tourne avec la priorité la plus basse, ce que le Gestionnaire des tâches affiche comme mode efficacité. Le navigateur entier laisse plus de place au jeu, mais son et téléchargements peuvent y être saccadés.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] La part du navigateur qui tourne avec la priorité la plus basse. Le navigateur entier laisse plus de place au jeu, mais son et téléchargements peuvent y être saccadés.
+       *[other] La part du navigateur qui tourne avec la priorité la plus basse, ce que le Gestionnaire des tâches affiche comme mode efficacité. Le navigateur entier laisse plus de place au jeu, mais son et téléchargements peuvent y être saccadés.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Mode efficacité
 settings-gaming-efficiency-pages = Les pages seulement
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = Tout le navigateur
 settings-gaming-cpu-limit-row =
     .data-keywords = mode jeu processeur limite pourcentage gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Limite du processeur
-settings-gaming-cpu-limit-about = La part du processeur que le navigateur peut utiliser au plus, tous ses cœurs ensemble. Windows l’y maintient.
+settings-gaming-cpu-limit-about = La part du processeur que le navigateur peut utiliser au plus, tous ses cœurs ensemble. { -brand-system } l’y maintient.
 settings-gaming-cpu-limit-choice =
     .aria-label = Limite du processeur
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = mode jeu mémoire limite stricte disque gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Limite de mémoire stricte
-settings-gaming-ram-hard-about = Windows maintient le navigateur sous la limite de mémoire en déplaçant le reste sur le disque, même pour les onglets en cours d’utilisation. La vidéo et le son du navigateur peuvent saccader pendant que vous jouez, et le navigateur met un instant à revenir.
+settings-gaming-ram-hard-about = { -brand-system } maintient le navigateur sous la limite de mémoire en déplaçant le reste sur le disque, même pour les onglets en cours d’utilisation. La vidéo et le son du navigateur peuvent saccader pendant que vous jouez, et le navigateur met un instant à revenir.
 settings-gaming-graphics = Graphismes
 settings-gaming-yield-gpu-row =
     .data-keywords = mode jeu carte graphique priorité gaming gpu graphics card priority

@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = میان‌بر { $keys } همه‌جا برا
 menus-shortcut-taken-close-window = میان‌بر { $keys } همه‌جا برای بستن پنجره است. کلیدهای دیگری انتخاب کنید.
 menus-shortcut-taken-switch-apps = میان‌بر { $keys } همه‌جا برای جابه‌جایی بین برنامه‌ها است. کلیدهای دیگری انتخاب کنید.
 menus-shortcut-taken-window-menu = میان‌بر { $keys } همه‌جا برای منوی پنجره است. کلیدهای دیگری انتخاب کنید.
-menus-shortcut-taken-windows = میان‌بر { $keys } همه‌جا در اختیار Windows است. کلیدهای دیگری انتخاب کنید.
+menus-shortcut-taken-windows = میان‌بر { $keys } همه‌جا در اختیار { -brand-system } است. کلیدهای دیگری انتخاب کنید.
 menus-shortcut-taken-task-manager = میان‌بر { $keys } همه‌جا برای مدیر وظایف (Task Manager) است. کلیدهای دیگری انتخاب کنید.
 
 menus-edit-fill-code = پر کردن کد دومرحله‌ای

@@ -43,7 +43,11 @@ shell-media-elsewhere = 다른 창
 shell-media-to-sidebar = 사이드바로 이동
 shell-media-remove = 도구 모음에서 제거
 shell-gaming-off = 게임 모드가 꺼져 있습니다
-shell-gaming-off-auto = 게임이 화면을 채우면 저절로 켜집니다.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] 게임이 시작되면 저절로 켜집니다.
+       *[other] 게임이 화면을 채우면 저절로 켜집니다.
+    }
 shell-gaming-on-for = { $program }에 대해 게임 모드가 켜져 있습니다
 shell-gaming-on-by-hand = 게임 모드가 켜져 있습니다
 shell-gaming-active = 지금 게임에 자리를 내주는 중

@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } はどこでも末尾までの選択
 menus-shortcut-taken-close-window = { $keys } はどこでもウィンドウを閉じるのに使われるキーです。別のキーを選んでください。
 menus-shortcut-taken-switch-apps = { $keys } はどこでもアプリの切り替えに使われるキーです。別のキーを選んでください。
 menus-shortcut-taken-window-menu = { $keys } はどこでもウィンドウメニューに使われるキーです。別のキーを選んでください。
-menus-shortcut-taken-windows = { $keys } はどこでも Windows が使用するキーです。別のキーを選んでください。
+menus-shortcut-taken-windows = { $keys } はどこでも { -brand-system } が使用するキーです。別のキーを選んでください。
 menus-shortcut-taken-task-manager = { $keys } はどこでもタスク マネージャーに使われるキーです。別のキーを選んでください。
 
 menus-edit-fill-code = 2 段階認証コードを入力

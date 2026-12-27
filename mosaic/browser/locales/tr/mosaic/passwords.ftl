@@ -53,7 +53,7 @@ passwords-welcome-create = Ana parola oluştur
 passwords-unreadable-title = Parolaların okunamıyor
 passwords-unreadable-about = Saklandıkları dosya (profilindeki passwords.vault) bu tarayıcının okuyabileceği bir dosya değil. Dosyaya dokunulmadı.
 
-passwords-copied-password = Parola kopyalandı. Bir dakika içinde panodan kaldırılacak ve Windows pano geçmişine girmeyecek.
+passwords-copied-password = Parola kopyalandı. Bir dakika içinde panodan kaldırılacak ve { -brand-system } pano geçmişine girmeyecek.
 passwords-copied-code = İki aşamalı doğrulama kodu kopyalandı. Bir dakika içinde panodan kaldırılacak.
 passwords-copied-username = Kullanıcı adı kopyalandı.
 passwords-copied-recovery = Kurtarma anahtarı kopyalandı. Bir dakika içinde panodan kaldırılacak.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Nasıl saklandıklarını değiştirmek için 
 passwords-settings-always-ask = Ana parolanı her zaman sor
 passwords-settings-always-ask-about = Her kullanımda: doldururken, kaydederken, gösterirken. Gereken veri yalnızca o iş için çözülür ve hemen yeniden kilitlenir; bu sayfa ise parolaları yalnızca öndeyken açık tutar.
 passwords-settings-idle-lock = Bilgisayar şu süre boşta kalınca kilitle
-passwords-settings-idle-lock-about = Bilgisayarda hiçbir yerde bir şey yazılmadığında veya tıklanmadığında. Windows kilitlendiğinde veya uykuya geçtiğinde ve tarayıcı kapandığında da kilitlenirler.
+passwords-settings-idle-lock-about = Bilgisayarda hiçbir yerde bir şey yazılmadığında veya tıklanmadığında. { -brand-system } kilitlendiğinde veya uykuya geçtiğinde ve tarayıcı kapandığında da kilitlenirler.
 passwords-settings-browser-lock = Tarayıcıyı şu süre kullanmayınca kilitle
 passwords-settings-browser-lock-about = Başka uygulamaları kullanırken bile tarayıcıda hiçbir şey yazılmadığında, tıklanmadığında veya kaydırılmadığında.
 passwords-lock-minutes =

@@ -39,7 +39,11 @@ downloads-action-discard = মুছে ফেলুন
 downloads-action-keep = রাখুন
 downloads-action-download-anyway = তবুও ডাউনলোড করুন
 downloads-action-copy-link = লিঙ্ক অনুলিপি করুন
-downloads-action-delete-file = ফাইল মুছে ফেলুন (রিসাইকেল বিনে)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] ফাইল মুছে ফেলুন (ট্র্যাশে)
+       *[other] ফাইল মুছে ফেলুন (রিসাইকেল বিনে)
+    }
 downloads-insecure = অনিরাপদভাবে ডাউনলোড হয়েছে: এটি বদলে দেওয়া হয়ে থাকতে পারে
 downloads-harmful = এই ধরনের ফাইল আপনার কম্পিউটারের ক্ষতি করতে পারে
 downloads-flagged = সম্ভবত ম্যালওয়্যার: এটি যেখান থেকে এসেছে, Google Safe Browsing সেটিকে চিহ্নিত করেছে। Google-এর দেওয়া পরামর্শ

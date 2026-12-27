@@ -53,7 +53,7 @@ passwords-welcome-create = بنیادی پاس ورڈ بنائیں
 passwords-unreadable-title = آپ کے پاس ورڈز پڑھے نہیں جا سکتے
 passwords-unreadable-about = جس فائل میں یہ رکھے گئے ہیں (passwords.vault، آپ کی پروفائل میں) اسے یہ براؤزر نہیں پڑھ سکتا۔ اسے جوں کا توں چھوڑ دیا گیا ہے۔
 
-passwords-copied-password = پاس ورڈ کاپی ہو گیا۔ یہ ایک منٹ میں کلپ بورڈ سے ہٹ جائے گا، اور Windows کی کلپ بورڈ تاریخ میں نہیں جائے گا۔
+passwords-copied-password = پاس ورڈ کاپی ہو گیا۔ یہ ایک منٹ میں کلپ بورڈ سے ہٹ جائے گا، اور { -brand-system } کی کلپ بورڈ تاریخ میں نہیں جائے گا۔
 passwords-copied-code = دو مرحلہ کوڈ کاپی ہو گیا۔ یہ ایک منٹ میں کلپ بورڈ سے ہٹ جائے گا۔
 passwords-copied-username = صارف نام کاپی ہو گیا۔
 passwords-copied-recovery = بازیابی کلید کاپی ہو گئی۔ یہ ایک منٹ میں کلپ بورڈ سے ہٹ جائے گی۔
@@ -165,7 +165,7 @@ passwords-settings-locked-about = یہ کیسے رکھے جاتے ہیں، اس�
 passwords-settings-always-ask = ہمیشہ بنیادی پاس ورڈ مانگیں
 passwords-settings-always-ask-about = ہر استعمال پر: بھرنا، محفوظ کرنا، دکھانا۔ جو درکار ہو صرف اسی کے لیے کھولا جاتا ہے اور فوراً دوبارہ لاک کر دیا جاتا ہے؛ یہ صفحہ انہیں صرف تب تک ان لاک رکھتا ہے جب تک یہ سامنے ہو۔
 passwords-settings-idle-lock = کمپیوٹر کے اتنی دیر بے کار رہنے پر لاک کریں
-passwords-settings-idle-lock-about = اس پر کہیں بھی کچھ ٹائپ یا کلک نہ کیا گیا ہو۔ Windows کے لاک ہونے یا سونے پر، اور براؤزر بند ہونے پر بھی یہ لاک ہو جاتے ہیں۔
+passwords-settings-idle-lock-about = اس پر کہیں بھی کچھ ٹائپ یا کلک نہ کیا گیا ہو۔ { -brand-system } کے لاک ہونے یا سونے پر، اور براؤزر بند ہونے پر بھی یہ لاک ہو جاتے ہیں۔
 passwords-settings-browser-lock = براؤزر اتنی دیر استعمال نہ ہونے پر لاک کریں
 passwords-settings-browser-lock-about = اس میں کچھ ٹائپ، کلک یا اسکرول نہ کیا گیا ہو، چاہے آپ دوسری ایپس استعمال کر رہے ہوں۔
 passwords-lock-minutes =

@@ -46,7 +46,11 @@ shell-media-elsewhere = in een ander venster
 shell-media-to-sidebar = Naar de zijbalk verplaatsen
 shell-media-remove = Uit de werkbalk verwijderen
 shell-gaming-off = Gamemodus staat uit
-shell-gaming-off-auto = Hij gaat vanzelf aan als een game het scherm vult.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Hij gaat vanzelf aan als een game start.
+       *[other] Hij gaat vanzelf aan als een game het scherm vult.
+    }
 shell-gaming-on-for = Gamemodus staat aan voor { $program }
 shell-gaming-on-by-hand = Gamemodus staat aan
 shell-gaming-active = Maakt nu plaats voor uw game

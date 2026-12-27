@@ -80,7 +80,7 @@ settings-theme-dark = Темна
 settings-accent-row =
     .data-keywords = колір акценту акцентний виділення підсвічування синій фіолетовий рожевий червоний помаранчевий оранжевий зелений бірюзовий графітовий сірий windows accent color
 settings-accent-name = Колір акценту
-settings-accent-about = Колір вибраного, виділеного й увімкненого в усьому браузері: один із цих, колір Windows або вибраний вами
+settings-accent-about = Колір вибраного, виділеного й увімкненого в усьому браузері: один із цих, колір { -brand-system } або вибраний вами
 settings-accent-choice =
     .aria-label = Колір акценту
 settings-accent-blue = Синій
@@ -91,7 +91,7 @@ settings-accent-orange = Помаранчевий
 settings-accent-green = Зелений
 settings-accent-teal = Бірюзовий
 settings-accent-graphite = Графітовий
-settings-accent-windows = Колір акценту Windows
+settings-accent-windows = Колір акценту { -brand-system }
 settings-accent-own = Власний колір
 settings-accent-own-field = Власний колір акценту
 
@@ -112,9 +112,13 @@ settings-default-browser = Типовий браузер
 settings-default-browser-row =
     .data-keywords = типовий браузер за замовчуванням основний посилання відкривати default browser
 settings-default-browser-name = Типовий браузер
-settings-default-browser-unavailable = Типовим може бути лише встановлений браузер (запущений із джерельного коду, він не зареєстрований у Windows)
+settings-default-browser-unavailable = Типовим може бути лише встановлений браузер (запущений із джерельного коду, він не зареєстрований у { -brand-system })
 settings-default-browser-yes = Браузер { -brand-name } відкриває посилання з інших програм
-settings-default-browser-no = Посилання з інших програм відкриваються в іншому браузері. Вибір робиться в Windows: кнопка «Зробити типовим» відкриє потрібне вікно.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Посилання з інших програм відкриваються в іншому браузері.
+       *[other] Посилання з інших програм відкриваються в іншому браузері. Вибір робиться в Windows: кнопка «Зробити типовим» відкриє потрібне вікно.
+    }
 settings-make-default = Зробити типовим
 settings-external-links-row =
     .data-keywords = пошта чат посилання фішинг відкрити пісочниця приватна програми
@@ -973,7 +977,7 @@ settings-display-language-name = Мова
 settings-display-language-about = Мова меню, налаштувань і повідомлень браузера { -brand-name }. Сторінки показуються своєю мовою.
 settings-display-language-choice =
     .aria-label = Мова інтерфейсу
-settings-display-language-windows = Як у Windows ({ $language })
+settings-display-language-windows = Як у { -brand-system } ({ $language })
 settings-display-language-restart-note = Перезапустіть браузер { -brand-name }, щоб зміни застосувалися всюди.
 settings-display-language-restart = Перезапустити зараз
 
@@ -1040,8 +1044,16 @@ settings-gaming-now-row =
     .data-keywords = ігровий режим гра ігри грати повний екран увімкнути вимкнути gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = ігровий режим повний екран автоматично визначати gaming game full screen automatic detect start
-settings-gaming-auto-name = Вмикати для повноекранних ігор
-settings-gaming-auto-about = Коли інша програма на кілька секунд заповнює екран, як це роблять ігри. Вимикається, щойно ця програма закриється, або через 10 хвилин поза переднім планом.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Вмикати для ігор
+       *[other] Вмикати для повноекранних ігор
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Коли запущено гру зі Steam або іншу гру через Proton, а ви не в браузері. Вимикається, коли гра закривається, або через 10 хвилин у браузері.
+       *[other] Коли інша програма на кілька секунд заповнює екран, як це роблять ігри. Вимикається, щойно ця програма закриється, або через 10 хвилин поза переднім планом.
+    }
 settings-gaming-hint = Поки він увімкнений, браузер поступається місцем вашій грі в межах обмежень нижче. Щойно ви перемкнетеся до браузера, нічого не обмежується, тож він такий самий швидкий, як завжди.
 settings-gaming-windows-only = Ігровий режим працює лише у Windows.
 settings-gaming-none = Без обмежень
@@ -1049,11 +1061,19 @@ settings-gaming-processor = Процесор і пам’ять
 settings-gaming-yield-cpu-row =
     .data-keywords = ігровий режим процесор пріоритет режим ефективності gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Пропускати гру вперед
-settings-gaming-yield-cpu-about = Браузер працює зі зниженим пріоритетом, у режимі ефективності Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Коли процесор потрібен обом, більша його частина дістається грі
+       *[other] Браузер працює зі зниженим пріоритетом, у режимі ефективності Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = ігровий режим режим ефективності диспетчер завдань пріоритет увесь браузер gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Режим ефективності
-settings-gaming-efficiency-about = Яка частина браузера працює з найнижчим пріоритетом, що Диспетчер завдань показує як режим ефективності. Увесь браузер поступається грі більше, але звук і завантаження в ньому можуть перериватися.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Яка частина браузера працює з найнижчим пріоритетом. Увесь браузер поступається грі більше, але звук і завантаження в ньому можуть перериватися.
+       *[other] Яка частина браузера працює з найнижчим пріоритетом, що Диспетчер завдань показує як режим ефективності. Увесь браузер поступається грі більше, але звук і завантаження в ньому можуть перериватися.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Режим ефективності
 settings-gaming-efficiency-pages = Лише сторінки
@@ -1062,7 +1082,7 @@ settings-gaming-efficiency-all = Увесь браузер
 settings-gaming-cpu-limit-row =
     .data-keywords = ігровий режим процесор обмеження відсоток gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Обмеження процесора
-settings-gaming-cpu-limit-about = Скільки процесора браузер може використовувати щонайбільше, всі ядра разом. Windows утримує його в цих межах.
+settings-gaming-cpu-limit-about = Скільки процесора браузер може використовувати щонайбільше, всі ядра разом. { -brand-system } утримує його в цих межах.
 settings-gaming-cpu-limit-choice =
     .aria-label = Обмеження процесора
 settings-gaming-ram-limit-row =
@@ -1074,7 +1094,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = ігровий режим пам’ять жорстке обмеження диск gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Жорстке обмеження пам’яті
-settings-gaming-ram-hard-about = Windows утримує браузер у межах обмеження пам’яті, переміщуючи решту на диск, навіть для вкладок, якими користуються. Відео та звук у браузері можуть перериватися під час гри, а браузеру потрібна мить, щоб повернутися.
+settings-gaming-ram-hard-about = { -brand-system } утримує браузер у межах обмеження пам’яті, переміщуючи решту на диск, навіть для вкладок, якими користуються. Відео та звук у браузері можуть перериватися під час гри, а браузеру потрібна мить, щоб повернутися.
 settings-gaming-graphics = Графіка
 settings-gaming-yield-gpu-row =
     .data-keywords = ігровий режим відеокарта пріоритет gaming gpu graphics card priority

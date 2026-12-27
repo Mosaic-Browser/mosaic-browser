@@ -44,7 +44,11 @@ shell-media-elsewhere = başka bir pencerede
 shell-media-to-sidebar = Kenar çubuğuna taşı
 shell-media-remove = Araç çubuğundan kaldır
 shell-gaming-off = Oyun modu kapalı
-shell-gaming-off-auto = Bir oyun ekranı kapladığında kendiliğinden açılır.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Bir oyun başladığında kendiliğinden açılır.
+       *[other] Bir oyun ekranı kapladığında kendiliğinden açılır.
+    }
 shell-gaming-on-for = Oyun modu { $program } için açık
 shell-gaming-on-by-hand = Oyun modu açık
 shell-gaming-active = Şu anda oyununa yer açıyor
@@ -402,7 +406,11 @@ shell-menu-download-remove = Listeden kaldır
 shell-menu-download-retry = Yeniden dene
 shell-menu-download-discard = Sil
 shell-menu-download-keep = Tut
-shell-menu-download-delete = Dosyayı sil (Geri Dönüşüm Kutusu’na)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] Dosyayı sil (Çöp Kutusu’na)
+       *[other] Dosyayı sil (Geri Dönüşüm Kutusu’na)
+    }
 shell-menu-download-anyway = Yine de indir
 shell-menu-download-insecure = Güvensiz şekilde indirildi: değiştirilmiş olabilir
 shell-menu-download-harmful = Bu tür dosyalar bilgisayarına zarar verebilir

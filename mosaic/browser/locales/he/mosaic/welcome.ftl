@@ -89,7 +89,7 @@ welcome-sites-nothing = שום דבר עליך לא נשלח אל Mozilla: לא 
 welcome-passwords-title = ססמאות, נעולות היטב
 welcome-passwords-lead = ססמאות, כתובות וכרטיסים שנשמרים מאוחסנים בכספת נפרדת, מוצפנים בססמה ראשית שרק לך ידועה: בלעדיה אי אפשר לקרוא אותם, אפילו במחשב זה.
 welcome-passwords-fill = פרטי התחברות ממולאים רק כשבוחרים בהם, לעולם לא מעצמם
-welcome-passwords-lock = היא ננעלת מעצמה כשמתרחקים מהמחשב, וכש־Windows ננעל
+welcome-passwords-lock = היא ננעלת מעצמה כשמתרחקים מהמחשב, וכש־{ -brand-system } ננעל
 welcome-passwords-card = כרטיס ימולא רק לאחר הזנה חוזרת של הססמה הראשית
 welcome-passwords-codes = קודי אימות דו־שלביים, שנוצרים בכספת ומוצעים בשדה הקוד של האתר
 welcome-passwords-checkup = בדיקה מוצאת ססמאות חלשות וססמאות בשימוש חוזר
@@ -141,7 +141,7 @@ welcome-yours-lead = דף הלשונית החדשה הוא שלך: קיצורי 
 welcome-yours-shortcuts = הוספת קיצורי דרך, וגרירתם לסדר הרצוי
 welcome-yours-splits = שמירת תצוגה מפוצלת לפתיחה חוזרת בבת אחת: לחיצה ימנית עליה בסרגל הלשוניות
 welcome-yours-customize = התאמה אישית: תמונת רקע משלך, מתחת ללוחות מזכוכית חלבית
-welcome-yours-accent = צבע הדגשה: אחד משלנו, זה של Windows, או כל צבע לבחירתך
+welcome-yours-accent = צבע הדגשה: אחד משלנו, זה של { -brand-system }, או כל צבע לבחירתך
 welcome-yours-language = בשפה שלך: 26 שפות לבחירה, בהגדרות › שפות
 
 welcome-done-title = הכל מוכן

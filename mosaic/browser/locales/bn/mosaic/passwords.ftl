@@ -53,7 +53,7 @@ passwords-welcome-create = একটি প্রাথমিক পাসওয
 passwords-unreadable-title = আপনার পাসওয়ার্ড পড়া যাচ্ছে না
 passwords-unreadable-about = যে ফাইলে সেগুলো রাখা আছে (আপনার প্রোফাইলের passwords.vault), সেটি এই ব্রাউজার পড়তে পারে না। ফাইলটি যেমন ছিল তেমনই রাখা হয়েছে।
 
-passwords-copied-password = পাসওয়ার্ড অনুলিপি করা হয়েছে। এক মিনিটের মধ্যে এটি ক্লিপবোর্ড থেকে সরে যাবে, আর Windows-এর ক্লিপবোর্ড ইতিহাসে থাকবে না।
+passwords-copied-password = পাসওয়ার্ড অনুলিপি করা হয়েছে। এক মিনিটের মধ্যে এটি ক্লিপবোর্ড থেকে সরে যাবে, আর { -brand-system }-এর ক্লিপবোর্ড ইতিহাসে থাকবে না।
 passwords-copied-code = টু-ফ্যাক্টর কোড অনুলিপি করা হয়েছে। এক মিনিটের মধ্যে এটি ক্লিপবোর্ড থেকে সরে যাবে।
 passwords-copied-username = ব্যবহারকারীর নাম অনুলিপি করা হয়েছে।
 passwords-copied-recovery = পুনরুদ্ধার কী অনুলিপি করা হয়েছে। এক মিনিটের মধ্যে এটি ক্লিপবোর্ড থেকে সরে যাবে।
@@ -165,7 +165,7 @@ passwords-settings-locked-about = সেগুলো কীভাবে রা�
 passwords-settings-always-ask = সবসময় আপনার প্রাথমিক পাসওয়ার্ড জিজ্ঞাসা করুন
 passwords-settings-always-ask-about = প্রতিটি ব্যবহারে: পূরণ, সংরক্ষণ, দেখানো। যা দরকার শুধু সেটুকুই সেই কাজের জন্য ডিক্রিপ্ট করা হয় এবং সাথে সাথেই আবার লক করে রাখা হয়; এই পাতাটি সামনে থাকলেই কেবল সেগুলো আনলক থাকে।
 passwords-settings-idle-lock = কম্পিউটার কতক্ষণ নিষ্ক্রিয় থাকলে লক হবে
-passwords-settings-idle-lock-about = এতে কোথাও কিছু টাইপ বা ক্লিক না হলে। Windows লক বা স্লিপ হলে, আর ব্রাউজার বন্ধ হলেও সেগুলো লক হয়ে যায়।
+passwords-settings-idle-lock-about = এতে কোথাও কিছু টাইপ বা ক্লিক না হলে। { -brand-system } লক বা স্লিপ হলে, আর ব্রাউজার বন্ধ হলেও সেগুলো লক হয়ে যায়।
 passwords-settings-browser-lock = ব্রাউজার কতক্ষণ ব্যবহার না করলে লক হবে
 passwords-settings-browser-lock-about = এতে কিছু টাইপ, ক্লিক বা স্ক্রল না হলে, এমনকি আপনি অন্য অ্যাপ ব্যবহার করতে থাকলেও।
 passwords-lock-minutes =

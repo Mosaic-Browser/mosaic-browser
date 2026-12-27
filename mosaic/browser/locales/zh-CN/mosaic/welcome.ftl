@@ -89,7 +89,7 @@ welcome-sites-nothing = 不会向 Mozilla 发送任何有关您的信息：没�
 welcome-passwords-title = 密码，妥善锁好
 welcome-passwords-lead = 您保存的密码、地址和银行卡存放在独立的保险库中，并用只有您知道的主密码加密：没有主密码就无法读取，即使在这台计算机上也是如此。
 welcome-passwords-fill = 登录信息只在您选择时填写，绝不自动填写
-welcome-passwords-lock = 您离开时它会自动锁定，Windows 锁定时它也会锁定
+welcome-passwords-lock = 您离开时它会自动锁定，{ -brand-system } 锁定时它也会锁定
 welcome-passwords-card = 每次填写银行卡前，都需要再次输入主密码
 welcome-passwords-codes = 两步验证码：在保险库中生成，并在网站的验证码栏中供您填写
 welcome-passwords-checkup = 密码检查可找出弱密码和重复使用的密码
@@ -141,7 +141,7 @@ welcome-yours-lead = 新标签页由您做主：您的快捷方式、您的分�
 welcome-yours-shortcuts = 添加快捷方式，并拖动排成您喜欢的顺序
 welcome-yours-splits = 保存分屏，以便一次重新打开：在标签栏中右键点击它
 welcome-yours-customize = 自定义：使用您自己的背景图片，配上磨砂面板
-welcome-yours-accent = 主题色：可选我们提供的颜色、Windows 的主题色，或您自选的任意颜色
+welcome-yours-accent = 主题色：可选我们提供的颜色、{ -brand-system } 的主题色，或您自选的任意颜色
 welcome-yours-language = 使用您的语言：可在“设置 › 语言”中从 26 种语言中选择
 
 welcome-done-title = 一切就绪

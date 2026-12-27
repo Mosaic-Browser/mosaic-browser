@@ -43,7 +43,11 @@ shell-media-elsewhere = 別のウィンドウ
 shell-media-to-sidebar = サイドバーに移動
 shell-media-remove = ツールバーから外す
 shell-gaming-off = ゲームモードはオフです
-shell-gaming-off-auto = ゲームが画面いっぱいに表示されると自動でオンになります。
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] ゲームが始まると自動でオンになります。
+       *[other] ゲームが画面いっぱいに表示されると自動でオンになります。
+    }
 shell-gaming-on-for = { $program } のためにゲームモードがオンです
 shell-gaming-on-by-hand = ゲームモードはオンです
 shell-gaming-active = いまゲームを優先しています

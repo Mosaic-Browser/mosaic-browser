@@ -53,7 +53,7 @@ passwords-welcome-create = Hauptpasswort erstellen
 passwords-unreadable-title = Ihre Passwörter können nicht gelesen werden
 passwords-unreadable-about = Die Datei, in der sie aufbewahrt werden (passwords.vault, in Ihrem Profil), kann dieser Browser nicht lesen. Sie bleibt unverändert.
 
-passwords-copied-password = Passwort kopiert. Es wird in einer Minute aus der Zwischenablage entfernt und erscheint nicht im Zwischenablageverlauf von Windows.
+passwords-copied-password = Passwort kopiert. Es wird in einer Minute aus der Zwischenablage entfernt und erscheint nicht im Zwischenablageverlauf von { -brand-system }.
 passwords-copied-code = Zwei-Faktor-Code kopiert. Er wird in einer Minute aus der Zwischenablage entfernt.
 passwords-copied-username = Benutzername kopiert.
 passwords-copied-recovery = Wiederherstellungsschlüssel kopiert. Er wird in einer Minute aus der Zwischenablage entfernt.
@@ -165,7 +165,7 @@ passwords-settings-locked-about = Entsperren Sie sie, um zu ändern, wie sie auf
 passwords-settings-always-ask = Immer nach Ihrem Hauptpasswort fragen
 passwords-settings-always-ask-about = Bei jeder Verwendung: Ausfüllen, Speichern, Anzeigen. Nur das Benötigte wird dafür entschlüsselt und sofort wieder weggesperrt; diese Seite hält sie nur entsperrt, solange sie im Vordergrund ist.
 passwords-settings-idle-lock = Sperren, wenn der Computer so lange inaktiv ist:
-passwords-settings-idle-lock-about = Keine Eingabe und kein Klick irgendwo am Computer. Sie werden auch gesperrt, wenn Windows sperrt oder in den Energiesparmodus wechselt und wenn der Browser geschlossen wird.
+passwords-settings-idle-lock-about = Keine Eingabe und kein Klick irgendwo am Computer. Sie werden auch gesperrt, wenn { -brand-system } sperrt oder in den Energiesparmodus wechselt und wenn der Browser geschlossen wird.
 passwords-settings-browser-lock = Sperren, wenn der Browser so lange nicht genutzt wird:
 passwords-settings-browser-lock-about = Keine Eingabe, kein Klick und kein Scrollen darin, auch während Sie andere Apps verwenden.
 passwords-lock-minutes =

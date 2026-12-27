@@ -132,7 +132,11 @@ welcome-sites-nothing = Nothing about you is sent to Mozilla: no telemetry, no s
 welcome-passwords-title = Passwords, locked away
 welcome-passwords-lead = Passwords, addresses and cards you save are kept in a vault of their own, encrypted with a primary password only you know: unreadable without it, even on this computer.
 welcome-passwords-fill = A sign-in fills in when you choose it, never by itself
-welcome-passwords-lock = It locks itself when you step away, and as Windows locks
+welcome-passwords-lock =
+    { PLATFORM() ->
+        [linux] It locks itself when you step away, and as the screen locks
+       *[other] It locks itself when you step away, and as Windows locks
+    }
 welcome-passwords-card = A card fills only once you’ve given your primary password again
 welcome-passwords-codes = Two-factor codes, made in the vault and offered in a site’s code field
 welcome-passwords-checkup = A checkup finds weak and reused passwords
@@ -192,7 +196,11 @@ welcome-yours-lead = The new tab page is your own: your shortcuts, your splits, 
 welcome-yours-shortcuts = Add shortcuts, and drag them into the order you like
 welcome-yours-splits = Save a split to open again in one go: right-click it in the strip
 welcome-yours-customize = Customize: a background picture of your own, under frosted panels
-welcome-yours-accent = An accent colour: one of ours, Windows’ own, or any you pick
+welcome-yours-accent =
+    { PLATFORM() ->
+        [linux] An accent colour: one of ours, your desktop’s own, or any you pick
+       *[other] An accent colour: one of ours, Windows’ own, or any you pick
+    }
 # 26: how many languages the browser can be shown in (English among them).
 welcome-yours-language = In your language: 26 to choose from, in Settings › Languages
 

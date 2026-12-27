@@ -89,7 +89,7 @@ welcome-sites-nothing = Er gaat niets over u naar Mozilla: geen telemetrie, geen
 welcome-passwords-title = Wachtwoorden, achter slot en grendel
 welcome-passwords-lead = Wachtwoorden, adressen en kaarten die u opslaat, worden in een eigen kluis bewaard, versleuteld met een hoofdwachtwoord dat alleen u kent: zonder dat onleesbaar, zelfs op deze computer.
 welcome-passwords-fill = Een aanmelding wordt ingevuld wanneer u die kiest, nooit vanzelf
-welcome-passwords-lock = De kluis vergrendelt zichzelf wanneer u wegloopt, en zodra Windows vergrendelt
+welcome-passwords-lock = De kluis vergrendelt zichzelf wanneer u wegloopt, en zodra { -brand-system } vergrendelt
 welcome-passwords-card = Een kaart wordt pas ingevuld nadat u uw hoofdwachtwoord opnieuw hebt ingevoerd
 welcome-passwords-codes = Verificatiecodes, gemaakt in de kluis en aangeboden in het codeveld van een website
 welcome-passwords-checkup = Een controle vindt zwakke en hergebruikte wachtwoorden
@@ -141,7 +141,7 @@ welcome-yours-lead = De nieuw-tabbladpagina is van u: uw snelkoppelingen, uw ges
 welcome-yours-shortcuts = Voeg snelkoppelingen toe, en sleep ze in de volgorde die u wilt
 welcome-yours-splits = Sla een gesplitste weergave op om die in één keer opnieuw te openen: klik er met de rechtermuisknop op in de tabbladbalk
 welcome-yours-customize = Aanpassen: een eigen achtergrondafbeelding, onder matglazen panelen
-welcome-yours-accent = Een accentkleur: een van de onze, die van Windows, of een die u zelf kiest
+welcome-yours-accent = Een accentkleur: een van de onze, die van { -brand-system }, of een die u zelf kiest
 welcome-yours-language = In uw taal: 26 om uit te kiezen, in Instellingen › Talen
 
 welcome-done-title = U bent er klaar voor

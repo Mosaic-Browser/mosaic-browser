@@ -46,7 +46,11 @@ shell-media-elsewhere = en otra ventana
 shell-media-to-sidebar = Mover a la barra lateral
 shell-media-remove = Quitar de la barra de herramientas
 shell-gaming-off = El modo juego está desactivado
-shell-gaming-off-auto = Se activa solo cuando un juego ocupa la pantalla.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Se activa solo cuando se inicia un juego.
+       *[other] Se activa solo cuando un juego ocupa la pantalla.
+    }
 shell-gaming-on-for = El modo juego está activado para { $program }
 shell-gaming-on-by-hand = El modo juego está activado
 shell-gaming-active = Dejando paso a su juego ahora
@@ -404,7 +408,11 @@ shell-menu-download-remove = Quitar de la lista
 shell-menu-download-retry = Reintentar
 shell-menu-download-discard = Eliminar
 shell-menu-download-keep = Conservar
-shell-menu-download-delete = Eliminar archivo (a la Papelera de reciclaje)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] Eliminar archivo (a la Papelera)
+       *[other] Eliminar archivo (a la Papelera de reciclaje)
+    }
 shell-menu-download-anyway = Descargar de todos modos
 shell-menu-download-insecure = Descargado de forma no segura: podría haberse modificado
 shell-menu-download-harmful = Este tipo de archivo puede dañar su equipo

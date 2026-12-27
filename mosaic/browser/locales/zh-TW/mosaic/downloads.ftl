@@ -39,7 +39,11 @@ downloads-action-discard = 刪除
 downloads-action-keep = 保留
 downloads-action-download-anyway = 仍要下載
 downloads-action-copy-link = 複製鏈結
-downloads-action-delete-file = 刪除檔案（移至資源回收筒）
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] 刪除檔案（移至垃圾桶）
+       *[other] 刪除檔案（移至資源回收筒）
+    }
 downloads-insecure = 透過不安全的連線下載：檔案可能遭到竄改
 downloads-harmful = 此類型的檔案可能會傷害您的電腦
 downloads-flagged = 可能是惡意軟體：Google Safe Browsing 已將其來源標記為可疑。Google 提供的建議

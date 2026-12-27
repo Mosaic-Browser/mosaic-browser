@@ -52,7 +52,11 @@ shell-media-elsewhere = v jiném okně
 shell-media-to-sidebar = Přesunout na postranní lištu
 shell-media-remove = Odebrat z lišty nástrojů
 shell-gaming-off = Herní režim je vypnutý
-shell-gaming-off-auto = Zapne se sám, když hra vyplní obrazovku.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Zapne se sám, když se spustí hra.
+       *[other] Zapne se sám, když hra vyplní obrazovku.
+    }
 shell-gaming-on-for = Herní režim je zapnutý pro { $program }
 shell-gaming-on-by-hand = Herní režim je zapnutý
 shell-gaming-active = Teď uvolňuje místo vaší hře

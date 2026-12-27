@@ -89,7 +89,7 @@ welcome-sites-nothing = Rien sur vous n’est envoyé à Mozilla : ni télém�
 welcome-passwords-title = Des mots de passe sous clé
 welcome-passwords-lead = Les mots de passe, adresses et cartes que vous enregistrez sont conservés dans un coffre-fort à part, chiffré avec un mot de passe principal que personne d’autre que vous ne connaît : illisibles sans lui, même sur cet ordinateur.
 welcome-passwords-fill = Un identifiant se remplit quand vous le choisissez, jamais seul
-welcome-passwords-lock = Il se verrouille quand vous vous absentez, et en même temps que Windows
+welcome-passwords-lock = Il se verrouille quand vous vous absentez, et en même temps que { -brand-system }
 welcome-passwords-card = Une carte n’est remplie qu’après une nouvelle saisie de votre mot de passe principal
 welcome-passwords-codes = Des codes de double authentification, générés dans le coffre-fort et proposés dans le champ de code du site
 welcome-passwords-checkup = Un bilan repère les mots de passe faibles et réutilisés
@@ -141,7 +141,7 @@ welcome-yours-lead = La page Nouvel onglet est à vous : vos raccourcis, vos v
 welcome-yours-shortcuts = Ajoutez des raccourcis, et faites-les glisser dans l’ordre qui vous plaît
 welcome-yours-splits = Enregistrez une vue partagée pour la rouvrir en une fois : clic droit dessus dans la barre d’onglets
 welcome-yours-customize = Personnaliser : votre propre image d’arrière-plan, sous des panneaux en verre dépoli
-welcome-yours-accent = Une couleur d’accentuation : l’une des nôtres, celle de Windows, ou celle de votre choix
+welcome-yours-accent = Une couleur d’accentuation : l’une des nôtres, celle de { -brand-system }, ou celle de votre choix
 welcome-yours-language = Dans votre langue : 26 au choix, dans Paramètres › Langues
 
 welcome-done-title = Tout est prêt

@@ -83,7 +83,7 @@ settings-theme-dark = داكنة
 settings-accent-row =
     .data-keywords = لون التمييز لون مميز تمييز إبراز أزرق بنفسجي وردي أحمر برتقالي أخضر أزرق مخضر جرافيت رمادي ويندوز accent windows
 settings-accent-name = لون التمييز
-settings-accent-about = ما هو محدّد أو في بؤرة التركيز أو مفعّل في أنحاء المتصفح كلها: أحد هذه الألوان، أو لون Windows، أو لون تختاره
+settings-accent-about = ما هو محدّد أو في بؤرة التركيز أو مفعّل في أنحاء المتصفح كلها: أحد هذه الألوان، أو لون { -brand-system }، أو لون تختاره
 settings-accent-choice =
     .aria-label = لون التمييز
 settings-accent-blue = أزرق
@@ -94,7 +94,7 @@ settings-accent-orange = برتقالي
 settings-accent-green = أخضر
 settings-accent-teal = أزرق مخضر
 settings-accent-graphite = جرافيت
-settings-accent-windows = لون التمييز في Windows
+settings-accent-windows = لون التمييز في { -brand-system }
 settings-accent-own = لون تختاره
 settings-accent-own-field = لون التمييز الذي تختاره
 
@@ -115,9 +115,13 @@ settings-default-browser = المتصفح المبدئي
 settings-default-browser-row =
     .data-keywords = المتصفح المبدئي الافتراضي الروابط فتح default browser
 settings-default-browser-name = المتصفح المبدئي
-settings-default-browser-unavailable = لا يمكن أن يكون مبدئيًا إلا المتصفح المثبّت (عند تشغيله من الشيفرة المصدرية، لا يكون مسجّلًا في Windows)
+settings-default-browser-unavailable = لا يمكن أن يكون مبدئيًا إلا المتصفح المثبّت (عند تشغيله من الشيفرة المصدرية، لا يكون مسجّلًا في { -brand-system })
 settings-default-browser-yes = يفتح { -brand-name } الروابط القادمة من التطبيقات الأخرى
-settings-default-browser-no = تُفتح الروابط القادمة من التطبيقات الأخرى في متصفح آخر. يطلب منك Windows الاختيار: يأخذك زر «اجعله المبدئي» إلى هناك.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] تُفتح الروابط القادمة من التطبيقات الأخرى في متصفح آخر.
+       *[other] تُفتح الروابط القادمة من التطبيقات الأخرى في متصفح آخر. يطلب منك Windows الاختيار: يأخذك زر «اجعله المبدئي» إلى هناك.
+    }
 settings-make-default = اجعله المبدئي
 settings-external-links-row =
     .data-keywords = بريد دردشة رابط تصيد فتح بيئة معزولة خاص تطبيقات
@@ -993,7 +997,7 @@ settings-display-language-name = اللغة
 settings-display-language-about = لغة قوائم { -brand-name } وإعداداته ورسائله. أما الصفحات فبلغاتها الخاصة.
 settings-display-language-choice =
     .aria-label = لغة العرض
-settings-display-language-windows = مثل Windows ({ $language })
+settings-display-language-windows = مثل { -brand-system } ({ $language })
 settings-display-language-restart-note = أعِد تشغيل { -brand-name } لتراها في كل مكان.
 settings-display-language-restart = أعِد التشغيل الآن
 
@@ -1060,8 +1064,16 @@ settings-gaming-now-row =
     .data-keywords = وضع الألعاب لعبة ألعاب لعب ملء الشاشة تشغيل إيقاف gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = وضع الألعاب ملء الشاشة تلقائي اكتشاف gaming game full screen automatic detect start
-settings-gaming-auto-name = شغّله مع الألعاب بملء الشاشة
-settings-gaming-auto-about = عندما يملأ برنامج آخر الشاشة لبضع ثوانٍ، كما تفعل الألعاب. يتوقف عندما يُغلَق ذلك البرنامج، أو بعد 10 دقائق من ابتعاده عن المقدمة.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] شغّله مع الألعاب
+       *[other] شغّله مع الألعاب بملء الشاشة
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] عندما تعمل لعبة من Steam، أو لعبة أخرى تعمل عبر Proton، ولست في المتصفح. يُطفأ عند إغلاق اللعبة، أو بعد 10 دقائق في المتصفح.
+       *[other] عندما يملأ برنامج آخر الشاشة لبضع ثوانٍ، كما تفعل الألعاب. يتوقف عندما يُغلَق ذلك البرنامج، أو بعد 10 دقائق من ابتعاده عن المقدمة.
+    }
 settings-gaming-hint = ما دام يعمل، يفسح المتصفح المجال للعبتك ضمن الحدود أدناه. وكلما انتقلت إلى المتصفح لا يُقيَّد شيء، فيبقى سريعًا كعادته.
 settings-gaming-windows-only = يعمل وضع الألعاب على Windows فقط.
 settings-gaming-none = بلا حد
@@ -1069,11 +1081,19 @@ settings-gaming-processor = المعالج والذاكرة
 settings-gaming-yield-cpu-row =
     .data-keywords = وضع الألعاب المعالج أولوية وضع الكفاءة gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = قدّم اللعبة أولًا
-settings-gaming-yield-cpu-about = يعمل المتصفح بأولوية أقل، في وضع الكفاءة في Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] عندما يحتاج كلاهما إلى المعالج، يذهب معظمه إلى اللعبة
+       *[other] يعمل المتصفح بأولوية أقل، في وضع الكفاءة في Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = وضع الألعاب وضع الكفاءة إدارة المهام أولوية المتصفح كله gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = وضع الكفاءة
-settings-gaming-efficiency-about = مقدار ما يعمل من المتصفح بأدنى أولوية، وهو ما يعرضه «إدارة المهام» كوضع الكفاءة. المتصفح كله يفسح مجالًا أكبر للعبة، لكن الصوت والتنزيلات فيه قد تتعثر.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] مقدار ما يعمل من المتصفح بأدنى أولوية. المتصفح كله يفسح مجالًا أكبر للعبة، لكن الصوت والتنزيلات فيه قد تتعثر.
+       *[other] مقدار ما يعمل من المتصفح بأدنى أولوية، وهو ما يعرضه «إدارة المهام» كوضع الكفاءة. المتصفح كله يفسح مجالًا أكبر للعبة، لكن الصوت والتنزيلات فيه قد تتعثر.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = وضع الكفاءة
 settings-gaming-efficiency-pages = الصفحات فقط
@@ -1082,7 +1102,7 @@ settings-gaming-efficiency-all = المتصفح كله
 settings-gaming-cpu-limit-row =
     .data-keywords = وضع الألعاب المعالج حد نسبة مئوية gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = حد المعالج
-settings-gaming-cpu-limit-about = أقصى ما يمكن للمتصفح استخدامه من المعالج، كل أنويته معًا. يُبقيه Windows ضمن هذا الحد.
+settings-gaming-cpu-limit-about = أقصى ما يمكن للمتصفح استخدامه من المعالج، كل أنويته معًا. يُبقيه { -brand-system } ضمن هذا الحد.
 settings-gaming-cpu-limit-choice =
     .aria-label = حد المعالج
 settings-gaming-ram-limit-row =
@@ -1094,7 +1114,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = وضع الألعاب ذاكرة حد صارم القرص gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = حد صارم للذاكرة
-settings-gaming-ram-hard-about = يُبقي Windows المتصفح ضمن حد الذاكرة بنقل ما زاد إلى القرص، حتى للألسنة المستخدمة. قد يتقطع الفيديو والصوت في المتصفح أثناء اللعب، ويحتاج المتصفح لحظة ليعود.
+settings-gaming-ram-hard-about = يُبقي { -brand-system } المتصفح ضمن حد الذاكرة بنقل ما زاد إلى القرص، حتى للألسنة المستخدمة. قد يتقطع الفيديو والصوت في المتصفح أثناء اللعب، ويحتاج المتصفح لحظة ليعود.
 settings-gaming-graphics = الرسوميات
 settings-gaming-yield-gpu-row =
     .data-keywords = وضع الألعاب بطاقة الرسوميات أولوية gaming gpu graphics card priority

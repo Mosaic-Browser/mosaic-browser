@@ -43,7 +43,11 @@ shell-media-elsewhere = ในหน้าต่างอื่น
 shell-media-to-sidebar = ย้ายไปที่แถบข้าง
 shell-media-remove = นำออกจากแถบเครื่องมือ
 shell-gaming-off = โหมดเกมปิดอยู่
-shell-gaming-off-auto = จะเปิดเองเมื่อเกมเต็มหน้าจอ
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] จะเปิดเองเมื่อเกมเริ่มทำงาน
+       *[other] จะเปิดเองเมื่อเกมเต็มหน้าจอ
+    }
 shell-gaming-on-for = โหมดเกมเปิดอยู่สำหรับ { $program }
 shell-gaming-on-by-hand = โหมดเกมเปิดอยู่
 shell-gaming-active = กำลังหลีกทางให้เกมของคุณ
@@ -363,7 +367,11 @@ shell-menu-download-remove = ลบออกจากรายการ
 shell-menu-download-retry = ลองอีกครั้ง
 shell-menu-download-discard = ลบ
 shell-menu-download-keep = เก็บไว้
-shell-menu-download-delete = ลบไฟล์ (ไปยังถังรีไซเคิล)
+shell-menu-download-delete =
+    { PLATFORM() ->
+        [linux] ลบไฟล์ (ไปยังถังขยะ)
+       *[other] ลบไฟล์ (ไปยังถังรีไซเคิล)
+    }
 shell-menu-download-anyway = ดาวน์โหลดต่อไป
 shell-menu-download-insecure = ดาวน์โหลดผ่านการเชื่อมต่อที่ไม่ปลอดภัย: ไฟล์อาจถูกเปลี่ยนแปลง
 shell-menu-download-harmful = ไฟล์ประเภทนี้อาจเป็นอันตรายต่อคอมพิวเตอร์ของคุณ

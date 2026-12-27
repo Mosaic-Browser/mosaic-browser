@@ -89,7 +89,7 @@ welcome-sites-nothing = Nic o tobie nie trafia do firmy Mozilla: bez telemetrii,
 welcome-passwords-title = Hasła pod kluczem
 welcome-passwords-lead = Zapisane hasła, adresy i karty są przechowywane w osobnym sejfie, zaszyfrowane hasłem głównym, które znasz tylko ty: bez niego są nie do odczytania, nawet na tym komputerze.
 welcome-passwords-fill = Dane logowania wypełniają się, gdy je wybierzesz, nigdy same
-welcome-passwords-lock = Blokuje się, gdy odchodzisz od komputera, i razem z blokadą systemu Windows
+welcome-passwords-lock = Blokuje się, gdy odchodzisz od komputera, i razem z blokadą systemu { -brand-system }
 welcome-passwords-card = Karta zostanie wypełniona dopiero po ponownym podaniu hasła głównego
 welcome-passwords-codes = Kody uwierzytelniania dwuetapowego generowane w sejfie i podpowiadane w polu kodu na witrynie
 welcome-passwords-checkup = Kontrola wykrywa słabe i powtórzone hasła
@@ -141,7 +141,7 @@ welcome-yours-lead = Strona nowej karty należy do ciebie: twoje skróty, twoje 
 welcome-yours-shortcuts = Dodawaj skróty i przeciągaj je w wybranej kolejności
 welcome-yours-splits = Zapisz widok podzielony, aby otworzyć go ponownie za jednym razem: kliknij go prawym przyciskiem na pasku kart
 welcome-yours-customize = Dostosuj: własny obraz tła pod matowymi panelami
-welcome-yours-accent = Kolor akcentu: jeden z naszych, kolor systemu Windows lub dowolny wybrany przez ciebie
+welcome-yours-accent = Kolor akcentu: jeden z naszych, kolor systemu { -brand-system } lub dowolny wybrany przez ciebie
 welcome-yours-language = W twoim języku: 26 do wyboru (Ustawienia › Języki)
 
 welcome-done-title = Wszystko gotowe

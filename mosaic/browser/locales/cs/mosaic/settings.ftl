@@ -80,7 +80,7 @@ settings-theme-dark = Tmavý
 settings-accent-row =
     .data-keywords = barva zvýraznění zvýraznění barvy modrá fialová růžová červená oranžová zelená modrozelená grafitová windows accent color
 settings-accent-name = Barva zvýraznění
-settings-accent-about = Co je vybrané, zaměřené nebo zapnuté, v celém prohlížeči: jedna z těchto barev, barva Windows, nebo barva, kterou si zvolíte
+settings-accent-about = Co je vybrané, zaměřené nebo zapnuté, v celém prohlížeči: jedna z těchto barev, barva { -brand-system }, nebo barva, kterou si zvolíte
 settings-accent-choice =
     .aria-label = Barva zvýraznění
 settings-accent-blue = Modrá
@@ -91,7 +91,7 @@ settings-accent-orange = Oranžová
 settings-accent-green = Zelená
 settings-accent-teal = Modrozelená
 settings-accent-graphite = Grafitová
-settings-accent-windows = Barva zvýraznění Windows
+settings-accent-windows = Barva zvýraznění { -brand-system }
 settings-accent-own = Vlastní barva
 settings-accent-own-field = Vlastní barva zvýraznění
 
@@ -112,9 +112,13 @@ settings-default-browser = Výchozí prohlížeč
 settings-default-browser-row =
     .data-keywords = výchozí prohlížeč odkazy otevírání default browser links
 settings-default-browser-name = Výchozí prohlížeč
-settings-default-browser-unavailable = Výchozím prohlížečem může být jen nainstalovaná verze (spuštěná ze zdrojového kódu není ve Windows registrovaná)
+settings-default-browser-unavailable = Výchozím prohlížečem může být jen nainstalovaná verze (spuštěná ze zdrojového kódu není ve { -brand-system } registrovaná)
 settings-default-browser-yes = Prohlížeč { -brand-name } otevírá odkazy z jiných aplikací
-settings-default-browser-no = Odkazy z jiných aplikací se otevírají v jiném prohlížeči. Windows vás požádá o volbu: tlačítko „Nastavit jako výchozí“ vás tam přenese.
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] Odkazy z jiných aplikací se otevírají v jiném prohlížeči.
+       *[other] Odkazy z jiných aplikací se otevírají v jiném prohlížeči. Windows vás požádá o volbu: tlačítko „Nastavit jako výchozí“ vás tam přenese.
+    }
 settings-make-default = Nastavit jako výchozí
 settings-external-links-row =
     .data-keywords = e-mail chat odkaz phishing otevřít sandbox anonymní aplikace
@@ -973,7 +977,7 @@ settings-display-language-name = Jazyk
 settings-display-language-about = V jakém jazyce jsou nabídky, nastavení a zprávy prohlížeče { -brand-name }. Stránky jsou ve svém vlastním.
 settings-display-language-choice =
     .aria-label = Jazyk rozhraní
-settings-display-language-windows = Stejný jako Windows ({ $language })
+settings-display-language-windows = Stejný jako { -brand-system } ({ $language })
 settings-display-language-restart-note = Aby se projevil všude, restartujte prohlížeč { -brand-name }.
 settings-display-language-restart = Restartovat nyní
 
@@ -1040,8 +1044,16 @@ settings-gaming-now-row =
     .data-keywords = herní režim hra hry hraní celá obrazovka zapnout vypnout gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = herní režim celá obrazovka automaticky rozpoznat gaming game full screen automatic detect start
-settings-gaming-auto-name = Zapínat při hrách přes celou obrazovku
-settings-gaming-auto-about = Když jiný program na pár sekund vyplní obrazovku, jak to dělají hry. Vypne se, jakmile se ten program zavře, nebo po 10 minutách mimo popředí.
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] Zapínat při hrách
+       *[other] Zapínat při hrách přes celou obrazovku
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] Když běží hra ze Steamu nebo jiná hra spuštěná přes Proton a vy nejste v prohlížeči. Vypne se po zavření hry nebo po 10 minutách v prohlížeči.
+       *[other] Když jiný program na pár sekund vyplní obrazovku, jak to dělají hry. Vypne se, jakmile se ten program zavře, nebo po 10 minutách mimo popředí.
+    }
 settings-gaming-hint = Dokud je zapnutý, prohlížeč uvolňuje místo vaší hře v mezích níže. Jakmile se přepnete do prohlížeče, nic se neomezuje, takže je rychlý jako vždy.
 settings-gaming-windows-only = Herní režim funguje jen ve Windows.
 settings-gaming-none = Bez omezení
@@ -1049,11 +1061,19 @@ settings-gaming-processor = Procesor a paměť
 settings-gaming-yield-cpu-row =
     .data-keywords = herní režim procesor priorita režim efektivity gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = Dát přednost hře
-settings-gaming-yield-cpu-about = Prohlížeč běží s nižší prioritou, v režimu efektivity Windows
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] Když procesor potřebují oba, většinu dostane hra
+       *[other] Prohlížeč běží s nižší prioritou, v režimu efektivity Windows
+    }
 settings-gaming-efficiency-row =
     .data-keywords = herní režim režim efektivity správce úloh priorita celý prohlížeč gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = Režim efektivity
-settings-gaming-efficiency-about = Jak velká část prohlížeče běží s nejnižší prioritou, což Správce úloh ukazuje jako režim efektivity. Celý prohlížeč uvolní hře více místa, ale zvuk a stahování v něm mohou váznout.
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] Jak velká část prohlížeče běží s nejnižší prioritou. Celý prohlížeč uvolní hře více místa, ale zvuk a stahování v něm mohou váznout.
+       *[other] Jak velká část prohlížeče běží s nejnižší prioritou, což Správce úloh ukazuje jako režim efektivity. Celý prohlížeč uvolní hře více místa, ale zvuk a stahování v něm mohou váznout.
+    }
 settings-gaming-efficiency-choice =
     .aria-label = Režim efektivity
 settings-gaming-efficiency-pages = Jen stránky
@@ -1062,7 +1082,7 @@ settings-gaming-efficiency-all = Celý prohlížeč
 settings-gaming-cpu-limit-row =
     .data-keywords = herní režim procesor limit procenta gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = Limit procesoru
-settings-gaming-cpu-limit-about = Kolik procesoru smí prohlížeč nejvýš využít, všechna jádra dohromady. Windows ho na tom udrží.
+settings-gaming-cpu-limit-about = Kolik procesoru smí prohlížeč nejvýš využít, všechna jádra dohromady. { -brand-system } ho na tom udrží.
 settings-gaming-cpu-limit-choice =
     .aria-label = Limit procesoru
 settings-gaming-ram-limit-row =
@@ -1074,7 +1094,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = herní režim paměť pevný limit disk gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = Pevný limit paměti
-settings-gaming-ram-hard-about = Windows drží prohlížeč v limitu paměti tím, že zbytek přesune na disk, i u používaných panelů. Video a zvuk v prohlížeči se při hraní mohou zadrhávat a prohlížeči chvíli trvá, než se vrátí.
+settings-gaming-ram-hard-about = { -brand-system } drží prohlížeč v limitu paměti tím, že zbytek přesune na disk, i u používaných panelů. Video a zvuk v prohlížeči se při hraní mohou zadrhávat a prohlížeči chvíli trvá, než se vrátí.
 settings-gaming-graphics = Grafika
 settings-gaming-yield-gpu-row =
     .data-keywords = herní režim grafická karta priorita gaming gpu graphics card priority

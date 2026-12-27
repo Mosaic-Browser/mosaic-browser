@@ -43,7 +43,11 @@ shell-media-elsewhere = di jendela lain
 shell-media-to-sidebar = Pindahkan ke bilah samping
 shell-media-remove = Hapus dari bilah alat
 shell-gaming-off = Mode game nonaktif
-shell-gaming-off-auto = Aktif sendiri saat game memenuhi layar.
+shell-gaming-off-auto =
+    { PLATFORM() ->
+        [linux] Aktif sendiri saat game dimulai.
+       *[other] Aktif sendiri saat game memenuhi layar.
+    }
 shell-gaming-on-for = Mode game aktif untuk { $program }
 shell-gaming-on-by-hand = Mode game aktif
 shell-gaming-active = Sedang memberi jalan untuk game Anda

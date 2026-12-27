@@ -135,7 +135,7 @@ menus-shortcut-taken-select-end = { $keys } ყველგან ბოლო�
 menus-shortcut-taken-close-window = { $keys } ყველგან ფანჯრის დასახურად გამოიყენება. აირჩიეთ სხვა კლავიშები.
 menus-shortcut-taken-switch-apps = { $keys } ყველგან პროგრამებს შორის გადასართავად გამოიყენება. აირჩიეთ სხვა კლავიშები.
 menus-shortcut-taken-window-menu = { $keys } ყველგან ფანჯრის მენიუსთვის გამოიყენება. აირჩიეთ სხვა კლავიშები.
-menus-shortcut-taken-windows = { $keys } ყველგან Windows-ს ეკუთვნის. აირჩიეთ სხვა კლავიშები.
+menus-shortcut-taken-windows = { $keys } ყველგან { -brand-system }-ს ეკუთვნის. აირჩიეთ სხვა კლავიშები.
 menus-shortcut-taken-task-manager = { $keys } ყველგან ამოცანების მმართველს ხსნის. აირჩიეთ სხვა კლავიშები.
 
 menus-edit-fill-code = ორსაფეხურიანი კოდის შევსება

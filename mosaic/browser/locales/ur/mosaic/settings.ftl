@@ -76,7 +76,7 @@ settings-theme-dark = گہرا
 settings-accent-row =
     .data-keywords = نمایاں رنگ ایکسینٹ ہائی لائٹ نیلا جامنی گلابی سرخ لال نارنجی سبز ہرا فیروزی گریفائٹ accent colour color highlight windows
 settings-accent-name = نمایاں رنگ
-settings-accent-about = پورے براؤزر میں جو کچھ منتخب، فوکس میں یا آن ہو: ان میں سے کوئی ایک رنگ، Windows کا اپنا، یا آپ کا چنا ہوا
+settings-accent-about = پورے براؤزر میں جو کچھ منتخب، فوکس میں یا آن ہو: ان میں سے کوئی ایک رنگ، { -brand-system } کا اپنا، یا آپ کا چنا ہوا
 settings-accent-choice =
     .aria-label = نمایاں رنگ
 settings-accent-blue = نیلا
@@ -87,7 +87,7 @@ settings-accent-orange = نارنجی
 settings-accent-green = سبز
 settings-accent-teal = فیروزی
 settings-accent-graphite = گریفائٹ
-settings-accent-windows = Windows کا نمایاں رنگ
+settings-accent-windows = { -brand-system } کا نمایاں رنگ
 settings-accent-own = آپ کا چنا ہوا رنگ
 settings-accent-own-field = آپ کا چنا ہوا نمایاں رنگ
 
@@ -108,9 +108,13 @@ settings-default-browser = طے شدہ براؤزر
 settings-default-browser-row =
     .data-keywords = طے شدہ ڈیفالٹ براؤزر ربط روابط لنک کھولیں default browser links open
 settings-default-browser-name = طے شدہ براؤزر
-settings-default-browser-unavailable = صرف انسٹال شدہ براؤزر ہی آپ کا طے شدہ براؤزر بن سکتا ہے (سورس سے چلانے پر یہ Windows میں رجسٹر نہیں ہوتا)
+settings-default-browser-unavailable = صرف انسٹال شدہ براؤزر ہی آپ کا طے شدہ براؤزر بن سکتا ہے (سورس سے چلانے پر یہ { -brand-system } میں رجسٹر نہیں ہوتا)
 settings-default-browser-yes = دوسری ایپس کے روابط { -brand-name } میں کھلتے ہیں
-settings-default-browser-no = دوسری ایپس کے روابط کسی اور براؤزر میں کھلتے ہیں۔ Windows آپ سے انتخاب کرنے کو کہتا ہے: “طے شدہ بنائیں” آپ کو وہاں لے جاتا ہے۔
+settings-default-browser-no =
+    { PLATFORM() ->
+        [linux] دوسری ایپس کے روابط کسی اور براؤزر میں کھلتے ہیں۔
+       *[other] دوسری ایپس کے روابط کسی اور براؤزر میں کھلتے ہیں۔ Windows آپ سے انتخاب کرنے کو کہتا ہے: “طے شدہ بنائیں” آپ کو وہاں لے جاتا ہے۔
+    }
 settings-make-default = طے شدہ بنائیں
 settings-external-links-row =
     .data-keywords = ای میل چیٹ لنک فشنگ کھولیں سینڈ باکس نجی ایپس
@@ -949,7 +953,7 @@ settings-display-language-name = زبان
 settings-display-language-about = وہ زبان جس میں { -brand-name } کے مینو، ترتیبات اور پیغامات ہیں۔ صفحات اپنی اپنی زبان میں رہتے ہیں۔
 settings-display-language-choice =
     .aria-label = ڈسپلے کی زبان
-settings-display-language-windows = وہی جو Windows کی ہے ({ $language })
+settings-display-language-windows = وہی جو { -brand-system } کی ہے ({ $language })
 settings-display-language-restart-note = اسے ہر جگہ دیکھنے کے لیے { -brand-name } کو دوبارہ شروع کریں۔
 settings-display-language-restart = ابھی دوبارہ شروع کریں
 
@@ -1016,8 +1020,16 @@ settings-gaming-now-row =
     .data-keywords = گیمنگ موڈ گیم گیمز کھیلنا فل اسکرین آن بند gaming game games play full screen turn on off
 settings-gaming-auto-row =
     .data-keywords = گیمنگ موڈ فل اسکرین خودکار پہچان gaming game full screen automatic detect start
-settings-gaming-auto-name = فل اسکرین گیمز کے لیے آن کریں
-settings-gaming-auto-about = جب کوئی دوسرا پروگرام چند سیکنڈ کے لیے اسکرین بھر دے، جیسا کہ گیمز کرتے ہیں۔ وہ پروگرام بند ہونے پر، یا 10 منٹ تک سامنے نہ رہنے پر یہ بند ہو جاتا ہے۔
+settings-gaming-auto-name =
+    { PLATFORM() ->
+        [linux] گیمز کے لیے آن کریں
+       *[other] فل اسکرین گیمز کے لیے آن کریں
+    }
+settings-gaming-auto-about =
+    { PLATFORM() ->
+        [linux] جب Steam کی کوئی گیم، یا Proton سے چلائی گئی کوئی اور گیم چل رہی ہو اور آپ براؤزر میں نہ ہوں۔ گیم بند ہونے پر، یا براؤزر میں 10 منٹ رہنے پر یہ بند ہو جاتا ہے۔
+       *[other] جب کوئی دوسرا پروگرام چند سیکنڈ کے لیے اسکرین بھر دے، جیسا کہ گیمز کرتے ہیں۔ وہ پروگرام بند ہونے پر، یا 10 منٹ تک سامنے نہ رہنے پر یہ بند ہو جاتا ہے۔
+    }
 settings-gaming-hint = جب تک یہ آن ہے، براؤزر نیچے دی گئی حدوں کے اندر آپ کے گیم کے لیے جگہ چھوڑتا ہے۔ جب بھی آپ براؤزر پر آئیں، کچھ بھی محدود نہیں ہوتا، اس لیے یہ ہمیشہ کی طرح تیز ہے۔
 settings-gaming-windows-only = گیمنگ موڈ صرف Windows پر کام کرتا ہے۔
 settings-gaming-none = کوئی حد نہیں
@@ -1025,11 +1037,19 @@ settings-gaming-processor = پروسیسر اور میموری
 settings-gaming-yield-cpu-row =
     .data-keywords = گیمنگ موڈ پروسیسر ترجیح کارکردگی موڈ gaming cpu processor priority efficiency mode eco
 settings-gaming-yield-cpu-name = گیم کو پہلے جانے دیں
-settings-gaming-yield-cpu-about = براؤزر کم ترجیح پر، Windows کے کارکردگی موڈ میں چلتا ہے
+settings-gaming-yield-cpu-about =
+    { PLATFORM() ->
+        [linux] جب دونوں کو پروسیسر چاہیے ہو تو زیادہ تر حصہ گیم کو ملتا ہے
+       *[other] براؤزر کم ترجیح پر، Windows کے کارکردگی موڈ میں چلتا ہے
+    }
 settings-gaming-efficiency-row =
     .data-keywords = گیمنگ موڈ کارکردگی موڈ ٹاسک مینیجر ترجیح پورا براؤزر gaming efficiency mode eco task manager leaf priority low whole browser
 settings-gaming-efficiency-name = کارکردگی موڈ
-settings-gaming-efficiency-about = براؤزر کا کتنا حصہ سب سے کم ترجیح پر چلتا ہے، جسے ٹاسک مینیجر کارکردگی موڈ کے طور پر دکھاتا ہے۔ پورا براؤزر گیم کے لیے زیادہ جگہ چھوڑتا ہے، لیکن اس میں آواز اور ڈاؤن لوڈز اٹک سکتے ہیں۔
+settings-gaming-efficiency-about =
+    { PLATFORM() ->
+        [linux] براؤزر کا کتنا حصہ سب سے کم ترجیح پر چلتا ہے۔ پورا براؤزر گیم کے لیے زیادہ جگہ چھوڑتا ہے، لیکن اس میں آواز اور ڈاؤن لوڈز اٹک سکتے ہیں۔
+       *[other] براؤزر کا کتنا حصہ سب سے کم ترجیح پر چلتا ہے، جسے ٹاسک مینیجر کارکردگی موڈ کے طور پر دکھاتا ہے۔ پورا براؤزر گیم کے لیے زیادہ جگہ چھوڑتا ہے، لیکن اس میں آواز اور ڈاؤن لوڈز اٹک سکتے ہیں۔
+    }
 settings-gaming-efficiency-choice =
     .aria-label = کارکردگی موڈ
 settings-gaming-efficiency-pages = صرف صفحات
@@ -1038,7 +1058,7 @@ settings-gaming-efficiency-all = پورا براؤزر
 settings-gaming-cpu-limit-row =
     .data-keywords = گیمنگ موڈ پروسیسر حد فیصد gaming cpu processor limit cap percent
 settings-gaming-cpu-limit-name = پروسیسر کی حد
-settings-gaming-cpu-limit-about = پروسیسر کا زیادہ سے زیادہ حصہ جو براؤزر استعمال کر سکتا ہے، تمام کور مل کر۔ Windows اسے اسی حد میں رکھتا ہے۔
+settings-gaming-cpu-limit-about = پروسیسر کا زیادہ سے زیادہ حصہ جو براؤزر استعمال کر سکتا ہے، تمام کور مل کر۔ { -brand-system } اسے اسی حد میں رکھتا ہے۔
 settings-gaming-cpu-limit-choice =
     .aria-label = پروسیسر کی حد
 settings-gaming-ram-limit-row =
@@ -1050,7 +1070,7 @@ settings-gaming-ram-limit-choice =
 settings-gaming-ram-hard-row =
     .data-keywords = گیمنگ موڈ میموری سخت حد ڈسک gaming ram memory hard limit cap strict hold disk
 settings-gaming-ram-hard-name = میموری کی سخت حد
-settings-gaming-ram-hard-about = Windows باقی کو ڈسک پر منتقل کر کے براؤزر کو میموری کی حد میں رکھتا ہے، زیرِ استعمال ٹیبز کے لیے بھی۔ کھیلتے وقت براؤزر میں ویڈیو اور آواز اٹک سکتی ہیں، اور براؤزر کو واپس آنے میں ایک لمحہ لگتا ہے۔
+settings-gaming-ram-hard-about = { -brand-system } باقی کو ڈسک پر منتقل کر کے براؤزر کو میموری کی حد میں رکھتا ہے، زیرِ استعمال ٹیبز کے لیے بھی۔ کھیلتے وقت براؤزر میں ویڈیو اور آواز اٹک سکتی ہیں، اور براؤزر کو واپس آنے میں ایک لمحہ لگتا ہے۔
 settings-gaming-graphics = گرافکس
 settings-gaming-yield-gpu-row =
     .data-keywords = گیمنگ موڈ گرافکس کارڈ ترجیح gaming gpu graphics card priority

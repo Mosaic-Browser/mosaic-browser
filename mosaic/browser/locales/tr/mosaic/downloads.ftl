@@ -39,7 +39,11 @@ downloads-action-discard = Sil
 downloads-action-keep = Tut
 downloads-action-download-anyway = Yine de indir
 downloads-action-copy-link = Bağlantıyı kopyala
-downloads-action-delete-file = Dosyayı sil (Geri Dönüşüm Kutusu’na)
+downloads-action-delete-file =
+    { PLATFORM() ->
+        [linux] Dosyayı sil (Çöp Kutusu’na)
+       *[other] Dosyayı sil (Geri Dönüşüm Kutusu’na)
+    }
 downloads-insecure = Güvensiz şekilde indirildi: değiştirilmiş olabilir
 downloads-harmful = Bu tür dosyalar bilgisayarına zarar verebilir
 downloads-flagged = Kötü amaçlı yazılım olabilir: Google Safe Browsing, dosyanın geldiği yeri işaretliyor. Google tarafından sağlanan uyarı
