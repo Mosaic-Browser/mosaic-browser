@@ -1308,6 +1308,30 @@ module.exports = [
      }`,
   ],
   [
+    'tracking protection: with Referer hidden from other sites, what a page’s script asks another site for and may read (CORS: SteamDB’s search, on Algolia’s servers, which refuse it without) is sent the page’s origin, which its Origin header says anyway; not what it can’t read, nor when the page asked to send none',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const wasHidden = Services.prefs.getBoolPref('mosaic.tracking.hideReferrer', false);
+     const tab = s.newTopTab();
+     const browser = tab.gtab.linkedBrowser;
+     try {
+       Mosaic.settings.set(s, 'tracking.hideReferrer', true);
+       const n = String(Math.random()).slice(2);
+       browser.loadURI(Services.io.newURI('` +
+      SIGN_IN +
+      `/pb-own-server-page?' + n), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       await until(() => browser.currentURI.spec.includes(n) && browser.contentTitle.startsWith('fetched:'), 15000);
+       const got = JSON.parse(browser.contentTitle.slice('fetched:'.length));
+       expect(got.cors === '` +
+      SIGN_IN +
+      `/', 'not sent the page’s origin, and nothing more: ' + JSON.stringify(got));
+       expect(got.other === 'none', 'sent where it’s from, though the page can’t read it: ' + JSON.stringify(got));
+       expect(got.corsAsked === 'none' && got.corsSameOrigin === 'none', 'sent the page’s origin though the page asked for none: ' + JSON.stringify(got));
+     } finally {
+       Mosaic.settings.set(s, 'tracking.hideReferrer', wasHidden);
+       s.askToClose([tab]);
+     }`,
+  ],
+  [
     'settings, ad blocking page: the overview shows each category (its icon, name, what it’s for, its lists counted on of all, its switch on while all are, mixed while some are); one opened lists its lists (name, what each is for, version and when updated, homepage, tags, a switch each), its heading given the focus; a list’s switch turns it off and on; the category’s switch turns all its lists off and on, and from mixed, all on; Back, to the category it was',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');

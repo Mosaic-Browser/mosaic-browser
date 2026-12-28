@@ -215,6 +215,8 @@ function serveSignIn() {
   };
   let listVersion = 1;
   const parts = {}; // (what each /parts page and frame last said, and how often: key:role -> { count, info })
+  /** @type {Record<string, string>} */
+  const sentReferers = {}; // (the Referer /pb-own-server/ and /pb-elsewhere/ were last sent, by what was asked for)
   let insideAsked = 0; // (how many times /pb-list-inside was asked for)
   const server = http.createServer((request, response) => {
     // (Asked as a proxy would be, for a list "on the internet": the redirected list's check.)
@@ -355,25 +357,28 @@ function serveSignIn() {
         '<!doctype html><meta charset="utf-8"><script>parent.postMessage(' + said + ', "*");</script>',
       );
     }
-    // (A site's own server under another name: a page that fetches from it,
-    // and from another of that name's, each saying the Referer it was sent.)
+    // (A site's own server under another name: a page that asks it, and another
+    // of that name's, for something it can't read (no CORS: the Referer each was
+    // sent is kept, and read after at /pb-sent), then for what it can (CORS).)
+    if (request.url.startsWith('/pb-sent')) {
+      response.setHeader('Content-Type', 'application/json');
+      return response.end(JSON.stringify(sentReferers));
+    }
     if (request.url.startsWith('/pb-own-server-page')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const other = 'http://localhost:' + SIGN_IN_PORT;
       return response.end(
-        '<!doctype html><meta charset="utf-8"><title>loading</title><script>const said = (url, init) => fetch(url, init).then((r) => r.text(), () => "failed"); Promise.all([said("' +
+        '<!doctype html><meta charset="utf-8"><title>loading</title><script>const at = "' +
           other +
-          '/pb-own-server/video"), said("' +
-          other +
-          '/pb-elsewhere/video"), said("' +
-          other +
-          '/pb-own-server/asked", { referrerPolicy: "no-referrer" })]).then(([own, other, asked]) => { document.title = "fetched:" + JSON.stringify({ own, other, asked }); });</script>',
+          '"; const said = (path, init) => fetch(at + path, { cache: "no-store", ...init }).then((r) => r.text(), () => "failed"); (async () => { const mode = "no-cors"; await Promise.all([said("/pb-own-server/own", { mode }), said("/pb-elsewhere/other", { mode }), said("/pb-own-server/asked", { mode, referrerPolicy: "no-referrer" })]); const got = await (await fetch("/pb-sent", { cache: "no-store" })).json(); got.cors = await said("/pb-elsewhere/cors"); got.corsAsked = await said("/pb-elsewhere/cors-asked", { referrerPolicy: "no-referrer" }); got.corsSameOrigin = await said("/pb-elsewhere/cors-same-origin", { referrerPolicy: "same-origin" }); document.title = "fetched:" + JSON.stringify(got); })();</script>',
       );
     }
     if (request.url.startsWith('/pb-own-server/') || request.url.startsWith('/pb-elsewhere/')) {
       response.setHeader('Content-Type', 'text/plain');
       response.setHeader('Access-Control-Allow-Origin', '*');
-      return response.end(request.headers.referer ?? 'none');
+      const referer = request.headers.referer ?? 'none';
+      sentReferers[request.url.split('/')[2]] = referer;
+      return response.end(referer);
     }
     if (request.url.startsWith('/pb-referrer')) {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
