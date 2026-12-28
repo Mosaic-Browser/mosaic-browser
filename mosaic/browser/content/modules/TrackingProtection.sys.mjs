@@ -42,7 +42,10 @@
  *    it's in to it. And a site's own servers under another name (OWN_SERVERS:
  *    Facebook's videos on fbcdn.net) are sent its origin too (referOwnServer):
  *    without it they answer with a redirect the page can't read, and the
- *    videos and reels never load.
+ *    videos and reels never load. And what a page asks another site for with
+ *    CORS is sent its origin (referCors), which its Origin header says anyway:
+ *    some services' keys work only for the sites they're for, told by Referer
+ *    (Algolia's: SteamDB's search).
  */
 
 /**
@@ -283,6 +286,7 @@ class TrackingProtectionImpl {
       if (this.watching?.hideReferrer) {
         this.referEmbeddedPlayer(subject);
         this.referOwnServer(subject);
+        this.referCors(subject);
       }
     };
   }
@@ -512,6 +516,39 @@ class TrackingProtectionImpl {
       const site = baseOf(page.host);
       if (!own.some((o) => o.sites.includes(site))) return;
       channel.setRequestHeader("Referer", `${page.originNoSuffix}/`, false);
+    } catch {}
+  }
+
+  /**
+   * What a page asks another site for with CORS (a script's fetch, say) while
+   * Referer is hidden from other sites: sent as Referer the origin its Origin
+   * header has already, so nothing more is told. Not if it has a Referer (the
+   * same site's), the origin's hidden ("null"), or the page asked for no
+   * Referer itself. (Before the request's sent: http-on-modify-request.)
+   *
+   * @param {nsISupports} subject the request, as its observer is given it
+   */
+  referCors(subject) {
+    try {
+      const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+      if (channel.loadInfo.securityMode !== Ci.nsILoadInfo.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) return;
+      const info = channel.referrerInfo;
+      if (
+        !info?.originalReferrer ||
+        [Ci.nsIReferrerInfo.NO_REFERRER, Ci.nsIReferrerInfo.SAME_ORIGIN].includes(info.referrerPolicy)
+      )
+        return;
+      // (Asked for a header there isn't, it throws.)
+      const header = (/** @type {string} */ name) => {
+        try {
+          return channel.getRequestHeader(name);
+        } catch {
+          return "";
+        }
+      };
+      const origin = header("Origin");
+      if (!/^https?:\/\//.test(origin) || header("Referer")) return;
+      channel.setRequestHeader("Referer", `${origin}/`, false);
     } catch {}
   }
 

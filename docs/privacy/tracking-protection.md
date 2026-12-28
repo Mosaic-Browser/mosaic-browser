@@ -72,6 +72,7 @@ Some things don't work unless they're told which site they're on, so they still 
 
 - **A YouTube video put in a page** is told which site it's on, or it won't play.
 - **Facebook's and Instagram's own video servers** are told too, or their videos don't play.
+- **Services a page's scripts get data from** on another site are told the site's address, never the page's. Browsers tell them that anyway, in another header (Origin), and some, such as the search on SteamDB, refuse to answer without Referer.
 
 ## A site's own cookies
 
