@@ -1192,14 +1192,17 @@ module.exports = [
        expect(!bool('privacy.trackingprotection.enabled') && !bool('privacy.trackingprotection.socialtracking.enabled'), 'trackers still blocked by Firefox');
        set('blockTrackers', true);
        expect(bool('privacy.trackingprotection.enabled') && bool('privacy.trackingprotection.socialtracking.enabled'), 'Firefox’s tracker blocking not back');
-       // (Ours: one of our parameters the lists don't take off themselves.)
-       const { Request } = ChromeUtils.importESModule('chrome://mosaic/content/modules/vendor/ghostery.sys.mjs');
-       const param = ['wickedid', 'vgo_ee', 'bbeml', 'oly_enc_id', 'ml_subscriber_hash', 'sc_customer', 'at_recipient_list', 'rb_clickid', 'unicorn_click_id'].find((p) => !Mosaic.shields.verdict(Request.fromRawDetails({ url: 'https://example.org/?' + p + '=pb&x=1', type: 'main_frame' })).rewrite);
-       expect(param, 'every parameter tried is the lists’ too');
-       const tracked = { url: 'https://example.org/?' + param + '=pb&x=1', type: 'main_frame', tabId: -1 };
-       expect(Mosaic.shields.checkNavigation(tracked)?.redirectUrl === 'https://example.org/?x=1', 'tracking parameters not taken off: ' + param);
-       set('stripParams', false);
-       expect(!bool('privacy.query_stripping.enabled') && !Mosaic.shields.checkNavigation(tracked), 'tracking parameters still taken off');
+       // (Ours alone: the lists set aside meanwhile, as they take the same ones off themselves.)
+       const lists = Mosaic.shields.engine;
+       Mosaic.shields.engine = null;
+       try {
+         const tracked = { url: 'https://example.org/?wickedid=pb&x=1', type: 'main_frame', tabId: -1 };
+         expect(Mosaic.shields.checkNavigation(tracked)?.redirectUrl === 'https://example.org/?x=1', 'tracking parameters not taken off');
+         set('stripParams', false);
+         expect(!bool('privacy.query_stripping.enabled') && !Mosaic.shields.checkNavigation(tracked), 'tracking parameters still taken off');
+       } finally {
+         Mosaic.shields.engine = lists;
+       }
        set('stripParams', true);
        // All off at once, and back as they were.
        set('hideReferrer', true);
@@ -1338,6 +1341,11 @@ module.exports = [
      const tab = s.newTopTab();
      const browser = tab.gtab.linkedBrowser;
      const page = 'https://example.com/?pb-referer-http';
+     // (The real example.com, --real-sites, may ask this computer for nothing, which isn't what's checked here: a real list blocks
+     // it, Block Outsider Intrusion into LAN, and then Firefox asks the user, its local network access. Both off for it meanwhile.)
+     const { Sites } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Sites.sys.mjs');
+     const LNA = 'network.lna.enabled';
+     const lna = Services.prefs.getBoolPref(LNA);
      const asks = 'const said = (init) => fetch("http://localhost:` +
       SIGN_IN_PORT +
       `/pb-elsewhere/http", { cache: "no-store", ...init }).then((r) => r.text(), (error) => "failed: " + error); (async () => { const got = { usual: await said(), origin: await said({ referrerPolicy: "origin" }) }; document.title = "fetched:" + JSON.stringify(got); })();';
@@ -1351,12 +1359,16 @@ module.exports = [
        return browser.contentTitle.slice('fetched:'.length);
      };
      try {
+       Services.prefs.setBoolPref(LNA, false);
+       Sites.setShields('example.com', false);
        const right = JSON.stringify({ usual: 'none', origin: 'https://example.com/' });
        const shown = await fetched(false);
        expect(shown === right, 'not as this check takes Firefox to send it, Referer not hidden: ' + shown);
        const hidden = await fetched(true);
        expect(hidden === right, 'with Referer hidden, not as with it not hidden: ' + hidden);
      } finally {
+       Sites.setShields('example.com', true);
+       Services.prefs.setBoolPref(LNA, lna);
        Mosaic.settings.set(s, 'tracking.hideReferrer', wasHidden);
        s.askToClose([tab]);
      }`,
