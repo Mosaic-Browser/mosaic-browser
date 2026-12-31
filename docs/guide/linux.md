@@ -19,7 +19,7 @@ It's been used on CachyOS with KDE Plasma (Wayland), and hardly anywhere else ye
 3. In a terminal, in the folder it's in, with its own version in the name:
 
 ```bash
-sudo pacman -U mosaic-browser-1.2-1-x86_64.pkg.tar.zst
+sudo pacman -U mosaic-browser-1.2.1-1-x86_64.pkg.tar.zst
 ```
 
 It's then in your desktop's menu as **Mosaic Browser**, and in a terminal as `mosaic-browser`. The browser itself is in `/opt/mosaic-browser`.
