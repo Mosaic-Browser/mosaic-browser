@@ -1332,6 +1332,36 @@ module.exports = [
      }`,
   ],
   [
+    'tracking protection: what an https page’s script asks an http address for (CORS) is sent no Referer with it hidden from other sites, as with it not hidden; the page’s origin only under a policy that sends it there',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const wasHidden = Services.prefs.getBoolPref('mosaic.tracking.hideReferrer', false);
+     const tab = s.newTopTab();
+     const browser = tab.gtab.linkedBrowser;
+     const page = 'https://example.com/?pb-referer-http';
+     const asks = 'const said = (init) => fetch("http://localhost:` +
+      SIGN_IN_PORT +
+      `/pb-elsewhere/http", { cache: "no-store", ...init }).then((r) => r.text(), (error) => "failed: " + error); (async () => { const got = { usual: await said(), origin: await said({ referrerPolicy: "origin" }) }; document.title = "fetched:" + JSON.stringify(got); })();';
+     const fetched = async (hidden) => {
+       Mosaic.settings.set(s, 'tracking.hideReferrer', hidden);
+       const url = page + '-' + hidden;
+       browser.loadURI(Services.io.newURI(url), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+       await until(() => browser.currentURI.spec === url && !tab.gtab.hasAttribute('busy'), 20000);
+       browser.messageManager.loadFrameScript('data:,' + encodeURIComponent('{ const s = content.document.createElement("script"); s.textContent = ' + JSON.stringify(asks) + '; content.document.documentElement.append(s); }'), false);
+       await until(() => browser.contentTitle.startsWith('fetched:'), 15000);
+       return browser.contentTitle.slice('fetched:'.length);
+     };
+     try {
+       const right = JSON.stringify({ usual: 'none', origin: 'https://example.com/' });
+       const shown = await fetched(false);
+       expect(shown === right, 'not as this check takes Firefox to send it, Referer not hidden: ' + shown);
+       const hidden = await fetched(true);
+       expect(hidden === right, 'with Referer hidden, not as with it not hidden: ' + hidden);
+     } finally {
+       Mosaic.settings.set(s, 'tracking.hideReferrer', wasHidden);
+       s.askToClose([tab]);
+     }`,
+  ],
+  [
     'settings, ad blocking page: the overview shows each category (its icon, name, what it’s for, its lists counted on of all, its switch on while all are, mixed while some are); one opened lists its lists (name, what each is for, version and when updated, homepage, tags, a switch each), its heading given the focus; a list’s switch turns it off and on; the category’s switch turns all its lists off and on, and from mixed, all on; Back, to the category it was',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const { Store } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Store.sys.mjs');

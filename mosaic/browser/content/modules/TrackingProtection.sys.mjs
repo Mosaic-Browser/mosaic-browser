@@ -523,8 +523,10 @@ class TrackingProtectionImpl {
    * What a page asks another site for with CORS (a script's fetch, say) while
    * Referer is hidden from other sites: sent as Referer the origin its Origin
    * header has already, so nothing more is told. Not if it has a Referer (the
-   * same site's), the origin's hidden ("null"), or the page asked for no
-   * Referer itself. (Before the request's sent: http-on-modify-request.)
+   * same site's), the origin's hidden ("null"), the page asked for no Referer
+   * itself, or it goes from https to http and the page's policy isn't one that
+   * sends it there (as Firefox does it, Referer not hidden). (Before the
+   * request's sent: http-on-modify-request.)
    *
    * @param {nsISupports} subject the request, as its observer is given it
    */
@@ -548,6 +550,13 @@ class TrackingProtectionImpl {
       };
       const origin = header("Origin");
       if (!/^https?:\/\//.test(origin) || header("Referer")) return;
+      const { UNSAFE_URL, ORIGIN, ORIGIN_WHEN_CROSS_ORIGIN } = Ci.nsIReferrerInfo;
+      if (
+        origin.startsWith("https:") &&
+        channel.URI.schemeIs("http") &&
+        ![UNSAFE_URL, ORIGIN, ORIGIN_WHEN_CROSS_ORIGIN].includes(info.referrerPolicy)
+      )
+        return;
       channel.setRequestHeader("Referer", `${origin}/`, false);
     } catch {}
   }
