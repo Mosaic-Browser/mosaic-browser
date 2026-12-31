@@ -9,7 +9,6 @@
  */
 
 import { BLOCKED_TABS, isLocalHost } from "./common.sys.mjs";
-import { withoutRemoved } from "./tracking-links.sys.mjs";
 
 const { Request } = ChromeUtils.importESModule("chrome://mosaic/content/modules/vendor/ghostery.sys.mjs");
 
@@ -212,8 +211,9 @@ export const part = {
   /**
    * What the user's filters, then the lists, say of `request`: { block,
    * redirect (a stand-in to answer with), rewrite (its address without
-   * parameters a filter takes off: $removeparam) }. The user's own
-   * exceptions (@@) let it through, whatever the lists say.
+   * parameters a filter takes off: $removeparam; the rest left as written,
+   * which is the engine's doing) }. The user's own exceptions (@@) let it
+   * through, whatever the lists say.
    *
    * @param {EngineRequest} request the engine's (Request.fromRawDetails)
    * @returns {{ block: boolean, redirect?: { dataUrl: string }, rewrite?: string|null,
@@ -223,13 +223,13 @@ export const part = {
   verdict(request) {
     const mine = this.mine?.match(request);
     if (mine?.match) return { block: true, redirect: mine.redirect };
-    const rewrite = withoutRemoved(request.url, mine?.rewrite?.url);
+    const rewrite = mine?.rewrite?.url ?? null;
     if (mine?.exception || this.excepted(request)) return { block: false, rewrite, excepted: true };
     const lists = this.engine?.match(request);
     if (lists?.match) return { block: true, redirect: lists.redirect };
     return {
       block: false,
-      rewrite: rewrite ?? withoutRemoved(request.url, lists?.rewrite?.url),
+      rewrite: rewrite ?? lists?.rewrite?.url ?? null,
       excepted: Boolean(lists?.exception),
     };
   },

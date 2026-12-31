@@ -1822,7 +1822,7 @@ module.exports = [
      }`,
   ],
   [
-    'audit: ad blocking: a filter that takes a parameter off an address ($removeparam) leaves the rest as it was written: a search for "adblock test" stays adblock%20test (not adblock%2520test, which the engine\'s own rewrite made of it)',
+    'audit: ad blocking: a filter that takes a parameter off an address ($removeparam) leaves the rest as it was written: a search for "adblock test" stays adblock%20test (not adblock%2520test, which the engine\'s own rewrite made of it); two that share a pattern each take theirs off; one there twice, once with its name encoded, is taken off as far as it\'s written so',
     `const { Shields } = ChromeUtils.importESModule('resource://mosaic/modules/Shields.sys.mjs');
      const { Request } = ChromeUtils.importESModule('chrome://mosaic/content/modules/vendor/ghostery.sys.mjs');
      const shields = Shields.instance;
@@ -1834,6 +1834,13 @@ module.exports = [
      expect(rewrite === 'https://removeparam-check.example/complete/search?client=firefox&ie=utf-8&q=adblock%20test&x=caf%C3%A9+cr%C3%A8me', 'rewritten as: ' + rewrite);
      const none = shields.verdict(Request.fromRawDetails({ url: 'https://removeparam-check.example/s?q=adblock%20test', type: 'xmlhttprequest' })).rewrite;
      expect(!none, 'an address with nothing to take off rewritten: ' + none);
+     const nl = String.fromCharCode(10);
+     const of = (query) => shields.verdict(Request.fromRawDetails({ url: 'https://removeparam-check.example/pb-both/' + query, type: 'xmlhttprequest' })).rewrite;
+     shields.setFilters('/pb-both/$removeparam=one,xhr' + nl + '/pb-both/$removeparam=two,xhr');
+     const both = of('?one=1&two=2&three=3#top');
+     expect(both === 'https://removeparam-check.example/pb-both/?three=3#top', 'two filters of one pattern left: ' + both);
+     const twice = of('?%6Fne=1&one=2&three=3');
+     expect(twice === 'https://removeparam-check.example/pb-both/?%6Fne=1&three=3', 'a parameter there twice, once encoded: ' + twice);
      } finally {
      shields.setFilters(was);
      }`,
