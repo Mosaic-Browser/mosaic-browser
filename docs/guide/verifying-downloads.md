@@ -19,7 +19,7 @@ certutil -hashfile mosaic-browser-162.0.2.en-US.win64.installer.exe SHA256
 On Linux:
 
 ```bash
-sha256sum mosaic-browser-1.2-1-x86_64.pkg.tar.zst
+sha256sum mosaic-browser-1.2.1-1-x86_64.pkg.tar.zst
 ```
 
 Use the name of the file you downloaded. In the installer's, the numbers are the Firefox version, which changes from release to release.
