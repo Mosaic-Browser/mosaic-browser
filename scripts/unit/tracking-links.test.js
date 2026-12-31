@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ours } = require('./support');
 
-const { debounce, stripTracking, withoutRemoved } = ours('modules/shields/tracking-links.sys.mjs');
+const { debounce, stripTracking } = ours('modules/shields/tracking-links.sys.mjs');
 
 /**
  * Where a tracking link is going.
@@ -73,13 +73,4 @@ test("a site's own tracking parameters go there alone", () => {
   assert.equal(stripped('https://music.youtube.com/watch?v=1&si=abc'), 'https://music.youtube.com/watch?v=1');
   assert.equal(stripped('https://example.com/?s=20&t=abc&si=1'), 'https://example.com/?s=20&t=abc&si=1');
   assert.equal(stripped('https://notx.com/?s=20'), 'https://notx.com/?s=20');
-});
-
-test('what a list took off goes, without the rest being written again', () => {
-  const url = 'https://example.com/?q=adblock%20test&utm_source=x';
-  assert.equal(withoutRemoved(url, 'https://example.com/?q=adblock%2520test'), 'https://example.com/?q=adblock%20test');
-  assert.equal(withoutRemoved(url, undefined), null);
-  assert.equal(withoutRemoved(url, url), null);
-  assert.equal(withoutRemoved(url, 'https://example.com/'), 'https://example.com/');
-  assert.equal(withoutRemoved(url, 'https://other.example/?q=1'), 'https://other.example/?q=1');
 });

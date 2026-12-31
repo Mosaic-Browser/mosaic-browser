@@ -47,7 +47,7 @@
     "@codemirror/view": "6.44.5",
     "@eslint/js": "10.0.1",
     "@fluent/syntax": "0.19.0",
-    "@ghostery/adblocker": "2.20.3",
+    "@ghostery/adblocker": "2.20.7",
     "@lezer/highlight": "1.2.5",
     "@lezer/javascript": "1.5.8",
     "codemirror": "6.0.2",

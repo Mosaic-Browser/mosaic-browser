@@ -1,4 +1,4 @@
-// @ghostery/adblocker-extended-selectors 2.20.3 (MPL-2.0, github.com/ghostery/adblocker),
+// @ghostery/adblocker-extended-selectors 2.20.7 (MPL-2.0, github.com/ghostery/adblocker),
 // bundled by scripts/vendor.js as a function of a page's window. Not to be edited here.
 export function extendedSelectors(window) {
   const { document, Node, XPathResult } = window;

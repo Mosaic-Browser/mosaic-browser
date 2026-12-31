@@ -2,9 +2,8 @@
 /**
  * @file
  * Shields: addresses cleaned. A link that bounces through a tracker on its way
- * somewhere sent straight there (debouncing); tracking parameters taken off an
- * address (fbclid, gclid...); and an address without only what a list's
- * $removeparam took off it, the rest left as written.
+ * somewhere sent straight there (debouncing); and tracking parameters taken off
+ * an address (fbclid, gclid...).
  */
 
 // Links that go through a tracker on their way to somewhere else, and where
@@ -99,33 +98,4 @@ export function stripTracking(u) {
     .filter((pair) => !names.includes(new URLSearchParams(pair).keys().next().value));
   u.search = kept.some(Boolean) ? `?${kept.join("&")}` : "";
   return true;
-}
-
-/**
- * `url` without the parameters `rewritten` (the engine's address for it, a
- * $removeparam's) took off, the rest left as written. (The engine writes
- * the query out again, a "%20" in it becoming "%2520": a search for
- * "adblock test" sent as "adblock%20test".) Null for none.
- *
- * @param {string} url
- * @param {string|undefined} rewritten undefined: the engine took nothing off
- * @returns {string|null} `rewritten` itself if it's more than `url` with
- *   parameters gone
- */
-export function withoutRemoved(url, rewritten) {
-  if (!rewritten) return null;
-  try {
-    const u = new URL(url);
-    const r = new URL(rewritten);
-    if (u.origin !== r.origin || u.pathname !== r.pathname) return rewritten;
-    const left = new Set(r.searchParams.keys());
-    const kept = u.search
-      .slice(1)
-      .split("&")
-      .filter((pair) => pair && left.has(new URLSearchParams(pair).keys().next().value));
-    u.search = kept.length ? `?${kept.join("&")}` : "";
-    return u.href === url ? null : u.href;
-  } catch {
-    return rewritten;
-  }
 }
