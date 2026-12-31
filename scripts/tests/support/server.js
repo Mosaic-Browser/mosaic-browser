@@ -365,6 +365,8 @@ function serveSignIn() {
       return response.end(JSON.stringify(sentReferers));
     }
     if (request.url.startsWith('/pb-own-server-page')) {
+      // (Nothing kept from the page before: a request that fails now has none, not that one's.)
+      for (const asked of Object.keys(sentReferers)) delete sentReferers[asked];
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       const other = 'http://localhost:' + SIGN_IN_PORT;
       return response.end(
