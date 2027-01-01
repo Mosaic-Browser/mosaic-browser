@@ -48,6 +48,16 @@
   }
 }
 
+/* A site's icon that couldn't be made out on the dark theme
+   (site-icons.js), a light backing round it. */
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  img.dark-icon {
+    border-radius: 3px;
+    background: #e8e8ea;
+    box-shadow: 0 0 0 2px #e8e8ea;
+  }
+}
+
 /* Our words with a name among them ("Window: ..."), or a site (a download's
    "4.8 MB · ..."), on one line, inside what shows them: the words run the
    interface's way, and the name, an element of its own (dir="auto"; a site's

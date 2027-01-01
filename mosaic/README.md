@@ -423,7 +423,16 @@ A browser built for heavy multitasking, and for security, on Firefox:
   microphone or speakers, and of the screen or window to share (a picture
   of each, the one chosen live); our bar
   on top of everything while a screen is shared (ui/indicator.*, in place
-  of Firefox's); our error, warning and crashed pages.
+  of Firefox's); our error, warning and crashed pages. Firefox's own
+  tooltips too, a website's (its `title`s) and those in our pages, questions
+  and its print dialog, are hints of ours (`window/tooltips.mjs`); only
+  over a panel, as an extension's pop-up is, and in the sharing bar's own
+  window are they Firefox's still, in the look of ours
+  (`TooltipLook.sys.mjs`).
+- **Sites' icons on the dark theme**: one that couldn't be made out there (a
+  black logo, see-through round it) has a light backing, wherever it's shown:
+  the strip, a pane's bar, the sidebar, menus, history, the new tab page
+  (`ui/site-icons.js`).
 - **Extensions** (Firefox's): the extensions button beside the address bar
   lists them, with "Manage extensions" (Firefox's add-ons manager) last;
   each can be pinned to the toolbar, or inside the address bar at its end
@@ -622,6 +631,10 @@ follows from there:
 2. `browser/moz.build` packages all our code (`browser/jar.mn`) as one chrome
    package, at `chrome://mosaic/content/` (and at `resource://mosaic/`,
    where Firefox loads actors from), and installs `browser/Mosaic.manifest`.
+   Where it puts a stylesheet of ours in the place of one of Firefox's, ours
+   reads Firefox's by a second name for its folder
+   (`chrome://mosaic-firefox-browser/`, `chrome://mosaic-firefox-global/`):
+   by a `resource://` address, that sheet may not load Firefox's icons.
 3. `Mosaic.manifest` puts us in Firefox's own startup categories, the ones
    its own parts start from:
    - `browser-before-ui-startup`: `Mosaic.init()`
@@ -711,6 +724,8 @@ views draw the same way is a script or a stylesheet both load.
 | `address-bar.js`, `downloads-button.js`, `extension-buttons.js`, `reorder.js` | The address bar, the downloads button, extensions' buttons, and the buttons beside the address bar dragged into another order: the toolbar's and a pane bar's alike. |
 | `tab-drag.js`, `tab-motion.js`, `tab-scroll.js`, `tab-previews.js`, `wheel-steps.js` | A row of tabs, the strip's and a pane bar's alike: tabs dragged, arriving and leaving, the row scrolling when they don't fit, their hover cards, and the wheel over a tab's sound icon. |
 | `tooltips.js` | Hints asked for, by the views that have buttons. |
+| `firefox-tooltip.css` | Firefox's own tooltips in the look of our hints, where one of ours can't be (`TooltipLook.sys.mjs`). |
+| `site-icons.js` | Sites' icons too dark for the dark theme, found by how each looks as it loads and marked `dark-icon`, for `theme.css` to give a light backing. A view or page that shows sites' icons loads it, and says which of its pictures they are (`SiteIcons.setup`). |
 | `bookmarks-bar.js`, `avatar.js`, `sandbox-marks.js` | The bookmarks bar under the toolbar; a profile's avatar; a sandbox's mark, the same wherever it's shown. |
 | `media-rows.js`, `media.css` | A tab's media controls, in the media button's list and the sidebar's Media panel. |
 | `download-text.js` | How a download's size and time left are written, in the downloads menu and on the downloads page. |
@@ -763,7 +778,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `menus.mjs` | Right-click menus (tabs, pages, address fields, the strip) and what they do (a text box's Spell check: on or off there, its languages for the site); a tab's video into picture-in-picture; video sandboxing on or off. |
 | `palette.mjs` | The command palette. |
 | `address-bar.mjs` | The address bar's engine menu and suggestions. |
-| `tooltips.mjs` | Hints for buttons; the full-screen notice. |
+| `tooltips.mjs` | Hints for buttons, and in the place of Firefox's own tooltips (`takeTooltips`: the window's as each is about to open, a website's as its process asks for it); the full-screen notice. |
 | `previews.mjs` | Tab hover cards: a picture of the page and its memory. |
 | `pane-bars.mjs` | Each pane's bar: shown by the pointer, pinned; the pane under the pointer focused; out of the way of a link's peek over the whole split (tuckBars). In a narrow pane its address bar keeps room (ui/pane.js: fitBar): what's around it goes in order (its own small buttons, Forward with nowhere to go, extensions, splitting, keeping the bar out, closing the pane, downloads) to the top of its menu, and narrower still, typed in, it opens across the whole bar. |
 | `peek.mjs` | A link's peek: its page in a card over the page it was clicked in (a hidden tab of Firefox's), kept with that tab until it's put away (out of sight while another tab's in front), its link copied, or made a tab or a pane, from its bar. In a split, over its pane, or the whole split (Settings: peekInSplit). |
@@ -834,6 +849,7 @@ loaded in the order `settings.html` lists them. What the others share:
 | `Profiles.sys.mjs` | Profiles: Firefox's selectable profiles, shown as ours (a name, an avatar), each in windows of its own. Its command line handler: a link from another app with other profiles open (which one, asked), and one the browser starts for (handleFirstLinks: where links from other apps open). And the taskbar button's tasks (handleTask), those 1.1.3 left for Tor with them. On Linux, another profile is started with the file that says it's Mosaic Browser (programArgs). |
 | `PipPlayer.sys.mjs` | Firefox's picture-in-picture window, made ours: our look, any size, rounded corners. |
 | `PrintLook.sys.mjs` | Firefox's print dialog's preview in our look: the stylesheet for its sheets of paper and what they lie on (`ui/print/page.css`) put among the browser's own, in every process. The rest of the dialog's look is stylesheets alone (`ui/print/`, `window/window.css`). |
+| `TooltipLook.sys.mjs` | Firefox's own tooltips in the look of our hints, for where ours can't be (over a panel, in the sharing bar's window): their stylesheet (`ui/firefox-tooltip.css`) put among the browser's own, the only kind that reaches the tooltip a window has by itself. |
 | `Drm.sys.mjs` | Protected content (DRM), off until a site asks and the user allows it in our prompt (in place of Firefox's bar); on and off from Settings. |
 | `SiteFixes.sys.mjs` | What a few sites need to look and work as they do in Chrome: a stylesheet in every page (Google's sign-in prompt, One Tap, see-through around its card on a dark page, not white), and Reddit's pictures opened as pages (a tab, a pane, a peek) asked for as pictures, so they're the picture, not the post they're from. |
 | `shields-worker.mjs` | The shields' engines (the lists', and their pop-up filters') built from the lists, off the main thread. |

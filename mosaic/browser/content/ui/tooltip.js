@@ -7,18 +7,25 @@
  */
 
 const tip = document.getElementById('tip');
+const LONG = 160; // characters past which it's wider, to be fewer lines
 
-hint.onShow((text, keys, below, after) => {
+hint.onShow((text, keys, below, after, direction) => {
   tip.classList.add('hidden');
   tip.classList.toggle('notice', Boolean(after));
   tip.setAttribute('role', after ? 'status' : 'tooltip');
-  tip.querySelector('.text').textContent = text;
+  tip.classList.toggle('long', !after && text.length > LONG);
+  const words = /** @type {HTMLElement} */ (tip.querySelector('.text'));
+  words.textContent = text;
+  words.dir = direction;
   tip.querySelector('.keys').textContent = keys;
   tip.querySelector('.after').textContent = after;
   // It slides in from the button's side.
   tip.style.setProperty('--from', below ? '-3px' : '3px');
   tip.style.setProperty('--origin', below ? 'top center' : 'bottom center');
+  // (Hidden, it's drawn a little smaller, to come in from: its size is without that.)
+  tip.style.setProperty('transform', 'none');
   const r = tip.getBoundingClientRect();
+  tip.style.removeProperty('transform');
   hint.setSize(Math.ceil(r.width), Math.ceil(r.height));
 });
 

@@ -1,0 +1,24 @@
+/* Firefox's own tooltips in the look of our hints (tooltip.css), for where
+   ours can't be: a window of its own (the bar for while a screen is shared),
+   and over a panel, which is above everything in the window, our hints too
+   (an extension's pop-up). Everywhere else a hint of ours is shown in their
+   place (window/tooltips.mjs). One of the browser's own stylesheets
+   (TooltipLook.sys.mjs): no page's can name the tooltip a window has by
+   itself. Under a contrast theme they're left as Firefox has them. */
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+@media not (forced-colors) {
+  tooltip {
+    appearance: none;
+    padding: 5px 9px;
+    border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+    border-radius: 7px;
+    background-color: light-dark(#ffffff, #2f2f34);
+    color: light-dark(#1f1f1f, #e8e8ea);
+    font:
+      12px/1.35 "Segoe UI Variable Text",
+      "Segoe UI",
+      system-ui,
+      sans-serif;
+  }
+}

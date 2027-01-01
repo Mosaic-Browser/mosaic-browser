@@ -14,6 +14,7 @@
 const PAGE = 150; // shown at first, and more each time
 const CLOSED_SHOWN = 5; // closed ones listed, till "Show all"
 const list = document.getElementById('list');
+SiteIcons.setup('.icon img'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 const search = document.getElementById('search');
 const empty = document.getElementById('empty');
 const more = document.getElementById('more');

@@ -212,6 +212,7 @@ function serveSignIn() {
     '/touch-192.png': testPng(192, [40, 120, 220, 255]),
     '/apple-touch-icon.png': testPng(180, [220, 60, 60, 255]),
     '/favicon.ico': testPng(16, [20, 160, 80, 255]),
+    '/dark-icon.png': testPng(16, [24, 23, 23, 255]), // (one that can't be made out on the dark theme)
   };
   let listVersion = 1;
   const parts = {}; // (what each /parts page and frame last said, and how often: key:role -> { count, info })
@@ -820,6 +821,23 @@ function serveSignIn() {
         page(
           '<form><input id="said" autocomplete="one-time-code" inputmode="numeric" style="display: block; width: 200px; height: 30px"><input id="named" name="verification_code" style="display: block; width: 200px; height: 30px; margin-top: 20px"></form><script>for (const id of ["said", "named"]) document.getElementById(id).addEventListener("input", () => (document.title = id + ":" + document.getElementById(id).value));</script>',
         ),
+      );
+    }
+    // (/dark-icon: a site whose own icon is all but black.)
+    if (request.url === '/dark-icon')
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>dark icon</title><link rel="icon" type="image/png" href="/dark-icon.png"><body>',
+      );
+    // (/titled: a page with a tooltip of its own, all over it; ?long, ?lines
+    // and ?rtl: a very long one, one of hundreds of lines, one in Hebrew.)
+    if (request.url.startsWith('/titled')) {
+      const words =
+        { long: 'A long note. '.repeat(150), lines: 'A line&#10;'.repeat(400), rtl: 'שלום' }[
+          request.url.split('?')[1]
+        ] ?? 'The site’s own words';
+      const direction = request.url.endsWith('?rtl') ? 'rtl' : 'ltr';
+      return response.end(
+        `<!doctype html><meta charset="utf-8"><title>titled</title><body style="margin: 0"><div dir="${direction}" title="${words}" style="height: 100vh"></div>`,
       );
     }
     // (/article: a page reader view can read: an article, long enough.)

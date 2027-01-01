@@ -43,6 +43,7 @@
  *   Profiles: typeof import("chrome://mosaic/content/modules/Profiles.sys.mjs").Profiles,
  *   PipPlayer: typeof import("chrome://mosaic/content/modules/PipPlayer.sys.mjs").PipPlayer,
  *   PrintLook: typeof import("chrome://mosaic/content/modules/PrintLook.sys.mjs").PrintLook,
+ *   TooltipLook: typeof import("chrome://mosaic/content/modules/TooltipLook.sys.mjs").TooltipLook,
  *   SessionStore: *,
  *   setTimeout: typeof setTimeout,
  * }}
@@ -79,6 +80,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Profiles: "chrome://mosaic/content/modules/Profiles.sys.mjs",
   PipPlayer: "chrome://mosaic/content/modules/PipPlayer.sys.mjs",
   PrintLook: "chrome://mosaic/content/modules/PrintLook.sys.mjs",
+  TooltipLook: "chrome://mosaic/content/modules/TooltipLook.sys.mjs",
   SessionStore: "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -418,6 +420,7 @@ export const Mosaic = {
     }
     step("picture-in-picture", () => lazy.PipPlayer.init()); // (its window in our look, and any size)
     step("print preview", () => lazy.PrintLook.init()); // (its sheets of paper, and what they lie on, in our look)
+    step("tooltips", () => lazy.TooltipLook.init()); // (Firefox's, where ours can't be)
     // (A site asking for protected content, DRM, while it's off: our prompt asks.)
     try {
       lazy.Drm.init();

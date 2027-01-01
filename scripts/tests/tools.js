@@ -121,7 +121,7 @@ module.exports = [
        const to = registry.convertChromeURL(Services.io.newURI('chrome://global/content/' + theirs)).spec;
        expect(to === 'chrome://mosaic/content/ui/print/' + ours, theirs + ' isn’t ours: ' + to);
        const sheet = await (await fetch('chrome://mosaic/content/ui/print/' + ours)).text();
-       const imported = /@import url\\("(resource:[^"]+)"\\)/.exec(sheet)?.[1];
+       const imported = /@import url\\("(chrome:\\/\\/mosaic-firefox-[^"]+)"\\)/.exec(sheet)?.[1];
        const original = imported && (await fetch(imported).then((r) => (r.ok ? r.text() : ''), () => ''));
        expect(original && original.length > 200 && !original.includes('mosaic'), ours + ' doesn’t read Firefox’s own: ' + imported);
      }

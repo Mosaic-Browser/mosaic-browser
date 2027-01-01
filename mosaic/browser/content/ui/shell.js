@@ -35,6 +35,7 @@ const $ = (id) => /** @type {*} */ (document.getElementById(id));
 // macOS keeps its own window buttons, at the left; the CSS makes room for them.
 document.documentElement.classList.toggle('mac', shell.platform === 'darwin');
 Tooltips.setup(shell); // our hints for buttons (tooltips.js)
+SiteIcons.setup('.tab .favicon, .bm img'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 const tabsEl = $('tabs');
 const panesEl = $('panes');
 const address = $('address');

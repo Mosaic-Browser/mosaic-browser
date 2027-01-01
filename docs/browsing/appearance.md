@@ -16,6 +16,8 @@ description: Making Mosaic Browser your own - theme, accent colour, the toolbar'
 
 The theme is also **the look sites are asked for**: a site with a dark version of its own shows it when the browser is dark.
 
+On the dark theme, a site's icon that would be too dark to make out, such as a black logo, has a light backing in the tab strip and wherever else it's shown.
+
 ## Accent colour
 
 **Settings > General > Appearance > Accent colour** sets the colour of what's selected, focused or on, all through the browser.

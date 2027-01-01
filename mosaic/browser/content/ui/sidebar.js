@@ -8,6 +8,7 @@
  * the panel's body.
  */
 Tooltips.setup(sidebar); // our hints for buttons (tooltips.js)
+SiteIcons.setup('.row img.icon, .rail-button img, .art:not(.artwork) img'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 
 /**
  * The page's element with id `id`, as its HTML has it.

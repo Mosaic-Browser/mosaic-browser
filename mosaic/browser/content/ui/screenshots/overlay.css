@@ -1,9 +1,9 @@
 /* Firefox's screenshots' overlay on the page (the region being picked, the
    area chosen and the bar of buttons beside it) in our look, over Firefox's
-   own sheet (jar.mn puts this in its place; it reads Firefox's from where
-   it's packed). Drawn inside the web page itself, it has our own accent
+   own sheet (jar.mn puts this in its place, and gives Firefox's the other
+   name it's read by). Drawn inside the web page itself, it has our own accent
    alone (the one chosen would have to be set on every page to reach it). */
-@import url("resource:///chrome/browser/content/browser/screenshots/overlay/overlay.css");
+@import url("chrome://mosaic-firefox-browser/content/screenshots/overlay/overlay.css");
 
 :host {
   --mosaic-panel: #ffffff;

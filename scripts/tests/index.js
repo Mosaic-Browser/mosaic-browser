@@ -27,6 +27,7 @@ const FEATURES = [
   'profiles',
   'tab-groups',
   'splits',
+  'tooltips', // Firefox's own, ours in their place
   'custom-panels',
   'languages', // and spell check, translation
   'tools', // screenshots, the print dialog, reader view, the task manager, zoom

@@ -1,12 +1,12 @@
 /* Firefox's screenshot preview (the picture taken, with Retry, Cancel,
    Copy and Download) in our look, over Firefox's own sheet (jar.mn puts
-   this in its place; it reads Firefox's from where it's packed): its
+   this in its place, and gives Firefox's the other name it's read by): its
    buttons in a bar along the top, as our dialogs' are (Retry and Cancel
    square, with their icons alone; Copy outlined; Download in the accent:
    Accent.sys.mjs's --mosaic-accent, else ours), and the picture under it,
    its corners rounded. Its bar is the toolbar's colour (ui/theme.css:
    --surface), as window.css draws the dialog flowing out of the toolbar. */
-@import url("resource:///chrome/browser/content/browser/screenshots/screenshots-preview.css");
+@import url("chrome://mosaic-firefox-browser/content/screenshots/screenshots-preview.css");
 
 :host {
   --mosaic-panel: #ffffff;

@@ -1315,8 +1315,12 @@ interface AskMenu {
 
 /** The hint or notice that's up (tooltips.mjs). */
 interface MosaicTip {
-  /** The view whose hint it is; a notice has none. */
+  /** The view whose hint it is; a notice has none, nor one of a page in a tab. */
   sender: UiView | null;
+  /** What it's about, when it's in a tooltip of Firefox's place (takeTooltip). */
+  of?: Element;
+  /** A website's (takeSiteTooltip). */
+  site?: boolean;
   below: boolean;
   anchor?: Rect;
   size?: { width: number; height: number };
@@ -1439,6 +1443,8 @@ interface ShellFields {
   focusTarget?: UiView | null;
   /** Takes a full-screen notice down (tooltips.mjs). */
   noticeTimer?: number;
+  /** Ends what's listened for while a tooltip's hint is up (tooltips.mjs: holdTip). */
+  tipWatch?: AbortController | null;
   /** The last tab opened from another, and which (tabs.mjs: placeOpenedTab). */
   openedChain?: { opener: string; last: string; front: string | null };
   /** Told of the tab Firefox is making for us (tabs.mjs: openTab). */

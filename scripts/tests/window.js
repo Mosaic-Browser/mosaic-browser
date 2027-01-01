@@ -101,6 +101,44 @@ module.exports = [
      }`,
   ],
   [
+    'site icons: one that can’t be made out on the dark theme, all but black, has a light backing there, in the strip and in history; on the light theme it hasn’t, nor has one that’s clear, the next page’s in the same tab',
+    `const DARK = 'ui.systemUsesDarkTheme';
+     const tab = s.newTopTab();
+     const doc = s.shellView.frame.contentDocument;
+     const icon = () => doc.querySelector('.tab[data-id="' + s.groupForTab(tab.id)?.id + '"] .favicon');
+     const backing = (el) => el.ownerDocument.defaultView.getComputedStyle(el).backgroundColor;
+     const theme = async (dark) => {
+       Services.prefs.setIntPref(DARK, dark ? 1 : 0);
+       await until(() => doc.defaultView.matchMedia('(prefers-color-scheme: dark)').matches === dark, 5000).catch(() => expect(false, 'the theme isn’t ' + (dark ? 'dark' : 'light')));
+     };
+     const open = async (path) => {
+       const url = '` +
+      SIGN_IN +
+      `' + path;
+       s.load(tab, url);
+       await until(() => s.urlOf(tab) === url && !tab.gtab.hasAttribute('busy'), 15000);
+     };
+     let history = null;
+     try {
+       await theme(true);
+       await open('/dark-icon');
+       await until(() => icon()?.classList.contains('dark-icon'), 5000).catch(() => expect(false, 'not found to be dark: ' + icon()?.src.slice(0, 60)));
+       expect(backing(icon()) === 'rgb(232, 232, 234)', 'on the dark theme, behind it: ' + backing(icon()));
+       s.openHistoryPage();
+       history = await until(() => [...s.tabs.values()].find((t) => s.urlOf(t)?.endsWith('/history.html')), 10000);
+       const row = () => [...(history.gtab.linkedBrowser.contentDocument?.querySelectorAll('.visit') ?? [])].find((el) => el.querySelector('a.title')?.href.endsWith('/dark-icon'));
+       await until(() => row()?.querySelector('.icon img.dark-icon'), 10000).catch(() => expect(false, 'not found to be dark in history: ' + (row()?.querySelector('.icon').innerHTML ?? 'not listed')));
+       await theme(false);
+       expect(backing(icon()) === 'rgba(0, 0, 0, 0)', 'on the light theme, behind it: ' + backing(icon()));
+       await theme(true);
+       await open('/article');
+       await until(() => icon()?.naturalWidth && !icon().classList.contains('dark-icon'), 5000).catch(() => expect(false, 'a clear one after it has a backing still'));
+     } finally {
+       Services.prefs.clearUserPref(DARK);
+       s.askToClose([tab, history].filter((t) => t && s.tabs.has(t.id)));
+     }`,
+  ],
+  [
     "the taskbar button's jump list: after a new tab and window, a private tab, a private window (ours: Firefox's private browsing window had Firefox's page); chosen with the browser running, each happens in the window in front, Firefox opening no window of its own; a private window's tabs share one sandbox, and it's marked so",
     `const { Profiles } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Profiles.sys.mjs');
      const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');

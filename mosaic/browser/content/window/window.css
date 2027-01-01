@@ -564,8 +564,11 @@
 .pb-view[data-layer="overlay"] {
   z-index: 8;
 }
+/* (Never in the pointer's way: a hint over what it's about would take the
+   pointer off it, and be gone as it came.) */
 .pb-view[data-layer="tooltip"] {
   z-index: 9;
+  pointer-events: none;
 }
 .pb-view[data-layer="ghost"] {
   z-index: 10;

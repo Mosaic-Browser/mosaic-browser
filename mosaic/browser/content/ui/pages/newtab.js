@@ -23,6 +23,7 @@
 const $ = (id) => /** @type {*} */ (document.getElementById(id));
 document.title = t('newtab-title');
 const shortcutsEl = $('shortcuts');
+SiteIcons.setup('img[data-icon]'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 const splitsEl = $('splits');
 const UNDO_TIME = 5000; // ms a removal can be undone for
 
