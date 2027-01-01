@@ -1,9 +1,9 @@
 /* Firefox's screenshots' picker (Ctrl+Shift+S: Save visible, Save full
    page; and the mini window's chooser) in our look, over Firefox's own
-   sheet (jar.mn puts this in its place; it reads Firefox's from where it's
-   packed): a panel as our menus are, two flat tiles, their icons in the
+   sheet (jar.mn puts this in its place, and gives Firefox's the other name
+   it's read by): a panel as our menus are, two flat tiles, their icons in the
    accent (Accent.sys.mjs: --mosaic-accent, else ours). */
-@import url("resource:///chrome/browser/content/browser/screenshots/screenshots-buttons.css");
+@import url("chrome://mosaic-firefox-browser/content/screenshots/screenshots-buttons.css");
 
 :host {
   --mosaic-panel: #ffffff;

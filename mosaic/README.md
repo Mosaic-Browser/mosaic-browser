@@ -622,6 +622,10 @@ follows from there:
 2. `browser/moz.build` packages all our code (`browser/jar.mn`) as one chrome
    package, at `chrome://mosaic/content/` (and at `resource://mosaic/`,
    where Firefox loads actors from), and installs `browser/Mosaic.manifest`.
+   Where it puts a stylesheet of ours in the place of one of Firefox's, ours
+   reads Firefox's by a second name for its folder
+   (`chrome://mosaic-firefox-browser/`, `chrome://mosaic-firefox-global/`):
+   by a `resource://` address, that sheet may not load Firefox's icons.
 3. `Mosaic.manifest` puts us in Firefox's own startup categories, the ones
    its own parts start from:
    - `browser-before-ui-startup`: `Mosaic.init()`

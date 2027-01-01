@@ -10,12 +10,17 @@
 # (none) in place of Firefox's "Mozilla Firefox" folder; the bar for
 # while a screen is shared, ours (ui/indicator.*) in place of Firefox's;
 # screenshots' picker, preview and overlay in our look (ui/screenshots/,
-# each over Firefox's own sheet, read from where it's packed); and the
-# print dialog's settings and page buttons in it, the same way (ui/print/).
+# each over Firefox's own sheet); and the print dialog's settings and page
+# buttons in it, the same way (ui/print/). Ours read Firefox's by a second
+# name for the folders they're in, which no override is for: a chrome:// one,
+# as only a sheet loaded by such an address may load Firefox's icons and
+# colours (chrome://global/...). By resource://, they're refused.
 
 browser.jar:
 % content mosaic %content/mosaic/
 % resource mosaic %content/mosaic/
+% content mosaic-firefox-browser %content/browser/
+% content mosaic-firefox-global resource://gre/chrome/toolkit/content/global/
 % override chrome://browser/content/default-bookmarks.html chrome://mosaic/content/default-bookmarks.html
 % override chrome://browser/content/webrtcIndicator.xhtml chrome://mosaic/content/ui/indicator.xhtml
 % override chrome://browser/content/screenshots/screenshots-buttons.css chrome://mosaic/content/ui/screenshots/buttons.css

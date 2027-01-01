@@ -1,14 +1,14 @@
 /* Firefox's print dialog's settings (Ctrl+P: the panel beside the preview,
    with where it's printed, which pages and how, and Print and Cancel) in
-   our look, over Firefox's own sheet (jar.mn puts this in its place; it
-   reads Firefox's from where it's packed): the toolbar's colour and our
+   our look, over Firefox's own sheet (jar.mn puts this in its place,
+   and gives Firefox's the other name it's read by): the toolbar's colour and our
    text, its fields, buttons and choices as our settings page has them
    (pages/sections.css, pages/settings.css), in our colours (../theme.css)
    and the user's accent (Accent.sys.mjs puts theirs over the one there, as
    in our own pages). The dialog's box is window/window.css's, the buttons
    over the preview pagination.css's, the preview's own page page.css's.
    Under a Windows contrast theme it's left as Firefox has it. */
-@import url("resource://gre/chrome/toolkit/content/global/print.css");
+@import url("chrome://mosaic-firefox-global/content/print.css");
 @import url("chrome://mosaic/content/ui/theme.css");
 
 @media not (forced-colors) {

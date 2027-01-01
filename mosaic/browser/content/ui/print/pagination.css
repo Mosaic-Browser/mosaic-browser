@@ -1,10 +1,10 @@
 /* The print dialog's page buttons (over the bottom of the preview, as the
    pointer's on it: first, back, "3 of 12", on, last) in our look, over
-   Firefox's own sheet (jar.mn puts this in its place; it reads Firefox's
-   from where it's packed): a panel as our menus are, its buttons flat. In
+   Firefox's own sheet (jar.mn puts this in its place, and gives Firefox's
+   the other name it's read by): a panel as our menus are, its buttons flat. In
    the browser window, so the accent is Accent.sys.mjs's --mosaic-accent,
    else ours. Under a Windows contrast theme it's left as Firefox has it. */
-@import url("resource://gre/chrome/toolkit/content/global/printPagination.css");
+@import url("chrome://mosaic-firefox-global/content/printPagination.css");
 
 @media not (forced-colors) {
   :host {
