@@ -12,6 +12,7 @@
  */
 const $ = (id) => /** @type {*} */ (document.getElementById(id));
 Tooltips.setup(pane); // our hints for buttons (tooltips.js)
+SiteIcons.setup('.tab .favicon'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 const bar = $('bar');
 const tabsEl = $('tabs');
 const address = $('address');

@@ -11,6 +11,7 @@ const tab = /** @type {HTMLElement} */ (el.querySelector('.tab'));
 const icon = /** @type {HTMLImageElement} */ (el.querySelector('.favicon'));
 const map = el.querySelector('.map');
 const pages = /** @type {HTMLElement} */ (el.querySelector('.pages'));
+SiteIcons.setup('.favicon'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 
 ghost.onShow((info) => {
   tab.style.width = `${info.width}px`;

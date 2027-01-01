@@ -14,6 +14,7 @@
  */
 const $ = (id) => document.getElementById(id);
 Tooltips.setup(snap); // our hints for buttons (tooltips.js)
+SiteIcons.setup('.big-icon, .card-title img'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 const picker = $('picker');
 const assist = $('assist');
 const anchorsEl = $('anchors');

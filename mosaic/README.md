@@ -429,6 +429,10 @@ A browser built for heavy multitasking, and for security, on Firefox:
   over a panel, as an extension's pop-up is, and in the sharing bar's own
   window are they Firefox's still, in the look of ours
   (`TooltipLook.sys.mjs`).
+- **Sites' icons on the dark theme**: one that couldn't be made out there (a
+  black logo, see-through round it) has a light backing, wherever it's shown:
+  the strip, a pane's bar, the sidebar, menus, history, the new tab page
+  (`ui/site-icons.js`).
 - **Extensions** (Firefox's): the extensions button beside the address bar
   lists them, with "Manage extensions" (Firefox's add-ons manager) last;
   each can be pinned to the toolbar, or inside the address bar at its end
@@ -721,6 +725,7 @@ views draw the same way is a script or a stylesheet both load.
 | `tab-drag.js`, `tab-motion.js`, `tab-scroll.js`, `tab-previews.js`, `wheel-steps.js` | A row of tabs, the strip's and a pane bar's alike: tabs dragged, arriving and leaving, the row scrolling when they don't fit, their hover cards, and the wheel over a tab's sound icon. |
 | `tooltips.js` | Hints asked for, by the views that have buttons. |
 | `firefox-tooltip.css` | Firefox's own tooltips in the look of our hints, where one of ours can't be (`TooltipLook.sys.mjs`). |
+| `site-icons.js` | Sites' icons too dark for the dark theme, found by how each looks as it loads and marked `dark-icon`, for `theme.css` to give a light backing. A view or page that shows sites' icons loads it, and says which of its pictures they are (`SiteIcons.setup`). |
 | `bookmarks-bar.js`, `avatar.js`, `sandbox-marks.js` | The bookmarks bar under the toolbar; a profile's avatar; a sandbox's mark, the same wherever it's shown. |
 | `media-rows.js`, `media.css` | A tab's media controls, in the media button's list and the sidebar's Media panel. |
 | `download-text.js` | How a download's size and time left are written, in the downloads menu and on the downloads page. |

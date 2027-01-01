@@ -212,6 +212,7 @@ function serveSignIn() {
     '/touch-192.png': testPng(192, [40, 120, 220, 255]),
     '/apple-touch-icon.png': testPng(180, [220, 60, 60, 255]),
     '/favicon.ico': testPng(16, [20, 160, 80, 255]),
+    '/dark-icon.png': testPng(16, [24, 23, 23, 255]), // (one that can't be made out on the dark theme)
   };
   let listVersion = 1;
   const parts = {}; // (what each /parts page and frame last said, and how often: key:role -> { count, info })
@@ -822,6 +823,11 @@ function serveSignIn() {
         ),
       );
     }
+    // (/dark-icon: a site whose own icon is all but black.)
+    if (request.url === '/dark-icon')
+      return response.end(
+        '<!doctype html><meta charset="utf-8"><title>dark icon</title><link rel="icon" type="image/png" href="/dark-icon.png"><body>',
+      );
     // (/titled: a page with a tooltip of its own, all over it; ?long, ?lines
     // and ?rtl: a very long one, one of hundreds of lines, one in Hebrew.)
     if (request.url.startsWith('/titled')) {

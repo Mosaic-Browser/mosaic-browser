@@ -6,6 +6,7 @@
  */
 
 const card = document.getElementById('card');
+SiteIcons.setup('.cell .icon, .rows img'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 
 preview.onShow((data) => {
   render(data);

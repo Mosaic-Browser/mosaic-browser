@@ -27,6 +27,7 @@
  */
 
 const panel = document.getElementById('panel');
+SiteIcons.setup('.image[src^="page-icon:"], .art:not(.artwork) img'); // (a dark one, on the dark theme, given a light backing: site-icons.js)
 panel.dataset.depth = '0'; // (submenus beside it are 1, 2...)
 const EDGE = 8; // px kept clear of the window's edges
 /**
