@@ -53,6 +53,6 @@ That leaves your data, for when you install it again. To delete that too, delete
 | **[Gaming mode](/browsing/gaming-mode) turning on by itself** | It knows a game by how it was started: by Steam, or with Proton. Add any other to **Programs it always turns on for**. Full screen or not makes no difference, as the browser isn't told what other programs show |
 | **[Gaming mode](/browsing/gaming-mode#your-own-programs)'s Choose a running program…** | It lists the programs that use the graphics card, not those with a window open |
 | **[Gaming mode](/browsing/gaming-mode#what-it-does)'s Let the game draw first** | It isn't there: Linux has no such priority on the graphics card |
-| **Dragging tabs between windows** | A window's only tab can't be dragged into another window. Any other can |
+| **Dragging a window's only tab** | With another window open, it drags the tab, to put into that window. Move the window by the empty part of its tab strip. With no other window open, it moves the window |
 | **Where a new window opens** | Your desktop decides |
 | **[Your data](/reference/your-data)** | In `.mosaic-browser`, in your home folder |

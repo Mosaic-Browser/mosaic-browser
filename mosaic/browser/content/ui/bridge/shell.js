@@ -146,6 +146,14 @@ const shellApi = (() => {
      *   told to have started on it; 0: there's no lone tab
      */
     setHandle: (width) => ipcRenderer.send('shell:handle', Number(width)),
+    /**
+     * Whether the system carries the lone tab, for another window to take, rather
+     * than the window moving with it (window/moving.mjs: carriesLoneTab). Asked of
+     * the window there and then: a drag that begins can't wait for an answer.
+     *
+     * @returns {boolean}
+     */
+    carriesLoneTab: () => Boolean(window.browsingContext.topChromeWindow?.pbShell?.carriesLoneTab?.()),
     /** The lone tab is being dragged: the window moves (by Windows, from the press). */
     moveWindow: () => ipcRenderer.send('shell:move-window'),
     /**

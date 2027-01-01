@@ -1152,11 +1152,27 @@ export const part = {
   // ---- The lone tab moves the window ----
 
   /**
+   * Whether the lone tab, dragged, is carried by the system as any other tab is
+   * (startSystemDrag), rather than the window moving with it: on Linux, while
+   * there's another window it could go into. The window's moved by the rest of
+   * its strip then. (A pop-up's tab goes into no other, nor another's into it.)
+   *
+   * @returns {boolean}
+   */
+  carriesLoneTab() {
+    if (!Native.systemDrags || this.popup) return false;
+    return [...Mosaic.shells].some(
+      (s) => s !== this && !s.popup && !s.window.closed && s.window.windowState !== s.window.STATE_MINIMIZED,
+    );
+  },
+
+  /**
    * The lone tab is being dragged (the strip saw the pointer go far enough
    * with the button held): the window moves, as when the title bar is
    * dragged (Windows does the moving, from the press still held, so Snap and
    * the rest work as they do there). It's a tab drag too, which another
-   * window's tabs can take.
+   * window's tabs can take. (Not on Linux, where no window hears of the pointer
+   * while the desktop moves one: carriesLoneTab.)
    */
   moveFromHandle() {
     if (this.groups.length !== 1 || liveDrag()) return;

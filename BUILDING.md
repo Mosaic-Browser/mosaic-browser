@@ -472,12 +472,12 @@ told is different: `docs/guide/linux.md`. There's no Windows Hello. Gaming mode 
 it was started (by Steam, or with Proton) or by the user's list, has the browser
 make way through systemd, and has no say over the graphics card
 (`GamingLinux.sys.mjs`). A dragged tab is carried by the system, as a file
-is (`Native.systemDrags`); a window's only tab can't be dragged into another; and
-the desktop, not us, says where a new window goes (on Wayland, that isn't an
-app's to know). A newer version is told of, if the release has a package for
-Linux, and is the user's to install. The
-passwords lock with the screen, as on Windows, but "the computer idle" is the
-browser unused, except on X11 and GNOME: Firefox can't ask other desktops.
+is (`Native.systemDrags`), and a window's only tab too while another window's
+open, so it moves its window only when there's none; and the desktop, not us,
+says where a new window goes (on Wayland, that isn't an app's to know). A newer
+version is told of, if the release has a package for Linux, and is the user's to
+install. The passwords lock with the screen, as on Windows, but "the computer
+idle" is the browser unused, except on X11 and GNOME: Firefox can't ask other desktops.
 
 It needs git, Node.js 26 and Python 3.10 to 3.14, and none of what
 [Setting up a new computer](#setting-up-a-new-computer) installs. Then, as on
