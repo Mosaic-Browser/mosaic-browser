@@ -11,13 +11,14 @@ const hintApi = (() => {
      * `after`: text after the keys, for a notice (the full-screen one) rather
      * than a button's hint.
      *
-     * @param {(text: string, keys: string, below: boolean, after: string) =>
-     *   void} callback keys: a shortcut, shown after the text ('' for none); below:
-     *   it goes under what it's for (false: over it)
+     * @param {(text: string, keys: string, below: boolean, after: string,
+     *   direction: string) => void} callback keys: a shortcut, shown after the
+     *   text ('' for none); below: it goes under what it's for (false: over it);
+     *   direction: which way the text runs ('': the interface's)
      */
     onShow: (callback) =>
-      ipcRenderer.on('tip:show', (_event, text, keys, below, after) =>
-        callback(text, keys, below, String(after ?? '')),
+      ipcRenderer.on('tip:show', (_event, text, keys, below, after, direction) =>
+        callback(text, keys, below, String(after ?? ''), String(direction ?? '')),
       ),
     /**
      * The hint's view is in place (sized to it) and in sight: the hint comes in.

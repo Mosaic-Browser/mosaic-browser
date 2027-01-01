@@ -59,6 +59,18 @@ body {
   transition: none;
 }
 
+/* (An address, one long word, goes on to the next line; a page's text of
+   hundreds of lines doesn't go on past the window.) */
+#tip .text {
+  min-width: 0;
+  max-height: 20lh;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+#tip.long {
+  max-width: 440px;
+}
+
 .keys {
   padding: 0 5px;
   border-radius: 4px;

@@ -88,6 +88,7 @@ export const part = {
       attributeFilter: ["inDOMFullscreen"],
     });
     this.hookFullscreenNotices();
+    this.takeTooltips?.();
     // Firefox about to keep the window as it closes, or every window as the
     // browser quits: ours goes with it as it is now.
     window.addEventListener(

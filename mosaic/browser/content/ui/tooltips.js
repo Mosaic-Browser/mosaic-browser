@@ -9,6 +9,10 @@
  * hint when the pointer rests on it. The hint is drawn by the main process
  * in a view above everything, pages included (ui/tooltip.*), so it can hang
  * below a button over the page; this only says what and where.
+ *
+ * (A `title`, where these aren't, is one of ours as well: Firefox's tooltips
+ * are taken by the window, window/tooltips.mjs. Theirs come when Firefox's
+ * would, and have no keys.)
  */
 
 const Tooltips = (() => {

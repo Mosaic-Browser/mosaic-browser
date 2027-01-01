@@ -211,6 +211,10 @@ export const PREVIEW_REFRESH = 2000;
 export const TIP_PAD = 8;
 export const TIP_GAP = 6;
 export const TIP_ROOM = 44;
+export const TIP_LONGEST = 1000; // characters, of a tooltip of Firefox's shown as one (a site's can be a whole note)
+export const TIP_WIDE = 240; // over what's wider or taller than these, a hint hangs from the pointer
+export const TIP_TALL = 80;
+export const TIP_POINTER = 18; // how far down from its tip the pointer reaches
 export const NOTICE_TOP = 12;
 export const FULLSCREEN_NOTICE = 4000;
 

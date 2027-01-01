@@ -233,6 +233,8 @@ export class UiView {
    */
   setVisible(visible) {
     this.visible = Boolean(visible);
+    // (Its hint goes with it: the pointer never leaves a hidden view's button.)
+    if (!this.visible && this.shell.tip?.sender === this) this.shell.hideTip?.(this);
     // (Out of sight, still laid out: window.css.)
     this.frame.toggleAttribute("data-out", !this.visible);
   }

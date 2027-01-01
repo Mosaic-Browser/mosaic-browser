@@ -3,6 +3,12 @@
  * @file
  * Hints for buttons (ui/tooltips.js asks for them; ui/tooltip.* draws them),
  * and the full-screen notice. (Part of a window's Shell: shell.mjs.)
+ *
+ * Firefox's own tooltips are hints of ours too: whatever would have one in the
+ * window (a `title` in our menus, questions and pages, in Firefox's print
+ * dialog or on a website, a `tooltiptext`) shows ours in its place, when
+ * Firefox would have shown its own. Only over a panel, which is above
+ * everything in the window, is it Firefox's, in our look (TooltipLook.sys.mjs).
  */
 import {
   keyLabel,
@@ -10,6 +16,10 @@ import {
   TIP_PAD,
   TIP_GAP,
   TIP_ROOM,
+  TIP_LONGEST,
+  TIP_WIDE,
+  TIP_TALL,
+  TIP_POINTER,
   NOTICE_TOP,
   FULLSCREEN_NOTICE,
   webSite,
@@ -35,6 +45,59 @@ function aroundKey(id, args) {
 }
 
 /**
+ * What `node` is in: its parent as it's drawn (out of a shadow tree too), or,
+ * at the top of a page, the frame that page is in; null at the top of the
+ * window.
+ *
+ * @param {Node} node
+ * @returns {Node|null}
+ */
+function around(node) {
+  const up = /** @type {*} */ (node).flattenedTreeParentNode;
+  if (up && up.nodeType !== up.DOCUMENT_NODE) return up;
+  return node.ownerDocument?.defaultView?.browsingContext?.embedderElement ?? null;
+}
+
+/**
+ * The tooltip `node` would have: its text, which way it runs, and what has it
+ * (`node`, or the nearest thing it's in with a text for one); null for none.
+ *
+ * @param {Node} node what's under the pointer
+ * @returns {{ text: string, direction: string, of: Element }|null}
+ */
+function tooltipOf(node) {
+  const provider = Cc["@mozilla.org/embedcomp/default-tooltiptextprovider;1"].getService(Ci.nsITooltipTextProvider);
+  const text = /** @type {{ value?: string }} */ ({});
+  const direction = /** @type {{ value?: string }} */ ({});
+  if (!provider.getNodeText(node, text, direction) || !text.value) return null;
+  let of = /** @type {*} */ (node);
+  while (of && !(of.getAttribute?.("title") || of.getAttribute?.("tooltiptext"))) of = of.flattenedTreeParentNode;
+  return { text: text.value, direction: direction.value ?? "", of: of ?? node };
+}
+
+/**
+ * Where a hint about something at `rect` hangs from: `rect` itself, or, where
+ * that's so wide or tall that it would come out far from the pointer (a row
+ * of a list, a paragraph), the part of it round the pointer.
+ *
+ * @param {Rect} rect
+ * @param {{ x: number, y: number }} pointer
+ * @returns {Rect}
+ */
+function nearPointer(rect, pointer) {
+  const near = { ...rect };
+  if (rect.width > TIP_WIDE) {
+    near.x = Math.min(Math.max(rect.x, pointer.x - TIP_WIDE / 2), rect.x + rect.width - TIP_WIDE);
+    near.width = TIP_WIDE;
+  }
+  if (rect.height > TIP_TALL) {
+    near.y = Math.min(Math.max(rect.y, pointer.y), rect.y + rect.height - TIP_POINTER);
+    near.height = TIP_POINTER;
+  }
+  return near;
+}
+
+/**
  * This part of a window's Shell: its methods, added to the Shell's own
  * (shell.mjs).
  *
@@ -51,14 +114,188 @@ export const part = {
    * @param {Rect} rect
    */
   showTip(sender, text, keys, rect) {
-    keys = keyLabel(keys);
-    if (!sender || !isRect(rect) || this.menu || this.paletteOpen || this.fullscreenNoticeHeld()) return;
+    if (!sender || !isRect(rect)) return;
     const origin = sender.getBounds();
     const anchor = { x: origin.x + rect.x, y: origin.y + rect.y, width: rect.width, height: rect.height };
-    const below = anchor.y + anchor.height + TIP_ROOM < this.window.innerHeight;
+    this.putTip({ sender, anchor }, String(text).slice(0, 300), { keys: keyLabel(keys) });
+  },
+
+  /**
+   * A hint up, if one can be now: not while a page's full screen notice has
+   * to stay, nor, with a menu or the palette open, for anything but it.
+   *
+   * @param {{ sender: UiView|null, anchor: Rect, of?: Element, site?: boolean }} tip
+   *   whose it is, and what it hangs from, in the window (MosaicTip)
+   * @param {string} text
+   * @param {object} [options]
+   * @param {string} [options.keys=""] its shortcut, shown beside the text
+   * @param {string} [options.direction=""] which way the text runs, 'ltr' or
+   *   'rtl'; '': the interface's
+   * @returns {boolean} whether it's up
+   */
+  putTip(tip, text, { keys = "", direction = "" } = {}) {
+    if (this.fullscreenNoticeHeld()) return false;
+    if ((this.menu && tip.sender !== this.menuView) || (this.paletteOpen && tip.sender !== this.overlay)) return false;
     this.window.clearTimeout(this.noticeTimer);
-    this.tip = { sender, anchor, below };
-    this.tooltipView.webContents.send("tip:show", String(text).slice(0, 300), String(keys ?? "").slice(0, 40), below);
+    this.letGoOfTip();
+    const below = tip.anchor.y + tip.anchor.height + TIP_ROOM < this.window.innerHeight;
+    this.tip = { ...tip, below };
+    this.tooltipView.webContents.send("tip:show", text, String(keys ?? "").slice(0, 40), below, "", direction);
+    return true;
+  },
+
+  /**
+   * From now on, Firefox's own tooltips in this window are hints of ours (the
+   * file's top says which): those of the window and what's in its process as
+   * they're about to open, and websites' as their processes ask for them. One
+   * that can't be is Firefox's still.
+   */
+  takeTooltips() {
+    const { window } = this;
+    window.addEventListener(
+      "popupshowing",
+      (event) => {
+        // (The one a window has by itself isn't in its document: the event's from
+        // the document, as its target has it.)
+        const tooltip = /** @type {*} */ (event.originalTarget);
+        if (tooltip?.localName !== "tooltip" || tooltip.id === "remoteBrowserTooltip") return;
+        try {
+          if (this.takeTooltip(tooltip.triggerNode)) event.preventDefault();
+        } catch (error) {
+          console.error("Mosaic Browser: a tooltip", error);
+        }
+      },
+      true,
+    );
+    const firefox = window.XULBrowserWindow;
+    if (!firefox?.showTooltip || !firefox.hideTooltip) return;
+    const { showTooltip, hideTooltip } = firefox;
+    firefox.showTooltip = (
+      /** @type {number} */ x,
+      /** @type {number} */ y,
+      /** @type {string} */ text,
+      /** @type {string} */ direction,
+      /** @type {Element|null} */ browser,
+    ) => {
+      try {
+        if (this.takeSiteTooltip(x, y, text, direction, browser)) return;
+      } catch (error) {
+        console.error("Mosaic Browser: a website's tooltip", error);
+      }
+      showTooltip.call(firefox, x, y, text, direction, browser);
+    };
+    firefox.hideTooltip = () => {
+      if (this.tip?.site) this.hideTip();
+      hideTooltip.call(firefox);
+    };
+  },
+
+  /**
+   * A tooltip Firefox is about to open in the window, for `node`: ours in its
+   * place.
+   *
+   * @param {Node|null} node what's under the pointer
+   * @returns {boolean} false: Firefox's is to open (over a panel, or with
+   *   nothing known to say)
+   */
+  takeTooltip(node) {
+    if (this.abandoned) return false;
+    const found = node && tooltipOf(node);
+    if (!found) return false;
+    /** @type {UiView|null} */
+    let sender = null;
+    for (let at = /** @type {*} */ (found.of); at; at = around(at)) {
+      if (["panel", "menupopup"].includes(at.localName)) return false;
+      sender ??= at.pbView ?? null;
+    }
+    const { of, direction } = found;
+    // (Firefox asks again each time the pointer has moved on it and rested.)
+    if (this.tip?.of === of) return true;
+    const { window } = this;
+    const page = of.ownerDocument.defaultView;
+    const r = of.getBoundingClientRect();
+    // (On the screen, and back to the window: whatever frames it's in, zoomed or not.)
+    const on = page.windowUtils.toScreenRect(r.x, r.y, r.width, r.height);
+    const scale = window.devicePixelRatio;
+    const rect = {
+      x: on.x / scale - window.mozInnerScreenX,
+      y: on.y / scale - window.mozInnerScreenY,
+      width: on.width / scale,
+      height: on.height / scale,
+    };
+    const x = /** @type {{ value?: number }} */ ({});
+    const y = /** @type {{ value?: number }} */ ({});
+    window.windowUtils.getLastOverWindowPointerLocationInCSSPixels(x, y);
+    const text = found.text.length > TIP_LONGEST ? `${found.text.slice(0, TIP_LONGEST - 1)}…` : found.text;
+    if (this.putTip({ sender, of, anchor: nearPointer(rect, { x: x.value, y: y.value }) }, text, { direction }))
+      this.holdTip(of);
+    return true;
+  },
+
+  /**
+   * A tooltip a website's page asks for: ours in its place, under the pointer.
+   * (Not in the place of a notice of ours: a page could have one gone at will.)
+   *
+   * @param {number} x where the pointer is, on the screen, in the screen's own px
+   * @param {number} y
+   * @param {string} text
+   * @param {string} direction 'ltr' or 'rtl'
+   * @param {Element|null} browser the page's
+   * @returns {boolean} false: it's for Firefox to show, or not (over a panel,
+   *   as an extension's pop-up is; while something's dragged, or the window
+   *   isn't in front)
+   */
+  takeSiteTooltip(x, y, text, direction, browser) {
+    if (this.abandoned) return false;
+    const { window } = this;
+    if (browser?.closest("panel, menupopup") || !this.document.hasFocus() || window.windowUtils.dragSession)
+      return false;
+    if (this.tip?.notice) return true;
+    const scale = window.devicePixelRatio;
+    const anchor = {
+      x: x / scale - window.mozInnerScreenX,
+      y: y / scale - window.mozInnerScreenY,
+      width: 0,
+      height: TIP_POINTER,
+    };
+    const said = text.length > TIP_LONGEST ? `${text.slice(0, TIP_LONGEST - 1)}…` : text;
+    this.putTip({ sender: null, site: true, anchor }, said, { direction });
+    return true;
+  },
+
+  /**
+   * The hint about `of`, shown in a tooltip's place, stays while the pointer's
+   * on it: gone as it leaves, or as something's pressed, typed or scrolled.
+   * (Our own hints' pages say so themselves: ui/tooltips.js.)
+   *
+   * @param {Element} of
+   */
+  holdTip(of) {
+    const doc = of.ownerDocument;
+    const page = doc.defaultView;
+    const watch = new page.AbortController();
+    this.tipWatch = watch;
+    const hide = () => this.tip?.of === of && this.hideTip();
+    const options = { capture: true, signal: watch.signal };
+    doc.addEventListener(
+      "mouseover",
+      (event) => {
+        let at = /** @type {*} */ (event.composedTarget);
+        while (at && at !== of) at = at.flattenedTreeParentNode;
+        if (!at) hide();
+      },
+      options,
+    );
+    doc.addEventListener("mouseout", (event) => !event.relatedTarget && hide(), options);
+    for (const type of ["mousedown", "wheel", "scroll", "keydown", "dragstart"])
+      doc.addEventListener(type, hide, options);
+    page.addEventListener("pagehide", hide, options);
+  },
+
+  /** What holdTip listens for is over: its hint's gone, or another's up. */
+  letGoOfTip() {
+    this.tipWatch?.abort();
+    this.tipWatch = null;
   },
 
   /**
@@ -93,6 +330,7 @@ export const part = {
     // (`kind`: which notice it is, Firefox's close() closing only the one
     // it names; `until`: before then, the full-screen one isn't taken down
     // while the page is still full screen: fullscreenNoticeHeld.)
+    this.letGoOfTip();
     this.tip = {
       sender: null,
       notice: true,
@@ -116,6 +354,7 @@ export const part = {
   showNotice(text) {
     if (this.fullscreenNoticeHeld()) return;
     this.window.clearTimeout(this.noticeTimer);
+    this.letGoOfTip();
     this.tip = { sender: null, notice: true, kind: /** @type {"message"} */ ("message"), below: true };
     this.tooltipView.webContents.send("tip:show", String(text).slice(0, 300), "", true);
     this.noticeTimer = this.window.setTimeout(() => {
@@ -166,7 +405,10 @@ export const part = {
     const height = Math.ceil(size.height) + TIP_PAD * 2;
     const anchor = t.notice ? { x: winWidth / 2, y: NOTICE_TOP, width: 0, height: 0 } : t.anchor;
     const x = Math.min(Math.max(0, anchor.x + anchor.width / 2 - width / 2), winWidth - width);
-    const y = t.below ? anchor.y + anchor.height + TIP_GAP - TIP_PAD : anchor.y - TIP_GAP - height + TIP_PAD;
+    const under = anchor.y + anchor.height + TIP_GAP - TIP_PAD;
+    const over = anchor.y - TIP_GAP - height + TIP_PAD;
+    // (One too tall for the room below it, a site's long one say: over it, if there's room there.)
+    const y = t.below && (under + height <= this.window.innerHeight || over < 0) ? under : over;
     this.tooltipView.setBounds({ x: Math.round(x), y: Math.round(y), width, height });
     this.tooltipView.setVisible(true);
     this.tooltipView.webContents.send("tip:reveal");
@@ -185,6 +427,7 @@ export const part = {
     if (!this.tip || (sender && this.tip.sender !== sender)) return;
     if (!force && !sender && this.fullscreenNoticeHeld()) return;
     this.tip = null;
+    this.letGoOfTip();
     this.tooltipView.webContents.send("tip:hide");
     this.tooltipView.setVisible(false);
   },

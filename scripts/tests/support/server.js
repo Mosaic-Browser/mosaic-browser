@@ -822,6 +822,18 @@ function serveSignIn() {
         ),
       );
     }
+    // (/titled: a page with a tooltip of its own, all over it; ?long, ?lines
+    // and ?rtl: a very long one, one of hundreds of lines, one in Hebrew.)
+    if (request.url.startsWith('/titled')) {
+      const words =
+        { long: 'A long note. '.repeat(150), lines: 'A line&#10;'.repeat(400), rtl: 'שלום' }[
+          request.url.split('?')[1]
+        ] ?? 'The site’s own words';
+      const direction = request.url.endsWith('?rtl') ? 'rtl' : 'ltr';
+      return response.end(
+        `<!doctype html><meta charset="utf-8"><title>titled</title><body style="margin: 0"><div dir="${direction}" title="${words}" style="height: 100vh"></div>`,
+      );
+    }
     // (/article: a page reader view can read: an article, long enough.)
     if (request.url.startsWith('/article')) {
       const paragraph =
