@@ -1219,14 +1219,15 @@ shell.onWindowState(({ maximized, active, fullscreen }) => {
  * @param {HTMLElement} el its element
  * @returns {TabDescription|null} for TabDrag.press; its payload: { groupId,
  *   tabId }, or { groupId, split: true } for a split; null: no drag (the entry's
- *   gone, or it's the lone tab, which moves the window instead)
+ *   gone, or it's the lone tab, moving the window instead)
  */
 function describeDrag(id, el) {
   const group = state.groups.find((g) => g.id === id);
   if (!group) return null;
   previews.hideNow({ instant: true });
-  // A lone tab moves the window instead (see updateHandle).
-  if (el.classList.contains('handle')) {
+  // A lone tab moves the window instead (see updateHandle), unless the system's
+  // to carry it into another.
+  if (el.classList.contains('handle') && !shell.carriesLoneTab()) {
     shell.moveWindow();
     return null;
   }
@@ -1367,10 +1368,11 @@ TabDrag.setup({
 // all: Windows does the moving, from the press, once it's gone far enough to
 // be a drag), double-clicking it maximizes or restores the window, and the
 // main process watches the move to put the tab into another window if it's
-// let go over one. It stays an ordinary part of the strip, not of the title
-// bar, so it sees the pointer like any other tab: its preview card, a middle
-// click closing it (and the window), its menu. The main process needs its
-// width to know a move started on it.
+// let go over one. (On Linux, with another window open, it's dragged as any
+// other tab is: carriesLoneTab, window/moving.mjs.) It stays an ordinary part
+// of the strip, not of the title bar, so it sees the pointer like any other
+// tab: its preview card, a middle click closing it (and the window), its
+// menu. The main process needs its width to know a move started on it.
 let handleWidth = -1;
 
 /**

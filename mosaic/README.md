@@ -927,8 +927,10 @@ both addresses is two modules, each with its own state.
   over another window, and nothing of ours can be shown outside its window. So
   there the system carries a dragged tab, as it does a link
   (`Native.systemDrags`: `startSystemDrag` in `window/moving.mjs`): its copy is
-  that drag's picture, and every window hears of it. A window's only tab moves
-  the window, and can't be put into another. And a link dragged (Firefox's
+  that drag's picture, and every window hears of it. A window's only tab is
+  carried so too while there's another window to take it (`carriesLoneTab`);
+  with none, it moves the window, as on Windows: the desktop does the moving,
+  and while it does no window hears of the pointer. And a link dragged (Firefox's
   own drag and drop) has no `dragover` while it rests there, only word that it
   left: `Native.dragRestsOver`, and `SAYS_IT_LEFT` in `ui/tab-drag.js`.
 - **A window shows once it's drawn**: until our interface is ready (and, as

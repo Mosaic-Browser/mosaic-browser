@@ -598,6 +598,82 @@ module.exports = [
      }`,
   ],
   [
+    'a window’s only tab on Linux: dragged, it’s a tab’s drag while another window could take it, and goes in there, its own window closing; with none but a pop-up, or where the system carries no tabs, the window moves',
+    `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
+     const { Native } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Native.sys.mjs');
+     const names = ['systemDrags', 'moveWithPress', 'mainButtonHeld', 'cursorIn', 'cursor', 'inFrontAtCursor', 'systemDragOn', 'systemDragBegins', 'systemDragLetGo'];
+     const native = Object.fromEntries(names.map((name) => [name, Native[name]]));
+     const TYPE = 'application/x-mosaic-tab';
+     const before = new Set(Mosaic.shells);
+     const popup = s.popup;
+     let other = null;
+     let id = null;
+     let at = null; // where the pointer is: { window, x, y }
+     let moved = 0;
+     // The lone tab pressed and dragged a little way, as a person does, till something comes of it.
+     const drag = async () => {
+       const win = other.shellView.frame.contentWindow;
+       const el = await until(() => win.document.querySelector('.tab.handle'), 5000).catch(() => expect(false, 'no lone tab in the other window'));
+       const r = el.getBoundingClientRect();
+       const point = { bubbles: true, button: 0, buttons: 1, pointerId: 1, clientX: r.x + 30, clientY: r.y + 12 };
+       const was = moved;
+       el.dispatchEvent(new win.PointerEvent('pointerdown', point));
+       el.setPointerCapture = () => {}; // (no real pointer to hold)
+       el.dispatchEvent(new win.PointerEvent('pointermove', { ...point, clientX: point.clientX + 20 }));
+       await until(() => Mosaic.drag || moved > was, 5000).catch(() => expect(false, 'nothing came of the drag'));
+       const what = moved > was ? 'window' : 'tab';
+       if (Mosaic.drag) Mosaic.drag.sourceShell.endDrag(false);
+       el.dispatchEvent(new win.PointerEvent('pointerup', { ...point, buttons: 0 }));
+       delete el.setPointerCapture;
+       await until(() => !win.document.querySelector('.tab.dragging'), 5000).catch(() => expect(false, 'the tab still dimmed'));
+       return what;
+     };
+     try {
+       s.window.OpenBrowserWindow();
+       await until(() => (other = [...Mosaic.shells].find((x) => !before.has(x) && x.shown && x.groups.length)), 20000);
+       await wait(500);
+       at = { window: other.window, x: 40, y: 20 };
+       Native.moveWithPress = () => Boolean(++moved);
+       Native.mainButtonHeld = () => true;
+       Native.cursor = () => ({ x: 5, y: 5 });
+       Native.cursorIn = (win) => (win === at?.window ? { x: at.x, y: at.y } : { x: -100000, y: -100000 });
+       Native.inFrontAtCursor = () => true;
+       Native.systemDragOn = () => true;
+       Native.systemDragBegins = () => {};
+       Native.systemDragLetGo = () => true;
+       Native.systemDrags = false;
+       expect((await drag()) === 'window', 'the window not moved where the system carries no tabs');
+       Native.systemDrags = true;
+       expect((await drag()) === 'tab', 'the window moved, with another to take its tab');
+       s.popup = true;
+       expect((await drag()) === 'window', 'the window not moved, with only a pop-up beside it');
+       expect(!s.carriesLoneTab(), 'a pop-up’s tab carried out of it');
+       s.popup = popup;
+       // Carried by the system, over the first window's strip, and let go there.
+       id = other.groups[0].layout.tabs()[0];
+       const grab = { x: 30, y: 12 };
+       const data = { [TYPE]: JSON.stringify({ ghost: { title: 'A tab', width: 200, height: 32, grab }, payload: { tabId: id, groupId: other.groups[0].id, split: false, grab } }) };
+       const event = {
+         type: 'dragstart', defaultPrevented: false, stopPropagation() {}, preventDefault() {},
+         dataTransfer: { mozUserCancelled: false, dropEffect: 'none', getData: (type) => data[type] ?? '', setData: (type, value) => (data[type] = value), setDragImage() {} },
+       };
+       other.startSystemDrag(other.shellView, event);
+       expect(Mosaic.drag?.system && !Mosaic.drag.moving, 'not carried by the system');
+       at = { window: s.window, x: 60, y: 24 };
+       await until(() => s.shellView.frame.contentDocument.querySelector('.tab-slot'), 5000).catch(() => expect(false, 'no space opened in the first window'));
+       s.takeSystemDrag({ ...event, type: 'drop' });
+       await until(() => s.tabs.has(id), 5000).catch(() => expect(false, 'the tab not in the first window'));
+       await until(() => other.window.closed && !Mosaic.shells.has(other), 10000).catch(() => expect(false, 'its own window still open, with nothing in it'));
+       expect(!Mosaic.drag, 'the drag not over');
+     } finally {
+       s.popup = popup;
+       if (Mosaic.drag) Mosaic.drag.sourceShell.endDrag(false);
+       Object.assign(Native, native);
+       if (id && s.tabs.has(id)) s.askToClose([s.tabs.get(id)]);
+       if (other && Mosaic.shells.has(other)) other.window.close();
+     }`,
+  ],
+  [
     'audit: a split moved to another window takes all its tabs, its name, focused pane, pinned bar and volumes, wakes a hibernating tab, and has an id no other window has',
     `const { Mosaic } = ChromeUtils.importESModule('chrome://mosaic/content/modules/Mosaic.sys.mjs');
      const before = new Set(Mosaic.shells);
